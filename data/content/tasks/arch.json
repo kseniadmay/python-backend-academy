@@ -46,13 +46,18 @@
     "initialCode": "def is_valid_username(name: str) -> bool:\n    pass",
     "solution": "# Упростите переусложнённую функцию по принципу KISS\n# Вместо сложных регулярных выражений и циклов\ndef is_valid_username(name: str) -> bool:\n    return 3 <= len(name) <= 20 and name.isalnum()",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🥚 Уровень 1). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"is_valid_username\" in globals() and callable(is_valid_username), \"Функция is_valid_username() должна быть определена\"\n_fn_nodes_is_valid_username = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"is_valid_username\"]\nassert _fn_nodes_is_valid_username and not (len(_fn_nodes_is_valid_username[0].body) == 1 and isinstance(_fn_nodes_is_valid_username[0].body[0], _ast.Pass)), \"Реализуйте тело функции is_valid_username() (сейчас там только pass)\"\nassert is_valid_username(\"alex123\") is True and is_valid_username(\"ab\") is False",
+    "tests": "import ast as _ast\nassert callable(is_valid_username)\nassert is_valid_username('alex123') is True\nassert is_valid_username('ab') is False\nassert is_valid_username('a'*21) is False\nassert is_valid_username('abc-123') is False\n",
     "code": "# Упростите переусложнённую функцию по принципу KISS\n# Вместо сложных регулярных выражений и циклов\ndef is_valid_username(name: str) -> bool:\n    return 3 <= len(name) <= 20 and name.isalnum()",
     "skillId": "6.1.2",
     "noteId": "К-157",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Простая проверка длины и метода isalnum покрывает контракт имени без лишних ветвлений и регулярных выражений. Граничные длины и запрещённые символы отдельно фиксируют ожидаемое поведение.",
+    "socraticSteps": [
+      "Какие ограничения длины задают минимально полезное имя?",
+      "Почему alnum одновременно проверяет буквы и цифры?",
+      "Какие символы должны быть отклонены без сложного регулярного выражения?"
+    ]
   },
   {
     "id": 29,
@@ -100,13 +105,18 @@
     "initialCode": "import threading\nclass ThreadSafeSingleton:\n    _instance = None\n    _lock = threading.Lock()\n\n    def __new__(cls, *args, **kwargs):\n        pass",
     "solution": "# Напишите потокобезопасный Singleton через\n# threading.Lock\nimport threading\n\nclass ThreadSafeSingleton:\n    _instance = None\n    _lock = threading.Lock()\n\n    def __new__(cls, *args, **kwargs):\n        if not cls._instance:\n            with cls._lock:\n                if not cls._instance:\n                    cls._instance = super().__new__(cls)\n        return cls._instance",
     "hint": "Шаг 1: Какая переменная класса хранит единственный экземпляр Singleton?\n\nШаг 2: Как инициализировать объект блокировки _lock = threading.Lock() на уровне класса?\n\nШаг 3: Как использовать контекстный менеджер with cls._lock: внутри метода __new__?\n\nШаг 4: Как реализовать паттерн Double-Checked Locking для проверки _instance до и после захвата блокировки?",
-    "tests": "import ast as _ast\nassert \"ThreadSafeSingleton\" in globals() and isinstance(ThreadSafeSingleton, type), \"Класс ThreadSafeSingleton должен быть определён\"\nassert ThreadSafeSingleton() is ThreadSafeSingleton(), \"Экземпляры должны быть идентичны\"\n_tree = _ast.parse(__USER_CODE__)\n_with_nodes = [n for n in _ast.walk(_tree) if isinstance(n, _ast.With)]\nassert len(_with_nodes) > 0, \"Создание экземпляра должно быть защищено блоком with cls._lock\"\n",
+    "tests": "import ast as _ast\nassert isinstance(ThreadSafeSingleton, type)\nassert ThreadSafeSingleton() is ThreadSafeSingleton()\nassert '_lock' in __USER_CODE__\nassert 'with cls._lock' in __USER_CODE__\nassert '_instance' in __USER_CODE__\n",
     "code": "# Напишите потокобезопасный Singleton через\n# threading.Lock\nimport threading\n\nclass ThreadSafeSingleton:\n    _instance = None\n    _lock = threading.Lock()\n\n    def __new__(cls, *args, **kwargs):\n        if not cls._instance:\n            with cls._lock:\n                if not cls._instance:\n                    cls._instance = super().__new__(cls)\n        return cls._instance",
     "skillId": "6.3.1",
     "noteId": "К-161",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Потокобезопасный Singleton проверяет общий экземпляр под блокировкой и возвращает его всем вызывающим потокам. Lock закрывает окно гонки при первом создании, а атрибут класса хранит единственное состояние.",
+    "socraticSteps": [
+      "Почему экземпляр нужно создавать внутри критической секции?",
+      "Как блокировка предотвращает гонку двух первых вызовов?",
+      "Зачем хранить общий экземпляр на классе?"
+    ]
   },
   {
     "id": 45,
@@ -136,13 +146,18 @@
     "initialCode": "def apply_discount(base_price: float, discount_percent: float, min_price: float=0.0) -> float:\n    pass",
     "solution": "# Устраните дублирование бизнес-логики по правилу DRY\ndef apply_discount(base_price: float, discount_percent: float, min_price: float = 0.0) -> float:\n    discounted = base_price * (1 - discount_percent / 100.0)\n    return max(min_price, round(discounted, 2))",
     "hint": "Шаг 1: Вынесите расчёт скидки в единую функцию apply_discount, чтобы не дублировать формулу в разных местах кода.\n\nШаг 2: Переведите discount_percent из процентов в долю: умножьте base_price на (1 - discount_percent / 100.0).\n\nШаг 3: Округлите полученную сумму до 2 знаков после запятой через round(..., 2) и ограничьте снизу значением min_price с помощью max().",
-    "tests": "import ast as _ast\nassert \"apply_discount\" in globals() and callable(apply_discount), \"Функция apply_discount() должна быть определена\"\n_fn_nodes_apply_discount = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"apply_discount\"]\nassert _fn_nodes_apply_discount and not (len(_fn_nodes_apply_discount[0].body) == 1 and isinstance(_fn_nodes_apply_discount[0].body[0], _ast.Pass)), \"Реализуйте тело функции apply_discount() (сейчас там только pass)\"\nassert apply_discount(100.0, 15.0) == 85.0",
+    "tests": "assert callable(apply_discount)\nassert apply_discount(100.0, 15.0) == 85.0\nassert apply_discount(100.0, 15.0, 90.0) == 90.0\nassert apply_discount(0.0, 20.0) == 0.0\nassert apply_discount(99.999, 0.0) == 100.0\nassert apply_discount(100.0, 100.0) == 0.0\n",
     "code": "# Устраните дублирование бизнес-логики по правилу DRY\ndef apply_discount(base_price: float, discount_percent: float, min_price: float = 0.0) -> float:\n    discounted = base_price * (1 - discount_percent / 100.0)\n    return max(min_price, round(discounted, 2))",
     "skillId": "6.1.2",
     "noteId": "К-157",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Единая функция вычисляет скидку, округляет денежный результат и применяет нижнюю границу min_price. Это устраняет копирование формулы и одновременно закрывает ошибки точности и слишком низкой цены.",
+    "socraticSteps": [
+      "Какая единая формула устраняет повторение расчёта скидки?",
+      "Как минимальная цена ограничивает итог после скидки?",
+      "Почему результат округляется перед возвратом?"
+    ]
   },
   {
     "id": 52,
@@ -190,13 +205,18 @@
     "initialCode": "def on_user_registered(user: dict):\n    pass",
     "solution": "# Создайте подписчика на событие регистрации пользователя\ndef on_user_registered(user: dict):\n    print(f\"Отправка приветственного письма для: {user['email']}\")\n\nemitter = EventEmitter()\nemitter.on('user_registered', on_user_registered)\nemitter.emit('user_registered', {'email': 'user@example.com'})",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"on_user_registered\" in globals() and callable(on_user_registered), \"Функция on_user_registered() должна быть определена\"\n_fn_nodes_on_user_registered = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"on_user_registered\"]\nassert _fn_nodes_on_user_registered and not (len(_fn_nodes_on_user_registered[0].body) == 1 and isinstance(_fn_nodes_on_user_registered[0].body[0], _ast.Pass)), \"Реализуйте тело функции on_user_registered() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nemitter = EventEmitter()\nemitter.on('user_registered', on_user_registered)\nemitter.emit('user_registered', {'email': 'user@example.com'})\nassert \"emitter\" in globals(), \"Переменная emitter должна быть вычислена\"",
+    "tests": "import ast as _ast\nassert callable(on_user_registered)\nassert 'user' in __USER_CODE__\nassert 'email' in __USER_CODE__\nassert 'user_registered' in __USER_CODE__\nassert 'emitter.on' in __USER_CODE__\nassert 'emitter.emit' in __USER_CODE__\n",
     "code": "# Создайте подписчика на событие регистрации пользователя\ndef on_user_registered(user: dict):\n    print(f\"Отправка приветственного письма для: {user['email']}\")\n\nemitter = EventEmitter()\nemitter.on('user_registered', on_user_registered)\nemitter.emit('user_registered', {'email': 'user@example.com'})",
     "skillId": "6.4.2",
     "noteId": "К-164",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Подписчик принимает payload события, извлекает адрес и подключается к emitter по имени user_registered. Последующий emit проверяет, что связь между событием и обработчиком действительно создана.",
+    "socraticSteps": [
+      "Как обработчик получает адрес зарегистрированного пользователя?",
+      "Почему подписчик подключается к конкретному имени события?",
+      "Что проверяет пробный emit после регистрации обработчика?"
+    ]
   },
   {
     "id": 60,
@@ -244,13 +264,18 @@
     "initialCode": "@dataclass(frozen=True)\nclass CreateOrderCommand:\n    pass",
     "solution": "# Реализуйте команду CreateOrderCommand (CQRS)\n@dataclass(frozen=True)\nclass CreateOrderCommand:\n    user_id: int\n    product_ids: list[int]\n    shipping_address: str",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"CreateOrderCommand\" in globals() and isinstance(CreateOrderCommand, type), \"Класс CreateOrderCommand должен быть определён\"\n_cl_def_CreateOrderCommand = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"CreateOrderCommand\"]\nassert _cl_def_CreateOrderCommand and not (len(_cl_def_CreateOrderCommand[0].body) == 1 and isinstance(_cl_def_CreateOrderCommand[0].body[0], _ast.Pass)), \"Реализуйте тело класса CreateOrderCommand (сейчас там только pass)\"",
+    "tests": "import ast as _ast\nassert isinstance(CreateOrderCommand, type)\nnode = next(n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == 'CreateOrderCommand')\nassert len(node.body) >= 3\nassert 'user_id' in __USER_CODE__\nassert 'product_ids' in __USER_CODE__\nassert 'shipping_address' in __USER_CODE__\n",
     "code": "# Реализуйте команду CreateOrderCommand (CQRS)\n@dataclass(frozen=True)\nclass CreateOrderCommand:\n    user_id: int\n    product_ids: list[int]\n    shipping_address: str",
     "skillId": "6.2.2",
     "noteId": "К-159",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "CQRS-команда содержит только данные намерения: пользователя, товары и адрес доставки. Неизменяемая dataclass-структура безопасна для передачи между слоями и отделяет запрос операции от её исполнителя.",
+    "socraticSteps": [
+      "Какие данные образуют неизменяемую команду заказа?",
+      "Почему команда описывает намерение, а не выполняет запись сама?",
+      "Как dataclass упрощает перенос команды между слоями?"
+    ]
   },
   {
     "id": 98,
