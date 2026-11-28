@@ -27,13 +27,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nCREATE TABLE products (\n    id INT PRIMARY KEY,\n    title TEXT NOT NULL,\n    price REAL NOT NULL\n);\n\nCREATE TABLE order_items (\n    order_id INT NOT NULL,\n    product_id INT NOT NULL REFERENCES products(id),\n    quantity INT NOT NULL,\n    PRIMARY KEY (order_id, product_id)\n);\n'''\n",
     "hint": "Шаг 1: Почему хранение названия и цены товара в таблице позиций заказа нарушает 2НФ при составном ключе (order_id, product_id)?\n\nШаг 2: Создайте отдельную сущность products со своим первичным ключом id.\n\nШаг 3: В таблице order_items оставьте только внешний ключ product_id и зависимый от всего составного ключа атрибут quantity.\n\nШаг 4: Зафиксируйте составной PRIMARY KEY (order_id, product_id) и сохраните DDL в переменной sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.executescript(sql)\npks = [r[1] for r in conn.execute(\"PRAGMA table_info('order_items')\").fetchall() if r[5] > 0]\nassert set(pks) == {'order_id', 'product_id'}, f'В order_items обязан быть составной первичный ключ (order_id, product_id), получено {pks}'\nassert 'references products' in sql.lower(), 'В таблице order_items должен быть объявлен внешний ключ REFERENCES products(id)'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.executescript(sql)\npks = [r[1] for r in conn.execute(\"PRAGMA table_info('order_items')\").fetchall() if r[5] > 0]\nassert set(pks) == {'order_id', 'product_id'}, f'В order_items обязан быть составной первичный ключ (order_id, product_id), получено {pks}'\nassert 'references products' in sql.lower(), 'В таблице order_items должен быть объявлен внешний ключ REFERENCES products(id)'\nconn2 = sqlite3.connect(':memory:')\nconn2.executescript(sql)\nassert conn2.execute(\"PRAGMA table_info('products')\").fetchall()[1][1] == 'title'\nassert conn2.execute(\"PRAGMA table_info('order_items')\").fetchall()[0][5] > 0\nassert conn2.execute(\"PRAGMA foreign_key_list('order_items')\").fetchone()[2] == 'products'\nassert conn2.execute(\"SELECT COUNT(*) FROM order_items\").fetchone()[0] == 0\n",
     "code": "sql = '''\nCREATE TABLE products (\n    id INT PRIMARY KEY,\n    title TEXT NOT NULL,\n    price REAL NOT NULL\n);\n\nCREATE TABLE order_items (\n    order_id INT NOT NULL,\n    product_id INT NOT NULL REFERENCES products(id),\n    quantity INT NOT NULL,\n    PRIMARY KEY (order_id, product_id)\n);\n'''\n",
     "skillId": "5.3.1",
     "noteId": "К-133",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Сначала разделите сущности заказа и товара, затем закрепите строку заказа составным ключом и внешней ссылкой. Это предотвращает дубли; частая ошибка — оставить товарные данные в каждой строке заказа.",
+    "socraticSteps": [
+      "Какие данные повторяются между строками заказа?",
+      "Какой набор колонок однозначно описывает позицию?",
+      "Как база должна запретить ссылку на отсутствующий товар?"
+    ]
   },
   {
     "id": 8,
@@ -63,13 +68,18 @@
     "initialCode": "def transfer_funds(conn, sender_id: int, receiver_id: int, amount: float):\n    pass\n",
     "solution": "# Напишите базовую транзакцию с BEGIN, COMMIT, ROLLBACK\nimport psycopg2\n\ndef transfer_funds(conn, from_acc: int, to_acc: int, amount: float):\n    with conn:\n        with conn.cursor() as cur:\n            cur.execute(\"UPDATE accounts SET balance = balance - %s WHERE id = %s\", (amount, from_acc))\n            cur.execute(\"UPDATE accounts SET balance = balance + %s WHERE id = %s\", (amount, to_acc))\n    # with conn автоматически вызывает COMMIT или ROLLBACK при ошибке",
     "hint": "Шаг 1: Как использовать контекстный менеджер with conn: для автоматического управления жизненным циклом транзакции?\n\nШаг 2: Как внутри транзакционного блока выполнить операцию списания баланса у отправителя и начисления получателю?\n\nШаг 3: Почему при возникновении любого исключения внутри with conn: драйвер автоматически выполняет ROLLBACK?\n\nШаг 4: Убедитесь, что транзакция атомарна и оба обновления счетов происходят в едином блоке.",
-    "tests": "import ast as _ast\nassert \"transfer_funds\" in globals() and callable(transfer_funds), \"Функция transfer_funds() должна быть определена\"\nclass _DummyCur:\n    def __init__(self): self.queries = []\n    def execute(self, q, p=None): self.queries.append((q, p))\n    def __enter__(self): return self\n    def __exit__(self, *a): pass\nclass _DummyConn:\n    def __init__(self): self.cur = _DummyCur(); self.entered = False; self.rolled_back = False\n    def cursor(self): return self.cur\n    def __enter__(self): self.entered = True; return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type: self.rolled_back = True\n        return False\n_dc = _DummyConn()\ntransfer_funds(_dc, 1, 2, 100.0)\nassert _dc.entered, \"Транзакция обязана управляться через контекстный менеджер with conn:\"\nassert len(_dc.cur.queries) >= 2 and any(\"UPDATE\" in q[0].upper() for q in _dc.cur.queries), \"transfer_funds должна выполнять два UPDATE-запроса внутри транзакции\"\n",
+    "tests": "import ast as _ast\nassert \"transfer_funds\" in globals() and callable(transfer_funds), \"Функция transfer_funds() должна быть определена\"\nclass _DummyCur:\n    def __init__(self): self.queries = []\n    def execute(self, q, p=None): self.queries.append((q, p))\n    def __enter__(self): return self\n    def __exit__(self, *a): pass\nclass _DummyConn:\n    def __init__(self): self.cur = _DummyCur(); self.entered = False; self.rolled_back = False\n    def cursor(self): return self.cur\n    def __enter__(self): self.entered = True; return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type: self.rolled_back = True\n        return False\n_dc = _DummyConn()\ntransfer_funds(_dc, 1, 2, 100.0)\nassert _dc.entered, \"Транзакция обязана управляться через контекстный менеджер with conn:\"\nassert len(_dc.cur.queries) >= 2 and any(\"UPDATE\" in q[0].upper() for q in _dc.cur.queries), \"transfer_funds должна выполнять два UPDATE-запроса внутри транзакции\"\nclass _FailCur(_DummyCur):\n    def execute(self, q, p=None):\n        self.queries.append((q, p))\n        if len(self.queries) == 2: raise RuntimeError('fail')\n_fc = _DummyConn(); _fc.cur = _FailCur()\ntry: transfer_funds(_fc, 1, 2, 10.0)\nexcept RuntimeError: pass\nassert _fc.rolled_back\nassert _fc.cur.queries[0][1] == (10.0, 1)\nassert _fc.cur.queries[1][1] == (10.0, 2)\n",
     "code": "# Напишите базовую транзакцию с BEGIN, COMMIT, ROLLBACK\nimport psycopg2\n\ndef transfer_funds(conn, from_acc: int, to_acc: int, amount: float):\n    with conn:\n        with conn.cursor() as cur:\n            cur.execute(\"UPDATE accounts SET balance = balance - %s WHERE id = %s\", (amount, from_acc))\n            cur.execute(\"UPDATE accounts SET balance = balance + %s WHERE id = %s\", (amount, to_acc))\n    # with conn автоматически вызывает COMMIT или ROLLBACK при ошибке",
     "skillId": "5.1.3",
     "noteId": "К-128",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Контекст соединения связывает две операции перевода в одну транзакцию: успех фиксируется, а исключение откатывает изменения. В проде это защищает баланс; типичная ошибка — обновить только один счёт.",
+    "socraticSteps": [
+      "Какие две записи должны измениться вместе?",
+      "Что должен сделать контекст при исключении?",
+      "Где безопаснее получить курсор для обеих операций?"
+    ]
   },
   {
     "id": 12,
@@ -135,13 +145,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Напишите подзапрос в секции WHERE с оператором IN\nsql = \"\"\"\nSELECT title, price \nFROM products \nWHERE category_id IN (\n    SELECT id FROM categories WHERE is_active = true AND priority > 5\n);\n\"\"\"",
     "hint": "Шаг 1: Какую роль играет внутренний подзапрос в секции WHERE для формирования динамического списка идентификаторов категорий?\n\nШаг 2: Какие предикаты фильтрации по активности и приоритету необходимо объединить в подзапросе к таблице categories?\n\nШаг 3: Какой оператор сопоставляет внешний category_id со списком, возвращенным подзапросом?\n\nШаг 4: Выберите столбцы title и price из таблицы products и сохраните запрос в переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE categories (id INT, is_active INT, priority INT)')\nconn.execute('CREATE TABLE products (id INT, title TEXT, price REAL, category_id INT)')\nconn.executemany('INSERT INTO categories VALUES (?, ?, ?)', [\n    (1, 1, 10), (2, 0, 8), (3, 1, 3), (4, 1, 7)\n])\nconn.executemany('INSERT INTO products VALUES (?, ?, ?, ?)', [\n    (101, 'Laptop', 1200.0, 1),\n    (102, 'Desk', 300.0, 2),\n    (103, 'Pen', 5.0, 3),\n    (104, 'Phone', 800.0, 4)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [('Laptop', 1200.0), ('Phone', 800.0)], f'Неверный результат подзапроса IN: {rows}'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE categories (id INT, is_active INT, priority INT)')\nconn.execute('CREATE TABLE products (id INT, title TEXT, price REAL, category_id INT)')\nconn.executemany('INSERT INTO categories VALUES (?, ?, ?)', [\n    (1, 1, 10), (2, 0, 8), (3, 1, 3), (4, 1, 7)\n])\nconn.executemany('INSERT INTO products VALUES (?, ?, ?, ?)', [\n    (101, 'Laptop', 1200.0, 1),\n    (102, 'Desk', 300.0, 2),\n    (103, 'Pen', 5.0, 3),\n    (104, 'Phone', 800.0, 4)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [('Laptop', 1200.0), ('Phone', 800.0)], f'Неверный результат подзапроса IN: {rows}'\nassert rows[0][0] == 'Laptop'\nassert rows[-1][0] == 'Phone'\nassert len(rows) == 2\nconn.execute('DELETE FROM categories WHERE id = 1')\nassert conn.execute(sql).fetchall() == [('Phone', 800.0)]\nassert 'IN' in sql.upper()\n",
     "code": "# Напишите подзапрос в секции WHERE с оператором IN\nsql = \"\"\"\nSELECT title, price \nFROM products \nWHERE category_id IN (\n    SELECT id FROM categories WHERE is_active = true AND priority > 5\n);\n\"\"\"",
     "skillId": "5.2.1",
     "noteId": "К-129",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Подзапрос в IN сначала формирует множество допустимых категорий, а внешний запрос выбирает товары из него. Приём удобен для фильтрации по связанным данным; ошибка — фильтровать активность после выборки.",
+    "socraticSteps": [
+      "Как получить множество подходящих категорий?",
+      "Какая колонка связывает товар с категорией?",
+      "Где должен находиться фильтр активности?"
+    ]
   },
   {
     "id": 42,
@@ -153,13 +168,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT COUNT(DISTINCT user_id) AS unique_users, AVG(amount) AS avg_amount FROM orders WHERE status = 'paid'\"\"\"\n",
     "hint": "Шаг 1: Какая агрегатная функция с модификатором DISTINCT подсчитывает уникальные идентификаторы пользователей?\n\nШаг 2: Какая функция вычисляет среднее арифметическое суммы заказов amount?\n\nШаг 3: Как отфильтровать только оплаченные заказы с помощью предикативного фильтра WHERE?\n\nШаг 4: Присвойте колонкам псевдонимы unique_users и avg_amount и сохраните запрос в переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT, amount REAL, status TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?, ?, ?)', [\n    (1, 1, 100.0, 'paid'), (2, 1, 200.0, 'paid'), (3, 2, 300.0, 'paid'), (4, 3, 50.0, 'pending')\n])\nrows = conn.execute(sql).fetchall()\nassert len(rows) == 1, 'Запрос должен вернуть одну строку агрегатов'\nassert rows[0] == (2, 200.0), 'Ожидалось 2 уникальных покупателя со статусом paid и средний чек 200.0'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT, amount REAL, status TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?, ?, ?)', [\n    (1, 1, 100.0, 'paid'), (2, 1, 200.0, 'paid'), (3, 2, 300.0, 'paid'), (4, 3, 50.0, 'pending')\n])\nrows = conn.execute(sql).fetchall()\nassert len(rows) == 1, 'Запрос должен вернуть одну строку агрегатов'\nassert rows[0] == (2, 200.0), 'Ожидалось 2 уникальных покупателя со статусом paid и средний чек 200.0'\nassert rows[0][0] == 2\nassert isinstance(rows[0][1], float)\nconn.execute(\"INSERT INTO orders VALUES (5, 1, 0.0, 'paid')\")\nassert conn.execute(sql).fetchone() == (2, 150.0)\nconn.execute(\"DELETE FROM orders WHERE status = 'paid'\")\nassert conn.execute(sql).fetchone() == (0, None)\n",
     "code": "sql = \"\"\"SELECT COUNT(DISTINCT user_id) AS unique_users, AVG(amount) AS avg_amount FROM orders WHERE status = 'paid'\"\"\"\n",
     "skillId": "5.1.1",
     "noteId": "К-125",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Агрегация по оплатившим клиентам отделяет число уникальных покупателей от среднего чека. В отчётах это исключает повторный счёт клиента; типичная ошибка — включить незавершённые заказы или считать все строки.",
+    "socraticSteps": [
+      "Какие строки считаются оплатившими?",
+      "Почему повторные заказы одного клиента не увеличивают уникальное число?",
+      "Какая функция возвращает среднее значение?"
+    ]
   },
   {
     "id": 46,
@@ -207,13 +227,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nALTER TABLE users\nADD COLUMN is_active BOOLEAN NOT NULL DEFAULT true;\n'''\n",
     "hint": "Шаг 1: Какая команда DDL используется для изменения структуры существующей таблицы?\n\nШаг 2: Какое ключевое слово предваряет имя нового столбца при добавлении?\n\nШаг 3: Как объявить логический тип и запретить хранение неопределённых значений через NOT NULL?\n\nШаг 4: Как задать значение по умолчанию true с помощью ключевого слова DEFAULT?",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT PRIMARY KEY)')\nconn.executescript(sql)\nconn.execute('INSERT INTO users (id) VALUES (1)')\nrow = conn.execute('SELECT is_active FROM users WHERE id = 1').fetchone()\nassert row is not None and row[0] in (1, True), 'Столбец is_active обязан иметь значение по умолчанию true'\n# Проверяем запрет вставки NULL\nrejected_null = False\ntry:\n    conn.execute('INSERT INTO users (id, is_active) VALUES (2, NULL)')\nexcept sqlite3.IntegrityError:\n    rejected_null = True\nassert rejected_null, 'Столбец is_active обязан иметь ограничение NOT NULL'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT PRIMARY KEY)')\nconn.executescript(sql)\nconn.execute('INSERT INTO users (id) VALUES (1)')\nrow = conn.execute('SELECT is_active FROM users WHERE id = 1').fetchone()\nassert row is not None and row[0] in (1, True), 'Столбец is_active обязан иметь значение по умолчанию true'\n# Проверяем запрет вставки NULL\nrejected_null = False\ntry:\n    conn.execute('INSERT INTO users (id, is_active) VALUES (2, NULL)')\nexcept sqlite3.IntegrityError:\n    rejected_null = True\nassert rejected_null, 'Столбец is_active обязан иметь ограничение NOT NULL'\nassert conn.execute(\"PRAGMA table_info('users')\").fetchall()[-1][1] == 'is_active'\nassert conn.execute(\"PRAGMA table_info('users')\").fetchall()[-1][3] == 1\nconn.execute('INSERT INTO users (id, is_active) VALUES (3, 0)')\nassert conn.execute('SELECT is_active FROM users WHERE id = 3').fetchone()[0] == 0\nassert conn.execute('SELECT COUNT(*) FROM users').fetchone()[0] == 2\n",
     "code": "sql = '''\nALTER TABLE users\nADD COLUMN is_active BOOLEAN NOT NULL DEFAULT true;\n'''\n",
     "skillId": "5.3.3",
     "noteId": "К-137",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "ALTER TABLE добавляет признак активности с безопасным значением по умолчанию и запретом NULL. Так старые строки остаются валидными, а новые получают явное состояние; ошибка — забыть ограничение и получить три состояния.",
+    "socraticSteps": [
+      "Что увидят уже существующие строки после миграции?",
+      "Как запретить отсутствие значения?",
+      "Где задаётся значение для вставки без новой колонки?"
+    ]
   },
   {
     "id": 59,
@@ -225,13 +250,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at) AS order_rank FROM orders\"\"\"\n",
     "hint": "Шаг 1: Какая оконная функция формирует последовательную нумерацию строк внутри окна?\n\nШаг 2: Как в секции OVER задать группировку по пользователю и упорядочивание по дате создания?\n\nШаг 3: Как присвоить полученному рангу псевдоним order_rank?\n\nШаг 4: Выберите столбцы user_id, id и сохраните запрос в переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT, created_at TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?, ?)', [\n    (101, 1, '2026-01-01'), (102, 1, '2026-01-02'), (201, 2, '2026-01-01')\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 101, 1), (1, 102, 2), (2, 201, 1)], 'Неверный результат оконной функции ROW_NUMBER()'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT, created_at TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?, ?)', [\n    (101, 1, '2026-01-01'), (102, 1, '2026-01-02'), (201, 2, '2026-01-01')\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 101, 1), (1, 102, 2), (2, 201, 1)], 'Неверный результат оконной функции ROW_NUMBER()'\nassert rows[0][2] == 1\nassert rows[1][2] == 2\nassert rows[2][2] == 1\nconn.execute(\"INSERT INTO orders VALUES (202, 2, '2026-01-03')\")\nassert (2, 202, 2) in conn.execute(sql).fetchall()\nassert 'PARTITION BY' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT user_id, id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at) AS order_rank FROM orders\"\"\"\n",
     "skillId": "5.2.2",
     "noteId": "К-131",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "ROW_NUMBER нумерует строки независимо внутри каждой группы, используя заданный порядок дат. Это удобно для ранжирования заказов пользователя; ошибка — забыть PARTITION BY и получить общий рейтинг.",
+    "socraticSteps": [
+      "Где начинается нумерация заново?",
+      "Как определить первый заказ?",
+      "Какая часть окна задаёт порядок?"
+    ]
   },
   {
     "id": 61,
@@ -261,13 +291,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Создайте составной индекс с учетом селективности колонок\n# Колонка с наивысшей селективностью ставится первой в B-Tree\nsql = \"\"\"\nCREATE INDEX idx_orders_tenant_status_date \nON orders (tenant_id, status, created_at DESC);\n\"\"\"",
     "hint": "Шаг 1: В переменной sql начни DDL-инструкцию CREATE INDEX idx_orders_tenant_status_date ON orders. Шаг 2: Расставь столбцы в скобках от наиболее селективного фильтра равенства к диапазонной сортировке (tenant_id, status). Шаг 3: Добавь последним полем created_at с явным направлением сортировки DESC для быстрых последних выборок.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str) and sql.strip(), 'Переменная sql должна быть непустой строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT PRIMARY KEY, tenant_id INT, status TEXT, created_at TEXT)')\nconn.executescript(sql)\nindexes = [r[1] for r in conn.execute(\"PRAGMA index_list('orders')\").fetchall() if r[3] == 'c']\nassert 'idx_orders_tenant_status_date' in indexes, f'Ожидался индекс idx_orders_tenant_status_date, найдено: {indexes}'\nxinfo = conn.execute(\"PRAGMA index_xinfo('idx_orders_tenant_status_date')\").fetchall()\nkey_cols = [(r[2], r[3]) for r in xinfo if r[5] == 1]\nexpected_cols = [('tenant_id', 0), ('status', 0), ('created_at', 1)]\nassert key_cols == expected_cols, f'Ожидался порядок (tenant_id ASC, status ASC, created_at DESC), получено {key_cols}'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str) and sql.strip(), 'Переменная sql должна быть непустой строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT PRIMARY KEY, tenant_id INT, status TEXT, created_at TEXT)')\nconn.executescript(sql)\nindexes = [r[1] for r in conn.execute(\"PRAGMA index_list('orders')\").fetchall() if r[3] == 'c']\nassert 'idx_orders_tenant_status_date' in indexes, f'Ожидался индекс idx_orders_tenant_status_date, найдено: {indexes}'\nxinfo = conn.execute(\"PRAGMA index_xinfo('idx_orders_tenant_status_date')\").fetchall()\nkey_cols = [(r[2], r[3]) for r in xinfo if r[5] == 1]\nexpected_cols = [('tenant_id', 0), ('status', 0), ('created_at', 1)]\nassert key_cols == expected_cols, f'Ожидался порядок (tenant_id ASC, status ASC, created_at DESC), получено {key_cols}'\nassert len(indexes) == 1\nassert any(row[1] == -1 for row in xinfo)\nassert xinfo[0][2] == 'tenant_id'\nassert xinfo[1][2] == 'status'\nassert xinfo[2][2] == 'created_at'\n",
     "code": "# Создайте составной индекс с учетом селективности колонок\n# Колонка с наивысшей селективностью ставится первой в B-Tree\nsql = \"\"\"\nCREATE INDEX idx_orders_tenant_status_date \nON orders (tenant_id, status, created_at DESC);\n\"\"\"",
     "skillId": "5.4.3",
     "noteId": "К-141",
     "taskType": "optimize",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Составной индекс хранит ключи в порядке фильтрации и сортировки запроса, снижая объём чтения. В проде порядок колонок критичен для селективности; ошибка — поставить дату раньше tenant и status.",
+    "socraticSteps": [
+      "Какие поля ограничивают выборку сначала?",
+      "Какой порядок нужен для сортировки по дате?",
+      "Что проверить в описании индекса?"
+    ]
   },
   {
     "id": 79,
@@ -297,13 +332,18 @@
     "initialCode": "profile = None",
     "solution": "# Сохраните профиль пользователя в структуре Redis Hash\nr.hset('user:42', mapping={\n    'username': 'alex',\n    'role': 'admin',\n    'visits': '15'\n})\nprofile = r.hgetall('user:42')",
     "hint": "Шаг 1: Для хранения словаря полей под одним ключом в Redis используется структура Hash — вызовите метод r.hset('user:42', mapping={...}).\n\nШаг 2: Передайте в mapping словарь с полями профиля ('username', 'role', 'visits').\n\nШаг 3: Прочитайте весь хеш целиком методом r.hgetall('user:42') и сохраните результат в переменную profile.",
-    "tests": "import ast as _ast\nassert \"profile\" in globals() and profile is not None, \"Переменная profile должна быть определена и не равна None\"\nassert profile != \"__TODO__\", \"Заполните значение переменной profile\"",
+    "tests": "import ast as _ast\nassert \"profile\" in globals() and profile is not None, \"Переменная profile должна быть определена и не равна None\"\nassert profile != \"__TODO__\", \"Заполните значение переменной profile\"\nassert isinstance(profile, dict)\nassert profile.get('username') == 'alex'\nassert profile.get('role') == 'admin'\nassert str(profile.get('visits')) == '15'\n",
     "code": "# Сохраните профиль пользователя в структуре Redis Hash\nr.hset('user:42', mapping={\n    'username': 'alex',\n    'role': 'admin',\n    'visits': '15'\n})\nprofile = r.hgetall('user:42')",
     "skillId": "5.6.2",
     "noteId": "К-152",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Redis Hash хранит поля профиля под одним ключом и позволяет читать их как набор. Это снижает связность кода с отдельными ключами; ошибка — смешать типы значений или перезаписать весь профиль.",
+    "socraticSteps": [
+      "Какой ключ объединяет поля профиля?",
+      "Какие атрибуты должны быть полями hash?",
+      "Как получить все поля одной операцией?"
+    ]
   },
   {
     "id": 87,
@@ -315,13 +355,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Используйте скалярный подзапрос в блоке SELECT\nsql = \"\"\"\nSELECT \n    u.id, u.username,\n    (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS orders_count\nFROM users u;\n\"\"\"",
     "hint": "Шаг 1: Что отличает коррелированный скалярный подзапрос в блоке SELECT от обычного подзапроса?\n\nШаг 2: Как связать внешний контекст пользователя u.id с заказами o.user_id во внутреннем запросе?\n\nШаг 3: Какая агрегатная функция подсчитывает общее число заказов для каждого пользователя?\n\nШаг 4: Назначьте псевдоним orders_count для вычисляемого столбца и сформируйте итоговый запрос в переменной sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, username TEXT)')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, 'alice'), (2, 'bob')])\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 1)])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 'alice', 2), (2, 'bob', 0)], f'Неверный результат коррелированного подзапроса в SELECT: {rows}'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, username TEXT)')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, 'alice'), (2, 'bob')])\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 1)])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 'alice', 2), (2, 'bob', 0)], f'Неверный результат коррелированного подзапроса в SELECT: {rows}'\nassert rows[0][2] == 2\nassert rows[1][2] == 0\nconn.execute('INSERT INTO orders VALUES (?, ?)', (12, 2))\nassert conn.execute(sql).fetchall()[-1] == (2, 'bob', 1)\nassert len(rows) == 2\nassert 'SELECT COUNT' in sql.upper()\n",
     "code": "# Используйте скалярный подзапрос в блоке SELECT\nsql = \"\"\"\nSELECT \n    u.id, u.username,\n    (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS orders_count\nFROM users u;\n\"\"\"",
     "skillId": "5.2.1",
     "noteId": "К-129",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Коррелированный скалярный подзапрос считает заказы для текущего пользователя и возвращает ноль при отсутствии строк. Это сохраняет пользователей без заказов в отчёте; ошибка — потерять их внутренним соединением.",
+    "socraticSteps": [
+      "Какая строка внешнего запроса является текущей?",
+      "Как посчитать связанные заказы?",
+      "Что должен вернуть счётчик при отсутствии совпадений?"
+    ]
   },
   {
     "id": 91,
@@ -369,13 +414,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nWITH dept_avg AS (\n    SELECT department, AVG(salary) AS avg_sal\n    FROM employees\n    GROUP BY department\n)\nSELECT e.id, e.name, e.salary\nFROM employees e\nJOIN dept_avg d\n    ON e.department = d.department\nWHERE e.salary > d.avg_sal\nORDER BY e.id;\n'''\n",
     "hint": "Шаг 1: Как с помощью конструкции WITH объявить обобщенное табличное выражение (CTE) для предварительного расчета средней зарплаты по каждому отделу?\n\nШаг 2: Какая клауза группировки необходима внутри CTE для вычисления AVG(salary) в разрезе отделов?\n\nШаг 3: Как соединить исходную таблицу сотрудников с CTE по общему полю department?\n\nШаг 4: Какое условие фильтрации в WHERE отберет только тех сотрудников, чья зарплата salary строго превышает рассчитанную в CTE среднюю зарплату отдела?",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nassert 'WITH' in sql.upper(), 'Запрос обязан использовать CTE (WITH)'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE employees (id INT, name TEXT, department TEXT, salary REAL)')\nconn.executemany('INSERT INTO employees VALUES (?, ?, ?, ?)', [\n    (1, 'Alice', 'IT', 80000.0),\n    (2, 'Bob', 'IT', 120000.0),\n    (3, 'Charlie', 'HR', 60000.0),\n    (4, 'Dave', 'HR', 95000.0),\n    (5, 'Eve', 'HR', 55000.0)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(2, 'Bob', 120000.0), (4, 'Dave', 95000.0)], f'Неверный результат выборки через CTE: {rows}'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nassert 'WITH' in sql.upper(), 'Запрос обязан использовать CTE (WITH)'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE employees (id INT, name TEXT, department TEXT, salary REAL)')\nconn.executemany('INSERT INTO employees VALUES (?, ?, ?, ?)', [\n    (1, 'Alice', 'IT', 80000.0),\n    (2, 'Bob', 'IT', 120000.0),\n    (3, 'Charlie', 'HR', 60000.0),\n    (4, 'Dave', 'HR', 95000.0),\n    (5, 'Eve', 'HR', 55000.0)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(2, 'Bob', 120000.0), (4, 'Dave', 95000.0)], f'Неверный результат выборки через CTE: {rows}'\nassert rows[0][1] == 'Bob'\nassert rows[1][1] == 'Dave'\nconn.execute(\"INSERT INTO employees VALUES (6, 'Frank', 'Sales', 70000.0)\")\nassert conn.execute(sql).fetchall() == [(2, 'Bob', 120000.0), (4, 'Dave', 95000.0)]\nassert 'GROUP BY department' in sql\nassert 'AVG(salary)' in sql\n",
     "code": "sql = '''\nWITH dept_avg AS (\n    SELECT department, AVG(salary) AS avg_sal\n    FROM employees\n    GROUP BY department\n)\nSELECT e.id, e.name, e.salary\nFROM employees e\nJOIN dept_avg d\n    ON e.department = d.department\nWHERE e.salary > d.avg_sal\nORDER BY e.id;\n'''\n",
     "skillId": "5.2.1",
     "noteId": "К-129",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "CTE сначала вычисляет среднюю зарплату по отделу, затем сравнивает с ней каждую строку. Такой разрыв этапов делает отчёт читаемым; ошибка — сравнить с общей средней по компании.",
+    "socraticSteps": [
+      "По какой группе считается среднее?",
+      "Как связать среднее с исходным сотрудником?",
+      "Как оставить только значения выше среднего?"
+    ]
   },
   {
     "id": 115,
@@ -423,13 +473,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, COUNT(*) AS total_orders FROM orders GROUP BY user_id ORDER BY total_orders DESC\"\"\"\n",
     "hint": "Шаг 1: Какие два поля должны присутствовать в выборке: идентификатор клиента user_id и агрегатное количество заказов COUNT(*)?\n\nШаг 2: Какая клауза объединяет строки с одинаковым значением user_id в единую группу?\n\nШаг 3: Как задать порядок следования строк по убыванию вычисленного псевдонима total_orders?\n\nШаг 4: Сохраните итоговый SQL-запрос в строковую переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 3)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 3), (2, 2), (3, 1)], 'Неверный результат группировки и сортировки заказов'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 3)\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 3), (2, 2), (3, 1)], 'Неверный результат группировки и сортировки заказов'\nassert rows[0][1] > rows[1][1]\nassert rows[-1] == (3, 1)\nconn.execute('INSERT INTO orders VALUES (7, 4)')\nassert (4, 1) in conn.execute(sql).fetchall()\nassert len(conn.execute(sql).fetchall()) == 4\nassert 'GROUP BY' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT user_id, COUNT(*) AS total_orders FROM orders GROUP BY user_id ORDER BY total_orders DESC\"\"\"\n",
     "skillId": "5.1.1",
     "noteId": "К-124",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "GROUP BY собирает заказы по клиенту, COUNT считает строки, а ORDER BY показывает лидеров. Это основа отчётов активности; ошибка — сортировать до агрегации или выбрать поле вне группы.",
+    "socraticSteps": [
+      "Какая колонка определяет группу?",
+      "Что именно считает COUNT?",
+      "На каком этапе задаётся порядок групп?"
+    ]
   },
   {
     "id": 126,
@@ -459,13 +514,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id HAVING COUNT(*) > 5 ORDER BY order_count DESC\"\"\"\n",
     "hint": "Шаг 1: Какая секция группирует строки таблицы по клиенту?\n\nШаг 2: В чём принципиальное различие между WHERE (фильтрация строк до агрегации) и HAVING (фильтрация агрегированных групп)?\n\nШаг 3: Как отфильтровать только группы, у которых вычисленный счётчик строго больше пяти?\n\nШаг 4: Добавьте сортировку по убыванию количества заказов и сохраните запрос в переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (i, 1) for i in range(1, 7)] + [(i, 2) for i in range(7, 10)]\n)\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 6)], 'HAVING обязан отсеять клиента с 3 заказами и оставить только клиента с 6 заказами'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (i, 1) for i in range(1, 7)] + [(i, 2) for i in range(7, 10)]\n)\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 6)], 'HAVING обязан отсеять клиента с 3 заказами и оставить только клиента с 6 заказами'\nassert rows[0] == (1, 6)\nassert len(rows) == 1\nconn.execute('INSERT INTO orders VALUES (10, 2)')\nassert conn.execute(sql).fetchall() == [(1, 6)]\nassert 'HAVING' in sql.upper()\nassert 'COUNT' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id HAVING COUNT(*) > 5 ORDER BY order_count DESC\"\"\"\n",
     "skillId": "5.1.1",
     "noteId": "К-124",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "HAVING фильтрует уже сформированные группы по их агрегатам. Он оставляет клиентов с числом заказов выше порога; типичная ошибка — поместить условие COUNT в WHERE.",
+    "socraticSteps": [
+      "Когда появляется результат COUNT?",
+      "Как отфильтровать целую группу?",
+      "Почему WHERE не подходит для агрегата?"
+    ]
   },
   {
     "id": 130,
@@ -477,13 +537,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, created_at, LAG(created_at) OVER (PARTITION BY user_id ORDER BY created_at) AS prev_order_date FROM orders\"\"\"\n",
     "hint": "Шаг 1: Какая оконная функция возвращает значение из предшествующей строки партиции?\n\nШаг 2: Как в секции OVER ограничить расчет рамками одного пользователя user_id с сортировкой по времени?\n\nШаг 3: Присвойте вычисленному значению алиас prev_order_date.\n\nШаг 4: Соберите итоговый запрос и сохраните его в переменной sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (user_id INT, created_at TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (1, '2026-01-01'), (1, '2026-01-05'), (2, '2026-01-02')\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, '2026-01-01', None), (1, '2026-01-05', '2026-01-01'), (2, '2026-01-02', None)], 'Неверный результат функции LAG()'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (user_id INT, created_at TEXT)')\nconn.executemany('INSERT INTO orders VALUES (?, ?)', [\n    (1, '2026-01-01'), (1, '2026-01-05'), (2, '2026-01-02')\n])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, '2026-01-01', None), (1, '2026-01-05', '2026-01-01'), (2, '2026-01-02', None)], 'Неверный результат функции LAG()'\nassert rows[0][2] is None\nassert rows[1][2] == '2026-01-01'\nassert rows[2][2] is None\nconn.execute(\"INSERT INTO orders VALUES (1, '2026-01-10')\")\nassert any(row[0] == 1 and row[2] == '2026-01-05' for row in conn.execute(sql).fetchall())\nassert 'PARTITION BY' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT user_id, created_at, LAG(created_at) OVER (PARTITION BY user_id ORDER BY created_at) AS prev_order_date FROM orders\"\"\"\n",
     "skillId": "5.2.2",
     "noteId": "К-131",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "LAG возвращает значение предыдущей строки внутри окна и оставляет NULL для первого заказа клиента. Это помогает считать интервалы и повторные покупки; ошибка — не задать разделение и смешать клиентов.",
+    "socraticSteps": [
+      "Предыдущей относительно какого порядка?",
+      "Где должна начинаться новая история?",
+      "Что ожидается у первой строки группы?"
+    ]
   },
   {
     "id": 134,
@@ -585,13 +650,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT amount, 'card' AS source FROM card_transactions UNION ALL SELECT amount, 'crypto' AS source FROM crypto_transactions ORDER BY amount DESC\"\"\"\n",
     "hint": "Шаг 1: В чём отличие UNION ALL от UNION по отношению к дубликатам и скорости выполнения?\n\nШаг 2: Как составить запрос выборки amount со статическим строковым полем источника из card_transactions?\n\nШаг 3: Как объединить его со вторым запросом к crypto_transactions через оператор UNION ALL?\n\nШаг 4: Добавьте финальную сортировку по сумме по убыванию и сохраните текст запроса в sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE card_transactions (amount REAL)')\nconn.execute('CREATE TABLE crypto_transactions (amount REAL)')\nconn.execute('INSERT INTO card_transactions VALUES (100.0), (300.0)')\nconn.execute('INSERT INTO crypto_transactions VALUES (500.0), (200.0)')\nrows = conn.execute(sql).fetchall()\nassert rows == [(500.0, 'crypto'), (300.0, 'card'), (200.0, 'crypto'), (100.0, 'card')], 'UNION ALL должен объединить и отсортировать транзакции'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE card_transactions (amount REAL)')\nconn.execute('CREATE TABLE crypto_transactions (amount REAL)')\nconn.execute('INSERT INTO card_transactions VALUES (100.0), (300.0)')\nconn.execute('INSERT INTO crypto_transactions VALUES (500.0), (200.0)')\nrows = conn.execute(sql).fetchall()\nassert rows == [(500.0, 'crypto'), (300.0, 'card'), (200.0, 'crypto'), (100.0, 'card')], 'UNION ALL должен объединить и отсортировать транзакции'\nassert len(rows) == 4\nassert rows[0][1] == 'crypto'\nassert rows[-1][1] == 'card'\nconn.execute('INSERT INTO card_transactions VALUES (500.0)')\nassert (500.0, 'card') in conn.execute(sql).fetchall()\nassert 'UNION ALL' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT amount, 'card' AS source FROM card_transactions UNION ALL SELECT amount, 'crypto' AS source FROM crypto_transactions ORDER BY amount DESC\"\"\"\n",
     "skillId": "5.2.1",
     "noteId": "К-129",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "UNION ALL складывает два совместимых потока и сохраняет дубликаты, после чего общий ORDER BY формирует выдачу. Это важно для аудита событий; ошибка — использовать UNION и потерять повтор.",
+    "socraticSteps": [
+      "Какие столбцы должны совпадать по форме?",
+      "Нужно ли сохранять одинаковые суммы?",
+      "Где сортировать общий результат?"
+    ]
   },
   {
     "id": 169,
@@ -603,13 +673,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nWITH RECURSIVE CategoryTree AS (\n    SELECT id, name, 0 AS depth\n    FROM categories\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.id, c.name, tree.depth + 1\n    FROM categories c\n    JOIN CategoryTree tree\n        ON c.parent_id = tree.id\n)\nSELECT id, name, depth\nFROM CategoryTree\nORDER BY depth, id;\n'''\n",
     "hint": "Шаг 1: Сформулируйте якорный (базовый) запрос для корневых элементов WHERE parent_id IS NULL со стартовой глубиной 0 AS depth.\n\nШаг 2: Объедините его через UNION ALL с рекурсивным запросом, соединяющим categories c и рекурсивный CTE по c.parent_id = tree.id.\n\nШаг 3: В рекурсивной части увеличьте глубину tree.depth + 1.\n\nШаг 4: Выберите итоговые столбцы id, name, depth из сформированного рекурсивного CTE.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nassert 'WITH' in sql.upper() and 'RECURSIVE' in sql.upper(), 'Запрос обязан использовать WITH RECURSIVE'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE categories (id INT, parent_id INT, name TEXT)')\nconn.executemany('INSERT INTO categories VALUES (?, ?, ?)', [\n    (1, None, 'Root'),\n    (2, 1, 'Laptops'),\n    (3, 1, 'Phones'),\n    (4, 2, 'Gaming Laptops')\n])\nrows = conn.execute(sql).fetchall()\nexpected = [(1, 'Root', 0), (2, 'Laptops', 1), (3, 'Phones', 1), (4, 'Gaming Laptops', 2)]\nsorted_rows = sorted(rows, key=lambda r: (r[2], r[0]))\nassert sorted_rows == expected, f'Неверный результат обхода дерева через WITH RECURSIVE: {rows}'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nassert 'WITH' in sql.upper() and 'RECURSIVE' in sql.upper(), 'Запрос обязан использовать WITH RECURSIVE'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE categories (id INT, parent_id INT, name TEXT)')\nconn.executemany('INSERT INTO categories VALUES (?, ?, ?)', [\n    (1, None, 'Root'),\n    (2, 1, 'Laptops'),\n    (3, 1, 'Phones'),\n    (4, 2, 'Gaming Laptops')\n])\nrows = conn.execute(sql).fetchall()\nexpected = [(1, 'Root', 0), (2, 'Laptops', 1), (3, 'Phones', 1), (4, 'Gaming Laptops', 2)]\nsorted_rows = sorted(rows, key=lambda r: (r[2], r[0]))\nassert sorted_rows == expected, f'Неверный результат обхода дерева через WITH RECURSIVE: {rows}'\nassert rows[0][2] == 0\nassert rows[-1][2] == 2\nassert len(rows) == 4\nconn.execute(\"INSERT INTO categories VALUES (5, 4, 'SSD')\")\nassert conn.execute(sql).fetchall()[-1] == (5, 'SSD', 3)\nassert 'UNION ALL' in sql.upper()\n",
     "code": "sql = '''\nWITH RECURSIVE CategoryTree AS (\n    SELECT id, name, 0 AS depth\n    FROM categories\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.id, c.name, tree.depth + 1\n    FROM categories c\n    JOIN CategoryTree tree\n        ON c.parent_id = tree.id\n)\nSELECT id, name, depth\nFROM CategoryTree\nORDER BY depth, id;\n'''\n",
     "skillId": "5.2.1",
     "noteId": "К-129",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Рекурсивный CTE начинает с корней и повторяет соединение с дочерними узлами, наращивая глубину. Так строится дерево категорий; ошибка — перепутать направление связи или забыть базовый случай.",
+    "socraticSteps": [
+      "Какие строки являются корнями?",
+      "Как найти непосредственного ребёнка?",
+      "Откуда берётся глубина следующего уровня?"
+    ]
   },
   {
     "id": 171,
@@ -711,13 +786,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"\n",
     "solution": "sql = \"SELECT u.name, o.id AS order_id, p.title AS product_name FROM users u JOIN orders o ON u.id = o.user_id JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE u.id = 42\"\n",
     "hint": "Шаг 1: Какие таблицы связывают пользователя с купленными товарами через цепочку внешних ключей?\n\nШаг 2: Как последовательно соединить users ➔ orders ➔ order_items ➔ products через JOIN ... ON?\n\nШаг 3: Как добавить предикат фильтрации WHERE u.id = 42?\n\nШаг 4: Укажите необходимые столбцы u.name, o.id AS order_id, p.title AS product_name и сохраните запрос в sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, name TEXT)')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.execute('CREATE TABLE order_items (id INT, order_id INT, product_id INT)')\nconn.execute('CREATE TABLE products (id INT, title TEXT)')\nconn.execute('INSERT INTO users VALUES (42, \"Иван\")')\nconn.execute('INSERT INTO orders VALUES (101, 42)')\nconn.execute('INSERT INTO order_items VALUES (1, 101, 501)')\nconn.execute('INSERT INTO products VALUES (501, \"Ноутбук\")')\nrows = conn.execute(sql).fetchall()\nassert rows == [('Иван', 101, 'Ноутбук')], 'Тройной JOIN обязан вернуть имя пользователя, id заказа и название товара'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, name TEXT)')\nconn.execute('CREATE TABLE orders (id INT, user_id INT)')\nconn.execute('CREATE TABLE order_items (id INT, order_id INT, product_id INT)')\nconn.execute('CREATE TABLE products (id INT, title TEXT)')\nconn.execute('INSERT INTO users VALUES (42, \"Иван\")')\nconn.execute('INSERT INTO orders VALUES (101, 42)')\nconn.execute('INSERT INTO order_items VALUES (1, 101, 501)')\nconn.execute('INSERT INTO products VALUES (501, \"Ноутбук\")')\nrows = conn.execute(sql).fetchall()\nassert rows == [('Иван', 101, 'Ноутбук')], 'Тройной JOIN обязан вернуть имя пользователя, id заказа и название товара'\nassert len(rows) == 1\nassert rows[0][1] == 101\nconn.execute(\"INSERT INTO users VALUES (7, 'Олег')\")\nassert conn.execute(sql).fetchall() == [('Иван', 101, 'Ноутбук')]\nassert 'JOIN orders' in sql\nassert 'JOIN products' in sql\n",
     "code": "sql = \"SELECT u.name, o.id AS order_id, p.title AS product_name FROM users u JOIN orders o ON u.id = o.user_id JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE u.id = 42\"\n",
     "skillId": "5.1.2",
     "noteId": "К-126",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Цепочка JOIN связывает пользователя с заказом, строкой заказа и товаром, сохраняя предметные поля в одном результате. В проде это основа детализации покупки; ошибка — соединить не те внешние ключи.",
+    "socraticSteps": [
+      "Какие ключи связывают соседние таблицы?",
+      "Где находится название товара?",
+      "Как ограничить результат нужным пользователем?"
+    ]
   },
   {
     "id": 200,
@@ -729,13 +809,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"\n",
     "solution": "sql = \"\"\"SELECT COALESCE(SUM(bonus), 0) AS total_bonus FROM users\"\"\"\n",
     "hint": "Шаг 1: Какое значение возвращает агрегатная функция SUM при суммировании столбца, содержащего значения NULL?\n\nШаг 2: Как функция COALESCE возвращает первый не-NULL аргумент из переданного списка?\n\nШаг 3: Как обернуть сумму в COALESCE для подстановки нуля в случае отсутствия данных?\n\nШаг 4: Присвойте результат псевдониму total_bonus и сохраните запрос в переменную sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, bonus REAL)')\n# 1) Проверка на пустой таблице: SUM возвращает NULL, а COALESCE обязан вернуть 0\nres_empty = conn.execute(sql).fetchone()[0]\nassert res_empty == 0, f'COALESCE обязан возвращать 0 на пустой таблице, получено {res_empty}'\n# 2) Проверка с данными\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, None), (2, 50.0)])\nres = conn.execute(sql).fetchone()[0]\nassert res == 50.0, 'Ожидалась сумма 50.0'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INT, bonus REAL)')\n# 1) Проверка на пустой таблице: SUM возвращает NULL, а COALESCE обязан вернуть 0\nres_empty = conn.execute(sql).fetchone()[0]\nassert res_empty == 0, f'COALESCE обязан возвращать 0 на пустой таблице, получено {res_empty}'\n# 2) Проверка с данными\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, None), (2, 50.0)])\nres = conn.execute(sql).fetchone()[0]\nassert res == 50.0, 'Ожидалась сумма 50.0'\nassert res_empty == 0\nassert res == 50.0\nconn.execute('INSERT INTO users VALUES (?, ?)', (3, 25.0))\nassert conn.execute(sql).fetchone()[0] == 75.0\nassert 'COALESCE' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT COALESCE(SUM(bonus), 0) AS total_bonus FROM users\"\"\"\n",
     "skillId": "5.1.1",
     "noteId": "К-124",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "COALESCE заменяет NULL от SUM на ноль, поэтому отчёт корректен даже при пустой таблице или пропусках. В проде это стабилизирует API-ответ; ошибка — отдать NULL клиенту вместо числа.",
+    "socraticSteps": [
+      "Что возвращает SUM без строк?",
+      "Как обработать пропуск отдельного бонуса?",
+      "Какое значение безопасно показать клиенту?"
+    ]
   },
   {
     "id": 208,
@@ -747,13 +832,18 @@
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT day, SUM(amount) OVER (ORDER BY day) AS running_total FROM transactions\"\"\"\n",
     "hint": "Шаг 1: Какое поле таблицы представляет порядковый номер дня для сортировки?\n\nШаг 2: Как применить агрегатную функцию SUM(amount) в оконном режиме OVER (ORDER BY day)?\n\nШаг 3: Почему окно с сортировкой без явного фрейма по умолчанию считает нарастающий итог от начала раздела?\n\nШаг 4: Присвойте результат псевдониму running_total и сохраните текст запроса в sql.",
-    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE transactions (day INT, amount REAL)')\nconn.executemany('INSERT INTO transactions VALUES (?, ?)', [(1, 100.0), (2, 200.0), (3, 150.0)])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 100.0), (2, 300.0), (3, 450.0)], 'Неверный расчет нарастающего итога running_total'\n",
+    "tests": "import sqlite3\nassert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE transactions (day INT, amount REAL)')\nconn.executemany('INSERT INTO transactions VALUES (?, ?)', [(1, 100.0), (2, 200.0), (3, 150.0)])\nrows = conn.execute(sql).fetchall()\nassert rows == [(1, 100.0), (2, 300.0), (3, 450.0)], 'Неверный расчет нарастающего итога running_total'\nassert rows[0][1] == 100.0\nassert rows[1][1] == 300.0\nassert rows[2][1] == 450.0\nconn.execute('INSERT INTO transactions VALUES (?, ?)', (4, -50.0))\nassert conn.execute(sql).fetchall()[-1] == (4, 400.0)\nassert 'OVER' in sql.upper()\n",
     "code": "sql = \"\"\"SELECT day, SUM(amount) OVER (ORDER BY day) AS running_total FROM transactions\"\"\"\n",
     "skillId": "5.2.2",
     "noteId": "К-131",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Оконная SUM накапливает сумму в порядке дня, не схлопывая строки в одну. Это используется для баланса и оборота; ошибка — забыть ORDER BY и получить неупорядоченный итог.",
+    "socraticSteps": [
+      "Как сохранить каждую дневную строку?",
+      "В каком порядке накапливать сумму?",
+      "Какая функция формирует накопленное значение?"
+    ]
   },
   {
     "id": 211,
@@ -801,13 +891,18 @@
     "initialCode": "def execute_with_retry(conn, func, max_retries=3):\n    pass\n",
     "solution": "def execute_with_retry(conn, func, max_retries=3):\n    for attempt in range(max_retries):\n        try:\n            return func()\n        except Exception as e:\n            pgcode = getattr(e, 'pgcode', None)\n            if pgcode in ('40001', '40P01'):\n                conn.rollback()\n                if attempt == max_retries - 1:\n                    raise\n            else:\n                raise\n",
     "hint": "Шаг 1: Почему после ошибки 40001 или 40P01 соединение переходит в состояние InFailedSqlTransaction и требует явного conn.rollback()?\n\nШаг 2: Организуйте цикл от 0 до max_retries для повторного вызова целевой функции func().\n\nШаг 3: Перехватывайте ошибку базы данных, проверяйте pgcode in ('40001', '40P01'), откатывайте транзакцию через conn.rollback() и делайте попытку заново.\n\nШаг 4: При превышении лимита попыток пробросьте исходное исключение (raise).",
-    "tests": "assert 'execute_with_retry' in globals() and callable(execute_with_retry)\nclass FakeDBError(Exception):\n    def __init__(self, code):\n        self.pgcode = code\n\nclass MockConn:\n    def __init__(self):\n        self.rollbacks = 0\n    def rollback(self):\n        self.rollbacks += 1\n\nconn = MockConn()\nstate = {'calls': 0}\ndef flaky_func():\n    state['calls'] += 1\n    if state['calls'] < 3:\n        raise FakeDBError('40001')\n    return 'success'\n\nres = execute_with_retry(conn, flaky_func, max_retries=3)\nassert res == 'success', 'Функция должна успешно выполниться на 3 попытке'\nassert conn.rollbacks == 2, 'Перед каждой повторной попыткой обязан вызываться conn.rollback()'\n",
+    "tests": "assert 'execute_with_retry' in globals() and callable(execute_with_retry)\nclass FakeDBError(Exception):\n    def __init__(self, code):\n        self.pgcode = code\n\nclass MockConn:\n    def __init__(self):\n        self.rollbacks = 0\n    def rollback(self):\n        self.rollbacks += 1\n\nconn = MockConn()\nstate = {'calls': 0}\ndef flaky_func():\n    state['calls'] += 1\n    if state['calls'] < 3:\n        raise FakeDBError('40001')\n    return 'success'\n\nres = execute_with_retry(conn, flaky_func, max_retries=3)\nassert res == 'success', 'Функция должна успешно выполниться на 3 попытке'\nassert conn.rollbacks == 2, 'Перед каждой повторной попыткой обязан вызываться conn.rollback()'\nstate['calls'] = 0\nconn2 = MockConn()\ndef always_conflict():\n    state['calls'] += 1\n    raise FakeDBError('40001')\ntry: execute_with_retry(conn2, always_conflict, max_retries=2)\nexcept FakeDBError: pass\nassert state['calls'] == 2\nassert conn2.rollbacks == 2\nstate['calls'] = 0\ntry: execute_with_retry(MockConn(), lambda: (_ for _ in ()).throw(FakeDBError('23505')), max_retries=3)\nexcept FakeDBError: pass\nassert state['calls'] == 0\n",
     "code": "def execute_with_retry(conn, func, max_retries=3):\n    for attempt in range(max_retries):\n        try:\n            return func()\n        except Exception as e:\n            pgcode = getattr(e, 'pgcode', None)\n            if pgcode in ('40001', '40P01'):\n                conn.rollback()\n                if attempt == max_retries - 1:\n                    raise\n            else:\n                raise\n",
     "skillId": "5.4.1",
     "noteId": "К-139",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Повторная попытка уместна для конфликтов сериализации, но перед ней нужен rollback. Ограничение числа попыток защищает сервис от зависания; ошибка — повторять любую ошибку базы без проверки кода.",
+    "socraticSteps": [
+      "Какие ошибки действительно временные?",
+      "Что очистить перед новой попыткой?",
+      "Как остановить бесконечные повторы?"
+    ]
   },
   {
     "id": 215,
@@ -873,13 +968,18 @@
     "initialCode": "class Transaction:\n    def __init__(self, conn):\n        pass\n    def __enter__(self):\n        pass\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        pass\n",
     "solution": "class Transaction:\n    def __init__(self, conn):\n        self.conn = conn\n\n    def __enter__(self):\n        return self.conn\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            self.conn.rollback()\n        else:\n            self.conn.commit()\n",
     "hint": "Шаг 1: Какую сигнатуру имеют специальные методы контекстного менеджера __enter__(self) и __exit__(self, exc_type, exc_val, exc_tb)?\n\nШаг 2: Что должен делать метод __enter__: начинать транзакцию (например, self.conn.execute('BEGIN TRANSACTION') или возвращать само соединение)?\n\nШаг 3: Какое условие в __exit__ свидетельствует об ошибке (exc_type is not None) и требует вызова self.conn.rollback()?\n\nШаг 4: Как в методе __exit__ зафиксировать изменения self.conn.commit() при безаварийном выполнении блока with?",
-    "tests": "import sqlite3\nassert 'Transaction' in globals() and isinstance(Transaction, type)\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE t (x INT)')\nwith Transaction(conn):\n    conn.execute('INSERT INTO t VALUES (42)')\nassert conn.execute('SELECT COUNT(*) FROM t').fetchone()[0] == 1\ntry:\n    with Transaction(conn):\n        conn.execute('INSERT INTO t VALUES (99)')\n        raise ValueError('boom')\nexcept ValueError:\n    pass\nassert conn.execute('SELECT COUNT(*) FROM t').fetchone()[0] == 1, 'Транзакция при исключении обязана откатиться'\n",
+    "tests": "import sqlite3\nassert 'Transaction' in globals() and isinstance(Transaction, type)\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE t (x INT)')\nwith Transaction(conn):\n    conn.execute('INSERT INTO t VALUES (42)')\nassert conn.execute('SELECT COUNT(*) FROM t').fetchone()[0] == 1\ntry:\n    with Transaction(conn):\n        conn.execute('INSERT INTO t VALUES (99)')\n        raise ValueError('boom')\nexcept ValueError:\n    pass\nassert conn.execute('SELECT COUNT(*) FROM t').fetchone()[0] == 1, 'Транзакция при исключении обязана откатиться'\nassert Transaction(conn).__enter__() is conn\nwith Transaction(conn) as entered:\n    assert entered is conn\nconn.execute('INSERT INTO t VALUES (7)')\nconn.commit()\nassert conn.execute('SELECT COUNT(*) FROM t').fetchone()[0] == 2\nassert Transaction(conn).__exit__(None, None, None) is None\n",
     "code": "class Transaction:\n    def __init__(self, conn):\n        self.conn = conn\n\n    def __enter__(self):\n        return self.conn\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            self.conn.rollback()\n        else:\n            self.conn.commit()\n",
     "skillId": "5.1.3",
     "noteId": "К-128",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Контекстный менеджер фиксирует транзакцию при нормальном выходе и откатывает её при исключении. Это единая граница целостности для кода приложения; ошибка — выполнить commit после сбоя или подавить исключение.",
+    "socraticSteps": [
+      "Что означает нормальный выход из блока?",
+      "Когда нужен rollback?",
+      "Почему исключение должно продолжить распространение?"
+    ]
   },
   {
     "id": 324,
