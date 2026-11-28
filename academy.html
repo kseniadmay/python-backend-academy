@@ -59992,6 +59992,43 @@ function isDeckAllowedInSrsQueue(deckId, cardKey){
   return false;
 }
 
+function isNoteAllowedInSrsQueue(noteId){
+  const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
+  if(!p) return true;
+  const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
+  const allowed = Array.isArray(ui.noteSrsAllowedEchelons)
+    ? ui.noteSrsAllowedEchelons
+    : (Array.isArray(p.noteSrsAllowedEchelons) ? p.noteSrsAllowedEchelons : [1, 2]);
+  if(!allowed.length) return true;
+  if(!window.__noteTierCache) window.__noteTierCache = {};
+  let tier = window.__noteTierCache[noteId];
+  if(typeof tier === 'undefined'){
+    tier = null;
+    if(typeof HR_NOTES !== 'undefined' && Array.isArray(HR_NOTES) && HR_NOTES.some(note => note && note.id === noteId)){
+      tier = 1;
+    } else {
+      const skills = new Map();
+      const addSkill = sk => {
+        if(sk && Array.isArray(sk.kIds) && sk.kIds.includes(noteId) && sk.id) skills.set(sk.id, sk);
+      };
+      if(typeof PY_SKILLS_BY_ID !== 'undefined' && PY_SKILLS_BY_ID){
+        Object.keys(PY_SKILLS_BY_ID).forEach(id => addSkill(PY_SKILLS_BY_ID[id]));
+      }
+      if(typeof ALL_UNITS_COMBINED !== 'undefined' && Array.isArray(ALL_UNITS_COMBINED)){
+        ALL_UNITS_COMBINED.forEach(unit => (unit && Array.isArray(unit.skills) ? unit.skills : []).forEach(addSkill));
+      }
+      const tiers = Array.from(skills.values()).map(sk => getEffectiveSkillTier(sk.id));
+      tier = tiers.length ? Math.min(...tiers) : null;
+    }
+    window.__noteTierCache[noteId] = tier;
+  }
+  if(tier === null) return false;
+  if(allowed.includes(tier)) return true;
+  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const entry = (typeof state !== 'undefined' && state.noteSrs) ? state.noteSrs[noteId] : null;
+  return cutoffTs > 0 && Boolean(entry && Number(entry.reviewedAt) >= cutoffTs);
+}
+
 const _rawDueQueue = (_isSameDay && Array.isArray(_initCardsPos.dueQueue) && _initCardsPos.dueQueue.length > 0 && !_initCardsPos.completed)
 
   ? (function(){
@@ -60327,11 +60364,11 @@ function collectDueNotesQueue(){
 
   const stats = getNoteSpacedRepetitionStats();
 
-  const dueQueue = stats.dueNotes || [];
+  const dueQueue = (stats.dueNotes || []).filter(item => item && isNoteAllowedInSrsQueue(item.noteId));
 
   const forcedId = (typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.forcedNoteId && typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]) ? cardsHubState.forcedNoteId : null;
 
-  if(forcedId){
+  if(forcedId && isNoteAllowedInSrsQueue(forcedId)){
 
     return [Object.assign({}, (typeof getNoteSrsInfo === 'function' ? getNoteSrsInfo(forcedId) : null) || { noteId: forcedId, step: 0, interval: 1, nextInterval: 3, jumpInterval: 7, isDue: true }, {
 
@@ -60386,18 +60423,13 @@ function getSrsDailyProgressData(){
   let notesDoneToday = 0;
 
   if(state.noteSrs && typeof state.noteSrs === 'object'){
-
-    Object.values(state.noteSrs).forEach(item => {
-
-      if(item && (item.lastReview === today || item.lastXpDate === today)) notesDoneToday++;
-
+    Object.keys(state.noteSrs).forEach(noteId => {
+      const item = state.noteSrs[noteId];
+      if(isNoteAllowedInSrsQueue(noteId) && item && (item.lastReview === today || item.lastXpDate === today)) notesDoneToday++;
     });
-
   }
 
-  
-
-  const cardStats = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
+    const cardStats = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
 
   const noteStats = (typeof getNoteSpacedRepetitionStats === 'function') ? getNoteSpacedRepetitionStats() : { dueCount: 0 };
 
@@ -66755,8 +66787,13 @@ function applyPrivateProfile(profile){
   window.__srsStatsMemo = null;
   window.__srsDailyMemo = null;
   window.__deckTierCache = null;
+  window.__noteSrsStatsMemo = null;
+  window.__noteTierCache = null;
   window.__dueCardsQueueMemo = null;
   window.__thermoCooldownMemo = null;
+  if(typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.forcedNoteId && !isNoteAllowedInSrsQueue(cardsHubState.forcedNoteId)){
+    cardsHubState.forcedNoteId = null;
+  }
   if(typeof cardsHubState !== 'undefined' && cardsHubState && Array.isArray(cardsHubState.dueQueue) && cardsHubState.dueQueue.length > 0){
     cardsHubState.dueQueue = cardsHubState.dueQueue.filter(item => item && isDeckAllowedInSrsQueue(item.deckId, item.deckId + ':' + item.cardIdx));
     if(cardsHubState.duePos >= cardsHubState.dueQueue.length){
@@ -74270,27 +74307,22 @@ function viewNotesSrsHub(noteSrsStats){
 
   const srsGlobalStats = getSpacedRepetitionStats();
 
-  const dueQueue = stats.dueNotes || [];
+  const dueQueue = (stats.dueNotes || []).filter(item => item && isNoteAllowedInSrsQueue(item.noteId));
 
   const forcedId = cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
+  const allowedForcedId = forcedId && isNoteAllowedInSrsQueue(forcedId) ? forcedId : null;
 
-  const activeQueue = forcedId
-
-    ? [Object.assign({}, getNoteSrsInfo(forcedId) || { noteId: forcedId, step: 0, interval: 1, nextInterval: 3, jumpInterval: 7, isDue: true }, {
-
-        title: (ALL_NOTES_COMBINED[forcedId].title || forcedId).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim(),
-
-        noteObj: ALL_NOTES_COMBINED[forcedId]
-
+  const activeQueue = allowedForcedId
+    ? [Object.assign({}, getNoteSrsInfo(allowedForcedId) || { noteId: allowedForcedId, step: 0, interval: 1, nextInterval: 3, jumpInterval: 7, isDue: true }, {
+        title: (ALL_NOTES_COMBINED[allowedForcedId].title || allowedForcedId).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim(),
+        noteObj: ALL_NOTES_COMBINED[allowedForcedId]
       })]
-
     : dueQueue;
-
   const qLen = activeQueue.length;
 
   if(typeof cardsHubState.notePos !== 'number') cardsHubState.notePos = 0;
 
-  const notePos = forcedId ? 0 : Math.min(cardsHubState.notePos, Math.max(0, qLen - 1));
+  const notePos = allowedForcedId ? 0 : Math.min(cardsHubState.notePos, Math.max(0, qLen - 1));
 
   const curItem = (qLen > 0 && notePos < qLen) ? activeQueue[notePos] : null;
 
@@ -75125,7 +75157,7 @@ function getNoteSpacedRepetitionStats(){
 
     const info = getNoteSrsInfo(kId);
 
-    if(!info) return;
+    if(!info || !isNoteAllowedInSrsQueue(kId)) return;
 
     const nObj = ALL_NOTES_COMBINED[kId] || {};
 
@@ -88202,7 +88234,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
   window.addEventListener('load', function(){
 
-    navigator.serviceWorker.register('sw.js?v=133').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=134').then(function(reg){
 
       try { reg.update(); } catch(_e){}
 
