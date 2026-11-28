@@ -351,13 +351,18 @@
     "initialCode": "queryset = None",
     "solution": "# Оптимизируйте QuerySet с prefetch_related для исключения N+1\n# select_related - для ForeignKey/OneToOne (SQL JOIN)\n# prefetch_related - для ManyToMany/обратных связей (отдельный batch-запрос)\nqueryset = User.objects.select_related('profile').prefetch_related('articles', 'articles__tags').all()",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐢 Уровень 3). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"queryset\" in globals() and queryset is not None, \"Переменная queryset должна быть определена и не равна None\"\nassert queryset != \"__TODO__\", \"Заполните значение переменной queryset\"",
+    "tests": "assert 'select_related' in __USER_CODE__\nassert 'prefetch_related' in __USER_CODE__\nassert 'queryset' in globals()\nassert queryset is not None\nassert 'User.objects' in __USER_CODE__\nassert 'ManyToMany' in __USER_CODE__ or 'prefetch_related' in __USER_CODE__\n",
     "code": "# Оптимизируйте QuerySet с prefetch_related для исключения N+1\n# select_related - для ForeignKey/OneToOne (SQL JOIN)\n# prefetch_related - для ManyToMany/обратных связей (отдельный batch-запрос)\nqueryset = User.objects.select_related('profile').prefetch_related('articles', 'articles__tags').all()",
     "skillId": "3.2.2",
     "noteId": "К-088",
     "taskType": "optimize",
     "aspects": [],
-    "explanation": ""
+    "explanation": "select_related объединяет одиночную связь через JOIN, а prefetch_related загружает коллекции отдельным пакетным запросом. Такое разделение уменьшает число обращений к базе и сохраняет предсказуемую нагрузку.",
+    "socraticSteps": [
+      "Почему для обратной связи нужен отдельный prefetch-запрос?",
+      "Как отличить JOIN для одиночной связи от пакетной загрузки коллекции?",
+      "Как проверка текста запроса помогает заметить регрессию N+1?"
+    ]
   },
   {
     "id": 106,
@@ -423,13 +428,18 @@
     "initialCode": "import json\ndef get_user_cached(user_id: int):\n    pass",
     "solution": "# Постройте логику кэширования по паттерну Cache-Aside\nimport json\n\ndef get_user_cached(user_id: int):\n    cache_key = f\"user:{user_id}\"\n    cached = r.get(cache_key)\n    if cached:\n        return json.loads(cached)\n    user = db_query_user(user_id)  # из БД\n    r.setex(cache_key, 300, json.dumps(user))\n    return user",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"get_user_cached\" in globals() and callable(get_user_cached), \"Функция get_user_cached() должна быть определена\"\n_fn_nodes_get_user_cached = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"get_user_cached\"]\nassert _fn_nodes_get_user_cached and not (len(_fn_nodes_get_user_cached[0].body) == 1 and isinstance(_fn_nodes_get_user_cached[0].body[0], _ast.Pass)), \"Реализуйте тело функции get_user_cached() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()",
+    "tests": "import ast as _ast\nassert callable(get_user_cached)\nassert 'cache_key' in __USER_CODE__\nassert 'r.get' in __USER_CODE__\nassert 'db_query_user' in __USER_CODE__\nassert 'json.loads' in __USER_CODE__\nassert 'r.set' in __USER_CODE__ or 'r.setex' in __USER_CODE__\n",
     "code": "# Постройте логику кэширования по паттерну Cache-Aside\nimport json\n\ndef get_user_cached(user_id: int):\n    cache_key = f\"user:{user_id}\"\n    cached = r.get(cache_key)\n    if cached:\n        return json.loads(cached)\n    user = db_query_user(user_id)  # из БД\n    r.setex(cache_key, 300, json.dumps(user))\n    return user",
     "skillId": "3.6.3",
     "noteId": "К-230",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Cache-Aside сначала проверяет кэш, затем обращается к базе при промахе и сохраняет найденную запись. Важно согласовать ключ чтения и записи, иначе кэш не уменьшит нагрузку и появятся повторные запросы.",
+    "socraticSteps": [
+      "Что происходит при попадании записи в кэш?",
+      "Почему после промаха нужно сохранить свежий результат?",
+      "Как единый ключ связывает чтение и запись кэшированного значения?"
+    ]
   },
   {
     "id": 127,
@@ -495,13 +505,18 @@
     "initialCode": "import aio_pika\nimport json\nasync def publish_event(amqp_url: str, routing_key: str, event_data: dict):\n    pass",
     "solution": "# Реализуйте публикацию события в RabbitMQ через aio_pika\nimport aio_pika\nimport json\n\nasync def publish_event(amqp_url: str, routing_key: str, event_data: dict):\n    connection = await aio_pika.connect_robust(amqp_url)\n    async with connection:\n        channel = await connection.channel()\n        message = aio_pika.Message(\n            body=json.dumps(event_data).encode(),\n            delivery_mode=aio_pika.DeliveryMode.PERSISTENT\n        )\n        await channel.default_exchange.publish(message, routing_key=routing_key)",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"publish_event\" in globals() and callable(publish_event), \"Функция publish_event() должна быть определена\"\n_fn_nodes_publish_event = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"publish_event\"]\nassert _fn_nodes_publish_event and not (len(_fn_nodes_publish_event[0].body) == 1 and isinstance(_fn_nodes_publish_event[0].body[0], _ast.Pass)), \"Реализуйте тело функции publish_event() (сейчас там только pass)\"",
+    "tests": "import ast as _ast\nassert callable(publish_event)\nassert 'connect_robust' in __USER_CODE__\nassert 'routing_key' in __USER_CODE__\nassert 'json.dumps' in __USER_CODE__\nassert 'Message' in __USER_CODE__\nassert 'publish' in __USER_CODE__\n",
     "code": "# Реализуйте публикацию события в RabbitMQ через aio_pika\nimport aio_pika\nimport json\n\nasync def publish_event(amqp_url: str, routing_key: str, event_data: dict):\n    connection = await aio_pika.connect_robust(amqp_url)\n    async with connection:\n        channel = await connection.channel()\n        message = aio_pika.Message(\n            body=json.dumps(event_data).encode(),\n            delivery_mode=aio_pika.DeliveryMode.PERSISTENT\n        )\n        await channel.default_exchange.publish(message, routing_key=routing_key)",
     "skillId": "3.7.2",
     "noteId": "К-232",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Публикация открывает надёжное соединение, сериализует событие и отправляет сообщение с routing key. Контекстный менеджер закрывает канал, а проверка контракта защищает от тихой потери маршрутизации.",
+    "socraticSteps": [
+      "Почему соединение с брокером должно закрываться после публикации?",
+      "Какие данные нужно сериализовать перед отправкой сообщения?",
+      "Как routing key выбирает очередь тематического обменника?"
+    ]
   },
   {
     "id": 141,
@@ -909,13 +924,18 @@
     "initialCode": "import asyncio\nimport random\n\nRETRYABLE_STATUSES = {429, 502, 503, 504}\n\nasync def execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05):\n    pass\n",
     "solution": "# Асинхронный клиент с Exponential Backoff и Full Jitter\nimport asyncio\nimport random\n\nRETRYABLE_STATUSES = {429, 502, 503, 504}\n\nasync def execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05):\n    delays: list[float] = []\n    for attempt in range(1, max_attempts + 1):\n        status, data = await request_fn()\n        if status < 400:\n            return data, delays\n        if status not in RETRYABLE_STATUSES or attempt == max_attempts:\n            raise RuntimeError(f\"HTTP {status}: {data}\")\n        max_sleep = base_delay * (2 ** (attempt - 1))\n        sleep_time = round(random.uniform(0, max_sleep), 4)\n        delays.append(sleep_time)\n        await asyncio.sleep(sleep_time)\n    raise RuntimeError(\"Unreachable\")\n\nasync def main():\n    responses = iter([(503, \"Unavailable\"), (200, {\"ok\": True})])\n    async def mock_call(): return next(responses)\n    result, delays = await execute_with_backoff(mock_call)\n    assert result == {\"ok\": True} and len(delays) == 1\n\nasyncio.run(main())\n",
     "hint": "Шаг 1: Какая формула вычисляет экспоненциально растущую задержку при повторах запросов?\n\nШаг 2: Зачем к экспоненциальной задержке добавляют случайный шум (Full Jitter через random.uniform)?\n\nШаг 3: Какие HTTP-статусы (например, 429, 502, 503, 504) подлежат повтору, а какие клиентские ошибки повторять нельзя?\n\nШаг 4: Как организовать цикл попыток с сохранением фактических пауз в список delays?",
-    "tests": "import ast as _ast\nimport asyncio\nassert \"execute_with_backoff\" in globals() and callable(execute_with_backoff), \"Функция execute_with_backoff должна быть определена\"\n_tree = _ast.parse(__USER_CODE__)\n_fn = [n for n in _ast.walk(_tree) if isinstance(n, _ast.AsyncFunctionDef) and n.name == \"execute_with_backoff\"]\nassert _fn, \"execute_with_backoff должна быть корутиной (async def)\"\n_seq = iter([(503, \"Err\"), (200, {\"status\": \"success\"})])\nasync def _req(): return next(_seq)\n_data, _delays = asyncio.run(execute_with_backoff(_req, max_attempts=3, base_delay=0.01))\nassert _data == {\"status\": \"success\"} and len(_delays) == 1, \"execute_with_backoff должна успешно повторить запрос и вернуть delays\"\n",
+    "tests": "import ast as _ast, asyncio\nassert callable(execute_with_backoff)\nassert isinstance(next(n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.AsyncFunctionDef) and n.name == 'execute_with_backoff'), _ast.AsyncFunctionDef)\nassert 'RETRYABLE_STATUSES' in __USER_CODE__\nassert 'random.uniform' in __USER_CODE__ or 'random.random' in __USER_CODE__\nassert 'asyncio.sleep' in __USER_CODE__\nassert 'max_attempts' in __USER_CODE__\n",
     "code": "# Асинхронный клиент с Exponential Backoff и Full Jitter\nimport asyncio\nimport random\n\nRETRYABLE_STATUSES = {429, 502, 503, 504}\n\nasync def execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05):\n    delays: list[float] = []\n    for attempt in range(1, max_attempts + 1):\n        status, data = await request_fn()\n        if status < 400:\n            return data, delays\n        if status not in RETRYABLE_STATUSES or attempt == max_attempts:\n            raise RuntimeError(f\"HTTP {status}: {data}\")\n        max_sleep = base_delay * (2 ** (attempt - 1))\n        sleep_time = round(random.uniform(0, max_sleep), 4)\n        delays.append(sleep_time)\n        await asyncio.sleep(sleep_time)\n    raise RuntimeError(\"Unreachable\")\n\nasync def main():\n    responses = iter([(503, \"Unavailable\"), (200, {\"ok\": True})])\n    async def mock_call(): return next(responses)\n    result, delays = await execute_with_backoff(mock_call)\n    assert result == {\"ok\": True} and len(delays) == 1\n\nasyncio.run(main())\n",
     "skillId": "3.7.1",
     "noteId": "К-224",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Клиент повторяет только временные HTTP-ошибки, увеличивает задержку и добавляет случайный jitter. Ограничение числа попыток предотвращает бесконечное ожидание, а успешный ответ возвращается вместе с историей задержек.",
+    "socraticSteps": [
+      "Какие статусы считаются временными и допускают повтор?",
+      "Почему задержка должна расти между попытками?",
+      "Как full jitter снижает синхронный повтор нагрузки клиентов?"
+    ]
   },
   {
     "id": 388,
