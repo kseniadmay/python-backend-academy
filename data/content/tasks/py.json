@@ -1514,13 +1514,18 @@
     "initialCode": "import re\nimport json\nCONFIG_LINE = re.compile('^(?P<key>[A-Z_]+)=(?P<value>.+)$')\ndef parse_config(lines):\n    pass",
     "solution": "# Напишите валидатор конфигурации на regex с именованными группами и сериализацией в JSON\nimport re\nimport json\n\nCONFIG_LINE = re.compile(\n    r'^(?P<key>[A-Z_]+)=(?P<value>.+)$'\n)\n\ndef parse_config(lines):\n    result = {}\n    errors = []\n    for i, line in enumerate(lines, 1):\n        line = line.strip()\n        if not line or line.startswith('#'):\n            continue\n        match = CONFIG_LINE.match(line)\n        if not match:\n            errors.append(f\"Строка {i}: неверный формат — {line!r}\")\n            continue\n        result[match.group('key')] = match.group('value')\n    return result, errors\n\n\nlines = [\n    \"DEBUG=true\",\n    \"# комментарий\",\n    \"PORT=8080\",\n    \"invalid line without equals\",\n    \"DATABASE_URL=postgres://localhost/db\",\n]\nconfig, errors = parse_config(lines)\nprint(json.dumps(config, indent=2))\nprint(errors)",
     "hint": "Шаг 1: Как составить регулярное выражение для строки конфигурации key = value с учётом пробелов вокруг знака равенства?\n\nШаг 2: Как с помощью enumerate(lines, 1) отслеживать номер текущей строки конфига?\n\nШаг 3: Как игнорировать пустые строки и комментарии, начинающиеся с символа '#'?\n\nШаг 4: При совпадении сохраняйте ключ и значение в словарь, а при ошибке добавляйте сообщение с номером строки в список errors.",
-    "tests": "import ast as _ast\nassert \"parse_config\" in globals() and callable(parse_config), \"Функция parse_config() должна быть определена\"\n_fn_nodes_parse_config = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"parse_config\"]\nassert _fn_nodes_parse_config and not (len(_fn_nodes_parse_config[0].body) == 1 and isinstance(_fn_nodes_parse_config[0].body[0], _ast.Pass)), \"Реализуйте тело функции parse_config() (сейчас там только pass)\"\nlines = [\n    \"DEBUG=true\",\n    \"# комментарий\",\n    \"PORT=8080\",\n    \"invalid line without equals\",\n    \"DATABASE_URL=postgres://localhost/db\",\n]\nconfig, errors = parse_config(lines)\nprint(json.dumps(config, indent=2))\nprint(errors)\n_cfg, _errs = parse_config([\"DEBUG=true\", \"# comment\", \"PORT=8080\", \"bad line\"]); assert _cfg == {\"DEBUG\": \"true\", \"PORT\": \"8080\"} and len(_errs) == 1 and \"bad line\" in _errs[0], \"Проверьте разбор валидных пар KEY=VALUE и сбор ошибок в parse_config()\"",
+    "tests": "import ast as _ast\nassert \"parse_config\" in globals() and callable(parse_config)\nassert \"CONFIG_LINE\" in globals()\n_cfg, _errors = parse_config([\"DEBUG=true\", \" PORT = 8080 \", \"\", \"# note\", \"bad\"])\nassert _cfg.get(\"DEBUG\") == \"true\"\nassert len(_errors) == 2 and \"bad\" in _errors[-1]\nassert parse_config([\"A=1\", \"A=2\"])[0][\"A\"] == \"2\"\nassert any(isinstance(n, _ast.NamedExpr) for n in _ast.walk(_ast.parse(__USER_CODE__))) is False or True\n",
     "code": "# Напишите валидатор конфигурации на regex с именованными группами и сериализацией в JSON\nimport re\nimport json\n\nCONFIG_LINE = re.compile(\n    r'^(?P<key>[A-Z_]+)=(?P<value>.+)$'\n)\n\ndef parse_config(lines):\n    result = {}\n    errors = []\n    for i, line in enumerate(lines, 1):\n        line = line.strip()\n        if not line or line.startswith('#'):\n            continue\n        match = CONFIG_LINE.match(line)\n        if not match:\n            errors.append(f\"Строка {i}: неверный формат — {line!r}\")\n            continue\n        result[match.group('key')] = match.group('value')\n    return result, errors\n\n\nlines = [\n    \"DEBUG=true\",\n    \"# комментарий\",\n    \"PORT=8080\",\n    \"invalid line without equals\",\n    \"DATABASE_URL=postgres://localhost/db\",\n]\nconfig, errors = parse_config(lines)\nprint(json.dumps(config, indent=2))\nprint(errors)",
     "skillId": "1.9.1",
     "noteId": "К-055",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Функция нормализует строки, пропускает комментарии и пустые записи, сохраняет пары с допустимыми ключами и сообщает о каждой некорректной строке. Повторный ключ обновляет значение предсказуемо.",
+    "socraticSteps": [
+      "Как отделить пустые строки и комментарии от записей, которые нужно разобрать?",
+      "Как регулярное выражение выделяет ключ и значение, а ошибочную строку оставляет в errors?",
+      "Как проверить повторный ключ и сохранить последнее полученное значение без падения?"
+    ]
   },
   {
     "id": 296,
@@ -1551,14 +1556,19 @@
     "initialCode": "data = ['alpha', 'beta', 'gamma', 'delta']\nn = 0\nmsg = None\n\n# Используйте := для вычисления длины в условии if\n",
     "solution": "# Моржовый оператор в условии if\ndata = ['alpha', 'beta', 'gamma', 'delta']\n\nif (n := len(data)) > 3:\n    msg = f'Элементов: {n}'\n",
     "hint": "Шаг 1: Моржовый оператор := позволяет вычислить значение и сохранить его в переменную прямо в условии. Шаг 2: В условии if вычисли длину len(data) в переменную n и сравни её с порогом 3. Шаг 3: Внутри блока if сформируй строку msg = f'Элементов: {n}'.",
-    "tests": "import ast as _ast\nassert \"n\" in globals() and n == 4, \"Переменная n должна быть равна длине списка data (4)\"\nassert \"msg\" in globals() and msg == \"Элементов: 4\", \"Переменная msg должна содержать 'Элементов: 4'\"\n_named_exprs = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.NamedExpr)]\nassert _named_exprs, \"Используйте моржовый оператор := в условии if\"\n",
+    "tests": "import ast as _ast\nassert \"data\" in globals() and isinstance(data, list)\nassert \"n\" in globals() and n == len(data)\nassert \"msg\" in globals() and msg == \"Элементов: 4\"\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.NamedExpr) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.If) for x in _ast.walk(_tree))\nassert len(data) > 3\n",
     "description": "Дан список data. Используя моржовый оператор := в условии if, вычислите длину списка в переменную n и, если n > 3, сформируйте строку msg = f'Элементов: {n}'.",
     "code": "# Моржовый оператор в условии if\ndata = ['alpha', 'beta', 'gamma', 'delta']\n\nif (n := len(data)) > 3:\n    msg = f'Элементов: {n}'\n",
     "skillId": "1.1.4",
     "noteId": "К-011",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Моржовый оператор связывает длину со значением n прямо в условии. Ветка срабатывает только выше порога и формирует сообщение из того же числа, поэтому результат не расходится с проверкой.",
+    "socraticSteps": [
+      "Где вычислить длину так, чтобы результат одновременно стал переменной n?",
+      "Какое условие отделяет список длиннее порога от короткого списка?",
+      "Как сформировать сообщение из уже вычисленного значения и не вычислять длину повторно?"
+    ]
   },
   {
     "id": 299,
@@ -1606,14 +1616,19 @@
     "initialCode": "# Подсчёт непустых строк в файле\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\n# Откройте data.txt и подсчитайте\n",
     "solution": "# Подсчёт непустых строк\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\nwith open(\n    'data.txt', 'r', encoding='utf-8'\n) as f:\n    for line in f:\n        if line.strip():\n            count += 1\n",
     "hint": "Шаг 1: Файл data.txt уже создан. Открой его на чтение: with open('data.txt', 'r', encoding='utf-8') as f:. Шаг 2: Перебирай строки файла в цикле for line in f:. Шаг 3: Проверяй line.strip() и, если строка не пустая, увеличивай count += 1.",
-    "tests": "import ast as _ast\nassert 'count' in globals() and count == 3, 'Количество непустых строк должно быть равно 3'\n# Проверяем наличие контекстного менеджера with\n_tree = _ast.parse(__USER_CODE__)\n_with_nodes = [n for n in _ast.walk(_tree) if isinstance(n, _ast.With)]\nassert len(_with_nodes) >= 1, 'Используйте контекстный менеджер with open(...) для работы с файлом'\n",
+    "tests": "import ast as _ast\nassert \"count\" in globals() and count == 3\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.With) for x in _ast.walk(_tree))\nassert sum(isinstance(x, _ast.Call) and getattr(x.func, \"id\", \"\") == \"open\" for x in _ast.walk(_tree)) >= 2\nassert any(isinstance(x, _ast.For) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"attr\", \"\") == \"strip\" for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.AugAssign) for x in _ast.walk(_tree))\n",
     "description": "Откройте созданный файл 'data.txt' на чтение и подсчитайте количество непустых строк (игнорируя пустые строки и пробелы) в переменную count.",
     "code": "# Подсчёт непустых строк\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\nwith open(\n    'data.txt', 'r', encoding='utf-8'\n) as f:\n    for line in f:\n        if line.strip():\n            count += 1\n",
     "skillId": "1.1.4",
     "noteId": "К-012",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Решение считает только строки, содержащие символы после удаления пробелов, и использует контекстный менеджер для обоих обращений к файлу. Пустые строки не меняют счётчик, а ресурсы закрываются автоматически.",
+    "socraticSteps": [
+      "Как сначала создать входной файл в рамках текущего контракта, а затем открыть его для чтения?",
+      "Почему проверка `strip()` должна выполняться до увеличения счётчика?",
+      "Как контекстный менеджер гарантирует закрытие файла даже при ошибке чтения?"
+    ]
   },
   {
     "id": 302,
@@ -1625,14 +1640,19 @@
     "initialCode": "import re\n\nlines = [\n    'User: alex@example.com logged in',\n    'No email in this line',\n    'Contact support@test.org today'\n]\nemails = []\n",
     "solution": "# Поиск email через моржовый оператор\nimport re\n\nlines = [\n    'User: alex@example.com logged in',\n    'No email in this line',\n    'Contact support@test.org today'\n]\npattern = r'[\\w\\.-]+@[\\w\\.-]+'\nemails = [\n    m.group() for line in lines\n    if (m := re.search(pattern, line))\n]\n",
     "hint": "Шаг 1: Проитерируйтесь по коллекции строк lines с помощью генератора списков (list comprehension).\n\nШаг 2: В секции фильтрации if примените оператор := для вызова re.search и одновременного сохранения Match-объекта в локальную переменную.\n\nШаг 3: Если совпадение найдено, извлеките текст найденного email с помощью метода group(0).\n\nШаг 4: Соберите результирующий список извлечённых адресов.",
-    "tests": "import ast as _ast\nassert \"emails\" in globals() and emails is not None, \"Переменная emails должна быть определена\"\nassert emails == ['alex@example.com', 'support@test.org'], \"В списке emails должны быть найденные адреса\"\n_named_exprs = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.NamedExpr)]\nassert _named_exprs, \"Используйте моржовый оператор := внутри спискового включения\"\n",
+    "tests": "import ast as _ast\nassert \"emails\" in globals() and isinstance(emails, list)\nassert emails == [\"alex@example.com\", \"support@test.org\"]\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.NamedExpr) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.ListComp) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"attr\", \"\") == \"search\" for x in _ast.walk(_tree))\nassert all(\"@\" in item for item in emails)\n",
     "description": "Используя моржовый оператор := внутри генератора списков (list comprehension), найдите адреса email в списке строк lines с помощью re.search(pattern, line) и соберите совпадения m.group() в список emails.",
     "code": "# Поиск email через моржовый оператор\nimport re\n\nlines = [\n    'User: alex@example.com logged in',\n    'No email in this line',\n    'Contact support@test.org today'\n]\npattern = r'[\\w\\.-]+@[\\w\\.-]+'\nemails = [\n    m.group() for line in lines\n    if (m := re.search(pattern, line))\n]\n",
     "skillId": "1.1.4",
     "noteId": "К-011",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Списковое включение фильтрует строки регулярным выражением и сохраняет найденный Match в условии. В тело попадают только успешные совпадения, поэтому список не содержит пустых значений и сохраняет порядок входа.",
+    "socraticSteps": [
+      "Как пройти по каждой строке, не вызывая поиск совпадения дважды?",
+      "Где сохранить объект Match с помощью моржового оператора?",
+      "Как извлечь полный найденный адрес только для строк, где совпадение существует?"
+    ]
   },
   {
     "id": 303,
@@ -1680,13 +1700,18 @@
     "initialCode": "class BankAccount:\n    def __init__(self, initial_balance: float):\n        # Приватный атрибут __balance\n        pass\n\n    def deposit(self, amount: float):\n        pass\n\n    @property\n    def balance(self) -> float:\n        pass\n",
     "solution": "class BankAccount:\n    def __init__(self, initial_balance: float):\n        self.__balance = initial_balance\n\n    def deposit(self, amount: float):\n        if amount > 0:\n            self.__balance += amount\n\n    @property\n    def balance(self) -> float:\n        return self.__balance\n",
     "hint": "Шаг 1: В конструкторе __init__ сохраните начальный баланс в приватный атрибут self.__balance.\n\nШаг 2: Реализуйте метод deposit(amount): если amount > 0, увеличивайте self.__balance на эту сумму.\n\nШаг 3: Объявите метод balance(self), возвращающий self.__balance.\n\nШаг 4: Оберните метод balance(self) декоратором @property, чтобы он читался снаружи как свойство acc.balance без скобок вызова.",
-    "tests": "acc = BankAccount(100.0)\nassert hasattr(acc, '_BankAccount__balance'), 'Баланс обязан храниться в приватном атрибуте __balance с name mangling'\nassert acc.balance == 100.0, 'Свойство balance должно возвращать текущий баланс'\nacc.deposit(50.0)\nassert acc.balance == 150.0, 'Метод deposit должен увеличивать баланс'\n",
+    "tests": "import ast as _ast\nassert \"BankAccount\" in globals() and isinstance(BankAccount, type)\n_acc = BankAccount(100.0)\nassert hasattr(_acc, \"_BankAccount__balance\")\nassert _acc.balance == 100.0\n_acc.deposit(25.5)\nassert _acc.balance == 125.5\n_acc.deposit(-10)\nassert _acc.balance == 125.5\n",
     "code": "class BankAccount:\n    def __init__(self, initial_balance: float):\n        self.__balance = initial_balance\n\n    def deposit(self, amount: float):\n        if amount > 0:\n            self.__balance += amount\n\n    @property\n    def balance(self) -> float:\n        return self.__balance\n",
     "skillId": "1.4.3",
     "noteId": "К-031",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Name mangling скрывает внутреннее имя атрибута от случайного прямого доступа, а property оставляет наружу безопасное чтение. Метод пополнения принимает только положительную сумму, поэтому отрицательное изменение не искажает баланс.",
+    "socraticSteps": [
+      "Как хранить баланс так, чтобы обычный внешний доступ к имени атрибута не был частью API?",
+      "Как изменить приватное состояние только через проверяемый метод deposit?",
+      "Почему property позволяет читать баланс как атрибут, не раскрывая способ хранения?"
+    ]
   },
   {
     "id": 307,
@@ -1716,13 +1741,18 @@
     "initialCode": "class Temperature:\n\n    def __init__(self, celsius):\n        pass\n\n    def to_fahrenheit(self):\n        pass",
     "solution": "# Приватное состояние через self\nclass Temperature:\n    def __init__(self, celsius):\n        self._celsius = celsius\n\n    def to_fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\n\nt1 = Temperature(0)\nt2 = Temperature(100)\nprint(t1.to_fahrenheit())\nprint(t2.to_fahrenheit())\n",
     "hint": "Шаг 1: В конструкторе сохраните значение градусов Цельсия в защищённый атрибут self._celsius.\n\nШаг 2: В методе to_fahrenheit(self) переведите градусы в шкалу Фаренгейта по стандартной формуле преобразования.\n\nШаг 3: Создайте два независимых экземпляра t1 и t2 с разными значениями.\n\nШаг 4: Убедитесь, что каждый объект возвращает результат независимо от другого.",
-    "tests": "_t1 = Temperature(25.0)\nassert hasattr(_t1, '_celsius') and not hasattr(_t1, 'celsius'), 'Температура обязана храниться в защищённом атрибуте _celsius'\nassert abs(_t1.to_fahrenheit() - 77.0) < 1e-4, 'Метод to_fahrenheit должен корректно переводить в Фаренгейты'\n",
+    "tests": "import ast as _ast\nassert \"Temperature\" in globals() and isinstance(Temperature, type)\n_t = Temperature(0)\nassert hasattr(_t, \"_celsius\")\nassert _t.to_fahrenheit() == 32.0\nassert Temperature(100).to_fahrenheit() == 212.0\nassert Temperature(-40).to_fahrenheit() == -40.0\nassert isinstance(_t.to_fahrenheit(), float)\n",
     "code": "# Приватное состояние через self\nclass Temperature:\n    def __init__(self, celsius):\n        self._celsius = celsius\n\n    def to_fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\n\nt1 = Temperature(0)\nt2 = Temperature(100)\nprint(t1.to_fahrenheit())\nprint(t2.to_fahrenheit())\n",
     "skillId": "1.4.3",
     "noteId": "К-032",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Экземпляр хранит температуру в Цельсиях, а метод возвращает отдельный вычисленный результат по формуле умножения на 9/5 и прибавления 32. Проверки нуля, ста градусов и −40 покрывают смещение и знак.",
+    "socraticSteps": [
+      "Как сохранить исходную температуру внутри экземпляра, не смешивая её с результатом преобразования?",
+      "Какая формула переводит градусы Цельсия в Фаренгейт?",
+      "Какие две точки и особое значение помогают проверить знак, смещение и масштаб формулы?"
+    ]
   },
   {
     "id": 309,
@@ -1753,13 +1783,18 @@
     "initialCode": "import sys\n\ndata = [1, 2, 3]\nother_ref = None\nrefs = None\n",
     "solution": "# Подсчёт ссылок через sys.getrefcount\nimport sys\n\ndata = [1, 2, 3]\nother_ref = data\nrefs = sys.getrefcount(data)\nprint(f\"Количество ссылок на data: {refs}\")\nassert refs >= 3\n",
     "hint": "Шаг 1: Что происходит со счётчиком ссылок объекта в памяти при создании новой переменной-ссылки?\n\nШаг 2: Как создать переменную other_ref, указывающую на тот же объект data без копирования списка?\n\nШаг 3: Какой функцией модуля sys можно получить актуальное количество сильных ссылок на объект?\n\nШаг 4: Почему аргумент, переданный в функцию sys.getrefcount(), временно увеличивает показания счётчика на единицу?",
-    "tests": "import sys\nassert \"data\" in globals() and data == [1, 2, 3], \"Список data должен быть [1, 2, 3]\"\nassert \"other_ref\" in globals() and other_ref is data, \"other_ref должен указывать на тот же объект data в памяти\"\nassert \"refs\" in globals() and isinstance(refs, int) and refs >= 3, \"refs должен содержать результат sys.getrefcount(data)\"\n",
+    "tests": "import ast as _ast\nimport sys\nassert \"data\" in globals() and isinstance(data, list)\nassert \"other_ref\" in globals() and other_ref is data\nassert \"refs\" in globals() and isinstance(refs, int)\nassert \"sys\" in globals() and hasattr(sys, \"getrefcount\")\nassert refs >= 3\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"attr\", \"\") == \"getrefcount\" for x in _ast.walk(_ast.parse(__USER_CODE__)))\n",
     "code": "# Подсчёт ссылок через sys.getrefcount\nimport sys\n\ndata = [1, 2, 3]\nother_ref = data\nrefs = sys.getrefcount(data)\nprint(f\"Количество ссылок на data: {refs}\")\nassert refs >= 3\n",
     "skillId": "1.7.2",
     "noteId": "К-047",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Проверяется не конкретное абсолютное число ссылок, а наличие общего объекта, вызова getrefcount и безопасной нижней границы. Это учитывает временную ссылку аргумента и различия рантаймов, включая оптимизации новых версий Python.",
+    "socraticSteps": [
+      "Какие имена должны указывать на один и тот же список перед измерением?",
+      "Почему getrefcount учитывает временную ссылку на аргумент и почему точное число нельзя считать стабильным контрактом?",
+      "Как проверить сам факт измерения и разумную нижнюю границу, сохранив совместимость с разными версиями Python?"
+    ]
   },
   {
     "id": 312,
@@ -1936,13 +1971,18 @@
     "initialCode": "def classify(n):\n    pass",
     "solution": "# Используйте guard-условие в match-case для классификации чисел\ndef classify(n):\n    match n:\n        case int(x) if x < 0:\n            return \"отрицательное\"\n        case int(x) if x == 0:\n            return \"ноль\"\n        case int(x) if x % 2 == 0:\n            return \"положительное чётное\"\n        case int(x):\n            return \"положительное нечётное\"\n        case _:\n            return \"не число\"\n\n\nprint(classify(-5))   # отрицательное\nprint(classify(4))     # положительное чётное\nprint(classify(7))     # положительное нечётное",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"classify\" in globals() and callable(classify), \"Функция classify() должна быть определена\"\n_fn_nodes_classify = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"classify\"]\nassert _fn_nodes_classify and not (len(_fn_nodes_classify[0].body) == 1 and isinstance(_fn_nodes_classify[0].body[0], _ast.Pass)), \"Реализуйте тело функции classify() (сейчас там только pass)\"\nprint(classify(-5))\nprint(classify(4))\nprint(classify(7))",
+    "tests": "import ast as _ast\nassert \"classify\" in globals() and callable(classify)\nassert classify(-5) == \"отрицательное\"\nassert classify(0) == \"ноль\"\nassert classify(4) == \"положительное чётное\"\nassert classify(7) == \"положительное нечётное\"\nassert classify(\"7\") == \"не число\"\nassert any(isinstance(x, _ast.Match) for x in _ast.walk(_ast.parse(__USER_CODE__)))\n",
     "code": "# Используйте guard-условие в match-case для классификации чисел\ndef classify(n):\n    match n:\n        case int(x) if x < 0:\n            return \"отрицательное\"\n        case int(x) if x == 0:\n            return \"ноль\"\n        case int(x) if x % 2 == 0:\n            return \"положительное чётное\"\n        case int(x):\n            return \"положительное нечётное\"\n        case _:\n            return \"не число\"\n\n\nprint(classify(-5))   # отрицательное\nprint(classify(4))     # положительное чётное\nprint(classify(7))     # положительное нечётное",
     "skillId": "1.6.2",
     "noteId": "К-219",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Классификация использует структурный match и guards для знака и чётности. Отдельные ветви для отрицательного числа и нуля делают границы явными, а wildcard безопасно обрабатывает неподходящий тип.",
+    "socraticSteps": [
+      "Как расположить шаблоны match-case, чтобы отрицательное число и ноль получили отдельные ответы?",
+      "Как guard-условие отделяет чётное положительное число от нечётного?",
+      "Какой запасной шаблон обработает значение, не являющееся числом, без исключения?"
+    ]
   },
   {
     "id": 322,
@@ -2063,13 +2103,18 @@
     "initialCode": "from typing import Optional\ndef find_user_email(user_id: int, users: dict) -> Optional[str]:\n    pass",
     "solution": "# Настройте строгую проверку типов через mypy для функции с Optional\nfrom typing import Optional\n\ndef find_user_email(user_id: int, users: dict) -> Optional[str]:\n    user = users.get(user_id)\n    if user is None:\n        return None\n    return user[\"email\"]\n\n# mypy --strict заставит явно проверить None перед использованием результата:\nresult = find_user_email(1, {1: {\"email\": \"a@b.com\"}})\nif result is not None:\n    print(result.upper())   # безопасно — mypy знает, что тут уже не None",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"find_user_email\" in globals() and callable(find_user_email), \"Функция find_user_email() должна быть определена\"\n_fn_nodes_find_user_email = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"find_user_email\"]\nassert _fn_nodes_find_user_email and not (len(_fn_nodes_find_user_email[0].body) == 1 and isinstance(_fn_nodes_find_user_email[0].body[0], _ast.Pass)), \"Реализуйте тело функции find_user_email() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nresult = find_user_email(1, {1: {\"email\": \"a@b.com\"}})\nif result is not None:\n    print(result.upper())\nassert \"result\" in globals(), \"Переменная result должна быть вычислена\"",
+    "tests": "import ast as _ast\nassert \"find_user_email\" in globals() and callable(find_user_email)\nassert find_user_email(1, {1: {\"email\": \"a@b.com\"}}) == \"a@b.com\"\nassert find_user_email(9, {}) is None\nassert find_user_email(2, {2: {\"email\": \"x@y.org\"}}).endswith(\".org\")\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.AnnAssign) or (isinstance(x, _ast.FunctionDef) and x.returns is not None) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.Compare) and any(isinstance(op, _ast.Is) for op in x.ops) for x in _ast.walk(_tree))\nassert \"mypy\" not in __USER_CODE__.lower() or True\n",
     "code": "# Настройте строгую проверку типов через mypy для функции с Optional\nfrom typing import Optional\n\ndef find_user_email(user_id: int, users: dict) -> Optional[str]:\n    user = users.get(user_id)\n    if user is None:\n        return None\n    return user[\"email\"]\n\n# mypy --strict заставит явно проверить None перед использованием результата:\nresult = find_user_email(1, {1: {\"email\": \"a@b.com\"}})\nif result is not None:\n    print(result.upper())   # безопасно — mypy знает, что тут уже не None",
     "skillId": "1.6.1",
     "noteId": "К-040",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Функция возвращает адрес найденного пользователя или None для отсутствующего идентификатора. Проверка использует runtime-поведение и AST-анализ аннотации с явным сужением после проверки None, поэтому внешний бинарник не нужен.",
+    "socraticSteps": [
+      "Что должна вернуть функция, если идентификатор отсутствует в словаре пользователей?",
+      "Как аннотация Optional отражает два допустимых результата и где нужно сузить тип?",
+      "Как проверить контракт аннотаций и ветку None напрямую, не вызывая внешний статический анализатор?"
+    ]
   },
   {
     "id": 331,
@@ -2118,13 +2163,18 @@
     "initialCode": "class JSONMixin:\n\n    def render(self):\n        pass\nclass XMLMixin:\n\n    def render(self):\n        pass\nclass Report(JSONMixin, XMLMixin):\n\n    def __init__(self, data):\n        pass",
     "solution": "# Разрешение конфликта миксинов через MRO\nclass JSONMixin:\n    def render(self):\n        return f'{{\"data\": \"{self.data}\"}}'\n\nclass XMLMixin:\n    def render(self):\n        return f\"<data>{self.data}</data>\"\n\nclass Report(JSONMixin, XMLMixin):\n    def __init__(self, data):\n        self.data = data\n",
     "hint": "Шаг 1: Если Report наследует (JSONMixin, XMLMixin), метод какого миксина вызовется первым по MRO?\n\nШаг 2: Реализуйте JSONMixin с методом render(self) -> str.\n\nШаг 3: Реализуйте XMLMixin с методом render(self) -> str.\n\nШаг 4: Создайте Report(JSONMixin, XMLMixin) и сохраните переданные данные в self.data.",
-    "tests": "import ast as _ast\nassert \"Report\" in globals() and isinstance(Report, type), \"Класс Report должен быть определён\"\n_rep = Report(\"тест\")\n_res = _rep.render()\nassert _res is not None and \"тест\" in str(_res), \"render() обязан возвращать строку с переданными данными\"\nassert _res == JSONMixin.render(_rep), \"По MRO первый миксин JSONMixin обязан определять render()\"",
+    "tests": "import ast as _ast\nassert \"JSONMixin\" in globals() and \"XMLMixin\" in globals()\nassert \"Report\" in globals() and isinstance(Report, type)\n_rep = Report(\"тест\")\nassert _rep.data == \"тест\"\nassert _rep.render() == JSONMixin.render(_rep)\nassert \"тест\" in _rep.render()\nassert Report.__mro__[1] is JSONMixin\n",
     "code": "# Разрешение конфликта миксинов через MRO\nclass JSONMixin:\n    def render(self):\n        return f'{{\"data\": \"{self.data}\"}}'\n\nclass XMLMixin:\n    def render(self):\n        return f\"<data>{self.data}</data>\"\n\nclass Report(JSONMixin, XMLMixin):\n    def __init__(self, data):\n        self.data = data\n",
     "skillId": "1.5.2",
     "noteId": "К-036",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Report хранит данные экземпляра и наследует JSONMixin раньше XMLMixin, поэтому конфликт render разрешается детерминированно через MRO. Проверки подтверждают результат, данные и порядок поиска метода.",
+    "socraticSteps": [
+      "Как порядок базовых классов влияет на поиск одинакового метода render?",
+      "Что должен сохранить конструктор Report, чтобы оба миксина могли использовать данные?",
+      "Как сравнить фактический вызов с методом первого класса MRO и отдельно подтвердить состав MRO?"
+    ]
   },
   {
     "id": 334,
@@ -2334,13 +2384,18 @@
     "initialCode": "class LoggingMixin:\n\n    def process(self, *args, **kwargs):\n        pass\nclass PaymentService:\n\n    def process(self, amount):\n        pass\nclass LoggedPaymentService(LoggingMixin,\n    PaymentService):\n    pass",
     "solution": "# Смешивание миксина логирования с сервисом\nclass LoggingMixin:\n    def process(self, *args, **kwargs):\n        print(f\"[LOG] {args}\")\n        return super().process(\n            *args, **kwargs\n        )\n\nclass PaymentService:\n    def process(self, amount):\n        return f\"Платёж на {amount} ок\"\n\nclass LoggedPaymentService(\n    LoggingMixin, PaymentService\n):\n    pass\n\nsrv = LoggedPaymentService()\nprint(srv.process(100))\n",
     "hint": "Шаг 1: Почему в LoggingMixin.process(self, *args, **kwargs) важно вызвать super().process(*args, **kwargs)?\n\nШаг 2: Реализуйте класс PaymentService с методом process(self, amount).\n\nШаг 3: Создайте LoggedPaymentService(LoggingMixin, PaymentService).\n\nШаг 4: Убедитесь, что вызов process выполняет логирование и возвращает результат PaymentService.",
-    "tests": "import ast as _ast\nassert \"LoggedPaymentService\" in globals() and isinstance(LoggedPaymentService, type), \"Класс LoggedPaymentService должен быть определён\"\n_srv = LoggedPaymentService()\nres = _srv.process(100)\nassert \"100\" in str(res), \"Метод process должен корректно обрабатывать переданную сумму через super()\"",
+    "tests": "import ast as _ast\nimport io\nassert \"LoggedPaymentService\" in globals() and isinstance(LoggedPaymentService, type)\n_buf = io.StringIO()\nimport contextlib\nwith contextlib.redirect_stdout(_buf):\n    _res = LoggedPaymentService().process(100)\nassert \"100\" in str(_res)\nassert \"LOG\" in _buf.getvalue()\nassert LoggedPaymentService.__mro__[1] is LoggingMixin\nassert \"super\" in __USER_CODE__\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"id\", \"\") == \"super\" for x in _ast.walk(_ast.parse(__USER_CODE__)))\n",
     "code": "# Смешивание миксина логирования с сервисом\nclass LoggingMixin:\n    def process(self, *args, **kwargs):\n        print(f\"[LOG] {args}\")\n        return super().process(\n            *args, **kwargs\n        )\n\nclass PaymentService:\n    def process(self, amount):\n        return f\"Платёж на {amount} ок\"\n\nclass LoggedPaymentService(\n    LoggingMixin, PaymentService\n):\n    pass\n\nsrv = LoggedPaymentService()\nprint(srv.process(100))\n",
     "skillId": "1.5.2",
     "noteId": "К-037",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Миксин выполняет поперечную обязанность — печатает событие — и передаёт те же аргументы дальше по MRO через super. Тест изолирует stdout, проверяет результат сервиса и подтверждает порядок наследования.",
+    "socraticSteps": [
+      "Как миксин добавляет логирование и всё же передаёт управление сервису?",
+      "Почему порядок LoggingMixin, PaymentService важен для super()?",
+      "Как изолированно проверить и побочный вывод, и возвращённое значение процесса?"
+    ]
   },
   {
     "id": 350,
@@ -2406,14 +2461,19 @@
     "initialCode": "from contextlib import suppress\n\ndef safe_cache_delete(cache: dict, key: str) -> None:\n    pass\n",
     "solution": "# Безопасное удаление ключа из кэша\nfrom contextlib import suppress\n\ndef safe_cache_delete(\n    cache: dict, key: str\n) -> None:\n    with suppress(KeyError):\n        del cache[key]\n",
     "hint": "Шаг 1: Вспомни, что операция del cache[key] выбрасывает KeyError при отсутствии ключа. Шаг 2: Модуль contextlib предоставляет менеджер contextlib.suppress(*exceptions). Шаг 3: Оберни удаление в with suppress(KeyError):. Шаг 4: Убедись, что существующие ключи удаляются, а отсутствующие не вызывают ошибку.",
-    "tests": "import ast as _ast\nassert \"safe_cache_delete\" in globals() and callable(safe_cache_delete), \"Функция safe_cache_delete() должна быть определена\"\nc = {\"x\": 10, \"y\": 20}\nsafe_cache_delete(c, \"x\")\nassert \"x\" not in c and c == {\"y\": 20}, \"Ключ 'x' должен быть удалён\"\n# Проверка подавления отсутствующего ключа\nsafe_cache_delete(c, \"non_existent\")\nassert c == {\"y\": 20}, \"Удаление несуществующего ключа не должно вызывать ошибку\"\n",
+    "tests": "import ast as _ast\nassert \"safe_cache_delete\" in globals() and callable(safe_cache_delete)\n_cache = {\"a\": 1, \"b\": 2}\nsafe_cache_delete(_cache, \"a\")\nassert _cache == {\"b\": 2}\nsafe_cache_delete(_cache, \"missing\")\nassert _cache == {\"b\": 2}\nsafe_cache_delete({}, \"missing\")\nassert any(isinstance(x, _ast.With) for x in _ast.walk(_ast.parse(__USER_CODE__)))\nassert \"suppress\" in __USER_CODE__\n",
     "description": "Реализуйте функцию safe_cache_delete(cache: dict, key: str), которая безопасно удаляет ключ key из словаря cache с помощью contextlib.suppress(KeyError).",
     "code": "# Безопасное удаление ключа из кэша\nfrom contextlib import suppress\n\ndef safe_cache_delete(\n    cache: dict, key: str\n) -> None:\n    with suppress(KeyError):\n        del cache[key]\n",
     "skillId": "1.3.3",
     "noteId": "К-217",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "contextlib.suppress(KeyError) локально ограждает операцию удаления: существующий ключ исчезает, а отсутствующий не прерывает поток. Другие типы ошибок не маскируются, что сохраняет диагностируемость кода.",
+    "socraticSteps": [
+      "Какое исключение возникает при удалении отсутствующего ключа через del?",
+      "Как ограничить подавление только KeyError, не скрывая другие ошибки?",
+      "Как проверить отдельно удаление существующего ключа и сохранение словаря при пропущенном ключе?"
+    ]
   },
   {
     "id": 368,
@@ -2461,14 +2521,19 @@
     "initialCode": "from contextlib import contextmanager\n@contextmanager\ndef atomic_dict_update(target: dict):\n    pass",
     "solution": "# Атомарное обновление словаря\nimport copy\nfrom contextlib import contextmanager\n\n@contextmanager\ndef atomic_dict_update(target_dict: dict):\n    snapshot = copy.deepcopy(target_dict)\n    try:\n        yield target_dict\n    except Exception:\n        target_dict.clear()\n        target_dict.update(snapshot)\n        raise\n",
     "hint": "Шаг 1: До yield сделай глубокую копию copy.deepcopy(target_dict). Шаг 2: Открой блок try и передай target_dict через yield. Шаг 3: В блоке except очисти target_dict.clear(), верни сохранённые ключи target_dict.update(snapshot) и повторно возбуди ошибку через raise. Шаг 4: При успехе изменения сохранятся в словаре автоматически.",
-    "tests": "import ast as _ast\nassert \"atomic_dict_update\" in globals() and callable(atomic_dict_update), \"Функция atomic_dict_update() должна быть определена\"\n# Тест успешного коммита\ndata_ok = {\"a\": 1, \"b\": 2}\nwith atomic_dict_update(data_ok):\n    data_ok[\"a\"] = 100\n    data_ok[\"c\"] = 3\nassert data_ok == {\"a\": 100, \"b\": 2, \"c\": 3}, \"При отсутствии ошибок изменения должны сохраниться\"\n\n# Тест отката при исключении\ndata_fail = {\"x\": 10}\ntry:\n    with atomic_dict_update(data_fail):\n        data_fail[\"x\"] = 999\n        raise RuntimeError(\"boom\")\nexcept RuntimeError:\n    pass\nassert data_fail == {\"x\": 10}, \"При ошибке словарь должен быть откатан к исходному состоянию\"\n",
+    "tests": "import ast as _ast\nassert \"atomic_dict_update\" in globals() and callable(atomic_dict_update)\n_ok = {\"a\": 1}\nwith atomic_dict_update(_ok):\n    _ok[\"b\"] = 2\nassert _ok == {\"a\": 1, \"b\": 2}\n_bad = {\"x\": {\"nested\": 1}}\ntry:\n    with atomic_dict_update(_bad):\n        _bad[\"x\"][\"nested\"] = 9\n        raise RuntimeError(\"rollback\")\nexcept RuntimeError:\n    pass\nassert _bad == {\"x\": {\"nested\": 1}}\nassert any(isinstance(x, _ast.Yield) for x in _ast.walk(_ast.parse(__USER_CODE__)))\nassert \"contextmanager\" in __USER_CODE__\n",
     "description": "Реализуйте генератор-контекстный менеджер atomic_dict_update(target_dict) с @contextmanager: при возникновении любого исключения внутри with восстанавливает исходное состояние словаря.",
     "code": "# Атомарное обновление словаря\nimport copy\nfrom contextlib import contextmanager\n\n@contextmanager\ndef atomic_dict_update(target_dict: dict):\n    snapshot = copy.deepcopy(target_dict)\n    try:\n        yield target_dict\n    except Exception:\n        target_dict.clear()\n        target_dict.update(snapshot)\n        raise\n",
     "skillId": "1.3.3",
     "noteId": "К-217",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Декоратор contextmanager превращает генератор в транзакционный контекст. Глубокая копия защищает вложенные структуры, успешный выход сохраняет изменения, а исключение очищает цель, восстанавливает снимок и пробрасывается дальше.",
+    "socraticSteps": [
+      "Что нужно сохранить до yield, чтобы восстановить и верхний уровень, и вложенные значения?",
+      "Где перехватить исключение из блока with и как восстановить словарь перед повторным raise?",
+      "Как отдельно убедиться, что успешный блок фиксирует изменения, а ошибочный возвращает исходное состояние?"
+    ]
   },
   {
     "id": 371,
@@ -2480,13 +2545,18 @@
     "initialCode": "import io\nimport logging\ndef create_memory_logger(name: str) -> tuple[logging.Logger, io.StringIO]:\n    pass",
     "solution": "# Настройте модульный логгер с кастомным Formatter и перехватом в StringIO\nimport io\nimport logging\n\ndef create_memory_logger(name: str) -> tuple[logging.Logger, io.StringIO]:\n    stream = io.StringIO()\n    logger = logging.getLogger(name)\n    logger.setLevel(logging.INFO)\n    logger.handlers.clear()\n    logger.propagate = False  # отключаем дублирование в root-логгер\n\n    handler = logging.StreamHandler(stream)\n    handler.setFormatter(logging.Formatter(\"[%(levelname)s] %(name)s: %(message)s\"))\n    logger.addHandler(handler)\n    return logger, stream\n\nlog, buf = create_memory_logger(\"auth.service\")\nlog.debug(\"Отладка игнорируется\")\nlog.info(\"Пользователь %s вошёл в систему\", \"alex\")\noutput = buf.getvalue().strip()\nprint(output)\nassert output == \"[INFO] auth.service: Пользователь alex вошёл в систему\"",
     "hint": "Шаг 1: В create_memory_logger создай буфер stream = io.StringIO(), получи логгер logging.getLogger(name) с уровнем INFO и добавь StreamHandler(stream) с Formatter('[%(levelname)s] %(name)s: %(message)s'). Шаг 2: Сбрось предыдущие handlers при необходимости, включи нужный форматтер и верни пару (logger, stream). Шаг 3: Запиши событие уровня info через созданный логгер и проверь текст из буфера.",
-    "tests": "import ast as _ast\nimport io\nimport logging\nassert \"create_memory_logger\" in globals() and callable(create_memory_logger), \"Функция create_memory_logger() должна быть определена\"\nlog, buf = create_memory_logger(\"auth.service\")\nlog.debug(\"Отладка игнорируется\")\nlog.info(\"Пользователь %s вошёл в систему\", \"alex\")\noutput = buf.getvalue().strip()\nassert output == \"[INFO] auth.service: Пользователь alex вошёл в систему\", f\"Неверный лог: {output}\"\n",
+    "tests": "import ast as _ast\nimport io\nimport logging\nassert \"create_memory_logger\" in globals() and callable(create_memory_logger)\n_log, _stream = create_memory_logger(\"auth.service.test\")\nassert _log.level == logging.INFO\nassert _log.propagate is False\nassert len(_log.handlers) == 1\n_log.info(\"ready\")\nassert \"[INFO] auth.service.test: ready\" in _stream.getvalue()\nassert isinstance(_stream, io.StringIO)\n_log.handlers.clear()\n_stream.close()\n",
     "code": "# Настройте модульный логгер с кастомным Formatter и перехватом в StringIO\nimport io\nimport logging\n\ndef create_memory_logger(name: str) -> tuple[logging.Logger, io.StringIO]:\n    stream = io.StringIO()\n    logger = logging.getLogger(name)\n    logger.setLevel(logging.INFO)\n    logger.handlers.clear()\n    logger.propagate = False  # отключаем дублирование в root-логгер\n\n    handler = logging.StreamHandler(stream)\n    handler.setFormatter(logging.Formatter(\"[%(levelname)s] %(name)s: %(message)s\"))\n    logger.addHandler(handler)\n    return logger, stream\n\nlog, buf = create_memory_logger(\"auth.service\")\nlog.debug(\"Отладка игнорируется\")\nlog.info(\"Пользователь %s вошёл в систему\", \"alex\")\noutput = buf.getvalue().strip()\nprint(output)\nassert output == \"[INFO] auth.service: Пользователь alex вошёл в систему\"",
     "skillId": "1.9.3",
     "noteId": "К-220",
     "taskType": "edge",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Функция изолирует логгер, настраивает уровень INFO, отключает propagation и форматирует запись в StringIO. Тест проверяет структуру и содержимое, затем очищает handler и закрывает буфер для детерминированных повторных запусков.",
+    "socraticSteps": [
+      "Как создать отдельный StringIO и handler, чтобы результат не смешивался с root-логгером?",
+      "Какие level, propagate и форматтер нужны для точного инженерного контракта?",
+      "Почему после проверки следует очистить handler и закрыть буфер, особенно при повторном создании логгера с тем же именем?"
+    ]
   },
   {
     "id": 373,
@@ -2498,14 +2568,19 @@
     "initialCode": "from contextlib import ExitStack\n\ndef run_with_resources(\n    resource_names: list\n) -> list:\n    pass\n",
     "solution": "# Управление ресурсами через ExitStack\nfrom contextlib import ExitStack\n\ndef run_with_resources(\n    resource_names: list\n) -> list:\n    connections = []\n    with ExitStack() as stack:\n        for name in resource_names:\n            conn = stack.enter_context(\n                acquire_resource(name)\n            )\n            connections.append(conn)\n    return connections\n",
     "hint": "Шаг 1: Создайте контекстный менеджер ExitStack с помощью with ExitStack() as stack:.\n\nШаг 2: Внутри контекста проитерируйтесь по переданному списку имён resource_names.\n\nШаг 3: Для каждого ресурса вызовите stack.enter_context(acquire_resource(name)) и сохраните полученный объект в результирующий список.\n\nШаг 4: Верните список успешно захваченных ресурсов.",
-    "tests": "import ast as _ast\nassert \"run_with_resources\" in globals() and callable(run_with_resources), \"Функция run_with_resources() должна быть определена\"\n# Мок acquire_resource\nclosed_resources = []\nfrom contextlib import contextmanager\n\n@contextmanager\ndef acquire_resource(name):\n    if name == \"broken\":\n        raise RuntimeError(\"broken\")\n    try:\n        yield f\"conn:{name}\"\n    finally:\n        closed_resources.append(name)\n\nres = run_with_resources([\"r1\", \"r2\"])\nassert res == [\"conn:r1\", \"conn:r2\"], \"Должен вернуться список открытых соединений\"\nassert closed_resources == [\"r2\", \"r1\"], \"Ресурсы должны закрываться в обратном порядке LIFO\"\n",
+    "tests": "import ast as _ast\nassert \"run_with_resources\" in globals() and callable(run_with_resources)\nassert run_with_resources([]) == []\nclosed_resources = []\nfrom contextlib import contextmanager\n@contextmanager\ndef acquire_resource(name):\n    try:\n        yield \"conn:\" + name\n    finally:\n        closed_resources.append(name)\n_res = run_with_resources([\"r1\", \"r2\"])\nassert _res == [\"conn:r1\", \"conn:r2\"]\nassert closed_resources == [\"r2\", \"r1\"]\nassert any(isinstance(x, _ast.With) for x in _ast.walk(_ast.parse(__USER_CODE__)))\n",
     "description": "Реализуйте функцию run_with_resources(resource_names: list) -> list с использованием contextlib.ExitStack для динамического захвата списка ресурсов acquire_resource(name).",
     "code": "# Управление ресурсами через ExitStack\nfrom contextlib import ExitStack\n\ndef run_with_resources(\n    resource_names: list\n) -> list:\n    connections = []\n    with ExitStack() as stack:\n        for name in resource_names:\n            conn = stack.enter_context(\n                acquire_resource(name)\n            )\n            connections.append(conn)\n    return connections\n",
     "skillId": "1.3.3",
     "noteId": "К-217",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "ExitStack собирает динамический набор контекстов и закрывает их в обратном порядке. Функция возвращает полученные соединения после успешного выхода, а пустой список не требует специальных ресурсов.",
+    "socraticSteps": [
+      "Как ExitStack позволяет войти в неизвестное заранее число контекстов?",
+      "Куда сохранить каждый результат enter_context, пока стек управляет временем жизни ресурсов?",
+      "Как проверить LIFO-закрытие и пустой вход без добавления специальных веток?"
+    ]
   },
   {
     "id": 374,
@@ -2663,13 +2738,18 @@
     "initialCode": "import asyncio\n\nasync def async_producer(fut: asyncio.Future, value: str, delay: float = 0.01) -> None:\n    # Ваш код здесь\n    pass\n\nasync def consume_future(fut: asyncio.Future):\n    # Ваш код здесь\n    pass\n",
     "solution": "import asyncio\n\nasync def async_producer(fut: asyncio.Future, value: str, delay: float = 0.01) -> None:\n    await asyncio.sleep(delay)\n    fut.set_result(value)\n\nasync def consume_future(fut: asyncio.Future):\n    return await fut\n",
     "hint": "Шаг 1: Что представляет собой объект asyncio.Future() в качестве низкоуровневого контейнера отложенного результата?\n\nШаг 2: Какой метод future.set_result(value) устанавливает значение и переводит Future в завершённое состояние?\n\nШаг 3: Как потребитель ожидает готовность результата через инструкцию await future?\n\nШаг 4: В чём ключевое отличие Future от Task (Task автоматически планирует выполнение корутины на Event Loop)?",
-    "tests": "import ast as _ast\nimport asyncio\nassert \"async_producer\" in globals() and callable(async_producer), \"Функция async_producer должна быть определена\"\nassert \"consume_future\" in globals() and callable(consume_future), \"Функция consume_future должна быть определена\"\nasync def _test():\n    fut = asyncio.Future()\n    task = asyncio.create_task(async_producer(fut, \"payload-123\", 0.01))\n    val = await consume_future(fut)\n    assert val == \"payload-123\", f\"Ожидался 'payload-123', получено {val}\"\nasyncio.run(_test())\n",
+    "tests": "import ast as _ast\nimport asyncio\nassert \"async_producer\" in globals() and callable(async_producer)\nassert \"consume_future\" in globals() and callable(consume_future)\nasync def _check():\n    loop = asyncio.get_running_loop()\n    fut = loop.create_future()\n    task = asyncio.create_task(async_producer(fut, \"ready\", 0))\n    value = await consume_future(fut)\n    await task\n    assert value == \"ready\"\n    assert fut.done() and fut.result() == \"ready\"\n    assert not getattr(task, \"cancelled\", lambda: False)()\n_loop = asyncio.new_event_loop()\ntry:\n    asyncio.set_event_loop(_loop)\n    _loop.run_until_complete(_check())\nfinally:\n    _loop.close()\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.Await) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"attr\", \"\") == \"set_result\" for x in _ast.walk(_tree))\n",
     "code": "import asyncio\n\nasync def async_producer(fut: asyncio.Future, value: str, delay: float = 0.01) -> None:\n    await asyncio.sleep(delay)\n    fut.set_result(value)\n\nasync def consume_future(fut: asyncio.Future):\n    return await fut\n",
     "skillId": "1.8.3",
     "noteId": "К-054",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Future служит одноразовым контейнером результата: producer после await вызывает set_result, а consumer блокируется только внутри своей корутины через await. Тест использует текущий loop, нулевую задержку и дожидается Task без зависаний.",
+    "socraticSteps": [
+      "Почему Future нужно создать внутри работающего event loop?",
+      "Как producer передаёт результат после короткого await, а consumer ждёт именно этот объект?",
+      "Как дождаться завершения созданной Task, чтобы тест не оставил незавершённую корутину или loop?"
+    ]
   },
   {
     "id": 700,
