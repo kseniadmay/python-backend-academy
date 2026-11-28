@@ -1,12 +1,11 @@
 # PYTHON BACKEND ACADEMY
 
-[![CI](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml/badge.svg)](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml)
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)](https://fastapi.tiangolo.com/)
 [![PWA: offline-ready](https://img.shields.io/badge/PWA-offline--ready-brightgreen)](#возможности)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Личный интерактивный тренажёр для системной подготовки к собеседованиям на позицию Python Backend-разработчика, собранный с помощью AI-инструментов.  
+Интерактивный тренажёр для системной подготовки к собеседованиям на позицию Python Backend-разработчика.  
 Проект объединяет клиентское SPA (HTML/JS/PWA), базу знаний в Markdown и локальный сервер на FastAPI.  
 Поддерживает автономную работу в браузере, интервальное повторение карточек и проверку Python-задач в реальном времени.
 
@@ -24,13 +23,13 @@
 
 ### Основные функции
 
-- **Практика в Zen IDE**: 404 задачи с автотестами и наводящими подсказками  
+- **Практика в Zen IDE**: 995 задач с автотестами и наводящими подсказками  
 _Реализация:_ Brython в браузере или локальный FastAPI-раннер (`CodeRunnerService`)
 
-- **Конспекты и теория**: 246 структурированных конспектов по 8 модулям курса (49 юнитов, 6 эшелонов)  
+- **Конспекты и теория**: 246 структурированных конспектов по 8 модулям курса (49 юнитов, 126 навыков, 6 эшелонов)  
 _Реализация:_ исходники в Markdown (`knowledge_base/`), сборка в SPA через `scripts/assemble_academy.py`
 
-- **Интервальное повторение**: 295 колод карточек и график повторения прочитанных конспектов  
+- **Интервальное повторение**: 295 колод и 6065 карточек с графиком повторения прочитанных конспектов  
 _Реализация:_ алгоритмы SuperMemo-2 / FSRS и сохранение прогресса на клиенте и сервере
 
 - **Тренажёр собеседований**: пошаговый разбор задач с подсказками и проверкой решений  
@@ -85,7 +84,7 @@ _Реализация:_ Service Worker (`sw.js`) и `manifest.json`
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/kseniadmay/python-backend-academy.git
+# Получите исходный код проекта и перейдите в его корень.
 cd python-backend-academy
 ```
 
@@ -113,7 +112,7 @@ pip install -r backend/requirements-dev.txt
 cp .env.example .env
 ```
 
-Для локального запуска настройки по умолчанию уже готовы: сервер слушает `127.0.0.1:8080`.
+Для локального запуска настройки по умолчанию уже готовы.
 
 ### 5. Запуск сервера (FastAPI)
 
@@ -134,10 +133,10 @@ python -m backend.run
 
 После запуска сервера доступны:
 
-- **Интерфейс тренажёра**: http://127.0.0.1:8080/
-- **Swagger UI**: http://127.0.0.1:8080/docs
-- **ReDoc**: http://127.0.0.1:8080/redoc
-- **Health Check**: http://127.0.0.1:8080/api/v1/health
+- **Интерфейс тренажёра**: корневой адрес локального сервера
+- **Swagger UI**: `/docs`
+- **ReDoc**: `/redoc`
+- **Health Check**: `/api/v1/health`
 
 ## Тестирование
 
@@ -160,7 +159,7 @@ node tests/test_dry_architecture.js
 ```text
 ┌───────────────────┐      ┌──────────────────────┐
 │  knowledge_base/  │      │     data/content/    │
-│ (542 .md файла)   │      │   (задачи, тесты)    │
+│ (542 .md файла)   │      │   (995 задач, тесты) │
 └─────────┬─────────┘      └──────────┬───────────┘
           │                           │
           └─────────────┬─────────────┘
@@ -180,7 +179,7 @@ node tests/test_dry_architecture.js
 Компоненты:
 
 - `academy.html` / `frontend/` – клиентское SPA, стили, логика обучения и локальное исполнение кода в Brython
-- `knowledge_base/` и `data/content/` – исходные Markdown-конспекты, колоды карточек и 404 задачи
+- `knowledge_base/` и `data/content/` – исходные Markdown-конспекты, колоды карточек и 995 задач
 - `scripts/assemble_academy.py` – сборщик контента в единый автономный бандл и эталон
 - `backend/` – сервер на FastAPI для выдачи контента, синхронизации прогресса и локального запуска кода
 
@@ -199,7 +198,7 @@ python-backend-academy/
 │   ├── requirements.txt    # Runtime-зависимости сервера
 │   ├── requirements-dev.txt# Зависимости для разработки и тестов
 │   └── run.py              # Точка входа для локального запуска
-├── knowledge_base/         # 542 Markdown-файла (246 конспектов, 295 колод, карта)
+├── knowledge_base/         # 542 Markdown-файла (246 конспектов, 295 колод, 6065 карточек)
 ├── data/                   # Контент курса (content/) и файлы синхронизации
 ├── frontend/               # Модульный JS/CSS и собранные ассеты (dist/)
 ├── scripts/                # Скрипты сборки (build.py, assemble_academy.py) и проверки
@@ -216,10 +215,6 @@ python-backend-academy/
 ├── DESIGN.md               # Единый свод правил стиля, дизайна и визуала
 └── README.md               # Документация проекта
 ```
-
-## Автор
-
-GitHub: [@kseniadmay](https://github.com/kseniadmay)
 
 ## Лицензия
 
