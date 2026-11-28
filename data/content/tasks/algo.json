@@ -45,13 +45,18 @@
     "initialCode": "def binary_search(\n    nums: list, target: int\n) -> int:\n    pass\n",
     "solution": "# Классический бинарный поиск в массиве\ndef binary_search(\n    nums: list, target: int\n) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n",
     "hint": "Шаг 1: Задай границы left = 0 и right = len(nums) - 1. Шаг 2: В цикле while left <= right вычисляй mid = (left + right) // 2. Шаг 3: Сравнивай nums[mid] с target и сдвигай левую или правую границу. Шаг 4: Если элемент не найден после окончания цикла, верни -1.",
-    "tests": "import ast as _ast\nassert \"binary_search\" in globals() and callable(binary_search), \"Функция binary_search() должна быть определена\"\n_fn_nodes_binary_search = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"binary_search\"]\nassert _fn_nodes_binary_search and not (len(_fn_nodes_binary_search[0].body) == 1 and isinstance(_fn_nodes_binary_search[0].body[0], _ast.Pass)), \"Реализуйте тело функции binary_search() (сейчас там только pass)\"\nassert binary_search([1, 3, 5, 7, 9], 7) == 3 and binary_search([1, 3, 5], 2) == -1",
+    "tests": "assert binary_search([], 4) == -1\nassert binary_search([5], 5) == 0\nassert binary_search([5], 2) == -1\nassert binary_search([1, 3, 5, 7, 9], 1) == 0\nassert binary_search([1, 3, 5, 7, 9], 9) == 4\nassert binary_search([1, 2, 2, 4], 2) in (1, 2)",
     "code": "# Классический бинарный поиск в массиве\ndef binary_search(\n    nums: list, target: int\n) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n",
     "skillId": "4.6.1",
     "noteId": "К-120",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Бинарный поиск делит отсортированный диапазон пополам и отбрасывает половину после каждого сравнения. Время работы O(log n), память O(1); пустой массив сразу даёт -1.",
+    "socraticSteps": [
+      "Как определить границы поиска до первого шага цикла?",
+      "Что нужно сравнить с целью после выбора среднего индекса?",
+      "Как изменить левую или правую границу, если цель не совпала?"
+    ]
   },
   {
     "id": 15,
@@ -117,13 +122,18 @@
     "initialCode": "from collections import defaultdict\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    pass",
     "solution": "# Постройте список смежности из перечня рёбер графа\nfrom collections import defaultdict\n\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)  # для неориентированного графа\n    return graph",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🥚 Уровень 1). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"build_adjacency_list\" in globals() and callable(build_adjacency_list), \"Функция build_adjacency_list() должна быть определена\"\n_fn_nodes_build_adjacency_list = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"build_adjacency_list\"]\nassert _fn_nodes_build_adjacency_list and not (len(_fn_nodes_build_adjacency_list[0].body) == 1 and isinstance(_fn_nodes_build_adjacency_list[0].body[0], _ast.Pass)), \"Реализуйте тело функции build_adjacency_list() (сейчас там только pass)\"\n_g = build_adjacency_list(3, [(0, 1), (1, 2)]); assert 1 in _g[0] and 0 in _g[1]",
+    "tests": "g = build_adjacency_list(0, [])\nassert dict(g) == {}\ng = build_adjacency_list(1, [])\nassert list(g[0]) == []\ng = build_adjacency_list(3, [(0, 1), (1, 2)])\nassert list(g[0]) == [1]\nassert list(g[1]) == [0, 2]\ng = build_adjacency_list(2, [(0, 0), (0, 1)])\nassert list(g[0]) == [0, 0, 1]",
     "code": "# Постройте список смежности из перечня рёбер графа\nfrom collections import defaultdict\n\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)  # для неориентированного графа\n    return graph",
     "skillId": "4.5.1",
     "noteId": "К-118",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Список смежности создаёт контейнер соседей для каждой вершины и добавляет неориентированное ребро в обоих направлениях. Построение занимает O(V+E) времени и памяти; изолированные вершины остаются пустыми.",
+    "socraticSteps": [
+      "Как представить соседей каждой вершины, включая вершины без рёбер?",
+      "Почему в неориентированный граф каждое ребро добавляется в оба списка?",
+      "Как сохранить порядок рёбер и не потерять повторяющиеся связи?"
+    ]
   },
   {
     "id": 36,
@@ -208,13 +218,18 @@
     "initialCode": "def remove_nth_from_end(head: ListNode, n: int) -> ListNode:\n    pass",
     "solution": "# Удалите N-й узел с конца связного списка\ndef remove_nth_from_end(head: ListNode, n: int) -> ListNode:\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n + 1):\n        fast = fast.next\n    while fast:\n        fast = fast.next\n        slow = slow.next\n    slow.next = slow.next.next\n    return dummy.next",
     "hint": "Шаг 1: Почему для удаления N-го узла с конца удобно использовать фиктивный узел dummy перед головой списка?\n\nШаг 2: Как запустить быстрый указатель fast вперёд на N + 1 шагов?\n\nШаг 3: Как двигать указатели slow и fast одновременно до тех пор, пока fast не достигнет конца списка?\n\nШаг 4: Как перебросить ссылку slow.next = slow.next.next для исключения целевого узла из списка?",
-    "tests": "assert 'remove_nth_from_end' in globals() and callable(remove_nth_from_end)\n# 1) Удаление промежуточного/хвостового узла\nh1 = ListNode(1, ListNode(2, ListNode(3)))\nres1 = remove_nth_from_end(h1, 1)\nassert res1.val == 1 and res1.next.val == 2 and res1.next.next is None\n# 2) Удаление головы списка (n == длина списка)\nh2 = ListNode(1, ListNode(2))\nres2 = remove_nth_from_end(h2, 2)\nassert res2.val == 2 and res2.next is None\n",
+    "tests": "h = ListNode(1, ListNode(2, ListNode(3)))\nr = remove_nth_from_end(h, 1)\nassert r.val == 1 and r.next.val == 2 and r.next.next is None\nh = ListNode(1, ListNode(2, ListNode(3)))\nr = remove_nth_from_end(h, 2)\nassert r.val == 1 and r.next.val == 3\nh = ListNode(1, ListNode(2, ListNode(3)))\nr = remove_nth_from_end(h, 3)\nassert r.val == 2 and r.next.val == 3\nh = ListNode(9)\nassert remove_nth_from_end(h, 1) is None\nh = ListNode(1, ListNode(2))\nassert remove_nth_from_end(h, 1).next is None",
     "code": "# Удалите N-й узел с конца связного списка\ndef remove_nth_from_end(head: ListNode, n: int) -> ListNode:\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n + 1):\n        fast = fast.next\n    while fast:\n        fast = fast.next\n        slow = slow.next\n    slow.next = slow.next.next\n    return dummy.next",
     "skillId": "4.3.1",
     "noteId": "К-113",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Два указателя идут с фиксированным разрывом, поэтому медленный останавливается перед удаляемым узлом. Алгоритм проходит список за O(n) и использует O(1) памяти; фиктивная голова упрощает удаление первого элемента.",
+    "socraticSteps": [
+      "Какой зазор между быстрым и медленным указателями соответствует позиции с конца?",
+      "Зачем нужен фиктивный узел перед головой списка?",
+      "Что должно произойти, если удаляется единственный или первый узел?"
+    ]
   },
   {
     "id": 71,
@@ -299,13 +314,18 @@
     "initialCode": "from collections import deque\ndef bfs(graph: dict, start_node):\n    pass",
     "solution": "# Реализуйте обход в ширину (BFS) с множеством visited\nfrom collections import deque\n\ndef bfs(graph: dict, start_node):\n    visited = {start_node}\n    queue = deque([start_node])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append(neighbor)\n    return order",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"bfs\" in globals() and callable(bfs), \"Функция bfs() должна быть определена\"\n_fn_nodes_bfs = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"bfs\"]\nassert _fn_nodes_bfs and not (len(_fn_nodes_bfs[0].body) == 1 and isinstance(_fn_nodes_bfs[0].body[0], _ast.Pass)), \"Реализуйте тело функции bfs() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nassert bfs({\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}, \"A\") == [\"A\", \"B\", \"C\", \"D\"]",
+    "tests": "assert bfs({}, 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': [], 'D': []}\nassert bfs(g, 'A') == ['A', 'B', 'C', 'D']\nassert bfs({'A': ['B'], 'B': ['A']}, 'A') == ['A', 'B']\nassert bfs({'A': ['B'], 'B': [], 'X': []}, 'X') == ['X']\nassert bfs({'A': ['A']}, 'A') == ['A']",
     "code": "# Реализуйте обход в ширину (BFS) с множеством visited\nfrom collections import deque\n\ndef bfs(graph: dict, start_node):\n    visited = {start_node}\n    queue = deque([start_node])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append(neighbor)\n    return order",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "BFS помещает старт в очередь и отмечает вершины при добавлении, затем обрабатывает их по слоям. Время и память составляют O(V+E) и O(V); множество посещённых разрывает циклы.",
+    "socraticSteps": [
+      "Что хранить в очереди, чтобы обрабатывать вершины по слоям?",
+      "В какой момент вершину нужно пометить посещённой, чтобы цикл не добавил её снова?",
+      "Как обработать стартовую вершину без исходящих рёбер?"
+    ]
   },
   {
     "id": 80,
@@ -373,13 +393,18 @@
     "initialCode": "from collections import Counter\nimport heapq\ndef top_k_frequent(nums: list, k: int) -> list:\n    pass",
     "solution": "# Найдите K самых частых элементов через heapq.nlargest\nfrom collections import Counter\nimport heapq\n\ndef top_k_frequent(nums: list, k: int) -> list:\n    count = Counter(nums)\n    return heapq.nlargest(k, count.keys(), key=count.get)",
     "hint": "Шаг 1: Как подсчитать частоту каждого элемента входного списка за линейное время O(N) с помощью collections.Counter?\n\nШаг 2: Какая функция модуля heapq находит k наибольших элементов коллекции по заданному критерию?\n\nШаг 3: Как через аргумент key передать функцию для извлечения частоты каждого уникального числа?\n\nШаг 4: Верните список k самых частых элементов и убедитесь в соблюдении асимптотики O(N + K log U).",
-    "tests": "import ast as _ast\nassert \"top_k_frequent\" in globals() and callable(top_k_frequent), \"Функция top_k_frequent() должна быть определена\"\n_fn_nodes_top_k_frequent = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"top_k_frequent\"]\nassert _fn_nodes_top_k_frequent and not (len(_fn_nodes_top_k_frequent[0].body) == 1 and isinstance(_fn_nodes_top_k_frequent[0].body[0], _ast.Pass)), \"Реализуйте тело функции top_k_frequent() (сейчас там только pass)\"\nassert top_k_frequent([1, 1, 1, 2, 2, 3], 2) == [1, 2], \"top_k_frequent([1,1,1,2,2,3], 2) должна вернуть [1, 2]\"",
+    "tests": "assert top_k_frequent([], 0) == []\nassert top_k_frequent([7], 1) == [7]\nassert top_k_frequent([1, 1, 2, 2, 2, 3], 1) == [2]\nassert set(top_k_frequent([1, 1, 2, 2, 3], 2)) == {1, 2}\nassert len(top_k_frequent([1, 2, 3], 5)) == 3\nassert top_k_frequent([4, 4, 4, 5, 5, 6], 2)[0] == 4",
     "code": "# Найдите K самых частых элементов через heapq.nlargest\nfrom collections import Counter\nimport heapq\n\ndef top_k_frequent(nums: list, k: int) -> list:\n    count = Counter(nums)\n    return heapq.nlargest(k, count.keys(), key=count.get)",
     "skillId": "4.4.2",
     "noteId": "К-116",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Сначала подсчитываются частоты, затем heapq.nlargest выбирает k ключей с наибольшими значениями счётчика. Время O(n+u log k), память O(u); пустой вход возвращает пустой список.",
+    "socraticSteps": [
+      "Как сначала получить частоту каждого уникального значения?",
+      "Почему отбирать нужно ключи счётчика, а не исходный массив?",
+      "Что должно вернуть решение, если k больше числа различных элементов?"
+    ]
   },
   {
     "id": 107,
@@ -409,13 +434,18 @@
     "initialCode": "def max_depth(root: TreeNode) -> int:\n    pass",
     "solution": "# Максимальная глубина бинарного дерева\ndef max_depth(root: TreeNode) -> int:\n    if not root:\n        return 0\n    left_depth = max_depth(root.left)\n    right_depth = max_depth(root.right)\n    return 1 + max(left_depth, right_depth)\n",
     "hint": "Шаг 1: Определи базовый случай: если root is None, глубина равна 0. Шаг 2: Рекурсивно вычисли максимальную глубину левого поддерева max_depth(root.left). Шаг 3: Рекурсивно вычисли максимальную глубину правого поддерева max_depth(root.right). Шаг 4: Верни 1 + max(левая_глубина, правая_глубина).",
-    "tests": "assert 'max_depth' in globals() and callable(max_depth)\nassert max_depth(None) == 0, 'Глубина пустого дерева равна 0'\nroot = TreeNode(1, TreeNode(2))\nassert max_depth(root) == 2\n",
+    "tests": "assert max_depth(None) == 0\nassert max_depth(TreeNode(1)) == 1\nassert max_depth(TreeNode(1, TreeNode(2))) == 2\nassert max_depth(TreeNode(1, None, TreeNode(3, TreeNode(4)))) == 3\nassert max_depth(TreeNode(1, TreeNode(2), TreeNode(3))) == 2\nassert max_depth(TreeNode(1, TreeNode(2, TreeNode(3)))) == 3",
     "code": "# Максимальная глубина бинарного дерева\ndef max_depth(root: TreeNode) -> int:\n    if not root:\n        return 0\n    left_depth = max_depth(root.left)\n    right_depth = max_depth(root.right)\n    return 1 + max(left_depth, right_depth)\n",
     "skillId": "4.4.1",
     "noteId": "К-115",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Рекурсивный обход возвращает ноль для пустого узла и единицу плюс максимум глубин двух поддеревьев. Каждый узел посещается один раз: время O(n), память O(h), где h — высота дерева.",
+    "socraticSteps": [
+      "Какое значение является глубиной пустого поддерева?",
+      "Как объединить результаты рекурсивных вызовов левого и правого поддерева?",
+      "Почему к большей глубине добавляется один уровень текущего узла?"
+    ]
   },
   {
     "id": 109,
@@ -446,13 +476,18 @@
     "initialCode": "def reverse_list(head: ListNode) -> ListNode:\n    pass",
     "solution": "# Реализуйте разворот односвязного списка за O(n) и O(1) памяти\ndef reverse_list(head: ListNode) -> ListNode:\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev = curr\n        curr = nxt\n    return prev",
     "hint": "Шаг 1: Какие три указателя (prev, curr, next_node) требуются для итеративного разворота связного списка за один проход?\n\nШаг 2: Как временно сохранить ссылку на следующий элемент next_node = curr.next перед изменением связи?\n\nШаг 3: Как развернуть связь текущего узла назад: curr.next = prev?\n\nШаг 4: Как сдвинуть указатели prev = curr и curr = next_node до достижения конца списка и вернуть новый head (prev)?",
-    "tests": "import ast as _ast\nassert \"reverse_list\" in globals() and callable(reverse_list), \"Функция reverse_list() должна быть определена\"\n_fn_nodes_reverse_list = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"reverse_list\"]\nassert _fn_nodes_reverse_list and not (len(_fn_nodes_reverse_list[0].body) == 1 and isinstance(_fn_nodes_reverse_list[0].body[0], _ast.Pass)), \"Реализуйте тело функции reverse_list() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\n_h = ListNode(1, ListNode(2)); _rev = reverse_list(_h); assert _rev.val == 2 and _rev.next.val == 1",
+    "tests": "assert reverse_list(None) is None\nh = ListNode(1)\nr = reverse_list(h)\nassert r.val == 1 and r.next is None\nh = ListNode(1, ListNode(2, ListNode(3)))\nr = reverse_list(h)\nassert r.val == 3 and r.next.val == 2 and r.next.next.val == 1 and r.next.next.next is None\nh = ListNode(4, ListNode(4))\nr = reverse_list(h)\nassert r.val == 4 and r.next.val == 4\nh = ListNode(8, ListNode(9))\nr = reverse_list(h)\nassert r.val == 9 and r.next.val == 8 and r.next.next is None",
     "code": "# Реализуйте разворот односвязного списка за O(n) и O(1) памяти\ndef reverse_list(head: ListNode) -> ListNode:\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev = curr\n        curr = nxt\n    return prev",
     "skillId": "4.3.1",
     "noteId": "К-113",
     "taskType": "optimize",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Разворот идёт за один проход: сохраняется следующий узел, ссылка меняется на предыдущий, затем указатели сдвигаются. Время O(n), дополнительная память O(1); пустой список возвращает None.",
+    "socraticSteps": [
+      "Какие три ссылки нужно хранить перед изменением next текущего узла?",
+      "Как передать управление к следующему узлу после разворота ссылки?",
+      "Каким должен быть результат для пустого и одноэлементного списка?"
+    ]
   },
   {
     "id": 117,
@@ -464,13 +499,18 @@
     "initialCode": "def dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    pass",
     "solution": "# Напишите рекурсивный обход в глубину (DFS) графа\ndef dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    if visited is None:\n        visited = set()\n    visited.add(start_node)\n    traversal = [start_node]\n    for neighbor in graph.get(start_node, []):\n        if neighbor not in visited:\n            traversal.extend(dfs_recursive(graph, neighbor, visited))\n    return traversal",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐢 Уровень 3). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"dfs_recursive\" in globals() and callable(dfs_recursive), \"Функция dfs_recursive() должна быть определена\"\n_fn_nodes_dfs_recursive = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"dfs_recursive\"]\nassert _fn_nodes_dfs_recursive and not (len(_fn_nodes_dfs_recursive[0].body) == 1 and isinstance(_fn_nodes_dfs_recursive[0].body[0], _ast.Pass)), \"Реализуйте тело функции dfs_recursive() (сейчас там только pass)\"",
+    "tests": "assert dfs_recursive({}, 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': [], 'D': []}\nassert dfs_recursive(g, 'A') == ['A', 'B', 'D', 'C']\nassert dfs_recursive({'A': ['B'], 'B': ['A']}, 'A') == ['A', 'B']\nassert dfs_recursive({'A': ['B'], 'B': [], 'X': []}, 'X') == ['X']\nassert dfs_recursive({'A': ['A']}, 'A') == ['A']",
     "code": "# Напишите рекурсивный обход в глубину (DFS) графа\ndef dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    if visited is None:\n        visited = set()\n    visited.add(start_node)\n    traversal = [start_node]\n    for neighbor in graph.get(start_node, []):\n        if neighbor not in visited:\n            traversal.extend(dfs_recursive(graph, neighbor, visited))\n    return traversal",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "DFS рекурсивно помечает вершину до обхода её соседей и объединяет результаты дочерних вызовов. Время O(V+E), память O(V) с учётом множества и стека; отметка до рекурсии предотвращает цикл.",
+    "socraticSteps": [
+      "Когда создаётся множество посещённых вершин при первом рекурсивном вызове?",
+      "Почему вершину нужно пометить до обхода соседей?",
+      "Как рекурсия вернёт порядок посещения после завершения дочерней ветви?"
+    ]
   },
   {
     "id": 120,
@@ -519,13 +559,18 @@
     "initialCode": "import heapq\ndef merge_k_sorted_lists(lists: list) -> list:\n    pass",
     "solution": "# Реализуйте слияние K отсортированных списков через min-heap\nimport heapq\n\ndef merge_k_sorted_lists(lists: list) -> list:\n    heap = []\n    for i, l in enumerate(lists):\n        if l:\n            heapq.heappush(heap, (l[0], i, 0))\n    result = []\n    while heap:\n        val, list_idx, elem_idx = heapq.heappop(heap)\n        result.append(val)\n        if elem_idx + 1 < len(lists[list_idx]):\n            next_val = lists[list_idx][elem_idx + 1]\n            heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))\n    return result",
     "hint": "Шаг 1: Инициализируй min-кучу heap и положи туда первые элементы каждого непустого списка в виде кортежа (значение, индекс_списка, индекс_элемента). Шаг 2: Пока куча не пуста, извлекай наименьший кортеж через heapq.heappop и добавляй значение в итоговый массив. Шаг 3: Если в извлечённом списке есть следующий элемент (elem_idx + 1 меньше len), протолкни его в кучу через heapq.heappush.",
-    "tests": "assert 'merge_k_sorted_lists' in globals() and callable(merge_k_sorted_lists), 'Функция merge_k_sorted_lists должна быть определена'\nres1 = merge_k_sorted_lists([[1, 4, 5], [1, 3, 4], [2, 6]])\nassert res1 == [1, 1, 2, 3, 4, 4, 5, 6], 'Неверный результат объединения'\nres_empty = merge_k_sorted_lists([[], [1, 2], [], [3]])\nassert res_empty == [1, 2, 3], 'Функция обязана корректно обрабатывать пустые списки в потоке'\n",
+    "tests": "assert merge_k_sorted_lists([]) == []\nassert merge_k_sorted_lists([[], []]) == []\nassert merge_k_sorted_lists([[1]]) == [1]\nassert merge_k_sorted_lists([[1, 4], [2, 3]]) == [1, 2, 3, 4]\nassert merge_k_sorted_lists([[1, 1], [1, 2]]) == [1, 1, 1, 2]\nassert merge_k_sorted_lists([[0, 5], [], [-2, 3]]) == [-2, 0, 3, 5]",
     "code": "# Реализуйте слияние K отсортированных списков через min-heap\nimport heapq\n\ndef merge_k_sorted_lists(lists: list) -> list:\n    heap = []\n    for i, l in enumerate(lists):\n        if l:\n            heapq.heappush(heap, (l[0], i, 0))\n    result = []\n    while heap:\n        val, list_idx, elem_idx = heapq.heappop(heap)\n        result.append(val)\n        if elem_idx + 1 < len(lists[list_idx]):\n            next_val = lists[list_idx][elem_idx + 1]\n            heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))\n    return result",
     "skillId": "4.4.2",
     "noteId": "К-116",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Минимальная куча содержит текущий первый элемент каждого непустого списка. После извлечения добавляется следующий элемент того же списка; время O(N log k), память O(k), а пустые списки пропускаются.",
+    "socraticSteps": [
+      "Какие элементы каждого списка нужно положить в кучу в начале?",
+      "Как узнать, из какого списка взять следующий элемент после извлечения?",
+      "Почему кортеж с индексами делает сравнение элементов кучи детерминированным?"
+    ]
   },
   {
     "id": 128,
@@ -537,13 +582,18 @@
     "initialCode": "def count_components(n: int, edges: list) -> int:\n    pass",
     "solution": "# Найдите количество компонент связности в графе\ndef count_components(n: int, edges: list) -> int:\n    adj = {i: [] for i in range(n)}\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    visited = set()\n    count = 0\n    for i in range(n):\n        if i not in visited:\n            count += 1\n            stack = [i]\n            visited.add(i)\n            while stack:\n                curr = stack.pop()\n                for neighbor in adj[curr]:\n                    if neighbor not in visited:\n                        visited.add(neighbor)\n                        stack.append(neighbor)\n    return count",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"count_components\" in globals() and callable(count_components), \"Функция count_components() должна быть определена\"\n_fn_nodes_count_components = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"count_components\"]\nassert _fn_nodes_count_components and not (len(_fn_nodes_count_components[0].body) == 1 and isinstance(_fn_nodes_count_components[0].body[0], _ast.Pass)), \"Реализуйте тело функции count_components() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()",
+    "tests": "assert count_components(0, []) == 0\nassert count_components(1, []) == 1\nassert count_components(4, [(0, 1), (1, 2)]) == 2\nassert count_components(5, [(0, 1), (2, 3), (3, 4)]) == 2\nassert count_components(3, [(0, 1), (0, 1)]) == 2\nassert count_components(3, [(0, 1), (1, 2), (2, 0)]) == 1",
     "code": "# Найдите количество компонент связности в графе\ndef count_components(n: int, edges: list) -> int:\n    adj = {i: [] for i in range(n)}\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    visited = set()\n    count = 0\n    for i in range(n):\n        if i not in visited:\n            count += 1\n            stack = [i]\n            visited.add(i)\n            while stack:\n                curr = stack.pop()\n                for neighbor in adj[curr]:\n                    if neighbor not in visited:\n                        visited.add(neighbor)\n                        stack.append(neighbor)\n    return count",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Сначала строится неориентированный список смежности, затем отдельный обход запускается из каждой непосещённой вершины. Время O(V+E), память O(V+E); изолированная вершина образует компоненту сама.",
+    "socraticSteps": [
+      "Как учесть вершины без единого ребра при инициализации?",
+      "Когда начинается новый обход и увеличивается число компонент?",
+      "Почему множество посещённых вершин защищает обход от циклов и дубликатов рёбер?"
+    ]
   },
   {
     "id": 132,
@@ -555,13 +605,18 @@
     "initialCode": "def are_connected(graph: dict, src, dst) -> bool:\n    pass",
     "solution": "# Проверьте связность двух произвольных вершин в графе\ndef are_connected(graph: dict, src, dst) -> bool:\n    visited = set()\n    stack = [src]\n    while stack:\n        node = stack.pop()\n        if node == dst:\n            return True\n        if node not in visited:\n            visited.add(node)\n            stack.extend(graph.get(node, []))\n    return False",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"are_connected\" in globals() and callable(are_connected), \"Функция are_connected() должна быть определена\"\n_fn_nodes_are_connected = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"are_connected\"]\nassert _fn_nodes_are_connected and not (len(_fn_nodes_are_connected[0].body) == 1 and isinstance(_fn_nodes_are_connected[0].body[0], _ast.Pass)), \"Реализуйте тело функции are_connected() (сейчас там только pass)\"",
+    "tests": "assert are_connected({}, 'A', 'A') is True\nassert are_connected({}, 'A', 'B') is False\ng = {'A': ['B'], 'B': ['C'], 'C': []}\nassert are_connected(g, 'A', 'C') is True\nassert are_connected(g, 'C', 'A') is False\nassert are_connected({'A': ['B'], 'B': ['A']}, 'A', 'A') is True\nassert are_connected({'A': ['A']}, 'A', 'B') is False",
     "code": "# Проверьте связность двух произвольных вершин в графе\ndef are_connected(graph: dict, src, dst) -> bool:\n    visited = set()\n    stack = [src]\n    while stack:\n        node = stack.pop()\n        if node == dst:\n            return True\n        if node not in visited:\n            visited.add(node)\n            stack.extend(graph.get(node, []))\n    return False",
     "skillId": "4.5.1",
     "noteId": "К-118",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Итеративный DFS извлекает вершины из стека и возвращает истину при достижении цели. Время O(V+E), память O(V); посещённые вершины предотвращают повторный обход, а отсутствующая цель даёт False.",
+    "socraticSteps": [
+      "Какой результат можно вернуть сразу, если старт совпал с целью?",
+      "Какие вершины нужно добавлять в стек для продолжения поиска?",
+      "Как отметить посещённую вершину до расширения соседей и избежать цикла?"
+    ]
   },
   {
     "id": 137,
@@ -573,13 +628,18 @@
     "initialCode": "def find_middle(head: ListNode) -> ListNode:\n    pass",
     "solution": "# Найдите середину связного списка (алгоритм черепахи и зайца)\ndef find_middle(head: ListNode) -> ListNode:\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow",
     "hint": "Шаг 1: Как работает метод двух указателей («черепаха и заяц»): с какой скоростью двигаются slow и fast?\n\nШаг 2: Какое условие продолжения цикла while fast and fast.next: гарантирует безопасность перемещения?\n\nШаг 3: На сколько шагов сдвигается slow (на 1) и fast (на 2) на каждой итерации?\n\nШаг 4: Какой узел будет указывать slow в момент, когда быстрый указатель достигнет конца списка?",
-    "tests": "import ast as _ast\nassert \"find_middle\" in globals() and callable(find_middle), \"Функция find_middle() должна быть определена\"\n_fn_nodes_find_middle = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"find_middle\"]\nassert _fn_nodes_find_middle and not (len(_fn_nodes_find_middle[0].body) == 1 and isinstance(_fn_nodes_find_middle[0].body[0], _ast.Pass)), \"Реализуйте тело функции find_middle() (сейчас там только pass)\"\n_h = ListNode(1, ListNode(2, ListNode(3))); assert find_middle(_h).val == 2",
+    "tests": "assert find_middle(None) is None\nh = ListNode(1)\nassert find_middle(h).val == 1\nh = ListNode(1, ListNode(2))\nassert find_middle(h).val == 2\nh = ListNode(1, ListNode(2, ListNode(3)))\nassert find_middle(h).val == 2\nh = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))) )\nassert find_middle(h).val == 3",
     "code": "# Найдите середину связного списка (алгоритм черепахи и зайца)\ndef find_middle(head: ListNode) -> ListNode:\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow",
     "skillId": "4.3.1",
     "noteId": "К-113",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Медленный указатель делает один шаг, быстрый — два, поэтому после завершения медленный указывает на середину. Время O(n), память O(1); для чётной длины выбирается второй из двух центральных узлов.",
+    "socraticSteps": [
+      "Почему быстрый указатель движется вдвое быстрее медленного?",
+      "Какое условие цикла безопасно проверяет наличие двух следующих узлов?",
+      "Как трактовать середину списка нечётной и чётной длины?"
+    ]
   },
   {
     "id": 139,
@@ -645,13 +705,18 @@
     "initialCode": "from collections import deque\ndef shortest_path(graph: dict, start, target):\n    pass",
     "solution": "# Найдите кратчайший путь в невзвешенном графе через BFS\nfrom collections import deque\n\ndef shortest_path(graph: dict, start, target):\n    queue = deque([(start, [start])])\n    visited = {start}\n    while queue:\n        node, path = queue.popleft()\n        if node == target:\n            return path\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, path + [neighbor]))\n    return None",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦅 Уровень 5). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"shortest_path\" in globals() and callable(shortest_path), \"Функция shortest_path() должна быть определена\"\n_fn_nodes_shortest_path = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"shortest_path\"]\nassert _fn_nodes_shortest_path and not (len(_fn_nodes_shortest_path[0].body) == 1 and isinstance(_fn_nodes_shortest_path[0].body[0], _ast.Pass)), \"Реализуйте тело функции shortest_path() (сейчас там только pass)\"",
+    "tests": "assert shortest_path({}, 'A', 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}\nassert shortest_path(g, 'A', 'D') in ([ 'A', 'B', 'D'], ['A', 'C', 'D'])\nassert shortest_path(g, 'A', 'A') == ['A']\nassert shortest_path(g, 'D', 'A') is None\nassert shortest_path({'A': ['B'], 'B': ['A']}, 'A', 'B') == ['A', 'B']\nassert shortest_path({'A': ['A']}, 'A', 'Z') is None",
     "code": "# Найдите кратчайший путь в невзвешенном графе через BFS\nfrom collections import deque\n\ndef shortest_path(graph: dict, start, target):\n    queue = deque([(start, [start])])\n    visited = {start}\n    while queue:\n        node, path = queue.popleft()\n        if node == target:\n            return path\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, path + [neighbor]))\n    return None",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "BFS хранит в очереди вершину и уже построенный до неё маршрут, поэтому первое достижение цели кратчайшее. Время O(V+E), память O(V²) из-за копий путей; недостижимая цель возвращает None.",
+    "socraticSteps": [
+      "Что нужно хранить в очереди вместе с вершиной, чтобы восстановить маршрут?",
+      "Почему отметка посещения при добавлении в очередь сохраняет кратчайший путь?",
+      "Как отличить отсутствие маршрута от маршрута в стартовую вершину?"
+    ]
   },
   {
     "id": 161,
@@ -718,13 +783,18 @@
     "initialCode": "def length_of_longest_substring(s: str) -> int:\n    pass",
     "solution": "# Найдите самую длинную подстроку без повторений\ndef length_of_longest_substring(s: str) -> int:\n    char_map = {}\n    max_len = left = 0\n    for right, char in enumerate(s):\n        if char in char_map and char_map[char] >= left:\n            left = char_map[char] + 1\n        char_map[char] = right\n        max_len = max(max_len, right - left + 1)\n    return max_len",
     "hint": "Шаг 1: Используй динамическое скользящее окно: словарь last_seen для последнего индекса каждого символа, левую границу left = 0 и счётчик max_len = 0. Шаг 2: Итерируйся по паре (right, ch) с помощью enumerate(s): если символ ch уже в last_seen и его позиция не левее left, сдвинь left на last_seen[ch] + 1. Шаг 3: Обнови last_seen[ch] = right и вычисли максимум ширины окна right - left + 1.",
-    "tests": "import ast as _ast\nassert \"length_of_longest_substring\" in globals() and callable(length_of_longest_substring), \"Функция length_of_longest_substring() должна быть определена\"\n_fn_nodes_length_of_longest_substring = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"length_of_longest_substring\"]\nassert _fn_nodes_length_of_longest_substring and not (len(_fn_nodes_length_of_longest_substring[0].body) == 1 and isinstance(_fn_nodes_length_of_longest_substring[0].body[0], _ast.Pass)), \"Реализуйте тело функции length_of_longest_substring() (сейчас там только pass)\"\nassert length_of_longest_substring(\"abcabcbb\") == 3 and length_of_longest_substring(\"bbbbb\") == 1, \"length_of_longest_substring('abcabcbb') должна вернуть 3\"",
+    "tests": "assert length_of_longest_substring('') == 0\nassert length_of_longest_substring('a') == 1\nassert length_of_longest_substring('abcabcbb') == 3\nassert length_of_longest_substring('bbbbb') == 1\nassert length_of_longest_substring('pwwkew') == 3\nassert length_of_longest_substring('abba') == 2",
     "code": "# Найдите самую длинную подстроку без повторений\ndef length_of_longest_substring(s: str) -> int:\n    char_map = {}\n    max_len = left = 0\n    for right, char in enumerate(s):\n        if char in char_map and char_map[char] >= left:\n            left = char_map[char] + 1\n        char_map[char] = right\n        max_len = max(max_len, right - left + 1)\n    return max_len",
     "skillId": "4.2.2",
     "noteId": "К-112",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Скользящее окно хранит последнюю позицию символов и сдвигает левую границу только вперёд после повтора. Каждый символ обрабатывается за O(1), итоговые время O(n) и память O(min(n, алфавит)); пустая строка даёт 0.",
+    "socraticSteps": [
+      "Что должна обозначать левая граница текущего окна?",
+      "В какой момент повтор символа требует сдвига левой границы?",
+      "Почему границу нельзя сдвигать назад при старом повторе?"
+    ]
   },
   {
     "id": 179,
@@ -790,13 +860,18 @@
     "initialCode": "def merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    pass",
     "solution": "# Реализуйте слияние двух отсортированных связных списков\ndef merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    dummy = curr = ListNode(0)\n    while l1 and l2:\n        if l1.val <= l2.val:\n            curr.next = l1\n            l1 = l1.next\n        else:\n            curr.next = l2\n            l2 = l2.next\n        curr = curr.next\n    curr.next = l1 or l2\n    return dummy.next",
     "hint": "Шаг 1: Почему для объединения двух отсортированных списков удобно завести фиктивный узел dummy = ListNode(0)?\n\nШаг 2: Как сравнивать текущие элементы l1.val и l2.val и привязывать меньший узел к tail.next?\n\nШаг 3: Как присоединить оставшийся хвост одного из списков, когда второй подошёл к концу?\n\nШаг 4: Верните dummy.next как голову результирующего отсортированного списка.",
-    "tests": "assert 'merge_two_lists' in globals() and callable(merge_two_lists)\nl1 = ListNode(1, ListNode(3))\nl2 = ListNode(2, ListNode(4))\nm = merge_two_lists(l1, l2)\nvals = []\ncurr = m\nwhile curr:\n    vals.append(curr.val)\n    curr = curr.next\nassert vals == [1, 2, 3, 4]\n",
+    "tests": "def vals(node):\n    out = []\n    while node:\n        out.append(node.val); node = node.next\n    return out\nassert vals(merge_two_lists(None, None)) == []\nassert vals(merge_two_lists(ListNode(1), None)) == [1]\nassert vals(merge_two_lists(None, ListNode(2))) == [2]\nassert vals(merge_two_lists(ListNode(1, ListNode(3)), ListNode(2, ListNode(4)))) == [1, 2, 3, 4]\nassert vals(merge_two_lists(ListNode(1, ListNode(1)), ListNode(1))) == [1, 1, 1]\nassert vals(merge_two_lists(ListNode(-2, ListNode(0)), ListNode(-1))) == [-2, -1, 0]",
     "code": "# Реализуйте слияние двух отсортированных связных списков\ndef merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    dummy = curr = ListNode(0)\n    while l1 and l2:\n        if l1.val <= l2.val:\n            curr.next = l1\n            l1 = l1.next\n        else:\n            curr.next = l2\n            l2 = l2.next\n        curr = curr.next\n    curr.next = l1 or l2\n    return dummy.next",
     "skillId": "4.3.1",
     "noteId": "К-113",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Два отсортированных списка сливаются выбором меньшей головы и продвижением соответствующего указателя. Каждый узел обработан один раз: время O(n+m), дополнительная память O(1); пустой список просто передаётся в результат.",
+    "socraticSteps": [
+      "Какой узел должен стать первым при сравнении голов двух списков?",
+      "Как сохранить хвост оставшегося списка после исчерпания одного входа?",
+      "Зачем нужен фиктивный узел при построении объединённого списка?"
+    ]
   },
   {
     "id": 191,
@@ -862,13 +937,18 @@
     "initialCode": "def has_cycle_undirected(graph: dict) -> bool:\n    pass",
     "solution": "# Реализуйте поиск цикла в неориентированном графе\ndef has_cycle_undirected(graph: dict) -> bool:\n    visited = set()\n    def dfs(node, parent):\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                if dfs(neighbor, node): return True\n            elif neighbor != parent:\n                return True\n        return False\n    for node in graph:\n        if node not in visited:\n            if dfs(node, None): return True\n    return False",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦁 Уровень 6). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"has_cycle_undirected\" in globals() and callable(has_cycle_undirected), \"Функция has_cycle_undirected() должна быть определена\"\n_fn_nodes_has_cycle_undirected = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"has_cycle_undirected\"]\nassert _fn_nodes_has_cycle_undirected and not (len(_fn_nodes_has_cycle_undirected[0].body) == 1 and isinstance(_fn_nodes_has_cycle_undirected[0].body[0], _ast.Pass)), \"Реализуйте тело функции has_cycle_undirected() (сейчас там только pass)\"",
+    "tests": "assert has_cycle_undirected({}) is False\nassert has_cycle_undirected({'A': []}) is False\nassert has_cycle_undirected({'A': ['B'], 'B': ['A']}) is False\nassert has_cycle_undirected({'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}) is False\nassert has_cycle_undirected({'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B']}) is True\nassert has_cycle_undirected({'A': ['A']}) is True",
     "code": "# Реализуйте поиск цикла в неориентированном графе\ndef has_cycle_undirected(graph: dict) -> bool:\n    visited = set()\n    def dfs(node, parent):\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                if dfs(neighbor, node): return True\n            elif neighbor != parent:\n                return True\n        return False\n    for node in graph:\n        if node not in visited:\n            if dfs(node, None): return True\n    return False",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "DFS хранит родителя текущей вершины: уже посещённый сосед, не являющийся родителем, образует цикл. Все вершины проверяются за O(V+E) времени и O(V) памяти; самопетля также является циклом.",
+    "socraticSteps": [
+      "Как отличить ребро обратно к родителю от настоящего возврата в цикл?",
+      "Когда сосед считается новым и требует рекурсивного обхода?",
+      "Почему проверять нужно все компоненты, а не только одну стартовую вершину?"
+    ]
   },
   {
     "id": 207,
@@ -917,13 +997,18 @@
     "initialCode": "def min_sub_array_len(s: int, nums: list) -> int:\n    pass",
     "solution": "# Найдите минимальный подмассив с суммой не менее S\ndef min_sub_array_len(s: int, nums: list) -> int:\n    min_len = float('inf')\n    current_sum = 0\n    left = 0\n    for right in range(len(nums)):\n        current_sum += nums[right]\n        while current_sum >= s:\n            min_len = min(min_len, right - left + 1)\n            current_sum -= nums[left]\n            left += 1\n    return min_len if min_len != float('inf') else 0",
     "hint": "Шаг 1: Как работает алгоритм скользящего окна (Sliding Window) с двумя указателями left и right для поиска минимальной длины?\n\nШаг 2: Как увеличивать правую границу right, накапливая текущую сумму элементов окна current_sum?\n\nШаг 3: Как сжимать левую границу left в цикле while current_sum >= target, обновляя минимальную длину окна?\n\nШаг 4: Верните найденную минимальную длину или 0, если сумма всех элементов массива меньше target.",
-    "tests": "import ast as _ast\nassert \"min_sub_array_len\" in globals() and callable(min_sub_array_len), \"Функция min_sub_array_len() должна быть определена\"\n_fn_nodes_min_sub_array_len = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"min_sub_array_len\"]\nassert _fn_nodes_min_sub_array_len and not (len(_fn_nodes_min_sub_array_len[0].body) == 1 and isinstance(_fn_nodes_min_sub_array_len[0].body[0], _ast.Pass)), \"Реализуйте тело функции min_sub_array_len() (сейчас там только pass)\"\nassert min_sub_array_len(7, [2, 3, 1, 2, 4, 3]) == 2 and min_sub_array_len(100, [1, 2, 3]) == 0, \"min_sub_array_len(7, [2,3,1,2,4,3]) должна вернуть 2\"",
+    "tests": "assert min_sub_array_len(7, []) == 0\nassert min_sub_array_len(7, [7]) == 1\nassert min_sub_array_len(7, [2, 3, 1, 2, 4, 3]) == 2\nassert min_sub_array_len(100, [1, 2, 3]) == 0\nassert min_sub_array_len(4, [1, 1, 1, 1]) == 4\nassert min_sub_array_len(3, [1, 2, 1, 1]) == 2",
     "code": "# Найдите минимальный подмассив с суммой не менее S\ndef min_sub_array_len(s: int, nums: list) -> int:\n    min_len = float('inf')\n    current_sum = 0\n    left = 0\n    for right in range(len(nums)):\n        current_sum += nums[right]\n        while current_sum >= s:\n            min_len = min(min_len, right - left + 1)\n            current_sum -= nums[left]\n            left += 1\n    return min_len if min_len != float('inf') else 0",
     "skillId": "4.2.2",
     "noteId": "К-112",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Скользящее окно расширяется вправо до достижения суммы S, затем сжимается слева, сохраняя минимальный подходящий диапазон. При неотрицательных числах время O(n), память O(1); отсутствие решения даёт 0.",
+    "socraticSteps": [
+      "Почему окно можно сужать только при достаточной сумме?",
+      "Как обновлять лучший размер до удаления левого элемента?",
+      "Что вернуть, если ни одно окно не достигло порога?"
+    ]
   },
   {
     "id": 222,
@@ -935,13 +1020,18 @@
     "initialCode": "def num_islands(grid: list) -> int:\n    pass",
     "solution": "# Решите задачу о числе островов (Number of Islands) через DFS\ndef num_islands(grid: list) -> int:\n    if not grid: return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    def dfs(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':\n            return\n        grid[r][c] = '0'  # отмечаем как посещённую сушу\n        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                dfs(r, c)\n                count += 1\n    return count",
     "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (👑 Уровень 7). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
-    "tests": "import ast as _ast\nassert \"num_islands\" in globals() and callable(num_islands), \"Функция num_islands() должна быть определена\"\n_fn_nodes_num_islands = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"num_islands\"]\nassert _fn_nodes_num_islands and not (len(_fn_nodes_num_islands[0].body) == 1 and isinstance(_fn_nodes_num_islands[0].body[0], _ast.Pass)), \"Реализуйте тело функции num_islands() (сейчас там только pass)\"",
+    "tests": "assert num_islands([]) == 0\nassert num_islands([[]]) == 0\ng = [['1']]\nassert num_islands(g) == 1\ng = [['1', '1'], ['0', '1']]\nassert num_islands(g) == 1\ng = [['1', '0'], ['0', '1']]\nassert num_islands(g) == 2\ng = [['1', '0', '1'], ['1', '0', '1']]\nassert num_islands(g) == 2",
     "code": "# Решите задачу о числе островов (Number of Islands) через DFS\ndef num_islands(grid: list) -> int:\n    if not grid: return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    def dfs(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':\n            return\n        grid[r][c] = '0'  # отмечаем как посещённую сушу\n        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                dfs(r, c)\n                count += 1\n    return count",
     "skillId": "4.5.2",
     "noteId": "К-119",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "DFS помечает найденную сушу и рекурсивно очищает все соседние клетки по четырём направлениям. Каждая клетка посещается один раз: время O(RC), память O(RC) в худшем случае; пустая карта даёт 0.",
+    "socraticSteps": [
+      "Как отметить клетку посещённой до перехода к соседям?",
+      "Какие четыре направления образуют связную сушу?",
+      "Почему новый остров увеличивает счётчик только в момент первого обнаружения?"
+    ]
   },
   {
     "id": 227,
@@ -1026,14 +1116,19 @@
     "initialCode": "from functools import lru_cache\nimport time\n@lru_cache(maxsize=128)\ndef slow_square(n):\n    pass",
     "solution": "# Мемоизация через functools.lru_cache\nimport time\nfrom functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef slow_square(n: int) -> int:\n    time.sleep(0.5)\n    return n * n\n\nprint(slow_square(4))\nprint(slow_square(4))\nprint(slow_square.cache_info())\n",
     "hint": "Шаг 1: Импортируй lru_cache из модуля functools. Шаг 2: Примени декоратор @lru_cache(maxsize=128) к функции slow_square(n). Шаг 3: В теле функции выполни time.sleep(0.5) и верни n * n. Шаг 4: Проверь работу свойства .cache_info() для контроля попаданий (hits) и промахов (misses).",
-    "tests": "import ast as _ast\nassert \"slow_square\" in globals() and callable(slow_square), \"Функция slow_square() должна быть определена\"\n_fn_nodes_slow_square = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"slow_square\"]\nassert _fn_nodes_slow_square and not (len(_fn_nodes_slow_square[0].body) == 1 and isinstance(_fn_nodes_slow_square[0].body[0], _ast.Pass)), \"Реализуйте тело функции slow_square() (сейчас там только pass)\"\nprint(slow_square(4))\nprint(slow_square(4))\nprint(slow_square.cache_info())\nassert slow_square(4) == 16 and slow_square(4) == 16 and hasattr(slow_square, \"cache_info\") and slow_square.cache_info().hits >= 1, \"Функция slow_square(n) должна возвращать n ** 2 и быть обёрнута в @lru_cache\"",
+    "tests": "slow_square.cache_clear()\nassert slow_square(0) == 0\nassert slow_square(-3) == 9\nslow_square.cache_clear()\nassert slow_square(4) == 16\nassert slow_square(4) == 16\ninfo = slow_square.cache_info()\nassert info.hits == 1\nassert info.misses == 1\nassert info.maxsize == 128",
     "description": "Реализуйте функцию slow_square(n: int) -> int, которая имитирует долгое вычисление через time.sleep(0.5) и возвращает квадрат переданного числа (n * n). Задекорируйте функцию декоратором @lru_cache(maxsize=128) из модуля functools, чтобы результаты повторных вызовов отдавались мгновенно из кэша.",
     "code": "# Мемоизация через functools.lru_cache\nimport time\nfrom functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef slow_square(n: int) -> int:\n    time.sleep(0.5)\n    return n * n\n\nprint(slow_square(4))\nprint(slow_square(4))\nprint(slow_square.cache_info())\n",
     "skillId": "4.6.2",
     "noteId": "К-123",
     "taskType": "optimize",
     "aspects": [],
-    "explanation": ""
+    "explanation": "Декоратор lru_cache сохраняет результат по аргументу и отдаёт его повторно без нового вычисления. Само вычисление занимает O(1), память кэша O(128); повторный вызов той же функции увеличивает hits, а cache_clear изолирует сценарий.",
+    "socraticSteps": [
+      "Что именно должно быть ключом кэша для одинаковых аргументов?",
+      "Как проверить разницу между первым вычислением и повторным вызовом?",
+      "Какие поля cache_info подтверждают попадание и ограничение размера?"
+    ]
   },
   {
     "id": 1100,
