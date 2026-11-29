@@ -34243,9 +34243,10 @@ html[data-theme="light"] .mx-crystal,
   text-decoration: none;
   transition: border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
 }
-[data-theme="light"] .mx-heat-tile {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: rgba(15, 23, 42, 0.06);
+html:not([data-theme="dark"]) .mx-heat-tile,
+html[data-theme="light"] .mx-heat-tile {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.085);
 }
 .mx-heat-tile--mastered {
   background: rgba(16, 185, 129, 0.72);
@@ -34263,9 +34264,10 @@ html[data-theme="light"] .mx-crystal,
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.10);
 }
-[data-theme="light"] .mx-heat-tile--ahead {
-  background: rgba(15, 23, 42, 0.07);
-  border-color: rgba(15, 23, 42, 0.14);
+html:not([data-theme="dark"]) .mx-heat-tile--ahead,
+html[data-theme="light"] .mx-heat-tile--ahead {
+  background: rgba(15, 23, 42, 0.085);
+  border-color: rgba(15, 23, 42, 0.18);
 }
 .mx-heat-tile:hover,
 .mx-heat-tile:focus-visible {
@@ -34273,9 +34275,12 @@ html[data-theme="light"] .mx-crystal,
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.40);
   z-index: 2;
 }
-[data-theme="light"] .mx-heat-tile:hover,
-[data-theme="light"] .mx-heat-tile:focus-visible {
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35);
+html:not([data-theme="dark"]) .mx-heat-tile:hover,
+html:not([data-theme="dark"]) .mx-heat-tile:focus-visible,
+html[data-theme="light"] .mx-heat-tile:hover,
+html[data-theme="light"] .mx-heat-tile:focus-visible {
+  border-color: #4c1d95;
+  box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.34);
 }
 .mx-heat-preview {
   display: flex;
@@ -34336,9 +34341,10 @@ html[data-theme="light"] .mx-crystal,
   background: rgba(255, 255, 255, 0.024);
   gap: 2px;
 }
-[data-theme="light"] .mx-seg {
-  border-color: rgba(15, 23, 42, 0.09);
-  background: rgba(255, 255, 255, 0.45);
+html:not([data-theme="dark"]) .mx-seg,
+html[data-theme="light"] .mx-seg {
+  border-color: rgba(15, 23, 42, 0.10);
+  background: rgba(15, 23, 42, 0.045);
 }
 .mx-seg__btn {
   appearance: none;
@@ -34361,9 +34367,11 @@ html[data-theme="light"] .mx-crystal,
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(16, 185, 129, 0.36);
 }
-[data-theme="light"] .mx-seg__btn.is-active {
-  background: rgba(79, 70, 229, 0.10);
-  border-color: rgba(79, 70, 229, 0.34);
+html:not([data-theme="dark"]) .mx-seg__btn.is-active,
+html[data-theme="light"] .mx-seg__btn.is-active {
+  color: #5b21b6;
+  background: rgba(109, 40, 217, 0.11);
+  border-color: rgba(109, 40, 217, 0.34);
 }
 
 .mx-domains-grid {
@@ -41839,6 +41847,52 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
     background: #be123c;
     box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.16), 0 0 6px rgba(225, 29, 72, 0.24);
   }
+  html:not([data-theme="dark"]) .mx-heat-wrap,
+  html[data-theme="light"] .mx-heat-wrap {
+    border-top-color: rgba(15, 23, 42, 0.08);
+  }
+  html:not([data-theme="dark"]) .mx-heat-tile--mastered,
+  html[data-theme="light"] .mx-heat-tile--mastered {
+    background: rgba(109, 40, 217, 0.84);
+    border-color: #5b21b6;
+  }
+  html:not([data-theme="dark"]) .mx-heat-tile--inprogress,
+  html[data-theme="light"] .mx-heat-tile--inprogress {
+    background: rgba(217, 119, 6, 0.78);
+    border-color: #b45309;
+  }
+  html:not([data-theme="dark"]) .mx-heat-tile--srs,
+  html[data-theme="light"] .mx-heat-tile--srs {
+    background: rgba(225, 29, 72, 0.78);
+    border-color: #be123c;
+  }
+  html:not([data-theme="dark"]) .mx-st-dot--emerald,
+  html[data-theme="light"] .mx-st-dot--emerald {
+    background: #6d28d9;
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.16);
+  }
+  html:not([data-theme="dark"]) .mx-st-dot--amber,
+  html[data-theme="light"] .mx-st-dot--amber {
+    background: #b45309;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.16);
+  }
+  html:not([data-theme="dark"]) .mx-st-dot--ruby,
+  html[data-theme="light"] .mx-st-dot--ruby {
+    background: #be123c;
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.16);
+  }
+  html:not([data-theme="dark"]) .mx-st-dot--graphite,
+  html[data-theme="light"] .mx-st-dot--graphite {
+    background: rgba(15, 23, 42, 0.24);
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.20);
+  }
+  html:not([data-theme="dark"]) .mx-heat-preview,
+  html[data-theme="light"] .mx-heat-preview {
+    color: var(--ink-soft);
+    contain: layout style;
+  }
+
   :root[data-theme="light"] .dot-jewel.done:hover {
     background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ddd6fe 35%, #8b5cf6 74%, #6d28d9 100%) !important;
     border-color: #6d28d9 !important;
