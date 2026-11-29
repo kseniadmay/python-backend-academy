@@ -1060,7 +1060,8 @@
 
   .lesson-theory p{margin:0 0 14px;}
 
-  .lesson-theory ul{margin:0 0 14px;padding-left:22px;}
+  .lesson-theory ul,.lesson-theory ol{margin:0 0 14px;padding-left:22px;}
+.lesson-theory li > ul,.lesson-theory li > ol{margin:4px 0 4px;}
 
   .lesson-theory li{margin-bottom:4px;}
 
@@ -4001,6 +4002,28 @@
     word-break: break-word !important;
     white-space: normal !important;
     max-width: 100% !important;
+  }
+  .zen-task-desc pre code {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  .zen-task-desc p:last-child,
+  .zen-task-desc ul:last-child,
+  .zen-task-desc ol:last-child,
+  .zen-task-desc pre:last-child {
+    margin-bottom: 0;
+  }
+  .socratic-hint code,
+  .hint-box code {
+    font-family: var(--font-m);
+    font-size: 0.85em;
+    background: rgba(148, 163, 184, 0.16);
+    padding: 1px 5px;
+    border-radius: 5px;
   }
   [data-theme="light"] .zen-task-desc {
     color: #334155;
@@ -58234,7 +58257,10 @@ function buildUnifiedZenIdeHTML(params){
   cleanDesc = cleanDesc.replace(/^<p>\s*Задание\s*[:.-]?\s*/i, '<p>');
   cleanDesc = cleanDesc.replace(/^<strong>\s*Задание\s*[:.-]?\s*<\/strong>\s*/i, '');
   cleanDesc = cleanDesc.replace(/^Задание\s*[:.-]?\s*/i, '').trim();
-  cleanDesc = cleanDesc.replace(/^<p>/i, '').replace(/<\/p>$/i, '').trim();
+  if(/^<p>[\s\S]*<\/p>$/i.test(cleanDesc) && !/<\/p>[\s\S]*<p\b/i.test(cleanDesc) && !/<(?:ul|ol|pre|div|table)\b/i.test(cleanDesc)){
+    cleanDesc = cleanDesc.replace(/^<p>/i, '').replace(/<\/p>$/i, '').trim();
+  }
+  cleanDesc = formatTaskRichHTML(cleanDesc);
 
   // Prevent duplicate contract box if cleanDesc already contains inline I/O flow
   const hasInlineIo = /io-flow-block|io-flow-row|dataflow-card/i.test(cleanDesc);
@@ -59251,6 +59277,51 @@ function escapeHtml(s){
 
 // 4-Level Socratic Scaffolding (Zero -> Conceptual -> Structural -> Tactical, strictly 0 solution code, <=70 words, 1 question per turn)
 
+function formatTaskRichHTML(rawStr, opts){
+  const inlineOnly = !!(opts && opts.inline);
+  let s = String(rawStr || '');
+  if(!s) return '';
+  const hasHtml = /<(?:p|ul|ol|li|code|pre|strong|b|em|i|br|div|span|h[1-6]|table)\b/i.test(s);
+  if(hasHtml && !inlineOnly){
+    if(s.indexOf('`') === -1) return s;
+    const saved = [];
+    s = s.replace(/<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>/gi, function(m){
+      const idx = saved.length;
+      saved.push(m);
+      return '\x01TASKTAG' + idx + '\x01';
+    });
+    s = s.replace(/`([^`\n]+)`/g, function(_, inner){
+      return '<code>' + escapeHtmlStr(inner) + '</code>';
+    });
+    for(let i = 0; i < saved.length; i++){
+      s = s.replace('\x01TASKTAG' + i + '\x01', saved[i]);
+    }
+    return s;
+  }
+  const codes = [];
+  s = s.replace(/\r\n/g, '\n');
+  if(!inlineOnly){
+    s = s.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, function(_, lang, inner){
+      const idx = codes.length;
+      const cls = lang ? (' class="language-' + escapeHtmlStr(lang) + '"') : '';
+      codes.push('<pre><code' + cls + '>' + escapeHtmlStr(inner.replace(/\n$/, '')) + '</code></pre>');
+      return '\x01TASKCODE' + idx + '\x01';
+    });
+  }
+  s = s.replace(/`([^`\n]+)`/g, function(_, inner){
+    const idx = codes.length;
+    codes.push('<code>' + escapeHtmlStr(inner) + '</code>');
+    return '\x01TASKCODE' + idx + '\x01';
+  });
+  s = escapeHtmlStr(s);
+  s = s.replace(/(^|[^A-Za-z0-9_'"*])\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*(?![A-Za-z0-9_'"*])/g, '$1<strong>$2</strong>');
+  s = s.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+  for(let i = 0; i < codes.length; i++){
+    s = s.replace('\x01TASKCODE' + i + '\x01', codes[i]);
+  }
+  return s;
+}
+
 function buildSocraticHintsForTask(tObj){
 
   const rawHint = String((tObj && tObj.hint) || '').replace(/\?/g, '.').trim();
@@ -59341,7 +59412,7 @@ function buildSocraticHintsForTask(tObj){
 
   const h1 = rawHint
 
-    ? `Опорная идея: ${rawHint} Какая структура данных или инвариант обеспечат здесь оптимальную сложность?`
+    ? `Опорная идея: ${formatTaskRichHTML(rawHint, { inline: true })} Какая структура данных или инвариант обеспечат здесь оптимальную сложность?`
 
     : 'Подумай о выборе структуры данных (хеш-таблица, множество, генератор) и избегай лишних вложенных проходов. Какой инвариант должен сохраняться на каждом шаге?';
 
@@ -63913,7 +63984,7 @@ function viewModuleBoss(trackKey){
 
         <h1 style="margin-bottom:10px;">👑 ${boss.title}</h1>
 
-        <div class="lesson-theory" style="margin-bottom:14px;">${boss.desc}</div>
+        <div class="lesson-theory" style="margin-bottom:14px;">${formatTaskRichHTML(boss.desc)}</div>
 
         ${buildCodeEditorWithGutterHTML('boss-code-editor', bossViewState.codeDraft, 'min-height:240px;', 'boss-code-editor')}
 
@@ -68401,7 +68472,7 @@ function renderHrTasksTabHTML(){
   const hintsHTML = taskHints.slice(0, hintLevel).map((hText, hIdx) => `
     <div class="mock-glass-box mock-glass-box--amber" style="margin-top:10px;">
       <b style="color:#fbbf24;display:block;margin-bottom:3px;font-size:0.78rem;">🎙️ Tech Lead · ${socraticLabels[hIdx] || ('Опора ' + hIdx)}</b>
-      <div style="font-size:0.84rem;color:var(--ink);">${escapeHtmlStr(hText)}</div>
+      <div style="font-size:0.84rem;color:var(--ink);">${formatTaskRichHTML(hText, { inline: true })}</div>
     </div>
   `).join('');
 
@@ -68422,7 +68493,7 @@ function renderHrTasksTabHTML(){
             <h3 style="margin:0 0 10px 0;font-size:1.22rem;font-weight:800;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(curTask.title)}</h3>
 
             <div class="lesson-theory" style="font-size:0.88rem;line-height:1.6;color:var(--ink-soft);margin-bottom:14px;">
-              ${curTask.desc}
+              ${formatTaskRichHTML(curTask.desc)}
             </div>
 
             ${curTask.vocalPlan ? `
@@ -69485,7 +69556,7 @@ function viewMockInterview(){
 
               <h2 style="margin:0 0 10px 0;font-size:1.22rem;font-weight:800;">${curTask.title}</h2>
 
-              ${!mockDescRedundant ? `<div class="lesson-theory" style="margin-bottom:14px;">${curTask.desc}</div>` : ''}
+              ${!mockDescRedundant ? `<div class="lesson-theory" style="margin-bottom:14px;">${formatTaskRichHTML(curTask.desc)}</div>` : ''}
 
               <div class="socratic-chat-stream" style="margin-top:12px;">
                 <div class="socratic-chat-header">
