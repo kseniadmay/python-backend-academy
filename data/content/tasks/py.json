@@ -131,7 +131,21 @@
         "noteId": "К-040",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "doc = UserDoc()",
+                "input": "doc.to_json()",
+                "output": "'{\"type\": \"doc\"}'"
+            },
+            {
+                "kind": "var",
+                "setup": "doc = UserDoc()",
+                "input": "hasattr(doc, 'print_content') and hasattr(doc, 'to_json')",
+                "output": "True"
+            }
+        ]
     },
     {
         "id": 37,
@@ -768,7 +782,15 @@
         "noteId": "К-040",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "items = [Money(30), Money(5), Money(20)]",
+                "input": "find_min(items).amount",
+                "output": "5"
+            }
+        ]
     },
     {
         "id": 237,
@@ -812,7 +834,21 @@
         "noteId": "К-035",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "p = Product(); p.price = 100",
+                "input": "(p.price, p._price)",
+                "output": "(100, 100)"
+            },
+            {
+                "kind": "call",
+                "setup": "p = Product(); p.title = 'Книга'",
+                "input": "(p.title, p._title)",
+                "output": "('Книга', 'Книга')"
+            }
+        ]
     },
     {
         "id": 239,
@@ -830,7 +866,21 @@
         "noteId": "К-040",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "process(5)",
+                "output": "10"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "process('hi')",
+                "output": "'HI'"
+            }
+        ]
     },
     {
         "id": 240,
@@ -900,7 +950,21 @@
         "noteId": "К-040",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "users = [User(1, 'Alex'), User(2, 'Nina')]",
+                "input": "get_by_id(users, 2).name",
+                "output": "'Nina'"
+            },
+            {
+                "kind": "call",
+                "setup": "users = [User(1, 'Alex'), User(2, 'Nina')]",
+                "input": "get_by_id(users, 99)",
+                "output": "None"
+            }
+        ]
     },
     {
         "id": 243,
@@ -1160,7 +1224,21 @@
         "noteId": "К-033",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "u = User('Alex', 30)",
+                "input": "u.to_json()",
+                "output": "'{\"name\": \"Alex\", \"age\": 30}'"
+            },
+            {
+                "kind": "call",
+                "setup": "raw = User('Alex', 30).to_json(); r = User.from_json(raw)",
+                "input": "(r.name, r.age)",
+                "output": "('Alex', 30)"
+            }
+        ]
     },
     {
         "id": 252,
@@ -1244,7 +1322,15 @@
         "noteId": "К-045",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "a = [1, 2, 3]; b = [1, 2, 3]; c = a",
+                "input": "(a == b, a is b, a is c)",
+                "output": "(True, False, True)"
+            }
+        ]
     },
     {
         "id": 255,
@@ -1746,7 +1832,21 @@
         "noteId": "К-040",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "st = Stack(); st.push(1); st.push(2)",
+                "input": "st.pop()",
+                "output": "2"
+            },
+            {
+                "kind": "call",
+                "setup": "st = Stack()",
+                "input": "st.is_empty()",
+                "output": "True"
+            }
+        ]
     },
     {
         "id": 277,
@@ -2566,6 +2666,14 @@
             "Какие имена должны указывать на один и тот же список перед измерением?",
             "Почему getrefcount учитывает временную ссылку на аргумент и почему точное число нельзя считать стабильным контрактом?",
             "Как проверить сам факт измерения и разумную нижнюю границу, сохранив совместимость с разными версиями Python?"
+        ],
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "data = [1, 2, 3]; other_ref = data; refs = sys.getrefcount(data)",
+                "input": "refs >= 3",
+                "output": "True (ссылки: data, other_ref + временный аргумент getrefcount)"
+            }
         ]
     },
     {
@@ -2584,7 +2692,15 @@
         "noteId": "К-048",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "a = Node('A'); b = Node('B'); a.ref = b; b.ref = a; del a, b",
+                "input": "collected = gc.collect(); collected > 0",
+                "output": "True (циклические объекты обнаружены и собраны)"
+            }
+        ]
     },
     {
         "id": 313,
@@ -2799,7 +2915,21 @@
         "noteId": "К-042",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "m = Money(100)",
+                "input": "repr(m)",
+                "output": "\"Money(amount=100, currency='USD')\""
+            },
+            {
+                "kind": "var",
+                "setup": "money_set = {Money(100), Money(100), Money(200)}",
+                "input": "len(money_set)",
+                "output": "2 (объекты хэшируемы; изменение поля вызывает FrozenInstanceError)"
+            }
+        ]
     },
     {
         "id": 321,
@@ -3075,7 +3205,27 @@
         "noteId": "К-044",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "validate('user@example.com', 'secure_password_2026')",
+                "output": "None (валидация пройдена)"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "validate('bad_email', '12345678')",
+                "output": "raises EmailInvalidError"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "validate('user@local', '123')",
+                "output": "raises PasswordTooShortError"
+            }
+        ]
     },
     {
         "id": 333,
@@ -3382,7 +3532,15 @@
         "noteId": "К-044",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "issubclass(InsufficientStockError, Exception)",
+                "output": "True"
+            }
+        ]
     },
     {
         "id": 347,
@@ -3400,7 +3558,21 @@
         "noteId": "К-040",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "s = Stack(); s.push('a'); s.push('b')",
+                "input": "(s.peek(), s.is_empty())",
+                "output": "('b', False)"
+            },
+            {
+                "kind": "call",
+                "setup": "s = Stack()",
+                "input": "s.peek()",
+                "output": "None"
+            }
+        ]
     },
     {
         "id": 348,
@@ -6951,7 +7123,21 @@
         "hint": "Шаг 1: Для запуска синхронной функции без блокировки цикла событий используйте await asyncio.to_thread.\nШаг 2: После записи \"cancelled\" в log обязательно выполните голый raise.\nШаг 3: Не забудьте вернуть результат, полученный от await asyncio.to_thread(...).",
         "tests": "import asyncio\nlog = []\ncalled_to_thread = []\norig_to_thread = asyncio.to_thread\nasync def spy_to_thread(fn, *a, **kw):\n    called_to_thread.append(fn.__name__ if hasattr(fn, \"__name__\") else \"fn\")\n    return await orig_to_thread(fn, *a, **kw)\nasyncio.to_thread = spy_to_thread\ntry:\n    assert asyncio.run(run_job(lambda x: x + 1, 41, log)) == 42\n    assert log == [\"done\"]\n    assert len(called_to_thread) == 1\n    c_log = []\n    def cancel_fn(_):\n        raise asyncio.CancelledError()\n    try:\n        asyncio.run(run_job(cancel_fn, 1, c_log))\n        assert False, \"Ожидался CancelledError\"\n    except asyncio.CancelledError:\n        assert c_log == [\"cancelled\"]\nfinally:\n    asyncio.to_thread = orig_to_thread\n",
         "explanation": "Синхронный блокирующий вызов внутри async def останавливает весь event loop. asyncio.to_thread делегирует его в пул потоков. А перехват CancelledError без повторного raise ломает протокол отмены задач в asyncio: родительская задача считает, что отменённая корутина успешно завершилась.",
-        "code": "import asyncio\n\nasync def run_job(blocking_fn, arg, log):\n    try:\n        res = await asyncio.to_thread(blocking_fn, arg)\n        log.append(\"done\")\n        return res\n    except asyncio.CancelledError:\n        log.append(\"cancelled\")\n        raise\n"
+        "code": "import asyncio\n\nasync def run_job(blocking_fn, arg, log):\n    try:\n        res = await asyncio.to_thread(blocking_fn, arg)\n        log.append(\"done\")\n        return res\n    except asyncio.CancelledError:\n        log.append(\"cancelled\")\n        raise\n",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "called_to_thread = []; orig_to_thread = asyncio.to_thread; asyncio.to_thread = spy_to_thread",
+                "input": "asyncio.run(run_job(lambda x: x + 1, 41, log))",
+                "output": "42"
+            },
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "log",
+                "output": "['done']"
+            }
+        ]
     },
     {
         "id": 788,
@@ -7039,7 +7225,21 @@
         "hint": "Шаг 1: В AsyncSession реализуйте корутины __aenter__(self) и __aexit__(self, exc_type, exc, tb).\nШаг 2: Из __aexit__ возвращайте False, чтобы исключения не подавлялись молча.\nШаг 3: В iter_batches оберните цикл range(0, len(items), size) в async with AsyncSession(log).",
         "tests": "import asyncio\nasync def test_all():\n    log1 = []\n    batches = [b async for b in iter_batches([1, 2, 3, 4, 5], 2, log1)]\n    assert batches == [[1, 2], [3, 4], [5]]\n    assert log1 == [\"open\", \"close\"]\n    log2 = []\n    gen = iter_batches([1, 2, 3, 4], 2, log2)\n    first = await gen.__anext__()\n    assert first == [1, 2]\n    await gen.aclose()\n    assert log2 == [\"open\", \"close\"]\n    log3 = []\n    try:\n        async with AsyncSession(log3):\n            raise ValueError(\"err\")\n    except ValueError:\n        pass\n    assert log3 == [\"open\", \"close\"]\nasyncio.run(test_all())\n",
         "explanation": "Асинхронный генератор (async def + yield) позволяет читать данные порциями без загрузки всей коллекции в память. При обёртке ресурса в async with внутри генератора вызов gen.aclose() или выброс исключения гарантированно вызовет __aexit__ и закроет соединение.",
-        "code": "class AsyncSession:\n    def __init__(self, log):\n        self.log = log\n\n    async def __aenter__(self):\n        self.log.append(\"open\")\n        return self\n\n    async def __aexit__(self, exc_type, exc, tb):\n        self.log.append(\"close\")\n        return False\n\nasync def iter_batches(items, size, log):\n    async with AsyncSession(log):\n        for i in range(0, len(items), size):\n            yield items[i:i + size]\n"
+        "code": "class AsyncSession:\n    def __init__(self, log):\n        self.log = log\n\n    async def __aenter__(self):\n        self.log.append(\"open\")\n        return self\n\n    async def __aexit__(self, exc_type, exc, tb):\n        self.log.append(\"close\")\n        return False\n\nasync def iter_batches(items, size, log):\n    async with AsyncSession(log):\n        for i in range(0, len(items), size):\n            yield items[i:i + size]\n",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "batches",
+                "output": "[[1, 2], [3, 4], [5]]"
+            },
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "log1",
+                "output": "['open', 'close']"
+            }
+        ]
     },
     {
         "id": 791,

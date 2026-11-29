@@ -72,7 +72,15 @@
         "noteId": "К-141",
         "taskType": "optimize",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "sql",
+                "setup": "Таблица: users(id, email)",
+                "input": "SQL в переменной sql",
+                "output": "B-Tree индекс idx_users_email по колонке users(email)"
+            }
+        ]
     },
     {
         "id": 11,
@@ -179,7 +187,21 @@
         "noteId": "К-151",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "r.set('session:123', 'user_data', ex=3600)",
+                "input": "val",
+                "output": "'user_data'"
+            },
+            {
+                "kind": "var",
+                "setup": "Ключ 'session:123' создан с ex=3600",
+                "input": "ttl",
+                "output": "целое число в диапазоне 1..3600"
+            }
+        ]
     },
     {
         "id": 30,
@@ -880,7 +902,15 @@
         "noteId": "К-155",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "_t_mod.time = lambda: _now[0]",
+                "input": "_compute_val.__name__",
+                "output": "'_compute_val'"
+            }
+        ]
     },
     {
         "id": 165,
@@ -986,7 +1016,21 @@
         "noteId": "К-152",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "ZSET 'leaderboard': player1=1500, player2=2100, player3=1800",
+                "input": "top_3",
+                "output": "[('player2', 2100.0), ('player3', 1800.0), ('player1', 1500.0)]"
+            },
+            {
+                "kind": "var",
+                "setup": "Место player1 по убыванию очков (0-based)",
+                "input": "rank",
+                "output": "2"
+            }
+        ]
     },
     {
         "id": 176,
@@ -1004,7 +1048,15 @@
         "noteId": "К-148",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "sql",
+                "setup": "Таблица: users(id, metadata JSONB)",
+                "input": "SQL в переменной sql",
+                "output": "GIN-индекс idx_users_metadata_gin и SELECT записей с notifications=true через оператор @>"
+            }
+        ]
     },
     {
         "id": 187,
@@ -1231,7 +1283,15 @@
         "noteId": "К-147",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "sql",
+                "setup": "Таблица: users(id, updated_at TIMESTAMP)",
+                "input": "SQL в переменной sql",
+                "output": "Функция update_timestamp() (plpgsql) и BEFORE UPDATE триггер FOR EACH ROW на users"
+            }
+        ]
     },
     {
         "id": 213,
@@ -1312,7 +1372,15 @@
         "noteId": "К-148",
         "taskType": "optimize",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "sql",
+                "setup": "Таблица: articles(title, body)",
+                "input": "SQL в переменной sql",
+                "output": "Колонка tsv (tsvector), GIN-индекс и SELECT с оператором @@ и to_tsquery('russian', ...)"
+            }
+        ]
     },
     {
         "id": 223,
@@ -1330,7 +1398,21 @@
         "noteId": "К-152",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "publish_message('notifications', 'hello-event')",
+                "input": "_mock_r.published",
+                "output": "[('notifications', 'hello-event')]"
+            },
+            {
+                "kind": "var",
+                "setup": "start_subscriber()",
+                "input": "'hello-event' in _out",
+                "output": "True"
+            }
+        ]
     },
     {
         "id": 230,

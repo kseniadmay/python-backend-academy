@@ -42,7 +42,15 @@
         "noteId": "К-163",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "order = Order(strategy_a); order.set_strategy(strategy_b)",
+                "input": "order.get_shipping_cost(2.0)",
+                "output": "результат вызова strategy_b.calculate(2.0)"
+            }
+        ]
     },
     {
         "id": 22,
@@ -91,7 +99,15 @@
         "noteId": "К-156",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "auth = AuthService(UserRepository(), EmailService())",
+                "input": "auth.register({'id': 1, 'email': 'a@b.com'})",
+                "output": "вызваны repo.save(user_data) и mailer.send_welcome('a@b.com')"
+            }
+        ]
     },
     {
         "id": 34,
@@ -109,7 +125,21 @@
         "noteId": "К-163",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "CourierStrategy().calculate(2)",
+                "output": "400.0"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "PostStrategy().calculate(2)",
+                "output": "190.0"
+            }
+        ]
     },
     {
         "id": 40,
@@ -158,7 +188,15 @@
         "noteId": "К-160",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "facade = OrderPlacementFacade(inv, pay, ship)  # create_shipment -> 'TRK-1'",
+                "input": "facade.place_order(1, 42, 'Moscow')",
+                "output": "{'status': 'success', 'tracking': 'TRK-1'}"
+            }
+        ]
     },
     {
         "id": 49,
@@ -264,6 +302,14 @@
             "Как обработчик получает адрес зарегистрированного пользователя?",
             "Почему подписчик подключается к конкретному имени события?",
             "Что проверяет пробный emit после регистрации обработчика?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "emitter = EventEmitter(); emitter.on('user_registered', on_user_registered)",
+                "input": "emitter.emit('user_registered', {'email': 'user@example.com'})",
+                "output": "подписчик on_user_registered вызван с {'email': 'user@example.com'}"
+            }
         ]
     },
     {
@@ -282,7 +328,21 @@
         "noteId": "К-156",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "PROCESSORS = {'card': CardPayment(), 'crypto': CryptoPayment()}",
+                "input": "process_payment('card', 100.0)",
+                "output": "вызван CardPayment.pay(100.0) через словарь стратегий"
+            },
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "sorted(PROCESSORS.keys())",
+                "output": "['card', 'crypto']"
+            }
+        ]
     },
     {
         "id": 81,
@@ -331,6 +391,14 @@
             "Какие данные образуют неизменяемую команду заказа?",
             "Почему команда описывает намерение, а не выполняет запись сама?",
             "Как dataclass упрощает перенос команды между слоями?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "cmd = CreateOrderCommand(user_id=1, product_ids=[10, 20], shipping_address='Moscow')",
+                "input": "(cmd.user_id, cmd.product_ids)",
+                "output": "(1, [10, 20])  # frozen dataclass"
+            }
         ]
     },
     {
@@ -349,7 +417,21 @@
         "noteId": "К-162",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "ConnectionFactory.get_connection('postgres', 'pg://localhost/db')",
+                "output": "'PostgresConnection(dsn=pg://localhost/db)'"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "ConnectionFactory.get_connection('oracle', 'ora://db')",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 101,
@@ -367,7 +449,21 @@
         "noteId": "К-156",
         "taskType": "debug",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "Rectangle(4, 5).area()",
+                "output": "20"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "Square(4).area()",
+                "output": "16"
+            }
+        ]
     },
     {
         "id": 102,
@@ -385,7 +481,15 @@
         "noteId": "К-165",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "stream = GzipStreamDecorator(FileStream())",
+                "input": "gzip.decompress(stream.write(b'hello'))",
+                "output": "b'hello'"
+            }
+        ]
     },
     {
         "id": 118,
@@ -429,7 +533,21 @@
         "noteId": "К-163",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "doc = []; cmd = InsertTextCommand(doc, 'Hi'); cmd.execute()",
+                "input": "doc",
+                "output": "['Hi']"
+            },
+            {
+                "kind": "call",
+                "setup": "doc = []; cmd = InsertTextCommand(doc, 'Hi'); cmd.execute(); cmd.undo()",
+                "input": "doc",
+                "output": "[]"
+            }
+        ]
     },
     {
         "id": 147,
@@ -447,7 +565,15 @@
         "noteId": "К-156",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "svc = NotificationService([EmailSender(), TelegramSender()])",
+                "input": "svc.notify_all('user@ex.com', 'Hello')",
+                "output": "отправлено через каждый NotificationSender (EmailSender, TelegramSender)"
+            }
+        ]
     },
     {
         "id": 154,
@@ -465,7 +591,21 @@
         "noteId": "К-162",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "f = DarkThemeFactory()",
+                "input": "(f.create_button(), f.create_checkbox())",
+                "output": "('DarkButton', 'DarkCheckbox')"
+            },
+            {
+                "kind": "call",
+                "setup": "f = LightThemeFactory()",
+                "input": "(f.create_button(), f.create_checkbox())",
+                "output": "('LightButton', 'LightCheckbox')"
+            }
+        ]
     },
     {
         "id": 156,
@@ -483,7 +623,21 @@
         "noteId": "К-165",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "proxy = LazyDatabaseProxy()",
+                "input": "proxy._db",
+                "output": "None (HeavyDatabase ещё не инициализирован)"
+            },
+            {
+                "kind": "call",
+                "setup": "proxy = LazyDatabaseProxy()",
+                "input": "proxy.query('SELECT 1')",
+                "output": "'Result for SELECT 1'"
+            }
+        ]
     },
     {
         "id": 180,
@@ -501,7 +655,21 @@
         "noteId": "К-156",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "StripeGateway().charge(150.0, 'USD')",
+                "output": "'stripe_tx_150'"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "PayPalGateway().charge(150.0, 'USD')",
+                "output": "'paypal_tx_150'"
+            }
+        ]
     },
     {
         "id": 183,
@@ -519,7 +687,21 @@
         "noteId": "К-164",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "doc = []; h = CommandHistory(); h.execute_command(InsertTextCommand(doc, 'A')); h.execute_command(InsertTextCommand(doc, 'B'))",
+                "input": "doc",
+                "output": "['A', 'B']"
+            },
+            {
+                "kind": "call",
+                "setup": "После h.rollback_all()",
+                "input": "(doc, len(h.history))",
+                "output": "([], 0)"
+            }
+        ]
     },
     {
         "id": 190,
@@ -537,7 +719,15 @@
         "noteId": "К-162",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "type(PluginLoader.load_plugin('collections', 'OrderedDict')).__name__",
+                "output": "'OrderedDict'"
+            }
+        ]
     },
     {
         "id": 193,
@@ -555,7 +745,15 @@
         "noteId": "К-162",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "qb = QueryBuilder('users').select('id', 'email').where('active = 1').limit(10)",
+                "input": "qb.build()",
+                "output": "'SELECT id, email FROM users WHERE active = 1 LIMIT 10'"
+            }
+        ]
     },
     {
         "id": 202,
@@ -573,7 +771,21 @@
         "noteId": "К-163",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "order.state = PendingState(); order.state.pay(order)",
+                "input": "type(order.state).__name__",
+                "output": "'PaidState'"
+            },
+            {
+                "kind": "call",
+                "setup": "order.state = PendingState()",
+                "input": "order.state.ship(order)",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 206,
@@ -591,7 +803,21 @@
         "noteId": "К-159",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "u = UserEntity(1, 'alice', 100.0); u.deposit(50.0)",
+                "input": "u.balance",
+                "output": "150.0"
+            },
+            {
+                "kind": "call",
+                "setup": "u = UserEntity(1, 'alice', 100.0)",
+                "input": "u.deposit(-10.0)",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 214,
@@ -609,7 +835,15 @@
         "noteId": "К-169",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "c = TTLCache(capacity=2, default_ttl=60); c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3)",
+                "input": "(c.get('a'), c.get('b'), c.get('c'))",
+                "output": "(1, None, 3)  # 'b' вытеснен по LRU"
+            }
+        ]
     },
     {
         "id": 224,
@@ -627,7 +861,15 @@
         "noteId": "К-164",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "bus.subscribe('evt', 2, h_low); bus.subscribe('evt', 1, h_high)",
+                "input": "await bus.publish('evt', payload)",
+                "output": "сначала вызывается h_high (priority=1), затем h_low (priority=2)"
+            }
+        ]
     },
     {
         "id": 226,
@@ -645,7 +887,15 @@
         "noteId": "К-162",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "p = OrderValidationPipeline(); p.add_rule(check_amount)",
+                "input": "p.validate({'amount': 100})",
+                "output": "None (все правила выполнены; при ошибке правило бросает исключение)"
+            }
+        ]
     },
     {
         "id": 228,
@@ -663,7 +913,15 @@
         "noteId": "К-165",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "shared = ParticleType('red', 'spark.png'); p1 = Particle(0, 0, shared); p2 = Particle(5, 8, shared)",
+                "input": "p1.type is p2.type",
+                "output": "True (разделяемый Flyweight-объект)"
+            }
+        ]
     },
     {
         "id": 231,
@@ -740,7 +998,21 @@
         "noteId": "К-167",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "order = Order(1); order.add_item('book', 2, 15); order.submit()",
+                "input": "(order.total(), order.status)",
+                "output": "(30, 'submitted')"
+            },
+            {
+                "kind": "call",
+                "setup": "order = Order(1)",
+                "input": "order.submit()",
+                "output": "raises ValueError (пустой заказ)"
+            }
+        ]
     },
     {
         "id": 281,
@@ -758,7 +1030,21 @@
         "noteId": "К-167",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "acc = Account(1, Money(100)); acc.deposit(Money(50))",
+                "input": "acc.balance",
+                "output": "Money(150, 'USD')"
+            },
+            {
+                "kind": "call",
+                "setup": "acc = Account(1, Money(150))",
+                "input": "acc.withdraw(Money(200))",
+                "output": "raises InsufficientFundsError"
+            }
+        ]
     },
     {
         "id": 1300,

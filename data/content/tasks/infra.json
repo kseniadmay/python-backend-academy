@@ -15,7 +15,15 @@
         "noteId": "К-182",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "Multi-stage production Dockerfile в переменной dockerfile",
+                "input": "dockerfile",
+                "output": "FROM python:3.12-slim-bookworm (builder + runtime), USER appuser, CMD uvicorn main:app --host 0.0.0.0 --port 8000"
+            }
+        ]
     },
     {
         "id": 28,
@@ -117,7 +125,15 @@
         "noteId": "К-183",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "YAML-описание сервиса в переменной compose_service",
+                "input": "compose_service",
+                "output": "Сервис celery_worker: build, command запуска celery worker, брокер redis и depends_on (redis, postgres)"
+            }
+        ]
     },
     {
         "id": 111,
@@ -167,7 +183,15 @@
         "noteId": "К-190",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "YAML-манифест в переменной compose_yaml",
+                "input": "compose_yaml",
+                "output": "version и services: app (build), postgres (volume /var/lib/postgresql/data), redis"
+            }
+        ]
     },
     {
         "id": 121,
@@ -190,6 +214,14 @@
             "Почему chain передаёт результат предыдущей задачи дальше?",
             "Как порядок этапов влияет на итоговый отчёт?",
             "Зачем запускать собранный workflow отдельно от его описания?"
+        ],
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "Задачи Celery: download_data, process_csv, generate_report",
+                "input": "workflow = chain(...); workflow.apply_async()",
+                "output": "Объект цепочки chain с последовательным выполнением download_data -> process_csv -> generate_report"
+            }
         ]
     },
     {
@@ -208,7 +240,15 @@
         "noteId": "К-183",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "YAML-секция БД в переменной compose_healthcheck",
+                "input": "compose_healthcheck",
+                "output": "Сервис postgres (image: postgres:16-alpine) с healthcheck (pg_isready, interval, timeout, retries)"
+            }
+        ]
     },
     {
         "id": 146,
@@ -231,6 +271,20 @@
             "Какие аргументы должен видеть диагностический лог?",
             "Почему wraps сохраняет метаданные исходной функции?",
             "Как логирование результата помогает найти ошибку на границе вызова?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "@trace\ndef mul(a, b): return a * b",
+                "input": "mul(3, 4)",
+                "output": "12 (в logger.info записаны args/kwargs и возвращённое значение)"
+            },
+            {
+                "kind": "var",
+                "setup": "Сохранение метаданных через @wraps(func)",
+                "input": "mul.__name__",
+                "output": "'mul'"
+            }
         ]
     },
     {
@@ -254,6 +308,20 @@
             "Какая роль у broker и backend в Celery-приложении?",
             "Почему функция должна быть зарегистрирована как task?",
             "Как простой результат add подтверждает рабочее тело задачи?"
+        ],
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "celery_app = Celery('worker', broker='redis://...', backend='redis://...')",
+                "input": "callable(add)",
+                "output": "True (задача зарегистрирована декоратором @celery_app.task)"
+            },
+            {
+                "kind": "call",
+                "setup": "Прямой вызов задачи",
+                "input": "add(2, 3)",
+                "output": "5"
+            }
         ]
     },
     {
@@ -309,6 +377,14 @@
             "Какая ошибка должна запускать повторную попытку webhook?",
             "Как max_retries ограничивает бесконечные повторы?",
             "Зачем передавать self в связанную Celery-задачу?"
+        ],
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)",
+                "input": "send_webhook(url, {'event': 'paid'})",
+                "output": "requests.post(url, ...); при RequestException возбуждается self.retry(exc=exc)"
+            }
         ]
     },
     {
@@ -353,7 +429,15 @@
         "noteId": "К-190",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "YAML-секция в переменной volumes_config",
+                "input": "volumes_config",
+                "output": "Блок volumes с именованным томом postgres_data и driver: local"
+            }
+        ]
     },
     {
         "id": 305,
@@ -402,6 +486,20 @@
             "Как поток узнаёт о запросе на остановку?",
             "Почему Event безопаснее ручного флага?",
             "Как graceful shutdown отличает завершение работы от аварийного выхода?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "ev = threading.Event(); ev.set()",
+                "input": "worker(ev)",
+                "output": "0 (немедленный выход при установленном stop_event)"
+            },
+            {
+                "kind": "var",
+                "setup": "Поток threading.Thread(target=worker, args=(stop_event,)) после stop_event.set() и t.join()",
+                "input": "t.is_alive()",
+                "output": "False (поток завершён корректно)"
+            }
         ]
     },
     {
@@ -873,7 +971,21 @@
         "noteId": "К-170",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "hash_git_blob(b'hello world\\n')",
+                "output": "'3b18e512dba79e4c8300dd08aeb37f8e728b8dad'"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "hash_git_blob(b'')",
+                "output": "'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391'"
+            }
+        ]
     },
     {
         "id": 2002,
@@ -896,6 +1008,20 @@
             "Почему bisect проверяет середину диапазона, а не каждый коммит подряд?",
             "Как invariant рабочего левого и сбойного правого края сужает поиск?",
             "Что произойдёт, если регрессия находится в последнем коммите?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "git_bisect_find(['a', 'b', 'c'], lambda x: x != 'c')",
+                "output": "'c'"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "git_bisect_find(['a', 'b', 'c', 'd'], lambda x: x != 'c')",
+                "output": "'c'"
+            }
         ]
     },
     {
@@ -914,7 +1040,21 @@
         "noteId": "К-177",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "ours = {'f1': 'v1_ours', 'f2': 'v2_new', 'f3': 'v3'}; theirs = {'f1': 'v1_theirs', 'f2': 'v2', 'f3': 'v3_new'}; res = detect_merge_conflicts(base, ours, theirs)",
+                "input": "res",
+                "output": "['f1']"
+            },
+            {
+                "kind": "call",
+                "setup": "base = {'f': 'init'}; ours = {'f': 'same'}; theirs = {'f': 'same'}",
+                "input": "detect_merge_conflicts(base, ours, theirs)",
+                "output": "[]"
+            }
+        ]
     },
     {
         "id": 1450,
