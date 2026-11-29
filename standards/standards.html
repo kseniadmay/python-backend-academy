@@ -57568,13 +57568,47 @@ function addDaysToIsoKey(isoKey, days){
   return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
 }
 
+function isTaskAllowedInSrsQueue(task, entry){
+  const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
+  if(!p) return true;
+  const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
+  const allowed = Array.isArray(ui.practiceSrsAllowedEchelons)
+    ? ui.practiceSrsAllowedEchelons
+    : (Array.isArray(p.practiceSrsAllowedEchelons)
+      ? p.practiceSrsAllowedEchelons
+      : (Array.isArray(ui.noteSrsAllowedEchelons)
+        ? ui.noteSrsAllowedEchelons
+        : (Array.isArray(p.noteSrsAllowedEchelons) ? p.noteSrsAllowedEchelons : [1, 2])));
+  if(!allowed.length) return true;
+  const skId = String((entry && entry.skillId) || (task && task.skillId) || '').trim();
+  let tier = null;
+  if(skId && typeof getEffectiveSkillTier === 'function'){
+    const t = getEffectiveSkillTier(skId);
+    if(typeof t === 'number' && !Number.isNaN(t)) tier = t;
+  }
+  if(tier === null && task && task.noteId && typeof isNoteAllowedInSrsQueue === 'function'){
+    return isNoteAllowedInSrsQueue(task.noteId);
+  }
+  if(tier === null) return false;
+  if(allowed.includes(tier)) return true;
+  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  if(cutoffTs > 0 && entry && entry.lastReviewed){
+    const revTs = Date.parse(String(entry.lastReviewed) + 'T23:59:59');
+    if(!Number.isNaN(revTs) && revTs >= cutoffTs) return true;
+  }
+  return false;
+}
+window.isTaskAllowedInSrsQueue = isTaskAllowedInSrsQueue;
+
 function getPracticeReviewedTodayCount(){
   ensureExtendedState();
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   let cnt = 0;
   Object.keys(srs).forEach(k => {
-    if(srs[k] && srs[k].lastReviewed === today) cnt++;
+    const entry = srs[k];
+    const task = IDE_TASKS_BY_ID[Number(k)];
+    if(entry && entry.lastReviewed === today && (!task || isTaskAllowedInSrsQueue(task, entry))) cnt++;
   });
   return cnt;
 }
@@ -57786,6 +57820,7 @@ function collectDuePracticeTasksQueue(domainFilter, ignoreLimit){
     const tid = Number(tidStr);
     const task = IDE_TASKS_BY_ID[tid];
     if(!entry || !task) return;
+    if(!isTaskAllowedInSrsQueue(task, entry)) return;
     if(dom !== 'all' && getTaskDomainKey(task) !== dom) return;
     const isDue = !entry.due || String(entry.due) <= today || !!entry.neededHelp;
     if(!isDue) return;
@@ -58120,6 +58155,53 @@ function buildUnifiedZenIdeHTML(params){
   const failedAttempts = Number(params.failedAttempts) || 0;
   const lastSrsResult = params.lastSrsResult || null;
 
+  const showTaskBreadcrumbs = (context !== 'mock' && !(context === 'sprint' && editorId === 'py-skill-editor'));
+  let taskBreadcrumbsHTML = '';
+  if(showTaskBreadcrumbs){
+    const skId = String(tObj.skillId || '').trim();
+    const sk = (skId && typeof PY_SKILLS_BY_ID !== 'undefined' && PY_SKILLS_BY_ID) ? PY_SKILLS_BY_ID[skId] : null;
+    let unit = null;
+    if(skId && typeof ALL_UNITS_COMBINED !== 'undefined' && Array.isArray(ALL_UNITS_COMBINED)){
+      unit = ALL_UNITS_COMBINED.find(u => u && Array.isArray(u.skills) && u.skills.some(s => s && s.id === skId)) || null;
+      if(!unit && skId.includes('.')){
+        const uid = skId.split('.').slice(0, 2).join('.');
+        unit = ALL_UNITS_COMBINED.find(u => u && u.id === uid) || null;
+      }
+    }
+    const tier = (skId && typeof getEffectiveSkillTier === 'function')
+      ? (getEffectiveSkillTier(skId) || (unit && unit.tier) || 1)
+      : ((unit && unit.tier) || 1);
+    const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+    const echelonLabel = `Эшелон ${tier}`;
+    const rawUnit = unit ? String(unit.title || '') : '';
+    const cleanUnit = rawUnit
+      .replace(/^Юнит\s+[\d.]+\s*[·•–—:-]\s*/i, '')
+      .replace(/^Часть\s+[IVX]+\s*[—–-]\s*/i, '')
+      .trim();
+    const rawSkill = sk ? String(sk.title || '') : String(tObj.topic || '');
+    const cleanSkill = rawSkill
+      .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\s]+/u, '')
+      .replace(/^\d+\.\d+(?:\.\d+)?\s*[·•–—:-]?\s*/, '')
+      .replace(/^К-\d+\s*[·•–—:-]\s*/i, '')
+      .trim();
+    const shortSkill = (cleanSkill.split(/\s*[·•–—]\s*|:\s+/)[0] || cleanSkill).trim();
+    const showUnit = Boolean(cleanUnit && cleanUnit !== cleanSkill && cleanUnit !== shortSkill);
+    if(showUnit || shortSkill){
+      taskBreadcrumbsHTML = `
+        <nav class="srs-note-breadcrumbs zen-task-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0 0 10px;padding:0;">
+          <span class="srs-breadcrumb-track" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></span>
+          ${showUnit ? `
+            <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</span>
+          ` : ''}
+          ${shortSkill ? `
+            <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>
+          ` : ''}
+        </nav>`;
+    }
+  }
+
   // Вариант A · Дзен-лист: 1 тонкая мета-строка без визуального шума
   const metaHeaderHTML = `
     <div class="zen-meta-bar">
@@ -58301,6 +58383,7 @@ function buildUnifiedZenIdeHTML(params){
       <div class="practice-layout practice-atomic-split zen-vertical-ribbon">
         <div class="practice-left-pane practice-spec-pane">
           <div>
+            ${taskBreadcrumbsHTML}
             ${metaHeaderHTML}
             ${conditionHTML}
           </div>
@@ -88498,7 +88581,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
   window.addEventListener('load', function(){
 
-    navigator.serviceWorker.register('sw.js?v=134').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=146').then(function(reg){
 
       try { reg.update(); } catch(_e){}
 
