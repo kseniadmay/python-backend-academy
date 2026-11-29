@@ -5,7 +5,7 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите функцию парсинга тела HTTP-запроса в формате application/x-www-form-urlencoded.</p><p class='meta'>Реализуйте функцию <code>parse_form_urlencoded(body_bytes: bytes) -&gt; dict</code>. Декодируйте байты в utf-8 строку, разберите параметры через <code>urllib.parse.parse_qs</code> и нормализуйте списки значений: одиночные элементы распакуйте в строки, повторяющиеся оставьте списками, а пустой ввод должен возвращать пустой словарь <code>{}</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>body_bytes = b'username=alex&amp;role=developer'</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Ожидание: <code>{'username': 'alex', 'role': 'developer'}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Напишите функцию парсинга тела HTTP-запроса в формате application/x-www-form-urlencoded.</p><p class='meta'>Реализуйте функцию <code>parse_form_urlencoded(body_bytes: bytes) -&gt; dict</code>. Декодируйте байты в utf-8 строку, разберите параметры через <code>urllib.parse.parse_qs</code> и нормализуйте списки значений: одиночные элементы распакуйте в строки, повторяющиеся оставьте списками, а пустой ввод должен возвращать пустой словарь <code>{}</code>.</p>",
     "initialCode": "import urllib.parse\ndef parse_form_urlencoded(body_bytes: bytes) -> dict:\n    pass",
     "solution": "# Парсинг form-data в HTTP-запросе\nimport urllib.parse\n\ndef parse_form_urlencoded(body_bytes: bytes) -> dict:\n    body_str = body_bytes.decode(\"utf-8\")\n    parsed = urllib.parse.parse_qs(body_str)\n    return {k: v[0] if len(v) == 1 else v for k, v in parsed.items()}\n\n# Пример:\nres = parse_form_urlencoded(b\"username=alex&grant_type=password\")\nprint(res)  # {'username': 'alex', 'grant_type': 'password'}",
     "hint": "Шаг 1: Вспомните стандартный метод байтовой строки, преобразующий сырые байты в строковый тип str при кодировке UTF-8.\n\nШаг 2: Какой модуль стандартной библиотеки (urllib.parse) содержит готовую функцию для разбора query и form-строк вида a=1&b=2?\n\nШаг 3: Функция parse_qs возвращает значения параметров в виде списков — как обойти словарь и распаковать списки длиной 1 в простые строки?\n\nШаг 4: Обработайте краевой случай: если передана пустая байтовая строка b'', функция должна вернуть пустой словарь {}.",
@@ -15,7 +15,15 @@
     "noteId": "К-068",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "parse_form_urlencoded(b'tag=python&tag=asyncio')",
+        "output": "{'tag': ['python', 'asyncio']}"
+      }
+    ]
   },
   {
     "id": 32,
@@ -23,7 +31,7 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию санитизации пользовательского ввода sanitize_input для защиты от XSS.</p><p class='meta'>Реализуйте функцию <code>sanitize_input(user_input: str) -&gt; str</code>. Удалите пробельные символы по краям строки методом <code>.strip()</code> и нейтрализуйте спецсимволы HTML с помощью функции <code>html.escape(..., quote=True)</code>, чтобы предотвратить выполнение внедрённых JavaScript-скриптов в браузере.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>'  &lt;script&gt;alert(1)&lt;/script&gt;  '</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>'&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;'</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию санитизации пользовательского ввода sanitize_input для защиты от XSS.</p><p class='meta'>Реализуйте функцию <code>sanitize_input(user_input: str) -&gt; str</code>. Удалите пробельные символы по краям строки методом <code>.strip()</code> и нейтрализуйте спецсимволы HTML с помощью функции <code>html.escape(..., quote=True)</code>, чтобы предотвратить выполнение внедрённых JavaScript-скриптов в браузере.</p>",
     "initialCode": "def sanitize_input(text: str) -> str:\n    pass\n",
     "solution": "# Санитизация HTML-сущностей\nimport html\n\ndef sanitize_input(text: str) -> str:\n    # Удаление концевых пробелов и экранирование\n    trimmed = text.strip()\n    return html.escape(trimmed, quote=True)\n",
     "hint": "Шаг 1: Используй метод text.strip() для удаления краевых пробелов. Шаг 2: Импортируй модуль html. Шаг 3: Вызови html.escape(trimmed, quote=True) для экранирования кавычек и спецсимволов. Шаг 4: Верни экранированную строку.",
@@ -34,7 +42,15 @@
     "noteId": "К-106",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_input('clean text')",
+        "output": "'clean text'"
+      }
+    ]
   },
   {
     "id": 48,
@@ -42,7 +58,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию верификации SSL/TLS-сертификата verify_tls_cert.</p><p class='meta'>Реализуйте функцию <code>verify_tls_cert(cert: dict, hostname: str) -&gt; bool</code>. Проверьте, что <code>hostname</code> совпадает с <code>cert['commonName']</code> либо присутствует в списке <code>subjectAltName</code> среди кортежей вида <code>('DNS', domain)</code>. Срок действия сертификата <code>cert['notAfter']</code> передан в формате OpenSSL: <code>'%b %d %H:%M:%S %Y GMT'</code> (например, <code>'Dec 31 23:59:59 2030 GMT'</code>). Если текущее UTC-время <code>datetime.now(timezone.utc)</code> превысило срок, возбудите <code>ValueError('Certificate has expired')</code>. При несовпадении домена возбудите <code>ValueError('Hostname mismatch')</code>. При успехе верните <code>True</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>verify_tls_cert(cert, 'api.example.com')</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>True (или ValueError при несоответствии)</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию верификации SSL/TLS-сертификата verify_tls_cert.</p><p class='meta'>Реализуйте функцию <code>verify_tls_cert(cert: dict, hostname: str) -&gt; bool</code>. Проверьте, что <code>hostname</code> совпадает с <code>cert['commonName']</code> либо присутствует в списке <code>subjectAltName</code> среди кортежей вида <code>('DNS', domain)</code>. Срок действия сертификата <code>cert['notAfter']</code> передан в формате OpenSSL: <code>'%b %d %H:%M:%S %Y GMT'</code> (например, <code>'Dec 31 23:59:59 2030 GMT'</code>). Если текущее UTC-время <code>datetime.now(timezone.utc)</code> превысило срок, возбудите <code>ValueError('Certificate has expired')</code>. При несовпадении домена возбудите <code>ValueError('Hostname mismatch')</code>. При успехе верните <code>True</code>.</p>",
     "initialCode": "from datetime import datetime, timezone\ndef verify_tls_cert(cert: dict, hostname: str) -> bool:\n    pass",
     "solution": "# Реализуйте проверку сертификата TLS при HTTPS запросе\nfrom datetime import datetime, timezone\n\ndef verify_tls_cert(cert: dict, hostname: str) -> bool:\n    # Проверяем совпадение домена (SAN / CN) и срок действия сертификата\n    sans = [val for typ, val in cert.get(\"subjectAltName\", ()) if typ == \"DNS\"]\n    if hostname not in sans and cert.get(\"commonName\") != hostname:\n        raise ValueError(f\"Hostname mismatch: {hostname} not in {sans}\")\n    not_after = datetime.strptime(cert[\"notAfter\"], \"%b %d %H:%M:%S %Y GMT\").replace(tzinfo=timezone.utc)\n    if datetime.now(timezone.utc) >= not_after:\n        raise ValueError(\"Certificate has expired\")\n    return True\n\nsample_cert = {\n    \"commonName\": \"api.example.com\",\n    \"subjectAltName\": ((\"DNS\", \"api.example.com\"), (\"DNS\", \"example.com\")),\n    \"notAfter\": \"Dec 31 23:59:59 2030 GMT\",\n}\nok = verify_tls_cert(sample_cert, \"api.example.com\")\nprint(\"TLS сертификат валиден:\", ok)\nassert ok is True\n",
     "hint": "Шаг 1: Извлеките список DNS-имён из subjectAltName генератором: [name for typ, name in cert.get('subjectAltName', ()) if typ == 'DNS'].\n\nШаг 2: Проверьте совпадение hostname с commonName или наличием в списке SAN; при несовпадении возбудите ValueError.\n\nШаг 3: Распарсите дату окончания notAfter через datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y GMT').replace(tzinfo=timezone.utc).\n\nШаг 4: Сравните с текущим моментом datetime.now(timezone.utc); если сертификат истёк, возбудите ValueError, иначе верните True.",
@@ -52,7 +68,15 @@
     "noteId": "К-069",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "verify_tls_cert(valid_cert, 'api.example.com')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 50,
@@ -60,7 +84,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Сгенерируйте криптостойкий URL-safe токен сессии через secrets.</p><p class='meta'>Реализуйте функцию <code>generate_session_token(nbytes: int = 32) -&gt; str</code>. Используйте функцию <code>secrets.token_urlsafe(nbytes)</code> стандартной библиотеки Python для генерации криптографически стойкого псевдослучайного токена, безопасного для передачи в HTTP-заголовках и URL-параметрах.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>generate_session_token(32)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>Криптостойкая URL-safe строка secrets.token_urlsafe(32)</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Сгенерируйте криптостойкий URL-safe токен сессии через secrets.</p><p class='meta'>Реализуйте функцию <code>generate_session_token(nbytes: int = 32) -&gt; str</code>. Используйте функцию <code>secrets.token_urlsafe(nbytes)</code> стандартной библиотеки Python для генерации криптографически стойкого псевдослучайного токена, безопасного для передачи в HTTP-заголовках и URL-параметрах.</p>",
     "initialCode": "import secrets\ndef generate_session_token(nbytes: int=32) -> str:\n    pass",
     "solution": "# Сгенерируйте криптостойкий токен сессии через secrets\nimport secrets\n\ndef generate_session_token(nbytes: int = 32) -> str:\n    return secrets.token_urlsafe(nbytes)\n\nif __name__ == '__main__':\n    tok = generate_session_token(32)\n    print('Сгенерирован токен сессии:', tok)\n    assert len(tok) >= 32\n",
     "hint": "Шаг 1: Импортируйте стандартный модуль secrets, предназначенный для генерации криптостойких случайных значений.\n\nШаг 2: В функции generate_session_token вызовите метод token_urlsafe(nbytes) для получения безопасной строки.\n\nШаг 3: Убедитесь, что каждый вызов функции возвращает уникальное случайное значение.",
@@ -70,7 +94,15 @@
     "noteId": "К-071",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "generate_session_token(32)",
+        "output": "Криптостойкая URL-safe строка secrets.token_urlsafe(32)"
+      }
+    ]
   },
   {
     "id": 74,
@@ -78,7 +110,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронный HTTP-запрос через <code>httpx.AsyncClient</code> с обработкой статус-кодов.</p><p class='meta'>Функция <code>async def fetch_user(user_id: int, client=None) -> dict:</code> отправляет GET-запрос по адресу <code>https://api.example.com/users/{user_id}</code>. Если передан параметр <code>client</code>, запрос выполняется через него, иначе создаётся сессия <code>async with httpx.AsyncClient(timeout=5.0) as client:</code>. Если статус равен 404, возбудите <code>ValueError(f'Пользователь {user_id} не найден')</code>. Для остальных ошибок вызовите <code>resp.raise_for_status()</code> и верните <code>resp.json()</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>fetch_user(1)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'id': 1, 'name': 'Иван'}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронный HTTP-запрос через <code>httpx.AsyncClient</code> с обработкой статус-кодов.</p><p class='meta'>Функция <code>async def fetch_user(user_id: int, client=None) -> dict:</code> отправляет GET-запрос по адресу <code>https://api.example.com/users/{user_id}</code>. Если передан параметр <code>client</code>, запрос выполняется через него, иначе создаётся сессия <code>async with httpx.AsyncClient(timeout=5.0) as client:</code>. Если статус равен 404, возбудите <code>ValueError(f'Пользователь {user_id} не найден')</code>. Для остальных ошибок вызовите <code>resp.raise_for_status()</code> и верните <code>resp.json()</code>.</p>",
     "initialCode": "import httpx\nimport asyncio\n\nasync def fetch_user(user_id: int, client=None) -> dict:\n    # Ваш код здесь\n    pass\n",
     "solution": "import httpx\nimport asyncio\n\nasync def fetch_user(user_id: int, client=None) -> dict:\n    url = f\"https://api.example.com/users/{user_id}\"\n    if client is not None:\n        resp = await client.get(url, timeout=5.0)\n        if resp.status_code == 404:\n            raise ValueError(f\"Пользователь {user_id} не найден\")\n        resp.raise_for_status()\n        return resp.json()\n    async with httpx.AsyncClient(timeout=5.0) as http_client:\n        resp = await http_client.get(url)\n        if resp.status_code == 404:\n            raise ValueError(f\"Пользователь {user_id} не найден\")\n        resp.raise_for_status()\n        return resp.json()\n",
     "hint": "Шаг 1: Как использовать переданный client или открыть новую асинхронную сессию через async with httpx.AsyncClient(timeout=5.0)?\n\nШаг 2: Как отправить асинхронный GET-запрос через инструкцию await client.get(url)?\n\nШаг 3: Как проверить HTTP-статус ответа на равенство 404 и возбудить ValueError с информативным сообщением?\n\nШаг 4: Какой стандартный метод ответа HTTP-клиента поднимает исключение при ошибках со статусами 4xx и 5xx?",
@@ -88,7 +120,15 @@
     "noteId": "К-067",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "client = MockClient()",
+        "input": "asyncio.run(fetch_user(1, client=client))",
+        "output": "{'id': 1, 'name': 'Alex'}"
+      }
+    ]
   },
   {
     "id": 90,
@@ -96,7 +136,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Сформируйте безопасный заголовок Set-Cookie для сессионного токена.</p><p class='meta'>Реализуйте функцию <code>make_secure_cookie(name: str, value: str) -&gt; str</code>. Строка должна содержать директивы безопасности <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code> и <code>Path=/</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>name='sid', value='xyz'</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>'sid=xyz; Path=/; HttpOnly; Secure; SameSite=Strict'</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Сформируйте безопасный заголовок Set-Cookie для сессионного токена.</p><p class='meta'>Реализуйте функцию <code>make_secure_cookie(name: str, value: str) -&gt; str</code>. Строка должна содержать директивы безопасности <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code> и <code>Path=/</code>.</p>",
     "initialCode": "# Формирование безопасного Set-Cookie\ndef make_secure_cookie(name: str, value: str) -> str:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Формирование безопасного Set-Cookie\ndef make_secure_cookie(name: str, value: str) -> str:\n    return f'{name}={value}; Path=/; HttpOnly; Secure; SameSite=Strict'\n\nh = make_secure_cookie('session_id', 'token123')\nprint('Cookie header:', h)\n",
     "hint": "Шаг 1: Примите имя куки name и её значение value.\n\nШаг 2: Сформируйте строку Set-Cookie, объединив имя и значение через знак равенства.\n\nШаг 3: Добавьте директивы безопасности Path=/, HttpOnly, Secure и SameSite=Strict через точку с запятой.\n\nШаг 4: Верните полученную строку.",
@@ -106,7 +146,21 @@
     "noteId": "К-071",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "make_secure_cookie('session_id', 'token_xyz')",
+        "output": "содержит 'session_id=token_xyz'"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "make_secure_cookie('session_id', 'token_xyz')",
+        "output": "содержит 'HttpOnly'"
+      }
+    ]
   },
   {
     "id": 95,
@@ -114,7 +168,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Сформируйте сырой HTTP/1.1 ответ с JSON-телом в виде байтовой строки.</p><p class='meta'>Реализуйте функцию <code>build_http_json_response(data: dict, status: str = '200 OK') -&gt; bytes</code>. Сериализуйте переданный словарь <code>data</code> в JSON (байты utf-8). Сформируйте статусную строку <code>HTTP/1.1 {status}\\r\\n</code>, заголовки <code>Content-Type: application/json; charset=utf-8\\r\\n</code>, <code>Content-Length: {len(body_bytes)}\\r\\n</code>, <code>Connection: close\\r\\n\\r\\n</code> и склейте закодированные заголовки с телом в единую байтовую строку.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>build_http_json_response({'status': 'ok'})</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>b'HTTP/1.1 200 OK\\r\\n...\\r\\n\\r\\n{\"status\": \"ok\"}'</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Сформируйте сырой HTTP/1.1 ответ с JSON-телом в виде байтовой строки.</p><p class='meta'>Реализуйте функцию <code>build_http_json_response(data: dict, status: str = '200 OK') -&gt; bytes</code>. Сериализуйте переданный словарь <code>data</code> в JSON (байты utf-8). Сформируйте статусную строку <code>HTTP/1.1 {status}\\r\\n</code>, заголовки <code>Content-Type: application/json; charset=utf-8\\r\\n</code>, <code>Content-Length: {len(body_bytes)}\\r\\n</code>, <code>Connection: close\\r\\n\\r\\n</code> и склейте закодированные заголовки с телом в единую байтовую строку.</p>",
     "initialCode": "import json\n\ndef build_http_json_response(data: dict, status: str = \"200 OK\") -> bytes:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Формирование сырого HTTP-ответа с JSON-телом\nimport json\n\ndef build_http_json_response(data: dict, status: str = \"200 OK\") -> bytes:\n    body = json.dumps(data).encode(\"utf-8\")\n    headers = (\n        f\"HTTP/1.1 {status}\\r\\n\"\n        f\"Content-Type: application/json; charset=utf-8\\r\\n\"\n        f\"Content-Length: {len(body)}\\r\\n\"\n        f\"Connection: close\\r\\n\\r\\n\"\n    ).encode(\"utf-8\")\n    return headers + body\n\nif __name__ == \"__main__\":\n    resp = build_http_json_response({\"status\": \"ok\", \"service\": \"backend\"})\n    print(resp.decode(\"latin1\"))\n",
     "hint": "Шаг 1: Сериализуйте переданный словарь data в байты JSON с помощью json.dumps(data).encode('utf-8').\n\nШаг 2: Вычислите точный размер тела ответа через len(body_bytes) для заголовка Content-Length.\n\nШаг 3: Соберите строковые HTTP-заголовки со статусной строкой (HTTP/1.1 {status}) и разделителями \\r\\n.\n\nШаг 4: Соедините закодированные заголовки с байтовым телом и верните полученную байтовую строку.",
@@ -124,7 +178,21 @@
     "noteId": "К-062",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "head1",
+        "output": "содержит 'HTTP/1.1 200 OK'"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "head1",
+        "output": "содержит 'Content-Type: application/json; charset=utf-8'"
+      }
+    ]
   },
   {
     "id": 142,
@@ -132,7 +200,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования HTTP-заголовков для информирования клиентов об устаревании эндпоинта по стандарту RFC 8594.</p><p class='meta'>Функция <code>build_deprecation_headers(sunset_date: str, doc_url: str = None) -&gt; dict[str, str]</code> должна возвращать словарь с заголовками <code>'Deprecation': 'true'</code> и <code>'Sunset': sunset_date</code>. Если передан параметр <code>doc_url</code>, функция дополнительно формирует заголовок <code>Link</code> в формате <code>&lt;{doc_url}&gt;; rel=\"deprecation\"</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>sunset_date='Wed, 11 Nov 2026 00:00:00 GMT', doc_url='https://api.com/migration'</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'Deprecation': 'true', 'Sunset': 'Wed, 11 Nov 2026...', 'Link': '&lt;https://api.com/migration&gt;; rel=\"deprecation\"'}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования HTTP-заголовков для информирования клиентов об устаревании эндпоинта по стандарту RFC 8594.</p><p class='meta'>Функция <code>build_deprecation_headers(sunset_date: str, doc_url: str = None) -&gt; dict[str, str]</code> должна возвращать словарь с заголовками <code>'Deprecation': 'true'</code> и <code>'Sunset': sunset_date</code>. Если передан параметр <code>doc_url</code>, функция дополнительно формирует заголовок <code>Link</code> в формате <code>&lt;{doc_url}&gt;; rel=\"deprecation\"</code>.</p>",
     "initialCode": "# Формирование заголовков Deprecation и Sunset (RFC 8594)\ndef build_deprecation_headers(sunset_date: str, doc_url: str = None) -> dict[str, str]:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Формирование заголовков Deprecation и Sunset (RFC 8594)\ndef build_deprecation_headers(sunset_date: str, doc_url: str = None) -> dict[str, str]:\n    headers = {\n        'Deprecation': 'true',\n        'Sunset': sunset_date,\n    }\n    if doc_url:\n        headers['Link'] = f'<{doc_url}>; rel=\"deprecation\"'\n    return headers\n\nhdrs = build_deprecation_headers(\n    'Wed, 11 Nov 2026 00:00:00 GMT',\n    'https://api.example.com/docs/v2-migration',\n)\nprint('Deprecation headers:', hdrs)\n",
     "hint": "Шаг 1: Инициализируйте словарь заголовков с обязательными полями 'Deprecation': 'true' и 'Sunset': sunset_date.\n\nШаг 2: Проверьте наличие переданного параметра doc_url.\n\nШаг 3: Если doc_url задан, сформируйте заголовок Link со значением f'<{doc_url}>; rel=\"deprecation\"'.\n\nШаг 4: Верните сформированный словарь заголовков.",
@@ -142,7 +210,21 @@
     "noteId": "К-077",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "h1 = build_deprecation_headers('Wed, 11 Nov 2026 00:00:00 GMT')",
+        "input": "h1.get('Deprecation')",
+        "output": "'true'"
+      },
+      {
+        "kind": "var",
+        "setup": "h1 = build_deprecation_headers('Wed, 11 Nov 2026 00:00:00 GMT')",
+        "input": "h1.get('Sunset')",
+        "output": "'Wed, 11 Nov 2026 00:00:00 GMT'"
+      }
+    ]
   },
   {
     "id": 144,
@@ -150,7 +232,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования CORS-заголовков для входящего HTTP-запроса.</p><p class='meta'>Функция <code>cors_middleware(environ: dict) -&gt; dict</code> принимает словарь параметров запроса (ключи <code>'Origin'</code> и <code>'REQUEST_METHOD'</code>). Если <code>Origin</code> входит в список разрешённых (<code>'https://frontend.com'</code>), возвращает заголовки <code>Access-Control-Allow-Origin: origin</code> и <code>Access-Control-Allow-Credentials: 'true'</code>. Для метода <code>OPTIONS</code> (Preflight) дополнительно устанавливает <code>Access-Control-Allow-Methods: 'GET, POST, OPTIONS'</code> и <code>Access-Control-Allow-Headers: 'Content-Type, Authorization'</code>. Для неразрешённых Origin возвращает пустой словарь.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>{'Origin': 'https://frontend.com', 'REQUEST_METHOD': 'OPTIONS'}</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'Access-Control-Allow-Origin': 'https://frontend.com'...}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования CORS-заголовков для входящего HTTP-запроса.</p><p class='meta'>Функция <code>cors_middleware(environ: dict) -&gt; dict</code> принимает словарь параметров запроса (ключи <code>'Origin'</code> и <code>'REQUEST_METHOD'</code>). Если <code>Origin</code> входит в список разрешённых (<code>'https://frontend.com'</code>), возвращает заголовки <code>Access-Control-Allow-Origin: origin</code> и <code>Access-Control-Allow-Credentials: 'true'</code>. Для метода <code>OPTIONS</code> (Preflight) дополнительно устанавливает <code>Access-Control-Allow-Methods: 'GET, POST, OPTIONS'</code> и <code>Access-Control-Allow-Headers: 'Content-Type, Authorization'</code>. Для неразрешённых Origin возвращает пустой словарь.</p>",
     "initialCode": "# Обработка CORS заголовков\nALLOWED_ORIGINS = {'https://frontend.com'}\n\ndef cors_middleware(environ: dict) -> dict:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Обработка CORS заголовков\nALLOWED_ORIGINS = {'https://frontend.com'}\n\ndef cors_middleware(environ: dict) -> dict:\n    origin = environ.get('Origin', '')\n    method = environ.get('REQUEST_METHOD', 'GET')\n    headers = {}\n    if origin in ALLOWED_ORIGINS:\n        headers['Access-Control-Allow-Origin'] = origin\n        headers['Access-Control-Allow-Credentials'] = 'true'\n        if method == 'OPTIONS':\n            headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'\n            headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'\n    return headers\n\nh = cors_middleware({'Origin': 'https://frontend.com', 'REQUEST_METHOD': 'GET'})\nprint('CORS headers:', h)\n",
     "hint": "Шаг 1: Получите значения 'Origin' и 'REQUEST_METHOD' из переданного словаря environ.\n\nШаг 2: Проверьте, входит ли origin в множество ALLOWED_ORIGINS.\n\nШаг 3: При совпадении добавьте в словарь заголовков Access-Control-Allow-Origin и Access-Control-Allow-Credentials.\n\nШаг 4: При методе 'OPTIONS' добавьте также Access-Control-Allow-Methods и Access-Control-Allow-Headers.",
@@ -160,7 +242,15 @@
     "noteId": "К-104",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "headers = cors_middleware({'Origin': 'https://frontend.com', 'REQUEST_METHOD': 'GET'})",
+        "input": "headers.get('Access-Control-Allow-Origin')",
+        "output": "'https://frontend.com'"
+      }
+    ]
   },
   {
     "id": 186,
@@ -168,7 +258,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите парсер raw HTTP-запроса из байтового потока.</p><p class='meta'>Реализуйте функцию <code>parse_raw_http(raw_bytes: bytes) -&gt; dict</code>. Разделите сырой запрос на заголовки и тело по границе <code>b'\\r\\n\\r\\n'</code>. Из первой строки извлеките <code>method</code>, <code>path</code> и <code>version</code>. Из последующих строк сформируйте словарь заголовков <code>headers</code> со строчными именами (lowercase). Верните словарь структуры <code>{'method': str, 'path': str, 'version': str, 'headers': dict, 'body': bytes}</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>b'POST /api/v1/orders HTTP/1.1\\r\\nHost: api.com\\r\\n\\r\\n{\"item\": 1}'</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'method': 'POST', 'path': '/api/v1/orders', 'version': 'HTTP/1.1', 'headers': {'host': 'api.com'}, 'body': b'{\"item\": 1}'}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Напишите парсер raw HTTP-запроса из байтового потока.</p><p class='meta'>Реализуйте функцию <code>parse_raw_http(raw_bytes: bytes) -&gt; dict</code>. Разделите сырой запрос на заголовки и тело по границе <code>b'\\r\\n\\r\\n'</code>. Из первой строки извлеките <code>method</code>, <code>path</code> и <code>version</code>. Из последующих строк сформируйте словарь заголовков <code>headers</code> со строчными именами (lowercase). Верните словарь структуры <code>{'method': str, 'path': str, 'version': str, 'headers': dict, 'body': bytes}</code>.</p>",
     "initialCode": "def parse_raw_http(raw_bytes: bytes) -> dict:\n    pass",
     "solution": "# Напишите парсер raw HTTP-запроса из байтового потока\ndef parse_raw_http(raw_bytes: bytes) -> dict:\n    headers_part, _, body = raw_bytes.partition(b\"\\r\\n\\r\\n\")\n    lines = headers_part.decode(\"latin1\").split(\"\\r\\n\")\n    method, path, version = lines[0].split(\" \", 2)\n    headers = {}\n    for line in lines[1:]:\n        if \":\" in line:\n            k, v = line.split(\":\", 1)\n            headers[k.strip().lower()] = v.strip()\n    return {\"method\": method, \"path\": path, \"version\": version, \"headers\": headers, \"body\": body}\n\nraw = b'POST /api/v1/orders HTTP/1.1\\r\\nHost: api.example.com\\r\\nContent-Type: application/json\\r\\n\\r\\n{\"item\": 1}'\nparsed = parse_raw_http(raw)\nprint(parsed[\"method\"], parsed[\"path\"], parsed[\"headers\"][\"content-type\"])\nassert parsed[\"method\"] == \"POST\" and parsed[\"path\"] == \"/api/v1/orders\" and parsed[\"body\"] == b'{\"item\": 1}'\n",
     "hint": "Шаг 1: Используйте метод raw_bytes.partition(b'\\r\\n\\r\\n') для разделения заголовков и тела ответа.\n\nШаг 2: Декодируйте заголовки и разбейте на строки по \\r\\n; первую строку разбейте через .split(' ', 2) на method, path, version.\n\nШаг 3: Для каждой последующей строки заголовка разделите имя и значение по первому двоеточию line.split(':', 1) и приведите ключ к .lower().\n\nШаг 4: Соберите итоговый словарь с полями method, path, version, headers и исходным телом body в байтах.",
@@ -178,7 +268,15 @@
     "noteId": "К-068",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "req1 = b'POST /api/v1/users HTTP/1.1\\r\\nHost: localhost:8080\\r\\nContent-Type: application/json\\r\\n\\r\\n{\"name\": \"Alex\"}'",
+        "input": "parse_raw_http(req1)['body']",
+        "output": "b'{\"name\": \"Alex\"}'"
+      }
+    ]
   },
   {
     "id": 209,
@@ -186,7 +284,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте чистую функцию offset-пагинации для списков сущностей.</p><p class='meta'>Реализуйте функцию <code>paginate_offset(items: list, page: int = 1, page_size: int = 10) -&gt; dict</code>. Вычислите общее количество страниц <code>total_pages = math.ceil(len(items) / page_size)</code> (или 1 для пустого списка), извлеките срез элементов текущей страницы и верните словарь структуры: <code>{'items': items_slice, 'total': len(items), 'page': page, 'page_size': page_size, 'total_pages': total_pages}</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>paginate_offset(list(range(25)), page=2, page_size=10)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'items': [10..19], 'total': 25, 'page': 2, 'total_pages': 3}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте чистую функцию offset-пагинации для списков сущностей.</p><p class='meta'>Реализуйте функцию <code>paginate_offset(items: list, page: int = 1, page_size: int = 10) -&gt; dict</code>. Вычислите общее количество страниц <code>total_pages = math.ceil(len(items) / page_size)</code> (или 1 для пустого списка), извлеките срез элементов текущей страницы и верните словарь структуры: <code>{'items': items_slice, 'total': len(items), 'page': page, 'page_size': page_size, 'total_pages': total_pages}</code>.</p>",
     "initialCode": "import math\n\ndef paginate_offset(items: list, page: int = 1, page_size: int = 10) -> dict:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Реализуйте функцию offset-пагинации paginate_offset\nimport math\n\ndef paginate_offset(items: list, page: int = 1, page_size: int = 10) -> dict:\n    total = len(items)\n    total_pages = max(1, math.ceil(total / page_size))\n    start = (page - 1) * page_size\n    end = start + page_size\n    return {\n        \"items\": items[start:end],\n        \"total\": total,\n        \"page\": page,\n        \"page_size\": page_size,\n        \"total_pages\": total_pages,\n    }\n\nif __name__ == \"__main__\":\n    res = paginate_offset(list(range(25)), page=2, page_size=10)\n    print(\"Страница 2:\", res)\n    assert res[\"items\"] == list(range(10, 20))\n",
     "hint": "Шаг 1: Рассчитайте общее количество страниц через total_pages = max(1, math.ceil(len(items) / page_size)).\n\nШаг 2: Определите начальный индекс среза start = (page - 1) * page_size и конечный end = start + page_size.\n\nШаг 3: Сформируйте словарь ответа с ключами items, total, page, page_size и total_pages.",
@@ -196,7 +294,15 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "data = list(range(25))",
+        "input": "paginate_offset(data, page=3, page_size=10)['items']",
+        "output": "list(range(20, 25))"
+      }
+    ]
   },
   {
     "id": 225,
@@ -204,7 +310,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте валидатор межсайтовой подделки запросов <code>CSRFMiddleware</code>.</p><p class='meta'>Класс должен иметь метод <code>validate_request(self, headers: dict, cookies: dict) -&gt; bool</code>. Извлеките заголовок <code>X-CSRF-Token</code> (или <code>x-csrf-token</code>) и куку <code>csrf_token</code>. Если хотя бы одно значение отсутствует, верните <code>False</code>. Сравните токены с помощью <code>hmac.compare_digest</code> для защиты от атак по времени (Timing Attacks) и верните результат.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>headers={'X-CSRF-Token': 'tok'}, cookies={'csrf_token': 'tok'}</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>True</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте валидатор межсайтовой подделки запросов <code>CSRFMiddleware</code>.</p><p class='meta'>Класс должен иметь метод <code>validate_request(self, headers: dict, cookies: dict) -&gt; bool</code>. Извлеките заголовок <code>X-CSRF-Token</code> (или <code>x-csrf-token</code>) и куку <code>csrf_token</code>. Если хотя бы одно значение отсутствует, верните <code>False</code>. Сравните токены с помощью <code>hmac.compare_digest</code> для защиты от атак по времени (Timing Attacks) и верните результат.</p>",
     "initialCode": "# Валидация CSRF токенов Double Submit Cookie\nimport hmac\n\nclass CSRFMiddleware:\n    def __init__(self):\n        pass\n\n    def validate_request(self, headers: dict, cookies: dict) -> bool:\n        # Проверьте наличие токенов и сравните их через hmac.compare_digest\n        pass\n",
     "solution": "# Валидация CSRF токенов Double Submit Cookie\nimport hmac\n\nclass CSRFMiddleware:\n    def __init__(self):\n        pass\n\n    def validate_request(self, headers: dict, cookies: dict) -> bool:\n        hdr = headers.get('X-CSRF-Token') or headers.get('x-csrf-token', '')\n        cookie = cookies.get('csrf_token', '')\n        if not hdr or not cookie:\n            return False\n        return hmac.compare_digest(hdr, cookie)\n\nmw = CSRFMiddleware()\nres = mw.validate_request({'X-CSRF-Token': 'tok1'}, {'csrf_token': 'tok1'})\nprint('CSRF Valid:', res)\n",
     "hint": "Шаг 1: Извлеките токен из headers по ключу 'X-CSRF-Token' (или в нижнем регистре 'x-csrf-token').\n\nШаг 2: Извлеките токен из cookies по ключу 'csrf_token'.\n\nШаг 3: Если один из токенов пуст или отсутствует, верните False.\n\nШаг 4: Сравните токены за константное время с помощью функции hmac.compare_digest(hdr, cookie).",
@@ -214,7 +320,21 @@
     "noteId": "К-105",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "mw = CSRFMiddleware()",
+        "input": "mw.validate_request({'X-CSRF-Token': 'secret_tok_123'}, {'csrf_token': 'secret_tok_123'})",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "mw.validate_request({'X-CSRF-Token': 'bad_token'}, {'csrf_token': 'secret_tok_123'})",
+        "output": "False"
+      }
+    ]
   },
   {
     "id": 272,
@@ -222,7 +342,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте класс InMemoryTCPSocket и функцию эхо-обмена echo_roundtrip.</p><p class='meta'>В браузере WASM сырые сокеты ОС недоступны. Реализуйте класс <code>InMemoryTCPSocket</code> с изменяемым байтовым буфером <code>self.buffer = bytearray()</code>, методом <code>sendall(data: bytes)</code> (добавляет байты в конец буфера), методом <code>recv(bufsize: int = 1024) -&gt; bytes</code> (считывает срез до bufsize байт и удаляет их из буфера) и методом <code>close()</code> (выставляет <code>self.closed = True</code>). В функции <code>echo_roundtrip(message: bytes) -&gt; bytes</code> создайте сокет, отправьте message клиентом, считайте сервером, отправьте эхо-ответ обратно и верните прочитанный результат.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>echo_roundtrip(b'Hello, TCP server!')</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>b'Hello, TCP server!'</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс InMemoryTCPSocket и функцию эхо-обмена echo_roundtrip.</p><p class='meta'>В браузере WASM сырые сокеты ОС недоступны. Реализуйте класс <code>InMemoryTCPSocket</code> с изменяемым байтовым буфером <code>self.buffer = bytearray()</code>, методом <code>sendall(data: bytes)</code> (добавляет байты в конец буфера), методом <code>recv(bufsize: int = 1024) -&gt; bytes</code> (считывает срез до bufsize байт и удаляет их из буфера) и методом <code>close()</code> (выставляет <code>self.closed = True</code>). В функции <code>echo_roundtrip(message: bytes) -&gt; bytes</code> создайте сокет, отправьте message клиентом, считайте сервером, отправьте эхо-ответ обратно и верните прочитанный результат.</p>",
     "initialCode": "class InMemoryTCPSocket:\n\n    def __init__(self):\n        pass\n\n    def sendall(self, data: bytes):\n        pass\n\n    def recv(self, bufsize: int=1024) -> bytes:\n        pass\n\n    def close(self):\n        pass\ndef echo_roundtrip(message: bytes) -> bytes:\n    pass",
     "solution": "# Напишите TCP-эхо сервер и клиент с проверкой обмена байтами\nclass InMemoryTCPSocket:\n    def __init__(self):\n        self.buffer = bytearray()\n        self.closed = False\n    def sendall(self, data: bytes):\n        self.buffer.extend(data)\n    def recv(self, bufsize: int = 1024) -> bytes:\n        chunk = bytes(self.buffer[:bufsize])\n        del self.buffer[:bufsize]\n        return chunk\n    def close(self):\n        self.closed = True\n\ndef echo_roundtrip(message: bytes) -> bytes:\n    sock = InMemoryTCPSocket()\n    sock.sendall(message)\n    received_by_server = sock.recv(1024)\n    sock.sendall(received_by_server)  # эхо-ответ сервера\n    response = sock.recv(1024)\n    sock.close()\n    return response\n\nres = echo_roundtrip(b\"Hello, TCP server!\")\nprint(\"Ответ эхо-сервера:\", res.decode(\"utf-8\"))\nassert res == b\"Hello, TCP server!\"\n",
     "hint": "Шаг 1: Какой тип данных (bytearray) позволяет эффективно накапливать сырые байты в памяти?\n\nШаг 2: Как в методе sendall(data) добавить байты в конец буфера без лишнего копирования?\n\nШаг 3: Как получить первые bufsize байт из bytearray в виде неизменяемых bytes и какая инструкция Python (del) позволяет удалить прочитанный срез из начала буфера?\n\nШаг 4: В echo_roundtrip отправьте message через sendall, считайте в received, повторно отправьте sendall(received) и верните финальный recv.",
@@ -232,7 +352,15 @@
     "noteId": "К-065",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "echo_roundtrip(b'Hello, TCP server!')",
+        "output": "b'Hello, TCP server!'"
+      }
+    ]
   },
   {
     "id": 279,
@@ -240,7 +368,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте канал датаграмм UDPChannel с буфером сообщений в памяти.</p><p class='meta'>Для моделирования транспорта UDP без установления соединения реализуйте класс <code>UDPChannel</code>. Внутренняя очередь сообщений <code>self.queue</code> хранит кортежи датаграмм и адресов. Метод <code>sendto(data: bytes, addr: tuple[str, int])</code> помещает сообщение в конец очереди. Метод <code>recvfrom(bufsize: int = 1024) -&gt; tuple[bytes, tuple[str, int]]</code> извлекает самое старое сообщение из очереди по принципу FIFO, обрезает полезную нагрузку до bufsize байт и возвращает кортеж <code>(data_chunk, addr)</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>ch.sendto(b'data', ('127.0.0.1', 8080))</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>ch.recvfrom() -&gt; (b'data', ('127.0.0.1', 8080))</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте канал датаграмм UDPChannel с буфером сообщений в памяти.</p><p class='meta'>Для моделирования транспорта UDP без установления соединения реализуйте класс <code>UDPChannel</code>. Внутренняя очередь сообщений <code>self.queue</code> хранит кортежи датаграмм и адресов. Метод <code>sendto(data: bytes, addr: tuple[str, int])</code> помещает сообщение в конец очереди. Метод <code>recvfrom(bufsize: int = 1024) -&gt; tuple[bytes, tuple[str, int]]</code> извлекает самое старое сообщение из очереди по принципу FIFO, обрезает полезную нагрузку до bufsize байт и возвращает кортеж <code>(data_chunk, addr)</code>.</p>",
     "initialCode": "class UDPChannel:\n\n    def __init__(self):\n        pass\n\n    def sendto(self, data: bytes, addr: tuple[str, int]):\n        pass\n\n    def recvfrom(self, bufsize: int=1024) -> tuple[bytes, tuple[str, int]]:\n        pass",
     "solution": "# Напишите UDP-сервер и клиент с обработкой датаграмм\nclass UDPChannel:\n    def __init__(self):\n        self.queue: list[tuple[bytes, tuple[str, int]]] = []\n    def sendto(self, data: bytes, addr: tuple[str, int]):\n        self.queue.append((data, addr))\n    def recvfrom(self, bufsize: int = 1024) -> tuple[bytes, tuple[str, int]]:\n        data, addr = self.queue.pop(0)\n        return data[:bufsize], addr\n\nchannel = UDPChannel()\nclient_addr = (\"127.0.0.1\", 54321)\nserver_addr = (\"127.0.0.1\", 9090)\n\n# Клиент отправляет датаграмму без предварительного рукопожатия\nchannel.sendto(b\"Hello UDP\", server_addr)\ndata, _ = channel.recvfrom(1024)\n# Сервер отвечает ACK\nchannel.sendto(b\"ACK:\" + data, client_addr)\nreply, addr = channel.recvfrom(1024)\nprint(f\"Ответ {reply.decode()} доставлен на {addr}\")\nassert reply == b\"ACK:Hello UDP\" and addr == client_addr\n",
     "hint": "Шаг 1: Какая встроенная коллекция Python подходит для организации очереди FIFO датаграмм?\n\nШаг 2: Как метод sendto(data, addr) сохраняет переданный кортеж в конец внутренней очереди сообщений?\n\nШаг 3: Как метод recvfrom(bufsize) извлекает первый элемент из очереди и возвращает срез полезной нагрузки вместе с адресом?\n\nШаг 4: Обратите внимание на отличие UDP: здесь нет постоянного соединения и каждое сообщение обрабатывается автономно.",
@@ -250,7 +378,15 @@
     "noteId": "К-065",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "ch.sendto(b'data', ('127.0.0.1', 8080))",
+        "output": "ch.recvfrom() -&gt; (b'data', ('127.0.0.1', 8080))"
+      }
+    ]
   },
   {
     "id": 384,
@@ -258,7 +394,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте сервис платежей <code>IdempotentPaymentService</code> с поддержкой идемпотентности.</p><p class='meta'>Метод <code>process_payment(idempotency_key: str, payload: dict) -&gt; dict</code> должен сохранять хеш полезной нагрузки SHA-256 и результат выполнения. При повторном запросе с тем же ключом и телом возвращать закэшированный результат со статусом <code>'success'</code>. При изменении тела для того же ключа возвращать статус <code>'error'</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>key='tx_1', payload={'amount': 100}</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'tx_id': 1001, 'status': 'success'}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте сервис платежей <code>IdempotentPaymentService</code> с поддержкой идемпотентности.</p><p class='meta'>Метод <code>process_payment(idempotency_key: str, payload: dict) -&gt; dict</code> должен сохранять хеш полезной нагрузки SHA-256 и результат выполнения. При повторном запросе с тем же ключом и телом возвращать закэшированный результат со статусом <code>'success'</code>. При изменении тела для того же ключа возвращать статус <code>'error'</code>.</p>",
     "initialCode": "# Реализуйте IdempotentPaymentService\nimport hashlib\nimport json\n\nclass IdempotentPaymentService:\n    def __init__(self):\n        # Хранилище: key -> (payload_hash, response)\n        self._storage: dict[str, tuple[str, dict]] = {}\n        self._next_tx_id = 1000\n\n    def process_payment(self, idempotency_key: str, payload: dict) -> dict:\n        # Ваш код здесь\n        pass\n",
     "solution": "# Реализуйте IdempotentPaymentService\nimport hashlib\nimport json\n\nclass IdempotentPaymentService:\n    def __init__(self):\n        self._storage: dict[str, tuple[str, dict]] = {}\n        self._next_tx_id = 1000\n\n    def process_payment(self, idempotency_key: str, payload: dict) -> dict:\n        if not idempotency_key:\n            raise ValueError('Idempotency-Key обязателен')\n        raw = json.dumps(payload, sort_keys=True).encode()\n        payload_hash = hashlib.sha256(raw).hexdigest()\n\n        if idempotency_key in self._storage:\n            saved_hash, saved_resp = self._storage[idempotency_key]\n            if saved_hash != payload_hash:\n                return {'status': 'error', 'error': 'Key mismatch'}\n            return saved_resp\n\n        self._next_tx_id += 1\n        response = {\n            'tx_id': self._next_tx_id,\n            'amount': payload.get('amount', 0),\n            'status': 'success',\n        }\n        self._storage[idempotency_key] = (payload_hash, response)\n        return response\n\nsvc = IdempotentPaymentService()\nr1 = svc.process_payment('k1', {'amount': 500})\nr2 = svc.process_payment('k1', {'amount': 500})\nprint('Result 1:', r1, '| Result 2:', r2)\n",
     "hint": "Шаг 1: В IdempotentPaymentService инициализируйте словарь storage: key -> (payload_hash, response).\n\nШаг 2: Вычислите SHA-256 хеш от json.dumps(payload, sort_keys=True).\n\nШаг 3: При наличии ключа проверьте совпадение хеша: при совпадении верните сохранённый dict, при несовпадении — dict со статусом 'error'.\n\nШаг 4: Для нового ключа сгенерируйте ответ со статусом 'success', сохраните в память и верните.",
@@ -268,7 +404,15 @@
     "noteId": "К-080",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "svc = IdempotentPaymentService(); r3 = svc.process_payment('tx-99', {'amount': 999, 'order_id': 1})",
+        "input": "r3.get('status')",
+        "output": "'error'"
+      }
+    ]
   },
   {
     "id": 385,
@@ -276,7 +420,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте Keyset-пагинацию для списка элементов по уникальному идентификатору <code>id</code>.</p><p class='meta'>Функция <code>paginate_keyset(items: list[dict], limit: int = 5, cursor: int = None) -&gt; dict</code> должна отфильтровать элементы с <code>id &gt; cursor</code> (если cursor задан), вернуть срез первых <code>limit</code> элементов, флаг <code>has_more</code> и <code>next_cursor</code> (равный <code>id</code> последнего элемента на текущей странице, если есть следующая страница, иначе <code>None</code>).</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>items, limit=5, cursor=None</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'items': [...], 'next_cursor': 5, 'has_more': True}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте Keyset-пагинацию для списка элементов по уникальному идентификатору <code>id</code>.</p><p class='meta'>Функция <code>paginate_keyset(items: list[dict], limit: int = 5, cursor: int = None) -&gt; dict</code> должна отфильтровать элементы с <code>id &gt; cursor</code> (если cursor задан), вернуть срез первых <code>limit</code> элементов, флаг <code>has_more</code> и <code>next_cursor</code> (равный <code>id</code> последнего элемента на текущей странице, если есть следующая страница, иначе <code>None</code>).</p>",
     "initialCode": "# Keyset-пагинация по ID\ndef paginate_keyset(items: list[dict], limit: int = 5, cursor: int = None) -> dict:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Keyset-пагинация по ID\ndef paginate_keyset(items: list[dict], limit: int = 5, cursor: int = None) -> dict:\n    sorted_items = sorted(items, key=lambda x: x['id'])\n    if cursor is not None:\n        sorted_items = [x for x in sorted_items if x['id'] > cursor]\n    fetched = sorted_items[:limit + 1]\n    has_more = len(fetched) > limit\n    page_items = fetched[:limit]\n    next_cursor = page_items[-1]['id'] if has_more and page_items else None\n    return {'items': page_items, 'next_cursor': next_cursor, 'has_more': has_more}\n\ndataset = [{'id': i, 'val': f'item_{i}'} for i in range(1, 11)]\np1 = paginate_keyset(dataset, limit=3)\np2 = paginate_keyset(dataset, limit=3, cursor=p1['next_cursor'])\nprint('P1 next:', p1['next_cursor'], '| P2 items:', [x['id'] for x in p2['items']])\n",
     "hint": "Шаг 1: Отсортируйте список items по ключу id: sorted(items, key=lambda x: x['id']).\n\nШаг 2: Если cursor передан (не None), оставьте только записи с x['id'] > cursor.\n\nШаг 3: Возьмите срез длиной limit + 1: если элементов больше limit, то has_more равен True.\n\nШаг 4: Выберите первые limit записей. Если has_more равен True, next_cursor равен id последнего элемента выборки, иначе None.",
@@ -286,7 +430,15 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "items, limit=5, cursor=None",
+        "output": "{'items': [...], 'next_cursor': 5, 'has_more': True}"
+      }
+    ]
   },
   {
     "id": 386,
@@ -294,7 +446,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования словаря ошибки по стандарту RFC 7807 Problem Details.</p><p class='meta'>Функция <code>create_problem_details(status: int, title: str, detail: str, instance: str, error_code: str = None) -&gt; dict</code> должна возвращать словарь с ключами <code>status</code>, <code>title</code>, <code>detail</code>, <code>instance</code> и <code>type</code>. Если передан <code>error_code</code>, поле <code>type</code> формируется как <code>https://api.example.com/errors/{error_code}</code>, иначе используется <code>about:blank</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>status=404, title='Not Found'</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>{'type': 'about:blank', 'status': 404...}</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования словаря ошибки по стандарту RFC 7807 Problem Details.</p><p class='meta'>Функция <code>create_problem_details(status: int, title: str, detail: str, instance: str, error_code: str = None) -&gt; dict</code> должна возвращать словарь с ключами <code>status</code>, <code>title</code>, <code>detail</code>, <code>instance</code> и <code>type</code>. Если передан <code>error_code</code>, поле <code>type</code> формируется как <code>https://api.example.com/errors/{error_code}</code>, иначе используется <code>about:blank</code>.</p>",
     "initialCode": "# Сформируйте ответ по RFC 7807 Problem Details\ndef create_problem_details(\n    status: int,\n    title: str,\n    detail: str,\n    instance: str,\n    error_code: str = None,\n) -> dict:\n    # Ваш код здесь\n    pass\n",
     "solution": "# Сформируйте ответ по RFC 7807 Problem Details\ndef create_problem_details(\n    status: int,\n    title: str,\n    detail: str,\n    instance: str,\n    error_code: str = None,\n) -> dict:\n    uri = f'https://api.example.com/errors/{error_code}' if error_code else 'about:blank'\n    return {\n        'type': uri,\n        'title': title,\n        'status': status,\n        'detail': detail,\n        'instance': instance,\n    }\n\np = create_problem_details(404, 'Not Found', 'Ресурс не найден', '/users/42')\nprint('Problem Details:', p)\n",
     "hint": "Шаг 1: Изучите стандарт RFC 7807 Problem Details: он заменяет хаотичные форматы ошибок на единую структуру с полями type, title, status, detail, instance.\n\nШаг 2: Поле type по умолчанию равно 'about:blank', если не передан специфичный error_code.\n\nШаг 3: Соберите и верните словарь с полями type, title, status, detail, instance.",
@@ -304,7 +456,15 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "create_problem_details(404, 'Not Found', 'User 99 not found', '/users/99')['type']",
+        "output": "'about:blank'"
+      }
+    ]
   },
   {
     "id": 395,
@@ -312,7 +472,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Закройте уязвимость SQL Injection переходом на параметризованный запрос sqlite3.</p><p class='meta'>Реализуйте функцию <code>find_user_safe(username: str) -&gt; list[tuple]</code>. Используйте плейсхолдер <code>?</code> для безопасной подстановки параметров в SQL-запрос <code>SELECT id, username, is_admin FROM users WHERE username = ?</code>, передавая аргумент вторым параметром кортежа <code>(username,)</code>. Функция должна возвращать результат <code>cur.fetchall()</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>cursor.execute('SELECT id, username, is_admin FROM users WHERE username = ?', (username,))</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>найденные кортежи пользователей без риска SQL-инъекции</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Закройте уязвимость SQL Injection переходом на параметризованный запрос sqlite3.</p><p class='meta'>Реализуйте функцию <code>find_user_safe(username: str) -&gt; list[tuple]</code>. Используйте плейсхолдер <code>?</code> для безопасной подстановки параметров в SQL-запрос <code>SELECT id, username, is_admin FROM users WHERE username = ?</code>, передавая аргумент вторым параметром кортежа <code>(username,)</code>. Функция должна возвращать результат <code>cur.fetchall()</code>.</p>",
     "initialCode": "import sqlite3\n\n# Учебная база данных в памяти\n_db_conn = sqlite3.connect(':memory:')\n_db_conn.execute(\n    'CREATE TABLE users ('\n    'id INTEGER PRIMARY KEY, '\n    'username TEXT, '\n    'is_admin INTEGER)'\n)\n_db_conn.execute(\n    'INSERT INTO users (username, is_admin) '\n    'VALUES (\"admin\", 1), (\"alice\", 0)'\n)\n_db_conn.commit()\n\ndef find_user_safe(username: str) -> list:\n    pass\n",
     "solution": "# Безопасный запрос через плейсхолдеры\nimport sqlite3\n\n_db_conn = sqlite3.connect(':memory:')\n_db_conn.execute(\n    'CREATE TABLE users ('\n    'id INTEGER PRIMARY KEY, '\n    'username TEXT, '\n    'is_admin INTEGER)'\n)\n_db_conn.execute(\n    'INSERT INTO users (username, is_admin) '\n    'VALUES (\"admin\", 1), (\"alice\", 0)'\n)\n_db_conn.commit()\n\ndef find_user_safe(username: str) -> list:\n    cur = _db_conn.cursor()\n    query = (\n        'SELECT id, username, is_admin '\n        'FROM users WHERE username = ?'\n    )\n    cur.execute(query, (username,))\n    return cur.fetchall()\n",
     "hint": "Шаг 1: Как получить объект курсора из активного соединения с базой данных?\n\nШаг 2: Почему для защиты от SQL Injection необходимо использовать плейсхолдеры вместо конкатенации строк?\n\nШаг 3: Как передать кортеж параметров фильтрации вторым аргументом метода execute?\n\nШаг 4: Какой метод курсора извлекает все найденные записи в виде списка кортежей?",
@@ -323,7 +483,15 @@
     "noteId": "К-107",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_user_safe(\"admin' OR '1'='1\")",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 396,
@@ -331,7 +499,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте WSGI Middleware замера времени ответа TimingMiddleware.</p><p class='meta'>Реализуйте класс <code>TimingMiddleware</code>, принимающий в <code>__init__(app)</code> целевое WSGI-приложение. При вызове <code>__call__(environ, start_response)</code> зафиксируйте начальное время <code>start = time.perf_counter()</code>, перехватите вызов <code>start_response</code> через внутреннюю функцию <code>custom_start_response(status, response_headers, exc_info=None)</code>, добавьте в заголовки заголовок <code>('X-Process-Time', f'{time.perf_counter() - start:.4f}s')</code> и вызовите оригинальный <code>start_response</code>.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>middleware(environ, mock_start_response)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Выход: <code>заголовки ответа содержат ('X-Process-Time', '0.xxxxs')</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте WSGI Middleware замера времени ответа TimingMiddleware.</p><p class='meta'>Реализуйте класс <code>TimingMiddleware</code>, принимающий в <code>__init__(app)</code> целевое WSGI-приложение. При вызове <code>__call__(environ, start_response)</code> зафиксируйте начальное время <code>start = time.perf_counter()</code>, перехватите вызов <code>start_response</code> через внутреннюю функцию <code>custom_start_response(status, response_headers, exc_info=None)</code>, добавьте в заголовки заголовок <code>('X-Process-Time', f'{time.perf_counter() - start:.4f}s')</code> и вызовите оригинальный <code>start_response</code>.</p>",
     "initialCode": "import time\n\nclass TimingMiddleware:\n    def __init__(self, app):\n        self.app = app\n\n    def __call__(self, environ, start_response):\n        # Перехватите start_response и добавьте заголовок X-Process-Time\n        pass\n",
     "solution": "# WSGI Middleware замера времени ответа TimingMiddleware\nimport time\n\nclass TimingMiddleware:\n    def __init__(self, app):\n        self.app = app\n\n    def __call__(self, environ, start_response):\n        start_time = time.perf_counter()\n\n        def custom_start_response(status, response_headers, exc_info=None):\n            duration = time.perf_counter() - start_time\n            headers = list(response_headers)\n            headers.append(('X-Process-Time', f'{duration:.4f}s'))\n            return start_response(status, headers, exc_info)\n\n        return self.app(environ, custom_start_response)\n\ncaptured = {}\ndef mock_start_response(status, headers, exc_info=None):\n    captured['status'] = status\n    captured['headers'] = dict(headers)\n    return lambda data: None\n\ndef simple_app(environ, start_response):\n    start_response('200 OK', [('Content-Type', 'text/plain')])\n    return [b'Hello WSGI']\n\nif __name__ == '__main__':\n    middleware = TimingMiddleware(simple_app)\n    result = middleware({}, mock_start_response)\n    print('Статус:', captured.get('status'))\n    print('Заголовки:', captured.get('headers'))\n",
     "hint": "Шаг 1: Зафиксируйте стартовую временную отметку start = time.perf_counter().\n\nШаг 2: Определите внутреннюю функцию custom_start_response(status, headers, exc_info=None), которая вычисляет duration = time.perf_counter() - start, формирует новый список заголовков с добавлением ('X-Process-Time', f'{duration:.4f}s') и вызывает start_response(status, new_headers, exc_info).\n\nШаг 3: Передайте custom_start_response в вызов self.app(environ, custom_start_response) и верните его результат.",
@@ -341,7 +509,21 @@
     "noteId": "К-073",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "captured = {}",
+        "input": "captured.get('status')",
+        "output": "'200 OK'"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "captured.get('headers', {})",
+        "output": "содержит 'X-Process-Time'"
+      }
+    ]
   },
   {
     "id": 402,
@@ -363,7 +545,15 @@
       "network_troubleshooting",
       "protocols"
     ],
-    "explanation": "Эталонная диагностика чётко разделяет L2 (MAC/ARP), L3 (IP/ICMP/маршруты), L4 (порты/TCP-флаги), L6 (TLS/сертификаты) и L7 (HTTP/DNS). На собеседованиях часто просят локализовать «не открывается сайт» именно сверху вниз или снизу вверх по модели OSI."
+    "explanation": "Эталонная диагностика чётко разделяет L2 (MAC/ARP), L3 (IP/ICMP/маршруты), L4 (порты/TCP-флаги), L6 (TLS/сертификаты) и L7 (HTTP/DNS). На собеседованиях часто просят локализовать «не открывается сайт» именно сверху вниз или снизу вверх по модели OSI.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "diagnose_osi_layer({'symptom': 'Link down on eth0'})",
+        "output": "{'layer': 'L1', 'protocol': 'UNKNOWN', 'action': 'check_cable'}"
+      }
+    ]
   },
   {
     "id": 403,
@@ -386,7 +576,21 @@
       "seq_ack",
       "time_wait"
     ],
-    "explanation": "В TCP управляющие флаги SYN и FIN занимают 1 логический байт в пространстве seq, поэтому подтверждение ack всегда увеличивается на +1. На собеседованиях спрашивают, зачем нужно состояние TIME_WAIT (обычно 2*MSL): чтобы запоздавшие дубликаты пакетов не попали в новое соединение на том же порту."
+    "explanation": "В TCP управляющие флаги SYN и FIN занимают 1 логический байт в пространстве seq, поэтому подтверждение ack всегда увеличивается на +1. На собеседованиях спрашивают, зачем нужно состояние TIME_WAIT (обычно 2*MSL): чтобы запоздавшие дубликаты пакетов не попали в новое соединение на том же порту.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = TCPConnection()",
+        "input": "conn.state",
+        "output": "'CLOSED'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "conn.state",
+        "output": "'ESTABLISHED'"
+      }
+    ]
   },
   {
     "id": 404,
@@ -408,7 +612,15 @@
       "retransmission",
       "out_of_order"
     ],
-    "explanation": "TCP гарантирует приложению непрерывный поток байтов без дыр и дубликатов: если сегмент потерян (есть разрыв), буфер приёмника удерживает последующие сегменты и шлёт дублирующий ACK с номером первого недостающего байта."
+    "explanation": "TCP гарантирует приложению непрерывный поток байтов без дыр и дубликатов: если сегмент потерян (есть разрыв), буфер приёмника удерживает последующие сегменты и шлёт дублирующий ACK с номером первого недостающего байта.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "reassemble_tcp_stream([(0, b'abc'), (6, b'ghi')])",
+        "output": "{'data': b'abc', 'next_ack': 3, 'has_gaps': True}"
+      }
+    ]
   },
   {
     "id": 405,
@@ -430,7 +642,15 @@
       "hol_blocking",
       "syn_flood"
     ],
-    "explanation": "Знание MSS (обычно 1460 байт при MTU 1500), эффекта Head-of-Line blocking в TCP и механики SYN flood (переполнение очереди полуоткрытых соединений без финального ACK) критично для понимания отличий HTTP/2 от HTTP/3 (QUIC)."
+    "explanation": "Знание MSS (обычно 1460 байт при MTU 1500), эффекта Head-of-Line blocking в TCP и механики SYN flood (переполнение очереди полуоткрытых соединений без финального ACK) критично для понимания отличий HTTP/2 от HTTP/3 (QUIC).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "analyze_transport_metrics(ev1)",
+        "output": "{'mss': 1460, 'segments_needed': 3, 'hol_blocked': 2, 'syn_flood_alert': False}"
+      }
+    ]
   },
   {
     "id": 406,
@@ -452,7 +672,21 @@
       "cname_chain",
       "ttl_caching"
     ],
-    "explanation": "DNS-резолвер разворачивает алиасы CNAME до конечной A-записи и кэширует ответ на время минимального TTL в цепочке. Защита от циклов CNAME обязательна, иначе рекурсивный резолвер уйдёт в бесконечный цикл."
+    "explanation": "DNS-резолвер разворачивает алиасы CNAME до конечной A-записи и кэширует ответ на время минимального TTL в цепочке. Защита от циклов CNAME обязательна, иначе рекурсивный резолвер уйдёт в бесконечный цикл.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "res = DNSResolver(recs)",
+        "input": "res.resolve('www.shop.io', now=100)",
+        "output": "['1.2.3.4', '1.2.3.5']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "res.resolve('www.shop.io', now=120)",
+        "output": "['1.2.3.4', '1.2.3.5']"
+      }
+    ]
   },
   {
     "id": 407,
@@ -474,7 +708,21 @@
       "negative_caching",
       "round_robin"
     ],
-    "explanation": "Отрицательное кэширование (Negative Caching по RFC 2308) защищает корневые и авторитетные DNS-серверы от шквала повторных запросов к несуществующим доменам, а DNS Round-Robin распределяет нагрузку между несколькими IP."
+    "explanation": "Отрицательное кэширование (Negative Caching по RFC 2308) защищает корневые и авторитетные DNS-серверы от шквала повторных запросов к несуществующим доменам, а DNS Round-Robin распределяет нагрузку между несколькими IP.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "c = BuggyDNSCache(); c.put_a('api.test', ['10.0.0.1', '10.0.0.2'], ttl=10, now=100)",
+        "input": "c.get('api.test', now=105)",
+        "output": "{'status': 'OK', 'ips': ['10.0.0.1', '10.0.0.2']}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "c.get('api.test', now=106)",
+        "output": "{'status': 'OK', 'ips': ['10.0.0.2', '10.0.0.1']}"
+      }
+    ]
   },
   {
     "id": 408,
@@ -496,7 +744,21 @@
       "struct_pack",
       "stream_buffering"
     ],
-    "explanation": "TCP — это поток байтов без границ сообщений: один recv() может вернуть половину пакета или сразу три склеенных пакета. Length-prefix framing (4 байта длины + тело) — стандартный способ выделения границ фреймов."
+    "explanation": "TCP — это поток байтов без границ сообщений: один recv() может вернуть половину пакета или сразу три склеенных пакета. Length-prefix framing (4 байта длины + тело) — стандартный способ выделения границ фреймов.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "fb = FrameBuffer()",
+        "input": "fb.feed(combined[:2])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "fb.feed(combined[2:7])",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 409,
@@ -540,7 +802,15 @@
       "json_merge_patch",
       "optimistic_locking"
     ],
-    "explanation": "PUT полностью заменяет представление ресурса (идемпотентно), тогда как PATCH в стандарте JSON Merge Patch (RFC 7396) обновляет только переданные поля и удаляет поля со значением null. Заголовок If-Match + ETag защищают от потерянного обновления (lost update)."
+    "explanation": "PUT полностью заменяет представление ресурса (идемпотентно), тогда как PATCH в стандарте JSON Merge Patch (RFC 7396) обновляет только переданные поля и удаляет поля со значением null. Заголовок If-Match + ETag защищают от потерянного обновления (lost update).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "base = {'id': 1, 'name': 'Alice', 'bio': 'Dev', 'etag': 'v1'}",
+        "input": "apply_resource_update(base, 'POST', {})[0]",
+        "output": "405"
+      }
+    ]
   },
   {
     "id": 411,
@@ -562,7 +832,15 @@
       "auth_401_403",
       "rate_limit_429"
     ],
-    "explanation": "Различие между 401 (кто ты?) и 403 (тебе сюда нельзя), а также между 301 (может сменить POST на GET) и 308 (строго сохраняет метод) — классика вопросов на собеседованиях по HTTP."
+    "explanation": "Различие между 401 (кто ты?) и 403 (тебе сюда нельзя), а также между 301 (может сменить POST на GET) и 308 (строго сохраняет метод) — классика вопросов на собеседованиях по HTTP.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "map_api_outcome({'kind': 'validation_error'})",
+        "output": "(422, {})"
+      }
+    ]
   },
   {
     "id": 412,
@@ -607,7 +885,15 @@
       "cache_control",
       "vary"
     ],
-    "explanation": "no-store полностью запрещает сохранять ответ (например, для приватных или банковских данных), а no-cache разрешает кэшировать, но обязывает каждый раз сверять ETag/Last-Modified с сервером (получая лёгкий 304 Not Modified)."
+    "explanation": "no-store полностью запрещает сохранять ответ (например, для приватных или банковских данных), а no-cache разрешает кэшировать, но обязывает каждый раз сверять ETag/Last-Modified с сервером (получая лёгкий 304 Not Modified).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "evaluate_http_cache({'If-None-Match': '*'}, '\"v9\"', 'data', 'private')['status']",
+        "output": "304"
+      }
+    ]
   },
   {
     "id": 414,
@@ -629,7 +915,21 @@
       "q_weights",
       "crlf_injection"
     ],
-    "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting."
+    "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "negotiate_media_type('application/json;q=0, */*;q=0.5', ['application/json', 'text/plain'])",
+        "output": "'text/plain'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_safe_headers({'Content-Type': 'application/json'})",
+        "output": "{'content-type': 'application/json'}"
+      }
+    ]
   },
   {
     "id": 415,
@@ -651,7 +951,15 @@
       "x509_chain",
       "wildcard_san"
     ],
-    "explanation": "Wildcard-сертификат *.domain.com по RFC 6125 защищает только один уровень поддомена. Проверка всей цепочки доверия до корневого CA в системном хранилище исключает подмену сертификата злоумышленником."
+    "explanation": "Wildcard-сертификат *.domain.com по RFC 6125 защищает только один уровень поддомена. Проверка всей цепочки доверия до корневого CA в системном хранилище исключает подмену сертификата злоумышленником.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_cert_chain(chain_ok, {'OtherCA'}, 'v1.api.test', 200)",
+        "output": "{'valid': False, 'reason': 'untrusted_root'}"
+      }
+    ]
   },
   {
     "id": 416,
@@ -673,7 +981,15 @@
       "rtt_optimization",
       "zero_rtt_replay"
     ],
-    "explanation": "TLS 1.3 сократил полный handshake с 2 RTT до 1 RTT за счёт отправки key_share в первом же сообщении и запретил устаревшие шифры. Однако 0-RTT не имеет защиты от повторного воспроизведения (replay), поэтому его безопасно использовать только для идемпотентных запросов."
+    "explanation": "TLS 1.3 сократил полный handshake с 2 RTT до 1 RTT за счёт отправки key_share в первом же сообщении и запретил устаревшие шифры. Однако 0-RTT не имеет защиты от повторного воспроизведения (replay), поэтому его безопасно использовать только для идемпотентных запросов.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_tls_handshake('1.2', resumed=True)['rtt']",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 417,
@@ -695,7 +1011,15 @@
       "connection_pool",
       "hol_blocking"
     ],
-    "explanation": "HTTP/1.1 вынуждает браузеры открывать до 6 TCP-соединений на домен и страдает от блокировки очереди. HTTP/2 мультиплексирует десятки потоков внутри одного TCP-соединения."
+    "explanation": "HTTP/1.1 вынуждает браузеры открывать до 6 TCP-соединений на домен и страдает от блокировки очереди. HTTP/2 мультиплексирует десятки потоков внутри одного TCP-соединения.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_http_transfer([], 'HTTP/2')",
+        "output": "{'total_ms': 0, 'connections': 0, 'completion_order': []}"
+      }
+    ]
   },
   {
     "id": 418,
@@ -717,7 +1041,15 @@
       "http2_headers",
       "dynamic_table"
     ],
-    "explanation": "HTTP/2 заменил текстовые повторяющиеся заголовки на бинарный формат HPACK: частые пары вроде :method: GET или токенов авторизации передаются одним коротким индексом, экономя до 80% трафика заголовков."
+    "explanation": "HTTP/2 заменил текстовые повторяющиеся заголовки на бинарный формат HPACK: частые пары вроде :method: GET или токенов авторизации передаются одним коротким индексом, экономя до 80% трафика заголовков.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "tbl = HPACKTable(max_bytes=100); tbl.encode([('x-long-header', '12345678901234567890')])",
+        "input": "len(tbl.STATIC)",
+        "output": "3"
+      }
+    ]
   },
   {
     "id": 419,
@@ -739,7 +1071,15 @@
       "cookie_security",
       "host_prefix"
     ],
-    "explanation": "Регенерация идентификатора сессии сразу после логина полностью нейтрализует атаку Session Fixation, а префикс __Host- гарантирует браузеру, что cookie установлена только по HTTPS и именно для текущего хоста."
+    "explanation": "Регенерация идентификатора сессии сразу после логина полностью нейтрализует атаку Session Fixation, а префикс __Host- гарантирует браузеру, что cookie установлена только по HTTPS и именно для текущего хоста.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "sess = {'old_attacker_sid': {'guest': True}}",
+        "input": "login_user(sess, 'old_attacker_sid', 42, lambda: 'fresh_secure_id')",
+        "output": "'fresh_secure_id'"
+      }
+    ]
   },
   {
     "id": 420,
@@ -761,7 +1101,15 @@
       "rfc6455",
       "http_101"
     ],
-    "explanation": "WebSocket начинается как обычный HTTP-запрос с заголовком Upgrade: websocket. Магический GUID и SHA-1+Base64 защищают от случайного кэширования рукопожатия старыми HTTP-прокси."
+    "explanation": "WebSocket начинается как обычный HTTP-запрос с заголовком Upgrade: websocket. Магический GUID и SHA-1+Base64 защищают от случайного кэширования рукопожатия старыми HTTP-прокси.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "handle_ws_upgrade(ok_hdrs)['status']",
+        "output": "101"
+      }
+    ]
   },
   {
     "id": 421,
@@ -783,7 +1131,15 @@
       "xor_masking",
       "binary_protocol"
     ],
-    "explanation": "По RFC 6455 клиентские фреймы обязаны маскироваться 4-байтным ключом (чтобы защититься от cache poisoning промежуточных прокси), а серверные фреймы отправляются без маски."
+    "explanation": "По RFC 6455 клиентские фреймы обязаны маскироваться 4-байтным ключом (чтобы защититься от cache poisoning промежуточных прокси), а серверные фреймы отправляются без маски.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "big = b'x' * 200; f_big = encode_ws_frame(big, opcode=9, mask_key=b'ABCD')",
+        "input": "decode_ws_frame(f_big)",
+        "output": "{'fin': True, 'opcode': 9, 'masked': True, 'payload': big}"
+      }
+    ]
   },
   {
     "id": 422,
@@ -805,7 +1161,21 @@
       "heartbeat_ping_pong",
       "backpressure"
     ],
-    "explanation": "В реальном продакшене незакрытые полуоткрытые WebSocket-соединения и медленные потребители без лимита буфера приводят к OOM-падению воркеров. Heartbeat (ping/pong) и ограничение очереди (backpressure) — обязательная защита."
+    "explanation": "В реальном продакшене незакрытые полуоткрытые WebSocket-соединения и медленные потребители без лимита буфера приводят к OOM-падению воркеров. Heartbeat (ping/pong) и ограничение очереди (backpressure) — обязательная защита.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "b = WSBroker(heartbeat_timeout=10, max_queue=2); b.connect('c1', now=0); b.connect('c2', now=0)",
+        "input": "b.broadcast('m1', now=5)",
+        "output": "{'delivered': 2, 'dropped': []}"
+      },
+      {
+        "kind": "call",
+        "setup": "b.pong('c1', now=8)",
+        "input": "b.broadcast('m2', now=12)",
+        "output": "{'delivered': 1, 'dropped': [('c2', 'heartbeat_timeout')]}"
+      }
+    ]
   },
   {
     "id": 423,
@@ -849,7 +1219,21 @@
       "content_length_bytes",
       "iterator_close"
     ],
-    "explanation": "Спецификация PEP 3333 требует от любого WSGI-middleware сохранять семантику close() у итератора ответа, чтобы не утекали файловые дескрипторы и соединения с БД, и считать Content-Length строго в байтах."
+    "explanation": "Спецификация PEP 3333 требует от любого WSGI-middleware сохранять семантику close() у итератора ответа, чтобы не утекали файловые дескрипторы и соединения с БД, и считать Content-Length строго в байтах.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "sent_meta = {}",
+        "input": "sent_meta['status']",
+        "output": "'200 OK'"
+      },
+      {
+        "kind": "var",
+        "setup": "sent_meta = {}",
+        "input": "sent_meta['headers']['Content-Length']",
+        "output": "str(len('Привет!'.encode('utf-8')))"
+      }
+    ]
   },
   {
     "id": 425,
@@ -893,7 +1277,15 @@
       "hypermedia",
       "state_machine"
     ],
-    "explanation": "HATEOAS (Уровень 3 Ричардсона) избавляет фронтенд от дублирования бизнес-логики переходов и прав: клиент просто проверяет наличие нужного ключа в _links."
+    "explanation": "HATEOAS (Уровень 3 Ричардсона) избавляет фронтенд от дублирования бизнес-логики переходов и прав: клиент просто проверяет наличие нужного ключа в _links.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_order_hateoas({'id': 10, 'status': 'paid'}, 'admin')['_links']['ship']",
+        "output": "{'href': '/orders/10/ship', 'method': 'POST'}"
+      }
+    ]
   },
   {
     "id": 427,
@@ -915,7 +1307,15 @@
       "over_fetching",
       "field_projection"
     ],
-    "explanation": "Главное преимущество GraphQL перед классическим REST — отсутствие over-fetching и under-fetching: клиент получает ровно те поля и вложенные связи, которые указал в запросе."
+    "explanation": "Главное преимущество GraphQL перед классическим REST — отсутствие over-fetching и under-fetching: клиент получает ровно те поля и вложенные связи, которые указал в запросе.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "resolve_graphql({'user': {'name': True}}, {'user': None})",
+        "output": "{'user': None}"
+      }
+    ]
   },
   {
     "id": 428,
@@ -937,7 +1337,15 @@
       "dataloader",
       "batching"
     ],
-    "explanation": "Проблема N+1 особенно остра в GraphQL из-за произвольной вложенности резолверов. DataLoader решает её двумя приёмами: батчингом ключей (один WHERE id IN (...)) и per-request кэшированием."
+    "explanation": "Проблема N+1 особенно остра в GraphQL из-за произвольной вложенности резолверов. DataLoader решает её двумя приёмами: батчингом ключей (один WHERE id IN (...)) и per-request кэшированием.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "dl = DataLoader(batch_users)",
+        "input": "dl.load_many([])",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 429,
@@ -959,7 +1367,15 @@
       "query_depth",
       "query_complexity"
     ],
-    "explanation": "Без ограничения глубины и стоимости злоумышленник может отправить циклический GraphQL-запрос (user -> posts -> author -> posts...) и положить сервер или БД одним HTTP-вызовом."
+    "explanation": "Без ограничения глубины и стоимости злоумышленник может отправить циклический GraphQL-запрос (user -> posts -> author -> posts...) и положить сервер или БД одним HTTP-вызовом.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_graphql_limits({}, 3, 5)['allowed']",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 430,
@@ -981,7 +1397,15 @@
       "resource_naming",
       "http_semantics"
     ],
-    "explanation": "Использование существительных во множественном числе и семантических HTTP-методов (201 + Location при создании, 204 при удалении) делает API предсказуемым и совместимым с HTTP-инструментами."
+    "explanation": "Использование существительных во множественном числе и семантических HTTP-методов (201 + Location при создании, 204 при удалении) делает API предсказуемым и совместимым с HTTP-инструментами.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "translate_rpc_to_rest('update_order_status', 7)",
+        "output": "{'method': 'PATCH', 'path': '/orders/7', 'status': 200}"
+      }
+    ]
   },
   {
     "id": 431,
@@ -1003,7 +1427,15 @@
       "multi_sorting",
       "sparse_fieldsets"
     ],
-    "explanation": "Единый стандарт фильтрации (__gte/__in), мульти-сортировки и sparse fieldsets (fields=) позволяет строить гибкие списочные эндпоинты без создания десятков одноразовых маршрутов."
+    "explanation": "Единый стандарт фильтрации (__gte/__in), мульти-сортировки и sparse fieldsets (fields=) позволяет строить гибкие списочные эндпоинты без создания десятков одноразовых маршрутов.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "query_collection(data, {'cat': 'pen'})",
+        "output": "[{'id': 2, 'cat': 'pen', 'price': 20}]"
+      }
+    ]
   },
   {
     "id": 432,
@@ -1025,7 +1457,15 @@
       "multi_status_207",
       "error_isolation"
     ],
-    "explanation": "Пакетные эндпоинты снижают сетевые накладные расходы, но требуют жёсткого лимита размера (413) и изоляции ошибок каждого элемента (207 Multi-Status)."
+    "explanation": "Пакетные эндпоинты снижают сетевые накладные расходы, но требуют жёсткого лимита размера (413) и изоляции ошибок каждого элемента (207 Multi-Status).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "execute_batch([], mock_handler)",
+        "output": "{'status': 200, 'results': []}"
+      }
+    ]
   },
   {
     "id": 433,
@@ -1047,7 +1487,15 @@
       "rfc8594_sunset",
       "http_410_gone"
     ],
-    "explanation": "Корректный вывод устаревших версий API (API Lifecycle) требует заранее предупреждать клиентов через заголовки Deprecation и Sunset, а после отключения отдавать 410 Gone вместо 404."
+    "explanation": "Корректный вывод устаревших версий API (API Lifecycle) требует заранее предупреждать клиентов через заголовки Deprecation и Sunset, а после отключения отдавать 410 Gone вместо 404.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "route_api_version('/v1/users', {}, cfg, 100)['status']",
+        "output": "410"
+      }
+    ]
   },
   {
     "id": 434,
@@ -1069,7 +1517,15 @@
       "json_schema",
       "api_contract"
     ],
-    "explanation": "OpenAPI (Swagger) — стандарт описания REST-контрактов, позволяющий автоматически генерировать документацию, клиентские SDK и контрактные тесты."
+    "explanation": "OpenAPI (Swagger) — стандарт описания REST-контрактов, позволяющий автоматически генерировать документацию, клиентские SDK и контрактные тесты.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "generate_openapi_spec('Shop', '1.0', eps, {'User': {'type': 'object'}})['openapi']",
+        "output": "'3.1.0'"
+      }
+    ]
   },
   {
     "id": 435,
@@ -1091,7 +1547,15 @@
       "breaking_changes",
       "backward_compatibility"
     ],
-    "explanation": "Автоматическая проверка OpenAPI-диффа в CI/CD спасает от случайной поломки обратной совместимости: удаление эндпоинта, добавление required-поля или смена типа поля требуют новой мажорной версии API."
+    "explanation": "Автоматическая проверка OpenAPI-диффа в CI/CD спасает от случайной поломки обратной совместимости: удаление эндпоинта, добавление required-поля или смена типа поля требуют новой мажорной версии API.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "detect_breaking_changes(old, old)",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 436,
@@ -1113,7 +1577,21 @@
       "concurrency_409",
       "payload_hash_422"
     ],
-    "explanation": "Корректная реализация Idempotency-Key обязана защищать от двух краевых случаев: параллельных дубликатов (409 Conflict при in_progress) и случайного переиспользования ключа с другим телом запроса (422)."
+    "explanation": "Корректная реализация Idempotency-Key обязана защищать от двух краевых случаев: параллельных дубликатов (409 Conflict при in_progress) и случайного переиспользования ключа с другим телом запроса (422).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "store = IdempotencyStore(ttl=10)",
+        "input": "store.process('k1', 'h1', 100, pay)",
+        "output": "(201, {'tx': 1})"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "store.process('k1', 'h_other', 105, pay)[0]",
+        "output": "422"
+      }
+    ]
   },
   {
     "id": 437,
@@ -1136,7 +1614,21 @@
       "replay_protection",
       "idempotency"
     ],
-    "explanation": "Платёжные шлюзы доставляют вебхуки по гарантии at-least-once, поэтому приёмник обязан проверять HMAC-подпись (через compare_digest), окно времени против replay и дедуплицировать event_id."
+    "explanation": "Платёжные шлюзы доставляют вебхуки по гарантии at-least-once, поэтому приёмник обязан проверять HMAC-подпись (через compare_digest), окно времени против replay и дедуплицировать event_id.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "rx = WebhookReceiver(sec, max_skew_sec=60)",
+        "input": "rx.receive('ev1', 1000, body, sig, 1010)",
+        "output": "{'status': 200, 'reason': 'ok', 'duplicate': False}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "rx.receive('ev1', 1000, body, sig, 1020)",
+        "output": "{'status': 200, 'reason': 'ok', 'duplicate': True}"
+      }
+    ]
   },
   {
     "id": 438,
@@ -1158,7 +1650,15 @@
       "cursor_pagination",
       "sqlite3"
     ],
-    "explanation": "Offset-пагинация деградирует до O(N) на больших таблицах и сдвигается при новых вставках. Keyset-пагинация с составным курсором (created_at, id) работает за O(log N) по индексу и не даёт дублей."
+    "explanation": "Offset-пагинация деградирует до O(N) на больших таблицах и сдвигается при новых вставках. Keyset-пагинация с составным курсором (created_at, id) работает за O(log N) по индексу и не даёт дублей.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "fetch_keyset_page(conn, limit=2)['next_cursor']",
+        "output": "('2026-01-03', 4)"
+      }
+    ]
   },
   {
     "id": 439,
@@ -1180,7 +1680,15 @@
       "vary_origin",
       "credentials"
     ],
-    "explanation": "Две классические уязвимости CORS: слепое отражение Origin (или проверка через startswith/in) и попытка совместить Access-Control-Allow-Origin: * с Access-Control-Allow-Credentials: true."
+    "explanation": "Две классические уязвимости CORS: слепое отражение Origin (или проверка через startswith/in) и попытка совместить Access-Control-Allow-Origin: * с Access-Control-Allow-Credentials: true.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "allowed = {'https://app.example.com'}",
+        "input": "build_cors_headers('https://app.example.com', allowed, False)",
+        "output": "{'Access-Control-Allow-Origin': 'https://app.example.com', 'Vary': 'Origin'}"
+      }
+    ]
   },
   {
     "id": 440,
@@ -1202,7 +1710,15 @@
       "options_204",
       "access_control_max_age"
     ],
-    "explanation": "Preflight-запрос OPTIONS браузер отправляет автоматически перед «непростыми» запросами (например, с JSON или Authorization). Заголовок Access-Control-Max-Age позволяет кэшировать разрешение и не слать лишний OPTIONS каждый раз."
+    "explanation": "Preflight-запрос OPTIONS браузер отправляет автоматически перед «непростыми» запросами (например, с JSON или Authorization). Заголовок Access-Control-Max-Age позволяет кэшировать разрешение и не слать лишний OPTIONS каждый раз.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "handle_cors_preflight('GET', {'Origin': 'https://web.test'}, pol)['status']",
+        "output": "200"
+      }
+    ]
   },
   {
     "id": 441,
@@ -1224,7 +1740,15 @@
       "double_submit_cookie",
       "compare_digest"
     ],
-    "explanation": "Паттерн Double Submit Cookie работает потому, что сторонний сайт может инициировать отправку браузером cookie, но не может прочитать её (Same-Origin Policy) и подставить в кастомный заголовок X-CSRF-Token."
+    "explanation": "Паттерн Double Submit Cookie работает потому, что сторонний сайт может инициировать отправку браузером cookie, но не может прочитать её (Same-Origin Policy) и подставить в кастомный заголовок X-CSRF-Token.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "verify_csrf('GET', {}, {}, 'https://app.test')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 442,
@@ -1246,7 +1770,15 @@
       "samesite_cookie",
       "bearer_vs_cookie"
     ],
-    "explanation": "CSRF возникает только тогда, когда браузер сам автоматически подставляет учётные данные (Cookies). Использование Bearer-токенов в заголовке Authorization или кастомных заголовков полностью устраняет вектор атаки."
+    "explanation": "CSRF возникает только тогда, когда браузер сам автоматически подставляет учётные данные (Cookies). Использование Bearer-токенов в заголовке Authorization или кастомных заголовков полностью устраняет вектор атаки.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "assess_csrf_risk({'method': 'GET', 'auth_via': 'cookie', 'samesite': 'Lax', 'mutates_state': True})['risk']",
+        "output": "'high'"
+      }
+    ]
   },
   {
     "id": 443,
@@ -1268,7 +1800,21 @@
       "context_escaping",
       "url_sanitization"
     ],
-    "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &."
+    "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "escape_html('\"<script>&')",
+        "output": "'&quot;&lt;script&gt;&amp;'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_url('  javascript:alert(1)  ')",
+        "output": "'#'"
+      }
+    ]
   },
   {
     "id": 444,
@@ -1290,7 +1836,15 @@
       "xss_defense_in_depth",
       "nonce"
     ],
-    "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce."
+    "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bad_csp = \"default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval'\"",
+        "input": "audit_csp(bad_csp)",
+        "output": "['missing_object_src_none', 'unsafe_eval', 'unsafe_inline', 'wildcard_source']"
+      }
+    ]
   },
   {
     "id": 445,
@@ -1313,7 +1867,15 @@
       "order_by_whitelist",
       "sqlite3"
     ],
-    "explanation": "Параметризация (?) защищает значения в WHERE, но не работает для идентификаторов (имён таблиц, колонок в ORDER BY). Для них единственная надёжная защита — строгий белый список (allowlist)."
+    "explanation": "Параметризация (?) защищает значения в WHERE, но не работает для идентификаторов (имён таблиц, колонок в ORDER BY). Для них единственная надёжная защита — строгий белый список (allowlist).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "search_products(conn, 'books', 'price', 'ASC')",
+        "output": "[(2, 'SQL', 30), (1, 'Python', 50)]"
+      }
+    ]
   },
   {
     "id": 446,
@@ -1336,7 +1898,27 @@
       "in_clause",
       "sqlite3"
     ],
-    "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника."
+    "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "search_by_prefix(conn, '100%_')",
+        "output": "['100%_admin']"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "find_by_ids(conn, [3, 1])",
+        "output": "['100%_admin', \"evil'); DROP TABLE audit_log;--\"]"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "clone_user_note_safe(conn, 3)",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 447,
@@ -1359,6 +1941,20 @@
       "allowlist_validation",
       "sqlite3"
     ],
-    "explanation": "Безопасный Query Builder сочетает белый список идентификаторов (таблиц и колонок), строгую параметризацию значений и кэширование SQL-шаблонов без утечки пользовательских значений в структуру запроса."
+    "explanation": "Безопасный Query Builder сочетает белый список идентификаторов (таблиц и колонок), строгую параметризацию значений и кэширование SQL-шаблонов без утечки пользовательских значений в структуру запроса.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "qb = SafeQueryBuilder({'users': {'id', 'role', 'active'}})",
+        "input": "len(qb.template_cache)",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "len(qb.select(conn, 'users', ['id'], {}))",
+        "output": "3"
+      }
+    ]
   }
 ]

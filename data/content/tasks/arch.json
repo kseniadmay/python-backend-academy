@@ -5,7 +5,7 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите тестовую функцию проверки корректности паттерна Singleton.</p><p class='meta'>В тестовой функции <code>test_singleton_identity()</code> создайте два экземпляра <code>s1 = ThreadSafeSingleton()</code> и <code>s2 = ThreadSafeSingleton()</code> и с помощью <code>assert s1 is s2</code> и <code>assert id(s1) == id(s2)</code> подтвердите их идентичность в памяти.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>s1 = ThreadSafeSingleton(), s2 = ThreadSafeSingleton()</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Ожидание: <code>s1 is s2 (True), id(s1) == id(s2)</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Напишите тестовую функцию проверки корректности паттерна Singleton.</p><p class='meta'>В тестовой функции <code>test_singleton_identity()</code> создайте два экземпляра <code>s1 = ThreadSafeSingleton()</code> и <code>s2 = ThreadSafeSingleton()</code> и с помощью <code>assert s1 is s2</code> и <code>assert id(s1) == id(s2)</code> подтвердите их идентичность в памяти.</p>",
     "initialCode": "class ThreadSafeSingleton:\n    _instance = None\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\ndef test_singleton_identity():\n    # Ваш код здесь\n    pass\n",
     "solution": "class ThreadSafeSingleton:\n    _instance = None\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\ndef test_singleton_identity():\n    s1 = ThreadSafeSingleton()\n    s2 = ThreadSafeSingleton()\n    assert s1 is s2\n    assert id(s1) == id(s2)\n",
     "hint": "Шаг 1: Внутри test_singleton_identity() создай два независимых вызова конструктора s1 и s2 класса ThreadSafeSingleton(). Шаг 2: Сравни сами ссылки в памяти через оператор идентичности is (s1 is s2), а не просто равенство по значению. Шаг 3: Дополнительно зафиксируй совпадение адресов объектов в памяти через assert id(s1) == id(s2).",
@@ -16,7 +16,15 @@
     "noteId": "К-161",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "s1 = ThreadSafeSingleton(), s2 = ThreadSafeSingleton()",
+        "output": "s1 is s2 (True), id(s1) == id(s2)"
+      }
+    ]
   },
   {
     "id": 21,
@@ -57,6 +65,14 @@
       "Какие ограничения длины задают минимально полезное имя?",
       "Почему alnum одновременно проверяет буквы и цифры?",
       "Какие символы должны быть отклонены без сложного регулярного выражения?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_valid_username('alex123')",
+        "output": "True"
+      }
     ]
   },
   {
@@ -116,6 +132,14 @@
       "Почему экземпляр нужно создавать внутри критической секции?",
       "Как блокировка предотвращает гонку двух первых вызовов?",
       "Зачем хранить общий экземпляр на классе?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "ThreadSafeSingleton()",
+        "output": "ThreadSafeSingleton()"
+      }
     ]
   },
   {
@@ -142,7 +166,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Устраните дублирование бизнес-логики по правилу DRY.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>apply_discount(price, 0.15) вместо дублирования math-логики</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Ожидание: <code>Единая чистая функция без копипаста расчёта налога/скидки</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Устраните дублирование бизнес-логики по правилу DRY.</p>",
     "initialCode": "def apply_discount(base_price: float, discount_percent: float, min_price: float=0.0) -> float:\n    pass",
     "solution": "# Устраните дублирование бизнес-логики по правилу DRY\ndef apply_discount(base_price: float, discount_percent: float, min_price: float = 0.0) -> float:\n    discounted = base_price * (1 - discount_percent / 100.0)\n    return max(min_price, round(discounted, 2))",
     "hint": "Шаг 1: Вынесите расчёт скидки в единую функцию apply_discount, чтобы не дублировать формулу в разных местах кода.\n\nШаг 2: Переведите discount_percent из процентов в долю: умножьте base_price на (1 - discount_percent / 100.0).\n\nШаг 3: Округлите полученную сумму до 2 знаков после запятой через round(..., 2) и ограничьте снизу значением min_price с помощью max().",
@@ -157,6 +181,14 @@
       "Какая единая формула устраняет повторение расчёта скидки?",
       "Как минимальная цена ограничивает итог после скидки?",
       "Почему результат округляется перед возвратом?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "apply_discount(100.0, 15.0, 90.0)",
+        "output": "90.0"
+      }
     ]
   },
   {
@@ -175,7 +207,15 @@
     "noteId": "К-162",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "EventFactory.create_event('user_signup', {})['notify']",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 56,
@@ -193,7 +233,15 @@
     "noteId": "К-166",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "_repo = InMemoryUserRepository(); _repo.save({'id': 1, 'name': 'A'})",
+        "input": "_repo.get_by_id(1)['name']",
+        "output": "'A'"
+      }
+    ]
   },
   {
     "id": 57,
@@ -252,7 +300,15 @@
     "noteId": "К-161",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "AppConfig()",
+        "output": "AppConfig()"
+      }
+    ]
   },
   {
     "id": 85,
@@ -337,7 +393,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите обработчик запроса GetOrderByIdQuery.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>__init__(self, db_session)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Ожидание: <code>GetOrderByIdQuery(1) ➔ OrderDTO(id=1)</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Напишите обработчик запроса GetOrderByIdQuery.</p>",
     "initialCode": "@dataclass(frozen=True)\nclass GetOrderByIdQuery:\n    pass\nclass GetOrderByIdHandler:\n\n    def __init__(self, db_session):\n        pass\n\n    def handle(self, query: GetOrderByIdQuery):\n        pass",
     "solution": "# Напишите обработчик запроса GetOrderByIdQuery\n@dataclass(frozen=True)\nclass GetOrderByIdQuery:\n    order_id: int\n\nclass GetOrderByIdHandler:\n    def __init__(self, db_session):\n        self.db = db_session\n\n    def handle(self, query: GetOrderByIdQuery):\n        return self.db.query(OrderReadModel).filter_by(id=query.order_id).first()",
     "hint": "Шаг 1: Как устроен паттерн CQRS: почему команды (Commands) изменяют состояние, а запросы (Queries) только читают данные?\n\nШаг 2: Как объявить класс запроса GetOrderByIdQuery(order_id: int) для инкапсуляции параметров чтения?\n\nШаг 3: Как реализовать обработчик GetOrderByIdHandler, обращающийся к репозиторию чтения заказов?\n\nШаг 4: Что должен возвращать обработчик: DTO заказа или вызывать ошибку OrderNotFoundError при отсутствии записи?",
@@ -347,7 +403,15 @@
     "noteId": "К-158",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "__init__(self, db_session)",
+        "output": "GetOrderByIdQuery(1) ➔ OrderDTO(id=1)"
+      }
+    ]
   },
   {
     "id": 140,
@@ -617,7 +681,21 @@
     "noteId": "К-166",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "_active = ActiveUserSpec(); _premium = PremiumUserSpec()",
+        "input": "_active.is_satisfied_by(_DummyUser(True, False))",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "_active.is_satisfied_by(_DummyUser(False, True))",
+        "output": "False"
+      }
+    ]
   },
   {
     "id": 269,
@@ -625,7 +703,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию-генератор fibonacci_gen(limit), генерирующую первые limit чисел Фибоначчи через yield.</p><div class=\"io-flow-block\"><div class=\"io-flow-label\">⚡ Поток данных (I/O Flow)</div><div class=\"io-flow-row\"><span class=\"io-pill io-pill-in\">Вход: <code>gen = fibonacci_gen(5)</code></span><span class=\"io-arrow\">➔</span><span class=\"io-pill io-pill-out\">Ожидание: <code>list(gen) ➔ [0, 1, 1, 2, 3]</code></span></div></div>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию-генератор fibonacci_gen(limit), генерирующую первые limit чисел Фибоначчи через yield.</p>",
     "initialCode": "class User:\n\n    def __init__(self, user_id, name):\n        pass\n\n    def __eq__(self, other):\n        pass\nclass Money:\n\n    def __init__(self, amount, currency):\n        pass\n\n    def __eq__(self, other):\n        pass",
     "solution": "# Определите класс-Entity и класс-Value Object с корректным равенством\nclass User:  # Entity — равенство по id\n    def __init__(self, user_id, name):\n        self.id = user_id\n        self.name = name\n\n    def __eq__(self, other):\n        return isinstance(other, User) and self.id == other.id\n\n\nclass Money:  # Value Object — равенство по значению\n    def __init__(self, amount, currency):\n        self.amount = amount\n        self.currency = currency\n\n    def __eq__(self, other):\n        return (isinstance(other, Money)\n                and self.amount == other.amount\n                and self.currency == other.currency)\n\n\nu1 = User(1, \"Alex\")\nu2 = User(1, \"Alex Updated\")   # другое имя, но тот же id\nprint(u1 == u2)  # True — Entity равны по id\n\nm1 = Money(100, \"USD\")\nm2 = Money(100, \"USD\")\nprint(m1 == m2)   # True — Value Object равны по значению\nprint(m1 is m2)     # False — но это разные объекты в памяти",
     "hint": "Шаг 1: В User.__init__ сохраните self.id = user_id и self.name = name. Для Entity равенство определяется идентификатором: в User.__eq__ проверьте isinstance(other, User) and self.id == other.id.\n\nШаг 2: В Money.__init__ сохраните self.amount = amount и self.currency = currency.\n\nШаг 3: Для Value Object равенство определяется всеми полями: в Money.__eq__ сравните isinstance(other, Money), self.amount == other.amount и self.currency == other.currency.",
@@ -636,7 +714,15 @@
     "noteId": "К-167",
     "taskType": "build",
     "aspects": [],
-    "explanation": ""
+    "explanation": "",
+    "examples": [
+      {
+        "kind": "legacy",
+        "setup": "",
+        "input": "gen = fibonacci_gen(5)",
+        "output": "list(gen) ➔ [0, 1, 1, 2, 3]"
+      }
+    ]
   },
   {
     "id": 276,
@@ -694,7 +780,15 @@
       "Методология Twelve-Factor App (III. Конфигурация)",
       "Корректная обработка строковых значений boolean в env"
     ],
-    "explanation": "В Python любая непустая строка приводит к True при вызове bool(). Для следования принципам Twelve-Factor конфигурация обязана парсить строковые флаги с проверкой общепринятых значений истинности и ложности."
+    "explanation": "В Python любая непустая строка приводит к True при вызове bool(). Для следования принципам Twelve-Factor конфигурация обязана парсить строковые флаги с проверкой общепринятых значений истинности и ложности.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "parse_bool_env({'DEBUG': 'True '}, 'DEBUG')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1301,
@@ -716,7 +810,15 @@
       "Методология Twelve-Factor App (III. Конфигурация)",
       "Безопасность конфигурации и аудит логов"
     ],
-    "explanation": "Twelve-Factor строго разделяет код и конфигурацию, но при логировании параметров окружения критически важно маскировать авторизационные данные для предотвращения утечек в агрегаторы логов."
+    "explanation": "Twelve-Factor строго разделяет код и конфигурацию, но при логировании параметров окружения критически важно маскировать авторизационные данные для предотвращения утечек в агрегаторы логов.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_config({'A': '123'})['A']",
+        "output": "'123'"
+      }
+    ]
   },
   {
     "id": 1302,
@@ -738,7 +840,15 @@
       "Методология Twelve-Factor App (IV. Backing Services)",
       "Надёжный разбор URI подключения к базам данных"
     ],
-    "explanation": "В Twelve-Factor все backing services конфигурируются через единые локаторы URL в переменных окружения. Парсер должен устойчиво обрабатывать опциональные порты, аутентификацию и краевые случаи."
+    "explanation": "В Twelve-Factor все backing services конфигурируются через единые локаторы URL в переменных окружения. Парсер должен устойчиво обрабатывать опциональные порты, аутентификацию и краевые случаи.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "parse_database_url('redis://redis.cache/0')['port']",
+        "output": "6379"
+      }
+    ]
   },
   {
     "id": 1303,
@@ -760,7 +870,21 @@
       "Методология Twelve-Factor App (IX. Утилизируемость)",
       "Корректная обработка завершения процессов"
     ],
-    "explanation": "Фактор Disposability требует, чтобы веб-сервер при получении сигнала остановки переставал принимать новые соединения и завершал текущие пакеты транзакций без обрыва клиентских соединений."
+    "explanation": "Фактор Disposability требует, чтобы веб-сервер при получении сигнала остановки переставал принимать новые соединения и завершал текущие пакеты транзакций без обрыва клиентских соединений.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "srv = GracefulServer()",
+        "input": "srv.start_request('r1')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "srv.start_request('r2')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1304,
@@ -782,7 +906,21 @@
       "Методология Twelve-Factor App (XI. Логи)",
       "Структурированные потоки событий в stdout"
     ],
-    "explanation": "Двенадцатый фактор рассматривает логи как поток событий, направляемый средой выполнения в stdout. Форматирование в структурированный JSON позволяет парсить и агрегировать телеметрию в ELK/ClickHouse без регулярок."
+    "explanation": "Двенадцатый фактор рассматривает логи как поток событий, направляемый средой выполнения в stdout. Форматирование в структурированный JSON позволяет парсить и агрегировать телеметрию в ELK/ClickHouse без регулярок.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "logger = JsonEventLogger('order-service', clock=lambda: 100.5); out = logger.log('info', 'Order created', request_id='req-123', user_id=42); data = json.loads(out)",
+        "input": "data['service']",
+        "output": "'order-service'"
+      },
+      {
+        "kind": "var",
+        "setup": "logger = JsonEventLogger('order-service', clock=lambda: 100.5); out = logger.log('info', 'Order created', request_id='req-123', user_id=42); data = json.loads(out)",
+        "input": "data['level']",
+        "output": "'INFO'"
+      }
+    ]
   },
   {
     "id": 1305,
@@ -804,7 +942,21 @@
       "Методология Twelve-Factor App (VI. Процессы)",
       "Stateless-архитектура и внешнее хранение сессий"
     ],
-    "explanation": "В безгосударственных процессах (Stateless Processes) любые постоянные данные сессий переносятся в backing services (например, Redis). Это позволяет масштабировать число инстансов горизонтально без риска разрыва пользовательских сессий."
+    "explanation": "В безгосударственных процессах (Stateless Processes) любые постоянные данные сессий переносятся в backing services (например, Redis). Это позволяет масштабировать число инстансов горизонтально без риска разрыва пользовательских сессий.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "sm = SessionManager(shared_store); sm.create_session('u1', {'role': 'admin'}, token='tok_1', now=100.0, ttl=60.0)",
+        "input": "sm.get_session('tok_1', now=120.0)",
+        "output": "{'role': 'admin'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sm.get_session('tok_1', now=161.0)",
+        "output": "None"
+      }
+    ]
   },
   {
     "id": 1306,
@@ -826,7 +978,21 @@
       "Методология Twelve-Factor App (III. Конфигурация)",
       "Декларативная схема и валидация переменных окружения"
     ],
-    "explanation": "В Twelve-Factor приложениях строгая декларативная валидация конфигурации на этапе инициализации предотвращает запуск контейнера с неполными или ошибочными параметрами (Fail-Fast принцип)."
+    "explanation": "В Twelve-Factor приложениях строгая декларативная валидация конфигурации на этапе инициализации предотвращает запуск контейнера с неполными или ошибочными параметрами (Fail-Fast принцип).",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "res = schema.load({'SECRET_KEY': 'my-sec', 'PORT': '9000', 'DEBUG': '1'})",
+        "input": "res['PORT']",
+        "output": "9000"
+      },
+      {
+        "kind": "var",
+        "setup": "res = schema.load({'SECRET_KEY': 'my-sec', 'PORT': '9000', 'DEBUG': '1'})",
+        "input": "res['DEBUG']",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1307,
@@ -848,7 +1014,21 @@
       "System Design: URL Shortener",
       "Детерминированное Base62 кодирование целочисленных ID"
     ],
-    "explanation": "Base62 кодирование преобразует уникальный числовой идентификатор из базы данных в компактный человекочитаемый ключ без коллизий. Корректная обработка нулевого индекса и правильный порядок разрядов критичны для детерминированности."
+    "explanation": "Base62 кодирование преобразует уникальный числовой идентификатор из базы данных в компактный человекочитаемый ключ без коллизий. Корректная обработка нулевого индекса и правильный порядок разрядов критичны для детерминированности.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "encode_base62(61)",
+        "output": "'Z'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "decode_base62(encode_base62(123456789))",
+        "output": "123456789"
+      }
+    ]
   },
   {
     "id": 1308,
@@ -870,7 +1050,15 @@
       "System Design: API Design & Pagination",
       "Cursor-based пагинация против Offset-пагинации"
     ],
-    "explanation": "Cursor-based пагинация по монотонному ID стабильна при частых вставках и не требует полного сканирования таблицы базой данных, гарантируя константное время выборки O(limit)."
+    "explanation": "Cursor-based пагинация по монотонному ID стабильна при частых вставках и не требует полного сканирования таблицы базой данных, гарантируя константное время выборки O(limit).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "data = [{'id': 100}, {'id': 95}, {'id': 90}, {'id': 85}, {'id': 80}]",
+        "input": "paginate_by_cursor(data, limit=2)['next_cursor']",
+        "output": "95"
+      }
+    ]
   },
   {
     "id": 1309,
@@ -892,7 +1080,21 @@
       "System Design: Rate Limiting",
       "Алгоритм скользящего окна без сторонних зависимостей"
     ],
-    "explanation": "Алгоритм скользящего окна защищает API от всплесков нагрузки на границах минут/секунд, равномерно распределяя доступный трафик по временной шкале."
+    "explanation": "Алгоритм скользящего окна защищает API от всплесков нагрузки на границах минут/секунд, равномерно распределяя доступный трафик по временной шкале.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "limiter = SlidingWindowRateLimiter(limit=3, window_sec=10.0)",
+        "input": "limiter.allow_request('user_1', now=1.0)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "limiter.allow_request('user_1', now=2.0)",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1310,
@@ -914,7 +1116,15 @@
       "System Design: Idempotency",
       "Защита финансовых транзакций от сетевых дублей"
     ],
-    "explanation": "Идемпотентность — ключевой инвариант надёжных распределённых систем. Использование клиентского Idempotency-Key предотвращает повторные списания при тайм-аутах транспортного уровня."
+    "explanation": "Идемпотентность — ключевой инвариант надёжных распределённых систем. Использование клиентского Idempotency-Key предотвращает повторные списания при тайм-аутах транспортного уровня.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "handler = IdempotentPaymentHandler()",
+        "input": "handler.process_payment('key_xyz', 100, mock_pay)['charged']",
+        "output": "100"
+      }
+    ]
   },
   {
     "id": 1311,
@@ -936,7 +1146,21 @@
       "System Design: Caching",
       "Cache Stampede и вероятностная ранняя регенерация (XFetch)"
     ],
-    "explanation": "Cache Stampede возникает при одномоментном истечении TTL горячего ключа. Раннее фоновое обновление предотвращает лавинообразную нагрузку на основное хранилище."
+    "explanation": "Cache Stampede возникает при одномоментном истечении TTL горячего ключа. Раннее фоновое обновление предотвращает лавинообразную нагрузку на основное хранилище.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "cache = StampedeProtectedCache(); res1 = cache.get_or_compute('k1', load_data, now=100.0, ttl=10.0, compute_time=2.0)",
+        "input": "res1",
+        "output": "'data_payload'"
+      },
+      {
+        "kind": "var",
+        "setup": "count = [0]",
+        "input": "count[0]",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1312,
@@ -958,7 +1182,21 @@
       "System Design: News Feed Architecture",
       "Гибридный Fan-out для пользователей с миллионами подписчиков"
     ],
-    "explanation": "Гибридный подход сочетает преимущества мгновенного чтения обычных пользователей через Fan-out on Write и защиту от взрывного роста числа записей для аккаунтов-селебрити через Fan-out on Read."
+    "explanation": "Гибридный подход сочетает преимущества мгновенного чтения обычных пользователей через Fan-out on Write и защиту от взрывного роста числа записей для аккаунтов-селебрити через Fan-out on Read.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "feed_svc = HybridFeedService(celebrity_threshold=3); feed_svc.set_followers('author_normal', ['u1', 'u2']); feed_svc.set_followers('author_star', ['u1', 'u2', 'u3', 'u4'])",
+        "input": "feed_svc.get_feed('u1', followings=['author_normal', 'author_star'])",
+        "output": "[99, 10]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "feed_svc.get_feed('u3', followings=['author_star'])",
+        "output": "[99]"
+      }
+    ]
   },
   {
     "id": 1313,
@@ -980,7 +1218,21 @@
       "System Design: Rate Limiting",
       "Алгоритм Token Bucket с математическим восполнением"
     ],
-    "explanation": "Token Bucket — стандарт де-факто для регулирования сетевого трафика. Он допускает кратковременные всплески до объёма capacity, строго ограничивая среднюю скорость уровнем refill_rate."
+    "explanation": "Token Bucket — стандарт де-факто для регулирования сетевого трафика. Он допускает кратковременные всплески до объёма capacity, строго ограничивая среднюю скорость уровнем refill_rate.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "tb = TokenBucketRateLimiter(capacity=10, refill_rate=2.0)",
+        "input": "tb.acquire('api_client', tokens=8, now=0.0)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "tb.acquire('api_client', tokens=5, now=0.0)",
+        "output": "False"
+      }
+    ]
   },
   {
     "id": 1314,
@@ -1002,7 +1254,21 @@
       "Separation of Concerns (SoC)",
       "Декомпозиция монолитных функций на валидацию и расчёт"
     ],
-    "explanation": "Следование принципу Separation of Concerns позволяет переиспользовать валидацию данных отдельно от финансовых вычислений и изолировать юнит-тесты бизнес-логики."
+    "explanation": "Следование принципу Separation of Concerns позволяет переиспользовать валидацию данных отдельно от финансовых вычислений и изолировать юнит-тесты бизнес-логики.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "items = [{'price': 100.0, 'qty': 2}, {'price': 50.0, 'qty': 1}]",
+        "input": "validate_order_items(items)",
+        "output": "True"
+      },
+      {
+        "kind": "var",
+        "setup": "items = [{'price': 100.0, 'qty': 2}, {'price': 50.0, 'qty': 1}]",
+        "input": "compute_order_total(items, 10.0)",
+        "output": "225.0"
+      }
+    ]
   },
   {
     "id": 1315,
@@ -1024,7 +1290,21 @@
       "Separation of Concerns (SoC)",
       "Изоляция бизнес-логики от транспортного уровня HTTP"
     ],
-    "explanation": "Бизнес-логика должна оставаться независимой от протоколов передачи (HTTP, gRPC, CLI). За преобразование доменных моделей и исключений в статус-коды отвечает контроллер или презентер."
+    "explanation": "Бизнес-логика должна оставаться независимой от протоколов передачи (HTTP, gRPC, CLI). За преобразование доменных моделей и исключений в статус-коды отвечает контроллер или презентер.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "svc = UserService(); ctrl = ApiUserController(svc); r1 = ctrl.post({'username': 'alex', 'email': 'a@mail.com'})",
+        "input": "r1['status']",
+        "output": "201"
+      },
+      {
+        "kind": "var",
+        "setup": "svc = UserService(); ctrl = ApiUserController(svc); r1 = ctrl.post({'username': 'alex', 'email': 'a@mail.com'})",
+        "input": "r1['body']['username']",
+        "output": "'alex'"
+      }
+    ]
   },
   {
     "id": 1316,
@@ -1046,7 +1326,21 @@
       "Separation of Concerns (SoC)",
       "Безопасная обработка неблокирующих побочных эффектов"
     ],
-    "explanation": "Вторичные инфраструктурные эффекты (метрики, аудит, уведомления) не должны ставить под угрозу выполнение основной транзакции бизнес-логики."
+    "explanation": "Вторичные инфраструктурные эффекты (метрики, аудит, уведомления) не должны ставить под угрозу выполнение основной транзакции бизнес-логики.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "proc_broken = OrderProcessor(MockRepo(), BrokenAudit()); res1 = proc_broken.place_order({'item': 'Book'})",
+        "input": "res1['id']",
+        "output": "1"
+      },
+      {
+        "kind": "var",
+        "setup": "proc_broken = OrderProcessor(MockRepo(), BrokenAudit()); res1 = proc_broken.place_order({'item': 'Book'})",
+        "input": "res1['audit_warning']",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1317,
@@ -1068,7 +1362,15 @@
       "Separation of Concerns (SoC)",
       "Чистые функции и изоляция внешних I/O сервисов"
     ],
-    "explanation": "Выделение математических правил в чистые детерминированные функции упрощает тестирование и избавляет от необходимости мокать сетевые зависимости при проверке формул."
+    "explanation": "Выделение математических правил в чистые детерминированные функции упрощает тестирование и избавляет от необходимости мокать сетевые зависимости при проверке формул.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "pure_shipping_cost(5.5, 1.2, base_fee=50.0)",
+        "output": "111.0"
+      }
+    ]
   },
   {
     "id": 1318,
@@ -1090,7 +1392,21 @@
       "Separation of Concerns (SoC)",
       "Композиция независимых стадий пайплайна (Pipeline Pattern)"
     ],
-    "explanation": "Паттерн Pipeline декомпозирует сложную монолитную обработку данных на независимые, легко тестируемые стадии с единой точкой замера метрик производительности."
+    "explanation": "Паттерн Pipeline декомпозирует сложную монолитную обработку данных на независимые, легко тестируемые стадии с единой точкой замера метрик производительности.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "p = Pipeline(clock_fn=fake_clock); p.add_step('cleaner', clean); p.add_step('transformer', square)",
+        "input": "p.get_execution_metrics()['cleaner']",
+        "output": "0.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "p.run([])",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 1319,
@@ -1112,7 +1428,21 @@
       "Микросервисы: Отказоустойчивость",
       "Circuit Breaker: переходы CLOSED -> OPEN -> HALF_OPEN"
     ],
-    "explanation": "Circuit Breaker защищает распределённую систему от каскадных сбоев, своевременно отсекая запросы к зависшим зависимостям и давая им время на восстановление."
+    "explanation": "Circuit Breaker защищает распределённую систему от каскадных сбоев, своевременно отсекая запросы к зависшим зависимостям и давая им время на восстановление.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "cb = CircuitBreaker(failure_threshold=2, recovery_time=5.0)",
+        "input": "cb.state",
+        "output": "'CLOSED'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "cb.state",
+        "output": "'OPEN'"
+      }
+    ]
   },
   {
     "id": 1320,
@@ -1134,7 +1464,15 @@
       "Микросервисы: Межсервисные коммуникации",
       "Retry-логика и классификация ошибок 4xx vs 5xx"
     ],
-    "explanation": "Повтор запросов с ошибками 4xx бессмыслен и создаёт паразитный шум. Повторять допустимо только идемпотентные вызовы с транзиентными сбоями (5xx или таймаут соединения)."
+    "explanation": "Повтор запросов с ошибками 4xx бессмыслен и создаёт паразитный шум. Повторять допустимо только идемпотентные вызовы с транзиентными сбоями (5xx или таймаут соединения).",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "execute_with_retry(mock_503, max_attempts=3)['body']",
+        "output": "'OK'"
+      }
+    ]
   },
   {
     "id": 1321,
@@ -1156,7 +1494,21 @@
       "Микросервисы: Event-Driven Архитектура",
       "Transactional Outbox и дедупликация событий"
     ],
-    "explanation": "Transactional Outbox гарантирует доставку событий типа At-Least-Once благодаря тому, что доменные сущности и события сохраняются в рамках единой ACID-транзакции реляционной БД."
+    "explanation": "Transactional Outbox гарантирует доставку событий типа At-Least-Once благодаря тому, что доменные сущности и события сохраняются в рамках единой ACID-транзакции реляционной БД.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "proc = OutboxProcessor(None, bus)",
+        "input": "proc.publish_pending()",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "proc.events[0]['status']",
+        "output": "'PROCESSED'"
+      }
+    ]
   },
   {
     "id": 1322,
@@ -1178,7 +1530,21 @@
       "Микросервисы: Производительность RPC",
       "Пакетная агрегация вызовов (DataLoader / Batching)"
     ],
-    "explanation": "Батчинг межсервисных запросов превращает N сетевых обращений в один компактный RPC вызов, минимизируя сетевой оверхед и нагрузку на сериализатор."
+    "explanation": "Батчинг межсервисных запросов превращает N сетевых обращений в один компактный RPC вызов, минимизируя сетевой оверхед и нагрузку на сериализатор.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "svc = MockRemoteSvc()",
+        "input": "svc.batch_calls",
+        "output": "1"
+      },
+      {
+        "kind": "var",
+        "setup": "svc = MockRemoteSvc(); client = BatchUserClient(svc); orders = [{'id': 1, 'user_id': 10}, {'id': 2, 'user_id': 20}, {'id': 3, 'user_id': 10}, {'id': 4, 'user_id': 999}]; res = client.fetch_users_for_orders(orders)",
+        "input": "res[0]['user_data']",
+        "output": "{'name': 'User_10'}"
+      }
+    ]
   },
   {
     "id": 1323,
@@ -1200,7 +1566,15 @@
       "Микросервисы: Распределённые транзакции",
       "Saga Orchestrator и компенсирующие действия"
     ],
-    "explanation": "В микросервисной архитектуре классические транзакции 2PC не масштабируются. Паттерн Saga обеспечивает согласованность в конечном счёте (Eventual Consistency) через автоматический откат компенсирующими действиями."
+    "explanation": "В микросервисной архитектуре классические транзакции 2PC не масштабируются. Паттерн Saga обеспечивает согласованность в конечном счёте (Eventual Consistency) через автоматический откат компенсирующими действиями.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "saga = SagaOrchestrator(); saga_ok = SagaOrchestrator(); saga_ok.add_step('s1', lambda c: c.update({'v': 1}), lambda c: None)",
+        "input": "saga_ok.execute({})['status']",
+        "output": "'COMPLETED'"
+      }
+    ]
   },
   {
     "id": 1324,
@@ -1222,7 +1596,15 @@
       "Слоистая архитектура: Модели данных",
       "Разделение Domain Entity и DTO (Data Transfer Object)"
     ],
-    "explanation": "Слоистая архитектура строго разделяет доменные сущности и транспортные DTO, предотвращая утечку секретов и внутренних деталей персистентности наружу."
+    "explanation": "Слоистая архитектура строго разделяет доменные сущности и транспортные DTO, предотвращая утечку секретов и внутренних деталей персистентности наружу.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "ent2 = {'id': 2, 'username': None, 'email': 'boss@work.com', 'password_hash': 'xyz'}",
+        "input": "to_user_dto(ent2)['display_name']",
+        "output": "'boss'"
+      }
+    ]
   },
   {
     "id": 1325,
@@ -1244,7 +1626,21 @@
       "Слоистая архитектура: Dependency Injection",
       "Инверсия зависимостей и ослабление связности"
     ],
-    "explanation": "Внедрение зависимостей (Dependency Injection) позволяет заменять реальные адаптеры баз данных легковесными моками в тестах, сохраняя изоляцию бизнес-сервиса."
+    "explanation": "Внедрение зависимостей (Dependency Injection) позволяет заменять реальные адаптеры баз данных легковесными моками в тестах, сохраняя изоляцию бизнес-сервиса.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "mock = MockRepo(); svc = OrderService(mock); res = svc.create_order('c-10', 150.0)",
+        "input": "res['id']",
+        "output": "1"
+      },
+      {
+        "kind": "var",
+        "setup": "mock = MockRepo(); svc = OrderService(mock); res = svc.create_order('c-10', 150.0)",
+        "input": "res['total']",
+        "output": "150.0"
+      }
+    ]
   },
   {
     "id": 1326,
@@ -1266,7 +1662,21 @@
       "Слоистая архитектура: Обработка ошибок",
       "Трансляция доменных исключений в HTTP статус-коды"
     ],
-    "explanation": "Слой представления обязан централизованно транслировать специфичные доменные ошибки в стандартизированные коды ответов внешнего контракта API."
+    "explanation": "Слой представления обязан централизованно транслировать специфичные доменные ошибки в стандартизированные коды ответов внешнего контракта API.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "handler = ApplicationErrorHandler()",
+        "input": "handler.handle_exception(EntityNotFoundError('User 5 not found'))",
+        "output": "{'code': 404, 'type': 'NOT_FOUND', 'message': 'User 5 not found'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "handler.handle_exception(BusinessRuleViolationError('Limit exceeded'))",
+        "output": "{'code': 422, 'type': 'UNPROCESSABLE_ENTITY', 'message': 'Limit exceeded'}"
+      }
+    ]
   },
   {
     "id": 1327,
@@ -1288,7 +1698,15 @@
       "Слоистая архитектура: Взаимодействие слоёв",
       "Пакетная загрузка данных между сервисом и репозиторием"
     ],
-    "explanation": "Взаимодействие между сервисным слоем и слоем персистенции должно проектироваться с учётом пакетных операций, исключая проблему N+1 запросов."
+    "explanation": "Взаимодействие между сервисным слоем и слоем персистенции должно проектироваться с учётом пакетных операций, исключая проблему N+1 запросов.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "svc = ProductService()",
+        "input": "svc.get_products_summary([], repo)['total_available_price']",
+        "output": "0.0"
+      }
+    ]
   },
   {
     "id": 1328,
@@ -1310,7 +1728,21 @@
       "Слоистая архитектура: Валидация",
       "Синтаксическая (DTO) vs Семантическая (Domain) валидация"
     ],
-    "explanation": "Чёткое разделение синтаксической валидации входных структур и семантической бизнес-валидации защищает доменную модель от некорректных форматов данных."
+    "explanation": "Чёткое разделение синтаксической валидации входных структур и семантической бизнес-валидации защищает доменную модель от некорректных форматов данных.",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "svc = TransferService(MockRepo()); res = svc.process_transfer({'from_acc': 'acc_1', 'to_acc': 'acc_2', 'amount': 200})",
+        "input": "res['status']",
+        "output": "'success'"
+      },
+      {
+        "kind": "var",
+        "setup": "repo_data = {'acc_1': {'id': 'acc_1', 'balance': 500}, 'acc_2': {'id': 'acc_2', 'balance': 100}}",
+        "input": "repo_data['acc_1']['balance']",
+        "output": "300"
+      }
+    ]
   },
   {
     "id": 1329,
@@ -1332,7 +1764,21 @@
       "Паттерн Repository: Изоляция состояния",
       "Защитное копирование объектов в InMemory хранилище"
     ],
-    "explanation": "InMemory реализации репозиториев обязаны изолировать своё состояние через защитное копирование, чтобы моделировать поведение реальной БД, возвращающей новые экземпляры сущностей."
+    "explanation": "InMemory реализации репозиториев обязаны изолировать своё состояние через защитное копирование, чтобы моделировать поведение реальной БД, возвращающей новые экземпляры сущностей.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "repo = InMemoryCustomerRepository(); repo.save({'id': 'c1', 'name': 'Alice', 'tags': ['vip']})",
+        "input": "repo.get_by_id('unknown')",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "repo.save({'id': 'c2'})['id']",
+        "output": "'c2'"
+      }
+    ]
   },
   {
     "id": 1330,
@@ -1354,7 +1800,21 @@
       "Паттерн Repository: Контракт операций",
       "Надёжная обработка конфликтов уникальности и удаления"
     ],
-    "explanation": "Репозиторий инкапсулирует поддержание ограничений целостности данных (уникальные индексы, корректные статусы удаления), скрывая детали структуры хранения."
+    "explanation": "Репозиторий инкапсулирует поддержание ограничений целостности данных (уникальные индексы, корректные статусы удаления), скрывая детали структуры хранения.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "repo = BaseItemRepository(); repo.create({'id': '1', 'sku': 'SKU-A', 'name': 'Box'})",
+        "input": "repo.exists('1')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "repo.delete('1')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1331,
@@ -1376,7 +1836,21 @@
       "Паттерн Specification: Фильтрация",
       "Изоляция бизнес-критериев поиска от деталей БД"
     ],
-    "explanation": "Паттерн Specification позволяет формулировать бизнес-правила отбора в виде переиспользуемых объектов-предикатов, которые могут комбинироваться через логические операторы."
+    "explanation": "Паттерн Specification позволяет формулировать бизнес-правила отбора в виде переиспользуемых объектов-предикатов, которые могут комбинироваться через логические операторы.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "spec_books = CategorySpec('books'); spec_price = PriceRangeSpec(100, 1000)",
+        "input": "filter_by_spec(items, PriceRangeSpec(10000, 20000))",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "filter_by_spec(items, spec_price)[0]['id']",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1332,
@@ -1398,7 +1872,21 @@
       "Паттерн Repository: Пакетная выборка",
       "Устранение N+1 и сохранение порядка запрашиваемых ключей"
     ],
-    "explanation": "Пакетные методы репозитория с сохранением порядка следования аргументов предотвращают деградацию производительности до O(N) сетевых вызовов при обогащении связных списков."
+    "explanation": "Пакетные методы репозитория с сохранением порядка следования аргументов предотвращают деградацию производительности до O(N) сетевых вызовов при обогащении связных списков.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "repo = OrderRepository(db)",
+        "input": "repo.batch_calls",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "repo.get_by_ids_ordered([])",
+        "output": "[]"
+      }
+    ]
   },
   {
     "id": 1333,
@@ -1420,7 +1908,21 @@
       "Паттерн Unit of Work: Транзакционность",
       "Буферизация операций и согласованный Commit/Rollback"
     ],
-    "explanation": "Unit of Work является компаньоном паттерна Repository. Он консолидирует состояние всех модифицированных объектов и гарантирует атомарный коммит всех изменений в единой транзакции."
+    "explanation": "Unit of Work является компаньоном паттерна Repository. Он консолидирует состояние всех модифицированных объектов и гарантирует атомарный коммит всех изменений в единой транзакции.",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "uow = UnitOfWork(db); uow.register_new({'id': 'item-2', 'title': 'New'}); uow.register_dirty({'id': 'item-1', 'title': 'Updated'})",
+        "input": "len(uow._new)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "len(uow._dirty)",
+        "output": "0"
+      }
+    ]
   },
   {
     "id": 1334,
@@ -1441,7 +1943,21 @@
       "Изоляция валидации, калькуляции, сохранения и уведомлений"
     ],
     "explanation": "Соблюдение принципа единственной ответственности (SRP) изолирует логику расчётов, валидации, хранения данных и коммуникации, упрощая юнит-тестирование и модификацию каждого компонента независимо.",
-    "code": "class OrderValidator:\n    def validate(self, items):\n        if not items:\n            raise ValueError('Invalid items')\n        for it in items:\n            if it.get('price', 0) <= 0 or it.get('qty', 0) <= 0:\n                raise ValueError('Invalid items')\n        return True\n\n\nclass OrderCalculator:\n    def calculate_total(self, items, discount_pct=0):\n        subtotal = sum(it['price'] * it['qty'] for it in items)\n        factor = 1.0 - (discount_pct / 100.0)\n        return round(subtotal * factor, 2)\n\n\nclass OrderRepository:\n    def __init__(self):\n        self._orders = {}\n        self._counter = 1\n\n    def save(self, order_dict):\n        rec = dict(order_dict)\n        rec['id'] = self._counter\n        self._orders[self._counter] = rec\n        self._counter += 1\n        return rec\n\n\nclass NotificationGateway:\n    def __init__(self):\n        self.sent_messages = []\n\n    def notify(self, customer_email, message):\n        self.sent_messages.append((customer_email, message))\n\n\nclass OrderService:\n    def __init__(self, validator, calculator, repository, notifier):\n        self.validator = validator\n        self.calculator = calculator\n        self.repository = repository\n        self.notifier = notifier\n\n    def place_order(self, customer_email, items, discount_pct=0):\n        self.validator.validate(items)\n        total = self.calculator.calculate_total(items, discount_pct)\n        record = {\n            'customer_email': customer_email,\n            'items': items,\n            'total': total\n        }\n        saved = self.repository.save(record)\n        msg = f\"Order #{saved['id']} confirmed. Total: {total}\"\n        self.notifier.notify(customer_email, msg)\n        return saved\n"
+    "code": "class OrderValidator:\n    def validate(self, items):\n        if not items:\n            raise ValueError('Invalid items')\n        for it in items:\n            if it.get('price', 0) <= 0 or it.get('qty', 0) <= 0:\n                raise ValueError('Invalid items')\n        return True\n\n\nclass OrderCalculator:\n    def calculate_total(self, items, discount_pct=0):\n        subtotal = sum(it['price'] * it['qty'] for it in items)\n        factor = 1.0 - (discount_pct / 100.0)\n        return round(subtotal * factor, 2)\n\n\nclass OrderRepository:\n    def __init__(self):\n        self._orders = {}\n        self._counter = 1\n\n    def save(self, order_dict):\n        rec = dict(order_dict)\n        rec['id'] = self._counter\n        self._orders[self._counter] = rec\n        self._counter += 1\n        return rec\n\n\nclass NotificationGateway:\n    def __init__(self):\n        self.sent_messages = []\n\n    def notify(self, customer_email, message):\n        self.sent_messages.append((customer_email, message))\n\n\nclass OrderService:\n    def __init__(self, validator, calculator, repository, notifier):\n        self.validator = validator\n        self.calculator = calculator\n        self.repository = repository\n        self.notifier = notifier\n\n    def place_order(self, customer_email, items, discount_pct=0):\n        self.validator.validate(items)\n        total = self.calculator.calculate_total(items, discount_pct)\n        record = {\n            'customer_email': customer_email,\n            'items': items,\n            'total': total\n        }\n        saved = self.repository.save(record)\n        msg = f\"Order #{saved['id']} confirmed. Total: {total}\"\n        self.notifier.notify(customer_email, msg)\n        return saved\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "v = OrderValidator(); c = OrderCalculator(); r = OrderRepository(); n = NotificationGateway(); svc = OrderService(v, c, r, n); items = [{'title': 'Book', 'price': 500, 'qty': 2}]; order = svc.place_order('alice@example.com', items, discount_pct=10)",
+        "input": "order['id']",
+        "output": "1"
+      },
+      {
+        "kind": "var",
+        "setup": "v = OrderValidator(); c = OrderCalculator(); r = OrderRepository(); n = NotificationGateway(); svc = OrderService(v, c, r, n); items = [{'title': 'Book', 'price': 500, 'qty': 2}]; order = svc.place_order('alice@example.com', items, discount_pct=10)",
+        "input": "order['total']",
+        "output": "900.0"
+      }
+    ]
   },
   {
     "id": 1335,
@@ -1462,7 +1978,21 @@
       "Использование реестра стратегий вместо лестницы if/elif"
     ],
     "explanation": "Принцип открытости/закрытости (OCP) достигается за счёт полиморфизма и реестра стратегий: новые способы расчёта добавляются путём создания новых классов без модификации кода существующего сервиса расчёта.",
-    "code": "class ShippingRule:\n    def calculate(self, weight_kg, distance_km):\n        raise NotImplementedError\n\n\nclass StandardCourierRule(ShippingRule):\n    def calculate(self, weight_kg, distance_km):\n        return round(150 + 20 * weight_kg + 5 * distance_km, 2)\n\n\nclass ExpressAirRule(ShippingRule):\n    def calculate(self, weight_kg, distance_km):\n        return round(500 + 50 * weight_kg + 15 * distance_km, 2)\n\n\nclass DeliveryPricingService:\n    def __init__(self):\n        self._rules = {}\n\n    def register_rule(self, carrier_name, rule_instance):\n        self._rules[carrier_name] = rule_instance\n\n    def calculate(self, carrier_name, weight_kg, distance_km):\n        if carrier_name not in self._rules:\n            raise ValueError(f'Unknown carrier: {carrier_name}')\n        return self._rules[carrier_name].calculate(weight_kg, distance_km)\n"
+    "code": "class ShippingRule:\n    def calculate(self, weight_kg, distance_km):\n        raise NotImplementedError\n\n\nclass StandardCourierRule(ShippingRule):\n    def calculate(self, weight_kg, distance_km):\n        return round(150 + 20 * weight_kg + 5 * distance_km, 2)\n\n\nclass ExpressAirRule(ShippingRule):\n    def calculate(self, weight_kg, distance_km):\n        return round(500 + 50 * weight_kg + 15 * distance_km, 2)\n\n\nclass DeliveryPricingService:\n    def __init__(self):\n        self._rules = {}\n\n    def register_rule(self, carrier_name, rule_instance):\n        self._rules[carrier_name] = rule_instance\n\n    def calculate(self, carrier_name, weight_kg, distance_km):\n        if carrier_name not in self._rules:\n            raise ValueError(f'Unknown carrier: {carrier_name}')\n        return self._rules[carrier_name].calculate(weight_kg, distance_km)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "svc = DeliveryPricingService(); svc.register_rule('standard', StandardCourierRule()); svc.register_rule('express', ExpressAirRule())",
+        "input": "svc.calculate('standard', weight_kg=2, distance_km=10)",
+        "output": "240.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "svc.calculate('express', weight_kg=2, distance_km=10)",
+        "output": "750.0"
+      }
+    ]
   },
   {
     "id": 1336,
@@ -1483,7 +2013,21 @@
       "Сохранение контракта возврата None вместо непредвиденных исключений"
     ],
     "explanation": "Принцип подстановки Лисков (LSP) требует сохранения поведенческого контракта базового типа: подтип не может усиливать предусловия или изменять сигнатуру возвращаемых значений на несовместимые исключения.",
-    "code": "class BaseAccountRepository:\n    def get_by_id(self, account_id):\n        raise NotImplementedError\n\n    def save(self, account_data):\n        raise NotImplementedError\n\n\nclass InMemoryAccountRepository(BaseAccountRepository):\n    def __init__(self):\n        self.storage = {}\n\n    def get_by_id(self, account_id):\n        return self.storage.get(account_id, None)\n\n    def save(self, account_data):\n        acc_id = account_data['id']\n        self.storage[acc_id] = dict(account_data)\n        return dict(self.storage[acc_id])\n\n\nclass AuditedAccountRepository(BaseAccountRepository):\n    def __init__(self):\n        self.storage = {}\n        self.audit_log = []\n\n    def get_by_id(self, account_id):\n        found = account_id in self.storage\n        self.audit_log.append(('GET', account_id, found))\n        if not found:\n            return None\n        return dict(self.storage[account_id])\n\n    def save(self, account_data):\n        acc_id = account_data['id']\n        saved = dict(account_data)\n        self.storage[acc_id] = saved\n        self.audit_log.append(('SAVE', acc_id, saved.get('balance', 0)))\n        return dict(saved)\n"
+    "code": "class BaseAccountRepository:\n    def get_by_id(self, account_id):\n        raise NotImplementedError\n\n    def save(self, account_data):\n        raise NotImplementedError\n\n\nclass InMemoryAccountRepository(BaseAccountRepository):\n    def __init__(self):\n        self.storage = {}\n\n    def get_by_id(self, account_id):\n        return self.storage.get(account_id, None)\n\n    def save(self, account_data):\n        acc_id = account_data['id']\n        self.storage[acc_id] = dict(account_data)\n        return dict(self.storage[acc_id])\n\n\nclass AuditedAccountRepository(BaseAccountRepository):\n    def __init__(self):\n        self.storage = {}\n        self.audit_log = []\n\n    def get_by_id(self, account_id):\n        found = account_id in self.storage\n        self.audit_log.append(('GET', account_id, found))\n        if not found:\n            return None\n        return dict(self.storage[account_id])\n\n    def save(self, account_data):\n        acc_id = account_data['id']\n        saved = dict(account_data)\n        self.storage[acc_id] = saved\n        self.audit_log.append(('SAVE', acc_id, saved.get('balance', 0)))\n        return dict(saved)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "repo = AuditedAccountRepository()",
+        "input": "repo.audit_log",
+        "output": "[('GET', 999, False)]"
+      },
+      {
+        "kind": "call",
+        "setup": "repo = AuditedAccountRepository()",
+        "input": "repo.get_by_id(10)",
+        "output": "{'id': 10, 'balance': 500}"
+      }
+    ]
   },
   {
     "id": 1337,
@@ -1504,7 +2048,15 @@
       "Изоляция JSON-сериализации от генерации PDF и диспетчеризации"
     ],
     "explanation": "Принцип разделения интерфейса (ISP) гарантирует, что клиенты не зависят от методов, которые они не используют. Это устраняет заглушки с фиктивными исключениями и снижает связанность кода.",
-    "code": "import json\n\nclass JsonExportable:\n    def export_json(self, data):\n        raise NotImplementedError\n\n\nclass PdfRenderable:\n    def render_pdf(self, data):\n        raise NotImplementedError\n\n\nclass NotificationDispatcher:\n    def dispatch(self, destination, payload):\n        raise NotImplementedError\n\n\nclass DataSyncWorker(JsonExportable):\n    def export_json(self, data):\n        return json.dumps(data, sort_keys=True)\n\n\nclass CustomerStatementGenerator(JsonExportable, PdfRenderable):\n    def export_json(self, data):\n        return json.dumps(data, sort_keys=True)\n\n    def render_pdf(self, data):\n        title = data.get('title', 'Statement')\n        return f'PDF: {title}'\n\n\ndef serialize_for_api(exporter: JsonExportable, data):\n    return exporter.export_json(data)\n"
+    "code": "import json\n\nclass JsonExportable:\n    def export_json(self, data):\n        raise NotImplementedError\n\n\nclass PdfRenderable:\n    def render_pdf(self, data):\n        raise NotImplementedError\n\n\nclass NotificationDispatcher:\n    def dispatch(self, destination, payload):\n        raise NotImplementedError\n\n\nclass DataSyncWorker(JsonExportable):\n    def export_json(self, data):\n        return json.dumps(data, sort_keys=True)\n\n\nclass CustomerStatementGenerator(JsonExportable, PdfRenderable):\n    def export_json(self, data):\n        return json.dumps(data, sort_keys=True)\n\n    def render_pdf(self, data):\n        title = data.get('title', 'Statement')\n        return f'PDF: {title}'\n\n\ndef serialize_for_api(exporter: JsonExportable, data):\n    return exporter.export_json(data)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "worker = DataSyncWorker(); worker = DataSyncWorker()",
+        "input": "serialize_for_api(worker, {'b': 2, 'a': 1})",
+        "output": "'{\"a\": 1, \"b\": 2}'"
+      }
+    ]
   },
   {
     "id": 1338,
@@ -1525,7 +2077,21 @@
       "Инъекция шлюза оплаты и системного времени через интерфейсы"
     ],
     "explanation": "Принцип инверсии зависимостей (DIP) формулирует: модули верхних уровней не должны зависеть от модулей нижних уровней. Оба должны зависеть от абстракций, что обеспечивает детерминизм и изоляцию тестов.",
-    "code": "class ClockInterface:\n    def now_iso(self):\n        raise NotImplementedError\n\n\nclass PaymentGatewayInterface:\n    def charge(self, user_id, amount_cents):\n        raise NotImplementedError\n\n\nclass FrozenClock(ClockInterface):\n    def __init__(self, fixed_iso):\n        self._fixed_iso = fixed_iso\n\n    def now_iso(self):\n        return self._fixed_iso\n\n\nclass MockPaymentGateway(PaymentGatewayInterface):\n    def __init__(self, succeed=True, tx_prefix='TX'):\n        self.succeed = succeed\n        self.tx_prefix = tx_prefix\n        self.charge_calls = []\n        self._counter = 1\n\n    def charge(self, user_id, amount_cents):\n        self.charge_calls.append((user_id, amount_cents))\n        if self.succeed:\n            tx_id = f'{self.tx_prefix}-{self._counter}'\n            self._counter += 1\n            return (True, tx_id)\n        return (False, 'Insufficient funds')\n\n\nclass BillingSubscriptionService:\n    def __init__(self, gateway: PaymentGatewayInterface, clock: ClockInterface):\n        self.gateway = gateway\n        self.clock = clock\n\n    def process_renewal(self, user_id, plan_price_cents):\n        ok, detail = self.gateway.charge(user_id, plan_price_cents)\n        ts = self.clock.now_iso()\n        if ok:\n            return {\n                'success': True,\n                'tx_id': detail,\n                'billed_at': ts,\n                'user_id': user_id\n            }\n        return {\n            'success': False,\n            'error': detail,\n            'billed_at': ts,\n            'user_id': user_id\n        }\n"
+    "code": "class ClockInterface:\n    def now_iso(self):\n        raise NotImplementedError\n\n\nclass PaymentGatewayInterface:\n    def charge(self, user_id, amount_cents):\n        raise NotImplementedError\n\n\nclass FrozenClock(ClockInterface):\n    def __init__(self, fixed_iso):\n        self._fixed_iso = fixed_iso\n\n    def now_iso(self):\n        return self._fixed_iso\n\n\nclass MockPaymentGateway(PaymentGatewayInterface):\n    def __init__(self, succeed=True, tx_prefix='TX'):\n        self.succeed = succeed\n        self.tx_prefix = tx_prefix\n        self.charge_calls = []\n        self._counter = 1\n\n    def charge(self, user_id, amount_cents):\n        self.charge_calls.append((user_id, amount_cents))\n        if self.succeed:\n            tx_id = f'{self.tx_prefix}-{self._counter}'\n            self._counter += 1\n            return (True, tx_id)\n        return (False, 'Insufficient funds')\n\n\nclass BillingSubscriptionService:\n    def __init__(self, gateway: PaymentGatewayInterface, clock: ClockInterface):\n        self.gateway = gateway\n        self.clock = clock\n\n    def process_renewal(self, user_id, plan_price_cents):\n        ok, detail = self.gateway.charge(user_id, plan_price_cents)\n        ts = self.clock.now_iso()\n        if ok:\n            return {\n                'success': True,\n                'tx_id': detail,\n                'billed_at': ts,\n                'user_id': user_id\n            }\n        return {\n            'success': False,\n            'error': detail,\n            'billed_at': ts,\n            'user_id': user_id\n        }\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "clock = FrozenClock('2026-03-01T10:00:00Z'); gw = MockPaymentGateway(succeed=True); svc = BillingSubscriptionService(gw, clock); res = svc.process_renewal(user_id=101, plan_price_cents=1990)",
+        "input": "res['success']",
+        "output": "True"
+      },
+      {
+        "kind": "var",
+        "setup": "clock = FrozenClock('2026-03-01T10:00:00Z'); gw = MockPaymentGateway(succeed=True); svc = BillingSubscriptionService(gw, clock); res = svc.process_renewal(user_id=101, plan_price_cents=1990)",
+        "input": "res['tx_id']",
+        "output": "'TX-1'"
+      }
+    ]
   },
   {
     "id": 1339,
@@ -1546,7 +2112,15 @@
       "Единая нормализация к международному формату E.164"
     ],
     "explanation": "Следование DRY устраняет разрозненные регулярные выражения и проверки по кодовой базе, а KISS предостерегает от построения громоздких деревьев классов там, где достаточна чистая детерминированная функция.",
-    "code": "def normalize_phone(raw_phone, default_country_code='+7'):\n    if not raw_phone or not isinstance(raw_phone, str):\n        raise ValueError('Invalid phone number')\n\n    cleaned = raw_phone.strip()\n    has_plus = cleaned.startswith('+')\n    digits = [ch for ch in cleaned if ch.isdigit()]\n\n    # Проверка на недопустимые буквы\n    allowed_chars = set('0123456789+ -().')\n    if any(ch not in allowed_chars for ch in cleaned):\n        raise ValueError('Invalid phone number')\n\n    digit_str = ''.join(digits)\n    if not digit_str:\n        raise ValueError('Invalid phone number')\n\n    if len(digit_str) == 10:\n        prefix = default_country_code if default_country_code.startswith('+') else f'+{default_country_code}'\n        return f'{prefix}{digit_str}'\n\n    if len(digit_str) == 11 and digit_str.startswith('8'):\n        return f'+7{digit_str[1:]}'\n\n    if len(digit_str) == 11 and digit_str.startswith('7'):\n        return f'+{digit_str}'\n\n    if has_plus and 10 <= len(digit_str) <= 15:\n        return f'+{digit_str}'\n\n    raise ValueError('Invalid phone number')\n"
+    "code": "def normalize_phone(raw_phone, default_country_code='+7'):\n    if not raw_phone or not isinstance(raw_phone, str):\n        raise ValueError('Invalid phone number')\n\n    cleaned = raw_phone.strip()\n    has_plus = cleaned.startswith('+')\n    digits = [ch for ch in cleaned if ch.isdigit()]\n\n    # Проверка на недопустимые буквы\n    allowed_chars = set('0123456789+ -().')\n    if any(ch not in allowed_chars for ch in cleaned):\n        raise ValueError('Invalid phone number')\n\n    digit_str = ''.join(digits)\n    if not digit_str:\n        raise ValueError('Invalid phone number')\n\n    if len(digit_str) == 10:\n        prefix = default_country_code if default_country_code.startswith('+') else f'+{default_country_code}'\n        return f'{prefix}{digit_str}'\n\n    if len(digit_str) == 11 and digit_str.startswith('8'):\n        return f'+7{digit_str[1:]}'\n\n    if len(digit_str) == 11 and digit_str.startswith('7'):\n        return f'+{digit_str}'\n\n    if has_plus and 10 <= len(digit_str) <= 15:\n        return f'+{digit_str}'\n\n    raise ValueError('Invalid phone number')\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "normalize_phone('8 (999) 123-45-67')",
+        "output": "'+79991234567'"
+      }
+    ]
   },
   {
     "id": 1340,
@@ -1567,7 +2141,15 @@
       "Плоская итерация предикатов без избыточных слоёв обёрток"
     ],
     "explanation": "Принцип KISS предостерегает от избыточных архитектурных слоёв: плоский цикл с простыми предикатами читается легче, работает быстрее и не маскирует логику условий.",
-    "code": "def filter_audit_records(records, min_level='INFO', required_tags=None, exclude_bots=True):\n    level_weights = {\n        'DEBUG': 10,\n        'INFO': 20,\n        'WARNING': 30,\n        'ERROR': 40,\n        'CRITICAL': 50\n    }\n    min_weight = level_weights.get(min_level.upper(), 20)\n    req_tags_set = set(required_tags) if required_tags else set()\n\n    result = []\n    for rec in records:\n        rec_level = rec.get('level', 'INFO').upper()\n        if level_weights.get(rec_level, 0) < min_weight:\n            continue\n\n        if req_tags_set:\n            rec_tags = set(rec.get('tags', []))\n            if not req_tags_set.issubset(rec_tags):\n                continue\n\n        if exclude_bots:\n            if rec.get('is_bot') is True:\n                continue\n            ua = str(rec.get('user_agent', '')).lower()\n            if 'bot' in ua:\n                continue\n\n        result.append(dict(rec))\n    return result\n"
+    "code": "def filter_audit_records(records, min_level='INFO', required_tags=None, exclude_bots=True):\n    level_weights = {\n        'DEBUG': 10,\n        'INFO': 20,\n        'WARNING': 30,\n        'ERROR': 40,\n        'CRITICAL': 50\n    }\n    min_weight = level_weights.get(min_level.upper(), 20)\n    req_tags_set = set(required_tags) if required_tags else set()\n\n    result = []\n    for rec in records:\n        rec_level = rec.get('level', 'INFO').upper()\n        if level_weights.get(rec_level, 0) < min_weight:\n            continue\n\n        if req_tags_set:\n            rec_tags = set(rec.get('tags', []))\n            if not req_tags_set.issubset(rec_tags):\n                continue\n\n        if exclude_bots:\n            if rec.get('is_bot') is True:\n                continue\n            ua = str(rec.get('user_agent', '')).lower()\n            if 'bot' in ua:\n                continue\n\n        result.append(dict(rec))\n    return result\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "records = [{'id': 1, 'tags': ['api'], 'is_bot': True}]",
+        "input": "len(filter_audit_records(records, exclude_bots=False))",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1341,
@@ -1588,7 +2170,21 @@
       "Удаление спекулятивных параметров без потери бизнес-функционала"
     ],
     "explanation": "Принцип YAGNI предписывает не добавлять код и параметры «на будущее». Избавление от невостребованной сложности упрощает поддержку, рефакторинг и покрытие тестами.",
-    "code": "class InvoiceGenerator:\n    def generate(self, invoice_id, client_name, items, tax_rate=0.2):\n        if tax_rate < 0:\n            raise ValueError('Invalid invoice payload')\n        if not isinstance(items, list):\n            raise ValueError('Invalid invoice payload')\n\n        subtotal = 0.0\n        for it in items:\n            p = it.get('unit_price', 0)\n            q = it.get('quantity', 0)\n            if p < 0 or q < 0:\n                raise ValueError('Invalid invoice payload')\n            subtotal += p * q\n\n        tax_amount = round(subtotal * tax_rate, 2)\n        subtotal_rounded = round(subtotal, 2)\n        total = round(subtotal_rounded + tax_amount, 2)\n\n        return {\n            'invoice_id': invoice_id,\n            'client_name': client_name,\n            'subtotal': subtotal_rounded,\n            'tax_amount': tax_amount,\n            'total': total,\n            'item_count': len(items)\n        }\n"
+    "code": "class InvoiceGenerator:\n    def generate(self, invoice_id, client_name, items, tax_rate=0.2):\n        if tax_rate < 0:\n            raise ValueError('Invalid invoice payload')\n        if not isinstance(items, list):\n            raise ValueError('Invalid invoice payload')\n\n        subtotal = 0.0\n        for it in items:\n            p = it.get('unit_price', 0)\n            q = it.get('quantity', 0)\n            if p < 0 or q < 0:\n                raise ValueError('Invalid invoice payload')\n            subtotal += p * q\n\n        tax_amount = round(subtotal * tax_rate, 2)\n        subtotal_rounded = round(subtotal, 2)\n        total = round(subtotal_rounded + tax_amount, 2)\n\n        return {\n            'invoice_id': invoice_id,\n            'client_name': client_name,\n            'subtotal': subtotal_rounded,\n            'tax_amount': tax_amount,\n            'total': total,\n            'item_count': len(items)\n        }\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "gen = InvoiceGenerator(); items = [{'name': 'Dev', 'unit_price': 100.0, 'quantity': 5}]; res = gen.generate(1, 'Acme Corp', items, tax_rate=0.2)",
+        "input": "res['subtotal']",
+        "output": "500.0"
+      },
+      {
+        "kind": "var",
+        "setup": "gen = InvoiceGenerator(); items = [{'name': 'Dev', 'unit_price': 100.0, 'quantity': 5}]; res = gen.generate(1, 'Acme Corp', items, tax_rate=0.2)",
+        "input": "res['tax_amount']",
+        "output": "100.0"
+      }
+    ]
   },
   {
     "id": 1342,
@@ -1609,7 +2205,21 @@
       "Изоляция независимых доменов B2C и B2B тарификации"
     ],
     "explanation": "Разведение ложного DRY предотвращает сцепление различных бизнес-процессов: совпадение формулы на начальном этапе часто оказывается случайным и при изменении требований ведёт к хрупкому коду с обилием условий.",
-    "code": "class RetailFeeCalculator:\n    def calculate_fee(self, amount_rub):\n        if amount_rub <= 0:\n            raise ValueError('Invalid amount')\n        rate = 0.015 if amount_rub > 50000 else 0.02\n        fee = 30.0 + amount_rub * rate\n        if fee < 30.0:\n            fee = 30.0\n        elif fee > 1500.0:\n            fee = 1500.0\n        return round(fee, 2)\n\n\nclass CorporateFeeCalculator:\n    TIER_RATES = {\n        'standard': 0.01,\n        'gold': 0.007,\n        'platinum': 0.004\n    }\n\n    def calculate_fee(self, amount_rub, contract_tier='standard'):\n        if amount_rub <= 0:\n            raise ValueError('Invalid amount')\n        if contract_tier not in self.TIER_RATES:\n            raise ValueError(f'Unknown tier: {contract_tier}')\n        rate = self.TIER_RATES[contract_tier]\n        fee = amount_rub * rate\n        if fee < 500.0:\n            fee = 500.0\n        return round(fee, 2)\n"
+    "code": "class RetailFeeCalculator:\n    def calculate_fee(self, amount_rub):\n        if amount_rub <= 0:\n            raise ValueError('Invalid amount')\n        rate = 0.015 if amount_rub > 50000 else 0.02\n        fee = 30.0 + amount_rub * rate\n        if fee < 30.0:\n            fee = 30.0\n        elif fee > 1500.0:\n            fee = 1500.0\n        return round(fee, 2)\n\n\nclass CorporateFeeCalculator:\n    TIER_RATES = {\n        'standard': 0.01,\n        'gold': 0.007,\n        'platinum': 0.004\n    }\n\n    def calculate_fee(self, amount_rub, contract_tier='standard'):\n        if amount_rub <= 0:\n            raise ValueError('Invalid amount')\n        if contract_tier not in self.TIER_RATES:\n            raise ValueError(f'Unknown tier: {contract_tier}')\n        rate = self.TIER_RATES[contract_tier]\n        fee = amount_rub * rate\n        if fee < 500.0:\n            fee = 500.0\n        return round(fee, 2)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "retail = RetailFeeCalculator()",
+        "input": "retail.calculate_fee(1000)",
+        "output": "50.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "retail.calculate_fee(100000)",
+        "output": "1500.0"
+      }
+    ]
   },
   {
     "id": 1343,
@@ -1630,7 +2240,21 @@
       "Изоляция состояния реестра настроек между запусками тестов"
     ],
     "explanation": "Классический антипаттерн синглтона — утечка состояния между тестами. Предоставление явного метода сброса (reset) позволяет тестовому фикстуру возвращать чистое начальное состояние.",
-    "code": "class AppConfigRegistry:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls._instance._settings = {}\n        return cls._instance\n\n    def set(self, key, value):\n        self._settings[key] = value\n\n    def get(self, key, default=None):\n        return self._settings.get(key, default)\n\n    def all_settings(self):\n        return dict(self._settings)\n\n    @classmethod\n    def reset(cls):\n        cls._instance = None\n"
+    "code": "class AppConfigRegistry:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls._instance._settings = {}\n        return cls._instance\n\n    def set(self, key, value):\n        self._settings[key] = value\n\n    def get(self, key, default=None):\n        return self._settings.get(key, default)\n\n    def all_settings(self):\n        return dict(self._settings)\n\n    @classmethod\n    def reset(cls):\n        cls._instance = None\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "c1 = AppConfigRegistry(); c2 = AppConfigRegistry()",
+        "input": "c1",
+        "output": "AppConfigRegistry()"
+      },
+      {
+        "kind": "call",
+        "setup": "c1.set('env', 'production')",
+        "input": "c2.get('env')",
+        "output": "'production'"
+      }
+    ]
   },
   {
     "id": 1344,
@@ -1651,7 +2275,21 @@
       "Предотвращение утечки состояния и сброса активных сессий"
     ],
     "explanation": "В Python при реализации Singleton через __new__ стандартный метод __init__ вызывается интерпретатором при каждом вызове конструктора класса. Защита флагом _initialized предотвращает обнуление состояния.",
-    "code": "class SessionTracker:\n    _instance = None\n    _initialized = False\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\n    def __init__(self):\n        if not self._initialized:\n            self.active_sessions = {}\n            self._initialized = True\n\n    def register(self, token, user_id):\n        if token in self.active_sessions:\n            raise ValueError('Token already active')\n        self.active_sessions[token] = user_id\n\n    def revoke(self, token):\n        if token in self.active_sessions:\n            del self.active_sessions[token]\n            return True\n        return False\n\n    def get_user(self, token):\n        return self.active_sessions.get(token, None)\n\n    def clear_all(self):\n        self.active_sessions.clear()\n\n    @classmethod\n    def teardown(cls):\n        cls._instance = None\n        cls._initialized = False\n"
+    "code": "class SessionTracker:\n    _instance = None\n    _initialized = False\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\n    def __init__(self):\n        if not self._initialized:\n            self.active_sessions = {}\n            self._initialized = True\n\n    def register(self, token, user_id):\n        if token in self.active_sessions:\n            raise ValueError('Token already active')\n        self.active_sessions[token] = user_id\n\n    def revoke(self, token):\n        if token in self.active_sessions:\n            del self.active_sessions[token]\n            return True\n        return False\n\n    def get_user(self, token):\n        return self.active_sessions.get(token, None)\n\n    def clear_all(self):\n        self.active_sessions.clear()\n\n    @classmethod\n    def teardown(cls):\n        cls._instance = None\n        cls._initialized = False\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "s1 = SessionTracker(); s1.register('tok-1', 42); s2 = SessionTracker()",
+        "input": "s2.get_user('tok-1')",
+        "output": "42"
+      },
+      {
+        "kind": "call",
+        "setup": "s = SessionTracker(); s.register('t1', 1); s = SessionTracker()",
+        "input": "s.revoke('t1')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1345,
@@ -1672,7 +2310,21 @@
       "Управление именованными пулами подключений без глобального синглтона"
     ],
     "explanation": "Паттерн Multiton обобщает Singleton, позволяя поддерживать семейство именованных синглтонов (например, для разных шардов БД или регионов), сохраняя централизованное управление жизненным циклом.",
-    "code": "class ConnectionPoolManager:\n    _instances = {}\n\n    def __new__(cls, cluster_name='default'):\n        if cluster_name not in cls._instances:\n            inst = super().__new__(cls)\n            inst.cluster_name = cluster_name\n            inst.connections = []\n            inst._counter = 1\n            cls._instances[cluster_name] = inst\n        return cls._instances[cluster_name]\n\n    def acquire(self):\n        if self.connections:\n            return self.connections.pop()\n        conn = f'{self.cluster_name}-conn-{self._counter}'\n        self._counter += 1\n        return conn\n\n    def release(self, conn_str):\n        self.connections.append(conn_str)\n\n    @classmethod\n    def clear_all_pools(cls):\n        cls._instances.clear()\n"
+    "code": "class ConnectionPoolManager:\n    _instances = {}\n\n    def __new__(cls, cluster_name='default'):\n        if cluster_name not in cls._instances:\n            inst = super().__new__(cls)\n            inst.cluster_name = cluster_name\n            inst.connections = []\n            inst._counter = 1\n            cls._instances[cluster_name] = inst\n        return cls._instances[cluster_name]\n\n    def acquire(self):\n        if self.connections:\n            return self.connections.pop()\n        conn = f'{self.cluster_name}-conn-{self._counter}'\n        self._counter += 1\n        return conn\n\n    def release(self, conn_str):\n        self.connections.append(conn_str)\n\n    @classmethod\n    def clear_all_pools(cls):\n        cls._instances.clear()\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "p_def1 = ConnectionPoolManager(); p_def2 = ConnectionPoolManager('default'); p_analytics = ConnectionPoolManager('analytics')",
+        "input": "p_def1",
+        "output": "ConnectionPoolManager('default')"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "p_analytics.cluster_name",
+        "output": "'analytics'"
+      }
+    ]
   },
   {
     "id": 1346,
@@ -1693,7 +2345,21 @@
       "Управление жизненным циклом singleton и transient зависимостей"
     ],
     "explanation": "Явный DI-контейнер устраняет архитектурные недостатки скрытых синглтонов: он централизует граф зависимостей, делает их видимыми и позволяет прозрачно подменять сервисы в тестах без мутации глобальной области видимости.",
-    "code": "class DependencyContainer:\n    def __init__(self):\n        self._singletons = {}  # name -> {'factory': fn, 'instance': obj}\n        self._transients = {}  # name -> factory_fn\n        self._overrides = {}   # name -> explicit_obj\n\n    def register_singleton(self, name, factory_func):\n        self._singletons[name] = {'factory': factory_func, 'instance': None}\n\n    def register_transient(self, name, factory_func):\n        self._transients[name] = factory_func\n\n    def has(self, name):\n        return name in self._overrides or name in self._singletons or name in self._transients\n\n    def override(self, name, instance):\n        self._overrides[name] = instance\n\n    def resolve(self, name):\n        if name in self._overrides:\n            return self._overrides[name]\n\n        if name in self._singletons:\n            entry = self._singletons[name]\n            if entry['instance'] is None:\n                entry['instance'] = entry['factory'](self)\n            return entry['instance']\n\n        if name in self._transients:\n            return self._transients[name](self)\n\n        raise KeyError(f'Dependency not registered: {name}')\n\n    def clear(self):\n        self._singletons.clear()\n        self._transients.clear()\n        self._overrides.clear()\n"
+    "code": "class DependencyContainer:\n    def __init__(self):\n        self._singletons = {}  # name -> {'factory': fn, 'instance': obj}\n        self._transients = {}  # name -> factory_fn\n        self._overrides = {}   # name -> explicit_obj\n\n    def register_singleton(self, name, factory_func):\n        self._singletons[name] = {'factory': factory_func, 'instance': None}\n\n    def register_transient(self, name, factory_func):\n        self._transients[name] = factory_func\n\n    def has(self, name):\n        return name in self._overrides or name in self._singletons or name in self._transients\n\n    def override(self, name, instance):\n        self._overrides[name] = instance\n\n    def resolve(self, name):\n        if name in self._overrides:\n            return self._overrides[name]\n\n        if name in self._singletons:\n            entry = self._singletons[name]\n            if entry['instance'] is None:\n                entry['instance'] = entry['factory'](self)\n            return entry['instance']\n\n        if name in self._transients:\n            return self._transients[name](self)\n\n        raise KeyError(f'Dependency not registered: {name}')\n\n    def clear(self):\n        self._singletons.clear()\n        self._transients.clear()\n        self._overrides.clear()\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "c = DependencyContainer(); c.register_singleton('db', db_factory); c = DependencyContainer()",
+        "input": "c.resolve('mailer')",
+        "output": "'mock_mailer'"
+      },
+      {
+        "kind": "call",
+        "setup": "c = DependencyContainer(); c = DependencyContainer(); c.register_singleton('s', lambda cnt: 1)",
+        "input": "c.has('s')",
+        "output": "True"
+      }
+    ]
   },
   {
     "id": 1347,
@@ -1714,7 +2380,15 @@
       "Динамическая регистрация и валидация неподдерживаемых форматов"
     ],
     "explanation": "Реестровая фабрика избавляет от громоздких условий if-elif, позволяя динамически подключать новые форматы сериализации в рантайме без модификации фабричного кода.",
-    "code": "import json\n\nclass BaseSerializer:\n    def serialize(self, data: dict) -> str:\n        raise NotImplementedError\n\n\nclass JsonSerializer(BaseSerializer):\n    def __init__(self, indent=None):\n        self.indent = indent\n\n    def serialize(self, data: dict) -> str:\n        return json.dumps(data, sort_keys=True, indent=self.indent)\n\n\nclass KeyValueSerializer(BaseSerializer):\n    def serialize(self, data: dict) -> str:\n        sorted_items = sorted(data.items(), key=lambda kv: str(kv[0]))\n        return '&'.join(f'{k}={v}' for k, v in sorted_items)\n\n\nclass PayloadSerializerFactory:\n    _registry = {}\n\n    @classmethod\n    def register(cls, format_name: str, serializer_cls):\n        cls._registry[format_name.lower()] = serializer_cls\n\n    @classmethod\n    def create(cls, format_name: str, **kwargs):\n        key = format_name.lower()\n        if key not in cls._registry:\n            raise ValueError(f'Unsupported serialization format: {format_name}')\n        return cls._registry[key](**kwargs)\n\n    @classmethod\n    def list_supported(cls):\n        return sorted(cls._registry.keys())\n"
+    "code": "import json\n\nclass BaseSerializer:\n    def serialize(self, data: dict) -> str:\n        raise NotImplementedError\n\n\nclass JsonSerializer(BaseSerializer):\n    def __init__(self, indent=None):\n        self.indent = indent\n\n    def serialize(self, data: dict) -> str:\n        return json.dumps(data, sort_keys=True, indent=self.indent)\n\n\nclass KeyValueSerializer(BaseSerializer):\n    def serialize(self, data: dict) -> str:\n        sorted_items = sorted(data.items(), key=lambda kv: str(kv[0]))\n        return '&'.join(f'{k}={v}' for k, v in sorted_items)\n\n\nclass PayloadSerializerFactory:\n    _registry = {}\n\n    @classmethod\n    def register(cls, format_name: str, serializer_cls):\n        cls._registry[format_name.lower()] = serializer_cls\n\n    @classmethod\n    def create(cls, format_name: str, **kwargs):\n        key = format_name.lower()\n        if key not in cls._registry:\n            raise ValueError(f'Unsupported serialization format: {format_name}')\n        return cls._registry[key](**kwargs)\n\n    @classmethod\n    def list_supported(cls):\n        return sorted(cls._registry.keys())\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "PayloadSerializerFactory.create('csv').serialize({})",
+        "output": "'CSV'"
+      }
+    ]
   },
   {
     "id": 1348,
@@ -1735,7 +2409,21 @@
       "Генерация согласованных семейств инфраструктурных сервисов"
     ],
     "explanation": "Паттерн Abstract Factory гарантирует создание взаимосвязанных семейств объектов без привязки клиентского кода к их конкретным классам, исключая случайное перемешивание боевых и тестовых драйверов.",
-    "code": "class HttpClientInterface:\n    def post(self, url, payload):\n        raise NotImplementedError\n\n\nclass CacheInterface:\n    def get(self, key):\n        raise NotImplementedError\n    def set(self, key, val, ttl=300):\n        raise NotImplementedError\n\n\nclass ProductionHttpClient(HttpClientInterface):\n    def post(self, url, payload):\n        return (200, f'PROD_POST:{url}')\n\n\nclass ProductionCache(CacheInterface):\n    def __init__(self):\n        self._data = {}\n\n    def get(self, key):\n        return self._data.get(key)\n\n    def set(self, key, val, ttl=300):\n        self._data[key] = val\n\n\nclass MockHttpClient(HttpClientInterface):\n    def __init__(self):\n        self.requests_log = []\n\n    def post(self, url, payload):\n        self.requests_log.append((url, payload))\n        return (200, 'MOCK_OK')\n\n\nclass MemoryCache(CacheInterface):\n    def __init__(self):\n        self.storage = {}\n\n    def get(self, key):\n        return self.storage.get(key)\n\n    def set(self, key, val, ttl=300):\n        self.storage[key] = val\n\n\nclass AbstractEnvFactory:\n    def create_http_client(self) -> HttpClientInterface:\n        raise NotImplementedError\n    def create_cache(self) -> CacheInterface:\n        raise NotImplementedError\n\n\nclass ProductionEnvFactory(AbstractEnvFactory):\n    def create_http_client(self):\n        return ProductionHttpClient()\n\n    def create_cache(self):\n        return ProductionCache()\n\n\nclass TestingEnvFactory(AbstractEnvFactory):\n    def create_http_client(self):\n        return MockHttpClient()\n\n    def create_cache(self):\n        return MemoryCache()\n"
+    "code": "class HttpClientInterface:\n    def post(self, url, payload):\n        raise NotImplementedError\n\n\nclass CacheInterface:\n    def get(self, key):\n        raise NotImplementedError\n    def set(self, key, val, ttl=300):\n        raise NotImplementedError\n\n\nclass ProductionHttpClient(HttpClientInterface):\n    def post(self, url, payload):\n        return (200, f'PROD_POST:{url}')\n\n\nclass ProductionCache(CacheInterface):\n    def __init__(self):\n        self._data = {}\n\n    def get(self, key):\n        return self._data.get(key)\n\n    def set(self, key, val, ttl=300):\n        self._data[key] = val\n\n\nclass MockHttpClient(HttpClientInterface):\n    def __init__(self):\n        self.requests_log = []\n\n    def post(self, url, payload):\n        self.requests_log.append((url, payload))\n        return (200, 'MOCK_OK')\n\n\nclass MemoryCache(CacheInterface):\n    def __init__(self):\n        self.storage = {}\n\n    def get(self, key):\n        return self.storage.get(key)\n\n    def set(self, key, val, ttl=300):\n        self.storage[key] = val\n\n\nclass AbstractEnvFactory:\n    def create_http_client(self) -> HttpClientInterface:\n        raise NotImplementedError\n    def create_cache(self) -> CacheInterface:\n        raise NotImplementedError\n\n\nclass ProductionEnvFactory(AbstractEnvFactory):\n    def create_http_client(self):\n        return ProductionHttpClient()\n\n    def create_cache(self):\n        return ProductionCache()\n\n\nclass TestingEnvFactory(AbstractEnvFactory):\n    def create_http_client(self):\n        return MockHttpClient()\n\n    def create_cache(self):\n        return MemoryCache()\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "prod_factory = ProductionEnvFactory(); client = prod_factory.create_http_client()",
+        "input": "client.post('http://api.test', {'a': 1})",
+        "output": "(200, 'PROD_POST:http://api.test')"
+      },
+      {
+        "kind": "var",
+        "setup": "prod_factory = ProductionEnvFactory(); cache = prod_factory.create_cache()",
+        "input": "cache.get('key1')",
+        "output": "'val1'"
+      }
+    ]
   },
   {
     "id": 1349,
@@ -1756,7 +2444,21 @@
       "Динамическая цепочка скидок, купонов и наценок"
     ],
     "explanation": "Паттерн Strategy инкапсулирует независимые алгоритмы расчёта. Композиция стратегий позволяет гибко комбинировать скидки, промокоды и налоговые сборы без изменения структуры корзины.",
-    "code": "class PricingStrategy:\n    def apply(self, amount: float) -> float:\n        raise NotImplementedError\n\n\nclass PercentageDiscountStrategy(PricingStrategy):\n    def __init__(self, percent):\n        if percent < 0 or percent > 100:\n            raise ValueError('Invalid discount percentage')\n        self.percent = percent\n\n    def apply(self, amount: float) -> float:\n        return amount * (1.0 - self.percent / 100.0)\n\n\nclass FixedCouponStrategy(PricingStrategy):\n    def __init__(self, discount_rub):\n        if discount_rub < 0:\n            raise ValueError('Invalid discount amount')\n        self.discount_rub = discount_rub\n\n    def apply(self, amount: float) -> float:\n        return max(0.0, amount - self.discount_rub)\n\n\nclass VatMarkupStrategy(PricingStrategy):\n    def __init__(self, vat_percent=20):\n        if vat_percent < 0:\n            raise ValueError('Invalid VAT percentage')\n        self.vat_percent = vat_percent\n\n    def apply(self, amount: float) -> float:\n        return amount * (1.0 + self.vat_percent / 100.0)\n\n\nclass PricingEngine:\n    def __init__(self):\n        self.strategies = []\n\n    def add_strategy(self, strategy: PricingStrategy):\n        self.strategies.append(strategy)\n\n    def calculate_final_price(self, base_price: float) -> float:\n        if base_price < 0:\n            raise ValueError('Base price must be non-negative')\n        current = float(base_price)\n        for s in self.strategies:\n            current = s.apply(current)\n        return round(current, 2)\n"
+    "code": "class PricingStrategy:\n    def apply(self, amount: float) -> float:\n        raise NotImplementedError\n\n\nclass PercentageDiscountStrategy(PricingStrategy):\n    def __init__(self, percent):\n        if percent < 0 or percent > 100:\n            raise ValueError('Invalid discount percentage')\n        self.percent = percent\n\n    def apply(self, amount: float) -> float:\n        return amount * (1.0 - self.percent / 100.0)\n\n\nclass FixedCouponStrategy(PricingStrategy):\n    def __init__(self, discount_rub):\n        if discount_rub < 0:\n            raise ValueError('Invalid discount amount')\n        self.discount_rub = discount_rub\n\n    def apply(self, amount: float) -> float:\n        return max(0.0, amount - self.discount_rub)\n\n\nclass VatMarkupStrategy(PricingStrategy):\n    def __init__(self, vat_percent=20):\n        if vat_percent < 0:\n            raise ValueError('Invalid VAT percentage')\n        self.vat_percent = vat_percent\n\n    def apply(self, amount: float) -> float:\n        return amount * (1.0 + self.vat_percent / 100.0)\n\n\nclass PricingEngine:\n    def __init__(self):\n        self.strategies = []\n\n    def add_strategy(self, strategy: PricingStrategy):\n        self.strategies.append(strategy)\n\n    def calculate_final_price(self, base_price: float) -> float:\n        if base_price < 0:\n            raise ValueError('Base price must be non-negative')\n        current = float(base_price)\n        for s in self.strategies:\n            current = s.apply(current)\n        return round(current, 2)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "engine = PricingEngine(); engine.add_strategy(PercentageDiscountStrategy(10)); engine.add_strategy(FixedCouponStrategy(50))",
+        "input": "engine.calculate_final_price(1000)",
+        "output": "1020.0"
+      },
+      {
+        "kind": "call",
+        "setup": "engine = PricingEngine(); engine.add_strategy(FixedCouponStrategy(200))",
+        "input": "engine.calculate_final_price(100)",
+        "output": "0.0"
+      }
+    ]
   },
   {
     "id": 1350,
@@ -1777,7 +2479,21 @@
       "Упаковка и распаковка данных с zlib и UTF-8"
     ],
     "explanation": "Инкапсуляция алгоритмов сериализации и сжатия в стратегии позволяет динамически переключать формат передачи данных (например, обычный JSON для отладки и сжатый бинарный для экономии трафика).",
-    "code": "import json\nimport zlib\n\nclass CompressionStrategy:\n    def pack(self, data: dict) -> bytes:\n        raise NotImplementedError\n    def unpack(self, raw_bytes: bytes) -> dict:\n        raise NotImplementedError\n\n\nclass JsonUtf8Strategy(CompressionStrategy):\n    def pack(self, data: dict) -> bytes:\n        s = json.dumps(data, sort_keys=True)\n        return s.encode('utf-8')\n\n    def unpack(self, raw_bytes: bytes) -> dict:\n        try:\n            s = raw_bytes.decode('utf-8')\n            return json.loads(s)\n        except Exception as e:\n            raise ValueError('Unpack failed') from e\n\n\nclass ZlibCompressedJsonStrategy(CompressionStrategy):\n    def __init__(self):\n        self._json_strat = JsonUtf8Strategy()\n\n    def pack(self, data: dict) -> bytes:\n        raw = self._json_strat.pack(data)\n        return zlib.compress(raw)\n\n    def unpack(self, raw_bytes: bytes) -> dict:\n        try:\n            decompressed = zlib.decompress(raw_bytes)\n            return self._json_strat.unpack(decompressed)\n        except Exception as e:\n            raise ValueError('Unpack failed') from e\n\n\nclass PayloadPacker:\n    def __init__(self, strategy: CompressionStrategy):\n        self.strategy = strategy\n\n    def set_strategy(self, strategy: CompressionStrategy):\n        self.strategy = strategy\n\n    def encode(self, data: dict) -> bytes:\n        return self.strategy.pack(data)\n\n    def decode(self, raw_bytes: bytes) -> dict:\n        return self.strategy.unpack(raw_bytes)\n"
+    "code": "import json\nimport zlib\n\nclass CompressionStrategy:\n    def pack(self, data: dict) -> bytes:\n        raise NotImplementedError\n    def unpack(self, raw_bytes: bytes) -> dict:\n        raise NotImplementedError\n\n\nclass JsonUtf8Strategy(CompressionStrategy):\n    def pack(self, data: dict) -> bytes:\n        s = json.dumps(data, sort_keys=True)\n        return s.encode('utf-8')\n\n    def unpack(self, raw_bytes: bytes) -> dict:\n        try:\n            s = raw_bytes.decode('utf-8')\n            return json.loads(s)\n        except Exception as e:\n            raise ValueError('Unpack failed') from e\n\n\nclass ZlibCompressedJsonStrategy(CompressionStrategy):\n    def __init__(self):\n        self._json_strat = JsonUtf8Strategy()\n\n    def pack(self, data: dict) -> bytes:\n        raw = self._json_strat.pack(data)\n        return zlib.compress(raw)\n\n    def unpack(self, raw_bytes: bytes) -> dict:\n        try:\n            decompressed = zlib.decompress(raw_bytes)\n            return self._json_strat.unpack(decompressed)\n        except Exception as e:\n            raise ValueError('Unpack failed') from e\n\n\nclass PayloadPacker:\n    def __init__(self, strategy: CompressionStrategy):\n        self.strategy = strategy\n\n    def set_strategy(self, strategy: CompressionStrategy):\n        self.strategy = strategy\n\n    def encode(self, data: dict) -> bytes:\n        return self.strategy.pack(data)\n\n    def decode(self, raw_bytes: bytes) -> dict:\n        return self.strategy.unpack(raw_bytes)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "packer = PayloadPacker(JsonUtf8Strategy())",
+        "input": "packer.decode(raw)",
+        "output": "{'status': 'success', 'code': 200}"
+      },
+      {
+        "kind": "call",
+        "setup": "packer.set_strategy(ZlibCompressedJsonStrategy())",
+        "input": "packer.decode(compressed)",
+        "output": "{'data': 'abc' * 100}"
+      }
+    ]
   },
   {
     "id": 1351,
@@ -1798,7 +2514,21 @@
       "Алгоритмы Round-Robin, Least-Connections и Ip-Hash"
     ],
     "explanation": "Разделение логики балансировки на стратегии позволяет динамически переключать алгоритмы маршрутизации без перезапуска процесса и модификации сетевого слоя.",
-    "code": "class BalancingStrategy:\n    def select_node(self, nodes: list, request_context: dict):\n        raise NotImplementedError\n\n\nclass RoundRobinStrategy(BalancingStrategy):\n    def __init__(self):\n        self._idx = 0\n\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        chosen = nodes[self._idx % len(nodes)]\n        self._idx = (self._idx + 1) % len(nodes)\n        return chosen\n\n\nclass LeastConnectionsStrategy(BalancingStrategy):\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        return min(nodes, key=lambda n: n.get('active_conns', 0))\n\n\nclass IpHashStrategy(BalancingStrategy):\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        client_ip = request_context.get('client_ip', '127.0.0.1')\n        h = sum(ord(ch) for ch in client_ip)\n        idx = h % len(nodes)\n        return nodes[idx]\n\n\nclass LoadBalancer:\n    def __init__(self, strategy: BalancingStrategy):\n        self.nodes = []\n        self.strategy = strategy\n\n    def add_node(self, node_dict: dict):\n        self.nodes.append(dict(node_dict))\n\n    def remove_node(self, node_id):\n        self.nodes = [n for n in self.nodes if n.get('id') != node_id]\n\n    def set_strategy(self, strategy: BalancingStrategy):\n        self.strategy = strategy\n\n    def route(self, request_context: dict):\n        return self.strategy.select_node(self.nodes, request_context)\n"
+    "code": "class BalancingStrategy:\n    def select_node(self, nodes: list, request_context: dict):\n        raise NotImplementedError\n\n\nclass RoundRobinStrategy(BalancingStrategy):\n    def __init__(self):\n        self._idx = 0\n\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        chosen = nodes[self._idx % len(nodes)]\n        self._idx = (self._idx + 1) % len(nodes)\n        return chosen\n\n\nclass LeastConnectionsStrategy(BalancingStrategy):\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        return min(nodes, key=lambda n: n.get('active_conns', 0))\n\n\nclass IpHashStrategy(BalancingStrategy):\n    def select_node(self, nodes: list, request_context: dict):\n        if not nodes:\n            return None\n        client_ip = request_context.get('client_ip', '127.0.0.1')\n        h = sum(ord(ch) for ch in client_ip)\n        idx = h % len(nodes)\n        return nodes[idx]\n\n\nclass LoadBalancer:\n    def __init__(self, strategy: BalancingStrategy):\n        self.nodes = []\n        self.strategy = strategy\n\n    def add_node(self, node_dict: dict):\n        self.nodes.append(dict(node_dict))\n\n    def remove_node(self, node_id):\n        self.nodes = [n for n in self.nodes if n.get('id') != node_id]\n\n    def set_strategy(self, strategy: BalancingStrategy):\n        self.strategy = strategy\n\n    def route(self, request_context: dict):\n        return self.strategy.select_node(self.nodes, request_context)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "lb = LoadBalancer(RoundRobinStrategy()); lb.add_node({'id': 1, 'host': 's1', 'active_conns': 5}); lb.add_node({'id': 2, 'host': 's2', 'active_conns': 1})",
+        "input": "lb.route({})['id']",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "lb.route({})['id']",
+        "output": "2"
+      }
+    ]
   },
   {
     "id": 1352,
@@ -1819,7 +2549,21 @@
       "Устранение ветвистого switch/match чистыми функциями"
     ],
     "explanation": "Замена развесистого условного оператора таблицей чистых функций упрощает тестирование каждой стратегии изолированно и позволяет безопасно расширять список метрик.",
-    "code": "import math\n\ndef _strat_avg(values):\n    if not values:\n        return 0.0\n    return round(sum(values) / len(values), 2)\n\ndef _strat_sum(values):\n    if not values:\n        return 0.0\n    return round(sum(values), 2)\n\ndef _strat_p95(values):\n    if not values:\n        return 0.0\n    s = sorted(values)\n    idx = int(math.ceil(0.95 * len(s))) - 1\n    idx = max(0, min(idx, len(s) - 1))\n    return round(float(s[idx]), 2)\n\ndef _strat_max(values):\n    if not values:\n        return 0.0\n    return round(float(max(values)), 2)\n\ndef _strat_min(values):\n    if not values:\n        return 0.0\n    return round(float(min(values)), 2)\n\n\nclass MetricsAggregator:\n    def __init__(self):\n        self._strategies = {\n            'avg': _strat_avg,\n            'sum': _strat_sum,\n            'p95': _strat_p95,\n            'max': _strat_max,\n            'min': _strat_min\n        }\n\n    def register_metric(self, name: str, strategy_fn):\n        self._strategies[name.lower()] = strategy_fn\n\n    def compute(self, metric_name: str, values: list) -> float:\n        key = metric_name.lower()\n        if key not in self._strategies:\n            raise ValueError(f'Unknown metric: {metric_name}')\n        return self._strategies[key](values)\n"
+    "code": "import math\n\ndef _strat_avg(values):\n    if not values:\n        return 0.0\n    return round(sum(values) / len(values), 2)\n\ndef _strat_sum(values):\n    if not values:\n        return 0.0\n    return round(sum(values), 2)\n\ndef _strat_p95(values):\n    if not values:\n        return 0.0\n    s = sorted(values)\n    idx = int(math.ceil(0.95 * len(s))) - 1\n    idx = max(0, min(idx, len(s) - 1))\n    return round(float(s[idx]), 2)\n\ndef _strat_max(values):\n    if not values:\n        return 0.0\n    return round(float(max(values)), 2)\n\ndef _strat_min(values):\n    if not values:\n        return 0.0\n    return round(float(min(values)), 2)\n\n\nclass MetricsAggregator:\n    def __init__(self):\n        self._strategies = {\n            'avg': _strat_avg,\n            'sum': _strat_sum,\n            'p95': _strat_p95,\n            'max': _strat_max,\n            'min': _strat_min\n        }\n\n    def register_metric(self, name: str, strategy_fn):\n        self._strategies[name.lower()] = strategy_fn\n\n    def compute(self, metric_name: str, values: list) -> float:\n        key = metric_name.lower()\n        if key not in self._strategies:\n            raise ValueError(f'Unknown metric: {metric_name}')\n        return self._strategies[key](values)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "agg = MetricsAggregator()",
+        "input": "agg.compute('avg', nums)",
+        "output": "25.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "agg.compute('sum', nums)",
+        "output": "100.0"
+      }
+    ]
   },
   {
     "id": 1353,
@@ -1840,7 +2584,21 @@
       "Предотвращение утечек памяти через disposable-замыкание"
     ],
     "explanation": "Возврат функции отписки при подписке на события (паттерн Disposable/Subscription Token) гарантирует аккуратное освобождение ресурсов и устраняет утечки обработчиков.",
-    "code": "class EventBus:\n    def __init__(self):\n        self._subscribers = {}  # event_name -> list of handlers\n\n    def subscribe(self, event_name: str, handler_fn):\n        if event_name not in self._subscribers:\n            self._subscribers[event_name] = []\n        handlers = self._subscribers[event_name]\n        if handler_fn not in handlers:\n            handlers.append(handler_fn)\n\n        def unsubscribe():\n            if handler_fn in handlers:\n                handlers.remove(handler_fn)\n        return unsubscribe\n\n    def publish(self, event_name: str, payload: dict):\n        handlers = list(self._subscribers.get(event_name, []))\n        for h in handlers:\n            h(payload)\n\n    def listener_count(self, event_name: str) -> int:\n        return len(self._subscribers.get(event_name, []))\n\n    def clear(self):\n        self._subscribers.clear()\n"
+    "code": "class EventBus:\n    def __init__(self):\n        self._subscribers = {}  # event_name -> list of handlers\n\n    def subscribe(self, event_name: str, handler_fn):\n        if event_name not in self._subscribers:\n            self._subscribers[event_name] = []\n        handlers = self._subscribers[event_name]\n        if handler_fn not in handlers:\n            handlers.append(handler_fn)\n\n        def unsubscribe():\n            if handler_fn in handlers:\n                handlers.remove(handler_fn)\n        return unsubscribe\n\n    def publish(self, event_name: str, payload: dict):\n        handlers = list(self._subscribers.get(event_name, []))\n        for h in handlers:\n            h(payload)\n\n    def listener_count(self, event_name: str) -> int:\n        return len(self._subscribers.get(event_name, []))\n\n    def clear(self):\n        self._subscribers.clear()\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bus = EventBus(); bus.publish('order_placed', {'id': 101}); bus.publish('order_placed', {'id': 102})",
+        "input": "bus.listener_count('e')",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "bus = EventBus()",
+        "input": "bus.listener_count('unknown')",
+        "output": "0"
+      }
+    ]
   },
   {
     "id": 1354,
@@ -1861,7 +2619,15 @@
       "Изоляция сбоев подписчиков и сбор ошибок в AggregateBusError"
     ],
     "explanation": "В распределённых монолитах и шинах событий падение вспомогательного слушателя (например, сбора аналитики) не должно нарушать доставку уведомлений в критические сервисы.",
-    "code": "class PublicationError:\n    def __init__(self, handler_name, error_type, error_message):\n        self.handler_name = handler_name\n        self.error_type = error_type\n        self.error_message = error_message\n\n\nclass AggregateBusError(Exception):\n    def __init__(self, errors):\n        super().__init__(f'Bus encountered {len(errors)} errors')\n        self.errors = errors\n\n\nclass FaultTolerantEventBus:\n    def __init__(self):\n        self.listeners = {}\n\n    def subscribe(self, event_name, handler):\n        if event_name not in self.listeners:\n            self.listeners[event_name] = []\n        self.listeners[event_name].append(handler)\n\n    def publish(self, event_name, payload):\n        handlers = list(self.listeners.get(event_name, []))\n        success_count = 0\n        errors = []\n        for h in handlers:\n            try:\n                h(payload)\n                success_count += 1\n            except Exception as e:\n                h_name = getattr(h, '__name__', str(h))\n                errors.append(PublicationError(h_name, type(e).__name__, str(e)))\n        return (success_count, errors)\n\n    def publish_strict(self, event_name, payload):\n        success_count, errors = self.publish(event_name, payload)\n        if errors:\n            raise AggregateBusError(errors)\n        return success_count\n"
+    "code": "class PublicationError:\n    def __init__(self, handler_name, error_type, error_message):\n        self.handler_name = handler_name\n        self.error_type = error_type\n        self.error_message = error_message\n\n\nclass AggregateBusError(Exception):\n    def __init__(self, errors):\n        super().__init__(f'Bus encountered {len(errors)} errors')\n        self.errors = errors\n\n\nclass FaultTolerantEventBus:\n    def __init__(self):\n        self.listeners = {}\n\n    def subscribe(self, event_name, handler):\n        if event_name not in self.listeners:\n            self.listeners[event_name] = []\n        self.listeners[event_name].append(handler)\n\n    def publish(self, event_name, payload):\n        handlers = list(self.listeners.get(event_name, []))\n        success_count = 0\n        errors = []\n        for h in handlers:\n            try:\n                h(payload)\n                success_count += 1\n            except Exception as e:\n                h_name = getattr(h, '__name__', str(h))\n                errors.append(PublicationError(h_name, type(e).__name__, str(e)))\n        return (success_count, errors)\n\n    def publish_strict(self, event_name, payload):\n        success_count, errors = self.publish(event_name, payload)\n        if errors:\n            raise AggregateBusError(errors)\n        return success_count\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bus = FaultTolerantEventBus(); bus.subscribe('user_created', bad_sub); bus.subscribe('user_created', good_sub)",
+        "input": "bus.publish_strict('ev', {})",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1355,
@@ -1882,7 +2648,15 @@
       "Снимок коллекции подписчиков и защита от мутаций"
     ],
     "explanation": "Создание снимка (snapshot) коллекции слушателей перед началом рассылки защищает цикл от ConcurrentModificationError при динамической подписке и отписке во время обработки события.",
-    "code": "class SafeConcurrentObserverBus:\n    def __init__(self):\n        self._listeners = {}  # event -> list\n\n    def subscribe(self, event, fn):\n        if event not in self._listeners:\n            self._listeners[event] = []\n        self._listeners[event].append(fn)\n\n        def unsubscribe():\n            if event in self._listeners and fn in self._listeners[event]:\n                self._listeners[event].remove(fn)\n        return unsubscribe\n\n    def publish(self, event, payload):\n        if event not in self._listeners:\n            return\n        # Делаем защитный снимок списка слушателей\n        snapshot = list(self._listeners[event])\n        for fn in snapshot:\n            # Вызываем только если слушатель не был отписан в ходе текущего цикла\n            if fn in self._listeners.get(event, []):\n                fn(payload)\n"
+    "code": "class SafeConcurrentObserverBus:\n    def __init__(self):\n        self._listeners = {}  # event -> list\n\n    def subscribe(self, event, fn):\n        if event not in self._listeners:\n            self._listeners[event] = []\n        self._listeners[event].append(fn)\n\n        def unsubscribe():\n            if event in self._listeners and fn in self._listeners[event]:\n                self._listeners[event].remove(fn)\n        return unsubscribe\n\n    def publish(self, event, payload):\n        if event not in self._listeners:\n            return\n        # Делаем защитный снимок списка слушателей\n        snapshot = list(self._listeners[event])\n        for fn in snapshot:\n            # Вызываем только если слушатель не был отписан в ходе текущего цикла\n            if fn in self._listeners.get(event, []):\n                fn(payload)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bus = SafeConcurrentObserverBus(); bus.subscribe('ping', lambda p: calls.append('second')); bus.publish('ping', {})",
+        "input": "len(bus._listeners['e'])",
+        "output": "0"
+      }
+    ]
   },
   {
     "id": 1356,
@@ -1903,7 +2677,21 @@
       "Предикатная фильтрация сообщений и метод once"
     ],
     "explanation": "Поддержка wildcard-топиков и фильтрации предикатами переносит логику маршрутизации в инфраструктурный слой шины, избавляя подписчиков от ручной фильтрации нерелевантных сообщений.",
-    "code": "class AdvancedEventDispatcher:\n    def __init__(self):\n        self._subscriptions = []  # list of dicts\n\n    def subscribe(self, topic: str, handler_fn, predicate=None):\n        entry = {\n            'topic': topic,\n            'handler': handler_fn,\n            'predicate': predicate,\n            'once': False\n        }\n        self._subscriptions.append(entry)\n        def unsub():\n            if entry in self._subscriptions:\n                self._subscriptions.remove(entry)\n        return unsub\n\n    def subscribe_once(self, topic: str, handler_fn, predicate=None):\n        entry = {\n            'topic': topic,\n            'handler': handler_fn,\n            'predicate': predicate,\n            'once': True\n        }\n        self._subscriptions.append(entry)\n        def unsub():\n            if entry in self._subscriptions:\n                self._subscriptions.remove(entry)\n        return unsub\n\n    def _matches(self, sub_topic: str, pub_topic: str) -> bool:\n        if sub_topic == pub_topic:\n            return True\n        if sub_topic.endswith('.*'):\n            prefix = sub_topic[:-2]\n            return pub_topic.startswith(prefix + '.')\n        return False\n\n    def publish(self, topic: str, payload: dict):\n        to_remove = []\n        for sub in list(self._subscriptions):\n            if self._matches(sub['topic'], topic):\n                pred = sub['predicate']\n                if pred is not None:\n                    try:\n                        if not pred(payload):\n                            continue\n                    except Exception:\n                        continue\n                sub['handler'](payload)\n                if sub['once']:\n                    to_remove.append(sub)\n        for item in to_remove:\n            if item in self._subscriptions:\n                self._subscriptions.remove(item)\n\n    def active_subscribers_count(self, topic: str) -> int:\n        return sum(1 for s in self._subscriptions if s['topic'] == topic)\n"
+    "code": "class AdvancedEventDispatcher:\n    def __init__(self):\n        self._subscriptions = []  # list of dicts\n\n    def subscribe(self, topic: str, handler_fn, predicate=None):\n        entry = {\n            'topic': topic,\n            'handler': handler_fn,\n            'predicate': predicate,\n            'once': False\n        }\n        self._subscriptions.append(entry)\n        def unsub():\n            if entry in self._subscriptions:\n                self._subscriptions.remove(entry)\n        return unsub\n\n    def subscribe_once(self, topic: str, handler_fn, predicate=None):\n        entry = {\n            'topic': topic,\n            'handler': handler_fn,\n            'predicate': predicate,\n            'once': True\n        }\n        self._subscriptions.append(entry)\n        def unsub():\n            if entry in self._subscriptions:\n                self._subscriptions.remove(entry)\n        return unsub\n\n    def _matches(self, sub_topic: str, pub_topic: str) -> bool:\n        if sub_topic == pub_topic:\n            return True\n        if sub_topic.endswith('.*'):\n            prefix = sub_topic[:-2]\n            return pub_topic.startswith(prefix + '.')\n        return False\n\n    def publish(self, topic: str, payload: dict):\n        to_remove = []\n        for sub in list(self._subscriptions):\n            if self._matches(sub['topic'], topic):\n                pred = sub['predicate']\n                if pred is not None:\n                    try:\n                        if not pred(payload):\n                            continue\n                    except Exception:\n                        continue\n                sub['handler'](payload)\n                if sub['once']:\n                    to_remove.append(sub)\n        for item in to_remove:\n            if item in self._subscriptions:\n                self._subscriptions.remove(item)\n\n    def active_subscribers_count(self, topic: str) -> int:\n        return sum(1 for s in self._subscriptions if s['topic'] == topic)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bus = AdvancedEventDispatcher(); bus.subscribe('orders.*', lambda p: received.append(p['id'])); bus.publish('orders.created', {'id': 1})",
+        "input": "bus.active_subscribers_count('metric')",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "bus = AdvancedEventDispatcher(); bus.publish('alert', {'val': 50}); bus.publish('alert', {'val': 150})",
+        "input": "bus.active_subscribers_count('topic')",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1357,
@@ -1924,7 +2712,21 @@
       "Сбор телеметрии без искажения сигнатуры функции"
     ],
     "explanation": "Декораторы обязаны применять functools.wraps к функции-обёртке, чтобы сохранять имя, сигнатуру и документацию исходного метода для рефлексии и систем документирования API.",
-    "code": "import functools\n\ndef measured_service(metric_collector_list):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            try:\n                res = fn(*args, **kwargs)\n                metric_collector_list.append({\n                    'func_name': fn.__name__,\n                    'success': True,\n                    'result': res,\n                    'error': None\n                })\n                return res\n            except Exception as e:\n                metric_collector_list.append({\n                    'func_name': fn.__name__,\n                    'success': False,\n                    'result': None,\n                    'error': type(e).__name__\n                })\n                raise\n        return wrapper\n    return decorator\n"
+    "code": "import functools\n\ndef measured_service(metric_collector_list):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            try:\n                res = fn(*args, **kwargs)\n                metric_collector_list.append({\n                    'func_name': fn.__name__,\n                    'success': True,\n                    'result': res,\n                    'error': None\n                })\n                return res\n            except Exception as e:\n                metric_collector_list.append({\n                    'func_name': fn.__name__,\n                    'success': False,\n                    'result': None,\n                    'error': type(e).__name__\n                })\n                raise\n        return wrapper\n    return decorator\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "calculate_total.__name__",
+        "output": "'calculate_total'"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "calculate_total.__doc__",
+        "output": "'Calculates sum.'"
+      }
+    ]
   },
   {
     "id": 1358,
@@ -1945,7 +2747,21 @@
       "Последовательность auth -> rate_limit -> audit"
     ],
     "explanation": "Порядок наложения декораторов определяет последовательность фильтрации запроса: внешний декоратор выполняется первым, предотвращая расходование квот или лишнее логирование для неавторизованных запросов.",
-    "code": "import functools\n\ndef require_auth(valid_tokens):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            token = kwargs.get('token')\n            if token is None and args:\n                token = args[0]\n            if token not in valid_tokens:\n                raise PermissionError('Unauthorized')\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n\n\ndef rate_limited(max_calls):\n    def decorator(fn):\n        calls_count = [0]\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if calls_count[0] >= max_calls:\n                raise RuntimeError('Rate limit exceeded')\n            calls_count[0] += 1\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n\n\ndef audit_logged(audit_trail):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            audit_trail.append(f'INVOKE:{fn.__name__}')\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n"
+    "code": "import functools\n\ndef require_auth(valid_tokens):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            token = kwargs.get('token')\n            if token is None and args:\n                token = args[0]\n            if token not in valid_tokens:\n                raise PermissionError('Unauthorized')\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n\n\ndef rate_limited(max_calls):\n    def decorator(fn):\n        calls_count = [0]\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if calls_count[0] >= max_calls:\n                raise RuntimeError('Rate limit exceeded')\n            calls_count[0] += 1\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n\n\ndef audit_logged(audit_trail):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            audit_trail.append(f'INVOKE:{fn.__name__}')\n            return fn(*args, **kwargs)\n        return wrapper\n    return decorator\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "handler('secret-123', 1)",
+        "output": "'done_1'"
+      },
+      {
+        "kind": "var",
+        "setup": "audit = []",
+        "input": "audit",
+        "output": "['INVOKE:handler']"
+      }
+    ]
   },
   {
     "id": 1359,
@@ -1966,7 +2782,21 @@
       "Ручная инвалидация и статистика cache_info"
     ],
     "explanation": "Предоставление вспомогательных методов управления кэшем (cache_clear, invalidate, cache_info) делает поведение декоратора прозрачным и управляемым в рантайме.",
-    "code": "import functools\nfrom collections import OrderedDict\n\ndef custom_lru_cache(maxsize=128):\n    def decorator(fn):\n        cache = OrderedDict()\n        stats = {'hits': 0, 'misses': 0}\n\n        def _make_key(args, kwargs):\n            return (args, tuple(sorted(kwargs.items())))\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            key = _make_key(args, kwargs)\n            if key in cache:\n                stats['hits'] += 1\n                cache.move_to_end(key)\n                return cache[key]\n            stats['misses'] += 1\n            res = fn(*args, **kwargs)\n            cache[key] = res\n            cache.move_to_end(key)\n            if len(cache) > maxsize:\n                cache.popitem(last=False)\n            return res\n\n        def cache_clear():\n            cache.clear()\n            stats['hits'] = 0\n            stats['misses'] = 0\n\n        def cache_info():\n            return {\n                'hits': stats['hits'],\n                'misses': stats['misses'],\n                'size': len(cache),\n                'maxsize': maxsize\n            }\n\n        def invalidate(*args, **kwargs):\n            key = _make_key(args, kwargs)\n            if key in cache:\n                del cache[key]\n                return True\n            return False\n\n        wrapper.cache_clear = cache_clear\n        wrapper.cache_info = cache_info\n        wrapper.invalidate = invalidate\n        return wrapper\n    return decorator\n"
+    "code": "import functools\nfrom collections import OrderedDict\n\ndef custom_lru_cache(maxsize=128):\n    def decorator(fn):\n        cache = OrderedDict()\n        stats = {'hits': 0, 'misses': 0}\n\n        def _make_key(args, kwargs):\n            return (args, tuple(sorted(kwargs.items())))\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            key = _make_key(args, kwargs)\n            if key in cache:\n                stats['hits'] += 1\n                cache.move_to_end(key)\n                return cache[key]\n            stats['misses'] += 1\n            res = fn(*args, **kwargs)\n            cache[key] = res\n            cache.move_to_end(key)\n            if len(cache) > maxsize:\n                cache.popitem(last=False)\n            return res\n\n        def cache_clear():\n            cache.clear()\n            stats['hits'] = 0\n            stats['misses'] = 0\n\n        def cache_info():\n            return {\n                'hits': stats['hits'],\n                'misses': stats['misses'],\n                'size': len(cache),\n                'maxsize': maxsize\n            }\n\n        def invalidate(*args, **kwargs):\n            key = _make_key(args, kwargs)\n            if key in cache:\n                del cache[key]\n                return True\n            return False\n\n        wrapper.cache_clear = cache_clear\n        wrapper.cache_info = cache_info\n        wrapper.invalidate = invalidate\n        return wrapper\n    return decorator\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "fetch_user(1)",
+        "output": "{'uid': 1}"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "fetch_user(1)",
+        "output": "{'uid': 1}"
+      }
+    ]
   },
   {
     "id": 1360,
@@ -1987,7 +2817,21 @@
       "Инспекция сигнатуры через inspect.signature и очистка строк"
     ],
     "explanation": "Связывание аргументов через inspect.signature унифицирует обработку позиционных и ключевых параметров, позволяя строить надежные декларативные валидаторы.",
-    "code": "import functools\nimport inspect\n\ndef validate_params(**schema):\n    def decorator(fn):\n        sig = inspect.signature(fn)\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            bound = sig.bind(*args, **kwargs)\n            bound.apply_defaults()\n            arguments = bound.arguments\n\n            for name, rule in schema.items():\n                if name in arguments:\n                    val = arguments[name]\n                    if isinstance(rule, tuple):\n                        type_cls, validator = rule\n                        strip = False\n                    elif isinstance(rule, dict):\n                        type_cls = rule.get('type')\n                        validator = rule.get('validator')\n                        strip = rule.get('strip', False)\n                    else:\n                        continue\n\n                    if strip and isinstance(val, str):\n                        val = val.strip()\n                        arguments[name] = val\n\n                    if type_cls is not None and not isinstance(val, type_cls):\n                        raise TypeError(f'Invalid type for {name}')\n\n                    if validator is not None:\n                        try:\n                            ok = validator(val)\n                            if not ok:\n                                raise ValueError(f'Validation failed for {name}')\n                        except Exception as e:\n                            if isinstance(e, ValueError):\n                                raise\n                            raise ValueError(f'Validation failed for {name}') from e\n\n            return fn(*bound.args, **bound.kwargs)\n        return wrapper\n    return decorator\n"
+    "code": "import functools\nimport inspect\n\ndef validate_params(**schema):\n    def decorator(fn):\n        sig = inspect.signature(fn)\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            bound = sig.bind(*args, **kwargs)\n            bound.apply_defaults()\n            arguments = bound.arguments\n\n            for name, rule in schema.items():\n                if name in arguments:\n                    val = arguments[name]\n                    if isinstance(rule, tuple):\n                        type_cls, validator = rule\n                        strip = False\n                    elif isinstance(rule, dict):\n                        type_cls = rule.get('type')\n                        validator = rule.get('validator')\n                        strip = rule.get('strip', False)\n                    else:\n                        continue\n\n                    if strip and isinstance(val, str):\n                        val = val.strip()\n                        arguments[name] = val\n\n                    if type_cls is not None and not isinstance(val, type_cls):\n                        raise TypeError(f'Invalid type for {name}')\n\n                    if validator is not None:\n                        try:\n                            ok = validator(val)\n                            if not ok:\n                                raise ValueError(f'Validation failed for {name}')\n                        except Exception as e:\n                            if isinstance(e, ValueError):\n                                raise\n                            raise ValueError(f'Validation failed for {name}') from e\n\n            return fn(*bound.args, **bound.kwargs)\n        return wrapper\n    return decorator\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "res = create_user('  user@test.com  ', 25)",
+        "input": "res['email']",
+        "output": "'user@test.com'"
+      },
+      {
+        "kind": "var",
+        "setup": "res = create_user('  user@test.com  ', 25)",
+        "input": "res['age']",
+        "output": "25"
+      }
+    ]
   },
   {
     "id": 1361,
@@ -2008,7 +2852,21 @@
       "Защитное копирование кэша и проксирование через __getattr__"
     ],
     "explanation": "Объектный декоратор добавляет кэширование и защитное копирование поверх существующего репозитория без изменения его исходного кода и сигнатур интерфейса.",
-    "code": "class UserRepositoryWrapper:\n    def __init__(self, target_repo):\n        self.target_repo = target_repo\n        self._cache = {}\n        self.underlying_call_count = 0\n\n    def find_by_id(self, user_id):\n        if user_id in self._cache:\n            return dict(self._cache[user_id])\n        self.underlying_call_count += 1\n        res = self.target_repo.find_by_id(user_id)\n        if res is not None:\n            self._cache[user_id] = dict(res)\n            return dict(res)\n        return None\n\n    def save(self, user_dict):\n        self.underlying_call_count += 1\n        saved = self.target_repo.save(user_dict)\n        uid = saved.get('id')\n        if uid is not None:\n            self._cache[uid] = dict(saved)\n        return dict(saved)\n\n    def __getattr__(self, name):\n        return getattr(self.target_repo, name)\n"
+    "code": "class UserRepositoryWrapper:\n    def __init__(self, target_repo):\n        self.target_repo = target_repo\n        self._cache = {}\n        self.underlying_call_count = 0\n\n    def find_by_id(self, user_id):\n        if user_id in self._cache:\n            return dict(self._cache[user_id])\n        self.underlying_call_count += 1\n        res = self.target_repo.find_by_id(user_id)\n        if res is not None:\n            self._cache[user_id] = dict(res)\n            return dict(res)\n        return None\n\n    def save(self, user_dict):\n        self.underlying_call_count += 1\n        saved = self.target_repo.save(user_dict)\n        uid = saved.get('id')\n        if uid is not None:\n            self._cache[uid] = dict(saved)\n        return dict(saved)\n\n    def __getattr__(self, name):\n        return getattr(self.target_repo, name)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "wrapped = UserRepositoryWrapper(repo)",
+        "input": "wrapped.underlying_call_count",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "wrapped = UserRepositoryWrapper(repo); wrapped = UserRepositoryWrapper(repo); wrapped.save({'id': 2, 'name': 'Bob'})",
+        "input": "wrapped.find_by_id(2)['name']",
+        "output": "'Bob'"
+      }
+    ]
   },
   {
     "id": 1362,
@@ -2029,7 +2887,21 @@
       "Иммутабельность, равенство по значению и инварианты валют"
     ],
     "explanation": "Объект-значение (Value Object) в DDD определяется исключительно своими атрибутами, не имеет уникального идентификатора и обязан быть неизменяемым (immutable).",
-    "code": "class Money:\n    def __init__(self, amount_cents: int, currency: str = 'RUB'):\n        if not isinstance(amount_cents, int) or isinstance(amount_cents, bool):\n            raise ValueError('Amount must be non-negative integer cents')\n        if amount_cents < 0:\n            raise ValueError('Amount must be non-negative integer cents')\n        if not isinstance(currency, str) or len(currency.strip()) != 3:\n            raise ValueError('Invalid currency code')\n        curr = currency.strip().upper()\n        if not curr.isalpha():\n            raise ValueError('Invalid currency code')\n\n        super().__setattr__('_amount_cents', amount_cents)\n        super().__setattr__('_currency', curr)\n\n    @property\n    def amount_cents(self) -> int:\n        return self._amount_cents\n\n    @property\n    def currency(self) -> str:\n        return self._currency\n\n    def __setattr__(self, name, value):\n        raise AttributeError('Money is immutable')\n\n    def __eq__(self, other):\n        if not isinstance(other, Money):\n            return False\n        return self._amount_cents == other._amount_cents and self._currency == other._currency\n\n    def __hash__(self):\n        return hash((self._amount_cents, self._currency))\n\n    def add(self, other: 'Money') -> 'Money':\n        if not isinstance(other, Money) or self._currency != other._currency:\n            raise ValueError('Currency mismatch')\n        return Money(self._amount_cents + other._amount_cents, self._currency)\n\n    def subtract(self, other: 'Money') -> 'Money':\n        if not isinstance(other, Money) or self._currency != other._currency:\n            raise ValueError('Currency mismatch')\n        if self._amount_cents < other._amount_cents:\n            raise ValueError('Insufficient funds')\n        return Money(self._amount_cents - other._amount_cents, self._currency)\n\n    def format(self) -> str:\n        return f'{self._amount_cents / 100:.2f} {self._currency}'\n"
+    "code": "class Money:\n    def __init__(self, amount_cents: int, currency: str = 'RUB'):\n        if not isinstance(amount_cents, int) or isinstance(amount_cents, bool):\n            raise ValueError('Amount must be non-negative integer cents')\n        if amount_cents < 0:\n            raise ValueError('Amount must be non-negative integer cents')\n        if not isinstance(currency, str) or len(currency.strip()) != 3:\n            raise ValueError('Invalid currency code')\n        curr = currency.strip().upper()\n        if not curr.isalpha():\n            raise ValueError('Invalid currency code')\n\n        super().__setattr__('_amount_cents', amount_cents)\n        super().__setattr__('_currency', curr)\n\n    @property\n    def amount_cents(self) -> int:\n        return self._amount_cents\n\n    @property\n    def currency(self) -> str:\n        return self._currency\n\n    def __setattr__(self, name, value):\n        raise AttributeError('Money is immutable')\n\n    def __eq__(self, other):\n        if not isinstance(other, Money):\n            return False\n        return self._amount_cents == other._amount_cents and self._currency == other._currency\n\n    def __hash__(self):\n        return hash((self._amount_cents, self._currency))\n\n    def add(self, other: 'Money') -> 'Money':\n        if not isinstance(other, Money) or self._currency != other._currency:\n            raise ValueError('Currency mismatch')\n        return Money(self._amount_cents + other._amount_cents, self._currency)\n\n    def subtract(self, other: 'Money') -> 'Money':\n        if not isinstance(other, Money) or self._currency != other._currency:\n            raise ValueError('Currency mismatch')\n        if self._amount_cents < other._amount_cents:\n            raise ValueError('Insufficient funds')\n        return Money(self._amount_cents - other._amount_cents, self._currency)\n\n    def format(self) -> str:\n        return f'{self._amount_cents / 100:.2f} {self._currency}'\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "m1 = Money(15050, 'RUB')",
+        "input": "m1.format()",
+        "output": "'150.50 RUB'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "m1.amount_cents",
+        "output": "15050"
+      }
+    ]
   },
   {
     "id": 1363,
@@ -2050,7 +2922,21 @@
       "Идентичность строго по уникальному ID при мутабельном состоянии"
     ],
     "explanation": "Сущность (Entity) в DDD характеризуется устойчивой идентичностью, проходящей сквозь различные состояния жизненного цикла. Идентичность определяется уникальным ID, а не снимком текущих атрибутов.",
-    "code": "class Customer:\n    def __init__(self, customer_id: int, full_name: str, email: str, is_active: bool = True):\n        if not isinstance(customer_id, int) or isinstance(customer_id, bool) or customer_id <= 0:\n            raise ValueError('Invalid customer ID')\n        if not isinstance(email, str) or '@' not in email:\n            raise ValueError('Invalid email')\n        self._customer_id = customer_id\n        self.full_name = full_name\n        self.email = email\n        self.is_active = is_active\n\n    @property\n    def customer_id(self) -> int:\n        return self._customer_id\n\n    def update_profile(self, full_name: str, email: str):\n        if not isinstance(email, str) or '@' not in email:\n            raise ValueError('Invalid email')\n        self.full_name = full_name\n        self.email = email\n\n    def deactivate(self):\n        self.is_active = False\n\n    def __eq__(self, other):\n        if not isinstance(other, Customer):\n            return False\n        return self._customer_id == other._customer_id\n\n    def __hash__(self):\n        return hash(self._customer_id)\n"
+    "code": "class Customer:\n    def __init__(self, customer_id: int, full_name: str, email: str, is_active: bool = True):\n        if not isinstance(customer_id, int) or isinstance(customer_id, bool) or customer_id <= 0:\n            raise ValueError('Invalid customer ID')\n        if not isinstance(email, str) or '@' not in email:\n            raise ValueError('Invalid email')\n        self._customer_id = customer_id\n        self.full_name = full_name\n        self.email = email\n        self.is_active = is_active\n\n    @property\n    def customer_id(self) -> int:\n        return self._customer_id\n\n    def update_profile(self, full_name: str, email: str):\n        if not isinstance(email, str) or '@' not in email:\n            raise ValueError('Invalid email')\n        self.full_name = full_name\n        self.email = email\n\n    def deactivate(self):\n        self.is_active = False\n\n    def __eq__(self, other):\n        if not isinstance(other, Customer):\n            return False\n        return self._customer_id == other._customer_id\n\n    def __hash__(self):\n        return hash(self._customer_id)\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "c1 = Customer(1, 'Alice Smith', 'alice@test.com'); c2 = Customer(1, 'Alice Jones', 'new_alice@test.com', is_active=False)",
+        "input": "c1",
+        "output": "Customer(1, 'Alice Jones', 'new_alice@test.com', is_active=False)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "len({c1, c2})",
+        "output": "1"
+      }
+    ]
   },
   {
     "id": 1364,
@@ -2071,7 +2957,21 @@
       "Защита внутренних коллекций и валидация лимита элементов"
     ],
     "explanation": "Корень агрегата (Aggregate Root) служит единственной точкой входа для модификации группы связанных сущностей, гарантируя непрерывную целостность бизнес-инвариантов.",
-    "code": "class OrderItem:\n    def __init__(self, product_id: int, unit_price: float, quantity: int):\n        if unit_price <= 0 or quantity <= 0:\n            raise ValueError('Invalid price or quantity')\n        self.product_id = product_id\n        self.unit_price = unit_price\n        self.quantity = quantity\n\n    @property\n    def subtotal(self) -> float:\n        return self.unit_price * self.quantity\n\n\nclass OrderAggregate:\n    def __init__(self, order_id: int, max_items_limit: int = 10):\n        self._order_id = order_id\n        self._max_items_limit = max_items_limit\n        self._items = []\n        self._status = 'DRAFT'\n\n    @property\n    def order_id(self) -> int:\n        return self._order_id\n\n    @property\n    def status(self) -> str:\n        return self._status\n\n    @property\n    def items(self) -> list:\n        return [OrderItem(it.product_id, it.unit_price, it.quantity) for it in self._items]\n\n    @property\n    def total_amount(self) -> float:\n        return round(sum(it.subtotal for it in self._items), 2)\n\n    def add_item(self, product_id: int, unit_price: float, quantity: int):\n        if self._status != 'DRAFT':\n            raise ValueError('Order is not in draft status')\n        if quantity <= 0 or unit_price <= 0:\n            raise ValueError('Invalid price or quantity')\n\n        current_qty = sum(it.quantity for it in self._items)\n        if current_qty + quantity > self._max_items_limit:\n            raise ValueError('Order items limit exceeded')\n\n        for it in self._items:\n            if it.product_id == product_id:\n                it.quantity += quantity\n                return\n        self._items.append(OrderItem(product_id, unit_price, quantity))\n\n    def submit(self):\n        if self._status != 'DRAFT':\n            raise ValueError('Order is not in draft status')\n        if not self._items:\n            raise ValueError('Cannot submit empty order')\n        self._status = 'SUBMITTED'\n"
+    "code": "class OrderItem:\n    def __init__(self, product_id: int, unit_price: float, quantity: int):\n        if unit_price <= 0 or quantity <= 0:\n            raise ValueError('Invalid price or quantity')\n        self.product_id = product_id\n        self.unit_price = unit_price\n        self.quantity = quantity\n\n    @property\n    def subtotal(self) -> float:\n        return self.unit_price * self.quantity\n\n\nclass OrderAggregate:\n    def __init__(self, order_id: int, max_items_limit: int = 10):\n        self._order_id = order_id\n        self._max_items_limit = max_items_limit\n        self._items = []\n        self._status = 'DRAFT'\n\n    @property\n    def order_id(self) -> int:\n        return self._order_id\n\n    @property\n    def status(self) -> str:\n        return self._status\n\n    @property\n    def items(self) -> list:\n        return [OrderItem(it.product_id, it.unit_price, it.quantity) for it in self._items]\n\n    @property\n    def total_amount(self) -> float:\n        return round(sum(it.subtotal for it in self._items), 2)\n\n    def add_item(self, product_id: int, unit_price: float, quantity: int):\n        if self._status != 'DRAFT':\n            raise ValueError('Order is not in draft status')\n        if quantity <= 0 or unit_price <= 0:\n            raise ValueError('Invalid price or quantity')\n\n        current_qty = sum(it.quantity for it in self._items)\n        if current_qty + quantity > self._max_items_limit:\n            raise ValueError('Order items limit exceeded')\n\n        for it in self._items:\n            if it.product_id == product_id:\n                it.quantity += quantity\n                return\n        self._items.append(OrderItem(product_id, unit_price, quantity))\n\n    def submit(self):\n        if self._status != 'DRAFT':\n            raise ValueError('Order is not in draft status')\n        if not self._items:\n            raise ValueError('Cannot submit empty order')\n        self._status = 'SUBMITTED'\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "order = OrderAggregate(order_id=101, max_items_limit=5); order.add_item(product_id=1, unit_price=100.0, quantity=2); order.add_item(product_id=2, unit_price=50.0, quantity=1)",
+        "input": "order.total_amount",
+        "output": "250.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "len(order.items)",
+        "output": "2"
+      }
+    ]
   },
   {
     "id": 1365,
@@ -2092,7 +2992,21 @@
       "Координация межагрегатной транзакции со списанием и зачислением"
     ],
     "explanation": "Доменный сервис (Domain Service) реализует чистую доменную логику, которая по смыслу связывает несколько корней агрегатов и не содержит побочных эффектов ввода-вывода или сохранения в БД.",
-    "code": "class BankAccountAggregate:\n    def __init__(self, account_id: str, balance_cents: int, is_frozen: bool = False):\n        if balance_cents < 0:\n            raise ValueError('Initial balance cannot be negative')\n        self.account_id = account_id\n        self._balance_cents = balance_cents\n        self.is_frozen = is_frozen\n\n    @property\n    def balance_cents(self) -> int:\n        return self._balance_cents\n\n    def deposit(self, amount_cents: int):\n        if self.is_frozen:\n            raise ValueError('Account is frozen')\n        if amount_cents <= 0:\n            raise ValueError('Deposit amount must be positive')\n        self._balance_cents += amount_cents\n\n    def withdraw(self, amount_cents: int):\n        if self.is_frozen:\n            raise ValueError('Account is frozen')\n        if amount_cents <= 0:\n            raise ValueError('Withdrawal amount must be positive')\n        if self._balance_cents < amount_cents:\n            raise ValueError('Insufficient balance')\n        self._balance_cents -= amount_cents\n\n\nclass TransferDomainService:\n    def transfer(self, source_acc: BankAccountAggregate, target_acc: BankAccountAggregate, amount_cents: int, fee_cents: int = 0):\n        if amount_cents <= 0:\n            raise ValueError('Transfer amount must be positive')\n        if fee_cents < 0:\n            raise ValueError('Fee must be non-negative')\n        if source_acc.account_id == target_acc.account_id:\n            raise ValueError('Cannot transfer to same account')\n\n        total_deduction = amount_cents + fee_cents\n        source_acc.withdraw(total_deduction)\n        try:\n            target_acc.deposit(amount_cents)\n        except Exception:\n            # Компенсирующий возврат при ошибке зачисления\n            source_acc.deposit(total_deduction)\n            raise\n\n        return {\n            'source_id': source_acc.account_id,\n            'target_id': target_acc.account_id,\n            'amount': amount_cents,\n            'fee': fee_cents,\n            'status': 'COMPLETED'\n        }\n"
+    "code": "class BankAccountAggregate:\n    def __init__(self, account_id: str, balance_cents: int, is_frozen: bool = False):\n        if balance_cents < 0:\n            raise ValueError('Initial balance cannot be negative')\n        self.account_id = account_id\n        self._balance_cents = balance_cents\n        self.is_frozen = is_frozen\n\n    @property\n    def balance_cents(self) -> int:\n        return self._balance_cents\n\n    def deposit(self, amount_cents: int):\n        if self.is_frozen:\n            raise ValueError('Account is frozen')\n        if amount_cents <= 0:\n            raise ValueError('Deposit amount must be positive')\n        self._balance_cents += amount_cents\n\n    def withdraw(self, amount_cents: int):\n        if self.is_frozen:\n            raise ValueError('Account is frozen')\n        if amount_cents <= 0:\n            raise ValueError('Withdrawal amount must be positive')\n        if self._balance_cents < amount_cents:\n            raise ValueError('Insufficient balance')\n        self._balance_cents -= amount_cents\n\n\nclass TransferDomainService:\n    def transfer(self, source_acc: BankAccountAggregate, target_acc: BankAccountAggregate, amount_cents: int, fee_cents: int = 0):\n        if amount_cents <= 0:\n            raise ValueError('Transfer amount must be positive')\n        if fee_cents < 0:\n            raise ValueError('Fee must be non-negative')\n        if source_acc.account_id == target_acc.account_id:\n            raise ValueError('Cannot transfer to same account')\n\n        total_deduction = amount_cents + fee_cents\n        source_acc.withdraw(total_deduction)\n        try:\n            target_acc.deposit(amount_cents)\n        except Exception:\n            # Компенсирующий возврат при ошибке зачисления\n            source_acc.deposit(total_deduction)\n            raise\n\n        return {\n            'source_id': source_acc.account_id,\n            'target_id': target_acc.account_id,\n            'amount': amount_cents,\n            'fee': fee_cents,\n            'status': 'COMPLETED'\n        }\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "acc1 = BankAccountAggregate('acc-1', 10000)",
+        "input": "acc1.balance_cents",
+        "output": "6900"
+      },
+      {
+        "kind": "var",
+        "setup": "acc2 = BankAccountAggregate('acc-2', 5000)",
+        "input": "acc2.balance_cents",
+        "output": "8000"
+      }
+    ]
   },
   {
     "id": 1366,
@@ -2113,7 +3027,21 @@
       "Сбор и извлечение доменных событий без побочных эффектов"
     ],
     "explanation": "Накопление доменных событий внутри агрегата изолирует домен от сетевых протоколов: агрегат фиксирует факт произошедшего бизнес-события, а публикация происходит на уровне инфраструктуры после успешной фиксации транзакции.",
-    "code": "import datetime\n\nclass DomainEvent:\n    def __init__(self, event_type: str, payload: dict, occurred_at: str = '2026-01-01T00:00:00Z'):\n        self.event_type = event_type\n        self.payload = payload\n        self.occurred_at = occurred_at\n\n\nclass UserAccountAggregate:\n    def __init__(self, user_id: int, email: str, role: str = 'user'):\n        self.user_id = user_id\n        self.email = email\n        self.role = role\n        self._domain_events = []\n        self._record_event('UserRegistered', {'user_id': user_id, 'email': email})\n\n    def _record_event(self, event_type: str, payload: dict):\n        self._domain_events.append(DomainEvent(event_type, payload))\n\n    def change_email(self, new_email: str):\n        if '@' not in new_email:\n            raise ValueError('Invalid email')\n        if new_email != self.email:\n            old = self.email\n            self.email = new_email\n            self._record_event('UserEmailChanged', {'user_id': self.user_id, 'old_email': old, 'new_email': new_email})\n\n    def promote_to_admin(self):\n        if self.role != 'admin':\n            self.role = 'admin'\n            self._record_event('UserPromotedToAdmin', {'user_id': self.user_id})\n\n    def collect_domain_events(self):\n        events = list(self._domain_events)\n        self._domain_events.clear()\n        return events\n"
+    "code": "import datetime\n\nclass DomainEvent:\n    def __init__(self, event_type: str, payload: dict, occurred_at: str = '2026-01-01T00:00:00Z'):\n        self.event_type = event_type\n        self.payload = payload\n        self.occurred_at = occurred_at\n\n\nclass UserAccountAggregate:\n    def __init__(self, user_id: int, email: str, role: str = 'user'):\n        self.user_id = user_id\n        self.email = email\n        self.role = role\n        self._domain_events = []\n        self._record_event('UserRegistered', {'user_id': user_id, 'email': email})\n\n    def _record_event(self, event_type: str, payload: dict):\n        self._domain_events.append(DomainEvent(event_type, payload))\n\n    def change_email(self, new_email: str):\n        if '@' not in new_email:\n            raise ValueError('Invalid email')\n        if new_email != self.email:\n            old = self.email\n            self.email = new_email\n            self._record_event('UserEmailChanged', {'user_id': self.user_id, 'old_email': old, 'new_email': new_email})\n\n    def promote_to_admin(self):\n        if self.role != 'admin':\n            self.role = 'admin'\n            self._record_event('UserPromotedToAdmin', {'user_id': self.user_id})\n\n    def collect_domain_events(self):\n        events = list(self._domain_events)\n        self._domain_events.clear()\n        return events\n",
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "u = UserAccountAggregate(10, 'u10@test.com')",
+        "input": "len(u.collect_domain_events())",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "u = UserAccountAggregate(1, 'a@b.com'); u.collect_domain_events(); u.change_email('new@b.com')",
+        "input": "len(u.collect_domain_events())",
+        "output": "0"
+      }
+    ]
   },
   {
     "id": 1367,
@@ -2134,6 +3062,20 @@
       "Трансляция легаси-структур в чистую доменную модель"
     ],
     "explanation": "Антикоррупционный слой (ACL) транслирует чужеродные схемы данных, типы и протоколы внешних подсистем в чистую модель предметной области, защищая внутренний домен от деградации.",
-    "code": "class DomainPaymentRecord:\n    def __init__(self, transaction_id: str, amount_cents: int, currency: str, status: str, is_final: bool):\n        self.transaction_id = transaction_id\n        self.amount_cents = amount_cents\n        self.currency = currency\n        self.status = status\n        self.is_final = is_final\n\n    def __eq__(self, other):\n        if not isinstance(other, DomainPaymentRecord):\n            return False\n        return (self.transaction_id == other.transaction_id and\n                self.amount_cents == other.amount_cents and\n                self.currency == other.currency and\n                self.status == other.status and\n                self.is_final == other.is_final)\n\n\nclass LegacyBillingAdapter:\n    STATUS_MAP = {\n        1: 'PAID',\n        2: 'PENDING',\n        3: 'FAILED'\n    }\n\n    CURRENCY_MAP = {\n        '$': 'USD',\n        '€': 'EUR',\n        '₽': 'RUB'\n    }\n\n    def translate_payment(self, raw_payload: dict) -> DomainPaymentRecord:\n        if not isinstance(raw_payload, dict):\n            raise ValueError('Corrupted legacy payload')\n\n        tx_id = raw_payload.get('TxId')\n        if not tx_id:\n            raise ValueError('Corrupted legacy payload')\n\n        raw_amount = raw_payload.get('AmountValue')\n        if raw_amount is None:\n            raise ValueError('Corrupted legacy payload')\n        try:\n            amount_cents = int(round(float(raw_amount) * 100))\n            if amount_cents < 0:\n                raise ValueError('Negative amount')\n        except Exception as e:\n            raise ValueError('Corrupted legacy payload') from e\n\n        raw_curr = raw_payload.get('CurrencySign') or raw_payload.get('CurrencyCode')\n        if not raw_curr:\n            raise ValueError('Corrupted legacy payload')\n        currency = self.CURRENCY_MAP.get(str(raw_curr).strip(), str(raw_curr).strip().upper())\n        if len(currency) != 3:\n            raise ValueError('Corrupted legacy payload')\n\n        raw_status = raw_payload.get('TxStatusId')\n        if raw_status not in self.STATUS_MAP:\n            raise ValueError('Unknown legacy status')\n        status = self.STATUS_MAP[raw_status]\n        is_final = status in ('PAID', 'FAILED')\n\n        return DomainPaymentRecord(\n            transaction_id=str(tx_id),\n            amount_cents=amount_cents,\n            currency=currency,\n            status=status,\n            is_final=is_final\n        )\n"
+    "code": "class DomainPaymentRecord:\n    def __init__(self, transaction_id: str, amount_cents: int, currency: str, status: str, is_final: bool):\n        self.transaction_id = transaction_id\n        self.amount_cents = amount_cents\n        self.currency = currency\n        self.status = status\n        self.is_final = is_final\n\n    def __eq__(self, other):\n        if not isinstance(other, DomainPaymentRecord):\n            return False\n        return (self.transaction_id == other.transaction_id and\n                self.amount_cents == other.amount_cents and\n                self.currency == other.currency and\n                self.status == other.status and\n                self.is_final == other.is_final)\n\n\nclass LegacyBillingAdapter:\n    STATUS_MAP = {\n        1: 'PAID',\n        2: 'PENDING',\n        3: 'FAILED'\n    }\n\n    CURRENCY_MAP = {\n        '$': 'USD',\n        '€': 'EUR',\n        '₽': 'RUB'\n    }\n\n    def translate_payment(self, raw_payload: dict) -> DomainPaymentRecord:\n        if not isinstance(raw_payload, dict):\n            raise ValueError('Corrupted legacy payload')\n\n        tx_id = raw_payload.get('TxId')\n        if not tx_id:\n            raise ValueError('Corrupted legacy payload')\n\n        raw_amount = raw_payload.get('AmountValue')\n        if raw_amount is None:\n            raise ValueError('Corrupted legacy payload')\n        try:\n            amount_cents = int(round(float(raw_amount) * 100))\n            if amount_cents < 0:\n                raise ValueError('Negative amount')\n        except Exception as e:\n            raise ValueError('Corrupted legacy payload') from e\n\n        raw_curr = raw_payload.get('CurrencySign') or raw_payload.get('CurrencyCode')\n        if not raw_curr:\n            raise ValueError('Corrupted legacy payload')\n        currency = self.CURRENCY_MAP.get(str(raw_curr).strip(), str(raw_curr).strip().upper())\n        if len(currency) != 3:\n            raise ValueError('Corrupted legacy payload')\n\n        raw_status = raw_payload.get('TxStatusId')\n        if raw_status not in self.STATUS_MAP:\n            raise ValueError('Unknown legacy status')\n        status = self.STATUS_MAP[raw_status]\n        is_final = status in ('PAID', 'FAILED')\n\n        return DomainPaymentRecord(\n            transaction_id=str(tx_id),\n            amount_cents=amount_cents,\n            currency=currency,\n            status=status,\n            is_final=is_final\n        )\n",
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "adapter = LegacyBillingAdapter(); raw = {'TxId': 'TX-901', 'AmountValue': '120.50', 'CurrencySign': '$', 'TxStatusId': 1}; rec = adapter.translate_payment(raw)",
+        "input": "rec.transaction_id",
+        "output": "'TX-901'"
+      },
+      {
+        "kind": "var",
+        "setup": "adapter = LegacyBillingAdapter(); raw = {'TxId': 'TX-901', 'AmountValue': '120.50', 'CurrencySign': '$', 'TxStatusId': 1}; rec = adapter.translate_payment(raw)",
+        "input": "rec.amount_cents",
+        "output": "12050"
+      }
+    ]
   }
 ]
