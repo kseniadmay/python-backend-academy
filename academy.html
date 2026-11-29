@@ -60823,7 +60823,7 @@ function collectDueNotesQueue(){
 
   const forcedId = (typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.forcedNoteId && typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]) ? cardsHubState.forcedNoteId : null;
 
-  if(forcedId && isNoteAllowedInSrsQueue(forcedId)){
+  if(forcedId){
 
     return [Object.assign({}, (typeof getNoteSrsInfo === 'function' ? getNoteSrsInfo(forcedId) : null) || { noteId: forcedId, step: 0, interval: 1, nextInterval: 3, jumpInterval: 7, isDue: true }, {
 
@@ -61719,7 +61719,7 @@ window.buildSrsDeckContextBarHTML = buildSrsDeckContextBarHTML;
 function findOwnerNoteForDeckId(deckIdOrKey){
   if(!deckIdOrKey) return null;
   const rawId = String(deckIdOrKey).split(':')[0].trim();
-  const baseId = rawId.split('@')[0];
+  const baseId = rawId.includes('@') ? rawId : rawId.split('@')[0];
 
   // 1. Если колода открыта в контексте навыка pySkillViewState
   if(typeof pySkillViewState !== 'undefined' && pySkillViewState && pySkillViewState.kId && typeof pySkillViewState.sid !== 'undefined'){
@@ -67246,9 +67246,6 @@ function applyPrivateProfile(profile){
   window.__noteTierCache = null;
   window.__dueCardsQueueMemo = null;
   window.__thermoCooldownMemo = null;
-  if(typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.forcedNoteId && !isNoteAllowedInSrsQueue(cardsHubState.forcedNoteId)){
-    cardsHubState.forcedNoteId = null;
-  }
   if(typeof cardsHubState !== 'undefined' && cardsHubState && Array.isArray(cardsHubState.dueQueue) && cardsHubState.dueQueue.length > 0){
     cardsHubState.dueQueue = cardsHubState.dueQueue.filter(item => item && isDeckAllowedInSrsQueue(item.deckId, item.deckId + ':' + item.cardIdx));
     if(cardsHubState.duePos >= cardsHubState.dueQueue.length){
@@ -74767,7 +74764,7 @@ function viewNotesSrsHub(noteSrsStats){
   const dueQueue = (stats.dueNotes || []).filter(item => item && isNoteAllowedInSrsQueue(item.noteId));
 
   const forcedId = cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
-  const allowedForcedId = forcedId && isNoteAllowedInSrsQueue(forcedId) ? forcedId : null;
+  const allowedForcedId = forcedId;
 
   const activeQueue = allowedForcedId
     ? [Object.assign({}, getNoteSrsInfo(allowedForcedId) || { noteId: allowedForcedId, step: 0, interval: 1, nextInterval: 3, jumpInterval: 7, isDue: true }, {
