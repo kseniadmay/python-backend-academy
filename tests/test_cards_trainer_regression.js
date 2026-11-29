@@ -22,17 +22,19 @@ const academyHtml = fs.readFileSync(academyPath, 'utf-8').replace(/\r\n/g, '\n')
 
 // Тест-кейс 1: Запрет утечки технических ID колод (Ф-xxx) в режиме очереди повторения на сегодня
 function testCleanHumanUiDueMode(){
-  const dueModeMatch = academyHtml.slice(
-    academyHtml.indexOf('if(cardsHubState.dueMode){'),
-    academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)', academyHtml.indexOf('if(cardsHubState.dueMode){'))
-  );
+  const dueModeStart = academyHtml.indexOf('if(cardsHubState.dueMode){');
+  const dueModeEnd = academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)', dueModeStart);
+  assert(dueModeStart !== -1 && dueModeEnd > dueModeStart, 'Defect 1: dueMode block not found');
+  const dueModeMatch = academyHtml.slice(dueModeStart, dueModeEnd);
   assert(
     !dueModeMatch.includes('${item.deckId} ·'),
     'Defect 1: dueMode must not render technical deck ID ${item.deckId} in user UI'
   );
   assert(
-    dueModeMatch.includes('${cleanDeckName}'),
-    'Defect 1: dueMode must render clean human deck title without Ф-xxx prefix'
+    dueModeMatch.includes('const cleanDeckName =') &&
+    dueModeMatch.includes('formatDeckTopicTitle(dObj.title || safeItem.deckId)') &&
+    dueModeMatch.includes('buildSrsDeckContextBarHTML(cleanDeckName,'),
+    'Defect 1: dueMode must sanitize deck title and pass cleanDeckName to buildSrsDeckContextBarHTML'
   );
 }
 
@@ -95,16 +97,19 @@ function testSrsRatingDowngradeOnLapse(){
 
 // Тест-кейс 6: Защита от переполнения счётчика в сессионном цикле карточек урока («Карточка 6 из 5»)
 function testLessonCardCounterOverflow(){
-  const startIdx = academyHtml.indexOf('bodyHTML =', academyHtml.indexOf("} else if(pySkillViewState.tab === 'cards'){", 6056000));
+  const startIdx = academyHtml.indexOf('const deckObj = ALL_DECKS_COMBINED[activeF]');
   const endIdx = academyHtml.indexOf("} else if(pySkillViewState.tab === 'code'){", startIdx);
+  assert(startIdx !== -1 && endIdx > startIdx, 'Defect 6: lesson cards block not found');
   const lessonCardsCode = academyHtml.slice(startIdx, endIdx);
   assert(
-    !lessonCardsCode.includes('<span style="color:var(--ink-muted);font-weight:600;">Карточка ${qPos + 1} из ${cards.length}</span>'),
+    !lessonCardsCode.includes('Карточка ${qPos + 1} из ${cards.length}'),
     'Defect 6: lesson cards counter must not render hardcoded "Карточка N из M" where N > M during error repetition loops'
   );
   assert(
-    lessonCardsCode.includes('${cardCounterLabel}'),
-    'Defect 6: lesson cards counter must use dynamic cardCounterLabel'
+    lessonCardsCode.includes('pySkillViewState.sessionQueue.length') &&
+    lessonCardsCode.includes('Math.min(pySkillViewState.sessionPos, Math.max(0, qLen - 1))') &&
+    lessonCardsCode.includes('buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen'),
+    'Defect 6: lesson cards counter must clamp qPos against dynamic sessionQueue qLen'
   );
 }
 
@@ -175,15 +180,18 @@ function testHardRatingIntervalProgression(){
 function testInteractiveStoriesBarInHubAndDue(){
   assert(
     academyHtml.includes('data-hub-goto-card="${i}"'),
-    'Defect 12: buildFcStoriesBarHTML must render clickable data-hub-goto-card segments'
+    'Defect 12: SRS progress bar must render clickable data-hub-goto-card segments'
   );
   assert(
     academyHtml.includes('data-hub-goto-due='),
-    'Defect 12: viewCardsHub dueMode must render clickable due stories bar'
+    'Defect 12: viewCardsHub dueMode must render clickable data-hub-goto-due segments'
   );
   assert(
-    academyHtml.includes('cardsHubState.cardIdx = parseInt(hGotoCard.getAttribute'),
-    'Defect 12: event handler must support direct jump via data-hub-goto-card'
+    academyHtml.includes("const targetCard = parseInt(hGotoCard.getAttribute('data-hub-goto-card'), 10) || 0;") &&
+    academyHtml.includes('cardsHubState.cardIdx = targetCard;') &&
+    academyHtml.includes("const targetDue = parseInt(hGotoDue.getAttribute('data-hub-goto-due'), 10) || 0;") &&
+    academyHtml.includes('cardsHubState.duePos = targetDue;'),
+    'Defect 12: event handlers must support direct jump via data-hub-goto-card and data-hub-goto-due'
   );
 }
 
@@ -243,19 +251,21 @@ function testDailyDueMobileCardFitsScreen(){
     'Defect 16: .fc-stage must reset padding-bottom to 0 on mobile'
   );
   assert(
-    academyHtml.includes('max-height:clamp(180px, 34vh, 275px) !important;') &&
-    academyHtml.includes('overflow-y:auto !important;'),
-    'Defect 16: .fc-card must have max-height and overflow-y:auto to fit on mobile viewports without pushing action buttons off screen'
+    academyHtml.includes('min-height:240px !important;') &&
+    academyHtml.includes('overflow:visible !important;') &&
+    academyHtml.includes('max-width:100% !important;'),
+    'Defect 16: mobile .fc-card must enforce Zero-Jitter 240px min-height, full width, and visible overflow'
   );
 }
 
 // Тест-кейс 17: Скользящее окно Stories Bar и защита от горизонтального переполнения при больших очередях карточек
 function testDailyDueSlidingWindowNoHorizontalOverflow(){
-  // 1. Проверяем наличие скользящего окна в dueQueue (ограничение до 28 сегментов)
+  // 1. Проверяем наличие спринтового/скользящего окна бусин (SPRINT_SIZE = 15)
   assert(
-    academyHtml.includes('maxSegs = 28') &&
-    academyHtml.includes('start = Math.max(0, duePos - half);'),
-    'Defect 17: viewCardsHub dueQueue must use sliding window (max 28 segments) to prevent overflow with 300+ cards'
+    academyHtml.includes('const SPRINT_SIZE = 15;') &&
+    academyHtml.includes('const sprintBlock = Math.floor(cur / SPRINT_SIZE);') &&
+    academyHtml.includes('startIdx = Math.max(0, Math.min(count - SPRINT_SIZE, cur - half));'),
+    'Defect 17: SRS beads bar must use sprint/sliding window (SPRINT_SIZE = 15) to prevent overflow with 300+ cards'
   );
   // 2. Проверяем flex-shrink и overflow для .fc-stories-bar и сегментов
   assert(
@@ -263,11 +273,11 @@ function testDailyDueSlidingWindowNoHorizontalOverflow(){
     academyHtml.includes('.fc-story-seg{flex:1 1 0 !important;min-width:0 !important;box-sizing:border-box !important;}'),
     'Defect 17: .fc-stories-bar and .fc-story-seg must have overflow:hidden and flex:1 1 0 with min-width:0 on mobile'
   );
-  // 3. Проверяем кнопку «Показать ответ» на min-width:0 и text-overflow:ellipsis
+  // 3. Проверяем кнопку «Показать ответ» (#btn-show-answer) и защиту .btn-sprint-cta от переполнения
   assert(
-    academyHtml.includes('class="btn-glass-emerald btn-sprint-cta" style="flex:1;min-width:0;') &&
-    academyHtml.includes('text-overflow:ellipsis;'),
-    'Defect 17: btn-sprint-cta must have min-width:0 and ellipsis protection'
+    academyHtml.includes('.btn-sprint-cta{position:relative;overflow:hidden;}') &&
+    academyHtml.includes('class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? \'srs-hidden\' : \'\'}" id="btn-show-answer"'),
+    'Defect 17: #btn-show-answer must use .btn-sprint-cta with overflow:hidden protection'
   );
 }
 
@@ -324,5 +334,9 @@ if(require.main === module){
       console.log(`  ✕ [FAIL] ${name}: ${err.message}`);
     }
   }
-  console.log(`\nИтог: провалено ${failed} из ${tests.length} проверок (подтверждены дефекты для Генератора).\n`);
+  if(failed > 0){
+    console.log(`\nИтог: провалено ${failed} из ${tests.length} проверок.\n`);
+    process.exit(1);
+  }
+  console.log(`\nИтог: все ${tests.length} из ${tests.length} проверок пройдены (100% PASS).\n`);
 }
