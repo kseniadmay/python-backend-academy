@@ -197,6 +197,29 @@ def main() -> int:
             print(f'[HOOK ERROR] Ошибка импорта/проверки sync_service.py:\n{e}')
             return 1
 
+    visual_changed = any(
+        f.endswith('standards.html')
+        or f.endswith('academy.html')
+        or f.endswith('.css')
+        or 'visual_precommit_check' in f
+        for f in files
+    )
+    if visual_changed:
+        vis_path = os.path.join(_ROOT, 'scripts', 'visual_precommit_check.py')
+        if os.path.isfile(vis_path):
+            c_vis = subprocess.run(
+                [sys.executable, vis_path],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            if c_vis.returncode != 0:
+                print(f'[HOOK ERROR] Сбой визуального CSS-гейта:\n{c_vis.stderr or c_vis.stdout}')
+                return 1
+            if c_vis.stdout.strip():
+                print(c_vis.stdout.strip())
+
     print('✓ [Pre-Commit] Синтаксическая проверка пройдена (JS, Python, JSON, HTML inline в норме).')
     return 0
 
