@@ -780,7 +780,21 @@
             "idempotency",
             "method_not_allowed"
         ],
-        "explanation": "RFC 9110 чётко разделяет безопасные (safe — не меняют состояние) и идемпотентные (повтор даёт тот же эффект) методы. Статус 405 обязан сопровождаться заголовком Allow со списком доступных методов."
+        "explanation": "RFC 9110 чётко разделяет безопасные (safe — не меняют состояние) и идемпотентные (повтор даёт тот же эффект) методы. Статус 405 обязан сопровождаться заголовком Allow со списком доступных методов.",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "dispatch_http_method('OPTIONS', ['POST', 'GET'])",
+                "output": "{'status': 204, 'headers': {'Allow': 'GET, OPTIONS, POST'}, 'props': {'safe': True, 'idempotent': True, 'cacheable': False}}"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "dispatch_http_method('DELETE', ['GET', 'POST'])",
+                "output": "{'status': 405, 'headers': {'Allow': 'GET, POST'}, 'props': {'safe': False, 'idempotent': True, 'cacheable': False}}"
+            }
+        ]
     },
     {
         "id": 410,
@@ -862,7 +876,21 @@
             "303_vs_307_308",
             "auth_leak_prevention"
         ],
-        "explanation": "Корректный HTTP-клиент обязан сбрасывать Authorization при редиректе на сторонний домен и различать 301/302/303 (смена POST на GET) и 307/308 (строгое сохранение метода и тела)."
+        "explanation": "Корректный HTTP-клиент обязан сбрасывать Authorization при редиректе на сторонний домен и различать 301/302/303 (смена POST на GET) и 307/308 (строгое сохранение метода и тела).",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "303 https://a.test/submit -> https://a.test/done (тот же хост)",
+                "input": "follow_redirects('https://a.test/submit', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
+                "output": "{'status': 200, ...} (метод сменился на GET, Authorization сохранён)"
+            },
+            {
+                "kind": "call",
+                "setup": "308 https://a.test/keep -> https://b.test/target (другой хост)",
+                "input": "follow_redirects('https://a.test/keep', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
+                "output": "{'status': 200, ...} (метод остался POST, Authorization удалён)"
+            }
+        ]
     },
     {
         "id": 413,
@@ -1197,7 +1225,21 @@
             "lifespan",
             "async_middleware"
         ],
-        "explanation": "ASGI (Asynchronous Server Gateway Interface) позволяет обрабатывать потоковые запросы, WebSocket и события жизненного цикла (lifespan) через единый асинхронный контракт (scope, receive, send)."
+        "explanation": "ASGI (Asynchronous Server Gateway Interface) позволяет обрабатывать потоковые запросы, WebSocket и события жизненного цикла (lifespan) через единый асинхронный контракт (scope, receive, send).",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "out_q",
+                "output": "[{'type': 'lifespan.startup.complete'}, {'type': 'lifespan.shutdown.complete'}]"
+            },
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "sent[0]['status']",
+                "output": "200"
+            }
+        ]
     },
     {
         "id": 424,
@@ -1255,7 +1297,21 @@
             "rest_constraints",
             "stateless"
         ],
-        "explanation": "Большинство коммерческих REST API живут на уровне 2 модели Ричардсона (ресурсные URI + HTTP-методы и статусы). Нарушение Stateless (хранение состояния клиента на сервере) ломает горизонтальное масштабирование."
+        "explanation": "Большинство коммерческих REST API живут на уровне 2 модели Ричардсона (ресурсные URI + HTTP-методы и статусы). Нарушение Stateless (хранение состояния клиента на сервере) ломает горизонтальное масштабирование.",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "audit_rest_maturity({'single_rpc_endpoint': True, 'uses_resource_uris': False, 'uses_http_verbs': False, 'has_hypermedia_links': False, 'stores_session_state': False})",
+                "output": "{'level': 0, 'violations': ['rpc_tunneling'], 'is_stateless': True}"
+            },
+            {
+                "kind": "var",
+                "setup": "",
+                "input": "audit_rest_maturity({'single_rpc_endpoint': False, 'uses_resource_uris': True, 'uses_http_verbs': False, 'has_hypermedia_links': False, 'stores_session_state': False})['level']",
+                "output": "1"
+            }
+        ]
     },
     {
         "id": 426,

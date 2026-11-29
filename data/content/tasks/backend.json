@@ -47,7 +47,21 @@
         "noteId": "К-084",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "Article с датами 2026-09-15, 2026-08-10 и date.today()",
+                "input": "[a.title for a in today_qs]",
+                "output": "['Today Post']"
+            },
+            {
+                "kind": "var",
+                "setup": "Фильтр created_at__gte='2026-09-01', created_at__lt='2026-10-01'",
+                "input": "[a.title for a in sept_qs]",
+                "output": "['Release Notes']"
+            }
+        ]
     },
     {
         "id": 17,
@@ -91,7 +105,15 @@
         "noteId": "К-228",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "IUserRepository(ABC) с абстрактными методами get_by_id и save",
+                "input": "IUserRepository()",
+                "output": "raises TypeError (абстрактный интерфейс нельзя инстанцировать напрямую)"
+            }
+        ]
     },
     {
         "id": 33,
@@ -135,7 +157,21 @@
         "noteId": "К-233",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "gen = ReportGenerator()",
+                "input": "gen.generate_csv([[1, 'a'], [2, 'b']])",
+                "output": "'1,a\\n2,b'"
+            },
+            {
+                "kind": "call",
+                "setup": "storage = ReportStorage()",
+                "input": "storage.save_to_file('1,a', 'report.csv')",
+                "output": "записывает CSV-строку в файл report.csv в кодировке UTF-8"
+            }
+        ]
     },
     {
         "id": 41,
@@ -153,7 +189,15 @@
         "noteId": "К-231",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "facade = MicroserviceFacade(auth, bill, notify)  # bill.charge -> 'tx-1'",
+                "input": "facade.checkout('u1', 99.0)",
+                "output": "'tx-1' (вызваны auth.verify, bill.charge и notify.send_receipt)"
+            }
+        ]
     },
     {
         "id": 44,
@@ -171,7 +215,15 @@
         "noteId": "К-083",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "u = User(id=1, username='alice'); art = Article(id=10, title='Django ORM Deep Dive', content='...', author=u)",
+                "input": "(art.author.username, Article.author.related_name)",
+                "output": "('alice', 'articles')"
+            }
+        ]
     },
     {
         "id": 47,
@@ -215,7 +267,15 @@
         "noteId": "К-093",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "svc = ProductService(DatabaseConnection())",
+                "input": "svc.get_all()",
+                "output": "[{'id': 1, 'title': 'Product 1'}]"
+            }
+        ]
     },
     {
         "id": 54,
@@ -233,7 +293,21 @@
         "noteId": "К-228",
         "taskType": "edge",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "svc = OrderService(OrderValidator())",
+                "input": "svc.create_order({'items': ['book'], 'total': 500})",
+                "output": "{'status': 'created', 'order': {'items': ['book'], 'total': 500}}"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "OrderValidator.validate({'items': [], 'total': 0})",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 62,
@@ -251,7 +325,21 @@
         "noteId": "К-220",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "logger = ModernLoggerAdapter(LegacyLogger())",
+                "input": "logger.info('Server started')",
+                "output": "вызывает legacy.log_message('Server started', 'INFO')"
+            },
+            {
+                "kind": "call",
+                "setup": "logger = ModernLoggerAdapter(LegacyLogger())",
+                "input": "logger.error('DB down')",
+                "output": "вызывает legacy.log_message('DB down', 'ERROR')"
+            }
+        ]
     },
     {
         "id": 70,
@@ -269,7 +357,15 @@
         "noteId": "К-230",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "pipe = r.pipeline(); pipe.set('counter:today', 1); pipe.incr('counter:today'); pipe.expire('counter:today', 86400)",
+                "input": "results = pipe.execute()",
+                "output": "[True, 2, True] (список результатов всех команд пакета)"
+            }
+        ]
     },
     {
         "id": 78,
@@ -287,7 +383,15 @@
         "noteId": "К-093",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "gen = get_db_session(); s = await gen.__anext__(); завершение без ошибок",
+                "input": "(s.committed, s.rolled_back, s.closed)",
+                "output": "(True, False, True)"
+            }
+        ]
     },
     {
         "id": 83,
@@ -337,7 +441,15 @@
         "noteId": "К-223",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "patch('__main__.fetch_balance', return_value=500.0)",
+                "input": "test_fetch_balance()",
+                "output": "None (fetch_balance(1) == 500.0 и mock_fetch.assert_called_once_with(1))"
+            }
+        ]
     },
     {
         "id": 99,
@@ -355,7 +467,21 @@
         "noteId": "К-093",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "c = Container(); c.register('db', lambda _: 'PG')",
+                "input": "c.resolve('db')",
+                "output": "'PG'"
+            },
+            {
+                "kind": "call",
+                "setup": "c = Container()",
+                "input": "c.resolve('missing')",
+                "output": "raises KeyError"
+            }
+        ]
     },
     {
         "id": 100,
@@ -399,7 +525,21 @@
         "noteId": "К-099",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "PasswordAuth().authenticate({'username': 'alice'})",
+                "output": "{'user': 'alice', 'provider': 'local'}"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "OAuthGoogle().authenticate({'google_id': 'g-42'})",
+                "output": "{'user': 'g-42', 'provider': 'google'}"
+            }
+        ]
     },
     {
         "id": 104,
@@ -422,6 +562,14 @@
             "Почему для обратной связи нужен отдельный prefetch-запрос?",
             "Как отличить JOIN для одиночной связи от пакетной загрузки коллекции?",
             "Как проверка текста запроса помогает заметить регрессию N+1?"
+        ],
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "Модель User с ForeignKey/OneToOne profile и связями articles, articles__tags",
+                "input": "queryset",
+                "output": "User.objects.select_related('profile').prefetch_related('articles', 'articles__tags').all()"
+            }
         ]
     },
     {
@@ -472,7 +620,21 @@
         "noteId": "К-098",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "tok = create_jwt({'sub': 'user_42', 'role': 'admin'}, 'super-secret', ttl=60)",
+                "input": "verify_jwt(tok, 'super-secret')['sub']",
+                "output": "'user_42'"
+            },
+            {
+                "kind": "call",
+                "setup": "tok = create_jwt({'sub': 'user_42'}, 'super-secret', ttl=60)",
+                "input": "verify_jwt(tok, 'wrong-secret')",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 122,
@@ -490,7 +652,15 @@
         "noteId": "К-227",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "client = TestClient(app)",
+                "input": "client.post('/users/?email=alice@example.com').json()",
+                "output": "{'status': 'created', 'email': 'alice@example.com'} (фоновая задача добавлена в sent_notifications)"
+            }
+        ]
     },
     {
         "id": 123,
@@ -513,6 +683,20 @@
             "Что происходит при попадании записи в кэш?",
             "Почему после промаха нужно сохранить свежий результат?",
             "Как единый ключ связывает чтение и запись кэшированного значения?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "Кэш пуст (cache miss), db_query_user(42) -> {'id': 42, 'name': 'Alice'}",
+                "input": "get_user_cached(42)",
+                "output": "{'id': 42, 'name': 'Alice'} (записано в Redis под ключом 'user:42' с TTL 300)"
+            },
+            {
+                "kind": "call",
+                "setup": "Ключ 'user:42' уже есть в Redis (cache hit)",
+                "input": "get_user_cached(42)",
+                "output": "{'id': 42, 'name': 'Alice'} (возвращено из кэша без запроса к БД)"
+            }
         ]
     },
     {
@@ -531,7 +715,15 @@
         "noteId": "К-098",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "auth = AuthService(JWTProvider())",
+                "input": "auth.authenticate('u42')",
+                "output": "'header.payload.u42.signature'"
+            }
+        ]
     },
     {
         "id": 133,
@@ -612,6 +804,14 @@
             "Почему соединение с брокером должно закрываться после публикации?",
             "Какие данные нужно сериализовать перед отправкой сообщения?",
             "Как routing key выбирает очередь тематического обменника?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "RabbitMQ брокер по amqp_url",
+                "input": "await publish_event('amqp://localhost', 'orders.created', {'id': 1})",
+                "output": "публикует PERSISTENT Message с JSON-телом в default_exchange с routing_key='orders.created'"
+            }
         ]
     },
     {
@@ -630,7 +830,15 @@
         "noteId": "К-232",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "callback = aggregate_results.s(); header = group(process_chunk.s(c) for c in chunks)",
+                "input": "result = chord(header)(callback)",
+                "output": "Запускает group параллельно и передаёт список результатов в callback"
+            }
+        ]
     },
     {
         "id": 143,
@@ -674,7 +882,15 @@
         "noteId": "К-164",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "seen = []; bus = EventBus(); bus.subscribe(str, seen.append); bus.publish('created')",
+                "input": "seen",
+                "output": "['created']"
+            }
+        ]
     },
     {
         "id": 148,
@@ -744,7 +960,15 @@
         "noteId": "К-228",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "svc = RegistrationService(uow)",
+                "input": "svc.register({'email': 'a@b.com'})",
+                "output": "UserModel(email='a@b.com') (сохранено через uow.users.save внутри with self.uow)"
+            }
+        ]
     },
     {
         "id": 158,
@@ -794,7 +1018,21 @@
         "noteId": "К-233",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "LocalStorage().upload('a.png', b'data')",
+                "output": "'/local/path/a.png'"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "S3Storage().upload('a.png', b'data')",
+                "output": "'https://bucket.s3.amazonaws.com/a.png'"
+            }
+        ]
     },
     {
         "id": 166,
@@ -812,7 +1050,15 @@
         "noteId": "К-224",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "urls = [f'https://api.example.com/items/{i}' for i in range(6)]",
+                "input": "await limited_fetch(urls, max_concurrent=2)",
+                "output": "[200, 200, 200, 200, 200, 200] (не более 2 одновременных запросов)"
+            }
+        ]
     },
     {
         "id": 167,
@@ -830,7 +1076,21 @@
         "noteId": "К-162",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "ExporterFactory.register('csv', dict)",
+                "input": "ExporterFactory.create('csv')",
+                "output": "{}"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "ExporterFactory.create('unknown')",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 172,
@@ -880,7 +1140,21 @@
         "noteId": "К-101",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "check_auth_token('secret-token-123', 'secret-token-123')",
+                "output": "True"
+            },
+            {
+                "kind": "call",
+                "setup": "",
+                "input": "check_auth_token('secret-token-124', 'secret-token-123')",
+                "output": "False"
+            }
+        ]
     },
     {
         "id": 178,
@@ -898,7 +1172,15 @@
         "noteId": "К-226",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "service = CurrencyConverter(MockApiClient())",
+                "input": "service.convert_to_rub(10, 'USD')",
+                "output": "900.0"
+            }
+        ]
     },
     {
         "id": 184,
@@ -942,7 +1224,15 @@
         "noteId": "К-023",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "pipeline = filter_evens(square_numbers(read_numbers(10)))",
+                "input": "list(pipeline)",
+                "output": "[4, 16, 36, 64, 100]"
+            }
+        ]
     },
     {
         "id": 195,
@@ -992,7 +1282,21 @@
         "noteId": "К-230",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "Ключ 'order:1' свободен в Redis",
+                "input": "acquire_lock('order:1', ttl_sec=10)",
+                "output": "UUID-строка token (если ключ уже занят — None)"
+            },
+            {
+                "kind": "call",
+                "setup": "Ключ 'order:1' удерживается с данным token",
+                "input": "release_lock('order:1', token)",
+                "output": "атомарно удаляет ключ через Lua-скрипт только при совпадении token"
+            }
+        ]
     },
     {
         "id": 216,
@@ -1010,7 +1314,21 @@
         "noteId": "К-093",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "g = DependencyGraph(); g.add_dep('A', 'B'); g.add_dep('B', 'A')",
+                "input": "g.check_circular()",
+                "output": "True"
+            },
+            {
+                "kind": "call",
+                "setup": "g = DependencyGraph(); g.add_dep('A', 'B'); g.add_dep('B', 'C')",
+                "input": "g.check_circular()",
+                "output": "False"
+            }
+        ]
     },
     {
         "id": 221,
@@ -1028,7 +1346,15 @@
         "noteId": "К-160",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "saga = OrderSaga()",
+                "input": "await saga.execute('ord-1')",
+                "output": "выполняет reserve_inventory -> process_payment -> dispatch_shipping; при исключении вызывает compensate('ord-1')"
+            }
+        ]
     },
     {
         "id": 360,
@@ -1129,6 +1455,20 @@
             "Какие статусы считаются временными и допускают повтор?",
             "Почему задержка должна расти между попытками?",
             "Как full jitter снижает синхронный повтор нагрузки клиентов?"
+        ],
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "mock_call возвращает (503, 'Unavailable'), затем (200, {'ok': True})",
+                "input": "await execute_with_backoff(mock_call)",
+                "output": "({'ok': True}, [delay_1]) (1 повтор с Full Jitter)"
+            },
+            {
+                "kind": "call",
+                "setup": "mock_call возвращает (400, 'Bad Request') — статус не в RETRYABLE_STATUSES",
+                "input": "await execute_with_backoff(mock_call)",
+                "output": "raises RuntimeError без повторов"
+            }
         ]
     },
     {
@@ -1289,7 +1629,21 @@
         "noteId": "К-098",
         "taskType": "build",
         "aspects": [],
-        "explanation": ""
+        "explanation": "",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "auth = TokenRotationService(); pair1 = auth.issue_pair(42); pair2 = auth.refresh_tokens(pair1['refresh'])",
+                "input": "pair2['access']['sub']",
+                "output": "42 (выдана новая пара, старый jti добавлен в blacklist)"
+            },
+            {
+                "kind": "call",
+                "setup": "Повторная отправка уже использованного pair1['refresh']",
+                "input": "auth.refresh_tokens(pair1['refresh'])",
+                "output": "raises PermissionError"
+            }
+        ]
     },
     {
         "id": 394,
@@ -2031,7 +2385,21 @@
         "hint": "Шаг 1: Сохраняйте _var и _name в LocalProxy через object.__setattr__, чтобы не уйти в бесконечную рекурсию с __setattr__.\nШаг 2: В _get_current проверяйте var.get(None) и при None поднимайте RuntimeError(\"Working outside of request context\").\nШаг 3: В bind_context сохраняйте токен из var.set(value) и восстанавливайте его в __exit__ через var.reset(token).",
         "tests": "from contextvars import ContextVar, copy_context\nreq_var = ContextVar(\"req\", default=None)\nreq_proxy = LocalProxy(req_var, \"request\")\ntry:\n    _ = req_proxy.path\n    assert False, \"Ожидался RuntimeError вне контекста\"\nexcept RuntimeError as e:\n    assert \"Working outside of request context\" in str(e)\nclass Req:\n    def __init__(self, path): self.path = path\nwith bind_context(req_var, Req(\"/home\")):\n    assert req_proxy.path == \"/home\"\n    req_proxy.user = \"alice\"\n    assert req_proxy.user == \"alice\"\n    ctx2 = copy_context()\n    def check_other():\n        with bind_context(req_var, Req(\"/admin\")):\n            return req_proxy.path\n    assert ctx2.run(check_other) == \"/admin\"\n    assert req_proxy.path == \"/home\"\ntry:\n    _ = req_proxy.path\n    assert False\nexcept RuntimeError:\n    pass\n",
         "explanation": "В современном Flask вместо устаревшего thread-local используется contextvars.ContextVar, что изолирует request и g как между потоками, так и между корутинами внутри одного потока.",
-        "code": "from contextvars import ContextVar\n\nclass LocalProxy:\n    def __init__(self, var: ContextVar, name: str = \"proxy\"):\n        object.__setattr__(self, \"_var\", var)\n        object.__setattr__(self, \"_name\", name)\n\n    def _get_current(self):\n        obj = object.__getattribute__(self, \"_var\").get(None)\n        if obj is None:\n            raise RuntimeError(\"Working outside of request context\")\n        return obj\n\n    def __getattr__(self, item):\n        return getattr(self._get_current(), item)\n\n    def __setattr__(self, key, value):\n        setattr(self._get_current(), key, value)\n\n    def __getitem__(self, key):\n        return self._get_current()[key]\n\nclass bind_context:\n    def __init__(self, var: ContextVar, value):\n        self.var = var\n        self.value = value\n        self.token = None\n\n    def __enter__(self):\n        self.token = self.var.set(self.value)\n        return self.value\n\n    def __exit__(self, exc_type, exc, tb):\n        self.var.reset(self.token)\n        return False\n"
+        "code": "from contextvars import ContextVar\n\nclass LocalProxy:\n    def __init__(self, var: ContextVar, name: str = \"proxy\"):\n        object.__setattr__(self, \"_var\", var)\n        object.__setattr__(self, \"_name\", name)\n\n    def _get_current(self):\n        obj = object.__getattribute__(self, \"_var\").get(None)\n        if obj is None:\n            raise RuntimeError(\"Working outside of request context\")\n        return obj\n\n    def __getattr__(self, item):\n        return getattr(self._get_current(), item)\n\n    def __setattr__(self, key, value):\n        setattr(self._get_current(), key, value)\n\n    def __getitem__(self, key):\n        return self._get_current()[key]\n\nclass bind_context:\n    def __init__(self, var: ContextVar, value):\n        self.var = var\n        self.value = value\n        self.token = None\n\n    def __enter__(self):\n        self.token = self.var.set(self.value)\n        return self.value\n\n    def __exit__(self, exc_type, exc, tb):\n        self.var.reset(self.token)\n        return False\n",
+        "examples": [
+            {
+                "kind": "var",
+                "setup": "req_var = ContextVar('req', default=None); req_proxy = LocalProxy(req_var, 'request')",
+                "input": "req_proxy.path",
+                "output": "'/home'"
+            },
+            {
+                "kind": "var",
+                "setup": "req_proxy.user = 'alice'",
+                "input": "req_proxy.user",
+                "output": "'alice'"
+            }
+        ]
     },
     {
         "id": 920,
@@ -3647,7 +4015,21 @@
         "hint": "Шаг 1: Удалите вызовы self.db.commit() из OrderRepo.create_order и AccountRepo.debit.\nШаг 2: В UnitOfWork.__exit__ при exc_type is not None вызывайте self.db.rollback(), иначе — self.db.commit().\nШаг 3: Измените сигнатуру OrderService.place_order на (self, user_id: str, amount: int) и возвращайте доменный словарь заказа без HTTP-статуса.",
         "tests": "db = FakeDB({'u1': 100})\nsvc = OrderService(lambda: UnitOfWork(db))\nres = svc.place_order('u1', 40)\nassert res == {'user_id': 'u1', 'amount': 40} and 'status' not in res\nassert db.balances['u1'] == 60 and len(db.orders) == 1 and db.commits == 1\ntry:\n    svc.place_order('u1', 500)\n    assert False\nexcept ValueError:\n    pass\nassert db.balances['u1'] == 60 and len(db.orders) == 1 and db.rollbacks == 1\ntry:\n    svc.place_order('u1', 0)\n    assert False\nexcept ValueError:\n    pass\n",
         "explanation": "Репозитории не должны коммитить транзакцию в одиночку: единый Unit of Work гарантирует атомарность нескольких операций, а чистый Service Layer без HTTP-деталей переиспользуем из CLI, очередей и API.",
-        "code": "class FakeDB:\n    def __init__(self, balances: dict):\n        self.balances = dict(balances)\n        self.orders = []\n        self._tx_balances = None\n        self._tx_orders = None\n        self.commits = 0\n        self.rollbacks = 0\n\n    def begin(self):\n        self._tx_balances = dict(self.balances)\n        self._tx_orders = list(self.orders)\n\n    def commit(self):\n        if self._tx_balances is not None:\n            self.balances = self._tx_balances\n            self.orders = self._tx_orders\n            self._tx_balances = None\n            self._tx_orders = None\n        self.commits += 1\n\n    def rollback(self):\n        self._tx_balances = None\n        self._tx_orders = None\n        self.rollbacks += 1\n\nclass OrderRepo:\n    def __init__(self, db: FakeDB):\n        self.db = db\n\n    def create_order(self, user_id: str, amount: int) -> dict:\n        order = {'user_id': user_id, 'amount': amount}\n        target = self.db._tx_orders if self.db._tx_orders is not None else self.db.orders\n        target.append(order)\n        return order\n\nclass AccountRepo:\n    def __init__(self, db: FakeDB):\n        self.db = db\n\n    def debit(self, user_id: str, amount: int) -> None:\n        target = self.db._tx_balances if self.db._tx_balances is not None else self.db.balances\n        if target.get(user_id, 0) < amount:\n            raise ValueError('Insufficient funds')\n        target[user_id] -= amount\n\nclass UnitOfWork:\n    def __init__(self, db: FakeDB):\n        self.db = db\n        self.orders = OrderRepo(db)\n        self.accounts = AccountRepo(db)\n\n    def __enter__(self):\n        self.db.begin()\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            self.db.rollback()\n            return False\n        self.db.commit()\n        return False\n\nclass OrderService:\n    def __init__(self, uow_factory):\n        self.uow_factory = uow_factory\n\n    def place_order(self, user_id: str, amount: int) -> dict:\n        if amount <= 0:\n            raise ValueError('Amount must be positive')\n        with self.uow_factory() as uow:\n            order = uow.orders.create_order(user_id, amount)\n            uow.accounts.debit(user_id, amount)\n            return order\n"
+        "code": "class FakeDB:\n    def __init__(self, balances: dict):\n        self.balances = dict(balances)\n        self.orders = []\n        self._tx_balances = None\n        self._tx_orders = None\n        self.commits = 0\n        self.rollbacks = 0\n\n    def begin(self):\n        self._tx_balances = dict(self.balances)\n        self._tx_orders = list(self.orders)\n\n    def commit(self):\n        if self._tx_balances is not None:\n            self.balances = self._tx_balances\n            self.orders = self._tx_orders\n            self._tx_balances = None\n            self._tx_orders = None\n        self.commits += 1\n\n    def rollback(self):\n        self._tx_balances = None\n        self._tx_orders = None\n        self.rollbacks += 1\n\nclass OrderRepo:\n    def __init__(self, db: FakeDB):\n        self.db = db\n\n    def create_order(self, user_id: str, amount: int) -> dict:\n        order = {'user_id': user_id, 'amount': amount}\n        target = self.db._tx_orders if self.db._tx_orders is not None else self.db.orders\n        target.append(order)\n        return order\n\nclass AccountRepo:\n    def __init__(self, db: FakeDB):\n        self.db = db\n\n    def debit(self, user_id: str, amount: int) -> None:\n        target = self.db._tx_balances if self.db._tx_balances is not None else self.db.balances\n        if target.get(user_id, 0) < amount:\n            raise ValueError('Insufficient funds')\n        target[user_id] -= amount\n\nclass UnitOfWork:\n    def __init__(self, db: FakeDB):\n        self.db = db\n        self.orders = OrderRepo(db)\n        self.accounts = AccountRepo(db)\n\n    def __enter__(self):\n        self.db.begin()\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            self.db.rollback()\n            return False\n        self.db.commit()\n        return False\n\nclass OrderService:\n    def __init__(self, uow_factory):\n        self.uow_factory = uow_factory\n\n    def place_order(self, user_id: str, amount: int) -> dict:\n        if amount <= 0:\n            raise ValueError('Amount must be positive')\n        with self.uow_factory() as uow:\n            order = uow.orders.create_order(user_id, amount)\n            uow.accounts.debit(user_id, amount)\n            return order\n",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "db = FakeDB({'u1': 100}); svc = OrderService(lambda: UnitOfWork(db))",
+                "input": "svc.place_order('u1', 40)",
+                "output": "{'user_id': 'u1', 'amount': 40} (db.balances['u1'] == 60, db.commits == 1)"
+            },
+            {
+                "kind": "call",
+                "setup": "db = FakeDB({'u1': 60}); svc = OrderService(lambda: UnitOfWork(db))",
+                "input": "svc.place_order('u1', 500)",
+                "output": "raises ValueError (откат транзакции, db.rollbacks == 1)"
+            }
+        ]
     },
     {
         "id": 970,
@@ -3668,7 +4050,21 @@
         "hint": "Шаг 1: Сразу отклоняйте amount <= 0 и from_id == to_id через ValueError до взятия блокировок.\nШаг 2: Определите порядок first, second = sorted((from_id, to_id)) и блокируйте строго first, затем second.\nШаг 3: Оберните работу с балансами во вложенные try/finally, чтобы unlock(second) и unlock(first) вызывались даже при исключении.",
         "tests": "class Ledger:\n    def __init__(self, balances):\n        self._b = dict(balances)\n        self.locked = []\n        self.lock_orders = []\n        self._cur = []\n    def lock(self, aid):\n        if aid in self.locked:\n            raise RuntimeError('Already locked')\n        self.locked.append(aid)\n        self._cur.append(aid)\n    def unlock(self, aid):\n        self.locked.remove(aid)\n        if not self.locked and self._cur:\n            self.lock_orders.append(tuple(self._cur))\n            self._cur = []\n    def get_balance(self, aid): return self._b[aid]\n    def set_balance(self, aid, val): self._b[aid] = val\nl = Ledger({1: 100, 2: 50})\ntransfer(l, 2, 1, 30)\nassert l.get_balance(1) == 130 and l.get_balance(2) == 20\nassert l.lock_orders[-1] == (1, 2) and l.locked == []\ntry:\n    transfer(l, 2, 1, 999)\n    assert False\nexcept ValueError:\n    pass\nassert l.locked == [] and l.get_balance(1) == 130\ntry:\n    transfer(l, 1, 1, 10)\n    assert False\nexcept ValueError:\n    pass\n",
         "explanation": "Каноническое упорядочивание блокировок по возрастанию первичного ключа разрывает цикл ожидания при встречных транзакциях, полностью исключая взаимную блокировку, а блоки try/finally гарантируют снятие замков.",
-        "code": "class DeadlockError(RuntimeError):\n    pass\n\ndef transfer(ledger, from_id: int, to_id: int, amount: int) -> None:\n    if amount <= 0:\n        raise ValueError('Amount must be positive')\n    if from_id == to_id:\n        raise ValueError('Self transfer is not allowed')\n    first, second = sorted((from_id, to_id))\n    ledger.lock(first)\n    try:\n        ledger.lock(second)\n        try:\n            bal_from = ledger.get_balance(from_id)\n            bal_to = ledger.get_balance(to_id)\n            if bal_from < amount:\n                raise ValueError('Insufficient funds')\n            ledger.set_balance(from_id, bal_from - amount)\n            ledger.set_balance(to_id, bal_to + amount)\n        finally:\n            ledger.unlock(second)\n    finally:\n        ledger.unlock(first)\n"
+        "code": "class DeadlockError(RuntimeError):\n    pass\n\ndef transfer(ledger, from_id: int, to_id: int, amount: int) -> None:\n    if amount <= 0:\n        raise ValueError('Amount must be positive')\n    if from_id == to_id:\n        raise ValueError('Self transfer is not allowed')\n    first, second = sorted((from_id, to_id))\n    ledger.lock(first)\n    try:\n        ledger.lock(second)\n        try:\n            bal_from = ledger.get_balance(from_id)\n            bal_to = ledger.get_balance(to_id)\n            if bal_from < amount:\n                raise ValueError('Insufficient funds')\n            ledger.set_balance(from_id, bal_from - amount)\n            ledger.set_balance(to_id, bal_to + amount)\n        finally:\n            ledger.unlock(second)\n    finally:\n        ledger.unlock(first)\n",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "ledger = Ledger({1: 100, 2: 50}); transfer(ledger, 2, 1, 30)",
+                "input": "(ledger.get_balance(1), ledger.get_balance(2))",
+                "output": "(130, 20) (блокировка в порядке id 1 -> 2 исключает deadlock)"
+            },
+            {
+                "kind": "call",
+                "setup": "ledger = Ledger({1: 100})",
+                "input": "transfer(ledger, 1, 1, 10)",
+                "output": "raises ValueError"
+            }
+        ]
     },
     {
         "id": 971,
@@ -4079,7 +4475,21 @@
         "hint": "Шаг 1: Для каждого поля схемы выбирайте сырое значение строго в порядке os_env -> dotenv -> spec[\"default\"].\nШаг 2: Накапливайте ошибки отсутствия required-полей и ошибки приведения типов в список errors, и только после цикла при непустом списке выбрасывайте ValueError.\nШаг 3: В Config.safe_dict() и Config.__repr__() заменяйте значения полей из secret_keys на \"***\".",
         "tests": "schema = {\n    'PORT': {'type': 'int', 'default': 8000},\n    'DEBUG': {'type': 'bool', 'default': False},\n    'HOSTS': {'type': 'list', 'required': True},\n    'DB_PASS': {'type': 'str', 'required': True, 'secret': True},\n}\ncfg = ConfigLoader().load(schema, {'PORT': '9000', 'DEBUG': 'yes'}, {'PORT': '8080', 'HOSTS': 'a.io, b.io', 'DB_PASS': 's3cr3t'})\nassert cfg.get('PORT') == 9000 and cfg.get('DEBUG') is True\nassert cfg.get('HOSTS') == ['a.io', 'b.io'] and cfg.get('DB_PASS') == 's3cr3t'\nassert cfg.safe_dict()['DB_PASS'] == '***' and 's3cr3t' not in repr(cfg)\ntry:\n    ConfigLoader().load(schema, {'PORT': 'not-int'}, {})\n    assert False\nexcept ValueError as e:\n    msg = str(e)\n    assert 'PORT' in msg and 'HOSTS' in msg and 'DB_PASS' in msg\n",
         "explanation": "Загрузчик конфигурации по 12-Factor App обеспечивает строгий приоритет переменных окружения, отлавливает все ошибки конфигурации сразу при старте (fail-fast) и не допускает утечки секретов в логи.",
-        "code": "class Config:\n    def __init__(self, values: dict, secret_keys: set):\n        self._values = dict(values)\n        self._secret_keys = set(secret_keys)\n\n    def get(self, key: str, default=None):\n        return self._values.get(key, default)\n\n    def safe_dict(self) -> dict:\n        return {k: ('***' if k in self._secret_keys else v) for k, v in self._values.items()}\n\n    def __repr__(self) -> str:\n        return f'Config({self.safe_dict()!r})'\n\nclass ConfigLoader:\n    @staticmethod\n    def _parse(val, typ: str):\n        if typ == 'str':\n            return str(val)\n        if typ == 'int':\n            return int(val)\n        if typ == 'bool':\n            if isinstance(val, bool):\n                return val\n            low = str(val).strip().lower()\n            if low in ('true', '1', 'yes'):\n                return True\n            if low in ('false', '0', 'no'):\n                return False\n            raise ValueError(f'Invalid bool: {val}')\n        if typ == 'list':\n            if isinstance(val, list):\n                return list(val)\n            return [x.strip() for x in str(val).split(',') if x.strip()]\n        raise ValueError(f'Unknown type: {typ}')\n\n    def load(self, schema: dict, os_env: dict, dotenv: dict) -> Config:\n        values = {}\n        secrets_set = set()\n        errors = []\n        for key, spec in schema.items():\n            if spec.get('secret'):\n                secrets_set.add(key)\n            if key in os_env:\n                raw = os_env[key]\n            elif key in dotenv:\n                raw = dotenv[key]\n            elif 'default' in spec:\n                raw = spec['default']\n            else:\n                if spec.get('required', False):\n                    errors.append(f'{key}: missing required')\n                continue\n            try:\n                values[key] = self._parse(raw, spec.get('type', 'str'))\n            except Exception as exc:\n                errors.append(f'{key}: {exc}')\n        if errors:\n            raise ValueError('; '.join(errors))\n        return Config(values, secrets_set)\n"
+        "code": "class Config:\n    def __init__(self, values: dict, secret_keys: set):\n        self._values = dict(values)\n        self._secret_keys = set(secret_keys)\n\n    def get(self, key: str, default=None):\n        return self._values.get(key, default)\n\n    def safe_dict(self) -> dict:\n        return {k: ('***' if k in self._secret_keys else v) for k, v in self._values.items()}\n\n    def __repr__(self) -> str:\n        return f'Config({self.safe_dict()!r})'\n\nclass ConfigLoader:\n    @staticmethod\n    def _parse(val, typ: str):\n        if typ == 'str':\n            return str(val)\n        if typ == 'int':\n            return int(val)\n        if typ == 'bool':\n            if isinstance(val, bool):\n                return val\n            low = str(val).strip().lower()\n            if low in ('true', '1', 'yes'):\n                return True\n            if low in ('false', '0', 'no'):\n                return False\n            raise ValueError(f'Invalid bool: {val}')\n        if typ == 'list':\n            if isinstance(val, list):\n                return list(val)\n            return [x.strip() for x in str(val).split(',') if x.strip()]\n        raise ValueError(f'Unknown type: {typ}')\n\n    def load(self, schema: dict, os_env: dict, dotenv: dict) -> Config:\n        values = {}\n        secrets_set = set()\n        errors = []\n        for key, spec in schema.items():\n            if spec.get('secret'):\n                secrets_set.add(key)\n            if key in os_env:\n                raw = os_env[key]\n            elif key in dotenv:\n                raw = dotenv[key]\n            elif 'default' in spec:\n                raw = spec['default']\n            else:\n                if spec.get('required', False):\n                    errors.append(f'{key}: missing required')\n                continue\n            try:\n                values[key] = self._parse(raw, spec.get('type', 'str'))\n            except Exception as exc:\n                errors.append(f'{key}: {exc}')\n        if errors:\n            raise ValueError('; '.join(errors))\n        return Config(values, secrets_set)\n",
+        "examples": [
+            {
+                "kind": "call",
+                "setup": "cfg = ConfigLoader().load(schema, {'PORT': '9000', 'DEBUG': 'yes'}, {'PORT': '8080', 'HOSTS': 'a.io, b.io', 'DB_PASS': 's3cr3t'})",
+                "input": "(cfg.get('PORT'), cfg.get('DEBUG'), cfg.get('HOSTS'))",
+                "output": "(9000, True, ['a.io', 'b.io'])"
+            },
+            {
+                "kind": "call",
+                "setup": "Поле DB_PASS помечено secret=True",
+                "input": "cfg.safe_dict()['DB_PASS']",
+                "output": "'***'"
+            }
+        ]
     },
     {
         "id": 984,
