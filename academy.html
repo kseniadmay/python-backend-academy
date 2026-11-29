@@ -41411,6 +41411,94 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   html[data-theme="light"] .io-flow-block {
     border-left-color: rgba(124, 58, 237, 0.72);
   }
+  .task-io-examples {
+    margin: 12px 0 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 185, 129, 0.24);
+    background: rgba(16, 185, 129, 0.05);
+    backdrop-filter: none !important;
+    contain: layout style;
+  }
+  .task-io-header {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #34d399;
+    margin-bottom: 8px;
+  }
+  .task-io-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .task-io-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .task-io-item:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+  .task-io-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .task-io-tag {
+    flex: 0 0 68px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-muted, #94a3b8);
+    user-select: none;
+  }
+  .task-io-line code {
+    font-family: var(--font-m, 'JetBrains Mono', monospace);
+    font-size: 0.77rem;
+    color: #e2e8f0;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .task-io-setup code {
+    color: #cbd5e1;
+  }
+  .task-io-out code {
+    color: #6ee7b7;
+  }
+  html:not([data-theme="dark"]) .task-io-examples,
+  html[data-theme="light"] .task-io-examples {
+    border-color: rgba(109, 40, 217, 0.22);
+    background: rgba(124, 58, 237, 0.04);
+  }
+  html:not([data-theme="dark"]) .task-io-header,
+  html[data-theme="light"] .task-io-header {
+    color: #6d28d9;
+  }
+  html:not([data-theme="dark"]) .task-io-item,
+  html[data-theme="light"] .task-io-item {
+    border-top-color: rgba(15, 23, 42, 0.1);
+  }
+  html:not([data-theme="dark"]) .task-io-line code,
+  html[data-theme="light"] .task-io-line code {
+    color: #0f172a;
+  }
+  html:not([data-theme="dark"]) .task-io-setup code,
+  html[data-theme="light"] .task-io-setup code {
+    color: #334155;
+  }
+  html:not([data-theme="dark"]) .task-io-out code,
+  html[data-theme="light"] .task-io-out code {
+    color: #5b21b6;
+  }
   html:not([data-theme="dark"]) .zen-editor-file-dot,
   html[data-theme="light"] .zen-editor-file-dot {
     background: #7c3aed;
@@ -56452,6 +56540,28 @@ function buildTaskSpecDetails(tObj){
 
   if(!tObj) return { ioCard: '', quickTokens: [] };
 
+  if(Array.isArray(tObj.examples) && tObj.examples.length > 0){
+    const exRowsHtml = tObj.examples.map(ex => {
+      const setupStr = String(ex.setup || '').trim();
+      const inStr = String(ex.input || '').trim();
+      const outStr = String(ex.output || '').trim();
+      const inLabel = ex.kind === 'sql' ? 'Запрос' : (ex.kind === 'var' ? 'Проверка' : 'Вызов');
+      return `
+        <div class="task-io-item">
+          ${setupStr ? `<div class="task-io-line task-io-setup"><span class="task-io-tag">Дано</span><code>${escapeHtmlStr(setupStr)}</code></div>` : ''}
+          <div class="task-io-line task-io-in"><span class="task-io-tag">${inLabel}</span><code>${escapeHtmlStr(inStr)}</code></div>
+          <div class="task-io-line task-io-out"><span class="task-io-tag">Ожидание</span><code>${escapeHtmlStr(outStr)}</code></div>
+        </div>`;
+    }).join('');
+    const exCard = `
+      <div class="task-io-examples" role="region" aria-label="Примеры входа и выхода">
+        <div class="task-io-header">Примеры входа и выхода</div>
+        <div class="task-io-list">${exRowsHtml}</div>
+      </div>`;
+    return { ioCard: exCard, quickTokens: [], sliceVisual: '' };
+  }
+
+
   let inputVal = '';
 
   let outputVal = '';
@@ -56559,7 +56669,7 @@ function buildTaskSpecDetails(tObj){
 
             <span>⚡ Поток данных (I/O Flow)</span>
 
-            <span style="font-family:var(--font-mono, monospace);font-size:0.75rem;color:${(typeof isLightThemeActive === 'function' && isLightThemeActive()) ? '#6d28d9' : '#93c5fd'};">step: -1</span>
+            
 
           </div>
 
@@ -56567,7 +56677,7 @@ function buildTaskSpecDetails(tObj){
 
             <div class="df-box">
 
-              <span class="df-label">Вход (original)</span>
+              <span class="df-label">Вход</span>
 
               <span class="df-val input-val">${escapeHtmlStr(inputVal)}</span>
 
@@ -58314,7 +58424,7 @@ function buildUnifiedZenIdeHTML(params){
   const twoFailBannerHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && taskNoteId)
     ? `
       <div class="ide-note-ref-banner" role="region" aria-label="Освежить теорию">
-        <span>📖 Освежить теорию: <strong>${escapeHtmlStr(taskNoteId)}${taskNoteTitle ? ' — ' + escapeHtmlStr(taskNoteTitle) : ''}</strong></span>
+        <span>📖 Освежить теорию: <strong>${escapeHtmlStr(taskNoteTitle || 'Конспект по теме')}</strong></span>
         <button type="button" class="btn btn-ghost" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" style="min-height:44px;font-weight:700;">Открыть конспект</button>
       </div>
     `
