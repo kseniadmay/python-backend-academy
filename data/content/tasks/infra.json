@@ -2281,7 +2281,7 @@
     ],
     "initialCode": "def select_tests(tests: list[dict], time_limit: int) -> dict:\n    assert time_limit >= 0\n    return {'names': [], 'duration': 0, 'value': 0}\n",
     "tests": "suite = [{'name': 'u', 'kind': 'unit', 'duration': 2, 'value': 4}, {'name': 'i', 'kind': 'integration', 'duration': 4, 'value': 7}, {'name': 'e', 'kind': 'e2e', 'duration': 7, 'value': 10}]\nassert select_tests(suite, 6) == {'names': ['u', 'i'], 'duration': 6, 'value': 11}\nassert select_tests(suite, 0) == {'names': [], 'duration': 0, 'value': 0}\nassert select_tests(suite, 7)['value'] == 11\nassert select_tests([], 20) == {'names': [], 'duration': 0, 'value': 0}\ntie = [{'name': 'b', 'kind': 'unit', 'duration': 2, 'value': 5}, {'name': 'a', 'kind': 'e2e', 'duration': 2, 'value': 5}]\nassert select_tests(tie, 2)['names'] == ['a']\nassert select_tests(suite, 3)['names'] == ['u']\n",
-    "skillId": "7.6.1",
+    "skillId": "7.6.2",
     "noteId": "К-206",
     "taskType": "optimize",
     "aspects": [
