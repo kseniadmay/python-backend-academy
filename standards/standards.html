@@ -67976,6 +67976,30 @@ function buildMockProPathHTML(cfg){
   `;
 }
 
+const TECH_STAGE_TASK_IDS = {
+  project_defense: [],
+  sql_postgres: [91, 129, 42, 59, 97, 211, 196],
+  fastapi_pydantic: [33, 382, 78, 112, 388, 278],
+  sqlalchemy_alembic: [342, 324, 152, 328, 11],
+  pytest_docker_git: [353, 68, 355, 3, 113, 131],
+  crm_cases_livecoding: [195, 123, 100, 387, 277]
+};
+
+function isTechIdeTaskSolved(tid){
+  if(typeof isIdeTaskSolved === 'function') return !!isIdeTaskSolved(tid);
+  if(typeof state !== 'undefined' && state){
+    if(state.ideSolved && state.ideSolved[tid]) return true;
+    if(state.solvedTasks && state.solvedTasks[tid]) return true;
+  }
+  return false;
+}
+
+function getTechStageTasks(stageId){
+  const ids = TECH_STAGE_TASK_IDS[stageId] || [];
+  if(typeof IDE_TASKS_BY_ID === 'undefined' || !IDE_TASKS_BY_ID) return [];
+  return ids.map(id => IDE_TASKS_BY_ID[id]).filter(Boolean);
+}
+
 function getTechLessonSteps(stage){
   if(!stage) return [];
   const steps = [];
@@ -68006,10 +68030,19 @@ function getTechLessonSteps(stage){
       card
     });
   });
+  const stTasks = getTechStageTasks(stage.id);
+  stTasks.forEach((task, idx) => {
+    steps.push({
+      type: 'ide_task',
+      taskIdx: idx,
+      taskTotal: stTasks.length,
+      task
+    });
+  });
   steps.push({
     type: 'practice',
     isProjectDefense: stage.id === 'project_defense',
-    title: stage.id === 'project_defense' ? 'Практика: STAR и защита проектов' : 'Практика: Live-Coding'
+    title: stage.id === 'project_defense' ? 'Практика: STAR и защита проектов' : 'Этап завершён'
   });
   return steps;
 }
@@ -68021,6 +68054,8 @@ function getTechLessonResumeStepIdx(stage, ti){
   if(!readMap[stage.id]) return 0;
   const firstUnlearnedCardStep = steps.findIndex(s => s.type === 'card' && knownMap[s.card.id] !== true);
   if(firstUnlearnedCardStep !== -1) return firstUnlearnedCardStep;
+  const firstUnsolvedTaskStep = steps.findIndex(s => s.type === 'ide_task' && !isTechIdeTaskSolved(s.task.id));
+  if(firstUnsolvedTaskStep !== -1) return firstUnsolvedTaskStep;
   return Math.max(0, steps.length - 1);
 }
 
@@ -68049,7 +68084,9 @@ function renderTechInterviewPathHTML(){
   const activeStepHint = activeNextStep
     ? (activeNextStep.type === 'card'
       ? `Блиц-карточка ${activeNextStep.cardIdx + 1} из ${activeNextStep.cardTotal}`
-      : (activeNextStep.type === 'practice' ? activeNextStep.title : `Теория · шаг ${activeResumeIdx + 1} из ${activeNextStep.theoryTotal || 5}`))
+      : (activeNextStep.type === 'ide_task'
+        ? `Практика IDE · задача ${activeNextStep.taskIdx + 1} из ${activeNextStep.taskTotal}`
+        : (activeNextStep.type === 'practice' ? activeNextStep.title : `Теория · шаг ${activeResumeIdx + 1} из ${activeNextStep.theoryTotal || 5}`)))
     : 'Теория + Карточки + Практика';
 
   const heroCardHTML = `
@@ -68087,7 +68124,7 @@ function renderTechInterviewPathHTML(){
     const rows = [
       {
         title: `Урок ${st.stepNum} · ${st.title}`,
-        subtitleHTML: `Теория + Карточки (${stCards.length}) + ${isProjectDefense ? 'STAR' : 'Live-Coding'}`,
+        subtitleHTML: `Теория + Карточки (${stCards.length}) + ${isProjectDefense ? 'STAR' : ('IDE (' + getTechStageTasks(st.id).length + ')')}`,
         chipText: isDone ? '100%' : `${doneItems}/${totalItems}`,
         isDone,
         isActive,
@@ -68161,10 +68198,11 @@ function renderTechInterviewLessonHTML(){
       let isDone = false;
       if(s.type === 'theory' || s.type === 'checklist') isDone = !!readMap[stage.id] || idx < stepIdx;
       else if(s.type === 'card') isDone = knownMap[s.card.id] === true;
+      else if(s.type === 'ide_task') isDone = isTechIdeTaskSolved(s.task.id);
       else if(s.type === 'practice') isDone = !!(ti.completedStages && ti.completedStages[stage.id]);
       const label = s.type === 'card'
         ? `Карточка ${s.cardIdx + 1}`
-        : (s.type === 'practice' ? 'Практика' : s.title);
+        : (s.type === 'ide_task' ? `Задача ${s.taskIdx + 1}: ${s.task.title}` : (s.type === 'practice' ? 'Финал этапа' : s.title));
       return {
         isDone,
         title: `${idx + 1}. ${label}`,
@@ -68178,7 +68216,9 @@ function renderTechInterviewLessonHTML(){
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const stepKindLabel = step.type === 'card'
     ? `Карточка ${step.cardIdx + 1} из ${step.cardTotal}`
-    : (step.type === 'practice' ? 'Практика' : (step.type === 'checklist' ? 'Чеклист' : `Теория ${step.theoryIdx + 1} из ${step.theoryTotal}`));
+    : (step.type === 'ide_task'
+      ? `Практика IDE ${step.taskIdx + 1} из ${step.taskTotal}`
+      : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : `Теория ${step.theoryIdx + 1} из ${step.theoryTotal}`)));
 
   const breadcrumbHTML = `
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.78rem;line-height:1.4;margin:4px 0 18px;padding:0 2px;">
@@ -68303,6 +68343,83 @@ function renderTechInterviewLessonHTML(){
             </button>
           </div>
         </footer>
+      </div>
+    `;
+  } else if(step.type === 'ide_task'){
+    const task = step.task;
+    const isSolved = isTechIdeTaskSolved(task.id);
+    const draftCode = (typeof getIdeDraft === 'function') ? getIdeDraft(task.id, task.initialCode || '') : (task.initialCode || '');
+    const isThisTaskRun = (ti._ideRunTaskId === task.id);
+    const runStatus = isThisTaskRun ? ti._ideRunStatus : null;
+    const runOutput = isThisTaskRun ? (ti._ideRunOutput || '') : '';
+    const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
+    const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
+
+    let feedbackHTML = '';
+    if(runStatus === 'running'){
+      feedbackHTML = `<div class="mock-glass-box mock-glass-box--amber" style="margin-top:12px;display:flex;align-items:center;gap:8px;color:#fbbf24;"><span class="swr-pulse-dot"></span> Проверяю решение на тестах...</div>`;
+    } else if(runStatus === 'pass'){
+      feedbackHTML = `
+        <div class="mock-glass-box mock-glass-box--emerald" style="margin-top:12px;">
+          <div style="font-weight:800;color:${isLight ? '#5b21b6' : '#34d399'};font-size:0.92rem;">✓ Все тесты пройдены!</div>
+          ${runOutput ? `<pre style="margin:8px 0 0;font-family:var(--font-m);font-size:0.78rem;color:var(--ink-soft);white-space:pre-wrap;">${escapeHtmlStr(runOutput)}</pre>` : ''}
+        </div>
+      `;
+    } else if(runStatus === 'fail'){
+      feedbackHTML = `
+        <div class="mock-glass-box mock-glass-box--carmine" style="margin-top:12px;">
+          <div style="font-weight:800;color:${isLight ? '#be123c' : '#fda4af'};font-size:0.86rem;margin-bottom:6px;">Тесты не прошли</div>
+          <pre style="margin:0;font-family:var(--font-m);font-size:0.78rem;color:var(--ink-soft);white-space:pre-wrap;">${escapeHtmlStr(runOutput || 'AssertionError')}</pre>
+        </div>
+      `;
+    }
+
+    const hintsHTML = socraticHints.slice(0, hintLvl).map((h, i) => `
+      <div style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};font-size:0.84rem;line-height:1.5;color:var(--ink-soft);">
+        <div style="font-size:0.72rem;font-weight:700;color:var(--emerald);margin-bottom:4px;">Подсказка ${i + 1}</div>
+        <div>${h}</div>
+      </div>
+    `).join('');
+
+    bodyHTML = `
+      <div class="zen-ide-stage" style="width:100%;display:flex;flex-direction:column;gap:14px;">
+        <div style="padding:16px;border-radius:16px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.02)' : 'rgba(255,255,255,0.025)'};">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;">Задача #${task.id} ${isSolved ? '· ✓ Решена' : ''}</span>
+            <span style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtmlStr(task.topic || '')}</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:1.12rem;font-weight:800;color:var(--ink);line-height:1.32;">${escapeHtmlStr(task.title)}</h2>
+          <div style="font-size:0.88rem;line-height:1.58;color:var(--ink-soft);">${task.desc || ''}</div>
+          ${socraticHints.length > 0 ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
+              <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-ide-hint="${task.id}" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
+                Наставник Сократ (${hintLvl}/${socraticHints.length})
+              </button>
+              ${hintsHTML}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="zen-editor-frame" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
+              <span class="srs-live-status-dot"></span>solution.py
+            </span>
+            <button type="button" class="btn btn-ghost" data-ti-ide-reset="${task.id}" style="padding:4px 10px;font-size:0.76rem;color:var(--ink-muted);border:none;background:transparent;cursor:pointer;">↺ Сбросить</button>
+          </div>
+          <textarea id="ti-ide-editor" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off" style="width:100%;min-height:200px;padding:14px;border:none;outline:none;resize:vertical;font-family:var(--font-m,monospace);font-size:0.86rem;line-height:1.55;background:${isLight ? '#f8fafc' : '#070b12'};color:${isLight ? '#0f172a' : '#e2e8f0'};box-sizing:border-box;">${escapeHtmlStr(draftCode)}</textarea>
+        </div>
+
+        ${feedbackHTML}
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
+            <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
+          </button>
+          <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-lesson-next="true" style="width:100%;padding:10px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
+            ${isSolved || runStatus === 'pass' ? 'Дальше ➔' : 'Пропустить задачу →'}
+          </button>
+        </div>
       </div>
     `;
   } else {
@@ -85996,6 +86113,59 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+  const tiIdeRunBtn = e.target.closest('[data-ti-ide-run]');
+  if(tiIdeRunBtn){
+    const tid = parseInt(tiIdeRunBtn.getAttribute('data-ti-ide-run'), 10);
+    const tObj = (typeof IDE_TASKS_BY_ID !== 'undefined') ? IDE_TASKS_BY_ID[tid] : null;
+    if(tObj){
+      const ed = document.getElementById('ti-ide-editor');
+      const code = (ed && typeof ed.value === 'string') ? ed.value : (tObj.initialCode || '');
+      if(typeof saveIdeDraft === 'function') saveIdeDraft(tid, code);
+      techInterviewState._ideRunTaskId = tid;
+      techInterviewState._ideRunStatus = 'running';
+      techInterviewState._ideRunOutput = '';
+      render();
+      const res = await runIdeTaskVerification(tObj, code);
+      techInterviewState._ideRunTaskId = tid;
+      techInterviewState._ideRunStatus = res.passed ? 'pass' : 'fail';
+      techInterviewState._ideRunOutput = res.output || '';
+      if(res.passed){
+        if(typeof setIdeTaskSolved === 'function') setIdeTaskSolved(tid, code);
+        if(typeof awardXp === 'function') awardXp(25);
+        if(typeof saveState === 'function') saveState(state);
+        if(typeof playSound === 'function') playSound('success');
+      } else {
+        if(typeof playSound === 'function') playSound('error');
+      }
+      render();
+    }
+    return;
+  }
+  const tiIdeResetBtn = e.target.closest('[data-ti-ide-reset]');
+  if(tiIdeResetBtn){
+    const tid = parseInt(tiIdeResetBtn.getAttribute('data-ti-ide-reset'), 10);
+    const tObj = (typeof IDE_TASKS_BY_ID !== 'undefined') ? IDE_TASKS_BY_ID[tid] : null;
+    if(tObj){
+      if(typeof saveIdeDraft === 'function') saveIdeDraft(tid, tObj.initialCode || '');
+      techInterviewState._ideRunTaskId = tid;
+      techInterviewState._ideRunStatus = null;
+      techInterviewState._ideRunOutput = '';
+      render();
+    }
+    return;
+  }
+  const tiIdeHintBtn = e.target.closest('[data-ti-ide-hint]');
+  if(tiIdeHintBtn){
+    const tid = parseInt(tiIdeHintBtn.getAttribute('data-ti-ide-hint'), 10);
+    if(techInterviewState._ideRunTaskId !== tid){
+      techInterviewState._ideRunTaskId = tid;
+      techInterviewState._ideHintLevel = 1;
+    } else {
+      techInterviewState._ideHintLevel = (techInterviewState._ideHintLevel || 0) + 1;
+    }
     render();
     return;
   }
