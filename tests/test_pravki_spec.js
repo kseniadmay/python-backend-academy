@@ -53,9 +53,9 @@ assert(academyHtml.includes('Шпаргалка'), 'Cards header must include ch
 assert(academyHtml.includes('Показать ответ (Пробел)') || academyHtml.includes('Показать ответ'), 'Cards must include spacebar flip CTA');
 assert(academyHtml.includes('Не знаю'), 'Cards must include SRS button 1: Не знаю');
 assert(academyHtml.includes('Частично'), 'Cards must include SRS button 2: Частично');
-assert(academyHtml.includes('Помню'), 'Cards must include SRS button 3: Помню');
-assert(academyHtml.includes('Легко'), 'Cards must include SRS button 4: Легко');
-console.log('✓ 2. Flashcards SRS Benchmark: 4 чистые кнопки повторения (Не знаю / Частично / Помню / Легко), зацепка и переворот подтверждены');
+assert(academyHtml.includes('Почти'), 'Cards must include SRS button 3: Почти');
+assert(academyHtml.includes('Всё'), 'Cards must include SRS button 4: Всё');
+console.log('✓ 2. Flashcards SRS Benchmark: 4 чистые кнопки повторения (Не знаю / Частично / Почти / Всё), зацепка и переворот подтверждены');
 
 // 3. Экран задачи и практики (эталон_практика_задача.png)
 assert(academyHtml.includes('practice-atomic-split'), 'Practice must feature desktop Split-View (.practice-atomic-split)');
