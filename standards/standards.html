@@ -74441,10 +74441,6 @@ function buildActiveRescueScaffoldHTML(rawAnswer, rawQuestion, cardKey){
 window.buildActiveRescueScaffoldHTML = buildActiveRescueScaffoldHTML;
 
 function isCardRescuePrimed(cardKey){
-  if(!cardKey) return false;
-  if(window.__rescuePrimedCards && window.__rescuePrimedCards[cardKey]) return true;
-  const srsEntry = (typeof state !== 'undefined' && state && state.cardSrs) ? state.cardSrs[cardKey] : null;
-  if(srsEntry && Number(srsEntry.lastGrade) === 1) return true;
   return false;
 }
 window.isCardRescuePrimed = isCardRescuePrimed;
@@ -74672,15 +74668,7 @@ function applyRemNoteCardRating(cardKey, grade){
 
   if(window.__rescueMaskRevealed) delete window.__rescueMaskRevealed[cardKey];
 
-  if(g === 1){
-
-    window.__rescuePrimedCards[cardKey] = true;
-
-  } else {
-
-    delete window.__rescuePrimedCards[cardKey];
-
-  }
+  delete window.__rescuePrimedCards[cardKey];
 
 
 
