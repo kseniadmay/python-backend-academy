@@ -60494,11 +60494,12 @@ const _isSameDay = (_initCardsPos.savedDate === _todayKey);
 // Фильтр очереди SRS из приватного профиля (например, эшелоны 1 и 2 всегда, остальные — только после прохождения/оценки с srsCutoffTimestamp)
 function isDeckAllowedInSrsQueue(deckId, cardKey){
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
-  const ui = (p && p.ui && typeof p.ui === 'object') ? p.ui : {};
-  const allowed = (p && Array.isArray(p.srsAllowedEchelons))
-    ? p.srsAllowedEchelons
-    : (Array.isArray(ui.srsAllowedEchelons) ? ui.srsAllowedEchelons : null);
-  if(!allowed || allowed.length === 0) return true;
+  if(!p) return true;
+  const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
+  const allowed = Array.isArray(ui.srsAllowedEchelons)
+    ? ui.srsAllowedEchelons
+    : (Array.isArray(p.srsAllowedEchelons) ? p.srsAllowedEchelons : [1, 2]);
+  if(!allowed.length) return true;
   if(typeof getDeckInterviewTier === 'function' && allowed.includes(getDeckInterviewTier(deckId))){
     return true;
   }
@@ -67322,6 +67323,7 @@ function applyPrivateProfile(profile){
     if(cardsHubState.duePos >= cardsHubState.dueQueue.length){
       cardsHubState.duePos = 0;
     }
+    if(typeof saveCardsHubPosState === 'function') saveCardsHubPosState();
   }
 }
 
@@ -67380,7 +67382,7 @@ async function loadAuthAndPrivateProfile(forceReload){
           applyPrivateProfile(profData);
           if(typeof render === 'function'){
             const h = (typeof location !== 'undefined' ? location.hash : '') || '#/';
-            if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
+            if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#practice-review') || h.startsWith('#/practice-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
               render();
             } else if(typeof renderUnifiedNavigation === 'function'){
               renderUnifiedNavigation();
