@@ -61470,6 +61470,15 @@ function buildPySkillCardBeadsHTML(qPos, qLen){
     getTitle: (i, total) => `Карточка ${i + 1} из ${total}`
   });
 }
+function buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks){
+  return buildDockQuantaBeadsHTML({
+    total: totalChunks,
+    currentIdx: curChunkIdx,
+    slidingWindow: true,
+    getTitle: (i, total) => `Часть ${i + 1} из ${total}`
+  });
+}
+window.buildSrsNoteChunkBeadsHTML = buildSrsNoteChunkBeadsHTML;
 window.buildDockQuantaBeadsHTML = buildDockQuantaBeadsHTML;
 window.buildDockQuantaRowHTML = buildDockQuantaRowHTML;
 window.buildPySkillTheoryBeadsHTML = buildPySkillTheoryBeadsHTML;
@@ -75372,16 +75381,11 @@ function viewNotesSrsHub(noteSrsStats){
       finishBtnText = 'Дальше';
     }
 
-    const srsChunkBeadsRowHTML = (!isFullMode && typeof buildDockQuantaRowHTML === 'function' && typeof buildDockQuantaBeadsHTML === 'function')
+    const srsChunkBeadsRowHTML = (!isFullMode && typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
       ? buildDockQuantaRowHTML({
           id: 'srs-note-quanta-beads',
           ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
-          beadsHTML: buildDockQuantaBeadsHTML({
-            total: totalChunks,
-            currentIdx: curChunkIdx,
-            slidingWindow: true,
-            getTitle: (i, total) => `Часть ${i + 1} из ${total}`
-          })
+          beadsHTML: buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks)
         })
       : '';
 
@@ -80542,6 +80546,12 @@ document.addEventListener('click', async function(e){
       newEl.style.overflow = 'visible';
       newEl.innerHTML = decorateFn(chunks[nextCIdx] || '');
       feedContainer.appendChild(newEl);
+
+      const srsBeadsEl = document.getElementById('srs-note-quanta-beads');
+      if(srsBeadsEl && typeof buildSrsNoteChunkBeadsHTML === 'function'){
+        srsBeadsEl.innerHTML = buildSrsNoteChunkBeadsHTML(nextCIdx, chunks.length);
+        srsBeadsEl.setAttribute('aria-label', `Часть ${nextCIdx + 1} из ${chunks.length}`);
+      }
 
       const hasMore = (nextCIdx + 1 < chunks.length);
       if(!hasMore){
