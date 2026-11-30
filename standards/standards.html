@@ -61404,6 +61404,77 @@ window.formatCardAnswerHTML = formatCardAnswerHTML;
 
 
 
+function buildDockQuantaBeadsHTML(opts){
+  const cfg = opts || {};
+  const total = Math.max(0, Number(cfg.total) || 0);
+  if(total <= 0) return '';
+  const cur = Math.max(0, Math.min(Number(cfg.currentIdx) || 0, total - 1));
+  let startIdx = 0;
+  let endIdx = total;
+  if(cfg.slidingWindow && total > 8){
+    startIdx = Math.max(0, Math.min(cur - 3, total - 7));
+    endIdx = startIdx + 7;
+  }
+  const dots = [];
+  for(let i = startIdx; i < endIdx; i++){
+    let cls = 'dock-quantum-bead';
+    const done = (typeof cfg.isDoneAt === 'function') ? Boolean(cfg.isDoneAt(i)) : (i < cur);
+    if(i === cur) cls += ' active';
+    else if(done) cls += ' done';
+    else cls += ' future';
+    if(cfg.slidingWindow && total > 8 && ((i === startIdx && startIdx > 0) || (i === endIdx - 1 && endIdx < total))){
+      cls += ' dock-quantum-bead--edge';
+    }
+    const title = (typeof cfg.getTitle === 'function') ? String(cfg.getTitle(i, total) || '') : `${i + 1} / ${total}`;
+    const safeTitle = escapeHtmlStr(title);
+    if(cfg.jumpAttr){
+      dots.push(`<span class="${cls}" ${cfg.jumpAttr}="${i}" role="button" tabindex="0" title="${safeTitle}" aria-label="${safeTitle}"></span>`);
+    } else {
+      dots.push(`<span class="${cls}" title="${safeTitle}" aria-hidden="true"></span>`);
+    }
+  }
+  return dots.join('');
+}
+function buildDockQuantaRowHTML(opts){
+  const cfg = opts || {};
+  const beadsHTML = cfg.beadsHTML || '';
+  if(!beadsHTML) return '';
+  const isCards = cfg.variant === 'cards';
+  const spacerCls = isCards ? 'dock-quanta-spacer dock-quanta-spacer--cards' : 'dock-quanta-spacer';
+  const rowCls = isCards ? 'dock-quanta-beads-row dock-quanta-beads-row--cards' : 'dock-quanta-beads-row';
+  const idAttr = cfg.id ? ` id="${escapeHtmlStr(cfg.id)}"` : '';
+  const roleAttrs = cfg.ariaLabel ? ` role="status" aria-label="${escapeHtmlStr(cfg.ariaLabel)}"` : '';
+  return `<div class="${spacerCls}"><div class="${rowCls}"${idAttr}${roleAttrs}>${beadsHTML}</div></div>`;
+}
+function buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead){
+  const list = Array.isArray(steps) ? steps : [];
+  const totalSteps = Math.max(1, list.length);
+  return buildDockQuantaBeadsHTML({
+    total: totalSteps,
+    currentIdx: curStepPos,
+    slidingWindow: true,
+    jumpAttr: 'data-py-jump-step',
+    isDoneAt: i => Boolean(isRead || (typeof state !== 'undefined' && state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    getTitle: i => {
+      const stObj = list[i] || {};
+      const rawTitle = stObj.title || ('Шаг ' + (i + 1));
+      return rawTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
+    }
+  });
+}
+function buildPySkillCardBeadsHTML(qPos, qLen){
+  return buildDockQuantaBeadsHTML({
+    total: qLen,
+    currentIdx: qPos,
+    slidingWindow: false,
+    getTitle: (i, total) => `Карточка ${i + 1} из ${total}`
+  });
+}
+window.buildDockQuantaBeadsHTML = buildDockQuantaBeadsHTML;
+window.buildDockQuantaRowHTML = buildDockQuantaRowHTML;
+window.buildPySkillTheoryBeadsHTML = buildPySkillTheoryBeadsHTML;
+window.buildPySkillCardBeadsHTML = buildPySkillCardBeadsHTML;
+
 function buildSrsRatingDockHTML(srsInfo, isFlipped, rateAttr = 'data-hub-rate', flipAttr = 'data-action="flip-card" data-hub-flip', topSlotHTML = ''){
 
   const info = srsInfo || { again: { days: 1 }, hard: { days: 2 }, good: { days: 3 }, easy: { days: 7 } };
@@ -83750,76 +83821,6 @@ function patchPySkillCardInPlace(){
   cardEl.style.removeProperty('transition');
   return true;
 }
-function buildDockQuantaBeadsHTML(opts){
-  const cfg = opts || {};
-  const total = Math.max(0, Number(cfg.total) || 0);
-  if(total <= 0) return '';
-  const cur = Math.max(0, Math.min(Number(cfg.currentIdx) || 0, total - 1));
-  let startIdx = 0;
-  let endIdx = total;
-  if(cfg.slidingWindow && total > 8){
-    startIdx = Math.max(0, Math.min(cur - 3, total - 7));
-    endIdx = startIdx + 7;
-  }
-  const dots = [];
-  for(let i = startIdx; i < endIdx; i++){
-    let cls = 'dock-quantum-bead';
-    const done = (typeof cfg.isDoneAt === 'function') ? Boolean(cfg.isDoneAt(i)) : (i < cur);
-    if(i === cur) cls += ' active';
-    else if(done) cls += ' done';
-    else cls += ' future';
-    if(cfg.slidingWindow && total > 8 && ((i === startIdx && startIdx > 0) || (i === endIdx - 1 && endIdx < total))){
-      cls += ' dock-quantum-bead--edge';
-    }
-    const title = (typeof cfg.getTitle === 'function') ? String(cfg.getTitle(i, total) || '') : `${i + 1} / ${total}`;
-    const safeTitle = escapeHtmlStr(title);
-    if(cfg.jumpAttr){
-      dots.push(`<span class="${cls}" ${cfg.jumpAttr}="${i}" role="button" tabindex="0" title="${safeTitle}" aria-label="${safeTitle}"></span>`);
-    } else {
-      dots.push(`<span class="${cls}" title="${safeTitle}" aria-hidden="true"></span>`);
-    }
-  }
-  return dots.join('');
-}
-function buildDockQuantaRowHTML(opts){
-  const cfg = opts || {};
-  const beadsHTML = cfg.beadsHTML || '';
-  if(!beadsHTML) return '';
-  const isCards = cfg.variant === 'cards';
-  const spacerCls = isCards ? 'dock-quanta-spacer dock-quanta-spacer--cards' : 'dock-quanta-spacer';
-  const rowCls = isCards ? 'dock-quanta-beads-row dock-quanta-beads-row--cards' : 'dock-quanta-beads-row';
-  const idAttr = cfg.id ? ` id="${escapeHtmlStr(cfg.id)}"` : '';
-  const roleAttrs = cfg.ariaLabel ? ` role="status" aria-label="${escapeHtmlStr(cfg.ariaLabel)}"` : '';
-  return `<div class="${spacerCls}"><div class="${rowCls}"${idAttr}${roleAttrs}>${beadsHTML}</div></div>`;
-}
-function buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead){
-  const list = Array.isArray(steps) ? steps : [];
-  const totalSteps = Math.max(1, list.length);
-  return buildDockQuantaBeadsHTML({
-    total: totalSteps,
-    currentIdx: curStepPos,
-    slidingWindow: true,
-    jumpAttr: 'data-py-jump-step',
-    isDoneAt: i => Boolean(isRead || (typeof state !== 'undefined' && state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
-    getTitle: i => {
-      const stObj = list[i] || {};
-      const rawTitle = stObj.title || ('Шаг ' + (i + 1));
-      return rawTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
-    }
-  });
-}
-function buildPySkillCardBeadsHTML(qPos, qLen){
-  return buildDockQuantaBeadsHTML({
-    total: qLen,
-    currentIdx: qPos,
-    slidingWindow: false,
-    getTitle: (i, total) => `Карточка ${i + 1} из ${total}`
-  });
-}
-window.buildDockQuantaBeadsHTML = buildDockQuantaBeadsHTML;
-window.buildDockQuantaRowHTML = buildDockQuantaRowHTML;
-window.buildPySkillTheoryBeadsHTML = buildPySkillTheoryBeadsHTML;
-window.buildPySkillCardBeadsHTML = buildPySkillCardBeadsHTML;
 window.patchPySkillCardInPlace = patchPySkillCardInPlace;
 
 function patchPySkillTheoryStepInPlace(){
