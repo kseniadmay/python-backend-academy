@@ -260,12 +260,15 @@ function testDailyDueMobileCardFitsScreen(){
 
 // Тест-кейс 17: Скользящее окно Stories Bar и защита от горизонтального переполнения при больших очередях карточек
 function testDailyDueSlidingWindowNoHorizontalOverflow(){
-  // 1. Проверяем наличие спринтового/скользящего окна бусин (SPRINT_SIZE = 15)
+  // 1. Проверяем наличие спринтового/скользящего окна бусин (SPRINT_SIZE = 15) и синхронизации с реальным прогрессом спринта
   assert(
     academyHtml.includes('const SPRINT_SIZE = 15;') &&
-    academyHtml.includes('const sprintBlock = Math.floor(cur / SPRINT_SIZE);') &&
-    academyHtml.includes('startIdx = Math.max(0, Math.min(count - SPRINT_SIZE, cur - half));'),
-    'Defect 17: SRS beads bar must use sprint/sliding window (SPRINT_SIZE = 15) to prevent overflow with 300+ cards'
+    academyHtml.includes('function getSrsDueSprintWindow(total, currentIdx)') &&
+    academyHtml.includes('const win = getSrsDueSprintWindow(count, cur);') &&
+    academyHtml.includes('startIdx = Math.max(0, Math.min(count - SPRINT_SIZE, cur - half));') &&
+    !academyHtml.includes('cardsHubState.sprintStep = targetDue % 15;') &&
+    !academyHtml.includes('cardsHubState.sprintStep = cardsHubState.duePos % 15;'),
+    'Defect 17: SRS beads bar must use getSrsDueSprintWindow (SPRINT_SIZE = 15) and preserve real sprintStep across navigation/reloads'
   );
   // 2. Проверяем flex-shrink и overflow для .fc-stories-bar и сегментов
   assert(

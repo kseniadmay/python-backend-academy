@@ -60656,7 +60656,9 @@ let cardsHubState = {
 
   sprintNum: (_isSameDay && typeof _initCardsPos.sprintNum === 'number') ? _initCardsPos.sprintNum : 1,
 
-  sprintStep: (_isSameDay && typeof _initCardsPos.sprintStep === 'number') ? _initCardsPos.sprintStep : 0,
+  sprintStep: (_isSameDay && typeof _initCardsPos.sprintStep === 'number') ? Math.max(0, Math.min(14, _initCardsPos.sprintStep)) : 0,
+
+  sprintStartPos: (_isSameDay && !_initCardsPos.sprintFinished && typeof _initCardsPos.sprintStep === 'number') ? -Math.max(0, Math.min(14, _initCardsPos.sprintStep)) : 0,
 
   sprintFinished: (_isSameDay && !!_initCardsPos.sprintFinished),
 
@@ -60719,6 +60721,8 @@ function saveCardsHubPosState(){
     hubDoneToday: cardsHubState.hubDoneToday || 0,
 
     sprintStep: cardsHubState.sprintStep || 0,
+
+    sprintStartPos: (typeof cardsHubState.sprintStartPos === 'number' && !isNaN(cardsHubState.sprintStartPos)) ? cardsHubState.sprintStartPos : 0,
 
     sprintFinished: !!cardsHubState.sprintFinished,
 
@@ -61635,6 +61639,29 @@ window.formatDeckTopicTitle = formatDeckTopicTitle;
 
 
 
+function getSrsDueSprintWindow(total, currentIdx){
+  const SPRINT_SIZE = 15;
+  const count = Math.max(1, Number(total) || 1);
+  const cur = Math.max(0, Math.min(count - 1, Number(currentIdx) || 0));
+  const sprintStep = (typeof cardsHubState !== 'undefined' && typeof cardsHubState.sprintStep === 'number')
+    ? Math.max(0, Math.min(SPRINT_SIZE - 1, cardsHubState.sprintStep))
+    : (cur % SPRINT_SIZE);
+
+  let startIdx = (typeof cardsHubState !== 'undefined' && cardsHubState && typeof cardsHubState.sprintStartPos === 'number' && !isNaN(cardsHubState.sprintStartPos))
+    ? cardsHubState.sprintStartPos
+    : (cur - sprintStep);
+
+  if(cur < startIdx || cur >= startIdx + SPRINT_SIZE){
+    startIdx = cur - sprintStep;
+    if(typeof cardsHubState !== 'undefined' && cardsHubState){
+      cardsHubState.sprintStartPos = startIdx;
+    }
+  }
+  const endIdx = Math.min(count, startIdx + SPRINT_SIZE);
+  return { SPRINT_SIZE, startIdx, endIdx, sprintStep, cur };
+}
+window.getSrsDueSprintWindow = getSrsDueSprintWindow;
+
 function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrItems, clickAttr, echelonOpts, unitOpts, deckOpts){
 
   const count = Math.max(1, Number(total) || 1);
@@ -61647,18 +61674,15 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
   // Инвариант спринта: ожерелье строго из 15 шагов текущего спринта (1..15)
   const SPRINT_SIZE = 15;
-  const sprintStep = (typeof cardsHubState !== 'undefined' && typeof cardsHubState.sprintStep === 'number')
-    ? Math.max(0, Math.min(SPRINT_SIZE - 1, cardsHubState.sprintStep))
-    : (cur % SPRINT_SIZE);
 
   let startIdx = 0;
   let endIdx = count;
 
   if(attrName === 'data-hub-goto-due'){
-    // В режиме очереди dueMode бусины отображают шаги текущего спринта (1..15)
-    const sprintBlock = Math.floor(cur / SPRINT_SIZE);
-    startIdx = sprintBlock * SPRINT_SIZE;
-    endIdx = Math.min(count, startIdx + SPRINT_SIZE);
+    // В режиме очереди dueMode бусины синхронизированы с реальным окном текущего спринта (1..15)
+    const win = getSrsDueSprintWindow(count, cur);
+    startIdx = win.startIdx;
+    endIdx = win.endIdx;
   } else if(count > SPRINT_SIZE){
     const half = Math.floor(SPRINT_SIZE / 2);
     startIdx = Math.max(0, Math.min(count - SPRINT_SIZE, cur - half));
@@ -61675,7 +61699,9 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
     let previewText = '';
 
-    if(typeof getRatingOrItems === 'function'){
+    const isPreReloadDone = (attrName === 'data-hub-goto-due' && i < 0);
+
+    if(!isPreReloadDone && typeof getRatingOrItems === 'function'){
 
       const res = getRatingOrItems(i);
 
@@ -61691,7 +61717,7 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
       }
 
-    } else if(Array.isArray(getRatingOrItems)){
+    } else if(!isPreReloadDone && Array.isArray(getRatingOrItems)){
 
       const item = getRatingOrItems[i];
 
@@ -61720,12 +61746,12 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
     let cls = 'dot-jewel';
 
     const stepInSprint = i - startIdx;
-    const isSprintCurrent = (i === cur);
+    const isSprintCurrent = (!isPreReloadDone && i === cur);
 
     let isSprintDone = false;
     if(attrName === 'data-hub-goto-due'){
-      const curItem = Array.isArray(getRatingOrItems) ? getRatingOrItems[i] : null;
-      isSprintDone = Boolean(
+      const curItem = (!isPreReloadDone && Array.isArray(getRatingOrItems)) ? getRatingOrItems[i] : null;
+      isSprintDone = isPreReloadDone || Boolean(
         (curItem && (curItem.reviewed === true || curItem.answered === true)) ||
         (typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[i])
       );
@@ -61746,11 +61772,15 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
 
     const sprintStepDisplay = (attrName === 'data-hub-goto-due') ? (stepInSprint + 1) : (i + 1);
-    const titleAttr = `Шаг ${sprintStepDisplay} из ${endIdx - startIdx} (Карточка ${i + 1})${previewText ? escapeHtmlStr(previewText) : ''}`;
+    const titleAttr = isPreReloadDone
+      ? `Шаг ${sprintStepDisplay} из ${endIdx - startIdx} · Пройдено в этом спринте`
+      : `Шаг ${sprintStepDisplay} из ${endIdx - startIdx} (Карточка ${i + 1})${previewText ? escapeHtmlStr(previewText) : ''}`;
 
-    const gotoAttr = attrName === 'data-hub-goto-due' ? `data-hub-goto-due="${i}"` : `data-hub-goto-card="${i}"`;
+    const interactiveAttrs = isPreReloadDone
+      ? 'aria-disabled="true"'
+      : `${attrName === 'data-hub-goto-due' ? `data-hub-goto-due="${i}"` : `data-hub-goto-card="${i}"`} role="button" tabindex="0"`;
 
-    jewels.push(`<span class="${cls}" ${gotoAttr} role="button" tabindex="0" title="${titleAttr}"></span>`);
+    jewels.push(`<span class="${cls}" ${interactiveAttrs} title="${titleAttr}"></span>`);
 
   }
 
@@ -61997,6 +62027,7 @@ function viewCardsHub(){
     cardsHubState.sprintNum = 1;
     cardsHubState.hubDoneToday = 0;
     cardsHubState.sprintStep = 0;
+    cardsHubState.sprintStartPos = 0;
     cardsHubState.sprintFinished = false;
     cardsHubState.sprintPhase = null;
     cardsHubState.flipped = false;
@@ -62145,6 +62176,8 @@ function viewCardsHub(){
         cardsHubState.duePos = 0;
 
         cardsHubState.reviewedDueIndices = {};
+
+        cardsHubState.sprintStartPos = -Math.max(0, Math.min(14, Number(cardsHubState.sprintStep) || 0));
 
       }
 
@@ -67323,6 +67356,12 @@ function applyPrivateProfile(profile){
     if(cardsHubState.duePos >= cardsHubState.dueQueue.length){
       cardsHubState.duePos = 0;
     }
+    const rebuiltReviewed = {};
+    cardsHubState.dueQueue.forEach((it, idx) => {
+      if(it && (it.reviewed === true || it.answered === true)) rebuiltReviewed[idx] = true;
+    });
+    cardsHubState.reviewedDueIndices = rebuiltReviewed;
+    cardsHubState.sprintStartPos = (cardsHubState.duePos || 0) - Math.max(0, Math.min(14, Number(cardsHubState.sprintStep) || 0));
     if(typeof saveCardsHubPosState === 'function') saveCardsHubPosState();
   }
 }
@@ -80076,6 +80115,8 @@ document.addEventListener('click', async function(e){
 
     cardsHubState.sprintStep = 0;
 
+    cardsHubState.sprintStartPos = cardsHubState.duePos || 0;
+
     saveCardsHubPosState();
 
     render();
@@ -83418,9 +83459,11 @@ function patchSrsActiveCardInPlace(isDueStream){
     let startIdx = 0;
     let endIdx = total;
     if(isDueStream){
-      const sprintBlock = Math.floor(curIdx / SPRINT_SIZE);
-      startIdx = sprintBlock * SPRINT_SIZE;
-      endIdx = Math.min(total, startIdx + SPRINT_SIZE);
+      const win = (typeof getSrsDueSprintWindow === 'function')
+        ? getSrsDueSprintWindow(total, curIdx)
+        : { startIdx: Math.floor(curIdx / SPRINT_SIZE) * SPRINT_SIZE, endIdx: Math.min(total, Math.floor(curIdx / SPRINT_SIZE) * SPRINT_SIZE + SPRINT_SIZE) };
+      startIdx = win.startIdx;
+      endIdx = win.endIdx;
     } else if(total > SPRINT_SIZE){
       const half = Math.floor(SPRINT_SIZE / 2);
       startIdx = Math.max(0, Math.min(total - SPRINT_SIZE, curIdx - half));
@@ -83431,11 +83474,12 @@ function patchSrsActiveCardInPlace(isDueStream){
     const jewels = [];
     for(let i = startIdx; i < endIdx; i++){
       let cls = 'dot-jewel';
-      const isCur = (i === curIdx);
+      const isPreReloadDone = (isDueStream && i < 0);
+      const isCur = (!isPreReloadDone && i === curIdx);
       let isDone = false;
       if(isDueStream){
-        const it = qArr[i];
-        isDone = Boolean((it && (it.reviewed === true || it.answered === true)) || (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[i]));
+        const it = !isPreReloadDone ? qArr[i] : null;
+        isDone = isPreReloadDone || Boolean((it && (it.reviewed === true || it.answered === true)) || (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[i]));
       } else {
         isDone = Boolean(cardsHubState.reviewedCardIndices && cardsHubState.reviewedCardIndices[i]);
       }
@@ -83443,7 +83487,13 @@ function patchSrsActiveCardInPlace(isDueStream){
       else if(isDone) cls += ' done bead-done rating-easy';
       else cls += ' future bead-future';
       const stepDisp = isDueStream ? (i - startIdx + 1) : (i + 1);
-      jewels.push(`<span class="${cls}" ${attrName}="${i}" role="button" tabindex="0" title="Шаг ${stepDisp} из ${endIdx - startIdx} (Карточка ${i + 1})"></span>`);
+      const titleText = isPreReloadDone
+        ? `Шаг ${stepDisp} из ${endIdx - startIdx} · Пройдено в этом спринте`
+        : `Шаг ${stepDisp} из ${endIdx - startIdx} (Карточка ${i + 1})`;
+      const interactiveAttrs = isPreReloadDone
+        ? 'aria-disabled="true"'
+        : `${attrName}="${i}" role="button" tabindex="0"`;
+      jewels.push(`<span class="${cls}" ${interactiveAttrs} title="${titleText}"></span>`);
     }
     necklace.innerHTML = jewels.join('');
   }
@@ -86102,8 +86152,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   if(hGotoDue){
 
     const targetDue = parseInt(hGotoDue.getAttribute('data-hub-goto-due'), 10) || 0;
+    if(targetDue < 0) return;
     cardsHubState.duePos = targetDue;
-    cardsHubState.sprintStep = targetDue % 15;
 
     cardsHubState.flipped = false;
 
@@ -86134,6 +86184,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     cardsHubState.reviewedDueIndices = {};
 
     cardsHubState.reviewedCardIndices = {};
+
+    cardsHubState.sprintStartPos = 0;
 
     cardsHubState.flipped = false;
 
@@ -86168,7 +86220,6 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       if(cardsHubState.duePos > 0){
 
         cardsHubState.duePos--;
-        cardsHubState.sprintStep = cardsHubState.duePos % 15;
 
         cardsHubState.flipped = false;
 
@@ -86347,6 +86398,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       const q = cardsHubState.dueQueue || [];
 
       const curItem = q[cardsHubState.duePos];
+      const wasAlreadyReviewedInSprint = Boolean(
+        (curItem && (curItem.reviewed === true || curItem.answered === true)) ||
+        (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[cardsHubState.duePos])
+      );
 
       if(curItem){
 
@@ -86407,22 +86462,51 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
             rating: 1,
             _requeueCount: (Number(curItem._requeueCount) || 0) + 1
           });
+          if(cardsHubState.reviewedDueIndices){
+            const shifted = {};
+            Object.keys(cardsHubState.reviewedDueIndices).forEach(k => {
+              const n = parseInt(k, 10);
+              if(!isNaN(n) && cardsHubState.reviewedDueIndices[k]){
+                shifted[n >= insertIdx ? (n + 1) : n] = true;
+              }
+            });
+            cardsHubState.reviewedDueIndices = shifted;
+          }
         }
       }
 
       // Микро-спринт по 15 карточек (Инвариант 15 бусин):
-
-      cardsHubState.hubDoneToday = (Number(cardsHubState.hubDoneToday) || 0) + 1;
-
-      cardsHubState.sprintStep = (Number(cardsHubState.sprintStep) || 0) + 1;
+      if(!wasAlreadyReviewedInSprint){
+        cardsHubState.hubDoneToday = (Number(cardsHubState.hubDoneToday) || 0) + 1;
+        cardsHubState.sprintStep = (Number(cardsHubState.sprintStep) || 0) + 1;
+      }
 
       const isSprintFinish = cardsHubState.sprintStep >= 15;
+      const curWinStart = (typeof cardsHubState.sprintStartPos === 'number' && !isNaN(cardsHubState.sprintStartPos))
+        ? cardsHubState.sprintStartPos
+        : Math.max(0, cardsHubState.duePos - Math.max(0, (Number(cardsHubState.sprintStep) || 0) - (wasAlreadyReviewedInSprint ? 0 : 1)));
 
+      let nextDuePos = cardsHubState.duePos + 1;
+      if(!isSprintFinish && nextDuePos >= Math.min(q.length, curWinStart + 15)){
+        const winFrom = Math.max(0, curWinStart);
+        const winTo = Math.min(q.length, curWinStart + 15);
+        let firstUnreviewedInSprint = -1;
+        for(let wi = winFrom; wi < winTo; wi++){
+          const wIt = q[wi];
+          const wDone = Boolean((wIt && (wIt.reviewed === true || wIt.answered === true)) || (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[wi]));
+          if(!wDone){
+            firstUnreviewedInSprint = wi;
+            break;
+          }
+        }
+        if(firstUnreviewedInSprint >= 0){
+          nextDuePos = firstUnreviewedInSprint;
+        }
+      }
 
+      if(nextDuePos < (cardsHubState.dueQueue || []).length){
 
-      if(cardsHubState.duePos + 1 < (cardsHubState.dueQueue || []).length){
-
-        cardsHubState.duePos++;
+        cardsHubState.duePos = nextDuePos;
 
         cardsHubState.flipped = false;
 
@@ -86433,6 +86517,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
           cardsHubState.sprintNum = (Number(cardsHubState.sprintNum) || 1) + 1;
 
           cardsHubState.sprintStep = 0;
+
+          cardsHubState.sprintStartPos = cardsHubState.duePos;
 
           cardsHubState.sprintPhase = ((state && state.srsSprintFinishMode) || 'zen') === 'zen' ? 'zen' : 'triumph';
 
@@ -86461,7 +86547,16 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
           cardsHubState.flipped = false;
 
-          cardsHubState.sprintFinished = false;
+          if(isSprintFinish){
+            cardsHubState.sprintFinished = true;
+            cardsHubState.sprintNum = (Number(cardsHubState.sprintNum) || 1) + 1;
+            cardsHubState.sprintStep = 0;
+            cardsHubState.sprintStartPos = 0;
+            cardsHubState.sprintPhase = ((state && state.srsSprintFinishMode) || 'zen') === 'zen' ? 'zen' : 'triumph';
+          } else {
+            cardsHubState.sprintFinished = false;
+            cardsHubState.sprintStartPos = -Math.max(0, Math.min(14, Number(cardsHubState.sprintStep) || 0));
+          }
 
         } else {
 
@@ -86478,6 +86573,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
           cardsHubState.flipped = false;
 
           cardsHubState.sprintFinished = false;
+
+          cardsHubState.sprintStep = 0;
+
+          cardsHubState.sprintStartPos = 0;
 
         }
 
