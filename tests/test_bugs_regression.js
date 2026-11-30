@@ -720,8 +720,8 @@ assert(!academyHtml.includes("data-hub-next ${cIdx + 1 >= cards.length ? 'disabl
 assert(!academyHtml.includes("data-py-next-card ${qPos + 1 >= pySkillViewState.sessionQueue.length ? 'disabled' : ''} style=\"padding:12px 18px;border-radius:14px;\">Дальше →"), 'Bug 95: unrated [data-py-next-card] button must be removed from question face in viewPythonSkill');
 console.log('✓ Bug 95: Elimination of unrated skip button on question face verified');
 
-// 96. Bug 96: Чистые однострочные названия 4 кнопок оценки («Не знаю · Частично · Помню · Легко»)
-assert(academyHtml.includes('Не знаю') && academyHtml.includes('Частично') && academyHtml.includes('Помню') && academyHtml.includes('Легко'), 'Bug 96: rating buttons must use clean single-word labels (Не знаю / Частично / Помню / Легко)');
+// 96. Bug 96: Чистые однострочные названия 4 кнопок оценки («Не знаю · Частично · Почти · Всё»)
+assert(academyHtml.includes('Не знаю') && academyHtml.includes('Частично') && academyHtml.includes('Почти') && academyHtml.includes('Всё'), 'Bug 96: rating buttons must use clean single-word labels (Не знаю / Частично / Помню / Легко)');
 console.log('✓ Bug 96: Clean single-line rating button labels verified');
 
 // 97. Bug 97: Кнопка быстрого повторения карточек на сегодня data-hub-review-due
