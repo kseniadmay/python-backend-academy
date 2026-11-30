@@ -39854,19 +39854,23 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
       padding: 0 !important;
     }
     body .cards-hub-content .srs-action-dock,
-    .cards-hub-content .srs-action-dock {
+    .cards-hub-content .srs-action-dock,
+    footer.srs-note-fixed-dock,
+    .srs-note-fixed-dock,
+    body:not(.is-sprint-focus) footer.srs-note-fixed-dock,
+    body:not(.is-sprint-focus) .srs-note-fixed-dock {
       position: fixed !important;
       bottom: 0 !important;
       left: 0 !important;
       right: 0 !important;
       z-index: 9999 !important;
       margin: 0 !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45) !important;
-      padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-      background: linear-gradient(180deg, rgba(7, 9, 14, 0.84) 0%, #07090e 100%) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
+      border-top: none !important;
+      box-shadow: none !important;
+      padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+      background: linear-gradient(180deg, rgba(7, 9, 14, 0) 0%, rgba(7, 9, 14, 0.88) 32%, #07090e 100%) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
@@ -39874,6 +39878,23 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
       width: 100% !important;
       max-width: 100% !important;
       box-sizing: border-box !important;
+    }
+    html:not([data-theme="dark"]) body .cards-hub-content .srs-action-dock,
+    html[data-theme="light"] body .cards-hub-content .srs-action-dock,
+    html:not([data-theme="dark"]) footer.srs-note-fixed-dock,
+    html[data-theme="light"] footer.srs-note-fixed-dock {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0) 0%, rgba(248, 250, 252, 0.90) 32%, #f8fafc 100%) !important;
+      border-top: none !important;
+      box-shadow: none !important;
+    }
+    .srs-note-fixed-dock .dock-quanta-spacer,
+    .cards-hub-content .srs-action-dock .dock-quanta-spacer {
+      height: auto !important;
+      min-height: 14px !important;
+      margin: 0 0 8px !important;
+    }
+    .cards-hub-theory.lesson-monolith-shell {
+      margin-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .cards-hub-content .srs-action-dock .srs-rating-grid,
     .cards-hub-content .srs-action-dock .btn-cta-dominant {
@@ -59025,6 +59046,7 @@ function viewPythonSkill(sid){
 
 
   let bodyHTML = '';
+  let theoryFixedDockHTML = '';
 
   if(pySkillViewState.tab === 'theory'){
     const isRead = state.readNotes.includes(activeK);
@@ -59079,12 +59101,12 @@ function viewPythonSkill(sid){
           </h2>
 
           ${feedHTML}
-
-          <div class="srs-action-dock-container" style="margin-top:0;display:flex;justify-content:center;width:100%;">
-            ${primaryActionHTML}
-          </div>
         </div>
       </main>`;
+    theoryFixedDockHTML = `
+      <footer class="srs-action-dock note-action-dock srs-action-dock-container srs-note-fixed-dock">
+        ${primaryActionHTML}
+      </footer>`;
   } else if(pySkillViewState.tab === 'cards'){
     const deckObj = ALL_DECKS_COMBINED[activeF] || {id: activeF, title: activeF, cards: []};
     const cards = deckObj.cards || [];
@@ -59360,7 +59382,8 @@ function viewPythonSkill(sid){
         ${eyebrowDotsHTML}
         ${bodyHTML}
         ${celebrationBanner}
-      </div>`;
+      </div>
+      ${pySkillViewState.tab === 'theory' ? theoryFixedDockHTML : ''}`;
   }
 
   if(pySkillViewState.tab === 'cards'){
@@ -75278,8 +75301,22 @@ function viewNotesSrsHub(noteSrsStats){
       finishBtnText = 'Дальше';
     }
 
+    const srsChunkBeadsRowHTML = (!isFullMode && typeof buildDockQuantaRowHTML === 'function' && typeof buildDockQuantaBeadsHTML === 'function')
+      ? buildDockQuantaRowHTML({
+          id: 'srs-note-quanta-beads',
+          ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
+          beadsHTML: buildDockQuantaBeadsHTML({
+            total: totalChunks,
+            currentIdx: curChunkIdx,
+            slidingWindow: true,
+            getTitle: (i, total) => `Часть ${i + 1} из ${total}`
+          })
+        })
+      : '';
+
     actionAreaHTML = `
       <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+        ${srsChunkBeadsRowHTML}
         <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${finishBtnAttr}>
           <span>${finishBtnText}</span>
         </button>
@@ -83792,7 +83829,7 @@ function patchPySkillTheoryStepInPlace(){
   if(!feedContainer) return false;
   const cardClean = feedContainer.closest ? feedContainer.closest('.srs-note-card-clean') : null;
   if(!cardClean) return false;
-  const ctaBtn = cardClean.querySelector('.btn-dock-cta-single');
+  const ctaBtn = cardClean.querySelector('.btn-dock-cta-single') || document.querySelector('.srs-note-fixed-dock .btn-dock-cta-single, .srs-action-dock-container .btn-dock-cta-single');
   if(!ctaBtn) return false;
 
   const sk = (typeof ensurePySkillState === 'function') ? ensurePySkillState(pySkillViewState.sid) : { kIds: [] };
