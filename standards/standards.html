@@ -35170,6 +35170,12 @@ html[data-theme="light"] .mx-seg__btn.is-active {
     padding: 0 !important;
   }
 
+  .dock-quanta-beads-row--cards {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+    max-width: 100% !important;
+  }
+
   .dock-quantum-bead {
     width: 7px !important;
     height: 7px !important;
@@ -59198,6 +59204,13 @@ function viewPythonSkill(sid){
 
             </div>
           </main>
+
+          <!-- Бусины карточек текущей колоды (1 бусина = 1 карточка, стиль конспектов) -->
+          <div class="dock-quanta-spacer dock-quanta-spacer--cards" style="min-height:22px;margin:18px 0 4px;display:flex;align-items:center;justify-content:center;width:100%;">
+            <div class="dock-quanta-beads-row dock-quanta-beads-row--cards" id="py-card-quanta-beads" role="status" aria-label="Карточка ${qPos + 1} из ${qLen}" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 7px;margin:0;padding:0;max-width:100%;">
+              ${typeof buildPySkillCardBeadsHTML === 'function' ? buildPySkillCardBeadsHTML(qPos, qLen) : ''}
+            </div>
+          </div>
 
           <!-- Уровень 4: Док действий (Фаза 1: Доминантная кнопка переворота / Фаза 2: 4-кнопочная чистая сетка оценок) -->
           ${buildSrsRatingDockHTML(null, pySkillViewState.cardFlipped, 'data-py-rate-card', 'data-py-flip-card')}
@@ -83661,11 +83674,32 @@ function patchPySkillCardInPlace(){
     `<div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${aHTML}</div>` +
     `</div>`;
 
+  const cardBeadsEl = document.getElementById('py-card-quanta-beads');
+  if(cardBeadsEl && typeof buildPySkillCardBeadsHTML === 'function'){
+    cardBeadsEl.innerHTML = buildPySkillCardBeadsHTML(qPos, qLen);
+    cardBeadsEl.setAttribute('aria-label', `Карточка ${qPos + 1} из ${qLen}`);
+  }
+
   void cardEl.offsetWidth;
   cardEl.classList.remove('srs-instant-reset');
   cardEl.style.removeProperty('transition');
   return true;
 }
+function buildPySkillCardBeadsHTML(qPos, qLen){
+  const total = Math.max(0, Number(qLen) || 0);
+  if(total <= 0) return '';
+  const cur = Math.max(0, Math.min(Number(qPos) || 0, total - 1));
+  const dots = [];
+  for(let i = 0; i < total; i++){
+    let cls = 'dock-quantum-bead';
+    if(i === cur) cls += ' active';
+    else if(i < cur) cls += ' done';
+    else cls += ' future';
+    dots.push(`<span class="${cls}" title="Карточка ${i + 1} из ${total}" aria-hidden="true"></span>`);
+  }
+  return dots.join('');
+}
+window.buildPySkillCardBeadsHTML = buildPySkillCardBeadsHTML;
 window.patchPySkillCardInPlace = patchPySkillCardInPlace;
 
 function patchPySkillTheoryStepInPlace(){
