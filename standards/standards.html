@@ -35170,6 +35170,12 @@ html[data-theme="light"] .mx-seg__btn.is-active {
     padding: 0 !important;
   }
 
+  .dock-quanta-spacer--cards {
+    height: auto !important;
+    min-height: 18px !important;
+    margin: 0 0 14px 0 !important;
+  }
+
   .dock-quanta-beads-row--cards {
     flex-wrap: wrap !important;
     row-gap: 6px !important;
@@ -35474,6 +35480,45 @@ html[data-theme="light"] .mx-seg__btn.is-active {
     .cards-hub-content .srs-action-dock .srs-rating-grid {
       width: 100% !important;
       max-width: 480px !important;
+    }
+
+    /* DRY SSOT: освобождаем position:fixed в Уроке -> Конспекте от containing block и выравниваем подложку/бусины со всеми доками */
+    .cards-hub-theory.lesson-monolith-shell,
+    .cards-hub-container.lesson-monolith-shell {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transform: none !important;
+      filter: none !important;
+      contain: none !important;
+    }
+
+    .cards-hub-theory.lesson-monolith-shell {
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .cards-hub-theory .srs-action-dock-container,
+    .cards-hub-container:has(#py-theory-text) .srs-action-dock-container {
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+      background: linear-gradient(180deg, rgba(7, 9, 14, 0.08) 0%, rgba(7, 9, 14, 0.94) 30%, #07090e 100%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+      width: auto !important;
+      max-width: none !important;
+    }
+
+    html:not([data-theme="dark"]) .cards-hub-theory .srs-action-dock-container,
+    html[data-theme="light"] .cards-hub-theory .srs-action-dock-container,
+    html:not([data-theme="dark"]) .cards-hub-container:has(#py-theory-text) .srs-action-dock-container,
+    html[data-theme="light"] .cards-hub-container:has(#py-theory-text) .srs-action-dock-container {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.08) 0%, rgba(248, 250, 252, 0.95) 30%, #f8fafc 100%) !important;
+      border-top-color: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    .cards-hub-theory .dock-quanta-spacer,
+    .cards-hub-container:has(#py-theory-text) .dock-quanta-spacer,
+    .cards-hub-content .srs-action-dock .dock-quanta-spacer {
+      height: auto !important;
+      min-height: 14px !important;
+      margin: 0 0 8px !important;
     }
   }
 
@@ -59008,41 +59053,16 @@ function viewPythonSkill(sid){
 
     const totalSteps = Math.max(1, steps.length);
     const curStepPos = Math.min(Math.max(0, stepIdx), totalSteps - 1);
-    let startStepIdx = 0;
-    let endStepIdx = totalSteps;
-    if(totalSteps > 8){
-      startStepIdx = Math.max(0, Math.min(curStepPos - 3, totalSteps - 7));
-      endStepIdx = startStepIdx + 7;
-    }
-
-    const stepDots = [];
-    for(let i = startStepIdx; i < endStepIdx; i++){
-      let qCls = 'dock-quantum-bead';
-      const isStepCompleted = Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`]));
-      if(i === curStepPos) qCls += ' active';
-      else if(isStepCompleted) qCls += ' done';
-      else qCls += ' future';
-
-      const isEdge = (totalSteps > 8 && ((i === startStepIdx && startStepIdx > 0) || (i === endStepIdx - 1 && endStepIdx < totalSteps)));
-      if(isEdge){
-        qCls += ' dock-quantum-bead--edge';
-      }
-
-      const stObj = steps[i] || {};
-      const rawTitle = stObj.title || ('Шаг ' + (i + 1));
-      const cleanTitle = rawTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
-
-      stepDots.push(`<span class="${qCls}" data-py-jump-step="${i}" role="button" tabindex="0" title="${escapeHtmlStr(cleanTitle)}" aria-label="${escapeHtmlStr(cleanTitle)}"></span>`);
-    }
+    const theoryBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function')
+      ? buildDockQuantaRowHTML({
+          id: 'py-quanta-beads',
+          beadsHTML: buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead)
+        })
+      : '';
 
     const primaryActionHTML = `
       <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
-        <!-- Идеальная оптическая центровка бусин шагов по высоте (строго 20px сверху и 20px снизу) -->
-        <div class="dock-quanta-spacer" style="height:22px;margin:20px 0 20px;display:flex;align-items:center;justify-content:center;width:100%;">
-          <div class="dock-quanta-beads-row" id="py-quanta-beads" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0;">
-            ${stepDots.join('')}
-          </div>
-        </div>
+        ${theoryBeadsRowHTML}
         <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${finishBtnAttr}>
           <span>${finishBtnText}</span>
         </button>
@@ -59205,15 +59225,21 @@ function viewPythonSkill(sid){
             </div>
           </main>
 
-          <!-- Бусины карточек текущей колоды (1 бусина = 1 карточка, стиль конспектов) -->
-          <div class="dock-quanta-spacer dock-quanta-spacer--cards" style="min-height:22px;margin:18px 0 4px;display:flex;align-items:center;justify-content:center;width:100%;">
-            <div class="dock-quanta-beads-row dock-quanta-beads-row--cards" id="py-card-quanta-beads" role="status" aria-label="Карточка ${qPos + 1} из ${qLen}" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 7px;margin:0;padding:0;max-width:100%;">
-              ${typeof buildPySkillCardBeadsHTML === 'function' ? buildPySkillCardBeadsHTML(qPos, qLen) : ''}
-            </div>
-          </div>
-
-          <!-- Уровень 4: Док действий (Фаза 1: Доминантная кнопка переворота / Фаза 2: 4-кнопочная чистая сетка оценок) -->
-          ${buildSrsRatingDockHTML(null, pySkillViewState.cardFlipped, 'data-py-rate-card', 'data-py-flip-card')}
+          <!-- Уровень 4: Док действий с общим DRY-рядом бусин колоды прямо над кнопками -->
+          ${buildSrsRatingDockHTML(
+            null,
+            pySkillViewState.cardFlipped,
+            'data-py-rate-card',
+            'data-py-flip-card',
+            (typeof buildDockQuantaRowHTML === 'function')
+              ? buildDockQuantaRowHTML({
+                  id: 'py-card-quanta-beads',
+                  variant: 'cards',
+                  ariaLabel: `Карточка ${qPos + 1} из ${qLen}`,
+                  beadsHTML: buildPySkillCardBeadsHTML(qPos, qLen)
+                })
+              : ''
+          )}
         </div>`;
     }
 
@@ -61355,7 +61381,7 @@ window.formatCardAnswerHTML = formatCardAnswerHTML;
 
 
 
-function buildSrsRatingDockHTML(srsInfo, isFlipped, rateAttr = 'data-hub-rate', flipAttr = 'data-action="flip-card" data-hub-flip'){
+function buildSrsRatingDockHTML(srsInfo, isFlipped, rateAttr = 'data-hub-rate', flipAttr = 'data-action="flip-card" data-hub-flip', topSlotHTML = ''){
 
   const info = srsInfo || { again: { days: 1 }, hard: { days: 2 }, good: { days: 3 }, easy: { days: 7 } };
 
@@ -61371,6 +61397,8 @@ function buildSrsRatingDockHTML(srsInfo, isFlipped, rateAttr = 'data-hub-rate', 
   return `
 
     <footer class="srs-action-dock" style="margin-top:14px;">
+
+      ${topSlotHTML || ''}
 
       <!-- Фаза 1: Доминирующая изумрудная кнопка переворота (Показать ответ) во всю ширину 700px -->
 
@@ -83685,20 +83713,75 @@ function patchPySkillCardInPlace(){
   cardEl.style.removeProperty('transition');
   return true;
 }
-function buildPySkillCardBeadsHTML(qPos, qLen){
-  const total = Math.max(0, Number(qLen) || 0);
+function buildDockQuantaBeadsHTML(opts){
+  const cfg = opts || {};
+  const total = Math.max(0, Number(cfg.total) || 0);
   if(total <= 0) return '';
-  const cur = Math.max(0, Math.min(Number(qPos) || 0, total - 1));
+  const cur = Math.max(0, Math.min(Number(cfg.currentIdx) || 0, total - 1));
+  let startIdx = 0;
+  let endIdx = total;
+  if(cfg.slidingWindow && total > 8){
+    startIdx = Math.max(0, Math.min(cur - 3, total - 7));
+    endIdx = startIdx + 7;
+  }
   const dots = [];
-  for(let i = 0; i < total; i++){
+  for(let i = startIdx; i < endIdx; i++){
     let cls = 'dock-quantum-bead';
+    const done = (typeof cfg.isDoneAt === 'function') ? Boolean(cfg.isDoneAt(i)) : (i < cur);
     if(i === cur) cls += ' active';
-    else if(i < cur) cls += ' done';
+    else if(done) cls += ' done';
     else cls += ' future';
-    dots.push(`<span class="${cls}" title="Карточка ${i + 1} из ${total}" aria-hidden="true"></span>`);
+    if(cfg.slidingWindow && total > 8 && ((i === startIdx && startIdx > 0) || (i === endIdx - 1 && endIdx < total))){
+      cls += ' dock-quantum-bead--edge';
+    }
+    const title = (typeof cfg.getTitle === 'function') ? String(cfg.getTitle(i, total) || '') : `${i + 1} / ${total}`;
+    const safeTitle = escapeHtmlStr(title);
+    if(cfg.jumpAttr){
+      dots.push(`<span class="${cls}" ${cfg.jumpAttr}="${i}" role="button" tabindex="0" title="${safeTitle}" aria-label="${safeTitle}"></span>`);
+    } else {
+      dots.push(`<span class="${cls}" title="${safeTitle}" aria-hidden="true"></span>`);
+    }
   }
   return dots.join('');
 }
+function buildDockQuantaRowHTML(opts){
+  const cfg = opts || {};
+  const beadsHTML = cfg.beadsHTML || '';
+  if(!beadsHTML) return '';
+  const isCards = cfg.variant === 'cards';
+  const spacerCls = isCards ? 'dock-quanta-spacer dock-quanta-spacer--cards' : 'dock-quanta-spacer';
+  const rowCls = isCards ? 'dock-quanta-beads-row dock-quanta-beads-row--cards' : 'dock-quanta-beads-row';
+  const idAttr = cfg.id ? ` id="${escapeHtmlStr(cfg.id)}"` : '';
+  const roleAttrs = cfg.ariaLabel ? ` role="status" aria-label="${escapeHtmlStr(cfg.ariaLabel)}"` : '';
+  return `<div class="${spacerCls}"><div class="${rowCls}"${idAttr}${roleAttrs}>${beadsHTML}</div></div>`;
+}
+function buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead){
+  const list = Array.isArray(steps) ? steps : [];
+  const totalSteps = Math.max(1, list.length);
+  return buildDockQuantaBeadsHTML({
+    total: totalSteps,
+    currentIdx: curStepPos,
+    slidingWindow: true,
+    jumpAttr: 'data-py-jump-step',
+    isDoneAt: i => Boolean(isRead || (typeof state !== 'undefined' && state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    getTitle: i => {
+      const stObj = list[i] || {};
+      const rawTitle = stObj.title || ('Шаг ' + (i + 1));
+      return rawTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
+    }
+  });
+}
+function buildPySkillCardBeadsHTML(qPos, qLen){
+  return buildDockQuantaBeadsHTML({
+    total: qLen,
+    currentIdx: qPos,
+    slidingWindow: false,
+    getTitle: (i, total) => `Карточка ${i + 1} из ${total}`
+  });
+}
+window.buildDockQuantaBeadsHTML = buildDockQuantaBeadsHTML;
+window.buildDockQuantaRowHTML = buildDockQuantaRowHTML;
+window.buildPySkillTheoryBeadsHTML = buildPySkillTheoryBeadsHTML;
 window.buildPySkillCardBeadsHTML = buildPySkillCardBeadsHTML;
 window.patchPySkillCardInPlace = patchPySkillCardInPlace;
 
@@ -83745,33 +83828,11 @@ function patchPySkillTheoryStepInPlace(){
   ).join('');
 
   const beadsContainer = document.getElementById('py-quanta-beads');
-  if(beadsContainer){
+  if(beadsContainer && typeof buildPySkillTheoryBeadsHTML === 'function'){
     const isRead = (typeof state !== 'undefined' && Array.isArray(state.readNotes)) ? state.readNotes.includes(activeK) : false;
     const totalSteps = Math.max(1, steps.length);
     const curStepPos = Math.min(Math.max(0, stepIdx), totalSteps - 1);
-    let startStepIdx = 0;
-    let endStepIdx = totalSteps;
-    if(totalSteps > 8){
-      startStepIdx = Math.max(0, Math.min(curStepPos - 3, totalSteps - 7));
-      endStepIdx = startStepIdx + 7;
-    }
-    const stepDots = [];
-    for(let i = startStepIdx; i < endStepIdx; i++){
-      let qCls = 'dock-quantum-bead';
-      const isStepCompleted = Boolean(isRead || (typeof state !== 'undefined' && state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`]));
-      if(i === curStepPos) qCls += ' active';
-      else if(isStepCompleted) qCls += ' done';
-      else qCls += ' future';
-
-      const isEdge = (totalSteps > 8 && ((i === startStepIdx && startStepIdx > 0) || (i === endStepIdx - 1 && endStepIdx < totalSteps)));
-      if(isEdge) qCls += ' dock-quantum-bead--edge';
-
-      const stObj = steps[i] || {};
-      const rawTitle = stObj.title || ('Шаг ' + (i + 1));
-      const cleanTitle = rawTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
-      stepDots.push(`<span class="${qCls}" data-py-jump-step="${i}" role="button" tabindex="0" title="${escapeHtmlStr(cleanTitle)}" aria-label="${escapeHtmlStr(cleanTitle)}"></span>`);
-    }
-    beadsContainer.innerHTML = stepDots.join('');
+    beadsContainer.innerHTML = buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead);
   }
 
   ctaBtn.removeAttribute('data-chunk-more');
