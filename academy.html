@@ -37308,9 +37308,15 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   }
   .hr-terms-top-bar {
     flex-wrap: wrap !important;
+    gap: 8px !important;
   }
-  .mock-subtabs-bar {
-    flex-wrap: wrap !important;
+  .hr-terms-top-bar .ti-filter-scroll {
+    flex: 1 1 100% !important;
+    width: 100%;
+  }
+  .hr-terms-utils {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -37737,8 +37743,9 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   transition: border-color .18s ease, background .18s ease;
 }
 .hr-path-stage-card.is-active {
-  background: rgba(245, 158, 11, 0.06);
-  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(16, 185, 129, 0.05);
+  border-color: rgba(16, 185, 129, 0.38);
+  box-shadow: inset 3px 0 0 var(--emerald, #10b981);
 }
 .hr-path-stage-card.is-done {
   background: rgba(16, 185, 129, 0.05);
@@ -37773,9 +37780,9 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   color: var(--ink-muted);
 }
 .hr-path-stage-card.is-active .hr-path-stage-orb {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: #fbbf24;
-  color: #fde68a;
+  background: var(--emerald-soft, rgba(16, 185, 129, 0.16));
+  border-color: var(--emerald, #10b981);
+  color: var(--emerald, #34d399);
 }
 .hr-path-stage-card.is-done .hr-path-stage-orb {
   background: rgba(16, 185, 129, 0.18);
@@ -37913,8 +37920,9 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   border-color: rgba(15, 23, 42, 0.10);
 }
 [data-theme="light"] .hr-path-stage-card.is-active {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(124, 58, 237, 0.06);
+  border-color: rgba(124, 58, 237, 0.40);
+  box-shadow: inset 3px 0 0 #7c3aed;
 }
 [data-theme="light"] .hr-path-stage-card.is-done {
   background: rgba(124, 58, 237, 0.07);
@@ -67755,24 +67763,26 @@ function getHrOverallSprintStats(){
 
 function buildMockSlimHeaderHTML(overallPct){
   const ev = getActiveScheduledEvent();
-  const diffMs = ev ? ev.date - Date.now() : 48 * 3600 * 1000;
-  const diffHours = Math.max(0, Math.round(diffMs / (3600 * 1000)));
+  const diffMs = ev ? (Number(ev.date) - Date.now()) : 0;
+  const isUpcoming = !!(ev && !ev.completed && diffMs > 0);
+  const diffHours = isUpcoming ? Math.max(1, Math.round(diffMs / (3600 * 1000))) : 0;
   const diffDays = Math.floor(diffHours / 24);
   const remHours = diffHours % 24;
   const timeLabel = diffDays > 0 ? `${diffDays} д. ${remHours} ч.` : `${diffHours} ч.`;
   const companyShort = (ev ? ev.company : 'Целевая компания').replace(/\s*\([^)]*\)/, '').trim();
+  const pctNum = Math.max(0, Math.min(100, Number(overallPct) || 0));
   const thermo = (typeof getThermodynamicProgressStyle === 'function')
-    ? getThermodynamicProgressStyle(overallPct)
-    : (isLightThemeActive() ? { bg: 'linear-gradient(90deg, #be123c 0%, #7c3aed 100%)', glow: '0 0 10px rgba(124,58,237,0.35)', boxShadow: '0 0 8px #7c3aed', title: `Готовность: ${overallPct}%` } : { bg: 'linear-gradient(90deg, #be123c 0%, #10b981 100%)', glow: '0 0 10px rgba(16,185,129,0.5)', boxShadow: '0 0 8px #10b981', title: `Готовность: ${overallPct}%` });
-  const fillW = Math.max(6, Math.min(100, Number(overallPct) || 0));
+    ? getThermodynamicProgressStyle(pctNum)
+    : (isLightThemeActive() ? { bg: 'linear-gradient(90deg, #be123c 0%, #7c3aed 100%)', glow: '0 0 10px rgba(124,58,237,0.35)', boxShadow: '0 0 8px #7c3aed', title: `Готовность: ${pctNum}%` } : { bg: 'linear-gradient(90deg, #dc2626 0%, #34d399 100%)', glow: '0 0 10px rgba(52,211,153,0.4)', boxShadow: '0 0 8px #34d399', title: `Готовность: ${pctNum}%` });
+  const fillW = pctNum > 0 ? Math.max(4, pctNum) : 0;
   const curTab = mockInterviewState.tab || 'hr';
+  const tiActive = (typeof techInterviewState !== 'undefined' && techInterviewState && techInterviewState.activeMode === 'tech');
 
   return `
     <header class="mock-slim-header">
       <div class="mock-mode-tabs" role="tablist" aria-label="Секции симулятора собеседования">
         <button type="button" role="tab" aria-selected="${curTab==='hr'?'true':'false'}" class="mock-mode-btn ${curTab==='hr'?'active':''}" data-mock-tab="hr">
-          <span>Скрининг</span>
-          <span class="mock-mode-badge">5</span>
+          <span>${tiActive ? 'Техсобес' : 'Скрининг'}</span>
         </button>
         <button type="button" role="tab" aria-selected="${curTab==='live'?'true':'false'}" class="mock-mode-btn ${curTab==='live'?'active':''}" data-mock-tab="live">
           <span>Live-Coding</span>
@@ -67784,19 +67794,19 @@ function buildMockSlimHeaderHTML(overallPct){
       </div>
       <div class="mock-slim-meta">
         <button type="button" class="mock-target-pill" data-toggle-inline-event-editor="true" title="Настроить целевое событие и дедлайн">
-          <span>🎯 ${escapeHtmlStr(companyShort)}</span>
-          <span class="mock-target-time">~${timeLabel}</span>
-          <span class="hide-on-mobile" style="opacity:0.65;">✎</span>
+          <span>${escapeHtmlStr(companyShort)}</span>
+          ${isUpcoming ? `<span class="mock-target-time">~${timeLabel}</span>` : ''}
+          <span class="hide-on-mobile" style="opacity:0.55;">✎</span>
         </button>
-        <span class="mock-pct-chip" title="${escapeHtmlStr(thermo.title)}">⚡ ${overallPct}%</span>
+        <span class="mock-pct-chip" title="${escapeHtmlStr(thermo.title)}">${pctNum}%</span>
         ${(typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) ? `
           <button type="button" class="mock-target-pill" data-auth-action="toggle" style="padding:4px 10px;font-size:0.76rem;" title="Управление сессией">
-            ${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? '🚪 Выйти' : '🔐 Войти'}
+            ${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? 'Выйти' : 'Войти'}
           </button>
         ` : ''}
       </div>
       <div class="srs-header-progress-track" title="${escapeHtmlStr(thermo.title)}">
-        <div class="srs-header-progress-fill-echelon" style="width:${fillW}%;background:${thermo.bg};box-shadow:${thermo.boxShadow};"></div>
+        <div class="srs-header-progress-fill-echelon" style="width:${fillW}%;background:${thermo.bg};box-shadow:${fillW > 0 ? thermo.boxShadow : 'none'};"></div>
       </div>
     </header>
   `;
@@ -67850,40 +67860,7 @@ function buildMockEventEditorHTML(){
 }
 
 function renderScreeningModeSwitcherHTML(){
-  const ti = (typeof techInterviewState !== 'undefined' && techInterviewState) ? techInterviewState : loadTechInterviewState();
-  const activeMode = (ti && ti.activeMode === 'tech') ? 'tech' : 'hr';
-  const hrStats = getHrOverallSprintStats();
-  const tiStats = getTechInterviewStats();
-  const tiUi = (window.PRIVATE_PROFILE_DATA && window.PRIVATE_PROFILE_DATA.techInterview && window.PRIVATE_PROFILE_DATA.techInterview.ui) || {};
-  const subtitle = activeMode === 'tech'
-    ? (tiUi.subtitle || '6 этапов подготовки: защита кода, PostgreSQL, FastAPI, SQLAlchemy 2.0, pytest/Docker и практические кейсы.')
-    : 'Экспресс-подготовка к первичному созвону: питч 120с, конспекты, блиц-карточки, задачи и условия оффера.';
-
-  return `
-    <div class="screening-mode-switcher-wrap">
-      <div class="screening-mode-tablist" role="tablist" aria-label="Режим тренажёра собеседования">
-        <button type="button" role="tab" id="tab-mode-hr"
-          aria-selected="${activeMode === 'hr' ? 'true' : 'false'}"
-          tabindex="${activeMode === 'hr' ? '0' : '-1'}"
-          class="screening-mode-tab ${activeMode === 'hr' ? 'active' : ''}"
-          data-screening-mode="hr">
-          <span aria-hidden="true">🎙️</span>
-          <span>HR-скрининг</span>
-          <span class="screening-mode-badge">${hrStats.doneCards}/${hrStats.totalCards}</span>
-        </button>
-        <button type="button" role="tab" id="tab-mode-tech"
-          aria-selected="${activeMode === 'tech' ? 'true' : 'false'}"
-          tabindex="${activeMode === 'tech' ? '0' : '-1'}"
-          class="screening-mode-tab ${activeMode === 'tech' ? 'active' : ''}"
-          data-screening-mode="tech">
-          <span aria-hidden="true">🛠️</span>
-          <span>Техническое интервью</span>
-          <span class="screening-mode-badge">${tiStats.doneCards}/${tiStats.totalCards}</span>
-        </button>
-      </div>
-      <div class="screening-mode-subtitle">${escapeHtmlStr(subtitle)}</div>
-    </div>
-  `;
+  return '';
 }
 
 function renderTechInterviewPathHTML(){
@@ -67942,7 +67919,7 @@ function renderTechInterviewPathHTML(){
       <article class="hr-path-stage-card ${stateCls}">
         <button type="button" class="hr-path-stage-head" data-ti-toggle-stage="${st.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-            <span class="hr-path-stage-orb">${isDone ? '✓' : (isActive ? '⚡' : st.stepNum)}</span>
+            <span class="hr-path-stage-orb">${isDone ? '✓' : st.stepNum}</span>
             <div style="min-width:0;flex:1;">
               <div style="font-size:0.94rem;font-weight:700;color:var(--ink);line-height:1.3;">${escapeHtmlStr(st.icon || '')} ${escapeHtmlStr(st.title)}</div>
               <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">
@@ -67963,7 +67940,7 @@ function renderTechInterviewPathHTML(){
             ${checklistHTML}
             <div class="hr-path-actions-row" style="margin-top:4px;">
               <button type="button" class="hr-path-action-chip ti-touch-btn" data-ti-open-stage-cards="${st.id}">
-                <span>🗂️ Блиц-карточки этапа</span>
+                <span>Блиц-карточки этапа</span>
                 <span style="font-family:var(--font-m);opacity:0.85;">${stCardsDone}/${stCards.length} ➔</span>
               </button>
               <button type="button" class="ti-stage-done-toggle ti-touch-btn ${isManualDone ? 'is-done' : ''}" data-ti-toggle-stage-done="${st.id}" aria-pressed="${isManualDone ? 'true' : 'false'}">
@@ -67990,6 +67967,27 @@ function renderTechInterviewPathHTML(){
         <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-open-stage-cards="all" style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
           Все 36 карточек ➔
         </button>
+      </div>
+    </div>
+  `;
+}
+
+function buildInterviewCardsTopBarHTML(opts){
+  const hidePath = !!opts.hidePath;
+  const activeBorder = hidePath ? 'var(--emerald)' : 'var(--line)';
+  const activeBg = hidePath ? 'var(--emerald-soft)' : 'transparent';
+  const activeCol = hidePath ? 'var(--emerald)' : 'var(--ink-soft)';
+  return `
+    <div class="hr-terms-top-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+      <div class="ti-filter-scroll" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;align-items:center;min-width:0;flex:1 1 280px;">
+        ${opts.catChipsHTML}
+      </div>
+      <div class="hr-terms-utils" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn btn-ghost ${hidePath ? 'active' : ''}" ${opts.hidePathAttr}="true" aria-pressed="${hidePath ? 'true' : 'false'}" style="padding:4px 10px;min-height:32px;border-radius:999px;border:1px solid ${activeBorder};background:${activeBg};color:${activeCol};font-size:0.74rem;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;">Скрыть изученные</button>
+        <button type="button" class="btn btn-ghost" ${opts.shuffleAttr}="true" title="Перемешать карточки" aria-label="Перемешать карточки" style="padding:4px 10px;min-height:32px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);font-size:0.82rem;line-height:1;cursor:pointer;">⇄</button>
+        <div class="hr-srs-status-chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;min-height:32px;border-radius:999px;background:var(--emerald-soft);border:1px solid var(--line);font-family:var(--font-m,monospace);font-size:0.74rem;font-weight:700;color:var(--emerald);white-space:nowrap;flex-shrink:0;">
+          ${opts.knownCount} / ${opts.totalCount} · ${opts.pct}%
+        </div>
       </div>
     </div>
   `;
@@ -68032,20 +68030,15 @@ function renderTechInterviewCardsHTML(){
   }).join('');
 
   const hidePath = !!ti.hidePathKnown;
-  const topControlsBar = `
-    <div class="hr-terms-top-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-      <div class="ti-filter-scroll" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;align-items:center;min-width:0;flex:1;">
-        ${catChipsHTML}
-      </div>
-      <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
-        <button type="button" class="btn btn-ghost ${hidePath ? 'active' : ''}" data-ti-toggle-hide-path="true" aria-pressed="${hidePath ? 'true' : 'false'}" style="padding:4px 10px;min-height:34px;border-radius:999px;border:1px solid ${hidePath ? (isLightThemeActive() ? 'rgba(124,58,237,0.48)' : 'rgba(56,189,248,0.55)') : 'var(--line)'};background:${hidePath ? (isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(56,189,248,0.14)') : 'transparent'};color:${hidePath ? (isLightThemeActive() ? '#6d28d9' : '#38bdf8') : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;">Скрыть знакомые по Пути</button>
-        <button type="button" class="btn btn-ghost" data-ti-shuffle-cards="true" title="Перемешать карточки" style="padding:4px 10px;min-height:34px;border-radius:999px;border:1px solid var(--line);font-size:0.78rem;line-height:1.2;cursor:pointer;">🔀</button>
-        <div class="hr-srs-status-chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--emerald-soft);border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.3)'};font-size:0.76rem;font-weight:700;color:var(--emerald);white-space:nowrap;flex-shrink:0;">
-          <span style="color:#f59e0b;">⚡</span> ${knownCount} / ${allCards.length} · ${pct}%
-        </div>
-      </div>
-    </div>
-  `;
+  const topControlsBar = buildInterviewCardsTopBarHTML({
+    catChipsHTML,
+    hidePath,
+    hidePathAttr: 'data-ti-toggle-hide-path',
+    shuffleAttr: 'data-ti-shuffle-cards',
+    knownCount,
+    totalCount: allCards.length,
+    pct
+  });
 
   if(filter === 'weak' && weakCards.length === 0){
     return `
@@ -68258,7 +68251,7 @@ function renderTechInterviewRoomHTML(){
     <div class="ti-room-shell">
       <div class="mock-subtabs-bar" role="tablist" aria-label="Разделы технического интервью">
         <button type="button" role="tab" aria-selected="${subView==='path'?'true':'false'}" class="mock-subtab-btn ti-touch-btn ${subView==='path'?'active':''}" data-ti-subview="path">
-          <span>Путь (6 этапов)</span>
+          <span>Путь</span>
           <span class="mock-subtab-badge">${tiStats.doneStages}/${tiStats.totalStages}</span>
         </button>
         <button type="button" role="tab" aria-selected="${subView==='cards'?'true':'false'}" class="mock-subtab-btn ti-touch-btn ${subView==='cards'?'active':''}" data-ti-subview="cards">
@@ -68412,11 +68405,14 @@ function renderHrPathTabHTML(){
     return `
       <article class="hr-path-stage-card ${stateCls}">
         <button type="button" class="hr-path-stage-head" data-toggle-stage="${st.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            <span class="hr-path-stage-orb">${isDone ? '✓' : (isActive ? '⚡' : st.stepNum)}</span>
-            <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+            <span class="hr-path-stage-orb">${isDone ? '✓' : st.stepNum}</span>
+            <div style="min-width:0;flex:1;">
               <div style="font-size:0.92rem;font-weight:700;color:var(--ink);line-height:1.3;">${escapeHtmlStr(st.title)}</div>
-              <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">⏱ ${escapeHtmlStr(st.duration)} · Освоено ${stDone} из ${stTotal}</div>
+              <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">${escapeHtmlStr(st.duration)} · Освоено ${stDone} из ${stTotal}</div>
+              <div class="ti-stage-progress-mini" aria-hidden="true">
+                <div class="ti-stage-progress-fill" style="width:${stTotal > 0 ? Math.round((stDone / stTotal) * 100) : 0}%;"></div>
+              </div>
             </div>
           </div>
           <span style="font-size:0.78rem;color:var(--ink-muted);flex-shrink:0;">${isOpen ? '▾' : '▸'}</span>
@@ -68428,24 +68424,24 @@ function renderHrPathTabHTML(){
             <div class="hr-path-actions-row">
               ${firstUnreadNote ? `
                 <button type="button" class="hr-path-action-chip" data-hr-path-open-note="${firstUnreadNote}">
-                  <span>📖 Конспекты</span>
-                  <span style="font-family:var(--font-m);opacity:0.8;">${stNotesDone}/${st.noteIds.length}</span>
+                  <span>Конспекты</span>
+                  <span style="font-family:var(--font-m);opacity:0.75;">${stNotesDone}/${st.noteIds.length}</span>
                 </button>
               ` : ''}
               ${stCards.length > 0 ? `
                 <button type="button" class="hr-path-action-chip" data-hr-path-open-cards="${cardFilterKey}">
-                  <span>🗂️ Карточки</span>
-                  <span style="font-family:var(--font-m);opacity:0.8;">${stCardsDone}/${stCards.length}</span>
+                  <span>Карточки</span>
+                  <span style="font-family:var(--font-m);opacity:0.75;">${stCardsDone}/${stCards.length}</span>
                 </button>
               ` : ''}
               ${st.taskIds.length > 0 ? `
                 <button type="button" class="hr-path-action-chip" data-hr-path-open-task="${firstUnsolvedTask}">
-                  <span>💻 Задачи</span>
-                  <span style="font-family:var(--font-m);opacity:0.8;">${stTasksDone}/${st.taskIds.length}</span>
+                  <span>Задачи</span>
+                  <span style="font-family:var(--font-m);opacity:0.75;">${stTasksDone}/${st.taskIds.length}</span>
                 </button>
               ` : (st.practiceTab ? `
                 <button type="button" class="hr-path-action-chip" data-hr-subtab="${st.practiceTab}">
-                  <span>🎙️ ${escapeHtmlStr(st.practiceLabel || 'Практика')}</span>
+                  <span>${escapeHtmlStr(st.practiceLabel || 'Практика')}</span>
                 </button>
               ` : '')}
             </div>
@@ -69109,20 +69105,15 @@ function renderHrTermsTabHTML(){
   }).join('');
 
   const hidePath = !!mockInterviewState.hrHidePathKnown;
-  const topControlsBar = `
-    <div class="hr-terms-top-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-      <div class="ti-filter-scroll" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;align-items:center;min-width:0;flex:1;">
-        ${catChipsHTML}
-      </div>
-      <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
-        <button type="button" class="btn btn-ghost ${hidePath ? 'active' : ''}" data-hr-toggle-hide-path="true" aria-pressed="${hidePath ? 'true' : 'false'}" style="padding:4px 10px;border-radius:999px;border:1px solid ${hidePath ? (isLightThemeActive() ? 'rgba(124,58,237,0.48)' : 'rgba(56,189,248,0.55)') : 'var(--line)'};background:${hidePath ? (isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(56,189,248,0.14)') : 'transparent'};color:${hidePath ? (isLightThemeActive() ? '#6d28d9' : '#38bdf8') : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;">Скрыть знакомые по Пути</button>
-        <button type="button" class="btn btn-ghost" data-hr-shuffle-cards="true" title="Перемешать пул карточек заново" style="padding:4px 9px;border-radius:999px;border:1px solid var(--line);font-size:0.78rem;line-height:1.2;cursor:pointer;">🔀</button>
-        <div class="hr-srs-status-chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--emerald-soft);border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.3)'};font-size:0.76rem;font-weight:700;color:var(--emerald);white-space:nowrap;flex-shrink:0;">
-          <span style="color:#f59e0b;">⚡</span> ${knownCount} / ${allCards.length} · ${pct}%
-        </div>
-      </div>
-    </div>
-  `;
+  const topControlsBar = buildInterviewCardsTopBarHTML({
+    catChipsHTML,
+    hidePath,
+    hidePathAttr: 'data-hr-toggle-hide-path',
+    shuffleAttr: 'data-hr-shuffle-cards',
+    knownCount,
+    totalCount: allCards.length,
+    pct
+  });
 
   if(filter === 'weak' && weakCards.length === 0){
     return `
@@ -77310,7 +77301,8 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         dotHtml = hasDueCards ? `<span class="activity-dot" style="${isMobile ? 'margin-left:auto;' : ''}" title="Есть темы для повторения"></span>` : '';
       } else if(it.route === '/mock'){
         const activeEv = (typeof getActiveScheduledEvent === 'function') ? getActiveScheduledEvent() : null;
-        if(activeEv){
+        const isUpcomingEv = !!(activeEv && !activeEv.completed && Number(activeEv.date) > Date.now());
+        if(isUpcomingEv){
           const mockDotTitle = (window.PRIVATE_PROFILE_DATA && window.PRIVATE_PROFILE_DATA.ui && window.PRIVATE_PROFILE_DATA.ui.sidebarMockDotTitle) || 'Активна подготовка к собеседованию';
           dotHtml = `<span class="swr-pulse-dot" style="margin-left:auto;" title="${escapeHtmlStr(mockDotTitle)}"></span>`;
         }
@@ -77355,6 +77347,28 @@ function renderUnifiedNavLinks(isMobile, curRoute){
             <a href="#/notes-review" class="${subItemClsNotes}" data-route="/notes-review" data-srs-subtab="notes" ${clickAttr}>
               <span>Конспекты</span>
               ${notesDotHtml}
+            </a>
+          </div>
+        `;
+      } else if(it.route === '/mock'){
+        const isMockRouteActive = (activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0);
+        const tiState = (typeof techInterviewState !== 'undefined' && techInterviewState)
+          ? techInterviewState
+          : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : { activeMode: 'hr' });
+        const curMode = (activeRoute === '/mock/tech') ? 'tech' : ((activeRoute === '/mock/hr') ? 'hr' : ((tiState && tiState.activeMode === 'tech') ? 'tech' : 'hr'));
+        const isHrSubActive = isMockRouteActive && curMode === 'hr';
+        const isTechSubActive = isMockRouteActive && curMode === 'tech';
+
+        const subItemClsHr = `nav-sub-item ${isHrSubActive ? 'active' : ''}`;
+        const subItemClsTech = `nav-sub-item ${isTechSubActive ? 'active' : ''}`;
+
+        subListHtml = `
+          <div class="nav-sub-list" id="${isMobile ? 'drawer' : 'sidebar'}-mock-sublist">
+            <a href="#/mock/hr" class="${subItemClsHr}" data-route="/mock/hr" data-screening-mode="hr" ${clickAttr}>
+              <span>HR-скрининг</span>
+            </a>
+            <a href="#/mock/tech" class="${subItemClsTech}" data-route="/mock/tech" data-screening-mode="tech" ${clickAttr}>
+              <span>Техническое интервью</span>
             </a>
           </div>
         `;
@@ -79562,11 +79576,24 @@ render = function(){
 
     navRoute = '/infra';
 
-  } else if(route === '/mock' || route === '/interview-sim'){
+  } else if(route === '/mock' || route === '/mock/hr' || route === '/mock/tech' || route === '/interview-sim'){
+
+    const tiSt = (typeof techInterviewState !== 'undefined' && techInterviewState)
+      ? techInterviewState
+      : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : null);
+    if(route === '/mock/tech' && tiSt){
+      tiSt.activeMode = 'tech';
+      if(typeof saveTechInterviewState === 'function') saveTechInterviewState();
+      if(typeof mockInterviewState !== 'undefined' && mockInterviewState) mockInterviewState.tab = 'hr';
+    } else if(route === '/mock/hr' && tiSt){
+      tiSt.activeMode = 'hr';
+      if(typeof saveTechInterviewState === 'function') saveTechInterviewState();
+      if(typeof mockInterviewState !== 'undefined' && mockInterviewState) mockInterviewState.tab = 'hr';
+    }
 
     root.innerHTML = viewMockInterview();
 
-    navRoute = '/mock';
+    navRoute = (route === '/mock/tech' || (route === '/mock' && tiSt && tiSt.activeMode === 'tech')) ? '/mock/tech' : '/mock/hr';
 
   } else if(route === '/practice-review' || route.indexOf('/practice-review?') === 0){
 
@@ -80127,6 +80154,21 @@ document.addEventListener('click', async function(e){
 
           if(typeof saveCardsHubPosState === 'function') saveCardsHubPosState();
 
+        }
+
+      } else if(targetRoute === '/mock/hr' || targetRoute === '/mock/tech' || navLinkEl.hasAttribute('data-screening-mode')){
+
+        const nextMode = navLinkEl.getAttribute('data-screening-mode') || (targetRoute === '/mock/tech' ? 'tech' : 'hr');
+        const tiSt = (typeof techInterviewState !== 'undefined' && techInterviewState)
+          ? techInterviewState
+          : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : null);
+        if(tiSt){
+          tiSt.activeMode = (nextMode === 'tech') ? 'tech' : 'hr';
+          if(typeof saveTechInterviewState === 'function') saveTechInterviewState();
+        }
+        if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
+          mockInterviewState.tab = 'hr';
+          if(typeof saveMockInterviewState === 'function') saveMockInterviewState();
         }
 
       }
@@ -85556,9 +85598,17 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   }
   const screeningModeBtn = e.target.closest('[data-screening-mode]');
   if(screeningModeBtn){
+    e.preventDefault();
     const nextMode = screeningModeBtn.getAttribute('data-screening-mode') === 'tech' ? 'tech' : 'hr';
     techInterviewState.activeMode = nextMode;
     saveTechInterviewState(techInterviewState);
+    if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
+      mockInterviewState.tab = 'hr';
+    }
+    if(window.location.hash !== '#/mock'){
+      window.location.hash = '#/mock';
+    }
+    if(typeof closeMobileDrawer === 'function') closeMobileDrawer(true);
     if(typeof playSound === 'function') playSound('tick');
     render();
     return;
