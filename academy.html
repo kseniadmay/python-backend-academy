@@ -67863,6 +67863,119 @@ function renderScreeningModeSwitcherHTML(){
   return '';
 }
 
+function buildMockProPathHTML(cfg){
+  const hero = cfg.hero || {};
+  const chapters = Array.isArray(cfg.chapters) ? cfg.chapters : [];
+  const footer = cfg.footer || null;
+
+  const heroHTML = `
+    <div class="pro-hero-card" style="margin-bottom:14px;">
+      <div class="pro-hero-top">
+        <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:var(--ink-muted);letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>${escapeHtmlStr(hero.eyebrow || '')}</span>
+          ${hero.progressLabel ? `<span style="opacity:0.35;">•</span><span style="color:${hero.isAllDone ? 'var(--emerald)' : 'var(--ink-soft)'};font-weight:700;">${escapeHtmlStr(hero.progressLabel)}</span>` : ''}
+        </div>
+      </div>
+      <div class="pro-hero-card-head">
+        <div class="pro-hero-card-left">
+          <h2 class="pro-hero-title">${escapeHtmlStr(hero.title || '')}</h2>
+          ${hero.subtitle ? `<div class="pro-hero-meta" style="display:flex;align-items:center;gap:8px;font-family:var(--font-m,monospace);font-size:0.75rem;color:var(--ink-muted);margin-bottom:10px;flex-wrap:wrap;">${hero.subtitle}</div>` : ''}
+        </div>
+        ${hero.ctaLabel ? `<button type="button" class="pro-hero-cta ti-touch-btn" ${hero.ctaAttrs || ''}>${escapeHtmlStr(hero.ctaLabel)}</button>` : ''}
+      </div>
+      <div class="pro-hero-progress-track">
+        <div class="pro-hero-progress-fill" style="width:${Math.max(0, Math.min(100, hero.pct || 0))}%;"></div>
+      </div>
+    </div>
+  `;
+
+  const chaptersHTML = chapters.map(ch => {
+    const boxCls = [
+      'pro-chapter-box',
+      ch.isActive ? 'pro-chapter-box--active' : '',
+      ch.isDone ? 'pro-chapter-box--completed' : '',
+      ch.isOpen ? 'is-open' : ''
+    ].filter(Boolean).join(' ');
+
+    const numCls = ch.isActive
+      ? 'pro-chapter-num--active'
+      : (ch.isDone ? 'pro-chapter-num--completed' : 'pro-chapter-num--upcoming');
+
+    const rowsHTML = (ch.rows || []).map(row => {
+      const rowCls = row.isDone
+        ? 'pro-lesson-row--completed'
+        : (row.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
+      const iconHtml = row.isDone
+        ? '<div class="pro-icon-done" aria-label="Пройдено">✓</div>'
+        : (row.isActive
+          ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>'
+          : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
+      const chipColor = row.isDone
+        ? 'var(--emerald)'
+        : (row.hasPartial ? '#fbbf24' : 'var(--ink-muted)');
+
+      return `
+        <div class="pro-lesson-row ${rowCls} ti-touch-btn" ${row.attrs || ''} role="button" tabindex="0">
+          <div class="pro-lesson-status-icon">${iconHtml}</div>
+          <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;">
+            <div class="pro-lesson-title" style="font-weight:${row.isActive ? '800' : '700'};color:${row.isActive || row.isDone ? 'var(--ink)' : 'var(--ink-soft)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtmlStr(row.title)}
+            </div>
+            ${row.subtitleHTML ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${row.subtitleHTML}</div>` : ''}
+          </div>
+          ${row.chipText ? `
+            <div class="pro-lesson-tail">
+              <span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:${chipColor};">${escapeHtmlStr(row.chipText)}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="${boxCls}">
+        <div class="pro-chapter-header" ${ch.toggleAttrs || ''} role="button" tabindex="0" aria-expanded="${ch.isOpen ? 'true' : 'false'}" style="gap:10px;">
+          <div class="pro-chapter-header-left" style="gap:9px;flex:1;min-width:0;">
+            <div class="pro-chapter-num ${numCls}" style="white-space:nowrap;flex-shrink:0;">ЭТАП ${escapeHtmlStr(String(ch.stepNum))}</div>
+            <div class="pro-chapter-title" style="white-space:normal;line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${escapeHtmlStr(ch.title)}</div>
+          </div>
+          <div class="pro-chapter-header-right" style="flex-shrink:0;">
+            <span class="pro-chapter-stat" style="white-space:nowrap;color:${ch.isDone ? 'var(--emerald)' : (ch.isActive ? 'var(--ink)' : 'inherit')};font-weight:${ch.isDone || ch.isActive ? '800' : '600'};">${escapeHtmlStr(ch.statText)}</span>
+            <span class="pro-chapter-chevron" style="transform:${ch.isOpen ? 'rotate(180deg)' : 'none'};">▼</span>
+          </div>
+        </div>
+        ${ch.isOpen ? `
+          <div class="pro-lesson-list">
+            ${ch.goal ? `<div style="font-size:0.82rem;line-height:1.5;color:var(--ink-soft);padding:2px 4px 6px;">${escapeHtmlStr(ch.goal)}</div>` : ''}
+            ${rowsHTML}
+            ${ch.extraHTML || ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  const footerHTML = footer ? `
+    <div class="mock-flat-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;">
+      <div style="min-width:0;flex:1 1 240px;">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">${escapeHtmlStr(footer.title)}</div>
+        <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">${escapeHtmlStr(footer.subtitle)}</div>
+      </div>
+      <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" ${footer.ctaAttrs || ''} style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
+        ${escapeHtmlStr(footer.ctaLabel)}
+      </button>
+    </div>
+  ` : '';
+
+  return `
+    <div class="hr-path-zen-container">
+      ${heroHTML}
+      ${chaptersHTML}
+      ${footerHTML}
+    </div>
+  `;
+}
+
 function renderTechInterviewPathHTML(){
   const ti = techInterviewState || loadTechInterviewState();
   const knownMap = ti.knownCards || {};
@@ -67870,17 +67983,28 @@ function renderTechInterviewPathHTML(){
   const openMap = ti.openStages || {};
 
   let activeStageIdx = -1;
+  let totalCardsAll = 0;
+  let totalCardsDone = 0;
+  let stagesDoneCount = 0;
+
   TECH_INTERVIEW_STAGES.forEach((st, idx) => {
     const stCards = getTechStageCards(st.id);
     const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
+    totalCardsAll += stCards.length;
+    totalCardsDone += stCardsDone;
     const isStageDone = !!completedMap[st.id] || (stCards.length > 0 && stCardsDone === stCards.length);
+    if(isStageDone) stagesDoneCount++;
     if(!isStageDone && activeStageIdx === -1){
       activeStageIdx = idx;
     }
   });
-  if(activeStageIdx === -1) activeStageIdx = TECH_INTERVIEW_STAGES.length - 1;
+  const isAllDone = (TECH_INTERVIEW_STAGES.length > 0 && stagesDoneCount === TECH_INTERVIEW_STAGES.length);
+  if(activeStageIdx === -1) activeStageIdx = Math.max(0, TECH_INTERVIEW_STAGES.length - 1);
 
-  const stagesHTML = TECH_INTERVIEW_STAGES.map((st, idx) => {
+  const activeStage = TECH_INTERVIEW_STAGES[activeStageIdx] || TECH_INTERVIEW_STAGES[0];
+  const overallPct = totalCardsAll > 0 ? Math.round((totalCardsDone / totalCardsAll) * 100) : (isAllDone ? 100 : 0);
+
+  const chapters = TECH_INTERVIEW_STAGES.map((st, idx) => {
     const stCards = getTechStageCards(st.id);
     const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
     const stViaPath = (typeof isCardKnownViaPath === 'function') ? stCards.filter(c => isCardKnownViaPath(c)).length : 0;
@@ -67889,11 +68013,10 @@ function renderTechInterviewPathHTML(){
     const isDone = isManualDone || isAllCardsDone;
     const isActive = (idx === activeStageIdx && !isDone);
     const isOpen = (openMap[st.id] !== undefined) ? !!openMap[st.id] : isActive;
-    const stateCls = isDone ? 'is-done' : (isActive ? 'is-active' : '');
-    const pct = stCards.length > 0 ? Math.round((stCardsDone / stCards.length) * 100) : 0;
+    const pct = stCards.length > 0 ? Math.round((stCardsDone / stCards.length) * 100) : (isManualDone ? 100 : 0);
 
     const cheatsheetHTML = (Array.isArray(st.cheatsheet) && st.cheatsheet.length > 0) ? `
-      <div class="ti-stage-cheatsheet">
+      <div class="ti-stage-cheatsheet" style="margin-top:6px;">
         <div class="ti-stage-cheatsheet-title">📌 Шпаргалка ключевых тезисов</div>
         ${st.cheatsheet.map(item => `
           <div class="ti-cheatsheet-item">
@@ -67905,71 +68028,78 @@ function renderTechInterviewPathHTML(){
     ` : '';
 
     const checklistHTML = (Array.isArray(st.checklist) && st.checklist.length > 0) ? `
-      <div class="ti-checklist-list">
+      <div class="ti-checklist-list" style="margin-top:4px;">
         ${st.checklist.map(chk => `
           <div class="ti-checklist-row">
-            <span style="color:${isDone ? (isLightThemeActive() ? '#5b21b6' : '#34d399') : '#94a3b8'};font-weight:800;">${isDone ? '✓' : '○'}</span>
+            <span style="color:${isDone ? 'var(--emerald)' : 'var(--ink-muted)'};font-weight:800;">${isDone ? '✓' : '○'}</span>
             <span>${escapeHtmlStr(chk)}</span>
           </div>
         `).join('')}
       </div>
     ` : '';
 
-    return `
-      <article class="hr-path-stage-card ${stateCls}">
-        <button type="button" class="hr-path-stage-head" data-ti-toggle-stage="${st.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-            <span class="hr-path-stage-orb">${isDone ? '✓' : st.stepNum}</span>
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:0.94rem;font-weight:700;color:var(--ink);line-height:1.3;">${escapeHtmlStr(st.icon || '')} ${escapeHtmlStr(st.title)}</div>
-              <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">
-                ⏱ ${escapeHtmlStr(st.duration)} · Карточки: <b style="color:${isAllCardsDone ? (isLightThemeActive() ? '#5b21b6' : '#34d399') : 'var(--ink-soft)'};">${stCardsDone}/${stCards.length}</b> (${pct}%)${stViaPath > 0 ? ` · <span style="color:${isLightThemeActive() ? '#6d28d9' : '#38bdf8'};">🧭 Знакомо по Пути: ${stViaPath}</span>` : ''}${isManualDone ? ' · ✓ Этап отмечен' : ''}
-              </div>
-              <div class="ti-stage-progress-mini" aria-hidden="true">
-                <div class="ti-stage-progress-fill" style="width:${isDone ? 100 : pct}%;"></div>
-              </div>
-            </div>
-          </div>
-          <span style="font-size:0.78rem;color:var(--ink-muted);flex-shrink:0;">${isOpen ? '▾' : '▸'}</span>
-        </button>
+    const rows = [
+      {
+        title: 'Блиц-карточки этапа',
+        subtitleHTML: `⏱ ${escapeHtmlStr(st.duration)}${stViaPath > 0 ? `<span style="opacity:0.35;margin:0 5px;">•</span><span>🧭 Знакомо по Пути: ${stViaPath}</span>` : ''}`,
+        chipText: isAllCardsDone ? '100%' : `${stCardsDone}/${stCards.length}`,
+        isDone: isAllCardsDone,
+        isActive: isActive && !isAllCardsDone,
+        hasPartial: stCardsDone > 0 && !isAllCardsDone,
+        attrs: `data-ti-open-stage-cards="${st.id}"`
+      },
+      {
+        title: isManualDone ? 'Этап отмечен пройденным' : 'Отметить этап пройденным',
+        subtitleHTML: isManualDone ? 'Нажмите, чтобы снять ручную отметку' : 'Закрыть этап вручную после разбора тезисов',
+        chipText: isManualDone ? '✓' : 'Отметить',
+        isDone: isManualDone,
+        isActive: false,
+        hasPartial: false,
+        attrs: `data-ti-toggle-stage-done="${st.id}" aria-pressed="${isManualDone ? 'true' : 'false'}"`
+      }
+    ];
 
-        ${isOpen ? `
-          <div class="hr-path-stage-body">
-            <div style="font-size:0.84rem;line-height:1.55;color:var(--ink-soft);">${escapeHtmlStr(st.goal)}</div>
-            ${cheatsheetHTML}
-            ${checklistHTML}
-            <div class="hr-path-actions-row" style="margin-top:4px;">
-              <button type="button" class="hr-path-action-chip ti-touch-btn" data-ti-open-stage-cards="${st.id}">
-                <span>Блиц-карточки этапа</span>
-                <span style="font-family:var(--font-m);opacity:0.85;">${stCardsDone}/${stCards.length} ➔</span>
-              </button>
-              <button type="button" class="ti-stage-done-toggle ti-touch-btn ${isManualDone ? 'is-done' : ''}" data-ti-toggle-stage-done="${st.id}" aria-pressed="${isManualDone ? 'true' : 'false'}">
-                <span>${isManualDone ? '✓ Этап пройден' : 'Отметить этап пройденным'}</span>
-              </button>
-            </div>
-          </div>
-        ` : ''}
-      </article>
-    `;
-  }).join('');
+    return {
+      stepNum: st.stepNum,
+      title: `${st.icon ? st.icon + ' ' : ''}${st.title}`,
+      statText: isDone ? `${stCardsDone}/${stCards.length} · 100% ✓` : `${stCardsDone}/${stCards.length} · ${pct}%`,
+      isDone,
+      isActive,
+      isOpen,
+      goal: st.goal,
+      toggleAttrs: `data-ti-toggle-stage="${st.id}"`,
+      rows,
+      extraHTML: cheatsheetHTML + checklistHTML
+    };
+  });
 
-  return `
-    <div class="hr-path-zen-container">
-      <div class="hr-path-stack">
-        ${stagesHTML}
-      </div>
-
-      <div class="mock-flat-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <div style="min-width:0;flex:1 1 240px;">
-          <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">Сквозная тренировка по всем 36 блиц-карточкам</div>
-          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Фильтруйте по нужному этапу или прогоните весь пул целиком с ловушками интервьюера.</div>
-        </div>
-        <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-open-stage-cards="all" style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
-          Все 36 карточек ➔
-        </button>
-      </div>
-    </div>
-  `;
+  return buildMockProPathHTML({
+    hero: {
+      eyebrow: isAllDone
+        ? `ТЕХСОБЕС · ВСЕ ${TECH_INTERVIEW_STAGES.length} ЭТАПОВ ПРОЙДЕНЫ`
+        : `ТЕХСОБЕС · ЭТАП ${activeStage.stepNum} / ${TECH_INTERVIEW_STAGES.length}`,
+      progressLabel: isAllDone ? '100% READY ✓' : `КАРТОЧКИ: ${totalCardsDone}/${totalCardsAll} (${overallPct}%)`,
+      isAllDone,
+      title: isAllDone
+        ? 'Все этапы техсобеса закрыты'
+        : `${activeStage.icon ? activeStage.icon + ' ' : ''}${activeStage.title}`,
+      subtitle: isAllDone
+        ? '<span>Прогоните весь пул из 36 блиц-карточек перед созвоном</span>'
+        : `<span>⏱ ${escapeHtmlStr(activeStage.duration)}</span><span style="opacity:0.35;">•</span><span>Этапов закрыто: ${stagesDoneCount}/${TECH_INTERVIEW_STAGES.length}</span>`,
+      ctaLabel: isAllDone ? 'Все 36 карточек ➔' : 'Продолжить',
+      ctaAttrs: isAllDone
+        ? 'data-ti-open-stage-cards="all"'
+        : `data-ti-open-stage-cards="${activeStage.id}"`,
+      pct: overallPct
+    },
+    chapters,
+    footer: {
+      title: 'Сквозная тренировка по всем 36 блиц-карточкам',
+      subtitle: 'Фильтруйте по нужному этапу или прогоните весь пул целиком с ловушками интервьюера.',
+      ctaLabel: 'Все 36 карточек ➔',
+      ctaAttrs: 'data-ti-open-stage-cards="all"'
+    }
+  });
 }
 
 function buildInterviewCardsTopBarHTML(opts){
@@ -68373,26 +68503,62 @@ function renderHrPathTabHTML(){
   const { readMap, knownMap, solvedMap } = stats;
 
   let activeStageIdx = -1;
-  HR_SCREENING_PATH.forEach((st, idx) => {
-    const stNotesDone = st.noteIds.filter(id => readMap[id]).length;
-    const stCards = getHrStageCards(st);
-    const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
-    const stTasksDone = st.taskIds.filter(id => solvedMap[id]).length;
-    const isStageDone = (stNotesDone === st.noteIds.length) && (stCardsDone === stCards.length) && (st.taskIds.length === 0 || stTasksDone === st.taskIds.length);
-    if(!isStageDone && activeStageIdx === -1){
-      activeStageIdx = idx;
-    }
-  });
-  if(activeStageIdx === -1) activeStageIdx = HR_SCREENING_PATH.length - 1;
+  let totalItemsAll = 0;
+  let totalItemsDone = 0;
+  let stagesDoneCount = 0;
 
-  const openMap = mockInterviewState.hrOpenStages || {};
-  const stagesHTML = HR_SCREENING_PATH.map((st, idx) => {
+  HR_SCREENING_PATH.forEach((st, idx) => {
     const stNotesDone = st.noteIds.filter(id => readMap[id]).length;
     const stCards = getHrStageCards(st);
     const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
     const stTasksDone = st.taskIds.filter(id => solvedMap[id]).length;
     const stTotal = st.noteIds.length + stCards.length + st.taskIds.length;
     const stDone = stNotesDone + stCardsDone + stTasksDone;
+    totalItemsAll += stTotal;
+    totalItemsDone += stDone;
+    const isStageDone = (stTotal > 0 && stDone === stTotal);
+    if(isStageDone) stagesDoneCount++;
+    if(!isStageDone && activeStageIdx === -1){
+      activeStageIdx = idx;
+    }
+  });
+  const isAllDone = (HR_SCREENING_PATH.length > 0 && stagesDoneCount === HR_SCREENING_PATH.length);
+  if(activeStageIdx === -1) activeStageIdx = Math.max(0, HR_SCREENING_PATH.length - 1);
+
+  const openMap = mockInterviewState.hrOpenStages || {};
+  const activeStage = HR_SCREENING_PATH[activeStageIdx] || HR_SCREENING_PATH[0];
+  const overallPct = totalItemsAll > 0 ? Math.round((totalItemsDone / totalItemsAll) * 100) : (isAllDone ? 100 : 0);
+
+  let heroCtaAttrs = 'data-mock-tab="live"';
+  let heroCtaLabel = 'К Live-Coding ➔';
+  if(!isAllDone && activeStage){
+    const actCards = getHrStageCards(activeStage);
+    const nextNote = activeStage.noteIds.find(id => !readMap[id]);
+    const nextCardPending = actCards.some(c => knownMap[c.id] !== true);
+    const nextTask = activeStage.taskIds.find(id => !solvedMap[id]);
+    if(nextNote){
+      heroCtaAttrs = `data-hr-path-open-note="${nextNote}"`;
+      heroCtaLabel = 'Продолжить';
+    } else if(nextCardPending){
+      heroCtaAttrs = `data-hr-path-open-cards="${getHrStageFilterKey(activeStage)}"`;
+      heroCtaLabel = 'Продолжить';
+    } else if(nextTask){
+      heroCtaAttrs = `data-hr-path-open-task="${nextTask}"`;
+      heroCtaLabel = 'Продолжить';
+    } else if(activeStage.practiceTab){
+      heroCtaAttrs = `data-hr-subtab="${activeStage.practiceTab}"`;
+      heroCtaLabel = 'Продолжить';
+    }
+  }
+
+  const chapters = HR_SCREENING_PATH.map((st, idx) => {
+    const stNotesDone = st.noteIds.filter(id => readMap[id]).length;
+    const stCards = getHrStageCards(st);
+    const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
+    const stTasksDone = st.taskIds.filter(id => solvedMap[id]).length;
+    const stTotal = st.noteIds.length + stCards.length + st.taskIds.length;
+    const stDone = stNotesDone + stCardsDone + stTasksDone;
+    const pct = stTotal > 0 ? Math.round((stDone / stTotal) * 100) : 0;
     const isDone = (stTotal > 0 && stDone === stTotal);
     const isActive = (idx === activeStageIdx && !isDone);
     const isOpen = (openMap[st.id] !== undefined) ? !!openMap[st.id] : isActive;
@@ -68400,74 +68566,100 @@ function renderHrPathTabHTML(){
     const firstUnreadNote = st.noteIds.find(id => !readMap[id]) || st.noteIds[0];
     const firstUnsolvedTask = st.taskIds.find(id => !solvedMap[id]) || st.taskIds[0];
     const cardFilterKey = getHrStageFilterKey(st);
-    const stateCls = isDone ? 'is-done' : (isActive ? 'is-active' : '');
 
-    return `
-      <article class="hr-path-stage-card ${stateCls}">
-        <button type="button" class="hr-path-stage-head" data-toggle-stage="${st.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-            <span class="hr-path-stage-orb">${isDone ? '✓' : st.stepNum}</span>
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:0.92rem;font-weight:700;color:var(--ink);line-height:1.3;">${escapeHtmlStr(st.title)}</div>
-              <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">${escapeHtmlStr(st.duration)} · Освоено ${stDone} из ${stTotal}</div>
-              <div class="ti-stage-progress-mini" aria-hidden="true">
-                <div class="ti-stage-progress-fill" style="width:${stTotal > 0 ? Math.round((stDone / stTotal) * 100) : 0}%;"></div>
-              </div>
-            </div>
-          </div>
-          <span style="font-size:0.78rem;color:var(--ink-muted);flex-shrink:0;">${isOpen ? '▾' : '▸'}</span>
-        </button>
+    const rows = [];
+    let firstActivePicked = false;
+    const pickActive = (doneFlag) => {
+      if(isActive && !doneFlag && !firstActivePicked){
+        firstActivePicked = true;
+        return true;
+      }
+      return false;
+    };
 
-        ${isOpen ? `
-          <div class="hr-path-stage-body">
-            <div style="font-size:0.84rem;line-height:1.55;color:var(--ink-soft);">${escapeHtmlStr(st.goal)}</div>
-            <div class="hr-path-actions-row">
-              ${firstUnreadNote ? `
-                <button type="button" class="hr-path-action-chip" data-hr-path-open-note="${firstUnreadNote}">
-                  <span>Конспекты</span>
-                  <span style="font-family:var(--font-m);opacity:0.75;">${stNotesDone}/${st.noteIds.length}</span>
-                </button>
-              ` : ''}
-              ${stCards.length > 0 ? `
-                <button type="button" class="hr-path-action-chip" data-hr-path-open-cards="${cardFilterKey}">
-                  <span>Карточки</span>
-                  <span style="font-family:var(--font-m);opacity:0.75;">${stCardsDone}/${stCards.length}</span>
-                </button>
-              ` : ''}
-              ${st.taskIds.length > 0 ? `
-                <button type="button" class="hr-path-action-chip" data-hr-path-open-task="${firstUnsolvedTask}">
-                  <span>Задачи</span>
-                  <span style="font-family:var(--font-m);opacity:0.75;">${stTasksDone}/${st.taskIds.length}</span>
-                </button>
-              ` : (st.practiceTab ? `
-                <button type="button" class="hr-path-action-chip" data-hr-subtab="${st.practiceTab}">
-                  <span>${escapeHtmlStr(st.practiceLabel || 'Практика')}</span>
-                </button>
-              ` : '')}
-            </div>
-          </div>
-        ` : ''}
-      </article>
-    `;
-  }).join('');
+    if(firstUnreadNote){
+      const notesAllDone = stNotesDone === st.noteIds.length;
+      rows.push({
+        title: 'Конспекты этапа',
+        subtitleHTML: 'Ключевые тезисы и разбор вопросов скрининга',
+        chipText: notesAllDone ? '100%' : `${stNotesDone}/${st.noteIds.length}`,
+        isDone: notesAllDone,
+        isActive: pickActive(notesAllDone),
+        hasPartial: stNotesDone > 0 && !notesAllDone,
+        attrs: `data-hr-path-open-note="${firstUnreadNote}"`
+      });
+    }
+    if(stCards.length > 0){
+      const cardsAllDone = stCardsDone === stCards.length;
+      rows.push({
+        title: 'Блиц-карточки этапа',
+        subtitleHTML: 'Быстрая проверка формулировок и ответов',
+        chipText: cardsAllDone ? '100%' : `${stCardsDone}/${stCards.length}`,
+        isDone: cardsAllDone,
+        isActive: pickActive(cardsAllDone),
+        hasPartial: stCardsDone > 0 && !cardsAllDone,
+        attrs: `data-hr-path-open-cards="${cardFilterKey}"`
+      });
+    }
+    if(st.taskIds.length > 0){
+      const tasksAllDone = stTasksDone === st.taskIds.length;
+      rows.push({
+        title: 'Задачи этапа',
+        subtitleHTML: 'Практика в тренажёре по темам этапа',
+        chipText: tasksAllDone ? '100%' : `${stTasksDone}/${st.taskIds.length}`,
+        isDone: tasksAllDone,
+        isActive: pickActive(tasksAllDone),
+        hasPartial: stTasksDone > 0 && !tasksAllDone,
+        attrs: `data-hr-path-open-task="${firstUnsolvedTask}"`
+      });
+    } else if(st.practiceTab){
+      rows.push({
+        title: st.practiceLabel || 'Практика',
+        subtitleHTML: 'Перейти к тренировке формата интервью',
+        chipText: 'Открыть ➔',
+        isDone: false,
+        isActive: pickActive(false),
+        hasPartial: false,
+        attrs: `data-hr-subtab="${st.practiceTab}"`
+      });
+    }
 
-  return `
-    <div class="hr-path-zen-container">
-      <div class="hr-path-stack">
-        ${stagesHTML}
-      </div>
+    return {
+      stepNum: st.stepNum,
+      title: st.title,
+      statText: isDone ? `${stDone}/${stTotal} · 100% ✓` : `${stDone}/${stTotal} · ${pct}%`,
+      isDone,
+      isActive,
+      isOpen,
+      goal: st.goal,
+      toggleAttrs: `data-toggle-stage="${st.id}"`,
+      rows
+    };
+  });
 
-      <div class="mock-flat-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <div style="min-width:0;flex:1 1 240px;">
-          <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">Следующий этап воронки: Live-Coding и STAR</div>
-          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Таймер 20 минут на доменные задачи и разбор поведенческих кейсов.</div>
-        </div>
-        <button type="button" class="btn btn-primary dominant-btn" data-mock-tab="live" style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
-          К Live-Coding ➔
-        </button>
-      </div>
-    </div>
-  `;
+  return buildMockProPathHTML({
+    hero: {
+      eyebrow: isAllDone
+        ? `HR-СКРИНИНГ · ВСЕ ${HR_SCREENING_PATH.length} ЭТАПОВ ПРОЙДЕНЫ`
+        : `HR-СКРИНИНГ · ЭТАП ${activeStage.stepNum} / ${HR_SCREENING_PATH.length}`,
+      progressLabel: isAllDone ? '100% READY ✓' : `ОСВОЕНО: ${totalItemsDone}/${totalItemsAll} (${overallPct}%)`,
+      isAllDone,
+      title: isAllDone ? 'Программа HR-скрининга закрыта' : activeStage.title,
+      subtitle: isAllDone
+        ? '<span>Переходите к Live-Coding и разбору поведенческих кейсов STAR</span>'
+        : `<span>⏱ ${escapeHtmlStr(activeStage.duration)}</span><span style="opacity:0.35;">•</span><span>Этапов закрыто: ${stagesDoneCount}/${HR_SCREENING_PATH.length}</span>`,
+      ctaLabel: heroCtaLabel,
+      ctaAttrs: heroCtaAttrs,
+      pct: overallPct
+    },
+    chapters,
+    footer: {
+      title: 'Следующий этап воронки: Live-Coding и STAR',
+      subtitle: 'Таймер 20 минут на доменные задачи и разбор поведенческих кейсов.',
+      ctaLabel: 'К Live-Coding ➔',
+      ctaAttrs: 'data-mock-tab="live"'
+    }
+  });
 }
 
 function renderHrNotesTabHTML(){
