@@ -37879,35 +37879,91 @@ html[data-theme="light"] .route-stage-card__resume:hover {
   width: 34px;
   height: 34px;
   padding: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: var(--ink);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background .15s ease, border-color .15s ease, opacity .14s ease;
+  transition: opacity .15s ease, color .15s ease;
 }
 .topbar-menu-btn:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: transparent !important;
+  border: none !important;
+  opacity: 0.72;
 }
 .topbar-menu-btn:active {
-  opacity: 0.78;
+  opacity: 0.55;
 }
 .topbar-menu-btn .icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 html:not([data-theme="dark"]) .topbar-menu-btn,
 html[data-theme="light"] .topbar-menu-btn {
-  border-color: rgba(15, 23, 42, 0.10);
-  background: rgba(15, 23, 42, 0.04);
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: var(--ink);
 }
 html:not([data-theme="dark"]) .topbar-menu-btn:hover,
 html[data-theme="light"] .topbar-menu-btn:hover {
-  background: rgba(15, 23, 42, 0.08);
-  border-color: rgba(15, 23, 42, 0.18);
+  background: transparent !important;
+  border: none !important;
+  opacity: 0.72;
+}
+/* Zen: без кружков и рамок вокруг иконок */
+.icon-btn,
+.icon-btn-compact,
+.sidebar-hud-deck .icon-btn-compact,
+.echelon-topbar-actions .topbar-audio-btn,
+.echelon-topbar-actions .topbar-help-btn,
+.echelon-topbar-actions .topbar-bug-action,
+.dashboard-container .topbar-audio-btn,
+.dashboard-container .topbar-help-btn,
+.dashboard-container #dashAudioCompanionBtn {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+}
+.icon-btn:hover,
+.icon-btn-compact:hover,
+.sidebar-hud-deck .icon-btn-compact:hover,
+.echelon-topbar-actions .topbar-audio-btn:hover,
+.echelon-topbar-actions .topbar-help-btn:hover,
+.echelon-topbar-actions .topbar-bug-action:hover,
+.dashboard-container .topbar-audio-btn:hover,
+.dashboard-container .topbar-help-btn:hover,
+.dashboard-container #dashAudioCompanionBtn:hover {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  opacity: 0.78;
+}
+html:not([data-theme="dark"]) .icon-btn,
+html[data-theme="light"] .icon-btn,
+html:not([data-theme="dark"]) .icon-btn-compact,
+html[data-theme="light"] .icon-btn-compact,
+html:not([data-theme="dark"]) .sidebar-hud-deck .icon-btn-compact,
+html[data-theme="light"] .sidebar-hud-deck .icon-btn-compact,
+html:not([data-theme="dark"]) .echelon-topbar-actions .topbar-audio-btn,
+html[data-theme="light"] .echelon-topbar-actions .topbar-audio-btn,
+html:not([data-theme="dark"]) .echelon-topbar-actions .topbar-help-btn,
+html[data-theme="light"] .echelon-topbar-actions .topbar-help-btn,
+html:not([data-theme="dark"]) .echelon-topbar-actions .topbar-bug-action,
+html[data-theme="light"] .echelon-topbar-actions .topbar-bug-action,
+html:not([data-theme="dark"]) .dashboard-container .topbar-audio-btn,
+html[data-theme="light"] .dashboard-container .topbar-audio-btn,
+html:not([data-theme="dark"]) .dashboard-container .topbar-help-btn,
+html[data-theme="light"] .dashboard-container .topbar-help-btn,
+html:not([data-theme="dark"]) .dashboard-container #dashAudioCompanionBtn,
+html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Единая полоса пилл-субтабов (0 переполнения и переноса строк) */
@@ -43009,7 +43065,7 @@ html[data-theme="light"] .topbar-menu-btn:hover {
 
     <header class="topbar">
       <div class="topbar-brand-group">
-        <button type="button" class="topbar-menu-btn" data-open-mobile-drawer="" title="Открыть меню платформы" aria-label="Открыть меню платформы"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <button type="button" class="topbar-menu-btn" data-open-mobile-drawer="" title="Открыть меню платформы" aria-label="Открыть меню платформы"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="4.5" y1="7" x2="19.5" y2="7"/><line x1="4.5" y1="12" x2="16" y2="12"/><line x1="4.5" y1="17" x2="12.5" y2="17"/></svg></button>
         <div class="brand" style="font-size:1.02rem;cursor:default;user-select:none;"><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4"/></svg>Academy</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
