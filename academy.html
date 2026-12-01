@@ -68036,7 +68036,7 @@ function renderScreeningBannerHTML(){
 
   const ui = (window.PRIVATE_PROFILE_DATA && window.PRIVATE_PROFILE_DATA.ui) || {};
   const badgeTitle = ui.screeningBadgeTitle || 'ТРЕНАЖЁР СКРИНИНГА';
-  const bannerDesc = ui.screeningBannerDesc || 'Экспресс-подготовка: Питч 120с · 74 блиц-карточки · Кейсы STAR · Условия оффера';
+  const bannerDesc = ui.screeningBannerDesc || 'Экспресс-подготовка: Питч 120с · 74 карточки · Кейсы STAR · Условия оффера';
   const bannerCta = ui.screeningBannerCta || 'К ПОДГОТОВКЕ ➔';
 
   const diffMs = ev.date - Date.now();
@@ -68453,7 +68453,7 @@ function renderTechInterviewPathHTML(){
       const nextStep = steps[resumeIdx] || steps[0];
       const stepHint = nextStep
         ? (nextStep.type === 'card'
-          ? `Блиц-карточка ${nextStep.cardIdx + 1} из ${nextStep.cardTotal}`
+          ? `Карточка ${nextStep.cardIdx + 1} из ${nextStep.cardTotal}`
           : (nextStep.type === 'ide_task'
             ? `Практика IDE · задача ${nextStep.taskIdx + 1} из ${nextStep.taskTotal}`
             : (nextStep.type === 'practice' ? nextStep.title : `Теория · шаг ${resumeIdx + 1} из ${nextStep.theoryTotal || 5}`)))
@@ -68513,7 +68513,7 @@ function renderTechInterviewPathHTML(){
       ${stageCardsHTML}
       <div class="mock-flat-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;">
         <div style="min-width:0;flex:1 1 240px;">
-          <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">Сквозной блиц по всем ${tiStats.totalCards} карточкам</div>
+          <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">Карточки по всем этапам</div>
           <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Быстрый прогон всех вопросов техсобеса в случайном порядке.</div>
         </div>
         <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-open-stage-cards="all" style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
@@ -68676,7 +68676,7 @@ function renderTechInterviewLessonHTML(){
         <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
           ${chkBeadsRowHTML}
           <button type="button" id="ti-theory-dock-cta" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" data-ti-lesson-next="true">
-            <span>К блиц-карточкам</span>
+            <span>К карточкам</span>
           </button>
         </div>
       </footer>
@@ -68837,7 +68837,7 @@ function renderTechInterviewLessonHTML(){
         </div>
         <h2 style="font-size:1.32rem;font-weight:800;color:var(--ink);margin:0 0 8px;">${escapeHtmlStr(step.title)}</h2>
         <p style="font-size:0.90rem;color:var(--ink-muted);max-width:420px;margin:0 auto 22px;line-height:1.55;">
-          ${step.isProjectDefense ? 'Теория и блиц-карточки этапа пройдены. Закрепите защиту в STAR или переходите к следующему этапу.' : 'Теория, блиц-карточки и лайвкодинг этапа пройдены.'}
+          ${step.isProjectDefense ? 'Теория и карточки этапа пройдены. Закрепите защиту в STAR или переходите к следующему этапу.' : 'Теория, карточки и лайвкодинг этапа пройдены.'}
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto;">
           ${step.isProjectDefense ? `
@@ -69138,7 +69138,7 @@ function renderTechInterviewRoomHTML(){
       <div class="ti-room-shell">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
           <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-subview="path" style="padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.80rem;font-weight:600;">← К этапам</button>
-          <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Сквозной блиц</span>
+          <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Все карточки</span>
         </div>
         ${renderTechInterviewCardsHTML()}
       </div>
@@ -69314,7 +69314,7 @@ function renderHrPathTabHTML(){
     if(stCards.length > 0){
       const cardsAllDone = stCardsDone === stCards.length;
       rows.push({
-        title: 'Блиц-карточки этапа',
+        title: 'Карточки этапа',
         subtitleHTML: 'Тренировка формулировок',
         chipText: cardsAllDone ? '100%' : `${stCardsDone}/${stCards.length}`,
         isDone: cardsAllDone,
@@ -88689,7 +88689,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       window.openSilkSheet(
         isHr ? 'hr-exam' : null,
         chTitle,
-        isHr ? 'Генеральная репетиция HR-скрининга: Самопрезентация на 120 секунд, блиц по стеку и каверзные вопросы.' : 'Рубежная аттестация по темам главы. 8 контрольных вопросов для закрепления мастерства.',
+        isHr ? 'Генеральная репетиция HR-скрининга: Самопрезентация на 120 секунд, карточки по стеку и каверзные вопросы.' : 'Рубежная аттестация по темам главы. 8 контрольных вопросов для закрепления мастерства.',
         chStatus === 'done' ? 'completed' : 'exam',
         chRoute,
         challengeNode
@@ -90257,7 +90257,7 @@ window.openSilkSheet = function(uid, title, desc, status, customRoute, triggerEl
           <div class="hr-step-left">
             <span class="hr-step-indicator">${cardsDone ? '✓' : '2'}</span>
             <div class="hr-step-content">
-              <span class="hr-step-title">🗂 Блиц-карточки: ${escapeHtmlStr(hrStageObj.cardLabel)}</span>
+              <span class="hr-step-title">🗂 Карточки: ${escapeHtmlStr(hrStageObj.cardLabel)}</span>
               <span class="hr-step-desc">Сдано ${stCardsDone} из ${stCards.length} карточек · ~10 мин</span>
             </div>
           </div>
