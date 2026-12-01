@@ -25704,16 +25704,53 @@ a:focus:not(:focus-visible),
     pointer-events: auto !important;
   }
 
-  /* Лицевая грань (Вопрос) — Глянцевый жидкий обсидиан (Кристальное стекло без GPU-blur) */
+  /* Лицевая грань (Вопрос) — Глянцевое кристальное стекло (без GPU-blur) */
   .fc-card-front,
   .card-front {
-    background: linear-gradient(155deg, rgba(24, 32, 48, 0.92) 0%, rgba(16, 22, 34, 0.95) 50%, rgba(10, 14, 22, 0.97) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    border-top: 1.2px solid rgba(255, 255, 255, 0.20) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 20px 48px -12px rgba(0, 0, 0, 0.52), 0 0 20px rgba(16, 185, 129, 0.04) !important;
+    background:
+      radial-gradient(120% 75% at 15% 0%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.03) 42%, transparent 72%),
+      linear-gradient(148deg, rgba(255, 255, 255, 0.08) 0%, rgba(22, 31, 48, 0.78) 38%, rgba(11, 16, 27, 0.90) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important;
+    border-top: 1.2px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 20px 48px -12px rgba(0, 0, 0, 0.52), 0 0 24px rgba(56, 189, 248, 0.07) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+  }
+  /* Единые безрамочные бейджи Вопрос / Ответ (v183) */
+  .srs-card-vopros-chip,
+  .srs-card-otvet-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.01em !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .srs-card-vopros-chip { color: #7dd3fc !important; }
+  .srs-card-otvet-chip { color: #34d399 !important; }
+  html:not([data-theme="dark"]) .srs-card-vopros-chip,
+  html[data-theme="light"] .srs-card-vopros-chip { color: #0284c7 !important; }
+  html:not([data-theme="dark"]) .srs-card-otvet-chip,
+  html[data-theme="light"] .srs-card-otvet-chip { color: #5b21b6 !important; }
+  html:not([data-theme="dark"]) .fc-flip-back-btn,
+  html[data-theme="light"] .fc-flip-back-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #475569 !important;
   }
 
   .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .fc-card-front,
@@ -43407,7 +43444,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       </div>
       <div class="sidebar-hud-deck" id="sidebar-hud-capsule">
         <button class="topbar-pomo-pill sidebar-pomo-pill sidebar-deck-cell" id="sidebar-pomo-cell" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
-          <span class="pomo-icon" aria-hidden="true">⏱</span> <span id="sidebar-pomo-time">15:00</span>
+          <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="sidebar-pomo-time">15:00</span>
         </button>
         <div class="cooldown-pill sidebar-deck-cell optics-dazzling-triumph" id="sidebar-cooldown-pill" style="cursor:default;opacity:1;">
           <span id="sidebar-cooldown-label"><span class="dazzling-gold-text">✨ 100%</span></span>
@@ -43443,7 +43480,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <button class="topbar-pomo-pill mobile-topbar-pomo" id="topbar-pomo-pill-el" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
-          <span class="pomo-icon" aria-hidden="true">⏱</span> <span id="topbar-pomo-time">15:00</span>
+          <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="topbar-pomo-time">15:00</span>
         </button>
         <span id="streak-num-m" style="display:none;" aria-hidden="true">0</span>
         <button id="theme-toggle-m" style="display:none;" aria-hidden="true"></button>
@@ -62808,7 +62845,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
         ` : `
           ${!isForcedNote ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="${goalTitle}">
-            <span class="srs-emoji-kern srs-header-bolt-icon" style="color:var(--ink-muted, #94a3b8);display:inline-flex;align-items:center;line-height:1;">${String(iconStr || '').includes('⚡') ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' : iconStr}</span>
+            <span class="srs-emoji-kern srs-header-bolt-icon" style="color:var(--ink);display:inline-flex;align-items:center;line-height:1;">${String(iconStr || '').includes('⚡') ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>' : iconStr}</span>
             <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;line-height:1;display:inline-block;">${displaySprintNum}</span>
             <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;line-height:1;display:inline-block;">/</span>
             <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${totalSprintsToday}</span>
@@ -63127,6 +63164,7 @@ function buildFlashcardTopFrontHTML(cardKey, idx, total, rescueAttrName, isRescu
   return `
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                  <span class="srs-card-vopros-chip">Вопрос</span>
                   ${statusHTML}
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -63160,17 +63198,17 @@ function buildFlashcardTopBackHTML(cardKey, idx, total, backBtnAttrs, showEscKbd
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>` : '';
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>';
+  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
   return `
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-                  <span class="srs-card-otvet-chip" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:0.75rem;font-weight:800;color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.18)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.36)' : 'rgba(16,185,129,0.42)'};padding:0 11px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;border-radius:999px;box-shadow:${isLightThemeActive() ? 'none' : '0 0 8px rgba(16,185,129,0.16)'};white-space:nowrap;flex-shrink:0;box-sizing:border-box;">${checkIconSvg}<span>Ответ</span></span>
+                  <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                   ${statusHTML}
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                   ${theoryBtnHTML}
                   ${showCounter ? `<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" ${backBtnAttrs} style="background:${isLightThemeActive() ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.15)' : 'rgba(255,255,255,0.14)'};color:${isLightThemeActive() ? '#334155' : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 11px;border-radius:999px;box-sizing:border-box;transition:all .15s ease;">${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" ${backBtnAttrs} style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
                 </div>
               </div>`;
 }
@@ -69484,7 +69522,7 @@ function renderTechInterviewLessonHTML(){
     const formattedTrap = formatTechCardRichHTML(card.trap);
     const statusLabel = knownMap[card.id] === true ? 'Знаю' : (knownMap[card.id] === false ? 'Повторить' : 'Новая');
     const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-    const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>';
+    const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
     const miniDots = Array.from({ length: step.cardTotal }, (_, i) =>
       `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.cardIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.cardIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
     ).join('');
@@ -69508,11 +69546,11 @@ function renderTechInterviewLessonHTML(){
             <div class="card-face card-back fc-card-back">
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-                  <span class="srs-card-otvet-chip" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:0.75rem;font-weight:800;color:${isLight ? '#5b21b6' : '#34d399'};background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.18)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.36)' : 'rgba(16,185,129,0.42)'};padding:0 11px;height:26px;min-height:26px;line-height:1;border-radius:999px;white-space:nowrap;flex-shrink:0;box-sizing:border-box;">${checkIconSvg}<span>Ответ</span></span>
+                  <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                   <span class="fc-card-counter-badge">${step.cardIdx + 1} / ${step.cardTotal}</span>
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:${isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.15)' : 'rgba(255,255,255,0.14)'};color:${isLight ? '#334155' : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;padding:0 11px;border-radius:999px;box-sizing:border-box;">${flipIconSvg}<span>К вопросу</span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span></button>
                 </div>
               </div>
               <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
@@ -69830,7 +69868,7 @@ function renderTechInterviewCardsHTML(){
     : '';
 
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>';
+  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
 
   const formattedQ = formatTechCardRichHTML(card.q);
   const formattedAnswer = formatTechCardRichHTML(card.answer);
@@ -69867,13 +69905,13 @@ function renderTechInterviewCardsHTML(){
             <div class="card-face card-back fc-card-back">
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-                  <span class="srs-card-otvet-chip" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:0.75rem;font-weight:800;color:${isLight ? '#5b21b6' : '#34d399'};background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.18)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.36)' : 'rgba(16,185,129,0.42)'};padding:0 11px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;border-radius:999px;box-shadow:${isLight ? 'none' : '0 0 8px rgba(16,185,129,0.16)'};white-space:nowrap;flex-shrink:0;box-sizing:border-box;">${checkIconSvg}<span>Ответ</span></span>
+                  <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                   ${cardStatusBadge}
                   ${pathKnownBadge}
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                   <span class="fc-card-counter-badge">${curIdx + 1} / ${filteredCards.length}</span>
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:${isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.15)' : 'rgba(255,255,255,0.14)'};color:${isLight ? '#334155' : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 11px;border-radius:999px;box-sizing:border-box;transition:all .15s ease;">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLight ? '#334155' : '#fff'};">Esc</kbd></span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLight ? '#334155' : '#fff'};">Esc</kbd></span></button>
                 </div>
               </div>
 
@@ -70967,7 +71005,7 @@ function renderHrTermsTabHTML(){
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                   <span class="fc-card-counter-badge">${curIdx + 1} / ${filteredCards.length}</span>
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-hr-flip="true" style="background:${isLightThemeActive() ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.15)' : 'rgba(255,255,255,0.12)'};color:${isLightThemeActive() ? '#334155' : 'var(--ink-soft)'};font-size:0.74rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:26px;min-height:26px;line-height:24px;padding:0 12px;border-radius:999px;box-sizing:border-box;transition:all .15s ease;">← К вопросу <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLightThemeActive() ? '#334155' : '#fff'};">Esc</kbd></span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-hr-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">← К вопросу <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLightThemeActive() ? '#334155' : '#fff'};">Esc</kbd></span></button>
                 </div>
               </div>
 
@@ -78992,7 +79030,7 @@ function buildUnifiedSidebarFootHTML(isMobile){
     </div>
     <div class="sidebar-hud-deck" id="${prefix}-hud-capsule">
       <button type="button" class="topbar-pomo-pill sidebar-pomo-pill sidebar-deck-cell" id="${prefix}-pomo-cell" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
-        <span class="pomo-icon" aria-hidden="true">⏱</span> <span id="${prefix}-pomo-time">${pomoTime}</span>
+        <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="${prefix}-pomo-time">${pomoTime}</span>
       </button>
       <div class="cooldown-pill sidebar-deck-cell ${cdData.cssClass}" id="${prefix}-cooldown-pill" style="cursor:default;${cdData.pillStyle || ''}">
         <span id="${prefix}-cooldown-label">${cdData.labelHtml}</span>
