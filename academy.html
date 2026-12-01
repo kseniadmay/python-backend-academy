@@ -37467,9 +37467,9 @@ html[data-theme="light"] .mock-context-bar {
 .mock-context-company {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 6px;
-  margin-left: -6px;
+  gap: 4px;
+  padding: 2px 2px;
+  margin-left: -2px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -37588,14 +37588,16 @@ html[data-theme="light"] .mock-context-auth:hover {
   color: var(--ink-soft);
   line-height: 1.35;
 }
+.ti-flat-stage__cta-wrap {
+  margin-top: 14px;
+}
 .ti-flat-stage__cta {
   width: 100%;
-  margin-top: 13px;
+  margin: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  text-align: center;
 }
 .ti-flat-stage__cta-hint {
   font-weight: 500;
@@ -67670,7 +67672,7 @@ function getTechInterviewStats(){
   const totalUnits = totalCards + totalNotes;
   const doneUnits = doneCards + doneNotes;
   const overallPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
-  return { knownMap, readNotesMap, completedStagesMap, totalCards, doneCards, weakCount, totalNotes, doneNotes, totalStages, doneStages, overallPct };
+  return { knownMap, readNotesMap, completedStagesMap, totalCards, doneCards, weakCount, totalNotes, doneNotes, totalStages, doneStages, totalUnits, doneUnits, overallPct };
 }
 
 function getTechInterviewPoolCards(forceReshuffle){
@@ -68381,6 +68383,21 @@ function splitTechStageHeading(st){
       subTitle: 'Домен ' + domainMatch[2].trim()
     };
   }
+  const tasksMatch = rawTitle.match(/^(.*?)\s+в задачах\s+(.+)$/i);
+  if(tasksMatch){
+    return {
+      mainTitle: tasksMatch[1].trim(),
+      subTitle: 'Задачи ' + tasksMatch[2].trim()
+    };
+  }
+  const forMatch = rawTitle.match(/^(.*?)\s+для\s+(.+)$/i);
+  if(forMatch){
+    const tail = forMatch[2].trim();
+    return {
+      mainTitle: forMatch[1].trim(),
+      subTitle: tail ? (tail.charAt(0).toUpperCase() + tail.slice(1)) : ''
+    };
+  }
   return { mainTitle: rawTitle, subTitle: '' };
 }
 
@@ -68443,9 +68460,11 @@ function renderTechInterviewPathHTML(){
         : '';
       const ctaVerb = doneItems > 0 ? 'Продолжить' : 'Начать этап';
       activeCtaHTML = `
-        <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ti-flat-stage__cta" data-ti-start-lesson="${st.id}">
-          <span>${ctaVerb}</span>${stepHint ? `<span class="ti-flat-stage__cta-hint">· ${escapeHtmlStr(stepHint)}</span>` : ''}
-        </button>
+        <div class="ti-flat-stage__cta-wrap">
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ti-flat-stage__cta" data-ti-start-lesson="${st.id}">
+            <span>${ctaVerb}${stepHint ? ` <span class="ti-flat-stage__cta-hint">· ${escapeHtmlStr(stepHint)}</span>` : ''}</span>
+          </button>
+        </div>
       `;
     }
 
