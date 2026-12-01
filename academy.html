@@ -43967,7 +43967,6 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
         </button>
         <button class="icon-btn-compact sidebar-settings-btn btn-ghost" data-open-settings-modal="" type="button" title="Настройки" aria-label="Настройки"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
-      <button type="button" class="link-quiet" id="sidebar-auth-btn" data-auth-action="toggle" style="display:none;margin-top:6px;font-size:0.76rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-muted);cursor:pointer;width:100%;text-align:center;">🔐 Войти</button>
       <button class="link-quiet" id="reset-btn-d" style="display:none;" aria-hidden="true">Сбросить прогресс</button>
       <span id="streak-num-d" style="display:none;" aria-hidden="true">0</span>
     </div>
@@ -69151,14 +69150,21 @@ function applyPrivateProfile(profile){
 
 function updateAuthButtonsUI(){
   const isHttp = (typeof location !== 'undefined') && (location.protocol === 'http:' || location.protocol === 'https:');
-  const label = window.AUTH_STATUS && window.AUTH_STATUS.authenticated ? '🚪 Выйти' : '🔐 Войти';
+  const isAuth = !!(window.AUTH_STATUS && window.AUTH_STATUS.authenticated);
+  const label = isAuth ? 'Выйти из сессии' : 'Войти';
+  const sec = document.getElementById('settings-auth-section');
+  if(sec) sec.style.display = isHttp ? '' : 'none';
   document.querySelectorAll('[data-auth-action="toggle"]').forEach(btn => {
     if(!isHttp){
       btn.style.display = 'none';
       return;
     }
-    if(btn.id === 'sidebar-auth-btn' || btn.id === 'drawer-auth-btn') btn.style.display = 'block';
-    btn.textContent = label;
+    const lblEl = btn.querySelector('.auth-btn-label');
+    if(lblEl){
+      lblEl.textContent = label;
+    } else {
+      btn.textContent = label;
+    }
   });
 }
 
@@ -79493,9 +79499,6 @@ function buildUnifiedSidebarFootHTML(isMobile){
       </button>
       <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);\"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
     </div>
-    ${(typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) ? `
-      <button type="button" class="link-quiet" id="${prefix}-auth-btn" data-auth-action="toggle" style="display:block;margin-top:6px;font-size:0.76rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-muted);cursor:pointer;width:100%;text-align:center;">${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? '🚪 Выйти' : '🔐 Войти'}</button>
-    ` : ''}
   `;
 }
 
@@ -80286,6 +80289,22 @@ function openSettingsModal(){
       </div>
 
 
+
+      ${(typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) ? `
+      <!-- Сессия -->
+      <div class="settings-section" id="settings-auth-section" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px;">
+        <div class="settings-section-title">🔐 Сессия</div>
+        <p class="meta" style="margin:4px 0 10px;font-size:0.78rem;color:var(--ink-muted);">
+          ${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? 'Завершить текущую сессию доступа на этом устройстве.' : 'Войти для доступа к личному профилю и синхронизации.'}
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="settings-auth-toggle" data-auth-action="toggle" style="font-size:0.84rem;padding:9px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="auth-btn-label">${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? 'Выйти из сессии' : 'Войти'}</span>
+          </button>
+        </div>
+      </div>
+      ` : ''}
 
       <!-- Опасная зона: Сброс прогресса -->
 
