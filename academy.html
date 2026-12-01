@@ -37374,14 +37374,6 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.14);
 }
-.mock-mode-btn[aria-selected="true"]::after,
-.mock-mode-btn.active::after {
-  content: '';
-  position: absolute;
-  inset: auto 10px 0;
-  border-block-end: 2px solid var(--emerald, #10b981);
-  border-radius: 2px;
-}
 .mock-mode-badge {
   font-family: var(--font-m, monospace);
   font-size: 0.70rem;
@@ -37560,8 +37552,59 @@ html[data-theme="light"] .mock-context-auth:hover {
   color: var(--ink-muted);
   white-space: nowrap;
 }
+.ti-flat-stage:not(.pro-chapter-box--active):not(.pro-chapter-box--completed) {
+  opacity: 0.78;
+}
+.ti-flat-stage:not(.pro-chapter-box--active):not(.pro-chapter-box--completed):hover {
+  opacity: 1;
+}
+.ti-flat-stage__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid var(--ink-muted);
+  opacity: 0.55;
+  box-sizing: border-box;
+}
+.ti-flat-stage.pro-chapter-box--active .ti-flat-stage__dot {
+  border-color: var(--emerald, #10b981);
+  background: var(--emerald, #10b981);
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+.ti-flat-stage.pro-chapter-box--completed .ti-flat-stage__dot {
+  border-color: var(--emerald, #10b981);
+  background: var(--emerald, #10b981);
+  opacity: 0.85;
+}
+.ti-flat-stage__eyebrow {
+  font-family: var(--font-b, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ti-flat-stage.pro-chapter-box--active .ti-flat-stage__eyebrow,
+.ti-flat-stage.pro-chapter-box--completed .ti-flat-stage__eyebrow {
+  color: var(--emerald, #10b981);
+}
+.ti-flat-stage__beads {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 2px;
+}
+.ti-flat-stage--all-cards {
+  margin-top: 14px;
+}
 .ti-flat-stage__stat {
   font-family: var(--font-m, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--ink-muted);
@@ -68434,9 +68477,6 @@ function renderTechInterviewPathHTML(){
       isDone ? 'pro-chapter-box--completed' : ''
     ].filter(Boolean).join(' ');
 
-    const badgeStyle = (isDone || isActive)
-      ? 'color:var(--emerald);background:transparent;border:none;padding:0;font-weight:700;letter-spacing:0.04em;'
-      : 'color:var(--ink-muted);background:transparent;border:none;padding:0;font-weight:600;letter-spacing:0.04em;';
 
     let activeCtaHTML = '';
     if(isActive){
@@ -68460,48 +68500,59 @@ function renderTechInterviewPathHTML(){
       `;
     }
 
-    const theoryTag = isNoteDone ? '<span class="ti-flat-stage__tag-done">Теория ✓</span>' : '<span>Теория</span>';
-    const cardsTag = isAllCardsDone
-      ? `<span class="ti-flat-stage__tag-done">${stCards.length} карт ✓</span>`
-      : (stCardsDone > 0 ? `<span>Карточки ${stCardsDone}/${stCards.length}</span>` : `<span>${stCards.length} карт</span>`);
     const statLabel = `${doneItems}/${totalItems}`;
+
+    let beadsRowHTML = '';
+    if(isActive){
+      const beadStates = [
+        { isDone: isNoteDone, title: 'Теория этапа' },
+        ...stCards.map((c, cIdx) => ({ isDone: knownMap[c.id] === true, title: `Карточка ${cIdx + 1}` }))
+      ];
+      let curBeadIdx = beadStates.findIndex(b => !b.isDone);
+      if(curBeadIdx === -1) curBeadIdx = beadStates.length - 1;
+      const beadSpans = beadStates.map((b, bIdx) => {
+        let cls = 'dot-jewel';
+        if(bIdx === curBeadIdx && !b.isDone) cls += ' active bead-active-leading';
+        else if(b.isDone) cls += ' done bead-done rating-easy';
+        else cls += ' future bead-future';
+        return `<span class="${cls}" title="${escapeHtmlStr(b.title)}"></span>`;
+      }).join('');
+      beadsRowHTML = `<div class="ti-flat-stage__beads" aria-label="Прогресс этапа: ${doneItems} из ${totalItems}">${beadSpans}</div>`;
+    }
 
     return `
       <div class="${boxCls}" data-ti-start-lesson="${st.id}" role="button" tabindex="0">
         <div class="ti-flat-stage__head">
           <div class="ti-flat-stage__meta">
-            <span class="pro-chapter-num" style="white-space:nowrap;${badgeStyle}">${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
+            <span class="ti-flat-stage__dot" aria-hidden="true"></span>
+            <span class="ti-flat-stage__eyebrow">${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
           </div>
           <span class="ti-flat-stage__stat">${escapeHtmlStr(statLabel)}</span>
         </div>
         <div class="ti-flat-stage__title">${escapeHtmlStr(heading.mainTitle)}</div>
         ${(isActive && heading.subTitle) ? `<div class="ti-flat-stage__sub">${escapeHtmlStr(heading.subTitle)}</div>` : ''}
         ${activeCtaHTML}
-        ${isActive ? `<div class="ti-flat-stage__tags">
-          ${theoryTag}
-          <span aria-hidden="true">·</span>
-          ${cardsTag}
-        </div>` : ''}
-        ${pct > 0 ? `
-          <div class="ti-flat-stage__bar" aria-hidden="true">
-            <div class="ti-flat-stage__bar-fill" style="width:${pct}%;"></div>
-          </div>
-        ` : ''}
+        ${beadsRowHTML}
       </div>
     `;
   }).join('');
 
+  const totalCardsNum = Number(tiStats.totalCards) || 0;
+  const mod100 = totalCardsNum % 100;
+  const mod10 = totalCardsNum % 10;
+  const cardsWord = (mod100 >= 11 && mod100 <= 14) ? 'карточек' : (mod10 === 1 ? 'карточка' : (mod10 >= 2 && mod10 <= 4 ? 'карточки' : 'карточек'));
+
   return `
     <div class="hr-path-zen-container">
       ${stageCardsHTML}
-      <div class="mock-flat-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;">
-        <div style="min-width:0;flex:1 1 240px;">
-          <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">Карточки по всем этапам</div>
-          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Быстрый прогон всех вопросов техсобеса в случайном порядке.</div>
+      <div class="pro-chapter-box ti-flat-stage ti-flat-stage--all-cards ti-touch-btn" data-ti-open-stage-cards="all" role="button" tabindex="0">
+        <div class="ti-flat-stage__head" style="margin-bottom:4px;">
+          <div class="ti-flat-stage__meta">
+            <span class="ti-flat-stage__eyebrow">Случайный прогон</span>
+          </div>
+          <span class="ti-flat-stage__stat">${totalCardsNum} ${cardsWord} →</span>
         </div>
-        <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-open-stage-cards="all" style="padding:9px 18px;font-size:0.82rem;font-weight:700;border-radius:12px;">
-          Все ${tiStats.totalCards} карточек ➔
-        </button>
+        <div class="ti-flat-stage__title" style="font-size:0.96rem;">Карточки по всем этапам</div>
       </div>
     </div>
   `;
