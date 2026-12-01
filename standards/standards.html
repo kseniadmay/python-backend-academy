@@ -67215,6 +67215,7 @@ function formatTechCardRichHTML(rawStr){
   let html = (typeof formatRichInlineText === 'function')
     ? formatRichInlineText(withPlaceholders)
     : escapeHtmlStr(withPlaceholders);
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
   html = html.replace(/\n/g, '<br>');
   blocks.forEach((bHtml, idx) => {
     html = html.replace('@@TI_CODE_BLOCK_' + idx + '@@', bHtml);
