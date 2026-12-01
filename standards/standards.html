@@ -43812,6 +43812,52 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   /* /v188 */
+  /* v189: compact optical height for SRS question card */
+  .cards-hub-content #srs-active-card,
+  #srs-active-card.fc-card,
+  .cards-hub-content #srs-active-card .card-face,
+  .cards-hub-content #srs-active-card .fc-card-front,
+  .cards-hub-content #srs-active-card .fc-card-back,
+  #srs-active-card.fc-card .card-face,
+  #srs-active-card.fc-card .fc-card-front,
+  #srs-active-card.fc-card .fc-card-back {
+    min-height: 0 !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+  #srs-active-card .card-front #srs-card-prompt,
+  #srs-active-card #srs-card-prompt.fc-q,
+  .cards-hub-content #srs-active-card .fc-card-front .fc-card-body {
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 16px 0 10px !important;
+  }
+  @media (min-width: 641px) {
+    .cards-hub-content #srs-active-card .fc-card-front,
+    .cards-hub-content #srs-active-card .fc-card-back,
+    #srs-active-card.fc-card .fc-card-front,
+    #srs-active-card.fc-card .fc-card-back {
+      min-height: 184px !important;
+    }
+    #srs-active-card .card-front #srs-card-prompt,
+    #srs-active-card #srs-card-prompt.fc-q {
+      padding: 20px 0 14px !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .cards-hub-content #srs-active-card .fc-card-front,
+    .cards-hub-content #srs-active-card .fc-card-back {
+      padding: 18px 20px 22px !important;
+    }
+    #srs-active-card .card-front #srs-card-prompt,
+    #srs-active-card #srs-card-prompt.fc-q {
+      padding: 14px 0 8px !important;
+    }
+  }
+  /* /v189 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -60690,9 +60736,7 @@ function viewPythonSkill(sid){
               <!-- Лицевая грань: Вопрос (Liquid Obsidian Glass) -->
               <div class="card-face card-front fc-card-front">
                 ${buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false)}
-                <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
-                  ${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}
-                </div>
+                <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
                 ${pyRescueHTML}
               </div>
 
@@ -64041,11 +64085,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curKey, freeIdx, freeCards.length, 'data-hub-rescue', showFreeRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
-
-                ${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}
-
-              </div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${freeRescueHTML}
 
@@ -64165,11 +64205,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, duePos, qLen, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
-
-                ${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}
-
-              </div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${rescueHTML}
 
@@ -64435,11 +64471,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, cIdx, cards.length, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
-
-                ${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}
-
-              </div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${rescueHTML}
 
