@@ -67223,6 +67223,70 @@ function formatTechCardRichHTML(rawStr){
   return html;
 }
 
+function splitTechTheoryIntoChunks(rawStr){
+  const s = String(rawStr || '').trim();
+  if(!s) return [''];
+
+  const codeBlocks = [];
+  const masked = s.replace(/```(?:[a-z0-9_+-]+)?\s*[\s\S]*?```/gi, function(m){
+    const token = '@@TI_QCODE_' + codeBlocks.length + '@@';
+    codeBlocks.push(m);
+    return '\n' + token + '\n';
+  });
+
+  const paragraphs = masked.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+  const rawChunks = [];
+  const itemStartRe = /^(?:\d+[\.)]\s+|[-•—–*]\s+|[✓✔✅❌⚠️🎯🔥💡📌]\s*|@@TI_QCODE_\d+@@$)/;
+  const boldLeadRe = /^\*\*[^*]{2,80}\*\*\s*(?:[:—–-]|→|$)/;
+
+  for(const para of paragraphs){
+    const lines = para.split('\n').map(l => l.trim()).filter(Boolean);
+    let cur = [];
+    for(const line of lines){
+      const isCodeToken = /^@@TI_QCODE_\d+@@$/.test(line);
+      const isBoundary = isCodeToken || itemStartRe.test(line) || (cur.length > 0 && boldLeadRe.test(line));
+      if(cur.length > 0 && isBoundary){
+        rawChunks.push(cur.join('\n'));
+        cur = [line];
+      } else {
+        cur.push(line);
+      }
+    }
+    if(cur.length > 0) rawChunks.push(cur.join('\n'));
+  }
+
+  // Склеиваем короткие вводные, оканчивающиеся на ':', со следующим квантом (пункт списка или код)
+  const merged = [];
+  for(let i = 0; i < rawChunks.length; i++){
+    let ch = rawChunks[i];
+    const hasCode = /@@TI_QCODE_\d+@@/.test(ch);
+    if(!hasCode && /:$/.test(ch) && ch.length <= 260 && i + 1 < rawChunks.length){
+      const nextCh = rawChunks[i + 1];
+      const joiner = /^@@TI_QCODE_\d+@@/.test(nextCh) ? '\n' : '\n\n';
+      merged.push(ch + joiner + nextCh);
+      i++;
+    } else {
+      merged.push(ch);
+    }
+  }
+
+  // Если получился один слишком длинный текстовый абзац без списков/кода — делим по предложениям
+  let finalChunks = merged;
+  if(finalChunks.length === 1 && finalChunks[0].length > 360 && !/@@TI_QCODE_\d+@@/.test(finalChunks[0])){
+    const sentences = finalChunks[0].split(/(?<=[.!?])\s+/).filter(Boolean);
+    if(sentences.length >= 2){
+      const mid = Math.ceil(sentences.length / 2);
+      finalChunks = [sentences.slice(0, mid).join(' '), sentences.slice(mid).join(' ')];
+    }
+  }
+
+  const restored = finalChunks.map(ch =>
+    ch.replace(/@@TI_QCODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '')
+  ).filter(Boolean);
+
+  return restored.length ? restored : [s];
+}
+
 function getDefaultTechInterviewState(){
   return {
     activeMode: 'hr',
@@ -67231,6 +67295,7 @@ function getDefaultTechInterviewState(){
     noteStageId: 'project_defense',
     lessonStageId: 'project_defense',
     lessonStepIdx: 0,
+    lessonChunkIdx: 0,
     readNotes: {},
     openStages: { project_defense: true },
     completedStages: {},
@@ -67258,6 +67323,7 @@ function sanitizeTechInterviewState(raw){
   if(!stageOnlyIds.includes(s.noteStageId)) s.noteStageId = stageOnlyIds[0] || 'project_defense';
   if(!stageOnlyIds.includes(s.lessonStageId)) s.lessonStageId = stageOnlyIds[0] || 'project_defense';
   s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
+  s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
   s.readNotes = (s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes)) ? Object.assign({}, s.readNotes) : {};
   s.openStages = (s.openStages && typeof s.openStages === 'object' && !Array.isArray(s.openStages)) ? Object.assign({}, s.openStages) : { project_defense: true };
   s.completedStages = (s.completedStages && typeof s.completedStages === 'object' && !Array.isArray(s.completedStages)) ? Object.assign({}, s.completedStages) : {};
@@ -68212,55 +68278,88 @@ function renderTechInterviewLessonHTML(){
   `;
 
   let bodyHTML = '';
+  let fixedDockHTML = '';
 
   if(step.type === 'theory'){
-    const miniDots = Array.from({ length: step.theoryTotal }, (_, i) =>
-      `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.theoryIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.theoryIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
-    ).join('');
+    const chunks = splitTechTheoryIntoChunks(step.detail);
+    const totalChunks = Math.max(1, chunks.length);
+    const curChunkIdx = Math.min(Math.max(0, Number(ti.lessonChunkIdx) || 0), totalChunks - 1);
+    ti.lessonChunkIdx = curChunkIdx;
+    const hasMoreChunks = (curChunkIdx + 1 < totalChunks);
+    const nextStepObj = steps[stepIdx + 1] || null;
+    const ctaAttr = hasMoreChunks ? 'data-ti-theory-chunk-more="1"' : 'data-ti-lesson-next="true"';
+    const ctaText = hasMoreChunks
+      ? 'Дальше'
+      : (nextStepObj && (nextStepObj.type === 'theory' || nextStepObj.type === 'checklist') ? 'Следующий шаг' : 'Дальше');
+
+    const tiChunkBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
+      ? buildDockQuantaRowHTML({
+          id: 'ti-note-quanta-beads',
+          ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
+          beadsHTML: buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks)
+        })
+      : '';
+
     const noteGlassStyle = isLight
       ? 'background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,0.08);'
       : 'background:rgba(8,12,20,0.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.06);';
+
     bodyHTML = `
-      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
-        <div style="${noteGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
-          <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
-          <div style="font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">${formatTechCardRichHTML(step.detail)}</div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:center;gap:7px;margin-bottom:14px;">${miniDots}</div>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-lesson-next="true" style="width:100%;display:flex;align-items:center;justify-content:center;">
-            <span>Дальше</span>
-          </button>
+      <div style="${noteGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
+        <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
+        <div class="scroll-feed feed-container" id="ti-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow:visible;font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">
+          ${chunks.slice(0, curChunkIdx + 1).map((ch, ci) => `
+            <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${formatTechCardRichHTML(ch)}</div>
+          `).join('')}
         </div>
       </div>
     `;
+
+    fixedDockHTML = `
+      <footer class="srs-action-dock note-action-dock srs-action-dock-container srs-note-fixed-dock">
+        <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+          ${tiChunkBeadsRowHTML}
+          <button type="button" id="ti-theory-dock-cta" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${ctaAttr}>
+            <span>${ctaText}</span>
+          </button>
+        </div>
+      </footer>
+    `;
   } else if(step.type === 'checklist'){
-    const miniDots = Array.from({ length: step.theoryTotal }, (_, i) =>
-      `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.theoryIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.theoryIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
-    ).join('');
+    const chkBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
+      ? buildDockQuantaRowHTML({
+          id: 'ti-note-quanta-beads',
+          ariaLabel: `Шаг ${step.theoryIdx + 1} из ${step.theoryTotal}`,
+          beadsHTML: buildSrsNoteChunkBeadsHTML(step.theoryIdx, step.theoryTotal)
+        })
+      : '';
     const chkGlassStyle = isLight
       ? 'background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,0.08);'
       : 'background:rgba(8,12,20,0.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.06);';
+
     bodyHTML = `
-      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
-        <div style="${chkGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
-          <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">Чеклист перед карточками</h2>
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            ${(step.items || []).map(chk => `
-              <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};font-size:0.92rem;line-height:1.5;color:var(--ink);">
-                <span style="color:var(--emerald);font-weight:800;flex-shrink:0;">✓</span>
-                <span>${escapeHtmlStr(chk)}</span>
-              </div>
-            `).join('')}
-          </div>
+      <div style="${chkGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
+        <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">Чеклист перед карточками</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${(step.items || []).map(chk => `
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};font-size:0.92rem;line-height:1.5;color:var(--ink);">
+              <span style="color:var(--emerald);font-weight:800;flex-shrink:0;">✓</span>
+              <span>${escapeHtmlStr(chk)}</span>
+            </div>
+          `).join('')}
         </div>
-        <div>
-          <div style="display:flex;justify-content:center;gap:7px;margin-bottom:14px;">${miniDots}</div>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-lesson-next="true" style="width:100%;display:flex;align-items:center;justify-content:center;">
+      </div>
+    `;
+
+    fixedDockHTML = `
+      <footer class="srs-action-dock note-action-dock srs-action-dock-container srs-note-fixed-dock">
+        <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+          ${chkBeadsRowHTML}
+          <button type="button" id="ti-theory-dock-cta" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" data-ti-lesson-next="true">
             <span>К блиц-карточкам</span>
           </button>
         </div>
-      </div>
+      </footer>
     `;
   } else if(step.type === 'card'){
     const card = step.card;
@@ -68448,12 +68547,13 @@ function renderTechInterviewLessonHTML(){
   }
 
   return `
-    <div class="cards-hub-container cards-hub-theory" style="max-width:700px;margin:0 auto;width:100%;padding:4px 0 12px;box-sizing:border-box;">
+    <div class="cards-hub-container cards-hub-theory" style="max-width:700px;margin:0 auto;width:100%;padding:4px 0 ${fixedDockHTML ? '128px' : '12px'};box-sizing:border-box;">
       ${headerHTML}
       ${beadsHTML}
       ${breadcrumbHTML}
       ${bodyHTML}
     </div>
+    ${fixedDockHTML}
   `;
 }
 
@@ -86079,6 +86179,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     techInterviewState.subView = 'lesson';
     techInterviewState.lessonStageId = stObj.id;
     techInterviewState.lessonStepIdx = getTechLessonResumeStepIdx(stObj, techInterviewState);
+    techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
@@ -86090,10 +86191,67 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const idx = parseInt(tiLessonGotoBtn.getAttribute('data-ti-lesson-goto'), 10);
     if(!isNaN(idx)){
       techInterviewState.lessonStepIdx = Math.max(0, idx);
+      techInterviewState.lessonChunkIdx = 0;
       techInterviewState.cardFlipped = false;
       saveTechInterviewState(techInterviewState);
       if(typeof playSound === 'function') playSound('tick');
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+  if(e.target.closest('[data-ti-theory-chunk-more]')){
+    const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
+    const steps = getTechLessonSteps(stObj);
+    const stepIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+    const curStep = steps[stepIdx];
+    if(curStep && curStep.type === 'theory'){
+      const chunks = splitTechTheoryIntoChunks(curStep.detail);
+      const totalChunks = Math.max(1, chunks.length);
+      const nextChunkIdx = Math.min(totalChunks - 1, (Number(techInterviewState.lessonChunkIdx) || 0) + 1);
+      techInterviewState.lessonChunkIdx = nextChunkIdx;
+      saveTechInterviewState(techInterviewState);
+      if(typeof playSound === 'function') playSound('tick');
+
+      const feedEl = document.getElementById('ti-note-feed');
+      const ctaBtn = document.getElementById('ti-theory-dock-cta');
+      if(feedEl && ctaBtn){
+        feedEl.querySelectorAll('.feed-chunk-new').forEach(el => {
+          el.classList.remove('feed-chunk-new');
+          el.classList.add('feed-chunk-prev');
+        });
+        const newChunkEl = document.createElement('div');
+        newChunkEl.className = 'feed-chunk feed-chunk-new lesson-theory';
+        newChunkEl.setAttribute('data-chunk-idx', String(nextChunkIdx));
+        newChunkEl.style.overflow = 'visible';
+        newChunkEl.innerHTML = formatTechCardRichHTML(chunks[nextChunkIdx] || '');
+        feedEl.appendChild(newChunkEl);
+
+        const beadsEl = document.getElementById('ti-note-quanta-beads');
+        if(beadsEl && typeof buildSrsNoteChunkBeadsHTML === 'function'){
+          beadsEl.innerHTML = buildSrsNoteChunkBeadsHTML(nextChunkIdx, totalChunks);
+          beadsEl.setAttribute('aria-label', `Часть ${nextChunkIdx + 1} из ${totalChunks}`);
+        }
+
+        if(nextChunkIdx + 1 >= totalChunks){
+          const nextStepObj = steps[stepIdx + 1] || null;
+          ctaBtn.removeAttribute('data-ti-theory-chunk-more');
+          ctaBtn.setAttribute('data-ti-lesson-next', 'true');
+          const spanEl = ctaBtn.querySelector('span');
+          const nextLabel = (nextStepObj && (nextStepObj.type === 'theory' || nextStepObj.type === 'checklist')) ? 'Следующий шаг' : 'Дальше';
+          if(spanEl) spanEl.textContent = nextLabel;
+        }
+
+        requestAnimationFrame(() => {
+          const rect = newChunkEl.getBoundingClientRect();
+          const safeBottom = window.innerHeight - 132;
+          if(rect.bottom > safeBottom){
+            window.scrollBy({ top: Math.min(rect.bottom - safeBottom + 24, rect.top - 96), behavior: 'smooth' });
+          }
+        });
+      } else {
+        render();
+      }
     }
     return;
   }
@@ -86106,10 +86264,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState.readNotes[stObj.id] = true;
     }
     techInterviewState.lessonStepIdx = Math.min(steps.length - 1, (techInterviewState.lessonStepIdx || 0) + 1);
+    techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
     render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
   const tiIdeRunBtn = e.target.closest('[data-ti-ide-run]');
