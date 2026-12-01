@@ -43394,6 +43394,94 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     border: none !important;
     box-shadow: none !important;
   }
+
+  /* v185: оптический кернинг SRS + единый инлайн-код (emerald dark / amethyst light) */
+  .srs-card-vopros-chip,
+  .srs-card-otvet-chip {
+    gap: 5px !important;
+    letter-spacing: 0.015em !important;
+    font-kerning: normal !important;
+  }
+  .srs-card-otvet-chip svg {
+    transform: translateY(-0.5px) !important;
+  }
+  .fc-top-actions-cluster {
+    gap: 10px !important;
+  }
+  .fc-flip-back-btn {
+    gap: 5px !important;
+    letter-spacing: 0.01em !important;
+  }
+  .fc-flip-back-btn svg {
+    width: 13px !important;
+    height: 13px !important;
+    transform: translateY(-0.5px) !important;
+  }
+  .srs-unified-header-bar .zen-counter-3a {
+    gap: 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .srs-unified-header-bar .srs-header-bolt-icon svg {
+    transform: translateY(-0.5px) !important;
+  }
+  .topbar-pomo-pill .pomo-icon svg {
+    transform: translateY(-0.5px) !important;
+  }
+
+  /* Изумрудный инлайн-код во всех карточках SRS (dark) */
+  .fc-card-front code:not(pre code),
+  .fc-card-back code:not(pre code),
+  .fc-card code:not(pre code),
+  .fc-q-statement code:not(pre code),
+  .fc-q-sub code:not(pre code),
+  .fc-a-mastery code:not(pre code),
+  .fc-answer-text code:not(pre code),
+  .fc-answer-multiline code:not(pre code),
+  .fc-code-capsule,
+  .fc-code-capsule.fc-code-capsule--solo {
+    color: #34d399 !important;
+    background: rgba(16, 185, 129, 0.13) !important;
+    border: 1px solid rgba(52, 211, 153, 0.36) !important;
+    box-shadow: none !important;
+    padding: 0.08em 0.42em !important;
+    border-radius: 7px !important;
+    letter-spacing: -0.01em !important;
+  }
+  .fc-card-front code:not(pre code) span,
+  .fc-card-back code:not(pre code) span,
+  .fc-card code:not(pre code) span {
+    color: #34d399 !important;
+  }
+
+  /* Аметистовый инлайн-код во всех карточках SRS (light — парные селекторы) */
+  html:not([data-theme="dark"]) .fc-card-front code:not(pre code),
+  html[data-theme="light"] .fc-card-front code:not(pre code),
+  html:not([data-theme="dark"]) .fc-card-back code:not(pre code),
+  html[data-theme="light"] .fc-card-back code:not(pre code),
+  html:not([data-theme="dark"]) .fc-card code:not(pre code),
+  html[data-theme="light"] .fc-card code:not(pre code),
+  html:not([data-theme="dark"]) .fc-q-statement code:not(pre code),
+  html[data-theme="light"] .fc-q-statement code:not(pre code),
+  html:not([data-theme="dark"]) .fc-q-sub code:not(pre code),
+  html[data-theme="light"] .fc-q-sub code:not(pre code),
+  html:not([data-theme="dark"]) .fc-a-mastery code:not(pre code),
+  html[data-theme="light"] .fc-a-mastery code:not(pre code),
+  html:not([data-theme="dark"]) .fc-code-capsule,
+  html[data-theme="light"] .fc-code-capsule {
+    color: #5b21b6 !important;
+    background: rgba(124, 58, 237, 0.11) !important;
+    border: 1px solid rgba(124, 58, 237, 0.32) !important;
+    box-shadow: none !important;
+  }
+  html:not([data-theme="dark"]) .fc-card-front code:not(pre code) span,
+  html[data-theme="light"] .fc-card-front code:not(pre code) span,
+  html:not([data-theme="dark"]) .fc-card-back code:not(pre code) span,
+  html[data-theme="light"] .fc-card-back code:not(pre code) span,
+  html:not([data-theme="dark"]) .fc-card code:not(pre code) span,
+  html[data-theme="light"] .fc-card code:not(pre code) span {
+    color: #5b21b6 !important;
+  }
+  /* /v185 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -63221,7 +63309,7 @@ function buildFlashcardTopBackHTML(cardKey, idx, total, backBtnAttrs, showEscKbd
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>` : '';
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
+  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
   return `
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
@@ -69545,7 +69633,7 @@ function renderTechInterviewLessonHTML(){
     const formattedTrap = formatTechCardRichHTML(card.trap);
     const statusLabel = knownMap[card.id] === true ? 'Знаю' : (knownMap[card.id] === false ? 'Повторить' : 'Новая');
     const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-    const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
+    const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
     const miniDots = Array.from({ length: step.cardTotal }, (_, i) =>
       `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.cardIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.cardIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
     ).join('');
@@ -69891,7 +69979,7 @@ function renderTechInterviewCardsHTML(){
     : '';
 
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
+  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
 
   const formattedQ = formatTechCardRichHTML(card.q);
   const formattedAnswer = formatTechCardRichHTML(card.answer);
