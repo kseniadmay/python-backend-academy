@@ -68094,7 +68094,7 @@ function buildMockSlimHeaderHTML(overallPct, metaStat){
   const fillW = pctNum > 0 ? Math.max(4, pctNum) : 0;
   const curTab = mockInterviewState.tab || 'hr';
   const tiActive = (typeof techInterviewState !== 'undefined' && techInterviewState && techInterviewState.activeMode === 'tech');
-  const metaStatHTML = metaStat ? ` <span class="mock-context-pct-sub">(${escapeHtmlStr(String(metaStat))})</span>` : '';
+  const pctDisplay = metaStat ? escapeHtmlStr(String(metaStat)) : `${pctNum}%`;
 
   return `
     <header class="mock-slim-header">
@@ -68106,7 +68106,7 @@ function buildMockSlimHeaderHTML(overallPct, metaStat){
             <span class="hide-on-mobile" style="opacity:0.5;">✎</span>
           </button>
           <span class="mock-context-dot" aria-hidden="true">·</span>
-          <span class="mock-context-pct" title="${escapeHtmlStr(thermo.title)}">${pctNum}%${metaStatHTML}</span>
+          <span class="mock-context-pct" title="${escapeHtmlStr(thermo.title)}">${pctDisplay}</span>
         </div>
         ${(typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) ? `
           <button type="button" class="mock-context-auth" data-auth-action="toggle" title="Управление сессией">
@@ -68120,7 +68120,6 @@ function buildMockSlimHeaderHTML(overallPct, metaStat){
         </button>
         <button type="button" role="tab" aria-selected="${curTab==='live'?'true':'false'}" class="mock-mode-btn ${curTab==='live'?'active':''}" data-mock-tab="live">
           <span>Live-Coding</span>
-          <span class="mock-mode-badge">20м</span>
         </button>
         <button type="button" role="tab" aria-selected="${curTab==='star'?'true':'false'}" class="mock-mode-btn ${curTab==='star'?'active':''}" data-mock-tab="star">
           <span>STAR</span>
@@ -68436,8 +68435,9 @@ function renderTechInterviewPathHTML(){
     ].filter(Boolean).join(' ');
 
     const badgeStyle = (isDone || isActive)
-      ? 'color:var(--emerald);background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.38);'
-      : 'color:var(--ink-muted);background:var(--surface-2, rgba(148,163,184,0.08));border:1px solid var(--line);';
+      ? 'color:var(--emerald);background:transparent;border:none;padding:0;font-weight:700;letter-spacing:0.04em;'
+      : 'color:var(--ink-muted);background:transparent;border:none;padding:0;font-weight:600;letter-spacing:0.04em;';
+    const durShort = st.duration ? String(st.duration).replace(/\s*мин\.?/i, 'м').trim() : '';
 
     let activeCtaHTML = '';
     if(isActive){
@@ -68446,10 +68446,10 @@ function renderTechInterviewPathHTML(){
       const nextStep = steps[resumeIdx] || steps[0];
       const stepHint = nextStep
         ? (nextStep.type === 'card'
-          ? `Карточка ${nextStep.cardIdx + 1} из ${nextStep.cardTotal}`
+          ? `Карточка ${nextStep.cardIdx + 1}/${nextStep.cardTotal}`
           : (nextStep.type === 'ide_task'
-            ? `Практика IDE · задача ${nextStep.taskIdx + 1} из ${nextStep.taskTotal}`
-            : (nextStep.type === 'practice' ? nextStep.title : `Теория · шаг ${resumeIdx + 1} из ${nextStep.theoryTotal || 5}`)))
+            ? `IDE ${nextStep.taskIdx + 1}/${nextStep.taskTotal}`
+            : (nextStep.type === 'practice' ? nextStep.title : `Теория ${resumeIdx + 1}/${nextStep.theoryTotal || 5}`)))
         : '';
       const ctaVerb = doneItems > 0 ? 'Продолжить' : 'Начать этап';
       activeCtaHTML = `
@@ -68465,33 +68465,25 @@ function renderTechInterviewPathHTML(){
     const cardsTag = isAllCardsDone
       ? `<span class="ti-flat-stage__tag-done">${stCards.length} карт ✓</span>`
       : (stCardsDone > 0 ? `<span>Карточки ${stCardsDone}/${stCards.length}</span>` : `<span>${stCards.length} карт</span>`);
-    const practiceTag = isProjectDefense
-      ? '<span>STAR</span>'
-      : `<span>${getTechStageTasks(st.id).length} Live-Coding</span>`;
-
-    const statLabel = isDone
-      ? `${doneItems}/${totalItems} · 100%`
-      : (isActive && doneItems > 0 ? `${doneItems}/${totalItems} · ${pct}%` : `${doneItems}/${totalItems}`);
+    const statLabel = `${doneItems}/${totalItems}`;
 
     return `
       <div class="${boxCls}" data-ti-start-lesson="${st.id}" role="button" tabindex="0">
         <div class="ti-flat-stage__head">
           <div class="ti-flat-stage__meta">
-            <span class="pro-chapter-num" style="white-space:nowrap;${badgeStyle}">${isDone ? '✓ ' : ''}ЭТАП ${st.stepNum}</span>
-            ${st.duration ? `<span class="ti-flat-stage__dur">${escapeHtmlStr(st.duration)}</span>` : ''}
+            <span class="pro-chapter-num" style="white-space:nowrap;${badgeStyle}">${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
+            ${durShort ? `<span class="ti-flat-stage__dur">· ${escapeHtmlStr(durShort)}</span>` : ''}
           </div>
           <span class="ti-flat-stage__stat">${escapeHtmlStr(statLabel)}</span>
         </div>
         <div class="ti-flat-stage__title">${escapeHtmlStr(heading.mainTitle)}</div>
         ${(isActive && heading.subTitle) ? `<div class="ti-flat-stage__sub">${escapeHtmlStr(heading.subTitle)}</div>` : ''}
         ${activeCtaHTML}
-        <div class="ti-flat-stage__tags">
+        ${isActive ? `<div class="ti-flat-stage__tags">
           ${theoryTag}
           <span aria-hidden="true">·</span>
           ${cardsTag}
-          <span aria-hidden="true">·</span>
-          ${practiceTag}
-        </div>
+        </div>` : ''}
         ${pct > 0 ? `
           <div class="ti-flat-stage__bar" aria-hidden="true">
             <div class="ti-flat-stage__bar-fill" style="width:${pct}%;"></div>
