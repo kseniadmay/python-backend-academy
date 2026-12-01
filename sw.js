@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'academy-pwa-v173';
+﻿const CACHE_NAME = 'academy-pwa-v174';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
