@@ -68437,7 +68437,6 @@ function renderTechInterviewPathHTML(){
     const badgeStyle = (isDone || isActive)
       ? 'color:var(--emerald);background:transparent;border:none;padding:0;font-weight:700;letter-spacing:0.04em;'
       : 'color:var(--ink-muted);background:transparent;border:none;padding:0;font-weight:600;letter-spacing:0.04em;';
-    const durShort = st.duration ? String(st.duration).replace(/\s*мин\.?/i, 'м').trim() : '';
 
     let activeCtaHTML = '';
     if(isActive){
@@ -68472,7 +68471,6 @@ function renderTechInterviewPathHTML(){
         <div class="ti-flat-stage__head">
           <div class="ti-flat-stage__meta">
             <span class="pro-chapter-num" style="white-space:nowrap;${badgeStyle}">${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
-            ${durShort ? `<span class="ti-flat-stage__dur">· ${escapeHtmlStr(durShort)}</span>` : ''}
           </div>
           <span class="ti-flat-stage__stat">${escapeHtmlStr(statLabel)}</span>
         </div>
