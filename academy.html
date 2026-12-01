@@ -43738,6 +43738,24 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     vertical-align: 0.02em !important;
     letter-spacing: -0.01em !important;
   }
+  #srs-active-card #srs-card-answer .fc-code-capsule,
+  #srs-active-card #srs-card-answer .fc-code-capsule.fc-code-capsule--solo {
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    margin: 4px 0 2px !important;
+    display: block !important;
+  }
+  #srs-active-card #srs-card-answer .fc-code-capsule .fc-code-primary,
+  #srs-active-card #srs-card-answer .fc-code-capsule.fc-code-capsule--solo .fc-code-primary {
+    font-family: var(--font-m, 'JetBrains Mono', monospace) !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    letter-spacing: -0.01em !important;
+    display: block !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+  }
 
   /* 5. Нижние кнопки (Показать ответ + 2x2 оценки): чистый вес 600 и оптический центр */
   .cards-hub-content #btn-show-answer,
@@ -62822,53 +62840,7 @@ function formatCardAnswerHTML(rawAnswer){
     }
   }
 
-  // Проверяем наличие ведущего блока кода с разделителем: <code>...</code> — Пояснение
-  // Вариант А («Умная капсула»): не захватываем соседние теги <code> и выносим в капсулу только много-токенный код/выражения/команды
-  const codeMatch = s.match(/^(?:<code>((?:(?!<\/code>)[\s\S])*)<\/code>|`([^`\n]+)`|<pre class="[^"]*"><code>((?:(?!<\/code>)[\s\S])*)<\/code><\/pre>)\s*(?:—|–|-|:)\s*([\s\S]*)$/i);
-
-  if(codeMatch){
-    const rawCode = codeMatch[1] || codeMatch[2] || codeMatch[3];
-    const explanation = codeMatch[4];
-    const expNoEntities = explanation.replace(/&[a-zA-Z0-9#]+;/g, '').replace(/<code>[\s\S]*?<\/code>/gi, '');
-
-    if(!expNoEntities.includes(';')){
-      const cleanCode = (typeof _decodeCodeEntities === 'function')
-        ? _decodeCodeEntities(rawCode)
-        : rawCode
-            .replace(/&amp;/g, '&')
-            .replace(/&lt;/g, '<')
-            .replace(/&gt;/g, '>')
-            .replace(/&quot;/g, '"')
-            .replace(/&#x27;/g, "'")
-            .replace(/&#39;/g, "'");
-      const trimmedCode = cleanCode.trim();
-      const isSimpleToken = /^[A-Za-z_@.$][A-Za-z0-9_.\-]*(\(\))?$/.test(trimmedCode)
-        || /^\d+$/.test(trimmedCode)
-        || /^O\([^)]+\)$/.test(trimmedCode)
-        || /^[<>&|=+\-*\/:~!]+$/.test(trimmedCode);
-      const isCapsuleCode = !isSimpleToken && (
-        trimmedCode.includes(' ') ||
-        (/[(\[{=+\-*\/<>|&~:%]/.test(trimmedCode) && trimmedCode.length >= 4)
-      );
-      if(isCapsuleCode){
-        const reescaped = escapeHtmlStr(cleanCode);
-        const codeHtml = (typeof highlightPythonTokens === 'function') ? highlightPythonTokens(reescaped) : reescaped;
-        let expClean = explanation.trim();
-        if(!expClean.endsWith('.') && !expClean.endsWith('!') && !expClean.endsWith('?') && !expClean.endsWith('…')){
-          expClean += '.';
-        }
-        const expFormatted = (typeof formatRichInlineText === 'function') ? formatRichInlineText(expClean) : expClean;
-        return `
-          <div class="fc-code-capsule">
-            <code class="fc-code-primary">${codeHtml}</code>
-          </div>
-          <div class="fc-answer-explanation">
-            <span class="fc-explanation-dash">—</span> ${expFormatted}
-          </div>
-        `;
-      }
-    }
-  }
+  // Ведущий <code>...</code> перед — / : оставляем обычным инлайн-кодом в строке (единая типографика SRS).
 
   // Если ответ целиком является одним много-токенным кодовым выражением или цепочкой (напр. `BaseException → Exception → RuntimeError`):
   // рендерим цельной кодовой капсулой без разрыва рамки и без лишней точки снаружи.
