@@ -43261,6 +43261,79 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     font-variant-numeric: tabular-nums !important;
   }
 
+
+/* === FRAMELESS FLASHCARD ACTION ICONS (v182) === */
+.fc-actions-dock {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  gap: 6px !important;
+}
+.fc-actions-dock .fc-action-divider {
+  display: none !important;
+}
+.fc-actions-dock .srs-card-theory-anchor,
+.fc-actions-dock .fc-top-rescue-btn,
+.srs-card-theory-anchor,
+.fc-top-rescue-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--ink-muted, #94a3b8) !important;
+}
+.fc-actions-dock .srs-card-theory-anchor:hover,
+.fc-actions-dock .fc-top-rescue-btn:hover,
+.srs-card-theory-anchor:hover,
+.fc-top-rescue-btn:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--ink-main, #f1f5f9) !important;
+}
+.fc-actions-dock .fc-top-rescue-btn.is-active,
+.fc-top-rescue-btn.is-active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--accent, #38bdf8) !important;
+}
+html:not([data-theme="dark"]) .fc-actions-dock,
+html[data-theme="light"] .fc-actions-dock {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .fc-actions-dock .srs-card-theory-anchor,
+html[data-theme="light"] .fc-actions-dock .srs-card-theory-anchor,
+html:not([data-theme="dark"]) .fc-actions-dock .fc-top-rescue-btn,
+html[data-theme="light"] .fc-actions-dock .fc-top-rescue-btn,
+html:not([data-theme="dark"]) .srs-card-theory-anchor,
+html[data-theme="light"] .srs-card-theory-anchor,
+html:not([data-theme="dark"]) .fc-top-rescue-btn,
+html[data-theme="light"] .fc-top-rescue-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #64748b !important;
+}
+html:not([data-theme="dark"]) .fc-actions-dock .srs-card-theory-anchor:hover,
+html[data-theme="light"] .fc-actions-dock .srs-card-theory-anchor:hover,
+html:not([data-theme="dark"]) .fc-actions-dock .fc-top-rescue-btn:hover,
+html[data-theme="light"] .fc-actions-dock .fc-top-rescue-btn:hover,
+html:not([data-theme="dark"]) .srs-card-theory-anchor:hover,
+html[data-theme="light"] .srs-card-theory-anchor:hover,
+html:not([data-theme="dark"]) .fc-top-rescue-btn:hover,
+html[data-theme="light"] .fc-top-rescue-btn:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #0f172a !important;
+}
+
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -56268,8 +56341,43 @@ function formatRichInlineText(rawStr){
 
   });
 
+  s = autoWrapInlineCodeSegments(s);
+
   return s;
 
+}
+
+function autoWrapInlineCodeSegments(html){
+  if(!html) return '';
+  const parts = String(html).split(/(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>)/gi);
+  const operand = "(?:[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:\\([^)\\n]{0,40}\\)|\\[[^\\]\\n]{0,24}\\])?|\\d+(?:\\.\\d+)?|'[^'\\n]{0,24}'|\"[^\"\\n]{0,24}\")";
+  const binOp = "(?:===|!==|==|!=|:=|\\+=|-=|\\*=|\\/=|\\/\\/=|\\*\\*=|&lt;=|&gt;=|&lt;&lt;|&gt;&gt;|->|=>)";
+  const exprRe = operand + "(?:\\s*" + binOp + "\\s*" + operand + ")+";
+  const isNoneRe = "\\b[A-Za-z_][A-Za-z0-9_.]*\\s+is(?:\\s+not)?\\s+(?:None|True|False)\\b";
+  const shortInRe = "\\b[a-z_][a-z0-9_]{0,2}\\s+(?:is(?:\\s+not)?|(?:not\\s+)?in)\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\([^)\\n]{0,24}\\)|\\[[^\\]\\n]{0,16}\\])?\\b";
+  const decoratorRe = "@[A-Za-z_][A-Za-z0-9_.]*(?:\\([^)\\n]{0,36}\\))?";
+  const cliRe = "\\b(?:git\\s+(?:commit|push|pull|clone|init|rebase|merge|cherry-pick|reset|revert|stash|bisect|checkout|switch|branch|log|diff|status|fetch)|docker(?:\\s+compose)?\\s+[a-z-]+|alembic\\s+(?:upgrade|downgrade|revision|history|current|heads)|pytest(?:\\s+--?[a-z0-9-]+)+)(?:\\s+--?[a-z0-9-]+)*\\b";
+  const callRe = "(?:\\.[a-z_][a-z0-9_]*|\\b(?:COUNT|SUM|AVG|MIN|MAX|COALESCE|NOW|EXPLAIN)\\b|\\b(?![A-Z]{1,6}\\()[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\([^)\\n]{0,48}\\)";
+  const subRe = "\\b[A-Za-z_][A-Za-z0-9_]*\\[[^\\]\\n]{1,32}\\]";
+  const dunderRe = "\\b__[a-z][a-z0-9_]*__\\b";
+  const dottedRe = "\\b[A-Za-z_][A-Za-z0-9_]*\\.[a-z_][a-z0-9_]*(?:\\.[a-z_][a-z0-9_]*)*\\b";
+  const snakeRe = "\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b";
+  const pyTokRe = "\\b(?:True|False|None|NotImplemented|Ellipsis|NaN|StopIteration|GeneratorExit|SystemExit|KeyboardInterrupt|async\\s+def|yield\\s+from|yield|await|lambda|elif|nonlocal|except|finally|isinstance|issubclass|staticmethod|classmethod|dataclass|kwargs|args|[A-Z][A-Za-z0-9]*(?:Error|Exception|Warning))\\b";
+  const sqlRe = "\\b(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM(?:\\s+[a-z_][a-z0-9_]*;?)?|PRIMARY\\s+KEY|FOREIGN\\s+KEY|GROUP\\s+BY|ORDER\\s+BY|HAVING|WHERE|LEFT\\s+JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN|FULL\\s+JOIN|CROSS\\s+JOIN|JOIN|UNION\\s+ALL|UNION|COMMIT|ROLLBACK|SAVEPOINT|EXPLAIN\\s+ANALYZE|CREATE\\s+INDEX|FOR\\s+UPDATE|SKIP\\s+LOCKED|ON\\s+CONFLICT|RETURNING|IS\\s+NOT\\s+NULL|IS\\s+NULL|NOT\\s+NULL|NULL)\\b";
+  const headerRe = "(?:Content-Type|Authorization|Cache-Control|Set-Cookie|application\\/json|text\\/html|multipart\\/form-data)";
+  const combined = new RegExp(
+    [exprRe, isNoneRe, shortInRe, decoratorRe, cliRe, callRe, subRe, dunderRe, dottedRe, snakeRe, pyTokRe, sqlRe, headerRe].join("|"),
+    "g"
+  );
+
+  for(let i = 0; i < parts.length; i += 2){
+    if(!parts[i]) continue;
+    parts[i] = parts[i].replace(combined, function(match){
+      const highlighted = (typeof highlightPythonTokens === 'function') ? highlightPythonTokens(match) : match;
+      return `<code class="notranslate" translate="no">${highlighted}</code>`;
+    });
+  }
+  return parts.join('');
 }
 
 window.formatRichInlineText = formatRichInlineText;
@@ -62700,7 +62808,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
         ` : `
           ${!isForcedNote ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="${goalTitle}">
-            <span class="srs-emoji-kern" style="color:#f59e0b;font-size:0.85em;">${iconStr}</span>
+            <span class="srs-emoji-kern srs-header-bolt-icon" style="color:var(--ink-muted, #94a3b8);display:inline-flex;align-items:center;line-height:1;">${String(iconStr || '').includes('⚡') ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' : iconStr}</span>
             <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;line-height:1;display:inline-block;">${displaySprintNum}</span>
             <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;line-height:1;display:inline-block;">/</span>
             <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${totalSprintsToday}</span>
