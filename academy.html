@@ -68200,13 +68200,15 @@ function renderTechInterviewLessonHTML(){
       ? `Практика IDE ${step.taskIdx + 1} из ${step.taskTotal}`
       : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : `Теория ${step.theoryIdx + 1} из ${step.theoryTotal}`)));
 
+  const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
   const breadcrumbHTML = `
-    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.78rem;line-height:1.4;margin:4px 0 18px;padding:0 2px;">
-      <span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;">${shieldSvg}<span>Этап ${stage.stepNum}</span></span>
-      <span style="opacity:0.35;">/</span>
-      <span style="color:var(--ink-soft);font-weight:600;">${escapeHtmlStr(stage.title)}</span>
-      <span style="opacity:0.35;">/</span>
-      <span style="color:var(--emerald);font-weight:700;">${escapeHtmlStr(stepKindLabel)}</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.76rem;line-height:1.3;margin:6px 0 16px;padding:0 2px;">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
+        <span style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;flex-shrink:0;">${shieldSvg}<span>Этап ${stage.stepNum}</span></span>
+        <span style="opacity:0.32;flex-shrink:0;">·</span>
+        <span style="color:var(--ink-muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlStr(stageCrumbName)}</span>
+      </div>
+      <span style="flex-shrink:0;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:0.71rem;font-weight:700;color:${isLight ? '#5b21b6' : '#34d399'};background:${isLight ? 'rgba(124,58,237,0.10)' : 'rgba(16,185,129,0.12)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.24)' : 'rgba(16,185,129,0.26)'};">${escapeHtmlStr(stepKindLabel)}</span>
     </div>
   `;
 
@@ -68216,11 +68218,14 @@ function renderTechInterviewLessonHTML(){
     const miniDots = Array.from({ length: step.theoryTotal }, (_, i) =>
       `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.theoryIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.theoryIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
     ).join('');
+    const noteGlassStyle = isLight
+      ? 'background:rgba(255,255,255,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(15,23,42,0.09);box-shadow:0 10px 28px rgba(15,23,42,0.06);'
+      : 'background:rgba(8,12,20,0.56);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.08);box-shadow:0 14px 36px rgba(0,0,0,0.32);';
     bodyHTML = `
-      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;">
-        <div>
-          <h2 style="margin:0 0 16px;font-size:1.42rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
-          <div style="font-size:0.98rem;line-height:1.68;color:var(--ink-soft);">${formatTechCardRichHTML(step.detail)}</div>
+      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
+        <div style="${noteGlassStyle}border-radius:20px;padding:22px 20px;">
+          <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
+          <div style="font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">${formatTechCardRichHTML(step.detail)}</div>
         </div>
         <div>
           <div style="display:flex;justify-content:center;gap:7px;margin-bottom:14px;">${miniDots}</div>
@@ -68234,10 +68239,13 @@ function renderTechInterviewLessonHTML(){
     const miniDots = Array.from({ length: step.theoryTotal }, (_, i) =>
       `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.theoryIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.theoryIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
     ).join('');
+    const chkGlassStyle = isLight
+      ? 'background:rgba(255,255,255,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(15,23,42,0.09);box-shadow:0 10px 28px rgba(15,23,42,0.06);'
+      : 'background:rgba(8,12,20,0.56);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.08);box-shadow:0 14px 36px rgba(0,0,0,0.32);';
     bodyHTML = `
-      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;">
-        <div>
-          <h2 style="margin:0 0 16px;font-size:1.42rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">Чеклист перед карточками</h2>
+      <div style="min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
+        <div style="${chkGlassStyle}border-radius:20px;padding:22px 20px;">
+          <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">Чеклист перед карточками</h2>
           <div style="display:flex;flex-direction:column;gap:12px;">
             ${(step.items || []).map(chk => `
               <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};font-size:0.92rem;line-height:1.5;color:var(--ink);">
