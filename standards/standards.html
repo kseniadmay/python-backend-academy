@@ -43790,6 +43790,28 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   /* /v187 */
+  /* v188: fix 3D hit-test on .fc-flip-back-btn:active + mobile dock 14px grid flush */
+  .fc-card-back .fc-flip-back-btn:active,
+  .fc-card-back .srs-card-theory-anchor:active,
+  .fc-card-front .srs-card-theory-anchor:active,
+  .fc-card-front .fc-top-rescue-btn:active {
+    transform: none !important;
+  }
+  .fc-card.is-flipped:active,
+  .fc-card.fc-card--flipped:active {
+    transform: rotateY(180deg) !important;
+  }
+  .fc-card:not(.is-flipped):not(.fc-card--flipped):active {
+    transform: none !important;
+  }
+  @media (max-width: 640px) {
+    body .cards-hub-content .srs-action-dock,
+    .cards-hub-content .srs-action-dock {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+  }
+  /* /v188 */
 </style>
 
 <link rel="manifest" href="manifest.json">
