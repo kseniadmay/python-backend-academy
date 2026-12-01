@@ -37748,6 +37748,64 @@ html[data-theme="light"] .mock-context-auth:hover {
   font-size: 0.79rem;
   color: var(--ink-soft);
   line-height: 1.38;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.route-stage-card__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.route-stage-card__chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.94rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  opacity: 0.45;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.pro-chapter-box.route-stage-card.is-open .route-stage-card__chev {
+  transform: rotate(90deg);
+  opacity: 0.78;
+}
+.route-stage-card__beads-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 2px;
+}
+.route-stage-card__beads-row .route-stage-card__beads {
+  margin-top: 0;
+  padding-top: 0;
+  min-width: 0;
+}
+.route-stage-card__resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--emerald, #10b981);
+  font-family: var(--font-b, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, transform .14s ease;
+}
+.route-stage-card__resume:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.55);
+  transform: translateX(1px);
 }
 .route-stage-card__beads {
   display: flex;
@@ -37789,6 +37847,17 @@ html[data-theme="light"] .pro-chapter-box--completed .route-stage-card__stat {
 html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-list,
 html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-list {
   border-top-color: rgba(15, 23, 42, 0.07);
+}
+html:not([data-theme="dark"]) .route-stage-card__resume,
+html[data-theme="light"] .route-stage-card__resume {
+  border-color: rgba(124, 58, 237, 0.28);
+  background: rgba(124, 58, 237, 0.08);
+  color: #6d28d9;
+}
+html:not([data-theme="dark"]) .route-stage-card__resume:hover,
+html[data-theme="light"] .route-stage-card__resume:hover {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: rgba(124, 58, 237, 0.48);
 }
 
 /* Единая полоса пилл-субтабов (0 переполнения и переноса строк) */
@@ -68392,14 +68461,23 @@ function buildMockProPathHTML(cfg){
     if(ch.isActive && rows.length > 0){
       let curIdx = rows.findIndex(r => !r.isDone);
       if(curIdx === -1) curIdx = rows.length - 1;
+      const resumeRow = rows[curIdx] || rows[0];
       const beadSpans = rows.map((r, bIdx) => {
         let cls = 'dot-jewel';
         if(bIdx === curIdx && !r.isDone) cls += ' active bead-active-leading';
         else if(r.isDone) cls += ' done bead-done rating-easy';
         else cls += ' future bead-future';
-        return `<span class="${cls}" title="${escapeHtmlStr(r.title)}"></span>`;
+        return `<span class="${cls}" ${r.attrs || ''} role="button" tabindex="0" title="${escapeHtmlStr(r.title)}"></span>`;
       }).join('');
-      beadsRowHTML = `<div class="route-stage-card__beads" aria-label="Прогресс этапа">${beadSpans}</div>`;
+      const resumeBtn = (resumeRow && resumeRow.attrs)
+        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" ${resumeRow.attrs}>Дальше →</button>`
+        : '';
+      beadsRowHTML = `
+        <div class="route-stage-card__beads-row">
+          <div class="route-stage-card__beads" aria-label="Прогресс этапа">${beadSpans}</div>
+          ${resumeBtn}
+        </div>
+      `;
     }
 
     const cleanStat = String(ch.statText || '').replace(/\s*·\s*\d+%\s*$/, '');
@@ -68409,10 +68487,13 @@ function buildMockProPathHTML(cfg){
         <div class="route-stage-card__header" ${ch.toggleAttrs || ''} role="button" tabindex="0" aria-expanded="${ch.isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
             <span class="route-stage-card__eyebrow">${ch.isDone ? '✓ ' : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
-            <span class="route-stage-card__stat">${escapeHtmlStr(cleanStat)}</span>
+            <span class="route-stage-card__right">
+              <span class="route-stage-card__stat">${escapeHtmlStr(cleanStat)}</span>
+              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+            </span>
           </div>
           <div class="route-stage-card__title">${escapeHtmlStr(ch.title)}</div>
-          ${ch.goal ? `<div class="route-stage-card__sub">${escapeHtmlStr(ch.goal)}</div>` : ''}
+          ${ch.goal ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(ch.goal)}">${escapeHtmlStr(ch.goal)}</div>` : ''}
           ${beadsRowHTML}
         </div>
         ${ch.isOpen ? `
@@ -68433,7 +68514,7 @@ function buildMockProPathHTML(cfg){
           <span class="route-stage-card__stat">${escapeHtmlStr(footer.ctaLabel)}</span>
         </div>
         <div class="route-stage-card__title" style="font-size:0.96rem;">${escapeHtmlStr(footer.title)}</div>
-        ${footer.subtitle ? `<div class="route-stage-card__sub">${escapeHtmlStr(footer.subtitle)}</div>` : ''}
+        ${footer.subtitle ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(footer.subtitle)}">${escapeHtmlStr(footer.subtitle)}</div>` : ''}
       </div>
     </div>
   ` : '';
@@ -68588,11 +68669,15 @@ function renderTechInterviewPathHTML(){
     const isActive = (idx === activeStageIdx && !isDone);
     const isOpen = !!openMap[st.id];
 
+    const steps = getTechLessonSteps(st);
     const totalItems = 1 + stCards.length;
     const doneItems = (isNoteDone ? 1 : 0) + stCardsDone;
     const isProjectDefense = (st.id === 'project_defense');
     const heading = splitTechStageHeading(st);
-    const subText = heading.subTitle || String(st.goal || '').trim();
+    const rawSub = heading.subTitle || String(st.goal || '').trim();
+    const subText = heading.subTitle
+      ? heading.subTitle
+      : rawSub.replace(/^(Уверенно писать|Связывать|Решать|Понимать|Уметь)\s+/i, '');
 
     const boxCls = [
       'pro-chapter-box',
@@ -68608,8 +68693,15 @@ function renderTechInterviewPathHTML(){
     let beadsRowHTML = '';
     if(isActive){
       const beadStates = [
-        { isDone: isNoteDone, title: 'Теория этапа' },
-        ...stCards.map((c, cIdx) => ({ isDone: knownMap[c.id] === true, title: `Карточка ${cIdx + 1}` }))
+        { isDone: isNoteDone, title: 'Теория этапа', stepIdx: 0 },
+        ...stCards.map((c, cIdx) => {
+          const foundIdx = steps.findIndex(s => s.type === 'card' && s.card && s.card.id === c.id);
+          return {
+            isDone: knownMap[c.id] === true,
+            title: `Карточка ${cIdx + 1}`,
+            stepIdx: foundIdx >= 0 ? foundIdx : (cIdx + 1)
+          };
+        })
       ];
       let curBeadIdx = beadStates.findIndex(b => !b.isDone);
       if(curBeadIdx === -1) curBeadIdx = beadStates.length - 1;
@@ -68618,50 +68710,70 @@ function renderTechInterviewPathHTML(){
         if(bIdx === curBeadIdx && !b.isDone) cls += ' active bead-active-leading';
         else if(b.isDone) cls += ' done bead-done rating-easy';
         else cls += ' future bead-future';
-        return `<span class="${cls}" title="${escapeHtmlStr(b.title)}"></span>`;
+        return `<span class="${cls}" data-ti-start-lesson="${st.id}" data-ti-step-idx="${b.stepIdx}" role="button" tabindex="0" title="${escapeHtmlStr(b.title)}"></span>`;
       }).join('');
-      beadsRowHTML = `<div class="route-stage-card__beads" aria-label="Прогресс этапа: ${doneItems} из ${totalItems}">${beadSpans}</div>`;
+      beadsRowHTML = `
+        <div class="route-stage-card__beads-row">
+          <div class="route-stage-card__beads" aria-label="Прогресс этапа: ${doneItems} из ${totalItems}">${beadSpans}</div>
+          <button type="button" class="route-stage-card__resume ti-touch-btn" data-ti-start-lesson="${st.id}">Дальше →</button>
+        </div>
+      `;
     }
 
     let accordionHTML = '';
     if(isOpen){
       const stageTasks = (typeof TECH_STAGE_TASK_IDS !== 'undefined' && Array.isArray(TECH_STAGE_TASK_IDS[st.id])) ? TECH_STAGE_TASK_IDS[st.id] : [];
+      const theoryCount = Math.max(1, steps.filter(s => s.type === 'theory').length);
+      const cardsLeft = Math.max(0, stCards.length - stCardsDone);
+      const ideTotal = stageTasks.length;
+      const ideDone = stageTasks.filter(tid => isTechIdeTaskSolved(tid)).length;
+      const isAllIdeDone = ideTotal > 0 && ideDone === ideTotal;
+      let ideStepIdx = steps.findIndex(s => s.type === 'ide_task' && s.task && !isTechIdeTaskSolved(s.task.id));
+      if(ideStepIdx < 0) ideStepIdx = steps.findIndex(s => s.type === 'ide_task');
+
       const rows = [
         {
           title: 'Теория и разбор этапа',
-          sub: 'Ключевые тезисы и типовые ловушки',
-          chip: isNoteDone ? '100%' : 'Открыть',
+          sub: isNoteDone ? `Прочитано · ${theoryCount} разд.` : `${theoryCount} разд. теории`,
+          chip: isNoteDone ? '100%' : `0/${theoryCount}`,
           isDone: isNoteDone,
           isActive: !isNoteDone,
+          hasPartial: false,
           attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="0"`
         }
       ];
       if(stCards.length > 0){
         rows.push({
           title: 'Карточки этапа',
-          sub: 'Блиц-проверка и дожим по вопросам',
+          sub: isAllCardsDone ? 'Все карточки пройдены' : `Осталось ${cardsLeft} из ${stCards.length}`,
           chip: isAllCardsDone ? '100%' : `${stCardsDone}/${stCards.length}`,
           isDone: isAllCardsDone,
           isActive: isNoteDone && !isAllCardsDone,
+          hasPartial: stCardsDone > 0 && !isAllCardsDone,
           attrs: `data-ti-open-stage-cards="${st.id}"`
         });
       }
-      if(stageTasks.length > 0){
+      if(ideTotal > 0){
+        const ideAttrs = ideStepIdx >= 0
+          ? `data-ti-start-lesson="${st.id}" data-ti-step-idx="${ideStepIdx}"`
+          : `data-ti-start-lesson="${st.id}"`;
         rows.push({
           title: 'Практика (IDE-задачи)',
-          sub: `Задачи этапа · ${stageTasks.length} шт.`,
-          chip: 'Открыть',
-          isDone: false,
-          isActive: isNoteDone && isAllCardsDone,
-          attrs: `data-ti-start-lesson="${st.id}"`
+          sub: isAllIdeDone ? 'Все задачи решены' : `Осталось ${ideTotal - ideDone} из ${ideTotal}`,
+          chip: isAllIdeDone ? '100%' : `${ideDone}/${ideTotal}`,
+          isDone: isAllIdeDone,
+          isActive: isNoteDone && isAllCardsDone && !isAllIdeDone,
+          hasPartial: ideDone > 0 && !isAllIdeDone,
+          attrs: ideAttrs
         });
       } else if(isProjectDefense){
         rows.push({
           title: 'Практика защиты (STAR)',
-          sub: 'Отработка кейсов и вопросов по проектам',
+          sub: 'Кейсы по проектам и сложные вопросы',
           chip: 'Открыть',
           isDone: false,
           isActive: isNoteDone && isAllCardsDone,
+          hasPartial: false,
           attrs: 'data-mock-tab="star"'
         });
       }
@@ -68671,7 +68783,7 @@ function renderTechInterviewPathHTML(){
         const icon = r.isDone
           ? '<div class="pro-icon-done" aria-label="Пройдено">✓</div>'
           : (r.isActive ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>' : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
-        const cColor = r.isDone ? 'var(--emerald)' : 'var(--ink-muted)';
+        const cColor = r.isDone ? 'var(--emerald)' : (r.hasPartial ? '#fbbf24' : 'var(--ink-muted)');
         return `
           <div class="pro-lesson-row ${rCls} ti-touch-btn" ${r.attrs} role="button" tabindex="0">
             <div class="pro-lesson-status-icon">${icon}</div>
@@ -68695,10 +68807,13 @@ function renderTechInterviewPathHTML(){
         <div class="route-stage-card__header ti-touch-btn" data-ti-toggle-accordion="${st.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
             <span class="route-stage-card__eyebrow">${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
-            <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
+            <span class="route-stage-card__right">
+              <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
+              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+            </span>
           </div>
           <div class="route-stage-card__title">${escapeHtmlStr(heading.mainTitle)}</div>
-          ${subText ? `<div class="route-stage-card__sub">${escapeHtmlStr(subText)}</div>` : ''}
+          ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(rawSub)}">${escapeHtmlStr(subText)}</div>` : ''}
           ${beadsRowHTML}
         </div>
         ${accordionHTML}
@@ -73980,6 +74095,7 @@ function viewProPath(options){
     const chSubText = (ch.units || []).slice(0, 3).map(u => cleanUnitTitle(u.id, u.title)).filter(Boolean).join(' · ');
     let chBeadsHTML = '';
     if(isCurChap && Array.isArray(ch.units) && ch.units.length > 0){
+      const resumeUnit = ch.units.find(u => !isUnitCompleted(u)) || ch.units[0];
       const beadSpans = ch.units.map(u => {
         const uDone = isUnitCompleted(u);
         const uGlobalIdx = allUnits.findIndex(x => x.id === u.id);
@@ -73988,9 +74104,17 @@ function viewProPath(options){
         if(uAct && !uDone) bCls += ' active bead-active-leading';
         else if(uDone) bCls += ' done bead-done rating-easy';
         else bCls += ' future bead-future';
-        return `<span class="${bCls}" title="${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}"></span>`;
+        return `<span class="${bCls}" data-unit-id="${u.id}" role="button" tabindex="0" title="${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}"></span>`;
       }).join('');
-      chBeadsHTML = `<div class="route-stage-card__beads" aria-label="Прогресс главы: ${chCompleted} из ${chTotal}">${beadSpans}</div>`;
+      const resumeBtn = resumeUnit
+        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" data-unit-id="${resumeUnit.id}">Дальше →</button>`
+        : '';
+      chBeadsHTML = `
+        <div class="route-stage-card__beads-row">
+          <div class="route-stage-card__beads" aria-label="Прогресс главы: ${chCompleted} из ${chTotal}">${beadSpans}</div>
+          ${resumeBtn}
+        </div>
+      `;
     }
 
     return `
@@ -73998,10 +74122,13 @@ function viewProPath(options){
         <div class="route-stage-card__header" data-toggle-chapter="${chToggleKey}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}">
           <div class="route-stage-card__head">
             <span class="route-stage-card__eyebrow">${is100Done ? '✓ ' : ''}Глава ${ch.displayNum || ch.chapterNum || ch.num}</span>
-            <span class="route-stage-card__stat">${chCompleted}/${chTotal}</span>
+            <span class="route-stage-card__right">
+              <span class="route-stage-card__stat">${chCompleted}/${chTotal}</span>
+              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+            </span>
           </div>
           <div class="route-stage-card__title">${escapeHtmlStr(cleanChTitle)}</div>
-          ${chSubText ? `<div class="route-stage-card__sub">${escapeHtmlStr(chSubText)}</div>` : ''}
+          ${chSubText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(chSubText)}">${escapeHtmlStr(chSubText)}</div>` : ''}
           ${chBeadsHTML}
         </div>
         ${isExpanded ? `<div class="pro-lesson-list">${lessonsListHTML}</div>` : ''}
@@ -82550,7 +82677,7 @@ document.addEventListener('click', async function(e){
 
   const togChap = e.target.closest('[data-toggle-chapter]');
 
-  if(togChap){
+  if(togChap && !e.target.closest('[data-unit-id]')){
 
     const cKey = togChap.getAttribute('data-toggle-chapter');
 
@@ -86405,7 +86532,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   }
 
   const toggleStageBtn = e.target.closest('[data-toggle-stage]');
-  if(toggleStageBtn){
+  if(toggleStageBtn && !e.target.closest('[data-hr-path-open-cards], [data-hr-path-open-task], [data-hr-subtab], [data-hr-open-note], [data-mock-tab]')){
     const stId = toggleStageBtn.getAttribute('data-toggle-stage');
     mockInterviewState.hrOpenStages = mockInterviewState.hrOpenStages || {};
     mockInterviewState.hrOpenStages[stId] = !mockInterviewState.hrOpenStages[stId];
@@ -86609,7 +86736,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     return;
   }
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
-  if(tiRouteAccBtn){
+  if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
     const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
     techInterviewState.openStages = techInterviewState.openStages || {};
     techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
