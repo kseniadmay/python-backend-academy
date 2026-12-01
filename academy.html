@@ -68370,7 +68370,10 @@ function splitTechStageHeading(st){
   }
   const parenMatch = rawTitle.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   if(parenMatch){
-    const subParts = parenMatch[2].split(/\s*\+\s*/).map(s => s.trim()).filter(Boolean);
+    const subParts = parenMatch[2]
+      .split(/\s*\+\s*/)
+      .map(s => s.trim().replace(/^python-backend-academy$/i, 'Academy'))
+      .filter(Boolean);
     return {
       mainTitle: parenMatch[1].trim(),
       subTitle: subParts.join(' · ')
@@ -68378,25 +68381,15 @@ function splitTechStageHeading(st){
   }
   const domainMatch = rawTitle.match(/^(.*?)\s+на домене\s+(.+)$/i);
   if(domainMatch){
-    return {
-      mainTitle: domainMatch[1].trim(),
-      subTitle: 'Домен ' + domainMatch[2].trim()
-    };
+    return { mainTitle: domainMatch[1].trim(), subTitle: '' };
   }
   const tasksMatch = rawTitle.match(/^(.*?)\s+в задачах\s+(.+)$/i);
   if(tasksMatch){
-    return {
-      mainTitle: tasksMatch[1].trim(),
-      subTitle: 'Задачи ' + tasksMatch[2].trim()
-    };
+    return { mainTitle: tasksMatch[1].trim(), subTitle: '' };
   }
   const forMatch = rawTitle.match(/^(.*?)\s+для\s+(.+)$/i);
   if(forMatch){
-    const tail = forMatch[2].trim();
-    return {
-      mainTitle: forMatch[1].trim(),
-      subTitle: tail ? (tail.charAt(0).toUpperCase() + tail.slice(1)) : ''
-    };
+    return { mainTitle: forMatch[1].trim(), subTitle: '' };
   }
   return { mainTitle: rawTitle, subTitle: '' };
 }
@@ -68490,7 +68483,7 @@ function renderTechInterviewPathHTML(){
           <span class="ti-flat-stage__stat">${escapeHtmlStr(statLabel)}</span>
         </div>
         <div class="ti-flat-stage__title">${escapeHtmlStr(heading.mainTitle)}</div>
-        ${heading.subTitle ? `<div class="ti-flat-stage__sub">${escapeHtmlStr(heading.subTitle)}</div>` : ''}
+        ${(isActive && heading.subTitle) ? `<div class="ti-flat-stage__sub">${escapeHtmlStr(heading.subTitle)}</div>` : ''}
         ${activeCtaHTML}
         <div class="ti-flat-stage__tags">
           ${theoryTag}
