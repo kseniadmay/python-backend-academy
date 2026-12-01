@@ -43156,6 +43156,111 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     color: var(--ink-muted) !important;
   }
 
+
+  /* TECH INTERVIEW SPACING & TYPOGRAPHY POLISH SSOT */
+  .mock-slim-header {
+    padding-top: 4px !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 14px !important;
+  }
+  .mock-slim-header .mock-context-bar {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 8px !important;
+  }
+  .mock-slim-header .mock-mode-tabs {
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+    gap: 6px !important;
+  }
+  .mock-slim-header .srs-header-progress-track {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    height: 3px !important;
+  }
+  .hr-path-zen-container {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .pro-chapter-box.route-stage-card {
+    margin-bottom: 10px !important;
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__header {
+    padding: 13px 15px 12px !important;
+  }
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__header {
+    padding: 14px 15px 13px !important;
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__head {
+    margin-bottom: 4px !important;
+  }
+  .route-stage-card__title-row {
+    gap: 10px !important;
+    min-height: 28px !important;
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__title {
+    font-size: 0.98rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.012em !important;
+    line-height: 1.24 !important;
+  }
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__title {
+    font-size: 1.04rem !important;
+    letter-spacing: -0.015em !important;
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__sub {
+    margin-top: 3px !important;
+    font-size: 0.77rem !important;
+    line-height: 1.35 !important;
+    color: var(--ink-muted) !important;
+  }
+  .route-stage-card__resume--inline.ti-touch-btn,
+  .route-stage-card__resume--inline {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 11px !important;
+    font-size: 0.73rem !important;
+    font-weight: 700 !important;
+    border-radius: 8px !important;
+    line-height: 1 !important;
+  }
+
+  .pro-chapter-box.route-stage-card .pro-lesson-list {
+    padding: 8px 10px 10px !important;
+    gap: 4px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row {
+    padding: 9px 10px !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+    border-radius: 12px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-status-icon {
+    width: 20px !important;
+    min-width: 20px !important;
+    flex: 0 0 20px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-info {
+    gap: 2px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-title {
+    font-size: 0.87rem !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.008em !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-meta-sub {
+    font-size: 0.74rem !important;
+    line-height: 1.28 !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-stat-chip {
+    font-size: 0.73rem !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -68904,9 +69009,7 @@ function getTechLessonResumeStepIdx(stage, ti){
 
 function splitTechStageHeading(st){
   const rawTitle = String((st && st.title) || '').trim();
-  if(st && st.subtitle){
-    return { mainTitle: rawTitle, subTitle: String(st.subtitle).trim() };
-  }
+  const explicitSub = (st && st.subtitle) ? String(st.subtitle).trim() : '';
   const parenMatch = rawTitle.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   if(parenMatch){
     const subParts = parenMatch[2]
@@ -68915,22 +69018,17 @@ function splitTechStageHeading(st){
       .filter(Boolean);
     return {
       mainTitle: parenMatch[1].trim(),
-      subTitle: subParts.join(' · ')
+      subTitle: explicitSub || subParts.join(' · ')
     };
   }
-  const domainMatch = rawTitle.match(/^(.*?)\s+на домене\s+(.+)$/i);
-  if(domainMatch){
-    return { mainTitle: domainMatch[1].trim(), subTitle: '' };
-  }
-  const tasksMatch = rawTitle.match(/^(.*?)\s+в задачах\s+(.+)$/i);
-  if(tasksMatch){
-    return { mainTitle: tasksMatch[1].trim(), subTitle: '' };
-  }
-  const forMatch = rawTitle.match(/^(.*?)\s+для\s+(.+)$/i);
-  if(forMatch){
-    return { mainTitle: forMatch[1].trim(), subTitle: '' };
-  }
-  return { mainTitle: rawTitle, subTitle: '' };
+  let cleanTitle = rawTitle;
+  const domainMatch = cleanTitle.match(/^(.*?)\s+на домене\s+(.+)$/i);
+  if(domainMatch) cleanTitle = domainMatch[1].trim();
+  const tasksMatch = cleanTitle.match(/^(.*?)\s+в задачах\s+(.+)$/i);
+  if(tasksMatch) cleanTitle = tasksMatch[1].trim();
+  const forMatch = cleanTitle.match(/^(.*?)\s+для\s+(.+)$/i);
+  if(forMatch) cleanTitle = forMatch[1].trim();
+  return { mainTitle: cleanTitle, subTitle: explicitSub };
 }
 
 function renderTechInterviewPathHTML(){
@@ -68969,9 +69067,10 @@ function renderTechInterviewPathHTML(){
     const isProjectDefense = (st.id === 'project_defense');
     const heading = splitTechStageHeading(st);
     const rawSub = heading.subTitle || String(st.goal || '').trim();
-    const subText = heading.subTitle
+    const _subClean = heading.subTitle
       ? heading.subTitle
-      : rawSub.replace(/^(Уверенно писать|Связывать|Решать|Понимать|Уметь)\s+/i, '');
+      : rawSub.replace(/^(Уверенно писать|Связывать|Решать|Понимать|Уметь)\s+/i, '').trim();
+    const subText = _subClean ? (_subClean.charAt(0).toUpperCase() + _subClean.slice(1)) : '';
 
     const boxCls = [
       'pro-chapter-box',
