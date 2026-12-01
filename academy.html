@@ -43082,6 +43082,80 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     color: #b45309 !important;
   }
 
+
+  /* TECH INTERVIEW SCREEN ZEN REFINEMENT SSOT */
+  .mock-slim-header .mock-context-bar {
+    border-bottom: none !important;
+    padding-bottom: 2px !important;
+    margin-bottom: 6px !important;
+  }
+  .mock-slim-header .mock-mode-tabs {
+    margin-bottom: 8px !important;
+  }
+  .mock-slim-header .srs-header-progress-track {
+    height: 3px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .route-stage-card__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .route-stage-card__title-row .route-stage-card__title {
+    min-width: 0;
+    flex: 1;
+  }
+  .route-stage-card__resume--inline {
+    padding: 4px 11px !important;
+    font-size: 0.74rem !important;
+    border-radius: 8px !important;
+    line-height: 1.25 !important;
+  }
+
+  .pro-chapter-box.route-stage-card .pro-icon-done,
+  .pro-chapter-box.route-stage-card .pro-icon-active,
+  .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-done,
+  .pro-chapter-box.route-stage-card .pro-icon-active {
+    color: var(--emerald, #34d399) !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    color: var(--ink-muted) !important;
+  }
+
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-done,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-done,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-active,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-unlocked,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-done,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-done,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-active {
+    color: #6d28d9 !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-unlocked,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    color: var(--ink-muted) !important;
+  }
+
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -68688,7 +68762,7 @@ function buildMockProPathHTML(cfg){
       if(curIdx === -1) curIdx = rows.length - 1;
       const resumeRow = rows[curIdx] || rows[0];
       const resumeBtn = (resumeRow && resumeRow.attrs)
-        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" ${resumeRow.attrs}>Дальше →</button>`
+        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" ${resumeRow.attrs}>Дальше</button>`
         : '';
       if(resumeBtn){
         beadsRowHTML = `
@@ -68886,7 +68960,8 @@ function renderTechInterviewPathHTML(){
     const isAllCardsDone = (stCards.length > 0 && stCardsDone === stCards.length);
     const isDone = isManualDone || (isNoteDone && isAllCardsDone);
     const isActive = (idx === activeStageIdx && !isDone);
-    const isOpen = !!openMap[st.id];
+    const _openKeys = Object.keys(openMap).filter(k => openMap[k]);
+    const isOpen = _openKeys.length > 1 ? (idx === activeStageIdx) : !!openMap[st.id];
 
     const steps = getTechLessonSteps(st);
     const totalItems = 1 + stCards.length;
@@ -68909,14 +68984,9 @@ function renderTechInterviewPathHTML(){
 
     const statLabel = `${doneItems}/${totalItems}`;
 
-    let beadsRowHTML = '';
-    if(isActive){
-      beadsRowHTML = `
-        <div class="route-stage-card__beads-row">
-          <button type="button" class="route-stage-card__resume ti-touch-btn" data-ti-start-lesson="${st.id}">Дальше →</button>
-        </div>
-      `;
-    }
+    const inlineResumeHTML = isActive
+      ? `<button type="button" class="route-stage-card__resume route-stage-card__resume--inline ti-touch-btn" data-ti-start-lesson="${st.id}">Дальше</button>`
+      : '';
 
     let accordionHTML = '';
     if(isOpen){
@@ -68933,7 +69003,7 @@ function renderTechInterviewPathHTML(){
         {
           title: 'Теория и разбор этапа',
           sub: isNoteDone ? `Прочитано · ${theoryCount} разд.` : `${theoryCount} разд. теории`,
-          chip: isNoteDone ? '100%' : `0/${theoryCount}`,
+          chip: isNoteDone ? `${theoryCount}/${theoryCount}` : `0/${theoryCount}`,
           isDone: isNoteDone,
           isActive: !isNoteDone,
           hasPartial: false,
@@ -68944,7 +69014,7 @@ function renderTechInterviewPathHTML(){
         rows.push({
           title: 'Карточки этапа',
           sub: isAllCardsDone ? 'Все карточки пройдены' : `Осталось ${cardsLeft} из ${stCards.length}`,
-          chip: isAllCardsDone ? '100%' : `${stCardsDone}/${stCards.length}`,
+          chip: `${stCardsDone}/${stCards.length}`,
           isDone: isAllCardsDone,
           isActive: isNoteDone && !isAllCardsDone,
           hasPartial: stCardsDone > 0 && !isAllCardsDone,
@@ -68958,7 +69028,7 @@ function renderTechInterviewPathHTML(){
         rows.push({
           title: 'Практика (IDE-задачи)',
           sub: isAllIdeDone ? 'Все задачи решены' : `Осталось ${ideTotal - ideDone} из ${ideTotal}`,
-          chip: isAllIdeDone ? '100%' : `${ideDone}/${ideTotal}`,
+          chip: `${ideDone}/${ideTotal}`,
           isDone: isAllIdeDone,
           isActive: isNoteDone && isAllCardsDone && !isAllIdeDone,
           hasPartial: ideDone > 0 && !isAllIdeDone,
@@ -68968,7 +69038,7 @@ function renderTechInterviewPathHTML(){
         rows.push({
           title: 'Практика защиты (STAR)',
           sub: 'Кейсы по проектам и сложные вопросы',
-          chip: 'Открыть',
+          chip: '→',
           isDone: false,
           isActive: isNoteDone && isAllCardsDone,
           hasPartial: false,
@@ -69004,15 +69074,17 @@ function renderTechInterviewPathHTML(){
       <div class="${boxCls}">
         <div class="route-stage-card__header ti-touch-btn" data-ti-toggle-accordion="${st.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${beadsRowHTML ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
+            <span class="route-stage-card__eyebrow">${isActive ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
             </span>
           </div>
-          <div class="route-stage-card__title">${escapeHtmlStr(heading.mainTitle)}</div>
+          <div class="route-stage-card__title-row">
+            <div class="route-stage-card__title">${escapeHtmlStr(heading.mainTitle)}</div>
+            ${inlineResumeHTML}
+          </div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(rawSub)}">${escapeHtmlStr(subText)}</div>` : ''}
-          ${beadsRowHTML}
         </div>
         ${accordionHTML}
       </div>
@@ -74295,7 +74367,7 @@ function viewProPath(options){
     if(isCurChap && Array.isArray(ch.units) && ch.units.length > 0){
       const resumeUnit = ch.units.find(u => !isUnitCompleted(u)) || ch.units[0];
       const resumeBtn = resumeUnit
-        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" data-unit-id="${resumeUnit.id}">Дальше →</button>`
+        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" data-unit-id="${resumeUnit.id}">Дальше</button>`
         : '';
       if(resumeBtn){
         chBeadsHTML = `
@@ -86925,8 +86997,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
   if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
     const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
-    techInterviewState.openStages = techInterviewState.openStages || {};
-    techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
+    const _prevOpen = !!(techInterviewState.openStages && techInterviewState.openStages[stId]);
+    techInterviewState.openStages = _prevOpen ? {} : { [stId]: true };
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
     render();
@@ -87150,8 +87222,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiToggleStageBtn = e.target.closest('[data-ti-toggle-stage]');
   if(tiToggleStageBtn){
     const stId = tiToggleStageBtn.getAttribute('data-ti-toggle-stage');
-    techInterviewState.openStages = techInterviewState.openStages || {};
-    techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
+    const _prevOpen = !!(techInterviewState.openStages && techInterviewState.openStages[stId]);
+    techInterviewState.openStages = _prevOpen ? {} : { [stId]: true };
     saveTechInterviewState(techInterviewState);
     render();
     return;
