@@ -56373,6 +56373,46 @@ function splitStepHtmlIntoChunks(htmlStr, stepTitle){
 
   });
 
+  // Деление абзацев <p> после смыслового двоеточия (вне <code>, URL и времени; левая часть >= 82 символов для защиты от сиротливых подводок)
+  preprocessed = preprocessed.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, function(full, pAttrs, pInner){
+    if(/<(?:pre|table|ul|ol|div|blockquote)\b/i.test(pInner)) return full;
+    const codeTokens = [];
+    const masked = pInner.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, function(m){
+      const tok = '@@SRS_CODE_' + codeTokens.length + '@@';
+      codeTokens.push(m);
+      return tok;
+    });
+
+    const parts = [];
+    let rest = masked;
+    const colonSplitRe = /^([\s\S]*?:(?:\s*<\/(?:strong|b|em|span)>)*)\s+(\S[\s\S]*)$/i;
+    while(true){
+      const m = rest.match(colonSplitRe);
+      if(!m) break;
+      const leftRaw = m[1];
+      const rightRaw = m[2];
+      if(/(?:https?|ftp|ws|file):$/i.test(leftRaw) || (/\d:$/.test(leftRaw) && /^\d/.test(rightRaw))) break;
+      const leftPlain = leftRaw.replace(/@@SRS_CODE_\d+@@/g, 'code').replace(/<[^>]+>/g, '').trim();
+      const rightPlain = rightRaw.replace(/@@SRS_CODE_\d+@@/g, 'code').replace(/<[^>]+>/g, '').trim();
+      if(leftPlain.length >= 82 && rightPlain.length >= 25){
+        const openTags = (leftRaw.match(/<(strong|b|em|span)\b[^>]*>/gi) || []).length;
+        const closeTags = (leftRaw.match(/<\/(strong|b|em|span)>/gi) || []).length;
+        if(openTags === closeTags){
+          parts.push(leftRaw.trim());
+          rest = rightRaw.trim();
+          continue;
+        }
+      }
+      break;
+    }
+    if(parts.length === 0) return full;
+    parts.push(rest);
+    return parts.map(part => {
+      const restored = part.replace(/@@SRS_CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || '');
+      return `<p${pAttrs}>${restored}</p>`;
+    }).join('\n');
+  });
+
 
 
   const rawBlocks = [];
@@ -56497,8 +56537,8 @@ function splitStepHtmlIntoChunks(htmlStr, stepTitle){
   function isLeadInBlock(b, nextB){
     if(!/^<p\b/i.test(b) || !nextB) return false;
     const plain = b.replace(/<[^>]+>/g, '').trim();
-    // Короткий подводящий абзац объединяем ТОЛЬКО с кодом, списком, таблицей, врезкой или отдельной формулой/командой
-    if(!/[:—–➔→]\s*$/i.test(plain) || plain.length >= 180) return false;
+    // Короткий подводящий абзац (< 80 символов) объединяем ТОЛЬКО с кодом, списком, таблицей, врезкой или отдельной формулой/командой
+    if(!/[:—–➔→]\s*$/i.test(plain) || plain.length >= 80) return false;
     if(/^<(?:pre|ul|ol|table|blockquote)\b/i.test(nextB)) return true;
     if(/^<div\b[^>]*class=["'][^"']*(?:snippet-wrap|table-scroll-wrap|diagram-vector-card|notice|jvs-grid)/i.test(nextB)) return true;
     if(/^<p\b[^>]*>\s*(?:<code>[\s\S]*?<\/code>|<span\b[^>]*class=["']math-formula["'][^>]*>[\s\S]*?<\/span>)\s*<\/p>$/i.test(nextB)) return true;
@@ -67234,17 +67274,54 @@ function splitTechTheoryIntoChunks(rawStr){
     return '\n' + token + '\n';
   });
 
+  function splitLineAfterColons(line){
+    if(/^@@TI_QCODE_\d+@@$/.test(line)) return [line];
+    const inlineCodes = [];
+    const maskedLine = line.replace(/`[^`]+`/g, function(m){
+      const tok = '@@TI_ICODE_' + inlineCodes.length + '@@';
+      inlineCodes.push(m);
+      return tok;
+    });
+
+    const out = [];
+    let rest = maskedLine.trim();
+    const inlineColonRe = /^([\s\S]*?:(?:\*\*|__|`|»|")?)\s+(\S[\s\S]*)$/;
+    while(true){
+      const m = rest.match(inlineColonRe);
+      if(!m) break;
+      const left = m[1].trim();
+      const right = m[2].trim();
+      if(/(?:https?|ftp|ws|file):$/i.test(left) || (/\d:$/.test(left) && /^\d/.test(right))) break;
+      const leftPlain = left.replace(/@@TI_ICODE_\d+@@/g, 'code').replace(/\*\*/g, '').trim();
+      const boldStars = (left.match(/\*\*/g) || []).length;
+      if(leftPlain.length >= 2 && leftPlain.length <= 130 && right.length >= 2 && boldStars % 2 === 0){
+        out.push(left);
+        rest = right;
+        continue;
+      }
+      break;
+    }
+    if(rest) out.push(rest);
+    return out.map(part => part.replace(/@@TI_ICODE_(\d+)@@/g, (_, idx) => inlineCodes[Number(idx)] || ''));
+  }
+
   const paragraphs = masked.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
   const rawChunks = [];
   const itemStartRe = /^(?:\d+[\.)]\s+|[-•—–*]\s+|[✓✔✅❌⚠️🎯🔥💡📌]\s*|@@TI_QCODE_\d+@@$)/;
   const boldLeadRe = /^\*\*[^*]{2,80}\*\*\s*(?:[:—–-]|→|$)/;
+  const colonEndRe = /:(?:\*\*|__|`|»|")?\s*$/;
 
   for(const para of paragraphs){
-    const lines = para.split('\n').map(l => l.trim()).filter(Boolean);
+    const rawLines = para.split('\n').map(l => l.trim()).filter(Boolean);
+    const lines = [];
+    for(const rl of rawLines){
+      lines.push(...splitLineAfterColons(rl));
+    }
     let cur = [];
     for(const line of lines){
       const isCodeToken = /^@@TI_QCODE_\d+@@$/.test(line);
-      const isBoundary = isCodeToken || itemStartRe.test(line) || (cur.length > 0 && boldLeadRe.test(line));
+      const prevEndedColon = cur.length > 0 && colonEndRe.test(cur[cur.length - 1]);
+      const isBoundary = isCodeToken || prevEndedColon || itemStartRe.test(line) || (cur.length > 0 && boldLeadRe.test(line));
       if(cur.length > 0 && isBoundary){
         rawChunks.push(cur.join('\n'));
         cur = [line];
@@ -67255,23 +67332,7 @@ function splitTechTheoryIntoChunks(rawStr){
     if(cur.length > 0) rawChunks.push(cur.join('\n'));
   }
 
-  // Склеиваем короткие вводные, оканчивающиеся на ':', со следующим квантом (пункт списка или код)
-  const merged = [];
-  for(let i = 0; i < rawChunks.length; i++){
-    let ch = rawChunks[i];
-    const hasCode = /@@TI_QCODE_\d+@@/.test(ch);
-    if(!hasCode && /:$/.test(ch) && ch.length <= 260 && i + 1 < rawChunks.length){
-      const nextCh = rawChunks[i + 1];
-      const joiner = /^@@TI_QCODE_\d+@@/.test(nextCh) ? '\n' : '\n\n';
-      merged.push(ch + joiner + nextCh);
-      i++;
-    } else {
-      merged.push(ch);
-    }
-  }
-
-  // Если получился один слишком длинный текстовый абзац без списков/кода — делим по предложениям
-  let finalChunks = merged;
+  let finalChunks = rawChunks;
   if(finalChunks.length === 1 && finalChunks[0].length > 360 && !/@@TI_QCODE_\d+@@/.test(finalChunks[0])){
     const sentences = finalChunks[0].split(/(?<=[.!?])\s+/).filter(Boolean);
     if(sentences.length >= 2){
