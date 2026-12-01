@@ -58044,6 +58044,11 @@ function recordTaskSrsReview(taskId, opts){
   };
   if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
   state.taskSrs[tidStr] = entry;
+  if((outcome === 'again' || outcome === 'hard' || usedHelp || failedAttempts >= 2) && typeof syncNoteSrsFromTaskFailure === 'function'){
+    try {
+      syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
+    } catch(_e){}
+  }
   state.updatedAt = Date.now();
   if(typeof localSaveState === 'function') localSaveState(state); else saveState(state);
   return entry;
@@ -60715,6 +60720,8 @@ function isDeckAllowedInSrsQueue(deckId, cardKey){
 }
 
 function isNoteAllowedInSrsQueue(noteId){
+  const _errEntry = (typeof state !== 'undefined' && state.noteSrs) ? state.noteSrs[noteId] : null;
+  if(typeof hasNoteErrorTrigger === 'function' && hasNoteErrorTrigger(_errEntry)) return true;
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
   if(!p) return true;
   const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
@@ -75456,32 +75463,51 @@ function applyRemNoteCardRating(cardKey, grade){
 
 }
 
+function hasNoteErrorTrigger(entry){
+  if(!entry || typeof entry !== 'object') return false;
+  const fc = Array.isArray(entry.failedCards) ? entry.failedCards.length : 0;
+  const pc = Array.isArray(entry.partialCards) ? entry.partialCards.length : 0;
+  const ft = Array.isArray(entry.failedTasks) ? entry.failedTasks.length : 0;
+  const pr = Number(entry.pressure) || 0;
+  const pen = Number(entry.penaltyLevel) || 0;
+  return Boolean(entry.errorTriggered || fc > 0 || ft > 0 || pr >= 1.0 || pen > 0 || pc >= 2);
+}
+window.hasNoteErrorTrigger = hasNoteErrorTrigger;
+
 function syncNoteSrsFromCardRating(cardKey, grade){
   if(!cardKey) return;
   const noteId = (typeof findOwnerNoteForDeckId === 'function') ? findOwnerNoteForDeckId(cardKey) : null;
-  if(!noteId) return;
+  if(!noteId || typeof ALL_NOTES_COMBINED === 'undefined' || !ALL_NOTES_COMBINED[noteId]) return;
 
   ensureExtendedState();
-  const isRead = Array.isArray(state.readNotes) && state.readNotes.includes(noteId);
-  const hasExisting = !!(state.noteSrs && state.noteSrs[noteId]);
-  if(!isRead && !hasExisting) return;
-
-  if(typeof getNoteSrsInfo === 'function') getNoteSrsInfo(noteId);
-  if(!state.noteSrs || !state.noteSrs[noteId]) return;
-
-  const entry = state.noteSrs[noteId];
+  if(!state.noteSrs || typeof state.noteSrs !== 'object') state.noteSrs = {};
   const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
-
-  // Защита первичного урока: впервые прочитанный сегодня конспект остаётся на завтра (+1 день)
-  if((entry.reviewCount || 1) <= 1 && entry.lastReview === today && (entry.step || 0) === 0){
-    return;
-  }
-
   const g = Number(grade) || 3;
-  const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards.slice() : [];
-  const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards.slice() : [];
 
   if(g === 1 || g === 2){
+    let entry = state.noteSrs[noteId];
+    if(!entry){
+      entry = {
+        step: 0,
+        interval: NOTE_SRS_SCHEDULE[0],
+        lastReview: today,
+        dueDate: today,
+        reviewCount: 1,
+        mastered: false,
+        pressure: 0,
+        failedCards: [],
+        partialCards: [],
+        failedTasks: [],
+        penaltyLevel: 0,
+        errorTriggered: false
+      };
+      state.noteSrs[noteId] = entry;
+    }
+
+    const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards.slice() : [];
+    const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards.slice() : [];
+    const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks.slice() : [];
+
     if(g === 1){
       if(!failedCards.includes(cardKey)) failedCards.push(cardKey);
       const pIdx = partialCards.indexOf(cardKey);
@@ -75492,140 +75518,107 @@ function syncNoteSrsFromCardRating(cardKey, grade){
       }
     }
 
-    const pressure = failedCards.length * 1.0 + partialCards.length * 0.5;
+    const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.0;
     entry.failedCards = failedCards;
     entry.partialCards = partialCards;
+    entry.failedTasks = failedTasks;
     entry.pressure = pressure;
     entry.lastSignalAt = Date.now();
 
     const prevPenalty = Number(entry.penaltyLevel) || 0;
-
     if(pressure >= 2.0){
       if(prevPenalty < 2){
         entry.step = 0;
         entry.interval = NOTE_SRS_SCHEDULE[0];
         entry.penaltyLevel = 2;
       }
+      entry.errorTriggered = true;
       entry.dueDate = today;
       entry.mastered = false;
-    } else if(pressure >= 1.0){
+    } else if(g === 1 || pressure >= 1.0){
       if(prevPenalty < 1){
         const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
         entry.step = Math.max(0, curStep - 1);
         entry.interval = NOTE_SRS_SCHEDULE[entry.step];
         entry.penaltyLevel = 1;
       }
+      entry.errorTriggered = true;
       entry.dueDate = today;
       entry.mastered = false;
-    } else if(pressure > 0){
-      // Единичное «Частично»: мягко приближаем плановую дату конспекта (сокращаем остаток вдвое)
-      if(entry.dueDate && entry.dueDate > today){
-        const remDays = Math.round((new Date(entry.dueDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / (1000 * 60 * 60 * 24));
-        if(remDays > 1){
-          const shorterDays = Math.max(1, Math.floor(remDays / 2));
-          entry.dueDate = addDaysToDateKey(today, shorterDays);
-        }
-      }
     }
     return;
-  }
-
-  // Строгий авто-зачёт при уверенных ответах («Помню» / «Легко»)
-  if(g >= 3){
-    if((Number(entry.pressure) || 0) > 0) return;
-    if(entry.lastAutoAdvanceDate === today) return;
-
-    // Проверяем, остались ли ещё не закрытые сегодняшние due-карточки этого конспекта
-    const dueCards = (typeof collectDueCardsQueue === 'function') ? collectDueCardsQueue() : [];
-    const hasRemainingDue = dueCards.some(item => {
-      const ck = item.deckId + ':' + item.cardIdx;
-      return findOwnerNoteForDeckId(ck) === noteId;
-    });
-    if(hasRemainingDue) return;
-
-    // Убеждаемся, что все повторённые сегодня карточки этого конспекта закрыты без ошибок
-    const srsMap = state.cardSrs || {};
-    const reviewedTodayGrades = [];
-    Object.keys(srsMap).forEach(ck => {
-      const it = srsMap[ck];
-      if(it && it.lastReview === today && findOwnerNoteForDeckId(ck) === noteId){
-        reviewedTodayGrades.push(Number(it.lastGrade) || 3);
-      }
-    });
-    if(reviewedTodayGrades.length === 0) return;
-    if(reviewedTodayGrades.some(gr => gr < 3)) return;
-
-    const allEasyToday = reviewedTodayGrades.every(gr => gr === 4);
-    const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
-    const stepBoost = allEasyToday ? 2 : 1;
-    let nextStep = curStep + stepBoost;
-    let isMastered = !!entry.mastered;
-    if(nextStep >= NOTE_SRS_SCHEDULE.length){
-      nextStep = NOTE_SRS_SCHEDULE.length - 1;
-      isMastered = true;
-    }
-    const nextInterval = NOTE_SRS_SCHEDULE[nextStep];
-
-    entry.step = nextStep;
-    entry.interval = nextInterval;
-    entry.lastReview = today;
-    entry.dueDate = addDaysToDateKey(today, nextInterval);
-    entry.lastAutoAdvanceDate = today;
-    entry.lastSignalAt = Date.now();
-    entry.mastered = isMastered;
   }
 }
 window.syncNoteSrsFromCardRating = syncNoteSrsFromCardRating;
 
-
-
-function getRemNoteCardStatusBadgeHTML(cardKey){
+function syncNoteSrsFromTaskFailure(taskId, opts){
+  if(taskId === null || typeof taskId === 'undefined') return;
+  const o = opts || {};
+  const tidStr = String(taskId);
+  const tObj = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID) ? IDE_TASKS_BY_ID[Number(taskId)] : null;
+  const skId = String(o.skillId || (tObj && tObj.skillId) || '').trim();
+  const sk = (skId && typeof PY_SKILLS_BY_ID !== 'undefined' && PY_SKILLS_BY_ID[skId]) ? PY_SKILLS_BY_ID[skId] : null;
+  let noteId = '';
+  if(sk && typeof findOwnerNoteForTask === 'function'){
+    noteId = findOwnerNoteForTask(taskId, sk) || '';
+  }
+  if(!noteId && typeof getTaskCanonicalNoteId === 'function'){
+    noteId = getTaskCanonicalNoteId(tObj, o.noteId || '') || '';
+  }
+  if(!noteId || typeof ALL_NOTES_COMBINED === 'undefined' || !ALL_NOTES_COMBINED[noteId]) return;
 
   ensureExtendedState();
-
-  const entry = state.cardSrs && state.cardSrs[cardKey];
-  const syncedByInterview = (typeof getPathCardInterviewSync === 'function') && getPathCardInterviewSync(cardKey);
-  const interviewBadgeHTML = `<span class="srs-card-status-badge srs-status-interview" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(56,189,248,0.14)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.34)' : 'rgba(56,189,248,0.38)'};color:${isLightThemeActive() ? '#5b21b6' : '#38bdf8'};white-space:nowrap;flex-shrink:0;"><span class="srs-badge-emoji" style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🎙️</span><span>Знакомо по интервью</span></span>`;
-
-  if(!entry || !entry.dueDate){
-
-    if(syncedByInterview) return interviewBadgeHTML;
-
-    return `<span class="srs-card-status-badge srs-status-new" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;"><span class="srs-badge-emoji" style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🌱</span><span>Новая</span></span>`;
-
+  if(!state.noteSrs || typeof state.noteSrs !== 'object') state.noteSrs = {};
+  const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
+  let entry = state.noteSrs[noteId];
+  if(!entry){
+    entry = {
+      step: 0,
+      interval: NOTE_SRS_SCHEDULE[0],
+      lastReview: today,
+      dueDate: today,
+      reviewCount: 1,
+      mastered: false,
+      pressure: 0,
+      failedCards: [],
+      partialCards: [],
+      failedTasks: [],
+      penaltyLevel: 0,
+      errorTriggered: true
+    };
+    state.noteSrs[noteId] = entry;
   }
 
-  if(entry.syncedFrom === 'interview' && Number(entry.lastGrade) >= 3 && (Number(entry.interval) || 0) < 21){
+  const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards.slice() : [];
+  const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards.slice() : [];
+  const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks.slice() : [];
+  if(!failedTasks.includes(tidStr)) failedTasks.push(tidStr);
 
-    return interviewBadgeHTML;
+  const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.0;
+  entry.failedCards = failedCards;
+  entry.partialCards = partialCards;
+  entry.failedTasks = failedTasks;
+  entry.pressure = pressure;
+  entry.errorTriggered = true;
+  entry.dueDate = today;
+  entry.mastered = false;
+  entry.lastSignalAt = Date.now();
 
+  const prevPenalty = Number(entry.penaltyLevel) || 0;
+  if(pressure >= 2.0){
+    if(prevPenalty < 2){
+      entry.step = 0;
+      entry.interval = NOTE_SRS_SCHEDULE[0];
+      entry.penaltyLevel = 2;
+    }
+  } else if(prevPenalty < 1){
+    const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
+    entry.step = Math.max(0, curStep - 1);
+    entry.interval = NOTE_SRS_SCHEDULE[entry.step];
+    entry.penaltyLevel = 1;
   }
-
-  const today = dateIsoKey();
-
-  const daysDiff = Math.round((new Date(entry.dueDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / (1000 * 60 * 60 * 24));
-
-  let baseBadge = '';
-
-  if(daysDiff <= 0){
-
-    baseBadge = `<span class="srs-card-status-badge srs-status-due" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;"><span class="srs-badge-emoji" style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>Повторение</span></span>`;
-
-  } else if(entry.interval >= 21){
-
-    baseBadge = `<span class="srs-card-status-badge srs-status-mastered" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;"><span class="srs-badge-emoji" style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">👑</span><span>Закреплено</span></span>`;
-
-  } else {
-
-    baseBadge = `<span class="srs-card-status-badge srs-status-scheduled" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;"><span class="srs-badge-emoji" style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>Повторение</span></span>`;
-
-  }
-
-  return syncedByInterview ? (baseBadge + interviewBadgeHTML) : baseBadge;
-
 }
-
-
+window.syncNoteSrsFromTaskFailure = syncNoteSrsFromTaskFailure;
 
 function findOwnerSkillForNoteId(noteId){
   if(!noteId) return null;
@@ -75726,45 +75719,6 @@ function viewNotesSrsHub(noteSrsStats){
 
   if(qLen === 0 || notePos >= qLen){
 
-    // Инвариант 1.10: Онбординг первого дня для конспектов при 0 прочитанных конспектов
-
-    if(stats.totalRead === 0){
-
-      return `
-
-    <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
-
-      ${headerBarHTML}
-
-      <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.24)' : 'rgba(255,255,255,0.14)'};border-radius:28px;background:${isLightThemeActive() ? 'linear-gradient(155deg, #ffffff 0%, #f5f3ff 100%)' : 'linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(15,23,42,0.85) 50%, rgba(255,255,255,0.02) 100%)'};box-shadow:${isLightThemeActive() ? '0 18px 42px rgba(15,23,42,0.08)' : 'inset 0 1.5px 0 rgba(255,255,255,0.22),0 24px 64px -12px rgba(0,0,0,0.7),0 0 40px -10px rgba(16,185,129,0.25)'};backdrop-filter:blur(36px);position:relative;overflow:hidden;">
-
-        <div style="width:64px;height:64px;border-radius:50%;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};border:1.5px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.35)' : 'rgba(16,185,129,0.35)'};display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;box-shadow:0 0 22px ${isLightThemeActive() ? 'rgba(124,58,237,0.22)' : 'rgba(16,185,129,0.30)'};">🌱</div>
-        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};font-size:0.75rem;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Интервальное повторение Эббингауза</div>
-
-        <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 10px;">Очередь конспектов пока пуста</h2>
-
-        <p style="font-size:0.92rem;color:var(--ink-muted);max-width:520px;margin:0 auto 24px;line-height:1.6;">
-
-          Прочитайте первый конспект на Пути курса. Он автоматически встанет на учёт по кривой забывания Эббингауза: <b>1 ➔ 3 ➔ 7 ➔ 21 ➔ 30 дней</b>, и алгоритм вызовет его в нужный момент.
-
-        </p>
-
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-
-          <a href="#/path" class="btn-dominant-cta btn-glass-emerald btn-sprint-cta" style="padding:14px 28px;border-radius:14px;font-weight:800;display:inline-flex;align-items:center;gap:8px;text-decoration:none;">🗺️ Открыть первый конспект на Пути ➔</a>
-
-        </div>
-
-      </div>
-
-    </div>`;
-
-    }
-
-
-
-    const allPlanned = stats.scheduledNotes.concat(stats.masteredNotes);
-
     return `
 
     <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
@@ -75775,83 +75729,23 @@ function viewNotesSrsHub(noteSrsStats){
 
         <div style="font-size:3.4rem;margin-bottom:12px;animation:pulseGentle 3.6s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 14px ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.45)'});">✨</div>
 
-        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};font-size:0.75rem;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Дзен-пауза · Конспекты в тонусе</div>
+        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};font-size:0.75rem;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Точечный разбор ошибок</div>
 
-        <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 10px;">Все конспекты на сегодня закреплены</h2>
+        <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 10px;">Конспектов на разбор ошибок нет</h2>
 
         <p style="font-size:0.92rem;color:var(--ink-muted);max-width:520px;margin:0 auto 24px;line-height:1.6;">
 
-          Теория распределена по долговременной памяти согласно интервалам кривой забывания Эббингауза: <b>1 ➔ 3 ➔ 7 ➔ 21 ➔ 30 дней</b>. Самое время применить знания на практике или пройти новый урок!
+          Конспекты не повторяются просто по таймеру — сюда автоматически попадают только те темы, по которым были ошибки в карточках или задачах.
 
         </p>
 
-
-
         <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
 
-          <span class="cocoon-pill">📖 Повторено: <b>${stats.totalRead || 0} консп.</b></span>
+          <span class="cocoon-pill">📖 Прочитано: <b>${stats.totalRead || 0} консп.</b></span>
 
           <span class="cocoon-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>
 
-          <span class="cocoon-pill">📅 В графике: <b>${stats.scheduledCount || 0} тем</b></span>
-
         </div>
-
-
-
-        ${allPlanned.length > 0 ? `
-
-          <div style="text-align:left;max-width:620px;margin:0 auto 24px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px 20px;">
-
-            <div style="font-size:0.82rem;font-weight:700;color:var(--ink);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-
-              <span>📅 График повторений конспектов (1 ➔ 3 ➔ 7 ➔ 21 ➔ 30 дн):</span>
-
-              <span class="meta" style="font-size:0.74rem;">Можно повторить любой конспект досрочно</span>
-
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-
-              ${allPlanned.slice(0, 8).map(sn => {
-
-                const miniLadder = NOTE_SRS_SCHEDULE.map((d, idx) =>
-
-                  `<span class="note-srs-step-dot ${idx < sn.step ? 'done' : (idx === sn.step ? 'active' : '')}">${d}д</span>`
-
-                ).join('');
-
-                return `
-
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:0.81rem;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);flex-wrap:wrap;">
-
-                  <div style="min-width:0;flex:1 1 200px;">
-
-                    <div style="color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtmlStr(sn.title)}</div>
-
-                    <div style="font-size:0.73rem;color:var(--ink-muted);margin-top:2px;">Ступень ${sn.step + 1} из 5 (${sn.interval} дн) · след.: <b>${sn.dueDate}</b></div>
-
-                  </div>
-
-                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-
-                    <div class="note-srs-ladder">${miniLadder}</div>
-
-                    <button type="button" class="btn btn-ghost" data-srs-force-note="${sn.noteId}" style="padding:5px 10px;font-size:0.75rem;border-radius:8px;font-weight:600;" title="Открыть этот конспект для досрочного повторения">Повторить ➔</button>
-
-                  </div>
-
-                </div>`;
-
-              }).join('')}
-
-            </div>
-
-          </div>
-
-        ` : ''}
-
-
 
         <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
 
@@ -76237,8 +76131,8 @@ function getNoteSrsInfo(noteId){
   const curStepsCount = (typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[noteId] && Array.isArray(ALL_NOTES_COMBINED[noteId].steps))
     ? ALL_NOTES_COMBINED[noteId].steps.length
     : 0;
-  const noteWasExpanded = Boolean(entry.stepsCountAtRead > 0 && curStepsCount > entry.stepsCountAtRead);
-  const isDue = noteWasExpanded || ((entry.dueDate || today) <= today);
+  const triggeredByError = (typeof hasNoteErrorTrigger === 'function') ? hasNoteErrorTrigger(entry) : false;
+  const isDue = triggeredByError && ((entry.dueDate || today) <= today);
 
   const daysDiff = Math.round((new Date((entry.dueDate || today) + 'T00:00:00') - new Date(today + 'T00:00:00')) / (1000 * 60 * 60 * 24));
 
@@ -76270,7 +76164,13 @@ function getNoteSrsInfo(noteId){
 
     pressure: Number(entry.pressure) || 0,
 
-    penaltyLevel: penaltyLevel
+    penaltyLevel: penaltyLevel,
+
+    failedCards: Array.isArray(entry.failedCards) ? entry.failedCards.slice() : [],
+
+    failedTasks: Array.isArray(entry.failedTasks) ? entry.failedTasks.slice() : [],
+
+    triggeredByError: triggeredByError
 
   };
 
@@ -76387,7 +76287,7 @@ function applyNoteReview(noteId, modeOrSuccess, anchorEl){
 
     if(typeof showToast === 'function'){
 
-      showToast(`Отлично! Конспект закреплён сходу — следующее повторение через ${interval} ${daysWord}${alreadyRewardedToday ? '' : ` (+${earnedDegreesEasy}°C)`}`, 'success');
+      showToast(`Отлично! Конспект закреплён — вернётся только при ошибках в карточках или задачах${alreadyRewardedToday ? '' : ` (+${earnedDegreesEasy}°C)`}`, 'success');
 
     }
 
@@ -76429,7 +76329,7 @@ function applyNoteReview(noteId, modeOrSuccess, anchorEl){
 
     if(typeof showToast === 'function'){
 
-      showToast(`Конспект закреплён! Следующее повторение по графику через ${interval} ${daysWord}${alreadyRewardedToday ? '' : ` (+${earnedDegreesPass}°C)`}`, 'success');
+      showToast(`Конспект закреплён! Вернётся только при ошибках в карточках или задачах${alreadyRewardedToday ? '' : ` (+${earnedDegreesPass}°C)`}`, 'success');
 
     }
 
@@ -76481,7 +76381,11 @@ function applyNoteReview(noteId, modeOrSuccess, anchorEl){
 
     partialCards: [],
 
-    penaltyLevel: 0,
+    failedTasks: [],
+
+    penaltyLevel: (modeOrSuccess === true || modeOrSuccess === 'pass' || modeOrSuccess === 'easy') ? 0 : 1,
+
+    errorTriggered: !(modeOrSuccess === true || modeOrSuccess === 'pass' || modeOrSuccess === 'easy'),
 
     lastSignalAt: Date.now(),
 
@@ -76537,6 +76441,15 @@ function getNoteSpacedRepetitionStats(){
   }
 
   const readList = (state.readNotes || []).filter(k => ALL_NOTES_COMBINED[k]);
+  const readSet = new Set(readList);
+  const candidateSet = new Set(readList);
+  if(state.noteSrs && typeof state.noteSrs === 'object'){
+    Object.keys(state.noteSrs).forEach(k => {
+      if(ALL_NOTES_COMBINED[k] && hasNoteErrorTrigger(state.noteSrs[k])){
+        candidateSet.add(k);
+      }
+    });
+  }
 
   const dueNotes = [];
 
@@ -76544,9 +76457,7 @@ function getNoteSpacedRepetitionStats(){
 
   const masteredNotes = [];
 
-
-
-  readList.forEach(kId => {
+  candidateSet.forEach(kId => {
 
     const info = getNoteSrsInfo(kId);
 
@@ -76558,25 +76469,25 @@ function getNoteSpacedRepetitionStats(){
 
     const item = Object.assign({}, info, { title: cleanT, noteObj: nObj });
 
-
-
     if(item.isDue){
 
       dueNotes.push(item);
 
-    } else if(item.mastered){
+    } else if(readSet.has(kId)){
 
-      masteredNotes.push(item);
+      if(item.mastered){
 
-    } else {
+        masteredNotes.push(item);
 
-      scheduledNotes.push(item);
+      } else {
+
+        scheduledNotes.push(item);
+
+      }
 
     }
 
   });
-
-
 
   dueNotes.sort((a, b) => {
 
@@ -85153,6 +85064,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
       pySkillViewState.failedAttempts = (pySkillViewState.failedAttempts || 0) + 1;
       pySkillViewState.lastSrsResult = null;
+      if(pySkillViewState.failedAttempts >= 2 && typeof syncNoteSrsFromTaskFailure === 'function'){
+        try {
+          syncNoteSrsFromTaskFailure(tid, { skillId: pySkillViewState.sid, noteId: pySkillViewState.kId, failedAttempts: pySkillViewState.failedAttempts });
+          saveState(state);
+        } catch(_e){}
+      }
 
     }
 
@@ -88033,6 +87950,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
       practiceHubState.failedAttempts = (practiceHubState.failedAttempts || 0) + 1;
       practiceHubState.lastSrsResult = null;
+      if(practiceHubState.failedAttempts >= 2 && typeof syncNoteSrsFromTaskFailure === 'function'){
+        try {
+          syncNoteSrsFromTaskFailure(tid, { failedAttempts: practiceHubState.failedAttempts });
+          saveState(state);
+        } catch(_e){}
+      }
 
     }
 
