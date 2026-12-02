@@ -45992,10 +45992,35 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
 
   /* Мобильная адаптация (<= 640px) + HIG тап-зоны */
   @media (max-width: 640px) {
+    #view-root {
+      background:
+        radial-gradient(circle 360px at 0% 60px, rgba(190, 18, 60, 0.14), transparent 65%),
+        radial-gradient(circle 380px at 100% 82vh, rgba(16, 185, 129, 0.10), transparent 65%) !important;
+    }
+    html:not([data-theme="dark"]) #view-root,
+    html[data-theme="light"] #view-root {
+      background:
+        radial-gradient(circle 360px at 0% 60px, rgba(107, 29, 47, 0.06), transparent 65%),
+        radial-gradient(circle 380px at 100% 82vh, rgba(124, 58, 237, 0.07), transparent 65%) !important;
+    }
+    .dashboard-container,
+    html[data-theme="dark"] .dashboard-container,
+    html:not([data-theme="dark"]) .dashboard-container,
+    html[data-theme="light"] .dashboard-container {
+      background: transparent !important;
+      border-radius: 0 !important;
+    }
     .path-pro-wrap,
-    .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+    .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+    html[data-theme="dark"] .path-pro-wrap,
+    html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+    html:not([data-theme="dark"]) .path-pro-wrap,
+    html[data-theme="light"] .path-pro-wrap,
+    html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+    html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
       max-width: 100% !important;
-      border-radius: 22px !important;
+      border-radius: 0 !important;
+      background: transparent !important;
       padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 24px)) !important;
     }
     .pro-hero-card .pro-hero-title,
