@@ -29969,12 +29969,32 @@ a:focus:not(:focus-visible),
     text-overflow: clip !important;
     letter-spacing: -0.01em !important;
   }
-  .srs-note-breadcrumbs span {
+  .srs-note-breadcrumbs span,
+  .srs-note-breadcrumbs a,
+  .srs-note-breadcrumbs button {
     padding: 0 !important;
     margin: 0 !important;
     line-height: 1.35 !important;
     font-family: var(--font-b, 'Onest', sans-serif) !important;
     letter-spacing: -0.01em !important;
+  }
+  .srs-note-breadcrumbs a.srs-breadcrumb-track,
+  .srs-note-breadcrumbs a.srs-breadcrumb-topic,
+  .srs-note-breadcrumbs button.srs-breadcrumb-track,
+  .srs-note-breadcrumbs button.srs-breadcrumb-topic {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: opacity 0.15s ease !important;
+  }
+  .srs-note-breadcrumbs a.srs-breadcrumb-track:hover,
+  .srs-note-breadcrumbs a.srs-breadcrumb-topic:hover,
+  .srs-note-breadcrumbs button.srs-breadcrumb-track:hover,
+  .srs-note-breadcrumbs button.srs-breadcrumb-topic:hover {
+    opacity: 0.78 !important;
+    text-decoration: none !important;
   }
   .srs-breadcrumb-track {
     color: var(--ink, #f8fafc) !important;
@@ -62054,13 +62074,14 @@ function buildUnifiedZenIdeHTML(params){
       .trim();
     const shortSkill = (cleanSkill.split(/\s*[·•–—]\s*|:\s+/)[0] || cleanSkill).trim();
     const showUnit = Boolean(cleanUnit && cleanUnit !== cleanSkill && cleanUnit !== shortSkill);
+    const taskUnitsHref = '#' + ((sk && sk.routePrefix) || (unit && unit.routePrefix) || '/path');
     if(showUnit || shortSkill){
       taskBreadcrumbsHTML = `
         <nav class="srs-note-breadcrumbs zen-task-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0 0 10px;padding:0;">
-          <span class="srs-breadcrumb-track" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></span>
+          <a href="${taskUnitsHref}" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
           ${showUnit ? `
             <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
-            <span class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</span>
+            <a href="${taskUnitsHref}" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>
           ` : ''}
           ${shortSkill ? `
             <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
@@ -62607,10 +62628,10 @@ function viewPythonSkill(sid){
           ${dotsNecklaceHTML}
         </div>
         <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
-          <span class="srs-breadcrumb-track" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></span>
+          <a href="#${tr.routePrefix}" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
           <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
           ${showUnitInBreadcrumb ? `
-            <span class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="${escapeHtmlStr(cleanUnitTitleVal)}">${escapeHtmlStr(cleanUnitTitleVal)}</span>
+            <a href="#${tr.routePrefix}" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="К юнитам: ${escapeHtmlStr(cleanUnitTitleVal)}">${escapeHtmlStr(cleanUnitTitleVal)}</a>
             <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
           ` : ''}
           <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
@@ -72148,9 +72169,9 @@ function renderTechInterviewLessonHTML(){
   const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
   const breadcrumbHTML = `
     <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;margin:8px 0 14px;padding:0;">
-      <span class="srs-breadcrumb-track" style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;font-size:0.78rem;">${shieldSvg}<span>Этап ${stage.stepNum}</span></span>
+      <button type="button" class="srs-breadcrumb-track" data-ti-subview="path" title="К этапам (юнитам)" style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;font-size:0.78rem;">${shieldSvg}<span>Этап ${stage.stepNum}</span></button>
       <span class="srs-breadcrumb-sep" style="color:${isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)'};font-size:0.72rem;user-select:none;">/</span>
-      <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;font-size:0.78rem;">${escapeHtmlStr(stageCrumbName)}</span>
+      <button type="button" class="srs-breadcrumb-topic" data-ti-subview="path" title="К этапам (юнитам)" style="color:var(--ink-soft);font-weight:600;font-size:0.78rem;">${escapeHtmlStr(stageCrumbName)}</button>
       <span class="srs-breadcrumb-sep" style="color:${isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)'};font-size:0.72rem;user-select:none;">/</span>
       <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;font-size:0.78rem;">${escapeHtmlStr(stepKindLabel)}</span>
     </nav>
@@ -73082,7 +73103,7 @@ function renderHrNotesTabHTML(){
         <div class="srs-note-card">
           <div class="srs-note-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:0;border-bottom:none;width:100%;box-sizing:border-box;">
             <nav class="srs-note-breadcrumbs" aria-label="Путь конспекта" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-size:0.78rem;line-height:1.4;margin:0;padding:0;">
-              <span class="srs-breadcrumb-track" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</span>
+              <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</button>
               <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
               <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">Конспект ${curIdx + 1} из ${HR_NOTES.length}</span>
               <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
@@ -73244,7 +73265,7 @@ function renderHrTasksTabHTML(){
           <div class="practice-left-pane practice-spec-pane">
             <div>
               <nav class="srs-note-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:0.78rem;line-height:1.4;margin:0 0 10px 0;padding:0;">
-                <span class="srs-breadcrumb-track" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</span>
+                <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</button>
                 <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
                 <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">Задача ${curTaskIdx + 1} из ${HR_PRACTICE_TASKS.length}</span>
                 <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
@@ -73345,7 +73366,7 @@ function renderHrQuestionsTabHTML(){
         <div class="srs-note-card">
           <div class="srs-note-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:0;border-bottom:none;width:100%;box-sizing:border-box;">
             <nav class="srs-note-breadcrumbs" aria-label="Путь вопросов HR" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-size:0.78rem;line-height:1.4;margin:0;padding:0;">
-              <span class="srs-breadcrumb-track" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</span>
+              <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="color:var(--ink);font-weight:700;white-space:nowrap;">HR-скрининг</button>
               <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
               <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">Вопрос ${curIdx + 1} из ${qList.length}</span>
               <span class="srs-breadcrumb-sep" style="opacity:0.35;">/</span>
@@ -80000,10 +80021,10 @@ function viewNotesSrsHub(noteSrsStats){
         <div class="srs-note-top-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;padding-bottom:0;border-bottom:none;width:100%;box-sizing:border-box;">
 
           <nav class="srs-note-breadcrumbs" aria-label="Путь конспекта" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-golos, 'Golos Text', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
-            <span class="srs-breadcrumb-track" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-golos, 'Golos Text', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${escapeHtmlStr(echelonLabel)}</span>
+            <a href="#/path" class="srs-breadcrumb-track" title="К юнитам" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-golos, 'Golos Text', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${escapeHtmlStr(echelonLabel)}</a>
             <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-golos, 'Golos Text', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
             ${(displayLessonTitle && displayLessonTitle !== cleanTitle) ? `
-              <span class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-golos, 'Golos Text', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;" title="${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</span>
+              <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-golos, 'Golos Text', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a>
               <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-golos, 'Golos Text', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
             ` : ''}
             <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;font-size:0.78rem;font-family:var(--font-golos, 'Golos Text', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
