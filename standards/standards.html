@@ -43442,6 +43442,137 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     padding-top: 0 !important;
   }
 
+  @keyframes beadBeacon {
+    0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.55); }
+    50% { box-shadow: 0 0 11px rgba(52, 211, 153, 0.95); }
+  }
+  html[data-theme="dark"] body .swr-pulse-dot,
+  html[data-theme="dark"] body .card-laser .pulse-dot {
+    box-sizing: border-box !important;
+    width: 8px !important;
+    height: 8px !important;
+    min-width: 8px !important;
+    min-height: 8px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: radial-gradient(circle at 35% 35%, #d1fae5 0%, #34d399 48%, #059669 100%) !important;
+    border: none !important;
+    animation: beadBeacon 2.8s infinite ease-in-out !important;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
+    transform: none !important;
+  }
+  html[data-theme="dark"] body .swr-pulse-dot::before,
+  html[data-theme="dark"] body .swr-pulse-dot::after,
+  html[data-theme="dark"] body .card-laser .pulse-dot::before,
+  html[data-theme="dark"] body .card-laser .pulse-dot::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+  }
+
+  .ti-stage-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--emerald, #34d399);
+    flex-shrink: 0;
+    display: inline-block;
+    position: relative;
+  }
+  html:not([data-theme="dark"]) body .ti-stage-dot,
+  html[data-theme="light"] body .ti-stage-dot,
+  html:not([data-theme="dark"]) body .swr-pulse-dot,
+  html[data-theme="light"] body .swr-pulse-dot,
+  html:not([data-theme="dark"]) body .card-laser .pulse-dot,
+  html[data-theme="light"] body .card-laser .pulse-dot {
+    box-sizing: border-box !important;
+    width: 8px !important;
+    height: 8px !important;
+    min-width: 8px !important;
+    min-height: 8px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    position: relative !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
+    border: 1px solid #6d28d9 !important;
+    animation: bead-done-glow-surge-amethyst 2.8s ease-in-out infinite !important;
+    transform: none !important;
+  }
+  html:not([data-theme="dark"]) body .ti-stage-dot::after,
+  html[data-theme="light"] body .ti-stage-dot::after,
+  html:not([data-theme="dark"]) body .swr-pulse-dot::after,
+  html[data-theme="light"] body .swr-pulse-dot::after,
+  html:not([data-theme="dark"]) body .card-laser .pulse-dot::after,
+  html[data-theme="light"] body .card-laser .pulse-dot::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+  }
+
+  .ti-path-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .ti-path-header__title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ti-path-header__title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .ti-path-header__sub {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+  .ti-blitz-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    background: rgba(16, 185, 129, 0.10);
+    color: var(--emerald, #34d399);
+    font-family: var(--font-m, monospace);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.15s ease, border-color 0.15s ease;
+  }
+  .ti-blitz-chip:hover {
+    filter: brightness(1.08);
+    border-color: rgba(52, 211, 153, 0.58);
+  }
+  html:not([data-theme="dark"]) .ti-blitz-chip,
+  html[data-theme="light"] .ti-blitz-chip {
+    border-color: rgba(124, 58, 237, 0.34);
+    background: rgba(124, 58, 237, 0.08);
+    color: #6d28d9;
+  }
+
+  .pro-chapter-box.route-stage-card.ti-flat-stage.pro-chapter-box--active {
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.055), rgba(24, 31, 45, 0.90) 58%) !important;
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.09) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage.pro-chapter-box--active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage.pro-chapter-box--active {
+    background: linear-gradient(160deg, rgba(124, 58, 237, 0.055), rgba(255, 255, 255, 0.98) 58%) !important;
+    box-shadow: 0 12px 26px rgba(124, 58, 237, 0.08) !important;
+  }
+
   .pro-chapter-box.route-stage-card {
     margin-bottom: 10px !important;
   }
@@ -44410,7 +44541,9 @@ const ICONS = {
 
   lock:'<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
 
-  check:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5 9 17.5 20 6.5"/></svg>',
+  check:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+
+  checkSm:'<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;flex-shrink:0;vertical-align:-1px;"><polyline points="20 6 9 17 4 12"></polyline></svg>',
 
   dot:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/></svg>',
 
@@ -60402,7 +60535,7 @@ function buildUnifiedZenIdeHTML(params){
       <div class="zen-meta-left">
         ${backBtnHTML}
         <span class="zen-meta-level">${escapeHtmlStr(cleanTierLabel)}</span>
-        ${isSolved ? `<span class="zen-meta-dot">·</span><span class="zen-meta-solved">✓ Решено</span>` : ''}
+        ${isSolved ? `<span class="zen-meta-dot">·</span><span class="zen-meta-solved" style="display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>` : ''}
       </div>
       <div class="zen-meta-actions">
         ${taskNoteId ? `<button type="button" class="zen-cheatsheet-link btn-cheatsheet-pill" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" title="Открыть конспект темы без потери кода"><span>📖</span><span>Конспект</span></button>` : ''}
@@ -65319,7 +65452,7 @@ function viewPracticeHub(){
 
             <span class="badge" style="background:rgba(217,119,6,0.15);color:var(--amber);font-size:0.72rem;padding:2px 7px;border-radius:6px;font-weight:700;">${escapeHtmlStr(t.tier)}</span>
 
-            ${solved ? '<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;">✓ Решено</span>' : `<span style="font-size:0.72rem;color:var(--ink-muted);">Эшелон ${ech}</span>`}
+            ${solved ? '<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>' : `<span style="font-size:0.72rem;color:var(--ink-muted);">Эшелон ${ech}</span>`}
 
           </div>
 
@@ -69807,7 +69940,7 @@ function buildMockProPathHTML(cfg){
         ? 'pro-lesson-row--completed'
         : (row.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
       const iconHtml = row.isDone
-        ? '<div class="pro-icon-done" aria-label="Пройдено">✓</div>'
+        ? `<div class="pro-icon-done" aria-label="Пройдено">${ICONS.checkSm}</div>`
         : (row.isActive
           ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>'
           : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
@@ -69856,7 +69989,7 @@ function buildMockProPathHTML(cfg){
       <div class="${boxCls}">
         <div class="route-stage-card__header" ${ch.toggleAttrs || ''} role="button" tabindex="0" aria-expanded="${ch.isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${ch.isActive ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${ch.isDone ? '✓ ' : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
+            <span class="route-stage-card__eyebrow">${ch.isActive ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${ch.isDone ? ICONS.checkSm : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(cleanStat)}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
@@ -70012,15 +70145,20 @@ function renderTechInterviewPathHTML(){
   const tiStats = getTechInterviewStats();
 
   let activeStageIdx = -1;
+  let doneStagesCount = 0;
   TECH_INTERVIEW_STAGES.forEach((st, idx) => {
     const stCards = getTechStageCards(st.id);
     const stCardsDone = stCards.filter(c => knownMap[c.id] === true).length;
     const isStageDone = !!completedMap[st.id] || (!!readNotesMap[st.id] && stCards.length > 0 && stCardsDone === stCards.length);
+    if(isStageDone) doneStagesCount += 1;
     if(!isStageDone && activeStageIdx === -1){
       activeStageIdx = idx;
     }
   });
   if(activeStageIdx === -1) activeStageIdx = Math.max(0, TECH_INTERVIEW_STAGES.length - 1);
+
+  const _openKeys = Object.keys(openMap).filter(k => openMap[k] && TECH_INTERVIEW_STAGES.some(s => s.id === k));
+  const singleOpenId = _openKeys.length === 1 ? _openKeys[0] : TECH_INTERVIEW_STAGES[activeStageIdx].id;
 
   const stageCardsHTML = TECH_INTERVIEW_STAGES.map((st, idx) => {
     const stCards = getTechStageCards(st.id);
@@ -70030,8 +70168,7 @@ function renderTechInterviewPathHTML(){
     const isAllCardsDone = (stCards.length > 0 && stCardsDone === stCards.length);
     const isDone = isManualDone || (isNoteDone && isAllCardsDone);
     const isActive = (idx === activeStageIdx && !isDone);
-    const _openKeys = Object.keys(openMap).filter(k => openMap[k]);
-    const isOpen = _openKeys.length > 1 ? (idx === activeStageIdx) : !!openMap[st.id];
+    const isOpen = (st.id === singleOpenId);
 
     const steps = getTechLessonSteps(st);
     const totalItems = 1 + stCards.length;
@@ -70056,7 +70193,7 @@ function renderTechInterviewPathHTML(){
     const statLabel = `${doneItems}/${totalItems}`;
 
     const inlineResumeHTML = isActive
-      ? `<button type="button" class="route-stage-card__resume route-stage-card__resume--inline ti-touch-btn" data-ti-start-lesson="${st.id}">Дальше</button>`
+      ? `<button type="button" class="route-stage-card__resume route-stage-card__resume--inline ti-touch-btn" data-ti-start-lesson="${st.id}">Продолжить</button>`
       : '';
 
     let accordionHTML = '';
@@ -70120,7 +70257,7 @@ function renderTechInterviewPathHTML(){
       const rowsHTML = rows.map(r => {
         const rCls = r.isDone ? 'pro-lesson-row--completed' : (r.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
         const icon = r.isDone
-          ? '<div class="pro-icon-done" aria-label="Пройдено">✓</div>'
+          ? `<div class="pro-icon-done" aria-label="Пройдено">${ICONS.checkSm}</div>`
           : (r.isActive ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>' : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
         const cColor = r.isDone ? 'var(--emerald)' : (r.hasPartial ? '#fbbf24' : 'var(--ink-muted)');
         return `
@@ -70130,7 +70267,6 @@ function renderTechInterviewPathHTML(){
               <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.3;">
                 ${escapeHtmlStr(r.title)}
               </div>
-              <div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>
             </div>
             <div class="pro-lesson-tail" style="flex-shrink:0;">
               <span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:${cColor};">${escapeHtmlStr(r.chip)}</span>
@@ -70145,7 +70281,7 @@ function renderTechInterviewPathHTML(){
       <div class="${boxCls}">
         <div class="route-stage-card__header ti-touch-btn" data-ti-toggle-accordion="${st.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${isActive ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${isDone ? '✓ ' : ''}Этап ${st.stepNum}</span>
+            <span class="route-stage-card__eyebrow">${isActive ? '<span class="ti-stage-dot" aria-hidden="true"></span>' : ''}${isDone ? ICONS.checkSm : ''}Этап ${st.stepNum}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
@@ -70167,18 +70303,21 @@ function renderTechInterviewPathHTML(){
   const mod10 = totalCardsNum % 10;
   const cardsWord = (mod100 >= 11 && mod100 <= 14) ? 'карточек' : (mod10 === 1 ? 'карточка' : (mod10 >= 2 && mod10 <= 4 ? 'карточки' : 'карточек'));
 
+  const tiPct = TECH_INTERVIEW_STAGES.length > 0 ? Math.round((doneStagesCount / TECH_INTERVIEW_STAGES.length) * 100) : 0;
+
   return `
     <div class="hr-path-zen-container">
-      ${stageCardsHTML}
-      <div class="pro-chapter-box route-stage-card ti-flat-stage--all-cards ti-touch-btn" data-ti-open-stage-cards="all" role="button" tabindex="0">
-        <div class="route-stage-card__header">
-          <div class="route-stage-card__head" style="margin-bottom:4px;">
-            <span class="route-stage-card__eyebrow">Случайный прогон</span>
-            <span class="route-stage-card__stat">${totalCardsNum} ${cardsWord} →</span>
-          </div>
-          <div class="route-stage-card__title" style="font-size:0.96rem;">Карточки по всем этапам</div>
+      <div class="ti-path-header">
+        <div class="ti-path-header__title-block">
+          <div class="ti-path-header__title">Технический скрининг</div>
+          <div class="ti-path-header__sub">${doneStagesCount} из ${TECH_INTERVIEW_STAGES.length} этапов пройдено</div>
         </div>
+        <button type="button" class="ti-blitz-chip ti-touch-btn" data-ti-open-stage-cards="all">⚡ ${totalCardsNum} ${cardsWord}</button>
       </div>
+      <div class="srs-header-progress-track" style="margin-bottom:12px;" aria-hidden="true">
+        <div class="srs-header-progress-fill-echelon" style="width:${tiPct}%;background:var(--emerald, #34d399);"></div>
+      </div>
+      ${stageCardsHTML}
     </div>
   `;
 }
@@ -70404,7 +70543,7 @@ function renderTechInterviewLessonHTML(){
               <span class="srs-btn-title">↺ Повторить</span>
             </button>
             <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn" data-ti-lesson-rate="know" data-card-id="${card.id}">
-              <span class="srs-btn-title">✓ Знаю</span>
+              <span class="srs-btn-title" style="display:inline-flex;align-items:center;gap:6px;">${ICONS.checkSm}<span>Знаю</span></span>
             </button>
           </div>
         </footer>
@@ -70768,7 +70907,7 @@ function renderTechInterviewCardsHTML(){
               <span class="kbd-badge hide-on-mobile" style="font-size:0.7rem;opacity:0.7;">1</span>
             </button>
             <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn" data-ti-rate="know" data-card-id="${card.id}">
-              <span class="srs-btn-title">✓ Знаю</span>
+              <span class="srs-btn-title" style="display:inline-flex;align-items:center;gap:6px;">${ICONS.checkSm}<span>Знаю</span></span>
               <span class="kbd-badge hide-on-mobile" style="font-size:0.7rem;opacity:0.7;">2</span>
             </button>
           </div>
@@ -72239,8 +72378,8 @@ function viewMockInterview(){
   const tiHeaderStats = (mockInterviewState.tab === 'hr' && tiActive) ? getTechInterviewStats() : null;
   const activePct = tiHeaderStats ? tiHeaderStats.overallPct : sprintStats.overallPct;
   const activeMetaStat = tiHeaderStats ? `${tiHeaderStats.doneUnits}/${tiHeaderStats.totalUnits}` : `${sprintStats.doneUnits}/${sprintStats.totalUnits}`;
-  const isTechLessonFocus = (mockInterviewState.tab === 'hr' && tiActive && techInterviewState.subView === 'lesson');
-  const slimHeaderHTML = isTechLessonFocus ? '' : buildMockSlimHeaderHTML(activePct, activeMetaStat);
+  const isTechScreenFocus = (mockInterviewState.tab === 'hr' && tiActive);
+  const slimHeaderHTML = isTechScreenFocus ? '' : buildMockSlimHeaderHTML(activePct, activeMetaStat);
   const eventEditorHTML = buildMockEventEditorHTML();
 
   const curTab = mockInterviewState.tab || 'hr';
@@ -75335,7 +75474,7 @@ function viewProPath(options){
 
       } else if(isCompleted){
 
-        iconHtml = '<div class="pro-icon-done" aria-label="Пройден">✓</div>';
+        iconHtml = `<div class="pro-icon-done" aria-label="Пройден">${ICONS.checkSm}</div>`;
 
       } else {
 
@@ -88237,7 +88376,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
     const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
     const _prevOpen = !!(techInterviewState.openStages && techInterviewState.openStages[stId]);
-    techInterviewState.openStages = _prevOpen ? {} : { [stId]: true };
+    if(_prevOpen) return;
+    techInterviewState.openStages = { [stId]: true };
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
     render();
