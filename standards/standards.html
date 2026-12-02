@@ -204,17 +204,8 @@
     outline: none !important;
   }
   .card-laser::before {
-    content: '';
-    position: absolute;
-    top: -24px;
-    right: -24px;
-    width: 80px;
-    height: 80px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  [data-theme="light"] .card-laser::before {
-    background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+    display: none;
+    content: none;
   }
   .top-meta-row {
     display: flex;
@@ -44449,6 +44440,686 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px -12px rgba(15, 23, 42, 0.10);
     }
   }
+
+  /* ==========================================================================
+     ЕДИНЫЙ DRY-КАНОН МАРШРУТОВ: «КРИСТАЛЛ» (Глубина слоёв)
+     Про-путь (#/path) · HR-скрининг (#/mock) · Техскрининг (#/mock)
+     ========================================================================== */
+  .path-pro-wrap,
+  .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+    max-width: 780px !important;
+  }
+
+  /* Подложка=canvas: снимаем внешнюю монолит-подложку в маршрутах скрининга */
+  .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+  html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+  html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+  html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 20px 16px 64px !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+  .mock-monolith-shell--canvas::before,
+  .mock-monolith-shell--canvas::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* Шапка=air: лёгкие воздушные шапки прямо на холсте без стеклянного короба */
+  .pro-hero-card,
+  html[data-theme="dark"] .pro-hero-card,
+  html:not([data-theme="dark"]) .pro-hero-card,
+  html[data-theme="light"] .pro-hero-card {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0 !important;
+    padding: 4px 2px 14px !important;
+    margin-bottom: 18px !important;
+    overflow: visible !important;
+  }
+  .ti-path-hero-air {
+    padding: 4px 2px 12px;
+    margin-bottom: 18px;
+  }
+  .ti-path-hero-air .ti-path-header {
+    margin-bottom: 0;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header {
+    padding: 4px 2px 18px;
+    margin-bottom: 14px;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-track {
+    bottom: 2px !important;
+    left: 2px !important;
+    right: 2px !important;
+  }
+
+  /* Воздушные текстовые подвкладки в HR-скрининге (без лишних рамок пилюль) */
+  .mock-monolith-shell--canvas .mock-subtabs-bar {
+    gap: 18px;
+    padding: 0 2px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-subtabs-bar,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-subtabs-bar {
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+  }
+  .mock-monolith-shell--canvas .mock-subtab-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 6px 0 9px !important;
+    color: var(--ink-muted);
+  }
+  .mock-monolith-shell--canvas .mock-subtab-btn:hover {
+    color: var(--ink);
+  }
+  .mock-monolith-shell--canvas .mock-subtab-btn.active {
+    color: var(--ink) !important;
+    font-weight: 700;
+  }
+  .mock-monolith-shell--canvas .mock-subtab-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #34d399;
+  }
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-subtab-btn.active::after,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-subtab-btn.active::after {
+    background: #7c3aed;
+  }
+
+  /* БАЗОВАЯ ГЕОМЕТРИЯ КАРТОЧЕК ЭТАПОВ/ГЛАВ (устраняет двойной padding .ti-flat-stage) */
+  .pro-chapter-box.route-stage-card,
+  .pro-chapter-box.route-stage-card.ti-flat-stage,
+  .pro-chapter-box.route-stage-card.ti-flat-stage.pro-chapter-box--active {
+    position: relative;
+    padding: 0 !important;
+    border-radius: 16px !important;
+    margin-bottom: 12px;
+    transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  /* УРОВЕНЬ 1 — ПЕРИФЕРИЯ (закрытые этапы): тихое дымчатое стекло 0.28 / 0.30 */
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active) {
+    background: rgba(16, 21, 30, 0.28) !important;
+    border: 1px solid rgba(255, 255, 255, 0.065) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover {
+    background: rgba(16, 21, 30, 0.44) !important;
+    border-color: rgba(255, 255, 255, 0.13) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active),
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active) {
+    background: rgba(255, 255, 255, 0.30) !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow: none !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover {
+    background: rgba(255, 255, 255, 0.52) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  /* Компактность периферии: скрываем длинный подзаголовок у закрытых этапов */
+  .pro-chapter-box.route-stage-card:not(.is-open) .route-stage-card__sub {
+    display: none;
+  }
+
+  /* УРОВЕНЬ 2 — ФОКУС (открытый или активный этап): возвышенное стекло 0.62 / 0.66 + верхний луч */
+  .pro-chapter-box.route-stage-card.is-open,
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active {
+    border-radius: 20px !important;
+    margin-bottom: 14px;
+  }
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.is-open,
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.pro-chapter-box--active {
+    background: rgba(18, 24, 35, 0.62) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-top-color: rgba(255, 255, 255, 0.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px -14px rgba(0, 0, 0, 0.60) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.is-open,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.is-open,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--active {
+    background: rgba(255, 255, 255, 0.66) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-top-color: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 16px 38px -14px rgba(15, 23, 42, 0.11) !important;
+  }
+
+  /* Specular Top Hairline Beam на активном этапе (вместо неоновой рамки по кругу) */
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--active::before,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--active::before {
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.55), transparent);
+  }
+
+  /* Кнопка=none: скрываем дублирующую кнопку в шапках этапов/глав */
+  .pro-chapter-box.route-stage-card .route-stage-card__beads-row,
+  .pro-chapter-box.route-stage-card .route-stage-card__resume {
+    display: none !important;
+  }
+
+  /* Полировка 2: ювелирные маркеры в строках (без кнопок плеера ▶) + ровный левый край */
+  .pro-chapter-box.route-stage-card .pro-lesson-row {
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    gap: 12px !important;
+    border: 1px solid transparent;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row--active {
+    border-color: rgba(52, 211, 153, 0.24) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row--active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row--active {
+    border-color: rgba(124, 58, 237, 0.24) !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-status-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-done {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 8px !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #34d399 !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-done,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-done {
+    background: rgba(124, 58, 237, 0.10) !important;
+    color: #6d28d9 !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-active {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  /* Единая дышащая точка активности (1-в-1 с .nav-sub-breath-dot из сайдбара, DRY) */
+  .pro-chapter-box.route-stage-card .pro-icon-active::after,
+  .pro-chapter-box.route-stage-card .route-stage-card__dot {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    min-height: 7px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);
+    border: 0.8px solid #6ee7b7;
+    box-shadow: 0 0 2px 0.5px rgba(52, 211, 153, 0.45), 0 0 4px 1px rgba(16, 185, 129, 0.2), 0 0 6px 1.2px rgba(5, 150, 105, 0.08);
+    contain: layout style;
+    isolation: isolate;
+    will-change: opacity, box-shadow;
+    animation: emeraldSoftBreath 2.6s infinite ease-in-out !important;
+    transform: translateZ(0);
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-active::after,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-active::after,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .route-stage-card__dot,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .route-stage-card__dot {
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%);
+    border: 0.8px solid #6d28d9;
+    box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-icon-unlocked::after {
+    content: '›';
+    font-size: 16px;
+    line-height: 1;
+    color: var(--ink-muted);
+    opacity: 0.45;
+  }
+
+  /* Полировка 3: лёгкая шапка без мусорного мета-бейджа + единая тонкая полоса 3px */
+  .pro-hero-card .pro-hero-meta {
+    display: none !important;
+  }
+  .pro-hero-card .pro-hero-progress-track,
+  .ti-path-hero-air .pro-hero-progress-track,
+  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-track {
+    height: 3px !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-fill-echelon {
+    box-shadow: none !important;
+  }
+
+  /* Полировка 4: плотный ритм строк + живой hover-шеврон + единая ось 22px + ложе списка + тихие закрытые заголовки */
+  .pro-chapter-box.route-stage-card .route-stage-card__header {
+    padding: 14px 22px !important;
+  }
+  .pro-chapter-box.route-stage-card.is-open .route-stage-card__header,
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__header {
+    padding: 18px 22px 16px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-list {
+    padding: 8px 10px 10px !important;
+    gap: 4px !important;
+    background: rgba(0, 0, 0, 0.16);
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-list,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-list {
+    background: rgba(15, 23, 42, 0.024);
+  }
+  .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):not(.pro-chapter-box--completed) .route-stage-card__title {
+    color: var(--ink-soft);
+    font-weight: 600;
+    transition: color .16s ease;
+  }
+  .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):not(.pro-chapter-box--completed):hover .route-stage-card__title {
+    color: var(--ink);
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__chev {
+    transition: transform .18s ease;
+  }
+  .pro-chapter-box.route-stage-card:not(.is-open):hover .route-stage-card__chev {
+    transform: translateX(3px);
+  }
+
+  /* Воздушные режимы в шапке HR-скрининга (Скрининг / Live-Coding / STAR) */
+  .mock-monolith-shell--canvas .mock-mode-tabs {
+    gap: 18px !important;
+  }
+  .mock-monolith-shell--canvas .mock-mode-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+    border-radius: 0 !important;
+    font-size: 0.96rem;
+    color: var(--ink-muted);
+  }
+  .mock-monolith-shell--canvas .mock-mode-btn:hover {
+    background: transparent !important;
+    color: var(--ink);
+  }
+  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
+  .mock-monolith-shell--canvas .mock-mode-btn.active {
+    background: transparent !important;
+    border: none !important;
+    color: var(--ink) !important;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+
+  /* Табы выбора эшелонов в Про-пути: «Воздушная линия» на десктопе (>=641px), шторка на мобилке (<=640px) */
+  .pro-echelon-tabs {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 10px 0 12px;
+  }
+  .pro-echelon-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  html:not([data-theme="dark"]) .pro-echelon-tabs,
+  html[data-theme="light"] .pro-echelon-tabs {
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+  }
+  .pro-echelon-tab-btn {
+    position: relative;
+    flex: none;
+    padding: 7px 0 10px;
+    font-family: var(--font-b, sans-serif);
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s ease;
+  }
+  .pro-echelon-tab-btn:hover {
+    color: var(--ink);
+  }
+  .pro-echelon-tab-btn.is-active {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .pro-echelon-tab-btn.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: #34d399;
+  }
+  html:not([data-theme="dark"]) .pro-echelon-tab-btn.is-active::after,
+  html[data-theme="light"] .pro-echelon-tab-btn.is-active::after {
+    background: #7c3aed;
+  }
+  /* Единый стеклянный чип в шапке (🎮 Змейка, ⚡ N карточек, 🎯 Целевая компания в HR) */
+  .pro-hero-card .path-mode-btn,
+  .ti-path-hero-air .ti-blitz-chip,
+  .mock-monolith-shell--canvas .mock-context-company {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 30px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    transition: background .16s ease, border-color .16s ease !important;
+  }
+  .pro-hero-card .path-mode-btn:hover,
+  .ti-path-hero-air .ti-blitz-chip:hover,
+  .mock-monolith-shell--canvas .mock-context-company:hover {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+  }
+  html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn,
+  html[data-theme="light"] .pro-hero-card .path-mode-btn,
+  html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip,
+  html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-context-company,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-context-company {
+    background: rgba(255, 255, 255, 0.58) !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    color: #1e293b !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  }
+  html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn:hover,
+  html[data-theme="light"] .pro-hero-card .path-mode-btn:hover,
+  html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip:hover,
+  html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip:hover,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-context-company:hover,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-context-company:hover {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-color: rgba(15, 23, 42, 0.18) !important;
+  }
+
+  /* Симметричная шапка HR: режимы слева, чип компании справа */
+  .mock-monolith-shell--canvas .mock-slim-header {
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .mock-mode-tabs {
+    order: 1 !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .mock-context-bar {
+    order: 2 !important;
+    width: auto !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Плавное раскрытие аккордеона (Motion Choreography) */
+  @keyframes crystalListReveal {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-list {
+    animation: crystalListReveal .22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Плавающий маяк «⚡ К уроку» в стиле Кристалл (тёмная + светлая темы) */
+  html[data-theme="dark"] .pro-floating-beacon {
+    background: rgba(18, 24, 35, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top-color: rgba(52, 211, 153, 0.48) !important;
+    color: #ecfdf5 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px -8px rgba(0, 0, 0, 0.62) !important;
+  }
+  html:not([data-theme="dark"]) .pro-floating-beacon,
+  html[data-theme="light"] .pro-floating-beacon {
+    background: rgba(255, 255, 255, 0.74) !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    border-top-color: rgba(124, 58, 237, 0.44) !important;
+    color: #5b21b6 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 28px -8px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  /* Минус лишний ярус в шапке Про-пути на десктопе: табы эшелонов + Змейка в одной строке */
+  .pro-echelon-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .pro-echelon-bar .pro-echelon-tabs {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  @media (min-width: 641px) {
+    .pro-hero-card .pro-hero-top--has-tabs {
+      display: none !important;
+    }
+    .pro-hero-card .pro-echelon-mobile-pill {
+      display: none !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .pro-echelon-bar,
+    .pro-echelon-tabs {
+      display: none !important;
+    }
+  }
+
+  /* Тизер-мост «Следующий шаг» внизу HR-скрининга (отличается от обычных этапов) */
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards {
+    margin-top: 16px;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.14) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards:hover {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-color: rgba(52, 211, 153, 0.42) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards {
+    margin-top: 16px;
+    background: rgba(15, 23, 42, 0.018) !important;
+    border: 1px dashed rgba(15, 23, 42, 0.16) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards:hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards:hover {
+    background: rgba(124, 58, 237, 0.05) !important;
+    border-color: rgba(124, 58, 237, 0.38) !important;
+  }
+  .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__sub {
+    display: block !important;
+  }
+  .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__stat {
+    color: var(--emerald, #34d399) !important;
+    transition: transform .18s ease;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__stat,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__stat {
+    color: #6d28d9 !important;
+  }
+  .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards:hover .route-stage-card__stat {
+    transform: translateX(4px);
+  }
+
+  /* UX/UI Аудит: 2. Лестница шрифтов (H1 23px > H2 17px > H3 15px > строка 14px) */
+  .pro-hero-card .pro-hero-title,
+  .ti-path-hero-air .ti-path-header__title,
+  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
+  .mock-monolith-shell--canvas .mock-mode-btn.active {
+    font-size: 1.45rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.028em !important;
+    line-height: 1.18 !important;
+  }
+  .pro-hero-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pro-hero-echelon-stat {
+    font-family: var(--font-m, monospace);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .pro-chapter-box.route-stage-card.is-open .route-stage-card__title,
+  .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__title {
+    font-size: 1.06rem !important;
+    font-weight: 700 !important;
+    line-height: 1.28 !important;
+  }
+
+  /* UX/UI Аудит: 3. WCAG focus-visible для клавиатурной навигации */
+  .pro-echelon-tab-btn:focus-visible,
+  .pro-hero-card .path-mode-btn:focus-visible,
+  .ti-path-hero-air .ti-blitz-chip:focus-visible,
+  .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
+  .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
+  .pro-chapter-box.route-stage-card .pro-lesson-row:focus-visible {
+    outline: 2px solid rgba(52, 211, 153, 0.72) !important;
+    outline-offset: 2px !important;
+  }
+  html:not([data-theme="dark"]) .pro-echelon-tab-btn:focus-visible,
+  html[data-theme="light"] .pro-echelon-tab-btn:focus-visible,
+  html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn:focus-visible,
+  html[data-theme="light"] .pro-hero-card .path-mode-btn:focus-visible,
+  html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip:focus-visible,
+  html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip:focus-visible,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row:focus-visible,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row:focus-visible {
+    outline-color: rgba(124, 58, 237, 0.62) !important;
+  }
+
+  /* UX/UI Аудит: 5. Перенос до 2 строк вместо обрезки «...» */
+  .pro-chapter-box.route-stage-card .pro-lesson-title {
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    line-height: 1.32 !important;
+  }
+
+  /* UX/UI Аудит: 6. Hover-луч 3px + сдвиг счётчика (Zero-Jitter без scale) */
+  .pro-chapter-box.route-stage-card .pro-lesson-row {
+    position: relative;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row::before {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 99px;
+    opacity: 0;
+    transition: opacity .16s ease;
+    pointer-events: none;
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row::before,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row::before {
+    background: #7c3aed;
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.40);
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row:hover::before {
+    opacity: 1;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-tail {
+    transition: transform .16s ease;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-lesson-tail {
+    transform: translateX(3px);
+  }
+
+  /* Мобильная адаптация (<= 640px) + 4. HIG тап-зоны */
+  @media (max-width: 640px) {
+    .path-pro-wrap,
+    .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+      max-width: 100% !important;
+      padding: 12px 10px calc(110px + env(safe-area-inset-bottom, 24px)) !important;
+    }
+    .pro-hero-card .pro-hero-title,
+    .ti-path-hero-air .ti-path-header__title,
+    .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
+    .mock-monolith-shell--canvas .mock-mode-btn.active {
+      font-size: 1.28rem !important;
+    }
+    .pro-hero-card .path-mode-btn,
+    .ti-path-hero-air .ti-blitz-chip,
+    .pro-hero-card .pro-echelon-mobile-pill {
+      min-height: 38px !important;
+      height: 38px !important;
+      padding: 0 14px !important;
+    }
+    .pro-chapter-box.route-stage-card .pro-lesson-row {
+      min-height: 54px !important;
+    }
+  }
   /* /v193 */
 </style>
 
@@ -70014,7 +70685,7 @@ function buildMockProPathHTML(cfg){
           : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
       const chipColor = row.isDone
         ? 'var(--emerald)'
-        : (row.hasPartial ? '#fbbf24' : 'var(--ink-muted)');
+        : (row.hasPartial ? 'var(--ink)' : 'var(--ink-muted)');
 
       return `
         <div class="pro-lesson-row ${rowCls} ti-touch-btn" ${row.attrs || ''} role="button" tabindex="0">
@@ -70057,7 +70728,7 @@ function buildMockProPathHTML(cfg){
       <div class="${boxCls}">
         <div class="route-stage-card__header" ${ch.toggleAttrs || ''} role="button" tabindex="0" aria-expanded="${ch.isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${ch.isActive ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${ch.isDone ? ICONS.checkSm : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
+            <span class="route-stage-card__eyebrow">${ch.isActive ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${ch.isDone ? ICONS.checkSm : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(cleanStat)}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
@@ -70327,7 +70998,7 @@ function renderTechInterviewPathHTML(){
         const icon = r.isDone
           ? `<div class="pro-icon-done" aria-label="Пройдено">${ICONS.checkSm}</div>`
           : (r.isActive ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>' : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
-        const cColor = r.isDone ? 'var(--emerald)' : (r.hasPartial ? '#fbbf24' : 'var(--ink-muted)');
+        const cColor = r.isDone ? 'var(--emerald)' : (r.hasPartial ? 'var(--ink)' : 'var(--ink-muted)');
         return `
           <div class="pro-lesson-row ${rCls} ti-touch-btn" ${r.attrs} role="button" tabindex="0">
             <div class="pro-lesson-status-icon">${icon}</div>
@@ -70335,6 +71006,7 @@ function renderTechInterviewPathHTML(){
               <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.3;">
                 ${escapeHtmlStr(r.title)}
               </div>
+              ${r.sub ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>` : ''}
             </div>
             <div class="pro-lesson-tail" style="flex-shrink:0;">
               <span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:${cColor};">${escapeHtmlStr(r.chip)}</span>
@@ -70349,7 +71021,7 @@ function renderTechInterviewPathHTML(){
       <div class="${boxCls}">
         <div class="route-stage-card__header ti-touch-btn" data-ti-toggle-accordion="${st.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${isActive ? '<span class="ti-stage-dot" aria-hidden="true"></span>' : ''}${isDone ? ICONS.checkSm : ''}Этап ${st.stepNum}</span>
+            <span class="route-stage-card__eyebrow">${isActive ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${isDone ? ICONS.checkSm : ''}Этап ${st.stepNum}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
@@ -70375,15 +71047,17 @@ function renderTechInterviewPathHTML(){
 
   return `
     <div class="hr-path-zen-container">
-      <div class="ti-path-header">
-        <div class="ti-path-header__title-block">
-          <div class="ti-path-header__title">Технический скрининг</div>
-          <div class="ti-path-header__sub">${doneStagesCount} из ${TECH_INTERVIEW_STAGES.length} этапов пройдено</div>
+      <div class="ti-path-hero-air">
+        <div class="ti-path-header">
+          <div class="ti-path-header__title-block">
+            <div class="ti-path-header__title">Технический скрининг</div>
+            <div class="ti-path-header__sub">${doneStagesCount} из ${TECH_INTERVIEW_STAGES.length} этапов пройдено</div>
+          </div>
+          <button type="button" class="ti-blitz-chip ti-touch-btn" data-ti-open-stage-cards="all">⚡ ${totalCardsNum} ${cardsWord}</button>
         </div>
-        <button type="button" class="ti-blitz-chip ti-touch-btn" data-ti-open-stage-cards="all">⚡ ${totalCardsNum} ${cardsWord}</button>
-      </div>
-      <div class="srs-header-progress-track" style="margin-bottom:12px;" aria-hidden="true">
-        <div class="srs-header-progress-fill-echelon" style="width:${tiPct}%;background:var(--emerald, #34d399);"></div>
+        <div class="pro-hero-progress-track" aria-hidden="true">
+          <div class="pro-hero-progress-fill" style="width:${tiPct}%;"></div>
+        </div>
       </div>
       ${stageCardsHTML}
     </div>
@@ -71090,28 +71764,24 @@ function renderHrSprintRoomHTML(){
     `;
   }
 
+  const hrSubLabels = {
+    notes: 'Конспекты',
+    terms: 'Карточки',
+    tasks: 'Задачи',
+    rehearsal: 'Репетиция HR'
+  };
+  const hrSubNavHTML = (mockInterviewState.hrSubTab !== 'path') ? `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <button type="button" class="btn btn-ghost ti-touch-btn" data-hr-subtab="path" style="padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.80rem;font-weight:600;">← К этапам</button>
+      <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">${hrSubLabels[mockInterviewState.hrSubTab] || ''}</span>
+    </div>
+  ` : '';
+
   return `
     <div class="hr-sprint-container">
       ${renderScreeningModeSwitcherHTML()}
       <div role="tabpanel" aria-labelledby="tab-mode-hr" tabindex="0">
-        <div class="mock-subtabs-bar" role="tablist" aria-label="Этапы подготовки к скринингу">
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrSubTab==='path'?'active':''}" data-hr-subtab="path">
-            <span>Путь</span> <span class="mock-subtab-badge">5</span>
-          </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrSubTab==='notes'?'active':''}" data-hr-subtab="notes">
-            <span>Конспекты</span> <span class="mock-subtab-badge">${HR_NOTES.length}</span>
-          </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrSubTab==='terms'?'active':''}" data-hr-subtab="terms">
-            <span>Карточки</span> <span class="mock-subtab-badge">${HR_KEYWORD_CARDS.length}</span>
-          </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrSubTab==='tasks'?'active':''}" data-hr-subtab="tasks">
-            <span>Задачи</span> <span class="mock-subtab-badge">${HR_PRACTICE_TASKS.length}</span>
-          </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrSubTab==='rehearsal'?'active':''}" data-hr-subtab="rehearsal">
-            <span>Репетиция HR</span>
-          </button>
-        </div>
-
+        ${hrSubNavHTML}
         ${innerHTML}
       </div>
     </div>
@@ -72453,6 +73123,10 @@ function viewMockInterview(){
   const curTab = mockInterviewState.tab || 'hr';
   const curHrSub = mockInterviewState.hrSubTab || 'path';
   const isWideMock = (curTab === 'live') || (curTab === 'star') || (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
+  const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards'))
+    ? techInterviewState.subView
+    : 'path';
+  const isCanvasRouteMock = (curTab === 'hr') && ((tiActive && tiSubView === 'path') || (!tiActive && curHrSub === 'path'));
 
   let bodyHTML = '';
   if(curTab === 'hr'){
@@ -72600,7 +73274,7 @@ function viewMockInterview(){
   }
 
   return `
-    <div class="container cards-hub-container lesson-monolith-shell ${isWideMock ? 'lesson-monolith-shell--wide' : ''} mock-monolith-shell">
+    <div class="container cards-hub-container lesson-monolith-shell ${isWideMock ? 'lesson-monolith-shell--wide' : ''} mock-monolith-shell${isCanvasRouteMock ? ' mock-monolith-shell--canvas' : ''}">
       ${slimHeaderHTML}
       ${eventEditorHTML}
       ${bodyHTML}
@@ -75404,19 +76078,33 @@ function viewProPath(options){
   const nextEchIdPro = (curIdxPro >= 0 && curIdxPro + 1 < ordIdsPro.length) ? ordIdsPro[curIdxPro + 1] : ordIdsPro[0];
   const nextEchMetaPro = getEchelonMeta(nextEchIdPro);
   const nextTierLabel = `Эшелон ${nextEchMetaPro.tier}: ${nextEchMetaPro.shortTitle}`;
+  const proEchelonTabsHTML = `
+    <div class="pro-echelon-bar">
+      <nav class="pro-echelon-tabs" role="tablist" aria-label="Эшелоны программы">
+        ${getOrderedEchelons().map(em => `
+          <button type="button" role="tab" aria-selected="${curEchId === em.id ? 'true' : 'false'}" class="pro-echelon-tab-btn ${curEchId === em.id ? 'is-active' : ''}" data-select-echelon="${em.id}">${escapeHtmlStr(em.shortTitle)}</button>
+        `).join('')}
+        <button type="button" role="tab" aria-selected="${curEchId === 'all' ? 'true' : 'false'}" class="pro-echelon-tab-btn ${curEchId === 'all' ? 'is-active' : ''}" data-select-echelon="all">Все</button>
+      </nav>
+      <button type="button" class="path-mode-btn" data-set-path-mode="game" title="Переключиться в игровой режим (Змейка)">
+        <span>🎮 Змейка</span>
+      </button>
+    </div>
+  `;
 
   const heroCardHTML = isEchelonFullyMastered ? `
     <div class="pro-hero-card" style="border-color:${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(52,211,153,0.45)'};box-shadow:${isLightThemeActive() ? '0 12px 34px rgba(15,23,42,0.08)' : '0 16px 40px rgba(0,0,0,0.50), inset 0 1px 1px 0 rgba(255,255,255,0.20), 0 0 32px rgba(16,185,129,0.14)'};">
       <div class="pro-hero-top">
         <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;">
-          <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" style="background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, rgba(16,185,129,0.35) 0%, rgba(5,150,105,0.55) 100%)'};border-color:${isLightThemeActive() ? '#5b21b6' : 'rgba(52,211,153,0.50)'};${isLightThemeActive() ? 'color:#ffffff;' : ''}box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 8px ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(16,185,129,0.25)'};">
+          <span class="echelon-interactive-pill pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" style="background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, rgba(16,185,129,0.35) 0%, rgba(5,150,105,0.55) 100%)'};border-color:${isLightThemeActive() ? '#5b21b6' : 'rgba(52,211,153,0.50)'};${isLightThemeActive() ? 'color:#ffffff;' : ''}box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 8px ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(16,185,129,0.25)'};">
             <span>${curEchelonMeta.icon} Эшелон ${curTierNum}: ${escapeHtmlStr(curEchelonMeta.shortTitle)}</span>
             <span style="color:${isLightThemeActive() ? '#ede9fe' : '#a7f3d0'};margin-left:2px;">100% ✓</span>
           </span>
-          <span style="opacity:0.35;">•</span>
           <span style="color:var(--emerald);font-weight:700;">ВСЕ ${allUnits.length} УРОКОВ СДАНЫ</span>
         </div>
       </div>
+
+      ${proEchelonTabsHTML}
 
       <div class="pro-hero-card-head">
         <div class="pro-hero-card-left">
@@ -75450,13 +76138,12 @@ function viewProPath(options){
   ` : `
     <div class="pro-hero-card">
 
-      <div class="pro-hero-top">
+      <div class="pro-hero-top pro-hero-top--has-tabs">
         <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;">
-          <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
+          <span class="echelon-interactive-pill pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
             <span>${curEchelonMeta.icon} ${curEchId === 'all' ? 'Все 6 эшелонов' : `Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.shortTitle)}`}</span>
             <span style="font-size:0.6rem;opacity:0.8;">▼</span>
           </span>
-          <span style="opacity:0.35;">•</span>
           <span>Глава ${activeChap.displayNum || 1}</span>
           <span style="opacity:0.35;">•</span>
           <span>Урок ${activeChap.units.findIndex(x => x.id === curActiveUnit.id) + 1} / ${activeChapTotal}</span>
@@ -75466,13 +76153,16 @@ function viewProPath(options){
         </button>
       </div>
 
-
+      ${proEchelonTabsHTML}
 
       <div class="pro-hero-card-head">
 
         <div class="pro-hero-card-left">
 
-          <h2 class="pro-hero-title">${escapeHtmlStr(cleanUnitTitle(curActiveUnit.id, curActiveUnit.title))}</h2>
+          <div class="pro-hero-title-row">
+            <h2 class="pro-hero-title">${curEchId === 'all' ? 'Все 6 эшелонов' : escapeHtmlStr(curEchelonMeta.title)}</h2>
+            <span class="pro-hero-echelon-stat">${allUnits.filter(isUnitCompleted).length} из ${allUnits.length} · ${allUnits.length > 0 ? Math.round(allUnits.filter(isUnitCompleted).length / allUnits.length * 100) : 0}%</span>
+          </div>
 
           <div class="pro-hero-meta" style="display:flex;align-items:center;gap:8px;font-family:var(--font-m,monospace);font-size:0.75rem;color:#8b9bb4;margin-bottom:12px;">
             <span style="color:${isCurChallenge ? '#fecdd3' : '#94a3b8'};font-weight:${isCurChallenge ? '700' : '600'};${isCurChallenge ? 'background:rgba(190,18,60,0.14);border:1px solid rgba(244,63,94,0.30);padding:2px 8px;border-radius:6px;' : ''}">${heroTypeLabel}</span>
@@ -75481,15 +76171,13 @@ function viewProPath(options){
 
         </div>
 
-        <button type="button" class="pro-hero-cta" data-pro-start="${curActiveUnit.id}">Продолжить</button>
-
       </div>
 
 
 
       <div class="pro-hero-progress-track">
 
-        <div class="pro-hero-progress-fill" style="width:${activeChapPct}%;"></div>
+        <div class="pro-hero-progress-fill" style="width:${allUnits.length > 0 ? Math.round(allUnits.filter(isUnitCompleted).length / allUnits.length * 100) : 0}%;"></div>
 
       </div>
 
@@ -75602,19 +76290,13 @@ function viewProPath(options){
 
           <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;">
 
-            <div class="pro-lesson-title" style="font-weight:${isActive ? '800' : '700'}; color:${isActive ? '#ffffff' : (isCompleted ? 'var(--ink)' : 'var(--ink-muted)')};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <div class="pro-lesson-title" style="font-weight:${isActive ? '700' : '600'}; color:${isActive || isCompleted ? 'var(--ink)' : 'var(--ink-soft)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
 
               Урок ${ch.units.findIndex(x => x.id === u.id) + 1} · ${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}
 
             </div>
 
-            <div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:#8b9bb4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-
-              <span>${badgeText}</span>
-
-              ${skillsSnippet ? `<span style="opacity:0.35;margin:0 5px;">•</span><span style="font-family:var(--font-m,monospace);font-size:0.70rem;color:#718096;">${escapeHtmlStr(skillsSnippet)}</span>` : ''}
-
-            </div>
+            ${skillsSnippet ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlStr(skillsSnippet)}</div>` : ''}
 
           </div>
 
@@ -75626,7 +76308,7 @@ function viewProPath(options){
               }
               if(uSum.unitPct > 0){
                 const tip = uSum.isUnitTestPassed ? 'Зачёт сдан, остались материалы' : 'В процессе';
-                return `<span class="pro-stat-chip" title="${tip}" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:#fbbf24;">${uSum.unitPct}%</span>`;
+                return `<span class="pro-stat-chip" title="${tip}" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:var(--ink);">${uSum.unitPct}%</span>`;
               }
               return '';
             })()}
@@ -75660,7 +76342,7 @@ function viewProPath(options){
       <div class="pro-chapter-box route-stage-card ${isCurChap ? 'pro-chapter-box--active' : ''} ${is100Done ? 'pro-chapter-box--completed' : ''} ${isExpanded ? 'is-open' : ''}">
         <div class="route-stage-card__header" data-toggle-chapter="${chToggleKey}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}">
           <div class="route-stage-card__head">
-            <span class="route-stage-card__eyebrow">${isCurChap ? '<span class="dot-jewel active bead-active-leading route-stage-card__led" aria-hidden="true"></span>' : ''}${is100Done ? '✓ ' : ''}Глава ${ch.displayNum || ch.chapterNum || ch.num}</span>
+            <span class="route-stage-card__eyebrow">${isCurChap ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${is100Done ? ICONS.checkSm : ''}Глава ${ch.displayNum || ch.chapterNum || ch.num}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${chCompleted}/${chTotal}</span>
               <span class="route-stage-card__chev" aria-hidden="true">›</span>
