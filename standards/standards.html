@@ -252,7 +252,7 @@
     box-sizing: border-box !important;
   }
   [data-theme="light"] .pulse-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 0.8px solid #7c3aed !important;
     box-shadow: 0 0 2px 0.5px rgba(124, 58, 237, 0.4), 0 0 4px 1px rgba(109, 40, 217, 0.2), 0 0 6px 1px rgba(109, 40, 217, 0.1);
   }
@@ -1301,17 +1301,17 @@
 
   .ambient-orb--burgundy {
 
-    width: 440px;
+    width: clamp(420px, 40vmax, 640px);
 
-    height: 440px;
+    height: clamp(420px, 40vmax, 640px);
 
-    top: -70px;
+    top: clamp(-220px, -16vmax, -130px);
 
-    left: -70px;
+    left: clamp(-220px, -14vmax, -120px);
 
-    background: radial-gradient(circle, rgba(190, 18, 60, 0.32) 0%, rgba(136, 19, 55, 0.16) 60%, transparent 80%);
+    background: radial-gradient(circle, rgba(190, 18, 60, 0.28) 0%, rgba(159, 18, 57, 0.17) 20%, rgba(136, 19, 55, 0.08) 40%, rgba(136, 19, 55, 0.028) 58%, rgba(136, 19, 55, 0.006) 74%, transparent 100%);
 
-    filter: blur(75px);
+    filter: blur(clamp(85px, 7vmax, 115px));
 
     animation: celestialDriftBurgundy 16s ease-in-out infinite alternate;
 
@@ -1319,17 +1319,17 @@
 
   .ambient-orb--emerald {
 
-    width: 460px;
+    width: clamp(440px, 42vmax, 680px);
 
-    height: 460px;
+    height: clamp(440px, 42vmax, 680px);
 
-    bottom: -70px;
+    bottom: clamp(-230px, -17vmax, -140px);
 
-    right: -60px;
+    right: clamp(-220px, -14vmax, -120px);
 
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(6, 78, 59, 0.14) 60%, transparent 80%);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.14) 20%, rgba(6, 95, 70, 0.065) 40%, rgba(6, 78, 59, 0.022) 58%, rgba(6, 78, 59, 0.005) 74%, transparent 100%);
 
-    filter: blur(80px);
+    filter: blur(clamp(90px, 7.5vmax, 120px));
 
     animation: celestialDriftEmerald 18s ease-in-out infinite alternate;
 
@@ -1361,28 +1361,28 @@
 
   @media (max-width: 768px) {
     .ambient-orb--burgundy {
-      width: 340px;
-      height: 340px;
-      top: -80px;
-      left: -80px;
+      width: clamp(320px, 72vw, 440px);
+      height: clamp(320px, 72vw, 440px);
+      top: clamp(-170px, -26vw, -110px);
+      left: clamp(-170px, -26vw, -110px);
       filter: none !important;
-      background: radial-gradient(circle, rgba(190, 18, 60, 0.24) 0%, rgba(190, 18, 60, 0.14) 28%, rgba(136, 19, 55, 0.06) 58%, transparent 82%) !important;
+      background: radial-gradient(circle, rgba(190, 18, 60, 0.22) 0%, rgba(159, 18, 57, 0.13) 20%, rgba(136, 19, 55, 0.06) 40%, rgba(136, 19, 55, 0.022) 58%, rgba(136, 19, 55, 0.005) 74%, transparent 100%) !important;
     }
     .ambient-orb--emerald {
-      width: 350px;
-      height: 350px;
-      bottom: -80px;
-      right: -80px;
+      width: clamp(340px, 76vw, 460px);
+      height: clamp(340px, 76vw, 460px);
+      bottom: clamp(-180px, -28vw, -115px);
+      right: clamp(-170px, -26vw, -110px);
       filter: none !important;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.11) 28%, rgba(6, 78, 59, 0.05) 58%, transparent 82%) !important;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.105) 20%, rgba(6, 95, 70, 0.048) 40%, rgba(6, 78, 59, 0.017) 58%, rgba(6, 78, 59, 0.004) 74%, transparent 100%) !important;
     }
     html[data-theme="light"] .ambient-orb--burgundy,
     html:not([data-theme="dark"]) .ambient-orb--burgundy {
-      background: radial-gradient(circle, rgba(217, 119, 6, 0.18) 0%, rgba(245, 158, 11, 0.10) 28%, rgba(245, 158, 11, 0.04) 58%, transparent 82%) !important;
+      background: radial-gradient(circle, rgba(217, 119, 6, 0.14) 0%, rgba(245, 158, 11, 0.08) 20%, rgba(245, 158, 11, 0.036) 40%, rgba(245, 158, 11, 0.012) 58%, rgba(245, 158, 11, 0.002) 74%, transparent 100%) !important;
     }
     html[data-theme="light"] .ambient-orb--emerald,
     html:not([data-theme="dark"]) .ambient-orb--emerald {
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(139, 92, 246, 0.10) 28%, rgba(139, 92, 246, 0.04) 58%, transparent 82%) !important;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.14) 0%, rgba(139, 92, 246, 0.078) 20%, rgba(139, 92, 246, 0.034) 40%, rgba(139, 92, 246, 0.011) 58%, rgba(139, 92, 246, 0.002) 74%, transparent 100%) !important;
     }
   }
 
@@ -1500,7 +1500,7 @@
   }
   .activity-dot::after{ display: none !important; animation: none !important; }
   [data-theme="light"] .activity-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 0.8px solid #6d28d9 !important;
     box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
   }
@@ -1606,7 +1606,7 @@
     transform: translateZ(0) !important;
   }
   [data-theme="light"] .nav-sub-breath-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 0.8px solid #6d28d9 !important;
     box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
   }
@@ -23409,7 +23409,7 @@
   }
 
   [data-theme="light"] .sub-step-dot.done::after {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 0.8px solid #6d28d9 !important;
     box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 6px 1px rgba(124, 58, 237, 0.48) !important;
   }
@@ -23694,9 +23694,9 @@
 
   @keyframes breathCircle {
 
-    0%, 100% { transform: scale(1); opacity: 0.5; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+    0%, 100% { transform: scale(1); opacity: 0.5; box-shadow: 0 0 20px var(--breath-glow-lo, rgba(16, 185, 129, 0.3)); }
 
-    50% { transform: scale(1.35); opacity: 0.95; box-shadow: 0 0 50px rgba(16, 185, 129, 0.7); }
+    50% { transform: scale(1.35); opacity: 0.95; box-shadow: 0 0 50px var(--breath-glow-hi, rgba(16, 185, 129, 0.7)); }
 
   }
 
@@ -26646,39 +26646,24 @@ a:focus:not(:focus-visible),
 
 
   html:not([data-theme="dark"]) .btn-cta-dominant,
-
   :root[data-theme="light"] .btn-cta-dominant {
-
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
-
-    color: #ffffff !important;
-
-    border: 1px solid #5b21b6 !important;
-
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 20px -2px rgba(124, 58, 237, 0.36) !important;
-
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.07) 100%) !important;
+    color: #4c1d95 !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.52) !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.72), 0 4px 18px -4px rgba(109, 40, 217, 0.22) !important;
   }
-
   html:not([data-theme="dark"]) .btn-cta-dominant:hover,
-
   :root[data-theme="light"] .btn-cta-dominant:hover {
-
-    background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%) !important;
-
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.60), 0 6px 24px -2px rgba(124, 58, 237, 0.50) !important;
-
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.22) 0%, rgba(109, 40, 217, 0.13) 100%) !important;
+    border-color: rgba(109, 40, 217, 0.82) !important;
+    color: #3b0764 !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 6px 22px -4px rgba(109, 40, 217, 0.32) !important;
   }
-
   html:not([data-theme="dark"]) .btn-cta-dominant kbd,
-
   :root[data-theme="light"] .btn-cta-dominant kbd {
-
-    background: rgba(0, 0, 0, 0.22) !important;
-
-    color: #ffffff !important;
-
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-
+    background: rgba(109, 40, 217, 0.12) !important;
+    color: #4c1d95 !important;
+    border: 1px solid rgba(109, 40, 217, 0.28) !important;
   }
 
   /* Высококонтрастная светлая тема для граней #srs-active-card и кнопок SRS */
@@ -26801,11 +26786,11 @@ a:focus:not(:focus-visible),
   :root[data-theme="light"] .btn-glass-emerald,
   :root[data-theme="light"] .btn-style-glass,
   :root[data-theme="light"] #btn-show-answer {
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
-    color: #ffffff !important;
-    border: 1.5px solid #5b21b6 !important;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.07) 100%) !important;
+    color: #4c1d95 !important;
+    border: 1.5px solid rgba(109, 40, 217, 0.52) !important;
     text-shadow: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(124, 58, 237, 0.28) !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.72), 0 4px 18px -4px rgba(109, 40, 217, 0.22) !important;
   }
   html:not([data-theme="dark"]) .btn-cta-dominant.btn-glass-emerald:hover,
   html:not([data-theme="dark"]) .btn-cta-dominant:hover,
@@ -26819,9 +26804,9 @@ a:focus:not(:focus-visible),
   :root[data-theme="light"] .btn-glass-emerald:hover,
   :root[data-theme="light"] .btn-style-glass:hover,
   :root[data-theme="light"] #btn-show-answer:hover {
-    background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%) !important;
-    border-color: #4c1d95 !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.22) 0%, rgba(109, 40, 217, 0.13) 100%) !important;
+    border-color: rgba(109, 40, 217, 0.82) !important;
+    color: #3b0764 !important;
   }
   /* Высококонтрастная светлая тема для капсул кода, бейджей статуса, счётчика, активного спасения и экранов паузы/итогов */
   html:not([data-theme="dark"]) .fc-chip.emerald,
@@ -28724,10 +28709,25 @@ a:focus:not(:focus-visible),
     transform: translateZ(0) !important;
   }
 
-  [data-theme="light"] .srs-live-status-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+  @keyframes srsLiveDotPulseAmethyst {
+    0%, 100% {
+      box-shadow: 0 0 2px 0 rgba(124, 58, 237, 0.42), 0 0 5px 0 rgba(109, 40, 217, 0.20);
+      opacity: 0.78;
+    }
+    50% {
+      box-shadow: 0 0 3px 0.4px rgba(124, 58, 237, 0.62), 0 0 7px 0.8px rgba(139, 92, 246, 0.32);
+      opacity: 0.96;
+    }
+  }
+
+  html:not([data-theme="dark"]) .srs-live-status-dot,
+  html[data-theme="light"] .srs-live-status-dot {
+    background: radial-gradient(circle at 34% 34%, #ffffff 0%, #ddd6fe 30%, #7c3aed 68%, #4c1d95 100%) !important;
     border: 0.8px solid #6d28d9 !important;
-    box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
+    box-shadow: 0 0 2px 0 rgba(124, 58, 237, 0.42), 0 0 5px 0 rgba(109, 40, 217, 0.20);
+    animation-name: srsLiveDotPulseAmethyst !important;
+    will-change: auto !important;
+    transform: none !important;
   }
 
   @keyframes srsLiveDotPulse {
@@ -30223,9 +30223,10 @@ a:focus:not(:focus-visible),
   .feed-chunk .notice {
     background: rgba(16, 185, 129, 0.08) !important;
     border: 1px solid rgba(52, 211, 153, 0.22) !important;
-    border-left: 3.5px solid #10b981 !important;
-    border-radius: 6px 14px 14px 6px !important;
-    padding: 13px 16px !important;
+    box-shadow: inset 3.5px 0 0 0 #10b981 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    padding: 13px 16px 13px 18px !important;
     margin: 10px 0 !important;
     color: #cbd5e1 !important;
     font-size: 0.94rem !important;
@@ -30243,12 +30244,15 @@ a:focus:not(:focus-visible),
   .feed-chunk .notice p:last-child {
     margin-bottom: 0 !important;
   }
-  [data-theme="light"] .srs-note-card .notice,
-  [data-theme="light"] .lesson-theory .notice,
-  [data-theme="light"] .feed-chunk .notice {
+  html:not([data-theme="dark"]) .srs-note-card .notice,
+  html[data-theme="light"] .srs-note-card .notice,
+  html:not([data-theme="dark"]) .lesson-theory .notice,
+  html[data-theme="light"] .lesson-theory .notice,
+  html:not([data-theme="dark"]) .feed-chunk .notice,
+  html[data-theme="light"] .feed-chunk .notice {
     background: rgba(124, 58, 237, 0.06) !important;
     border-color: rgba(124, 58, 237, 0.24) !important;
-    border-left-color: #6d28d9 !important;
+    box-shadow: inset 3.5px 0 0 0 #6d28d9 !important;
     color: #1e293b !important;
   }
   .jvs-box,
@@ -30690,12 +30694,16 @@ a:focus:not(:focus-visible),
     transition: none !important;
   }
 
-  [data-theme="light"] .srs-note-card,
-  [data-theme="light"] .srs-card-stage .srs-note-card,
-  [data-theme="light"] .srs-notes-container .srs-note-card {
-    background: rgba(255, 255, 255, 0.85) !important;
-    border: 1px solid rgba(15, 23, 42, 0.08) !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+  html:not([data-theme="dark"]) .srs-note-card,
+  html[data-theme="light"] .srs-note-card,
+  html:not([data-theme="dark"]) .srs-card-stage .srs-note-card,
+  html[data-theme="light"] .srs-card-stage .srs-note-card,
+  html:not([data-theme="dark"]) .srs-notes-container .srs-note-card,
+  html[data-theme="light"] .srs-notes-container .srs-note-card {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   .srs-note-card::before,
@@ -30819,11 +30827,27 @@ a:focus:not(:focus-visible),
     margin-left: 0 !important;
   }
 
-  [data-theme="light"] .srs-notes-container {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.92) 50%, rgba(241, 245, 249, 0.88) 100%) !important;
+  html:not([data-theme="dark"]) .srs-notes-container,
+  html[data-theme="light"] .srs-notes-container {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 245, 0.54) 100%) !important;
     border-color: rgba(15, 23, 42, 0.09) !important;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     color: #0f172a !important;
+  }
+  @media (max-width: 640px) {
+    html:not([data-theme="dark"]) .container.srs-notes-container,
+    html[data-theme="light"] .container.srs-notes-container,
+    html:not([data-theme="dark"]) .srs-notes-container,
+    html[data-theme="light"] .srs-notes-container {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   [data-theme="light"] .srs-notes-container h2,
@@ -31483,7 +31507,7 @@ a:focus:not(:focus-visible),
   :root[data-theme="light"] .fc-progress-header .dot-jewel.done,
   :root[data-theme="light"] .dots-necklace .dot-jewel.done,
   :root[data-theme="light"] #radar-dots-necklace .dot-jewel.done {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 1px solid #6d28d9 !important;
     box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 6px 1.5px rgba(124, 58, 237, 0.48);
   }
@@ -31492,7 +31516,7 @@ a:focus:not(:focus-visible),
   :root[data-theme="light"] .dot-jewel.bead-future,
   :root[data-theme="light"] .dots-necklace .dot-jewel:not(.done):not(.active):not(.milestone),
   :root[data-theme="light"] #radar-dots-necklace .dot-jewel:not(.done):not(.active):not(.milestone) {
-    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.72) 0%, rgba(124, 58, 237, 0.18) 40%, rgba(124, 58, 237, 0.08) 100%) !important;
+    background: radial-gradient(circle at 35% 35%, rgba(237, 233, 254, 0.36) 0%, rgba(124, 58, 237, 0.18) 40%, rgba(124, 58, 237, 0.08) 100%) !important;
     border: 1px solid rgba(124, 58, 237, 0.25) !important;
   }
 
@@ -31621,7 +31645,7 @@ a:focus:not(:focus-visible),
     overflow: visible !important;
     transform: translateZ(0) !important;
     box-sizing: border-box !important;
-    box-shadow: 0 0 4px 1px rgba(167, 243, 208, 0.65), 0 0 9px 1.5px rgba(52, 211, 153, 0.50), 0 0 18px 2px rgba(16, 185, 129, 0.30) !important;
+    box-shadow: 0 0 4px 1px rgba(167, 243, 208, 0.65), 0 0 9px 1.5px rgba(52, 211, 153, 0.50), 0 0 18px 2px rgba(16, 185, 129, 0.30);
     animation: bead-pulse-emerald 2.8s infinite ease-in-out !important;
     will-change: transform, box-shadow !important;
     opacity: 1 !important;
@@ -35499,11 +35523,14 @@ html[data-theme="light"] .mx-seg__btn.is-active {
       max-width: 100% !important;
     }
 
-    [data-theme="light"] .srs-notes-container .note-action-dock,
-    [data-theme="light"] .srs-notes-container .srs-action-dock,
-    [data-theme="light"] .cards-hub-content .srs-action-dock {
-      background: linear-gradient(180deg, rgba(248, 250, 252, 0.1) 0%, rgba(248, 250, 252, 0.95) 28%, #f8fafc 100%) !important;
-      border-top-color: rgba(0, 0, 0, 0.06) !important;
+    html:not([data-theme="dark"]) .srs-notes-container .note-action-dock,
+    html[data-theme="light"] .srs-notes-container .note-action-dock,
+    html:not([data-theme="dark"]) .srs-notes-container .srs-action-dock,
+    html[data-theme="light"] .srs-notes-container .srs-action-dock,
+    html:not([data-theme="dark"]) .cards-hub-content .srs-action-dock,
+    html[data-theme="light"] .cards-hub-content .srs-action-dock {
+      background: linear-gradient(180deg, rgba(250, 248, 245, 0.0) 0%, rgba(250, 248, 245, 0.86) 36%, rgba(250, 248, 245, 0.98) 100%) !important;
+      border-top-color: rgba(109, 40, 217, 0.08) !important;
     }
 
     .srs-notes-container .btn-cta-dominant,
@@ -35546,8 +35573,9 @@ html[data-theme="light"] .mx-seg__btn.is-active {
     html[data-theme="light"] .cards-hub-theory .srs-action-dock-container,
     html:not([data-theme="dark"]) .cards-hub-container:has(#py-theory-text) .srs-action-dock-container,
     html[data-theme="light"] .cards-hub-container:has(#py-theory-text) .srs-action-dock-container {
-      background: linear-gradient(180deg, rgba(248, 250, 252, 0.08) 0%, rgba(248, 250, 252, 0.95) 30%, #f8fafc 100%) !important;
-      border-top-color: rgba(0, 0, 0, 0.06) !important;
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--paper, #f7f7fc) 88%, transparent) 34%, var(--paper, #f7f7fc) 100%) !important;
+      border-top: none !important;
+      box-shadow: none !important;
     }
 
     .cards-hub-theory .dock-quanta-spacer,
@@ -40449,7 +40477,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     html[data-theme="light"] body .cards-hub-content .srs-action-dock,
     html:not([data-theme="dark"]) footer.srs-note-fixed-dock,
     html[data-theme="light"] footer.srs-note-fixed-dock {
-      background: linear-gradient(180deg, rgba(248, 250, 252, 0) 0%, rgba(248, 250, 252, 0.90) 32%, #f8fafc 100%) !important;
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--paper, #f7f7fc) 88%, transparent) 34%, var(--paper, #f7f7fc) 100%) !important;
       border-top: none !important;
       box-shadow: none !important;
     }
@@ -40505,11 +40533,13 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     background-image: radial-gradient(rgba(30, 20, 56, 0.105) 1.2px, transparent 1.2px) !important;
     background-size: 24px 24px !important;
   }
+  html:not([data-theme="dark"]) .ambient-orb--burgundy,
   html[data-theme="light"] .ambient-orb--burgundy {
-    background: radial-gradient(circle, rgba(217, 119, 6, 0.26) 0%, rgba(245, 158, 11, 0.12) 58%, transparent 80%) !important;
+    background: radial-gradient(circle, rgba(217, 119, 6, 0.13) 0%, rgba(245, 158, 11, 0.075) 20%, rgba(245, 158, 11, 0.034) 40%, rgba(245, 158, 11, 0.011) 58%, rgba(245, 158, 11, 0.002) 74%, transparent 100%) !important;
   }
+  html:not([data-theme="dark"]) .ambient-orb--emerald,
   html[data-theme="light"] .ambient-orb--emerald {
-    background: radial-gradient(circle, rgba(124, 58, 237, 0.26) 0%, rgba(139, 92, 246, 0.12) 58%, transparent 80%) !important;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, rgba(139, 92, 246, 0.068) 20%, rgba(139, 92, 246, 0.030) 40%, rgba(139, 92, 246, 0.010) 58%, rgba(139, 92, 246, 0.002) 74%, transparent 100%) !important;
   }
 
   /* Физически точное спектральное свечение прогресс-бара (0 одноцветного box-shadow) */
@@ -40574,10 +40604,14 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
 
   /* Прогресс-бар (Янтарь ➔ Аметист со спектральным blur) и индикатор активности в светлой теме */
+  html:not([data-theme="dark"]) .srs-live-status-dot,
   html[data-theme="light"] .srs-live-status-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 34% 34%, #ffffff 0%, #ddd6fe 30%, #7c3aed 68%, #4c1d95 100%) !important;
     border: 0.8px solid #6d28d9 !important;
-    box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28) !important;
+    box-shadow: 0 0 2px 0 rgba(124, 58, 237, 0.42), 0 0 5px 0 rgba(109, 40, 217, 0.20);
+    animation-name: srsLiveDotPulseAmethyst !important;
+    will-change: auto !important;
+    transform: none !important;
   }
   html[data-theme="light"] .srs-header-mode-title {
     color: #1e293b !important;
@@ -40618,28 +40652,27 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   /* Линзовые аметистовые бусины в светлой теме (100% геометрия Квантового маяка + каскад 0.16s) */
   @keyframes bead-pulse-amethyst {
     0%, 100% {
-      box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.78),
-                  0 0 10px 1.8px rgba(124, 58, 237, 0.58),
-                  0 0 18px 2.2px rgba(91, 33, 182, 0.34);
+      box-shadow: 0 0 3px 0.5px rgba(109, 40, 217, 0.48),
+                  0 0 7px 0.8px rgba(124, 58, 237, 0.30),
+                  0 0 12px 1px rgba(139, 92, 246, 0.16);
     }
     50% {
-      box-shadow: 0 0 6px 1.5px rgba(91, 33, 182, 0.92),
-                  0 0 14px 2.4px rgba(124, 58, 237, 0.78),
-                  0 0 24px 3.2px rgba(109, 40, 217, 0.52),
-                  0 0 34px 4px rgba(124, 58, 237, 0.32);
+      box-shadow: 0 0 4px 0.9px rgba(109, 40, 217, 0.70),
+                  0 0 10px 1.4px rgba(124, 58, 237, 0.46),
+                  0 0 16px 1.8px rgba(139, 92, 246, 0.24);
     }
   }
   @keyframes bead-ping-wave-amethyst {
     0% {
       transform: scale(0.95);
-      opacity: 0.96;
-      border-color: #6d28d9;
-      box-shadow: 0 0 6px 1px rgba(124, 58, 237, 0.72);
+      opacity: 0.86;
+      border-color: rgba(124, 58, 237, 0.85);
+      box-shadow: 0 0 4px 0.5px rgba(139, 92, 246, 0.48);
     }
     45% {
-      opacity: 0.65;
-      border-color: rgba(124, 58, 237, 0.85);
-      box-shadow: 0 0 10px 1.8px rgba(109, 40, 217, 0.55);
+      opacity: 0.48;
+      border-color: rgba(124, 58, 237, 0.60);
+      box-shadow: 0 0 7px 0.9px rgba(139, 92, 246, 0.28);
     }
     75%, 100% {
       transform: scale(2.6);
@@ -40650,11 +40683,11 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
   @keyframes bead-done-glow-surge-amethyst {
     0%, 100% {
-      box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 7px 1.6px rgba(124, 58, 237, 0.45);
-      opacity: 0.88;
+      box-shadow: 0 0 2px 0.3px rgba(109, 40, 217, 0.40), 0 0 5px 0.6px rgba(124, 58, 237, 0.22);
+      opacity: 0.82;
     }
     50% {
-      box-shadow: 0 0 4px 1.2px rgba(91, 33, 182, 0.88), 0 0 12px 2.2px rgba(124, 58, 237, 0.74), 0 0 18px 3px rgba(109, 40, 217, 0.42);
+      box-shadow: 0 0 3.5px 0.7px rgba(109, 40, 217, 0.68), 0 0 8px 1.2px rgba(124, 58, 237, 0.40), 0 0 13px 1.6px rgba(139, 92, 246, 0.20);
       opacity: 1;
     }
   }
@@ -40683,9 +40716,12 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   :root[data-theme="light"] .fc-progress-header .dot-jewel.done,
   :root[data-theme="light"] .dots-necklace .dot-jewel.done,
   :root[data-theme="light"] #radar-dots-necklace .dot-jewel.done {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 1px solid #6d28d9 !important;
-    animation: bead-done-glow-surge-amethyst 2.8s infinite ease-in-out !important;
+    animation-name: bead-done-glow-surge-amethyst !important;
+    animation-duration: 2.8s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
   }
   :root[data-theme="light"] .dot-jewel.active,
   :root[data-theme="light"] .dot-jewel.bead-active-leading,
@@ -40700,8 +40736,11 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   :root[data-theme="light"] .cards-hub-theory .dot-jewel.active {
     background: #ffffff !important;
     border: 1.5px solid #6d28d9 !important;
-    box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.76), 0 0 9px 1.5px rgba(124, 58, 237, 0.54), 0 0 18px 2px rgba(124, 58, 237, 0.32) !important;
-    animation: bead-pulse-amethyst 2.8s infinite ease-in-out !important;
+    box-shadow: 0 0 3px 0.5px rgba(109, 40, 217, 0.48), 0 0 7px 0.8px rgba(124, 58, 237, 0.30), 0 0 12px 1px rgba(139, 92, 246, 0.16);
+    animation-name: bead-pulse-amethyst !important;
+    animation-duration: 2.8s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
   }
   :root[data-theme="light"] .dot-jewel.active::after,
   :root[data-theme="light"] .dot-jewel.bead-active-leading::after,
@@ -40715,27 +40754,33 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   :root[data-theme="light"] .cards-hub-container .dot-jewel.bead-active-leading::after,
   :root[data-theme="light"] .cards-hub-container .dot-jewel.active::after,
   :root[data-theme="light"] .cards-hub-theory .dot-jewel.active::after {
-    border-color: #6d28d9 !important;
-    box-shadow: 0 0 6px rgba(124, 58, 237, 0.55) !important;
-    animation: bead-ping-wave-amethyst 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite !important;
+    border-color: rgba(124, 58, 237, 0.85) !important;
+    box-shadow: 0 0 4px 0.5px rgba(139, 92, 246, 0.48);
+    animation-name: bead-ping-wave-amethyst !important;
+    animation-duration: 2.8s !important;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1) !important;
+    animation-iteration-count: infinite !important;
   }
   :root[data-theme="light"] .dot-jewel.future,
   :root[data-theme="light"] .dot-jewel.bead-future,
   :root[data-theme="light"] .dots-necklace .dot-jewel:not(.done):not(.active):not(.milestone),
   :root[data-theme="light"] #radar-dots-necklace .dot-jewel:not(.done):not(.active):not(.milestone) {
-    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.72) 0%, rgba(124, 58, 237, 0.24) 45%, rgba(124, 58, 237, 0.10) 100%) !important;
+    background: radial-gradient(circle at 35% 35%, rgba(237, 233, 254, 0.36) 0%, rgba(124, 58, 237, 0.24) 45%, rgba(124, 58, 237, 0.10) 100%) !important;
     border: 1px solid rgba(109, 40, 217, 0.38) !important;
-    animation: bead-future-glow-blink-amethyst 2.8s infinite ease-in-out !important;
+    animation-name: bead-future-glow-blink-amethyst !important;
+    animation-duration: 2.8s !important;
+    animation-timing-function: ease-in-out !important;
+    animation-iteration-count: infinite !important;
   }
   :root[data-theme="light"] .dock-quantum-bead {
     background: rgba(15, 23, 42, 0.10) !important;
     border: 1px solid rgba(124, 58, 237, 0.32) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
   }
   :root[data-theme="light"] .dock-quantum-bead.future {
     background: rgba(124, 58, 237, 0.16) !important;
     border: 1px solid rgba(109, 40, 217, 0.38) !important;
-    box-shadow: 0 0 3px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 0 0 3px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
     opacity: 0.84 !important;
   }
   :root[data-theme="light"] .dock-quantum-bead.future:hover,
@@ -40745,14 +40790,15 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     opacity: 1 !important;
   }
   :root[data-theme="light"] .dock-quantum-bead.done {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border-color: #6d28d9 !important;
     box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 6px 1.2px rgba(124, 58, 237, 0.48) !important;
   }
+  html:not([data-theme="dark"]) .dock-quantum-bead.active,
   :root[data-theme="light"] .dock-quantum-bead.active {
     background: #ffffff !important;
     border-color: #6d28d9 !important;
-    box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.82), 0 0 9px 1.5px rgba(124, 58, 237, 0.60), 0 0 16px 2px rgba(124, 58, 237, 0.36) !important;
+    box-shadow: 0 0 3px 0.5px rgba(109, 40, 217, 0.55), 0 0 7px 1px rgba(124, 58, 237, 0.32) !important;
   }
 
   /* Канонический приоритет рубежного ромба (.dot-jewel.milestone) внутри #radar-dots-necklace и .dots-necklace */
@@ -40938,11 +40984,13 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
 
   /* Светлый док и объёмные глазированные кнопки оценки SRS (WCAG AAA) */
   @media (max-width: 640px) {
+    html:not([data-theme="dark"]) body .cards-hub-content .srs-action-dock,
     html[data-theme="light"] body .cards-hub-content .srs-action-dock,
+    html:not([data-theme="dark"]) .cards-hub-content .srs-action-dock,
     html[data-theme="light"] .cards-hub-content .srs-action-dock {
-      background: linear-gradient(180deg, rgba(244, 241, 236, 0.88) 0%, rgba(244, 241, 236, 0.98) 100%) !important;
-      border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
-      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08) !important;
+      background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--paper, #f7f7fc) 88%, transparent) 34%, var(--paper, #f7f7fc) 100%) !important;
+      border-top: none !important;
+      box-shadow: none !important;
     }
   }
   html[data-theme="light"] .fc-rate-btn--again,
@@ -40987,12 +41035,14 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html[data-theme="light"] .card-rating-btn--easy .srs-btn-title {
     color: #3b0764 !important;
   }
+  html:not([data-theme="dark"]) .cards-hub-content .btn-cta-dominant.btn-glass-emerald,
   html[data-theme="light"] .cards-hub-content .btn-cta-dominant.btn-glass-emerald,
+  html:not([data-theme="dark"]) .cards-hub-content .btn-dominant-cta.btn-glass-emerald,
   html[data-theme="light"] .cards-hub-content .btn-dominant-cta.btn-glass-emerald {
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
-    border: 1.5px solid #5b21b6 !important;
-    color: #ffffff !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px -4px rgba(124, 58, 237, 0.42) !important;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.08) 100%) !important;
+    border: 1.5px solid #7c3aed !important;
+    color: #4c1d95 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 16px -4px rgba(109, 40, 217, 0.22) !important;
   }
   /* ============================================================================
      LIGHT THEME GLOBAL AMETHYST & MILK-GLASS SSOT OVERRIDES ("Утренний Шёлк")
@@ -41001,14 +41051,12 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
      ============================================================================ */
   @keyframes amethystSoftBreath {
     0%, 100% {
-      transform: translateZ(0);
-      box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
-      opacity: 0.82;
+      box-shadow: 0 0 2px 0 rgba(124, 58, 237, 0.40), 0 0 5px 0 rgba(139, 92, 246, 0.20);
+      opacity: 0.80;
     }
     50% {
-      transform: translateZ(0);
-      box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.86), 0 0 8px 1.5px rgba(124, 58, 237, 0.65), 0 0 13px 2px rgba(124, 58, 237, 0.38);
-      opacity: 1;
+      box-shadow: 0 0 3px 0.3px rgba(124, 58, 237, 0.62), 0 0 7px 0.6px rgba(139, 92, 246, 0.32);
+      opacity: 0.98;
     }
   }
 
@@ -41022,11 +41070,13 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html:not([data-theme="dark"]) .srs-live-status-dot,
   html[data-theme="light"] .srs-live-status-dot {
     animation-name: amethystSoftBreath !important;
+    will-change: auto !important;
+    transform: none !important;
     contain: layout style;
   }
   html:not([data-theme="dark"]) .tabbar__due-dot,
   html[data-theme="light"] .tabbar__due-dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border-color: #ffffff !important;
     box-shadow: 0 0 4px rgba(124, 58, 237, 0.55) !important;
     animation-name: amethystSoftBreath !important;
@@ -42416,11 +42466,11 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html:not([data-theme="dark"]) .sheet-action-btn--primary,
   html[data-theme="light"] .btn-dock-cta-single,
   html:not([data-theme="dark"]) .btn-dock-cta-single {
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
-    border: 1.5px solid #5b21b6 !important;
-    color: #ffffff !important;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.08) 100%) !important;
+    border: 1.5px solid #7c3aed !important;
+    color: #4c1d95 !important;
     text-shadow: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px -4px rgba(124, 58, 237, 0.42) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 16px -4px rgba(109, 40, 217, 0.22) !important;
   }
   html[data-theme="light"] .dominant-btn:hover,
   html:not([data-theme="dark"]) .dominant-btn:hover,
@@ -42444,10 +42494,10 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html:not([data-theme="dark"]) .sheet-action-btn--primary:hover,
   html[data-theme="light"] .btn-dock-cta-single:hover,
   html:not([data-theme="dark"]) .btn-dock-cta-single:hover {
-    background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%) !important;
-    border-color: #4c1d95 !important;
-    color: #ffffff !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 8px 22px -4px rgba(109, 40, 217, 0.48) !important;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.22) 0%, rgba(109, 40, 217, 0.14) 100%) !important;
+    border-color: #6d28d9 !important;
+    color: #3b0764 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px -4px rgba(109, 40, 217, 0.32) !important;
   }
 
   /* 9. Финальная зачистка зелёных и голубых утечек светлой темы (Аметист SSOT) */
@@ -42588,11 +42638,11 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html:not([data-theme="dark"]) .dot-jewel.bead-active-leading,
   html[data-theme="light"] .dot-jewel.bead-active-leading {
     border-color: #5b21b6 !important;
-    box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.78), 0 0 10px 1.8px rgba(124, 58, 237, 0.58), 0 0 18px 2.2px rgba(91, 33, 182, 0.34) !important;
+    box-shadow: 0 0 3px 0.5px rgba(109, 40, 217, 0.48), 0 0 7px 0.8px rgba(124, 58, 237, 0.30), 0 0 12px 1px rgba(139, 92, 246, 0.16);
   }
   html:not([data-theme="dark"]) .dot-jewel:hover,
   html[data-theme="light"] .dot-jewel:hover {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border-color: #5b21b6 !important;
     box-shadow: 0 0 10px 0 rgba(124, 58, 237, 0.78) !important;
   }
@@ -42604,7 +42654,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html:not([data-theme="dark"]) .dock-quantum-bead.active,
   html[data-theme="light"] .dock-quantum-bead.active {
     border-color: #5b21b6 !important;
-    box-shadow: 0 0 3px 1px rgba(109, 40, 217, 0.82), 0 0 8px 1.5px rgba(124, 58, 237, 0.56) !important;
+    box-shadow: 0 0 3px 0.5px rgba(109, 40, 217, 0.55), 0 0 7px 1px rgba(124, 58, 237, 0.32) !important;
   }
   html:not([data-theme="dark"]) .sub-step-dot.done::after,
   html[data-theme="light"] .sub-step-dot.done::after {
@@ -42618,7 +42668,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
   html:not([data-theme="dark"]) .step-micro-dot.done::after,
   html[data-theme="light"] .step-micro-dot.done::after {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 0.8px solid #5b21b6 !important;
     box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 7px rgba(124, 58, 237, 0.46) !important;
   }
@@ -42635,7 +42685,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
   html:not([data-theme="dark"]) .note-step-bead.done,
   html[data-theme="light"] .note-step-bead.done {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border: 1px solid #5b21b6 !important;
     box-shadow: 0 0 3px 0.8px rgba(109, 40, 217, 0.72), 0 0 6px 1.2px rgba(124, 58, 237, 0.46) !important;
   }
@@ -42653,7 +42703,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
   html:not([data-theme="dark"]) .ti-flat-stage.pro-chapter-box--completed .ti-flat-stage__dot,
   html[data-theme="light"] .ti-flat-stage.pro-chapter-box--completed .ti-flat-stage__dot {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border-color: #5b21b6 !important;
     box-shadow: 0 0 4px rgba(109, 40, 217, 0.60) !important;
   }
@@ -42745,7 +42795,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
 
   :root[data-theme="light"] .dot-jewel.done:hover {
-    background: radial-gradient(circle at 32% 32%, #f5f3ff 0%, #c4b5fd 26%, #7c3aed 62%, #4c1d95 100%) !important;
+    background: radial-gradient(circle at 32% 32%, #c4b5fd 0%, #8b5cf6 24%, #6d28d9 60%, #4c1d95 100%) !important;
     border-color: #6d28d9 !important;
     box-shadow: 0 0 4px 1px rgba(109, 40, 217, 0.80), 0 0 10px 2px rgba(124, 58, 237, 0.55) !important;
   }
@@ -63783,7 +63833,7 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
           ${isZenPhase ? `
           <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;">
             <div style="position:relative;width:116px;height:116px;margin:8px auto 18px;display:flex;align-items:center;justify-content:center;">
-              <div style="position:absolute;inset:0;border-radius:999px;border:2px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.42)' : 'rgba(16,185,129,0.45)'};animation:breathCircle 6s infinite ease-in-out;"></div>
+              <div style="position:absolute;inset:0;border-radius:999px;border:2px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.42)' : 'rgba(16,185,129,0.45)'};--breath-glow-lo:${isLightThemeActive() ? 'rgba(124,58,237,0.26)' : 'rgba(16,185,129,0.30)'};--breath-glow-hi:${isLightThemeActive() ? 'rgba(124,58,237,0.56)' : 'rgba(16,185,129,0.70)'};animation:breathCircle 6s infinite ease-in-out;"></div>
               <div style="width:72px;height:72px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.14)' : 'rgba(16,185,129,0.20)'};border:1.5px solid ${isLightThemeActive() ? '#7c3aed' : '#34d399'};display:flex;align-items:center;justify-content:center;color:${isLightThemeActive() ? '#5b21b6' : '#10b981'};font-weight:700;font-size:0.92rem;box-shadow:0 0 22px ${isLightThemeActive() ? 'rgba(124,58,237,0.24)' : 'rgba(16,185,129,0.35)'};">
                 Вдох
               </div>
@@ -77107,16 +77157,121 @@ function applyRemNoteCardRating(cardKey, grade){
 
 }
 
+function isCardLeechForNote(cardKey){
+  if(!cardKey || typeof state === 'undefined' || !state.cardSrs) return false;
+  const cs = state.cardSrs[cardKey];
+  return Boolean(cs && (Number(cs.lapses) || 0) >= 2);
+}
+
 function hasNoteErrorTrigger(entry){
   if(!entry || typeof entry !== 'object') return false;
-  const fc = Array.isArray(entry.failedCards) ? entry.failedCards.length : 0;
-  const pc = Array.isArray(entry.partialCards) ? entry.partialCards.length : 0;
+  const fc = Array.isArray(entry.failedCards) ? entry.failedCards : [];
   const ft = Array.isArray(entry.failedTasks) ? entry.failedTasks.length : 0;
   const pr = Number(entry.pressure) || 0;
   const pen = Number(entry.penaltyLevel) || 0;
-  return Boolean(entry.errorTriggered || fc > 0 || ft > 0 || pr >= 1.0 || pen > 0 || pc >= 2);
+  const hasLeech = fc.some(isCardLeechForNote);
+  return Boolean(entry.errorTriggered || ft > 0 || pr >= 2.0 || pen > 0 || hasLeech);
 }
 window.hasNoteErrorTrigger = hasNoteErrorTrigger;
+
+function extractSmartMatchTokens(rawText){
+  const stop = new Set([
+    'что','как','для','это','или','при','его','они','все','так','где','чем','про','под','над','без','из','не','на','по','от','до','за','но','да','если','чтобы','когда','можно','нужно','есть','будет','быть','какой','какая','какие','почему','зачем','между','через','после','перед','the','and','for','with','from','that','this','are','was','were','not','can','how','what','why','when','does','into','over','than','then','only','also','code','return','true','false','none'
+  ]);
+  const cleaned = String(rawText || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[`'"()\[\]{}.,:;!?<>+*=\/\\|—–-]+/g, ' ')
+    .toLowerCase();
+  const parts = cleaned.split(/\s+/).filter(w => w.length >= 3 && !stop.has(w));
+  return Array.from(new Set(parts));
+}
+
+function buildNoteRemediationContext(noteId, noteObj){
+  const empty = { focusSteps: [], errorRatio: 0, deckSize: 0 };
+  if(!noteId || typeof state === 'undefined' || !state.noteSrs) return empty;
+  const entry = state.noteSrs[noteId];
+  if(!entry || typeof entry !== 'object') return empty;
+
+  const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards : [];
+  const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards : [];
+  const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks : [];
+  if(failedCards.length === 0 && partialCards.length === 0 && failedTasks.length === 0) return empty;
+
+  let deckSize = 0;
+  try {
+    const linked = (typeof findLinkedSkillAndDeckForNote === 'function') ? findLinkedSkillAndDeckForNote(noteId) : null;
+    if(linked && linked.deckId && typeof ALL_DECKS_COMBINED !== 'undefined' && ALL_DECKS_COMBINED[linked.deckId]){
+      deckSize = (ALL_DECKS_COMBINED[linked.deckId].cards || []).length;
+    }
+  } catch(_e){}
+  const errorRatio = deckSize > 0
+    ? Math.min(1, (failedCards.length + partialCards.length * 0.5) / deckSize)
+    : (failedTasks.length > 0 ? 1 : 0);
+
+  const signalTextBags = [];
+  const pushCardBag = (cardKey) => {
+    const cIdx = String(cardKey || '').indexOf(':');
+    if(cIdx <= 0 || typeof ALL_DECKS_COMBINED === 'undefined') return;
+    const dId = String(cardKey).slice(0, cIdx);
+    const idx = parseInt(String(cardKey).slice(cIdx + 1), 10);
+    const deck = ALL_DECKS_COMBINED[dId];
+    const card = (deck && Array.isArray(deck.cards) && !isNaN(idx)) ? deck.cards[idx] : null;
+    if(card) signalTextBags.push(String(card.q || '') + ' ' + String(card.a || ''));
+  };
+
+  failedCards.forEach(pushCardBag);
+  partialCards.forEach(pushCardBag);
+  failedTasks.forEach(tid => {
+    const tObj = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID) ? IDE_TASKS_BY_ID[Number(tid)] : null;
+    if(tObj) signalTextBags.push(String(tObj.title || tObj.name || '') + ' ' + String(tObj.desc || tObj.prompt || ''));
+  });
+
+  const steps = (noteObj && Array.isArray(noteObj.steps)) ? noteObj.steps : [];
+  const focusStepsSet = new Set();
+  if(steps.length > 1 && signalTextBags.length > 0){
+    const stepCorpus = steps.map((st, idx) => ({
+      idx,
+      titleTokens: new Set(extractSmartMatchTokens(st.pureTitle || st.title || '')),
+      bodyTokens: new Set(extractSmartMatchTokens(st.html || ''))
+    }));
+
+    const stepTotals = new Array(steps.length).fill(0);
+    signalTextBags.forEach(bag => {
+      const tokens = extractSmartMatchTokens(bag);
+      if(tokens.length === 0) return;
+      let bestIdx = -1;
+      let bestScore = 0;
+      stepCorpus.forEach(sc => {
+        let score = 0;
+        tokens.forEach(tok => {
+          if(sc.titleTokens.has(tok)) score += 3.0;
+          else if(sc.bodyTokens.has(tok)) score += 1.0;
+        });
+        stepTotals[sc.idx] += score;
+        if(score > bestScore){
+          bestScore = score;
+          bestIdx = sc.idx;
+        }
+      });
+      if(bestIdx >= 0 && bestScore >= 2.0){
+        focusStepsSet.add(bestIdx);
+      }
+    });
+
+    if(focusStepsSet.size > 2){
+      const ranked = Array.from(focusStepsSet).sort((a, b) => stepTotals[b] - stepTotals[a]).slice(0, 2);
+      focusStepsSet.clear();
+      ranked.forEach(i => focusStepsSet.add(i));
+    }
+  }
+
+  return {
+    focusSteps: Array.from(focusStepsSet).sort((a, b) => a - b),
+    errorRatio: errorRatio,
+    deckSize: deckSize
+  };
+}
+window.buildNoteRemediationContext = buildNoteRemediationContext;
 
 function syncNoteSrsFromCardRating(cardKey, grade){
   if(!cardKey) return;
@@ -77128,14 +77283,46 @@ function syncNoteSrsFromCardRating(cardKey, grade){
   const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
   const g = Number(grade) || 3;
 
+  // Самоисцеление при «Хорошо» (3) и «Легко» (4)
+  if(g >= 3){
+    const entry = state.noteSrs[noteId];
+    if(!entry) return;
+    const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards.filter(k => k !== cardKey) : [];
+    const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards.filter(k => k !== cardKey) : [];
+    const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks.slice() : [];
+    const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.5;
+
+    entry.failedCards = failedCards;
+    entry.partialCards = partialCards;
+    entry.failedTasks = failedTasks;
+    entry.pressure = pressure;
+    entry.lastSignalAt = Date.now();
+
+    const stillTriggered = (pressure >= 2.0) || failedCards.some(isCardLeechForNote) || (failedTasks.length > 0);
+    if(!stillTriggered){
+      entry.errorTriggered = false;
+      entry.penaltyLevel = 0;
+      const fallbackDue = (typeof addDaysToDateKey === 'function')
+        ? addDaysToDateKey(today, Math.max(1, Number(entry.interval) || NOTE_SRS_SCHEDULE[0]))
+        : today;
+      entry.dueDate = (entry.prevDueDate && entry.prevDueDate > today) ? entry.prevDueDate : fallbackDue;
+      delete entry.prevDueDate;
+    }
+    window.__noteSrsStatsMemo = null;
+    return;
+  }
+
   if(g === 1 || g === 2){
     let entry = state.noteSrs[noteId];
+    const futureDefaultDue = (typeof addDaysToDateKey === 'function')
+      ? addDaysToDateKey(today, NOTE_SRS_SCHEDULE[0])
+      : today;
     if(!entry){
       entry = {
         step: 0,
         interval: NOTE_SRS_SCHEDULE[0],
         lastReview: today,
-        dueDate: today,
+        dueDate: futureDefaultDue,
         reviewCount: 1,
         mastered: false,
         pressure: 0,
@@ -77162,25 +77349,27 @@ function syncNoteSrsFromCardRating(cardKey, grade){
       }
     }
 
-    const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.0;
+    const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.5;
     entry.failedCards = failedCards;
     entry.partialCards = partialCards;
     entry.failedTasks = failedTasks;
     entry.pressure = pressure;
     entry.lastSignalAt = Date.now();
 
-    const prevPenalty = Number(entry.penaltyLevel) || 0;
-    if(pressure >= 2.0){
-      if(prevPenalty < 2){
-        entry.step = 0;
-        entry.interval = NOTE_SRS_SCHEDULE[0];
-        entry.penaltyLevel = 2;
+    const isLeech = (g === 1 && isCardLeechForNote(cardKey)) || failedCards.some(isCardLeechForNote);
+    const shouldTrigger = (pressure >= 2.0) || isLeech || (failedTasks.length > 0);
+    if(shouldTrigger){
+      if(!entry.errorTriggered && entry.dueDate && entry.dueDate > today){
+        entry.prevDueDate = entry.dueDate;
       }
-      entry.errorTriggered = true;
-      entry.dueDate = today;
-      entry.mastered = false;
-    } else if(g === 1 || pressure >= 1.0){
-      if(prevPenalty < 1){
+      const prevPenalty = Number(entry.penaltyLevel) || 0;
+      if(pressure >= 2.5 || failedTasks.length > 0){
+        if(prevPenalty < 2){
+          entry.step = 0;
+          entry.interval = NOTE_SRS_SCHEDULE[0];
+          entry.penaltyLevel = 2;
+        }
+      } else if(prevPenalty < 1){
         const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
         entry.step = Math.max(0, curStep - 1);
         entry.interval = NOTE_SRS_SCHEDULE[entry.step];
@@ -77190,6 +77379,7 @@ function syncNoteSrsFromCardRating(cardKey, grade){
       entry.dueDate = today;
       entry.mastered = false;
     }
+    window.__noteSrsStatsMemo = null;
     return;
   }
 }
@@ -77412,8 +77602,19 @@ function viewNotesSrsHub(noteSrsStats){
   const cleanTitle = (curItem && curItem.title) ? curItem.title : 'Конспект теории';
 
   const steps = (curNote.steps && curNote.steps.length > 0) ? curNote.steps : [{ title: cleanTitle, html: '<p>Конспект готов к повторению.</p>' }];
+  const remCtx = (!forcedId && curItem && curItem.noteId && typeof buildNoteRemediationContext === 'function')
+    ? buildNoteRemediationContext(curItem.noteId, curNote)
+    : { focusSteps: [], errorRatio: 0, deckSize: 0 };
+  const isFocusedNoteMode = Boolean(!forcedId && !isFullMode && remCtx.focusSteps.length > 0 && remCtx.focusSteps.length < steps.length);
+  if(isFocusedNoteMode && cardsHubState._autoFocusedNoteId !== curItem.noteId){
+    cardsHubState._autoFocusedNoteId = curItem.noteId;
+    cardsHubState.noteStepIdx = remCtx.focusSteps[0];
+    cardsHubState.noteChunkIdx = 0;
+    cardsHubState.noteCompleted = false;
+  }
   const sIdx = Math.min(Math.max(0, Number(cardsHubState.noteStepIdx) || 0), steps.length - 1);
   const curStep = steps[sIdx] || steps[0];
+  const nextFocusStepIdx = isFocusedNoteMode ? (remCtx.focusSteps.find(idx => idx > sIdx) ?? -1) : -1;
 
   const ladderHTML = NOTE_SRS_SCHEDULE.map((days, idx) => {
     let cls = 'm-bead';
@@ -77480,7 +77681,7 @@ function viewNotesSrsHub(noteSrsStats){
   const curChunkIdx = Math.min(Math.max(0, Number(cardsHubState.noteChunkIdx) || 0), totalChunks - 1);
   const hasMoreChunks = (curChunkIdx + 1 < totalChunks);
 
-  const isLastStep = (sIdx + 1 >= steps.length);
+  const isLastStep = isFocusedNoteMode ? (nextFocusStepIdx < 0) : (sIdx + 1 >= steps.length);
   const isCompleted = isFullMode || (Boolean(cardsHubState.noteCompleted) && isLastStep);
   const progressPct = isCompleted ? 100 : Math.max(10, Math.min(100, Math.round(((sIdx + 1) / steps.length) * 100)));
   const canGoBack = (curChunkIdx > 0 || sIdx > 0);
@@ -77513,7 +77714,8 @@ function viewNotesSrsHub(noteSrsStats){
       finishBtnAttr = 'data-srs-note-chunk-more="1"';
       finishBtnText = 'Дальше';
     } else if(!isLastStep){
-      finishBtnAttr = `data-srs-note-next-step="${sIdx + 1}"`;
+      const targetNextStep = isFocusedNoteMode ? nextFocusStepIdx : (sIdx + 1);
+      finishBtnAttr = `data-srs-note-next-step="${targetNextStep}"`;
       finishBtnText = 'Следующий шаг';
     } else {
       finishBtnAttr = 'data-srs-note-finish="1"';
@@ -78068,6 +78270,7 @@ function advanceToNextSrsNote(){
   cardsHubState.noteStepIdx = 0;
   cardsHubState.noteChunkIdx = 0;
   cardsHubState.noteCompleted = false;
+  cardsHubState._autoFocusedNoteId = null;
   cardsHubState.notePos = 0;
   saveCardsHubPosState();
   render();
@@ -78134,15 +78337,15 @@ function getNoteSpacedRepetitionStats(){
   });
 
   dueNotes.sort((a, b) => {
-
+    const ctxA = (typeof buildNoteRemediationContext === 'function') ? buildNoteRemediationContext(a.noteId, a.noteObj) : { errorRatio: 0 };
+    const ctxB = (typeof buildNoteRemediationContext === 'function') ? buildNoteRemediationContext(b.noteId, b.noteObj) : { errorRatio: 0 };
+    const rA = Number(ctxA.errorRatio) || 0;
+    const rB = Number(ctxB.errorRatio) || 0;
+    if(Math.abs(rB - rA) > 0.001) return rB - rA;
     const pA = Number(a.pressure) || 0;
-
     const pB = Number(b.pressure) || 0;
-
     if(pB !== pA) return pB - pA;
-
     return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0;
-
   });
 
   scheduledNotes.sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0));
@@ -79724,6 +79927,7 @@ toggleTheme = function(){
   runToggle();
 
 };
+window.toggleTheme = toggleTheme;
 
 
 
@@ -79935,6 +80139,7 @@ function openMobileDrawer(){
   document.documentElement.classList.add('mobile-drawer-open');
 
   document.body.appendChild(modal);
+  if(typeof applyThemeIcon === 'function') applyThemeIcon();
   requestAnimationFrame(() => modal.classList.add('is-open'));
 }
 window.openMobileDrawer = openMobileDrawer;
