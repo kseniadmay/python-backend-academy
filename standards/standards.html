@@ -44465,6 +44465,10 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     -webkit-backdrop-filter: none !important;
     overflow: visible !important;
   }
+  .container.cards-hub-container.lesson-monolith-shell.lesson-monolith-shell--wide.mock-monolith-shell.mock-monolith-shell--canvas,
+  html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.lesson-monolith-shell--wide.mock-monolith-shell.mock-monolith-shell--canvas {
+    max-width: 1020px !important;
+  }
   html:not([data-theme="dark"]) .path-pro-wrap,
   html[data-theme="light"] .path-pro-wrap,
   html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
@@ -44478,6 +44482,93 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   .mock-monolith-shell--canvas::after {
     display: none !important;
     content: none !important;
+  }
+
+  /* Десктоп-аура вместо внешней подложки на всех экранах уроков и тренажёров */
+  @media (min-width: 641px) {
+    .container.cards-hub-container:not(.mock-monolith-shell),
+    .cards-hub-container:not(.mock-monolith-shell),
+    .cards-hub-theory:not(.mock-monolith-shell),
+    .cards-hub-container.cards-hub-theory:not(.mock-monolith-shell),
+    .container.cards-hub-container.lesson-monolith-shell:not(.mock-monolith-shell),
+    .container.srs-notes-container,
+    .srs-notes-container,
+    html[data-theme="dark"] .container.cards-hub-container:not(.mock-monolith-shell),
+    html[data-theme="dark"] .cards-hub-theory:not(.mock-monolith-shell),
+    html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell:not(.mock-monolith-shell),
+    html[data-theme="dark"] .srs-notes-container {
+      position: relative !important;
+      box-sizing: border-box !important;
+      max-width: 740px !important;
+      padding: 20px 20px 36px !important;
+      border-radius: 28px !important;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%) !important;
+      background-color: transparent !important;
+      background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%) !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transform: none !important;
+      isolation: auto !important;
+      overflow: visible !important;
+    }
+    .container.cards-hub-container.lesson-monolith-shell.lesson-monolith-shell--wide:not(.mock-monolith-shell),
+    html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.lesson-monolith-shell--wide:not(.mock-monolith-shell) {
+      max-width: 1020px !important;
+    }
+    html:not([data-theme="dark"]) .container.cards-hub-container:not(.mock-monolith-shell),
+    html[data-theme="light"] .container.cards-hub-container:not(.mock-monolith-shell),
+    html:not([data-theme="dark"]) .cards-hub-container:not(.mock-monolith-shell),
+    html[data-theme="light"] .cards-hub-container:not(.mock-monolith-shell),
+    html:not([data-theme="dark"]) .cards-hub-theory:not(.mock-monolith-shell),
+    html[data-theme="light"] .cards-hub-theory:not(.mock-monolith-shell),
+    html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell:not(.mock-monolith-shell),
+    html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell:not(.mock-monolith-shell),
+    html:not([data-theme="dark"]) .srs-notes-container,
+    html[data-theme="light"] .srs-notes-container {
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%) !important;
+      background-color: transparent !important;
+      background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%) !important;
+    }
+    .cards-hub-container:not(.mock-monolith-shell)::before,
+    .cards-hub-container:not(.mock-monolith-shell)::after,
+    .cards-hub-theory:not(.mock-monolith-shell)::before,
+    .cards-hub-theory:not(.mock-monolith-shell)::after,
+    .lesson-monolith-shell:not(.mock-monolith-shell)::before,
+    .lesson-monolith-shell:not(.mock-monolith-shell)::after,
+    .srs-notes-container::before,
+    .srs-notes-container::after {
+      display: none !important;
+      content: none !important;
+    }
+    /* Вложенные контейнеры внутри .mock-monolith-shell--canvas не дублируют ауру */
+    .mock-monolith-shell--canvas .cards-hub-container,
+    .mock-monolith-shell--canvas .cards-hub-theory,
+    html[data-theme="dark"] .mock-monolith-shell--canvas .cards-hub-container,
+    html[data-theme="dark"] .mock-monolith-shell--canvas .cards-hub-theory,
+    html:not([data-theme="dark"]) .mock-monolith-shell--canvas .cards-hub-container,
+    html[data-theme="light"] .mock-monolith-shell--canvas .cards-hub-container,
+    html:not([data-theme="dark"]) .mock-monolith-shell--canvas .cards-hub-theory,
+    html[data-theme="light"] .mock-monolith-shell--canvas .cards-hub-theory {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 0 !important;
+      max-width: 700px !important;
+    }
   }
 
   /* Шапка без оправы: воздушная типографика прямо поверх ауры на всех трёх маршрутных экранах */
@@ -72088,12 +72179,8 @@ function renderTechInterviewLessonHTML(){
         })
       : '';
 
-    const noteGlassStyle = isLight
-      ? 'background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,0.08);'
-      : 'background:rgba(8,12,20,0.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.06);';
-
     bodyHTML = `
-      <div style="${noteGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
+      <div class="ti-lesson-clean-body" style="padding:4px 0;">
         <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
         <div class="scroll-feed feed-container" id="ti-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow:visible;font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">
           ${chunks.slice(0, curChunkIdx + 1).map((ch, ci) => `
@@ -72121,12 +72208,8 @@ function renderTechInterviewLessonHTML(){
           beadsHTML: buildSrsNoteChunkBeadsHTML(step.theoryIdx, step.theoryTotal)
         })
       : '';
-    const chkGlassStyle = isLight
-      ? 'background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,0.08);'
-      : 'background:rgba(8,12,20,0.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.06);';
-
     bodyHTML = `
-      <div style="${chkGlassStyle}border-radius:14px;padding:14px 12px;margin:0 -6px;">
+      <div class="ti-lesson-clean-body" style="padding:4px 0;">
         <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">Чеклист перед карточками</h2>
         <div style="display:flex;flex-direction:column;gap:12px;">
           ${(step.items || []).map(chk => `
@@ -74113,7 +74196,7 @@ function viewMockInterview(){
   const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards'))
     ? techInterviewState.subView
     : 'path';
-  const isCanvasRouteMock = (curTab === 'hr') && ((tiActive && tiSubView === 'path') || (!tiActive && curHrSub === 'path'));
+  const isCanvasRouteMock = (curTab === 'hr') && ((tiActive && (tiSubView === 'path' || tiSubView === 'lesson' || tiSubView === 'cards')) || (!tiActive && curHrSub === 'path'));
 
   const sprintStats = getHrOverallSprintStats();
   const tiHeaderStats = (curTab === 'hr' && tiActive) ? getTechInterviewStats() : null;
