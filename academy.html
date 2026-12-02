@@ -167,7 +167,7 @@
   /* ---------- Frictionless Sidebar Enhancements (Grill-Me Approved) ---------- */
     @media (max-width: 640px) {
     .card-laser {
-      overflow: visible !important;
+      overflow: hidden !important;
       height: auto !important;
       min-height: auto !important;
     }
@@ -1578,10 +1578,19 @@
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.15) !important;
     color: #b45309 !important;
   }
-  [data-theme="light"] .sidebar-deck-cell.cooldown-pill span,
-  [data-theme="light"] .sidebar-deck-cell.cooldown-pill .dazzling-gold-text {
-    color: #b45309 !important;
-    text-shadow: none !important;
+  html:not([data-theme="dark"]) .sidebar-deck-cell.cooldown-pill:not(.optics-dazzling-triumph),
+  html[data-theme="light"] .sidebar-deck-cell.cooldown-pill:not(.optics-dazzling-triumph) {
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42), 0 2px 8px rgba(180, 83, 9, 0.22) !important;
+  }
+  html:not([data-theme="dark"]) .sidebar-deck-cell.cooldown-pill:not(.optics-dazzling-triumph) span,
+  html[data-theme="light"] .sidebar-deck-cell.cooldown-pill:not(.optics-dazzling-triumph) span {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.42) !important;
+  }
+  html:not([data-theme="dark"]) .sidebar-deck-cell.cooldown-pill .dazzling-gold-text,
+  html[data-theme="light"] .sidebar-deck-cell.cooldown-pill .dazzling-gold-text {
+    color: #78350f !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
   }
   .nav-sub-breath-dot {
     width: 7px !important;
@@ -1953,9 +1962,7 @@
 
     .topbar .streak-pill{padding:5px 8px !important;font-size:.80rem !important;}
 
-    .topbar .brand{min-width:0 !important;flex-shrink:1 !important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s ease,transform .1s ease;}
-.topbar .brand:hover{opacity:.85;}
-.topbar .brand:active{transform:scale(.97);}
+    .topbar .brand{min-width:0 !important;flex-shrink:1 !important;cursor:default !important;user-select:none !important;-webkit-tap-highlight-color:transparent;}
 
     /* Anti-collision & zero-overlap layout for Echelon sprint topbars on mobile */
 
@@ -19092,12 +19099,18 @@
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
     touch-action: pan-y !important;
     animation: drawerSlideLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
     box-sizing: border-box !important;
+  }
+  .mobile-side-drawer-panel::-webkit-scrollbar {
+    display: none !important;
   }
 
   @keyframes drawerFadeIn {
@@ -19128,6 +19141,7 @@
   .mobile-side-drawer-panel .card-laser {
     padding: 10px 12px !important;
     margin-bottom: 10px !important;
+    overflow: hidden !important;
   }
   .mobile-side-drawer-panel .card-mission-title {
     font-size: 0.96rem !important;
@@ -37937,6 +37951,39 @@ html[data-theme="light"] .route-stage-card__resume:hover {
   gap: 8px;
   min-width: 0;
 }
+.topbar .brand {
+  margin-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  line-height: 1 !important;
+  cursor: default !important;
+  user-select: none !important;
+}
+.topbar .brand .icon {
+  width: 19px !important;
+  height: 19px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  transform: translateY(0.5px);
+}
+.topbar-menu-btn {
+  margin: 0 !important;
+  line-height: 1 !important;
+  width: 28px !important;
+  height: 32px !important;
+  justify-content: flex-start !important;
+}
+.topbar-menu-btn .icon {
+  width: 21px !important;
+  height: 21px !important;
+  display: block !important;
+  transform: translateY(-0.5px);
+}
+.topbar .topbar-pomo-pill {
+  line-height: 1 !important;
+  margin: 0 !important;
+}
 .topbar-menu-btn {
   display: inline-flex;
   align-items: center;
@@ -40919,20 +40966,30 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     opacity: 1 !important;
   }
 
-  /* Карточка в светлой теме (Молочное матовое стекло + аметистовая вуаль, блик и тень парения) */
+  /* Карточка в светлой теме (Глянцевое кристальное стекло с диагональным бликом и рефракцией) */
+  html:not([data-theme="dark"]) .fc-card-front,
   html[data-theme="light"] .fc-card-front,
+  html:not([data-theme="dark"]) .card-front,
   html[data-theme="light"] .card-front {
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 250, 255, 0.98) 100%) !important;
-    border: 1.5px solid rgba(15, 23, 42, 0.12) !important;
-    box-shadow: inset 0 1.5px 0 #ffffff, 0 18px 38px -10px rgba(49, 20, 102, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+    background:
+      linear-gradient(132deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.44) 30%, rgba(237, 233, 254, 0.42) 56%, rgba(255, 255, 255, 0.56) 78%, rgba(221, 214, 254, 0.46) 100%) !important;
+    border: 1.5px solid rgba(124, 58, 237, 0.20) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.98) !important;
+    border-left: 1.5px solid rgba(255, 255, 255, 0.86) !important;
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.96), inset 0 -2px 6px rgba(124, 58, 237, 0.09), 0 16px 36px -10px rgba(76, 29, 149, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+  html:not([data-theme="dark"]) .fc-card-back,
   html[data-theme="light"] .fc-card-back,
+  html:not([data-theme="dark"]) .card-back,
   html[data-theme="light"] .card-back {
-    background: linear-gradient(165deg, rgba(124, 58, 237, 0.10) 0%, rgba(255, 255, 255, 0.95) 38%, rgba(255, 255, 255, 0.98) 100%) !important;
-    border: 1.5px solid rgba(124, 58, 237, 0.48) !important;
-    box-shadow: inset 0 1.5px 0 #ffffff, 0 20px 42px -10px rgba(59, 25, 120, 0.20), 0 0 28px rgba(124, 58, 237, 0.15) !important;
+    background:
+      linear-gradient(132deg, rgba(255, 255, 255, 0.88) 0%, rgba(245, 243, 255, 0.54) 28%, rgba(237, 233, 254, 0.54) 56%, rgba(221, 214, 254, 0.52) 100%) !important;
+    border: 1.5px solid rgba(124, 58, 237, 0.38) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.98) !important;
+    border-left: 1.5px solid rgba(255, 255, 255, 0.84) !important;
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.96), inset 0 -2px 8px rgba(124, 58, 237, 0.15), 0 18px 40px -10px rgba(76, 29, 149, 0.18), 0 0 24px rgba(124, 58, 237, 0.12) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -40962,12 +41019,30 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   html[data-theme="light"] .fc-card-back .fc-answer-explanation {
     color: #0f172a !important;
   }
+  html:not([data-theme="dark"]) .fc-card-back code:not(pre code):not(.fc-code-primary),
   html[data-theme="light"] .fc-card-back code:not(pre code):not(.fc-code-primary),
+  html:not([data-theme="dark"]) .fc-card-front code:not(pre code):not(.fc-code-primary),
   html[data-theme="light"] .fc-card-front code:not(pre code):not(.fc-code-primary),
+  html:not([data-theme="dark"]) .fc-card code:not(pre code):not(.fc-code-primary),
   html[data-theme="light"] .fc-card code:not(pre code):not(.fc-code-primary) {
     color: #5b21b6 !important;
-    background: #f5f3ff !important;
-    border: 1px solid #c4b5fd !important;
+    background: rgba(124, 58, 237, 0.09) !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 0.1em 0.36em !important;
+    box-shadow: none !important;
+    box-decoration-break: clone !important;
+    -webkit-box-decoration-break: clone !important;
+  }
+  html:not([data-theme="dark"]) .fc-card pre code,
+  html[data-theme="light"] .fc-card pre code,
+  html:not([data-theme="dark"]) #srs-active-card pre code,
+  html[data-theme="light"] #srs-active-card pre code {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
   html[data-theme="light"] .fc-code-capsule,
   html[data-theme="light"] .fc-code-capsule.fc-code-capsule--solo {
@@ -44028,6 +44103,77 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   /* /v189 */
+  /* v193: Единый стиль всех аметистовых CTA-кнопок в светлой теме */
+  html:not([data-theme="dark"]) .dominant-btn,
+  html[data-theme="light"] .dominant-btn,
+  html:not([data-theme="dark"]) .btn-cta-dominant,
+  html[data-theme="light"] .btn-cta-dominant,
+  html:not([data-theme="dark"]) .btn-dominant-cta,
+  html[data-theme="light"] .btn-dominant-cta,
+  html:not([data-theme="dark"]) .btn-glass-emerald,
+  html[data-theme="light"] .btn-glass-emerald,
+  html:not([data-theme="dark"]) .btn-style-glass,
+  html[data-theme="light"] .btn-style-glass,
+  html:not([data-theme="dark"]) #btn-show-answer,
+  html[data-theme="light"] #btn-show-answer,
+  html:not([data-theme="dark"]) #ti-btn-show-answer,
+  html[data-theme="light"] #ti-btn-show-answer,
+  html:not([data-theme="dark"]) .btn-check-solution,
+  html[data-theme="light"] .btn-check-solution,
+  html:not([data-theme="dark"]) .btn-triumph-next,
+  html[data-theme="light"] .btn-triumph-next,
+  html:not([data-theme="dark"]) .linear-cta-btn,
+  html[data-theme="light"] .linear-cta-btn,
+  html:not([data-theme="dark"]) .btn-dock-cta-single,
+  html[data-theme="light"] .btn-dock-cta-single,
+  html:not([data-theme="dark"]) .srs-note-fixed-dock .btn-dock-cta-single,
+  html[data-theme="light"] .srs-note-fixed-dock .btn-dock-cta-single,
+  html:not([data-theme="dark"]) .sheet-action-btn--primary,
+  html[data-theme="light"] .sheet-action-btn--primary,
+  html:not([data-theme="dark"]) .cocoon-focus-cta,
+  html[data-theme="light"] .cocoon-focus-cta,
+  html:not([data-theme="dark"]) .btn-primary,
+  html[data-theme="light"] .btn-primary {
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
+    border: 1.5px solid #5b21b6 !important;
+    color: #ffffff !important;
+    text-shadow: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px rgba(124, 58, 237, 0.26) !important;
+  }
+  html:not([data-theme="dark"]) .dominant-btn:hover,
+  html[data-theme="light"] .dominant-btn:hover,
+  html:not([data-theme="dark"]) .btn-cta-dominant:hover,
+  html[data-theme="light"] .btn-cta-dominant:hover,
+  html:not([data-theme="dark"]) .btn-dominant-cta:hover,
+  html[data-theme="light"] .btn-dominant-cta:hover,
+  html:not([data-theme="dark"]) .btn-glass-emerald:hover,
+  html[data-theme="light"] .btn-glass-emerald:hover,
+  html:not([data-theme="dark"]) .btn-style-glass:hover,
+  html[data-theme="light"] .btn-style-glass:hover,
+  html:not([data-theme="dark"]) #btn-show-answer:hover,
+  html[data-theme="light"] #btn-show-answer:hover,
+  html:not([data-theme="dark"]) #ti-btn-show-answer:hover,
+  html[data-theme="light"] #ti-btn-show-answer:hover,
+  html:not([data-theme="dark"]) .btn-check-solution:hover,
+  html[data-theme="light"] .btn-check-solution:hover,
+  html:not([data-theme="dark"]) .btn-triumph-next:hover,
+  html[data-theme="light"] .btn-triumph-next:hover,
+  html:not([data-theme="dark"]) .linear-cta-btn:hover,
+  html[data-theme="light"] .linear-cta-btn:hover,
+  html:not([data-theme="dark"]) .btn-dock-cta-single:hover,
+  html[data-theme="light"] .btn-dock-cta-single:hover,
+  html:not([data-theme="dark"]) .sheet-action-btn--primary:hover,
+  html[data-theme="light"] .sheet-action-btn--primary:hover,
+  html:not([data-theme="dark"]) .cocoon-focus-cta:hover,
+  html[data-theme="light"] .cocoon-focus-cta:hover,
+  html:not([data-theme="dark"]) .btn-primary:hover,
+  html[data-theme="light"] .btn-primary:hover {
+    background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%) !important;
+    border-color: #4c1d95 !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 18px rgba(109, 40, 217, 0.34) !important;
+  }
+  /* /v193 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -44060,8 +44206,8 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
 
   <aside class="sidebar" id="main-sidebar">
 
-    <!-- Brand Header (Clickable link to Dashboard) -->
-    <a href="#/" class="brand-box-unified" title="Перейти на Дашборд" style="text-decoration:none;display:block;">
+    <!-- Brand Header -->
+    <div class="brand-box-unified" style="display:block;cursor:default;user-select:none;">
       <div class="brand-row-unified" style="margin-bottom:0;align-items:center;">
         <div class="brand-left" style="display:flex;align-items:center;gap:10px;">
           <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44077,7 +44223,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
         </div>
         <span class="level-tag-unified" id="sidebar-level-badge" style="display:none;" aria-hidden="true">Junior 1</span>
       </div>
-    </a>
+    </div>
 
     <!-- Single Dominant CTA: Laser Hero-Action Card -->
     <div id="sidebar-hero-action-container"></div>
@@ -80070,7 +80216,7 @@ function openMobileDrawer(){
     <div class="mobile-side-drawer-panel">
       <!-- Header with Clickable Logo & Level Badge -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);">
-        <a href="#/" onclick="closeMobileDrawer();" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+        <div style="display:flex;align-items:center;gap:10px;cursor:default;user-select:none;">
           <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
             <circle cx="18" cy="6" r="2.2" fill="currentColor"/>
@@ -80081,7 +80227,7 @@ function openMobileDrawer(){
             <div style="font-family:var(--font-d);font-size:1.12rem;font-weight:800;color:var(--ink);line-height:1.15;">Academy</div>
             <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:500;">Python Backend</div>
           </div>
-        </a>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:38px;height:38px;min-width:38px;min-height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,0.04);color:var(--ink-soft);transition:all 0.15s;" onclick="closeMobileDrawer();" aria-label="Закрыть меню" title="Закрыть меню">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -80098,7 +80244,7 @@ function openMobileDrawer(){
       <div style="flex:1 1 auto;min-height:4px;"></div>
 
       <!-- Unified Footer HUD: Pomodoro + Cooldown + Service Row -->
-      <div style="border-top:1px solid rgba(255, 255, 255, 0.06);padding-top:8px;margin-top:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+      <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
         ${buildUnifiedSidebarFootHTML(true)}
       </div>
     </div>
