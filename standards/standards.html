@@ -37497,7 +37497,7 @@ html[data-theme="light"] .hr-rating-grid .kbd-badge {
 }
 .mock-target-time {
   font-family: var(--font-m, monospace);
-  color: #fbbf24;
+  color: var(--amber, #f59e0b);
   font-weight: 700;
 }
 .mock-pct-chip {
@@ -44442,29 +44442,37 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
 
   /* ==========================================================================
-     ЕДИНЫЙ DRY-КАНОН МАРШРУТОВ: «КРИСТАЛЛ» (Глубина слоёв)
+     ЕДИНЫЙ DRY-КАНОН МАРШРУТОВ: «КРИСТАЛЛ 2.0» (Аура Дашборда · Без оправы шапки · Силлабус · Диски · Цифры)
      Про-путь (#/path) · HR-скрининг (#/mock) · Техскрининг (#/mock)
      ========================================================================== */
+  /* Внешняя подложка-аура Дашборда (20px вокруг контента 780px, r=28px, 1-в-1 с .dashboard-container) */
   .path-pro-wrap,
-  .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
-    max-width: 780px !important;
-  }
-
-  /* Подложка=canvas: снимаем внешнюю монолит-подложку в маршрутах скрининга */
   .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
-  html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
-  html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
-  html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
-    background: transparent !important;
+  html[data-theme="dark"] .path-pro-wrap,
+  html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 820px !important;
+    padding: 20px 20px 44px !important;
+    border-radius: 28px !important;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+      radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%) !important;
     background-color: transparent !important;
-    background-image: none !important;
     border: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    padding: 20px 16px 64px !important;
-    border-radius: 0 !important;
     overflow: visible !important;
+  }
+  html:not([data-theme="dark"]) .path-pro-wrap,
+  html[data-theme="light"] .path-pro-wrap,
+  html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas,
+  html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+      radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%) !important;
+    background-color: transparent !important;
   }
   .mock-monolith-shell--canvas::before,
   .mock-monolith-shell--canvas::after {
@@ -44472,11 +44480,19 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     content: none !important;
   }
 
-  /* Шапка=air: лёгкие воздушные шапки прямо на холсте без стеклянного короба */
+  /* Шапка без оправы: воздушная типографика прямо поверх ауры на всех трёх маршрутных экранах */
   .pro-hero-card,
   html[data-theme="dark"] .pro-hero-card,
   html:not([data-theme="dark"]) .pro-hero-card,
-  html[data-theme="light"] .pro-hero-card {
+  html[data-theme="light"] .pro-hero-card,
+  .ti-path-hero-air,
+  html[data-theme="dark"] .ti-path-hero-air,
+  html:not([data-theme="dark"]) .ti-path-hero-air,
+  html[data-theme="light"] .ti-path-hero-air,
+  .mock-monolith-shell--canvas .mock-slim-header,
+  html[data-theme="dark"] .mock-monolith-shell--canvas .mock-slim-header,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-slim-header,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-slim-header {
     background: transparent !important;
     background-image: none !important;
     border: none !important;
@@ -44488,24 +44504,210 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     margin-bottom: 18px !important;
     overflow: visible !important;
   }
-  .ti-path-hero-air {
-    padding: 4px 2px 12px;
-    margin-bottom: 18px;
-  }
   .ti-path-hero-air .ti-path-header {
+    display: flex;
     margin-bottom: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: nowrap;
   }
-  .mock-monolith-shell--canvas .mock-slim-header {
-    padding: 4px 2px 18px;
-    margin-bottom: 14px;
+  .ti-path-header__left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
-  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-track {
-    bottom: 2px !important;
-    left: 2px !important;
-    right: 2px !important;
+  .ti-path-header__right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .ti-event-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 8px 3px 0;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--font-b, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: left;
+    flex-wrap: wrap;
+    transition: color .15s ease, background-color .15s ease, padding .15s ease, border-color .15s ease;
+  }
+  .ti-event-link:hover,
+  .ti-event-link.is-editing {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.09);
+    padding: 3px 9px;
+  }
+  html:not([data-theme="dark"]) .ti-event-link:hover,
+  html[data-theme="light"] .ti-event-link:hover,
+  html:not([data-theme="dark"]) .ti-event-link.is-editing,
+  html[data-theme="light"] .ti-event-link.is-editing {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.09);
+  }
+  .ti-event-link:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: -2px;
+  }
+  html:not([data-theme="dark"]) .ti-event-link:focus-visible,
+  html[data-theme="light"] .ti-event-link:focus-visible {
+    outline-color: #6d28d9;
+  }
+  .ti-event-link__co {
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .ti-event-link:hover .ti-event-link__co {
+    color: var(--ink);
+  }
+  .ti-event-link__sep {
+    opacity: 0.38;
+  }
+  .ti-event-link__date {
+    font-family: var(--font-m, monospace);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--amber, #f59e0b);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  html:not([data-theme="dark"]) .ti-event-link__date,
+  html[data-theme="light"] .ti-event-link__date {
+    color: #b45309;
+  }
+  .ti-event-link__tag {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .ti-event-link__edit {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.52;
+    transition: opacity .15s ease, color .15s ease;
+    flex-shrink: 0;
+  }
+  .ti-event-link:hover .ti-event-link__edit,
+  .ti-event-link.is-editing .ti-event-link__edit {
+    opacity: 1;
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .ti-event-link:hover .ti-event-link__edit,
+  html[data-theme="light"] .ti-event-link:hover .ti-event-link__edit,
+  html:not([data-theme="dark"]) .ti-event-link.is-editing .ti-event-link__edit,
+  html[data-theme="light"] .ti-event-link.is-editing .ti-event-link__edit {
+    color: #6d28d9;
   }
 
-  /* Воздушные текстовые подвкладки в HR-скрининге (без лишних рамок пилюль) */
+  /* Двуцветная спектральная шкала прогресса как в уроках (без белого кончика на краю) */
+  .ti-spectral-track {
+    container-type: inline-size;
+    position: relative;
+    margin-top: 14px;
+    height: 4px;
+    width: 100%;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: visible;
+  }
+  html:not([data-theme="dark"]) .ti-spectral-track,
+  html[data-theme="light"] .ti-spectral-track {
+    background: rgba(15, 23, 42, 0.10);
+  }
+  .ti-spectral-glow,
+  .ti-spectral-fill {
+    background: linear-gradient(90deg, #e11d48 0%, #f43f5e 30%, #10b981 74%, #34d399 100%);
+    background-size: 100cqw 100%;
+    background-position: left top;
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.22, 1, .36, 1);
+  }
+  html:not([data-theme="dark"]) .ti-spectral-glow,
+  html[data-theme="light"] .ti-spectral-glow,
+  html:not([data-theme="dark"]) .ti-spectral-fill,
+  html[data-theme="light"] .ti-spectral-fill {
+    background: linear-gradient(90deg, #d97706 0%, #f59e0b 32%, #7c3aed 78%, #6d28d9 100%);
+    background-size: 100cqw 100%;
+    background-position: left top;
+  }
+  .ti-spectral-glow {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: calc(100% + 2px);
+    filter: blur(3px);
+    opacity: 0.56;
+    pointer-events: none;
+  }
+  .ti-spectral-glow::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0;
+    border-radius: 99px;
+    background: inherit;
+    background-size: inherit;
+    background-position: inherit;
+    filter: blur(6px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  html:not([data-theme="dark"]) .ti-spectral-glow,
+  html[data-theme="light"] .ti-spectral-glow {
+    opacity: 0.46;
+  }
+  html:not([data-theme="dark"]) .ti-spectral-glow::after,
+  html[data-theme="light"] .ti-spectral-glow::after {
+    opacity: 0.34;
+  }
+  .ti-spectral-fill {
+    position: relative;
+    height: 100%;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .pro-echelon-bar {
+    margin-bottom: 13px !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .mock-mode-tabs {
+    flex: 1 !important;
+    min-width: 0 !important;
+    gap: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    scroll-snap-type: inline proximity;
+  }
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-slim-header .mock-mode-tabs,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-slim-header .mock-mode-tabs {
+    border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .mock-context-bar {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    width: auto !important;
+  }
+
+  /* Воздушные текстовые подвкладки в HR-скрининге (внутри разделов) */
   .mock-monolith-shell--canvas .mock-subtabs-bar {
     gap: 18px;
     padding: 0 2px;
@@ -44523,84 +44725,104 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     border-radius: 0 !important;
     padding: 6px 0 9px !important;
     color: var(--ink-muted);
+    font-weight: 600;
   }
   .mock-monolith-shell--canvas .mock-subtab-btn:hover {
     color: var(--ink);
   }
   .mock-monolith-shell--canvas .mock-subtab-btn.active {
     color: var(--ink) !important;
-    font-weight: 700;
   }
   .mock-monolith-shell--canvas .mock-subtab-btn.active::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
+    inset: auto 0 0 0;
+    border-block-end: 2px solid #34d399;
     border-radius: 2px;
-    background: #34d399;
   }
   html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-subtab-btn.active::after,
   html[data-theme="light"] .mock-monolith-shell--canvas .mock-subtab-btn.active::after {
-    background: #7c3aed;
+    border-block-end-color: #6d28d9;
   }
 
-  /* БАЗОВАЯ ГЕОМЕТРИЯ КАРТОЧЕК ЭТАПОВ/ГЛАВ (устраняет двойной padding .ti-flat-stage) */
+  /* БАЗОВАЯ ГЕОМЕТРИЯ КАРТОЧЕК ЭТАПОВ/ГЛАВ (3 честных состояния, Zero Blur в стиле Дашборда) */
   .pro-chapter-box.route-stage-card,
   .pro-chapter-box.route-stage-card.ti-flat-stage,
   .pro-chapter-box.route-stage-card.ti-flat-stage.pro-chapter-box--active {
     position: relative;
     padding: 0 !important;
     border-radius: 16px !important;
-    margin-bottom: 12px;
-    transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    margin-bottom: 12px !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
   }
 
-  /* УРОВЕНЬ 1 — ПЕРИФЕРИЯ (закрытые этапы): тихое дымчатое стекло 0.28 / 0.30 */
-  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active) {
-    background: rgba(16, 21, 30, 0.28) !important;
+  /* УРОВЕНЬ 1 — ПЕРИФЕРИЯ (любой закрытый этап, в т.ч. свёрнутый активный): компактное стекло r=16 */
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open) {
+    background: rgba(16, 21, 30, 0.34) !important;
     border: 1px solid rgba(255, 255, 255, 0.065) !important;
     box-shadow: none !important;
   }
-  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover {
-    background: rgba(16, 21, 30, 0.44) !important;
-    border-color: rgba(255, 255, 255, 0.13) !important;
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):hover {
+    background: rgba(16, 21, 30, 0.50) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
   }
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active),
-  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active) {
-    background: rgba(255, 255, 255, 0.30) !important;
-    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open),
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open) {
+    background: rgba(255, 255, 255, 0.42) !important;
+    border: 1px solid rgba(15, 23, 42, 0.07) !important;
     box-shadow: none !important;
   }
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover,
-  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):hover {
-    background: rgba(255, 255, 255, 0.52) !important;
-    border-color: rgba(15, 23, 42, 0.12) !important;
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):hover {
+    background: rgba(255, 255, 255, 0.64) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
   }
+
+  /* Завершённый закрытый этап (100%): деликатный изумрудный/аметистовый тинт */
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-color: rgba(52, 211, 153, 0.18) !important;
+  }
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open):hover {
+    background: rgba(16, 185, 129, 0.10) !important;
+    border-color: rgba(52, 211, 153, 0.32) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open),
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) {
+    background: rgba(124, 58, 237, 0.055) !important;
+    border-color: rgba(124, 58, 237, 0.18) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open):hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open):hover {
+    background: rgba(124, 58, 237, 0.09) !important;
+    border-color: rgba(124, 58, 237, 0.30) !important;
+  }
+
   /* Компактность периферии: скрываем длинный подзаголовок у закрытых этапов */
   .pro-chapter-box.route-stage-card:not(.is-open) .route-stage-card__sub {
     display: none;
   }
 
-  /* УРОВЕНЬ 2 — ФОКУС (открытый или активный этап): возвышенное стекло 0.62 / 0.66 + верхний луч */
+  /* УРОВЕНЬ 2 — ФОКУС (только открытый этап .is-open): возвышенное стекло Zero Blur */
   .pro-chapter-box.route-stage-card.is-open,
-  .pro-chapter-box.route-stage-card.pro-chapter-box--active {
+  .pro-chapter-box.route-stage-card.ti-flat-stage.is-open {
     border-radius: 20px !important;
-    margin-bottom: 14px;
+    margin-bottom: 14px !important;
   }
   html[data-theme="dark"] .pro-chapter-box.route-stage-card.is-open,
-  html[data-theme="dark"] .pro-chapter-box.route-stage-card.pro-chapter-box--active {
-    background: rgba(18, 24, 35, 0.62) !important;
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.ti-flat-stage.is-open {
+    background: rgba(18, 24, 35, 0.68) !important;
     border: 1px solid rgba(255, 255, 255, 0.11) !important;
     border-top-color: rgba(255, 255, 255, 0.22) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px -14px rgba(0, 0, 0, 0.60) !important;
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.is-open,
   html[data-theme="light"] .pro-chapter-box.route-stage-card.is-open,
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--active,
-  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--active {
-    background: rgba(255, 255, 255, 0.66) !important;
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage.is-open,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage.is-open {
+    background: rgba(255, 255, 255, 0.74) !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     border-top-color: rgba(255, 255, 255, 0.96) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 16px 38px -14px rgba(15, 23, 42, 0.11) !important;
@@ -44616,62 +44838,124 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     height: 1px;
     pointer-events: none;
     z-index: 2;
-    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.72), transparent);
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--active::before,
   html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--active::before {
-    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.55), transparent);
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.58), transparent);
   }
 
-  /* Кнопка=none: скрываем дублирующую кнопку в шапках этапов/глав */
+  /* Режим «Без CTA»: скрываем дублирующую кнопку в шапках этапов/глав */
   .pro-chapter-box.route-stage-card .route-stage-card__beads-row,
   .pro-chapter-box.route-stage-card .route-stage-card__resume {
     display: none !important;
   }
 
-  /* Полировка 2: ювелирные маркеры в строках (без кнопок плеера ▶) + ровный левый край */
-  .pro-chapter-box.route-stage-card .pro-lesson-row {
-    padding: 10px 12px !important;
-    margin: 0 !important;
-    border-radius: 12px !important;
-    gap: 12px !important;
-    border: 1px solid transparent;
+  /* ================= СИЛЛАБУС + ОПТИЧЕСКИЕ ДИСКИ ================= */
+  .pro-chapter-box.route-stage-card .route-stage-card__header {
+    padding: 14px 22px !important;
   }
+  .pro-chapter-box.route-stage-card.is-open .route-stage-card__header {
+    padding: 18px 22px 15px !important;
+  }
+  .pro-chapter-box.route-stage-card .route-stage-card__sub {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-list {
+    padding: 8px 10px 10px !important;
+    gap: 3px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(0, 0, 0, 0.14);
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-list,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-list {
+    border-top-color: rgba(15, 23, 42, 0.08) !important;
+    background: rgba(15, 23, 42, 0.024);
+  }
+
+  .pro-chapter-box.route-stage-card .pro-lesson-row {
+    position: relative;
+    padding: 11px 12px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+    gap: 13px !important;
+    border: 1px solid transparent !important;
+    transition: background-color .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row + .pro-lesson-row {
+    border-top: 1px solid transparent !important;
+    border-top-left-radius: 11px !important;
+    border-top-right-radius: 11px !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row:hover {
+    background: rgba(255, 255, 255, 0.045) !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row:hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row:hover {
+    background: rgba(15, 23, 42, 0.035) !important;
+  }
+
+  /* Текущая активная строка (строго 1 на весь экран) */
   .pro-chapter-box.route-stage-card .pro-lesson-row--active {
-    border-color: rgba(52, 211, 153, 0.24) !important;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0.03) 100%) !important;
+    border-color: rgba(52, 211, 153, 0.26) !important;
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row--active,
   html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row--active {
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.09) 0%, rgba(124, 58, 237, 0.02) 100%) !important;
     border-color: rgba(124, 58, 237, 0.24) !important;
   }
+
+  /* Левая колонка маркеров 22px: единая вертикальная ось и единый калибр 22x22 для ✓, • и 01.. */
   .pro-chapter-box.route-stage-card .pro-lesson-status-icon {
-    width: 24px !important;
-    height: 24px !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    flex: 0 0 22px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
   .pro-chapter-box.route-stage-card .pro-icon-done {
-    width: 24px !important;
-    height: 24px !important;
-    border-radius: 8px !important;
-    background: rgba(16, 185, 129, 0.12) !important;
-    border: none !important;
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(52, 211, 153, 0.36) !important;
     box-shadow: none !important;
     color: #34d399 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-done,
   html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-done {
     background: rgba(124, 58, 237, 0.10) !important;
+    border: 1px solid rgba(124, 58, 237, 0.32) !important;
     color: #6d28d9 !important;
   }
   .pro-chapter-box.route-stage-card .pro-icon-active {
-    width: 24px !important;
-    height: 24px !important;
+    width: 22px !important;
+    height: 22px !important;
     padding: 0 !important;
     font-size: 0 !important;
-    background: transparent !important;
-    border: none !important;
+    border-radius: 50% !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1.5px solid #34d399 !important;
     box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
-  /* Единая дышащая точка активности (1-в-1 с .nav-sub-breath-dot из сайдбара, DRY) */
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-active,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-active {
+    background: rgba(124, 58, 237, 0.10) !important;
+    border: 1.5px solid #6d28d9 !important;
+  }
+  /* Единая дышащая точка активности (1-в-1 с .nav-sub-breath-dot из сайдбара, строго без scale и без волны) */
   .pro-chapter-box.route-stage-card .pro-icon-active::after,
   .pro-chapter-box.route-stage-card .route-stage-card__dot {
     content: '';
@@ -44689,7 +44973,6 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     contain: layout style;
     isolation: isolate;
     will-change: opacity, box-shadow;
-    animation: emeraldSoftBreath 2.6s infinite ease-in-out !important;
     transform: translateZ(0);
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-active::after,
@@ -44700,53 +44983,144 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     border: 0.8px solid #6d28d9;
     box-shadow: 0 0 2.5px 0.6px rgba(109, 40, 217, 0.72), 0 0 5px 1px rgba(124, 58, 237, 0.48), 0 0 8px 1.2px rgba(124, 58, 237, 0.28);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .pro-chapter-box.route-stage-card .pro-icon-active::after,
+    .pro-chapter-box.route-stage-card .route-stage-card__dot {
+      animation: emeraldSoftBreath 2.6s infinite ease-in-out !important;
+    }
+  }
+  /* Доступный шаг в Силлабусе: тонкий оптический круг 22x22 с моноширинным индексом 01.. */
   .pro-chapter-box.route-stage-card .pro-icon-unlocked {
-    width: 24px !important;
-    height: 24px !important;
+    width: 22px !important;
+    height: 22px !important;
     padding: 0 !important;
-    font-size: 0 !important;
-    background: transparent !important;
-    border: none !important;
+    border-radius: 50% !important;
+    font-family: var(--font-m, monospace) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 0.66rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    color: var(--ink-muted) !important;
+    opacity: 0.88;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: color .15s ease, opacity .15s ease, border-color .15s ease;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-icon-unlocked,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-icon-unlocked {
+    background: rgba(15, 23, 42, 0.02) !important;
+    border-color: rgba(15, 23, 42, 0.15) !important;
   }
   .pro-chapter-box.route-stage-card .pro-icon-unlocked::after {
-    content: '›';
-    font-size: 16px;
-    line-height: 1;
-    color: var(--ink-muted);
-    opacity: 0.45;
+    content: none !important;
+    display: none !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-icon-unlocked {
+    color: var(--ink) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    opacity: 1;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-icon-unlocked,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-icon-unlocked {
+    border-color: rgba(109, 40, 217, 0.34) !important;
   }
 
-  /* Полировка 3: лёгкая шапка без мусорного мета-бейджа + единая тонкая полоса 3px */
+  /* Тег типа шага силлабуса (Конспект / Теория / Карточки / IDE / Тренажёр / STAR) */
+  .route-kind-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-m, monospace);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--ink-muted);
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  html:not([data-theme="dark"]) .route-kind-tag,
+  html[data-theme="light"] .route-kind-tag {
+    background: rgba(15, 23, 42, 0.045);
+    border-color: rgba(15, 23, 42, 0.09);
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row--active .route-kind-tag {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.34);
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row--active .route-kind-tag,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row--active .route-kind-tag {
+    background: rgba(124, 58, 237, 0.10);
+    border-color: rgba(124, 58, 237, 0.32);
+    color: #6d28d9;
+  }
+
+  /* Правый хвост строки: счётчик (с честным аметистом в светлой теме) + тихий шеврон › */
+  .pro-chapter-box.route-stage-card .pro-lesson-tail {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+    transition: transform .16s ease;
+  }
+  .pro-chapter-box.route-stage-card .pro-stat-chip {
+    font-family: var(--font-m, monospace) !important;
+    font-size: 0.73rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--ink-muted) !important;
+    white-space: nowrap !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-stat-chip--partial {
+    color: var(--ink) !important;
+  }
+  .pro-chapter-box.route-stage-card .pro-stat-chip--done {
+    color: #34d399 !important;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-stat-chip--done,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-stat-chip--done {
+    color: #6d28d9 !important;
+  }
+  .pro-lesson-chev {
+    font-size: 0.92rem;
+    line-height: 1;
+    color: var(--ink-muted);
+    opacity: 0.40;
+    transition: opacity .15s ease, color .15s ease;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-lesson-chev,
+  .pro-chapter-box.route-stage-card .pro-lesson-row--active .pro-lesson-chev {
+    opacity: 0.90;
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-lesson-chev,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-lesson-chev,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row--active .pro-lesson-chev,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row--active .pro-lesson-chev {
+    color: #6d28d9;
+  }
+
+  /* Шапка без мета-бейджа + единая тонкая полоса 3px с воздухом */
   .pro-hero-card .pro-hero-meta {
     display: none !important;
   }
   .pro-hero-card .pro-hero-progress-track,
   .ti-path-hero-air .pro-hero-progress-track,
-  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-track {
+  .mock-monolith-shell--canvas .pro-hero-progress-track {
     height: 3px !important;
-  }
-  .mock-monolith-shell--canvas .mock-slim-header .srs-header-progress-fill-echelon {
-    box-shadow: none !important;
+    margin-top: 12px !important;
+    margin-bottom: 0 !important;
   }
 
-  /* Полировка 4: плотный ритм строк + живой hover-шеврон + единая ось 22px + ложе списка + тихие закрытые заголовки */
-  .pro-chapter-box.route-stage-card .route-stage-card__header {
-    padding: 14px 22px !important;
-  }
-  .pro-chapter-box.route-stage-card.is-open .route-stage-card__header,
-  .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__header {
-    padding: 18px 22px 16px !important;
-  }
-  .pro-chapter-box.route-stage-card .pro-lesson-list {
-    padding: 8px 10px 10px !important;
-    gap: 4px !important;
-    background: rgba(0, 0, 0, 0.16);
-  }
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-list,
-  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-list {
-    background: rgba(15, 23, 42, 0.024);
-  }
+  /* Тихие заголовки закрытых этапов + живой hover-шеврон */
   .pro-chapter-box.route-stage-card:not(.is-open):not(.pro-chapter-box--active):not(.pro-chapter-box--completed) .route-stage-card__title {
     color: var(--ink-soft);
     font-weight: 600;
@@ -44756,45 +45130,50 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     color: var(--ink);
   }
   .pro-chapter-box.route-stage-card .route-stage-card__chev {
-    transition: transform .18s ease;
+    transition: transform .18s ease, opacity .18s ease;
   }
-  .pro-chapter-box.route-stage-card:not(.is-open):hover .route-stage-card__chev {
+  .pro-chapter-box.route-stage-card:not(.is-open):hover .route-stage-card__chev:not(.route-stage-card__chev--svg) {
     transform: translateX(3px);
+    opacity: 0.85;
   }
-
-  /* Воздушные режимы в шапке HR-скрининга (Скрининг / Live-Coding / STAR) */
-  .mock-monolith-shell--canvas .mock-mode-tabs {
-    gap: 18px !important;
+  .pro-chapter-box.route-stage-card .route-stage-card__chev--svg {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px;
+    height: 16px;
+    opacity: 0.72;
+    transform: rotate(0deg) !important;
+    transition: transform .2s ease, opacity .15s ease !important;
   }
-  .mock-monolith-shell--canvas .mock-mode-btn {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 4px 0 !important;
-    border-radius: 0 !important;
-    font-size: 0.96rem;
+  .pro-chapter-box.route-stage-card.is-open .route-stage-card__chev--svg {
+    transform: rotate(180deg) !important;
+    opacity: 0.95;
+  }
+  .pro-chapter-box.route-stage-card:hover .route-stage-card__chev--svg {
+    opacity: 1;
+  }
+  .ti-event-link__cal {
+    display: inline-flex;
+    align-items: center;
     color: var(--ink-muted);
+    opacity: 0.82;
+    flex-shrink: 0;
   }
-  .mock-monolith-shell--canvas .mock-mode-btn:hover {
-    background: transparent !important;
+  .ti-event-link:hover .ti-event-link__cal,
+  .ti-event-link.is-editing .ti-event-link__cal {
     color: var(--ink);
-  }
-  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
-  .mock-monolith-shell--canvas .mock-mode-btn.active {
-    background: transparent !important;
-    border: none !important;
-    color: var(--ink) !important;
-    font-size: 1.12rem;
-    font-weight: 800;
+    opacity: 1;
   }
 
-  /* Табы выбора эшелонов в Про-пути: «Воздушная линия» на десктопе (>=641px), шторка на мобилке (<=640px) */
+  /* Воздушные табы без layout shift (единый font-size и font-weight, border-block-end на ::after) */
   .pro-echelon-tabs {
     display: flex;
     align-items: center;
     gap: 18px;
     overflow-x: auto;
     scrollbar-width: none;
+    scroll-snap-type: inline proximity;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     margin: 10px 0 12px;
   }
@@ -44805,43 +45184,62 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   html[data-theme="light"] .pro-echelon-tabs {
     border-bottom-color: rgba(15, 23, 42, 0.08);
   }
-  .pro-echelon-tab-btn {
-    position: relative;
-    flex: none;
-    padding: 7px 0 10px;
-    font-family: var(--font-b, sans-serif);
-    font-size: 0.80rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-    background: transparent;
-    border: none;
+  .pro-echelon-tab-btn,
+  .mock-monolith-shell--canvas .mock-mode-btn {
+    position: relative !important;
+    flex: none !important;
+    scroll-snap-align: start;
+    padding: 7px 0 10px !important;
+    font-family: var(--font-b, sans-serif) !important;
+    font-size: 0.81rem !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    color: var(--ink-muted) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     cursor: pointer;
     white-space: nowrap;
     transition: color .15s ease;
   }
-  .pro-echelon-tab-btn:hover {
-    color: var(--ink);
+  .pro-echelon-tab-btn:hover,
+  .mock-monolith-shell--canvas .mock-mode-btn:hover {
+    color: var(--ink) !important;
+    background: transparent !important;
   }
-  .pro-echelon-tab-btn.is-active {
-    color: var(--ink);
-    font-weight: 700;
+  .pro-echelon-tab-btn[aria-selected="true"],
+  .pro-echelon-tab-btn.is-active,
+  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
+  .mock-monolith-shell--canvas .mock-mode-btn.active {
+    color: var(--ink) !important;
+    background: transparent !important;
+    border: none !important;
   }
-  .pro-echelon-tab-btn.is-active::after {
+  .pro-echelon-tab-btn[aria-selected="true"]::after,
+  .pro-echelon-tab-btn.is-active::after,
+  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"]::after,
+  .mock-monolith-shell--canvas .mock-mode-btn.active::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
+    inset: auto 0 -1px 0;
+    border-block-end: 2px solid #34d399;
     border-radius: 2px;
-    background: #34d399;
   }
+  html:not([data-theme="dark"]) .pro-echelon-tab-btn[aria-selected="true"]::after,
+  html[data-theme="light"] .pro-echelon-tab-btn[aria-selected="true"]::after,
   html:not([data-theme="dark"]) .pro-echelon-tab-btn.is-active::after,
-  html[data-theme="light"] .pro-echelon-tab-btn.is-active::after {
-    background: #7c3aed;
+  html[data-theme="light"] .pro-echelon-tab-btn.is-active::after,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"]::after,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"]::after,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-mode-btn.active::after,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-mode-btn.active::after {
+    border-block-end-color: #6d28d9;
   }
-  /* Единый стеклянный чип в шапке (🎮 Змейка, ⚡ N карточек, 🎯 Целевая компания в HR) */
+
+  /* Единый стеклянный чип в шапке (🎮 Змейка, мобильный выбор эшелона, ⚡ N карточек, 🎯 Компания) */
   .pro-hero-card .path-mode-btn,
+  .pro-hero-card .pro-echelon-mobile-pill,
   .ti-path-hero-air .ti-blitz-chip,
   .mock-monolith-shell--canvas .mock-context-company {
     display: inline-flex !important;
@@ -44849,64 +45247,108 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     gap: 6px !important;
     height: 30px !important;
     padding: 0 12px !important;
+    margin: 0 !important;
     border-radius: 999px !important;
+    font-family: var(--font-b, sans-serif) !important;
     font-size: 0.75rem !important;
     font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
     line-height: 1 !important;
     background: rgba(255, 255, 255, 0.055) !important;
     border: 1px solid rgba(255, 255, 255, 0.11) !important;
     color: #e2e8f0 !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
-    transition: background .16s ease, border-color .16s ease !important;
+    transition: background-color .16s ease, border-color .16s ease !important;
   }
   .pro-hero-card .path-mode-btn:hover,
+  .pro-hero-card .pro-echelon-mobile-pill:hover,
   .ti-path-hero-air .ti-blitz-chip:hover,
   .mock-monolith-shell--canvas .mock-context-company:hover {
     background: rgba(255, 255, 255, 0.10) !important;
     border-color: rgba(255, 255, 255, 0.20) !important;
+    transform: none !important;
   }
   html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn,
   html[data-theme="light"] .pro-hero-card .path-mode-btn,
+  html:not([data-theme="dark"]) .pro-hero-card .pro-echelon-mobile-pill,
+  html[data-theme="light"] .pro-hero-card .pro-echelon-mobile-pill,
   html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip,
   html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip,
   html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-context-company,
   html[data-theme="light"] .mock-monolith-shell--canvas .mock-context-company {
-    background: rgba(255, 255, 255, 0.58) !important;
+    background: rgba(255, 255, 255, 0.62) !important;
     border: 1px solid rgba(15, 23, 42, 0.10) !important;
     color: #1e293b !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
   }
   html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn:hover,
   html[data-theme="light"] .pro-hero-card .path-mode-btn:hover,
+  html:not([data-theme="dark"]) .pro-hero-card .pro-echelon-mobile-pill:hover,
+  html[data-theme="light"] .pro-hero-card .pro-echelon-mobile-pill:hover,
   html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip:hover,
   html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip:hover,
   html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-context-company:hover,
   html[data-theme="light"] .mock-monolith-shell--canvas .mock-context-company:hover {
-    background: rgba(255, 255, 255, 0.85) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
     border-color: rgba(15, 23, 42, 0.18) !important;
   }
 
-  /* Симметричная шапка HR: режимы слева, чип компании справа */
-  .mock-monolith-shell--canvas .mock-slim-header {
-    align-items: center !important;
-    justify-content: space-between !important;
+  /* Чипы шапки маршрутов (36 карточек в Техскрининге и Змейка в Про-пути): утверждённый стиль Тинт */
+  .ti-path-hero-air .ti-blitz-chip,
+  html[data-theme="dark"] .ti-path-hero-air .ti-blitz-chip,
+  .pro-hero-card .path-mode-btn,
+  html[data-theme="dark"] .pro-hero-card .path-mode-btn {
+    height: 36px !important;
+    padding: 0 13px !important;
+    border-radius: 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    background: rgba(52, 211, 153, 0.11) !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    color: #34d399 !important;
+    box-shadow: none !important;
   }
-  .mock-monolith-shell--canvas .mock-slim-header .mock-mode-tabs {
-    order: 1 !important;
+  .ti-path-hero-air .ti-blitz-chip:hover,
+  html[data-theme="dark"] .ti-path-hero-air .ti-blitz-chip:hover,
+  .pro-hero-card .path-mode-btn:hover,
+  html[data-theme="dark"] .pro-hero-card .path-mode-btn:hover {
+    background: rgba(52, 211, 153, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.52) !important;
   }
-  .mock-monolith-shell--canvas .mock-slim-header .mock-context-bar {
-    order: 2 !important;
-    width: auto !important;
-    margin-bottom: 0 !important;
+  html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip,
+  html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip,
+  html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn,
+  html[data-theme="light"] .pro-hero-card .path-mode-btn {
+    background: rgba(109, 40, 217, 0.10) !important;
+    border: 1px solid rgba(109, 40, 217, 0.32) !important;
+    color: #6d28d9 !important;
+    box-shadow: none !important;
+  }
+  html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip:hover,
+  html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip:hover,
+  html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn:hover,
+  html[data-theme="light"] .pro-hero-card .path-mode-btn:hover {
+    background: rgba(109, 40, 217, 0.16) !important;
+    border-color: rgba(109, 40, 217, 0.48) !important;
+  }
+  .mock-monolith-shell--canvas .mock-slim-header .ti-path-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: nowrap;
   }
 
-  /* Плавное раскрытие аккордеона (Motion Choreography) */
+  /* Плавное раскрытие аккордеона (Motion Choreography с уважением reduced-motion) */
   @keyframes crystalListReveal {
-    from { opacity: 0; transform: translateY(-5px); }
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .pro-chapter-box.route-stage-card .pro-lesson-list {
-    animation: crystalListReveal .22s cubic-bezier(0.16, 1, 0.3, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    .pro-chapter-box.route-stage-card .pro-lesson-list {
+      animation: crystalListReveal .20s cubic-bezier(0.16, 1, 0.3, 1);
+    }
   }
 
   /* Плавающий маяк «⚡ К уроку» в стиле Кристалл (тёмная + светлая темы) */
@@ -44926,13 +45368,13 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 28px -8px rgba(15, 23, 42, 0.14) !important;
   }
 
-  /* Минус лишний ярус в шапке Про-пути на десктопе: табы эшелонов + Змейка в одной строке */
+  /* Верхняя навигационная строка (табы + правый стеклянный чип) */
   .pro-echelon-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 13px;
   }
   .pro-echelon-bar .pro-echelon-tabs {
     flex: 1;
@@ -44948,15 +45390,22 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   @media (max-width: 640px) {
-    .pro-echelon-bar,
-    .pro-echelon-tabs {
+    .pro-hero-card .pro-echelon-bar,
+    .pro-hero-card .pro-echelon-tabs {
       display: none !important;
+    }
+    .pro-hero-card .pro-hero-top--has-tabs {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      margin-bottom: 12px !important;
     }
   }
 
-  /* Тизер-мост «Следующий шаг» внизу HR-скрининга (отличается от обычных этапов) */
+  /* Тизер-мост «Следующий шаг» внизу HR-скрининга */
   html[data-theme="dark"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards {
-    margin-top: 16px;
+    margin-top: 16px !important;
     background: rgba(255, 255, 255, 0.02) !important;
     border: 1px dashed rgba(255, 255, 255, 0.14) !important;
     box-shadow: none !important;
@@ -44969,7 +45418,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards,
   html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards {
-    margin-top: 16px;
+    margin-top: 16px !important;
     background: rgba(15, 23, 42, 0.018) !important;
     border: 1px dashed rgba(15, 23, 42, 0.16) !important;
     box-shadow: none !important;
@@ -44985,7 +45434,10 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     display: block !important;
   }
   .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__stat {
-    color: var(--emerald, #34d399) !important;
+    color: #34d399 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     transition: transform .18s ease;
   }
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage--all-cards .route-stage-card__stat,
@@ -44996,15 +45448,16 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     transform: translateX(4px);
   }
 
-  /* UX/UI Аудит: 2. Лестница шрифтов (H1 23px > H2 17px > H3 15px > строка 14px) */
+  /* Лестница шрифтов (H1 1.45rem > H2 1.06rem > H3 0.96rem > строка 0.88rem) */
   .pro-hero-card .pro-hero-title,
   .ti-path-hero-air .ti-path-header__title,
-  .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
-  .mock-monolith-shell--canvas .mock-mode-btn.active {
+  .mock-monolith-shell--canvas .pro-hero-title {
+    margin: 0 !important;
     font-size: 1.45rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.028em !important;
     line-height: 1.18 !important;
+    color: var(--ink) !important;
   }
   .pro-hero-title-row {
     display: flex;
@@ -45015,6 +45468,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   .pro-hero-echelon-stat {
     font-family: var(--font-m, monospace);
+    font-variant-numeric: tabular-nums;
     font-size: 0.76rem;
     font-weight: 700;
     color: var(--ink-muted);
@@ -45027,11 +45481,13 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     line-height: 1.28 !important;
   }
 
-  /* UX/UI Аудит: 3. WCAG focus-visible для клавиатурной навигации */
+  /* WCAG focus-visible для клавиатурной навигации */
   .pro-echelon-tab-btn:focus-visible,
   .pro-hero-card .path-mode-btn:focus-visible,
+  .pro-hero-card .pro-echelon-mobile-pill:focus-visible,
   .ti-path-hero-air .ti-blitz-chip:focus-visible,
   .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
+  .mock-monolith-shell--canvas .mock-context-company:focus-visible,
   .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
   .pro-chapter-box.route-stage-card .pro-lesson-row:focus-visible {
     outline: 2px solid rgba(52, 211, 153, 0.72) !important;
@@ -45041,10 +45497,14 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   html[data-theme="light"] .pro-echelon-tab-btn:focus-visible,
   html:not([data-theme="dark"]) .pro-hero-card .path-mode-btn:focus-visible,
   html[data-theme="light"] .pro-hero-card .path-mode-btn:focus-visible,
+  html:not([data-theme="dark"]) .pro-hero-card .pro-echelon-mobile-pill:focus-visible,
+  html[data-theme="light"] .pro-hero-card .pro-echelon-mobile-pill:focus-visible,
   html:not([data-theme="dark"]) .ti-path-hero-air .ti-blitz-chip:focus-visible,
   html[data-theme="light"] .ti-path-hero-air .ti-blitz-chip:focus-visible,
   html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
   html[data-theme="light"] .mock-monolith-shell--canvas .mock-mode-btn:focus-visible,
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-context-company:focus-visible,
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-context-company:focus-visible,
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
   html[data-theme="light"] .pro-chapter-box.route-stage-card .route-stage-card__header:focus-visible,
   html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row:focus-visible,
@@ -45052,7 +45512,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     outline-color: rgba(124, 58, 237, 0.62) !important;
   }
 
-  /* UX/UI Аудит: 5. Перенос до 2 строк вместо обрезки «...» */
+  /* Перенос до 2 строк вместо обрезки «...» */
   .pro-chapter-box.route-stage-card .pro-lesson-title {
     white-space: normal !important;
     display: -webkit-box !important;
@@ -45062,65 +45522,316 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     line-height: 1.32 !important;
   }
 
-  /* UX/UI Аудит: 6. Hover-луч 3px + сдвиг счётчика (Zero-Jitter без scale) */
-  .pro-chapter-box.route-stage-card .pro-lesson-row {
-    position: relative;
-  }
+  /* Сдвиг хвоста строки на hover (без левой вертикальной полосы) */
   .pro-chapter-box.route-stage-card .pro-lesson-row::before {
-    content: '';
-    display: block;
-    position: absolute;
-    left: 3px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
-    border-radius: 99px;
-    opacity: 0;
-    transition: opacity .16s ease;
-    pointer-events: none;
-    background: #34d399;
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+    display: none !important;
+    content: none !important;
   }
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card .pro-lesson-row::before,
-  html[data-theme="light"] .pro-chapter-box.route-stage-card .pro-lesson-row::before {
-    background: #7c3aed;
-    box-shadow: 0 0 8px rgba(124, 58, 237, 0.40);
-  }
-  .pro-chapter-box.route-stage-card .pro-lesson-row:hover::before {
-    opacity: 1;
-  }
-  .pro-chapter-box.route-stage-card .pro-lesson-tail {
-    transition: transform .16s ease;
-  }
-  .pro-chapter-box.route-stage-card .pro-lesson-row:hover .pro-lesson-tail {
+  .pro-chapter-box.route-stage-card .pro-lesson-row:not([data-toggle-route-sub]):hover .pro-lesson-tail {
     transform: translateX(3px);
   }
+  /* O1: пройденная строка деликатно приглушена (внимание держится на активном шаге) */
+  .pro-chapter-box.route-stage-card .pro-lesson-row--completed {
+    opacity: 0.68;
+    transition: opacity .16s ease, background-color .16s ease;
+  }
+  .pro-chapter-box.route-stage-card .pro-lesson-row--completed:hover,
+  .pro-chapter-box.route-stage-card .pro-lesson-row--completed:focus-visible {
+    opacity: 1;
+  }
 
-  /* Мобильная адаптация (<= 640px) + 4. HIG тап-зоны */
+  /* E1 «Шёлковая нить»: раскрываемое дерево подтем/разделов/задач (3-й уровень силлабуса) */
+  .route-unit-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .route-sub-chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-muted);
+    opacity: 0.72;
+    transform: rotate(0deg);
+    transition: transform .2s ease, opacity .15s ease, color .15s ease;
+  }
+  .route-unit-group.is-sub-open .route-sub-chev {
+    transform: rotate(180deg);
+    opacity: 1;
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .route-unit-group.is-sub-open .route-sub-chev,
+  html[data-theme="light"] .route-unit-group.is-sub-open .route-sub-chev {
+    color: #6d28d9;
+  }
+  .route-sub-tree {
+    position: relative;
+    margin: 4px 6px 8px 23px;
+    padding: 2px 0 2px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .route-sub-tree::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 6px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.38) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.02) 100%);
+    pointer-events: none;
+  }
+  html:not([data-theme="dark"]) .route-sub-tree::before,
+  html[data-theme="light"] .route-sub-tree::before {
+    background: linear-gradient(180deg, rgba(109, 40, 217, 0.34) 0%, rgba(15, 23, 42, 0.12) 55%, rgba(15, 23, 42, 0.02) 100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .route-sub-tree {
+      animation: crystalListReveal .18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+  .route-sub-row {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 10px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    font-family: var(--font-b, sans-serif);
+    transition: background-color .15s ease, opacity .15s ease;
+  }
+  .route-sub-row:hover {
+    background: rgba(255, 255, 255, 0.042);
+  }
+  html:not([data-theme="dark"]) .route-sub-row:hover,
+  html[data-theme="light"] .route-sub-row:hover {
+    background: rgba(15, 23, 42, 0.036);
+  }
+  .route-sub-row:focus-visible {
+    outline: 2px solid rgba(52, 211, 153, 0.72);
+    outline-offset: -2px;
+  }
+  html:not([data-theme="dark"]) .route-sub-row:focus-visible,
+  html[data-theme="light"] .route-sub-row:focus-visible {
+    outline-color: rgba(109, 40, 217, 0.65);
+  }
+  .route-sub-row--done {
+    opacity: 0.62;
+  }
+  .route-sub-row--done:hover,
+  .route-sub-row--done:focus-visible {
+    opacity: 1;
+  }
+  .route-sub-row--next {
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.075) 0%, transparent 100%);
+  }
+  html:not([data-theme="dark"]) .route-sub-row--next,
+  html[data-theme="light"] .route-sub-row--next {
+    background: linear-gradient(90deg, rgba(109, 40, 217, 0.065) 0%, transparent 100%);
+  }
+  .route-sub-row--exam {
+    margin-top: 4px;
+  }
+  .route-sub-mark {
+    width: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .route-sub-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .route-sub-check,
+  html[data-theme="light"] .route-sub-check {
+    color: #6d28d9;
+  }
+  .route-sub-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .route-sub-dot--next {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+  }
+  html:not([data-theme="dark"]) .route-sub-dot--next,
+  html[data-theme="light"] .route-sub-dot--next {
+    background: #6d28d9;
+    box-shadow: 0 0 8px rgba(109, 40, 217, 0.45);
+  }
+  .route-sub-dot--todo {
+    border: 1.25px solid var(--ink-muted);
+    opacity: 0.52;
+  }
+  .route-sub-diamond {
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border-radius: 1.5px;
+    border: 1.4px solid var(--amber, #f59e0b);
+    background: rgba(245, 158, 11, 0.14);
+    flex-shrink: 0;
+  }
+  .route-sub-diamond--done {
+    border-color: #34d399;
+    background: #34d399;
+  }
+  html:not([data-theme="dark"]) .route-sub-diamond--done,
+  html[data-theme="light"] .route-sub-diamond--done {
+    border-color: #6d28d9;
+    background: #6d28d9;
+  }
+  .route-sub-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.815rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--ink-soft);
+    line-height: 1.34;
+    transition: color .14s ease;
+  }
+  .route-sub-row:hover .route-sub-title,
+  .route-sub-row--next .route-sub-title,
+  .route-sub-row--exam .route-sub-title {
+    color: var(--ink);
+  }
+  .route-sub-row--next .route-sub-title,
+  .route-sub-row--exam .route-sub-title {
+    font-weight: 600;
+  }
+  .route-sub-meta {
+    font-family: var(--font-m, monospace);
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .route-sub-meta--done {
+    color: #34d399;
+    opacity: 0.88;
+  }
+  .route-sub-meta--next {
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .route-sub-meta--done,
+  html[data-theme="light"] .route-sub-meta--done,
+  html:not([data-theme="dark"]) .route-sub-meta--next,
+  html[data-theme="light"] .route-sub-meta--next {
+    color: #6d28d9;
+  }
+  .route-sub-meta--exam {
+    color: var(--amber, #f59e0b);
+    opacity: 0.92;
+  }
+  .route-sub-arrow {
+    color: var(--ink-muted);
+    font-size: 0.90rem;
+    opacity: 0;
+    transform: translateX(-3px);
+    transition: opacity .15s ease, transform .15s ease, color .15s ease;
+    flex-shrink: 0;
+  }
+  .route-sub-row:hover .route-sub-arrow,
+  .route-sub-row:focus-visible .route-sub-arrow {
+    opacity: 0.85;
+    transform: translateX(0);
+  }
+  @media (max-width: 640px) {
+    .route-sub-tree {
+      margin-left: 19px;
+      padding-left: 14px;
+    }
+    .route-sub-row {
+      min-height: 40px;
+      padding: 8px 8px;
+    }
+  }
+
+  /* S3: мягкое стекло + микро-линия прогресса (2px) по нижней кромке свёрнутой карточки этапа */
+  .pro-chapter-box.route-stage-card:not(.is-open) {
+    overflow: hidden !important;
+  }
+  .route-stage-card__edge-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    container-type: inline-size;
+    pointer-events: none;
+  }
+  .route-stage-card__edge-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e11d48 0%, #f43f5e 30%, #10b981 74%, #34d399 100%);
+    background-size: 100cqw 100%;
+    background-position: left top;
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  html:not([data-theme="dark"]) .route-stage-card__edge-fill,
+  html[data-theme="light"] .route-stage-card__edge-fill {
+    background: linear-gradient(90deg, #d97706 0%, #f59e0b 32%, #7c3aed 78%, #6d28d9 100%);
+    background-size: 100cqw 100%;
+    background-position: left top;
+  }
+  .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill {
+    background: #34d399;
+  }
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill {
+    background: #6d28d9;
+  }
+
+  /* Мобильная адаптация (<= 640px) + HIG тап-зоны */
   @media (max-width: 640px) {
     .path-pro-wrap,
     .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas {
       max-width: 100% !important;
-      padding: 12px 10px calc(110px + env(safe-area-inset-bottom, 24px)) !important;
+      border-radius: 22px !important;
+      padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 24px)) !important;
     }
     .pro-hero-card .pro-hero-title,
     .ti-path-hero-air .ti-path-header__title,
-    .mock-monolith-shell--canvas .mock-mode-btn[aria-selected="true"],
-    .mock-monolith-shell--canvas .mock-mode-btn.active {
-      font-size: 1.28rem !important;
+    .mock-monolith-shell--canvas .pro-hero-title {
+      font-size: 1.22rem !important;
     }
     .pro-hero-card .path-mode-btn,
+    .pro-hero-card .pro-echelon-mobile-pill,
     .ti-path-hero-air .ti-blitz-chip,
-    .pro-hero-card .pro-echelon-mobile-pill {
+    .mock-monolith-shell--canvas .mock-context-company {
       min-height: 38px !important;
       height: 38px !important;
-      padding: 0 14px !important;
+      padding: 0 11px !important;
+    }
+    .ti-path-hero-air .ti-blitz-chip {
+      font-size: 0.74rem !important;
+      white-space: nowrap !important;
+    }
+    .pro-chapter-box.route-stage-card .route-stage-card__header {
+      padding: 13px 16px !important;
+    }
+    .pro-chapter-box.route-stage-card.is-open .route-stage-card__header {
+      padding: 16px 16px 14px !important;
     }
     .pro-chapter-box.route-stage-card .pro-lesson-row {
       min-height: 54px !important;
+      padding: 10px 10px !important;
     }
   }
-  /* /v193 */
+  /* /v204 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -69396,6 +70107,7 @@ const HR_SCREENING_PATH = [
     id: 'stage-1',
     stepNum: 1,
     title: 'Психология скрининга, самопитч и мотивация',
+    subtitle: 'Самопитч 120с · упаковка пет-проектов · мотивация и вопросы HR',
     shortTitle: '1. Питч и резюме',
     icon: '🎤',
     duration: '60 мин',
@@ -69413,6 +70125,7 @@ const HR_SCREENING_PATH = [
     id: 'stage-2',
     stepNum: 2,
     title: 'FastAPI, Pydantic v2 и асинхронный бэкенд',
+    subtitle: 'Маршрутизация · валидация 422 · response_model · Depends с yield · async',
     shortTitle: '2. FastAPI & Стек',
     icon: '⚡',
     duration: '90 мин',
@@ -69430,6 +70143,7 @@ const HR_SCREENING_PATH = [
     id: 'stage-3',
     stepNum: 3,
     title: 'Python Core, ООП, загадки и бизнес-логика сервиса',
+    subtitle: 'Классы и ООП · исключения · ловушки Python · задачи бизнес-логики',
     shortTitle: '3. Python Core & ООП',
     icon: '🐍',
     duration: '75 мин',
@@ -69447,6 +70161,7 @@ const HR_SCREENING_PATH = [
     id: 'stage-4',
     stepNum: 4,
     title: 'HTTP, REST, SQL, PostgreSQL, SQLAlchemy и Alembic',
+    subtitle: 'REST-статусы · SELECT/JOIN · SQLAlchemy 2.0 · миграции Alembic',
     shortTitle: '4. HTTP, SQL & ORM',
     icon: '🗄️',
     duration: '75 мин',
@@ -69464,6 +70179,7 @@ const HR_SCREENING_PATH = [
     id: 'stage-5',
     stepNum: 5,
     title: 'Pytest, Docker, Git, условия оффера и финальный прогон',
+    subtitle: 'pytest · Docker · Git · вопросы команде и ориентир по вилке',
     shortTitle: '5. Pytest, Docker & Оффер',
     icon: '💼',
     duration: '60 мин',
@@ -69502,6 +70218,7 @@ const TECH_INTERVIEW_STAGES = [
     id: 'project_defense',
     stepNum: 1,
     title: 'Защита проектов и кода',
+    subtitle: 'Архитектура пет-проектов · честные замеры · безопасность репозитория',
     shortTitle: '1. Защита проектов',
     icon: '🛡️',
     duration: '45 мин',
@@ -69522,6 +70239,7 @@ const TECH_INTERVIEW_STAGES = [
     id: 'sql_postgres',
     stepNum: 2,
     title: 'PostgreSQL и SQL',
+    subtitle: 'LEFT JOIN, GROUP BY/HAVING · составные индексы · EXPLAIN ANALYZE',
     shortTitle: '2. PostgreSQL и SQL',
     icon: '🐘',
     duration: '60 мин',
@@ -69542,6 +70260,7 @@ const TECH_INTERVIEW_STAGES = [
     id: 'fastapi_pydantic',
     stepNum: 3,
     title: 'FastAPI и Pydantic v2',
+    subtitle: 'Event loop vs threadpool · Depends с yield · Pydantic v2 · REST',
     shortTitle: '3. FastAPI & Pydantic',
     icon: '⚡',
     duration: '60 мин',
@@ -69562,6 +70281,7 @@ const TECH_INTERVIEW_STAGES = [
     id: 'sqlalchemy_alembic',
     stepNum: 4,
     title: 'SQLAlchemy 2.0 и Alembic',
+    subtitle: 'Стиль 2.0 (select/scalars) · joinedload/selectinload · Alembic',
     shortTitle: '4. SQLAlchemy & Alembic',
     icon: '🧱',
     duration: '60 мин',
@@ -69582,6 +70302,7 @@ const TECH_INTERVIEW_STAGES = [
     id: 'pytest_docker_git',
     stepNum: 5,
     title: 'pytest, Docker и Git',
+    subtitle: 'Фикстуры и dependency_overrides · слои Dockerfile · Git',
     shortTitle: '5. pytest, Docker & Git',
     icon: '🐳',
     duration: '50 мин',
@@ -70560,7 +71281,122 @@ function getHrOverallSprintStats(){
   return { readMap, knownMap, solvedMap, totalNotes, doneNotes, totalCards, doneCards, totalTasks, doneTasks, totalUnits, doneUnits, overallPct };
 }
 
-function buildMockSlimHeaderHTML(overallPct, metaStat){
+const ROUTE_ICONS = {
+  chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+  bolt: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+  cal: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+  snake: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>',
+  checkThin: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+};
+
+const ROUTE_OPEN_SUBS_KEY = 'academy_route_open_subs_v1';
+const routeExpandedSubs = (function loadRouteExpandedSubs(){
+  try {
+    const raw = sessionStorage.getItem(ROUTE_OPEN_SUBS_KEY);
+    if(raw){
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr)) return new Set(arr.filter(x => typeof x === 'string'));
+    }
+  } catch (_) {}
+  return new Set();
+})();
+function saveRouteExpandedSubs(){
+  try {
+    sessionStorage.setItem(ROUTE_OPEN_SUBS_KEY, JSON.stringify(Array.from(routeExpandedSubs)));
+  } catch (_) {}
+}
+function isRouteSubOpen(key){
+  return Boolean(key && routeExpandedSubs.has(key));
+}
+function toggleRouteSub(key){
+  if(!key) return;
+  if(routeExpandedSubs.has(key)) routeExpandedSubs.delete(key);
+  else routeExpandedSubs.add(key);
+  saveRouteExpandedSubs();
+}
+
+function buildRouteSubtreeHTML(subitems){
+  if(!Array.isArray(subitems) || subitems.length < 2) return '';
+  return `<div class="route-sub-tree">${subitems.map(it => {
+    const isDone = it.state === 'done';
+    const isNext = it.state === 'next';
+    const isExam = !!it.isExam;
+    let markHTML = '<span class="route-sub-dot route-sub-dot--todo"></span>';
+    if(isExam){
+      markHTML = `<span class="route-sub-diamond${isDone ? ' route-sub-diamond--done' : ''}"></span>`;
+    } else if(isDone){
+      markHTML = `<span class="route-sub-check">${ROUTE_ICONS.checkThin}</span>`;
+    } else if(isNext){
+      markHTML = '<span class="route-sub-dot route-sub-dot--next"></span>';
+    }
+    const metaCls = isDone
+      ? 'route-sub-meta--done'
+      : (isExam ? 'route-sub-meta--exam' : (isNext ? 'route-sub-meta--next' : ''));
+    const rowCls = [
+      'route-sub-row',
+      'ti-touch-btn',
+      isDone ? 'route-sub-row--done' : '',
+      isNext ? 'route-sub-row--next' : '',
+      isExam ? 'route-sub-row--exam' : ''
+    ].filter(Boolean).join(' ');
+    return `<button type="button" class="${rowCls}" ${it.attrs || ''}>
+      <span class="route-sub-mark" aria-hidden="true">${markHTML}</span>
+      <span class="route-sub-title">${escapeHtmlStr(it.title)}</span>
+      ${it.status ? `<span class="route-sub-meta ${metaCls}">${escapeHtmlStr(it.status)}</span>` : ''}
+      <span class="route-sub-arrow" aria-hidden="true">›</span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function buildSpectralProgressBarHTML(pct, ariaLabel){
+  const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+  const label = escapeHtmlStr(ariaLabel || 'Прогресс маршрута');
+  return `
+    <div class="ti-spectral-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${safePct}" title="${label}: ${safePct}%">
+      ${safePct > 0 ? `<div class="ti-spectral-glow" style="width:${safePct}%;"></div>` : ''}
+      <div class="ti-spectral-fill" style="width:${safePct}%;"></div>
+    </div>
+  `;
+}
+
+function buildRouteEventLinkHTML(){
+  const ev = (typeof getActiveScheduledEvent === 'function') ? getActiveScheduledEvent() : null;
+  const companyRaw = ev && ev.company ? String(ev.company).replace(/\s*\([^)]*\)/, '').trim() : '';
+  const hasRealCompany = Boolean(companyRaw && companyRaw !== 'Целевая компания');
+  const evDateNum = ev && ev.date ? Number(ev.date) : 0;
+  const isEvEditing = Boolean(typeof mockInterviewState !== 'undefined' && mockInterviewState && mockInterviewState.showEventEditor);
+
+  let evDateText = '';
+  let evLeftText = '';
+  if(evDateNum && !isNaN(evDateNum)){
+    const monthsRu = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const dObj = new Date(evDateNum);
+    const pad2 = n => String(n).padStart(2, '0');
+    evDateText = `${dObj.getDate()} ${monthsRu[dObj.getMonth()]}, ${pad2(dObj.getHours())}:${pad2(dObj.getMinutes())}`;
+    const diffMs = evDateNum - Date.now();
+    if(diffMs > 0){
+      const diffH = Math.max(1, Math.round(diffMs / 3600000));
+      const diffD = Math.floor(diffH / 24);
+      const remH = diffH % 24;
+      evLeftText = diffD > 0 ? (remH > 0 ? `~${diffD} д. ${remH} ч.` : `~${diffD} д.`) : `~${diffH} ч.`;
+    }
+  }
+
+  if(hasRealCompany){
+    return `<button type="button" class="ti-event-link ti-touch-btn${isEvEditing ? ' is-editing' : ''}" data-toggle-inline-event-editor="true" title="Изменить компанию и дату собеседования">
+      <span class="ti-event-link__cal">${ROUTE_ICONS.cal}</span>
+      <span class="ti-event-link__co">${escapeHtmlStr(companyRaw)}</span>
+      ${evDateText ? `<span class="ti-event-link__sep" aria-hidden="true">·</span><span class="ti-event-link__date">${escapeHtmlStr(evDateText)}</span>` : ''}
+      ${evLeftText ? `<span class="ti-event-link__tag">(${escapeHtmlStr(evLeftText)})</span>` : ''}
+    </button>`;
+  }
+  return `<button type="button" class="ti-event-link ti-touch-btn${isEvEditing ? ' is-editing' : ''}" data-toggle-inline-event-editor="true" title="Указать компанию и дату собеседования">
+    <span class="ti-event-link__cal">${ROUTE_ICONS.cal}</span>
+    <span>+ Указать компанию и дату собеседования</span>
+  </button>`;
+}
+
+function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute){
   const ev = getActiveScheduledEvent();
   const diffMs = ev ? (Number(ev.date) - Date.now()) : 0;
   const isUpcoming = !!(ev && !ev.completed && diffMs > 0);
@@ -70577,6 +71413,34 @@ function buildMockSlimHeaderHTML(overallPct, metaStat){
   const curTab = mockInterviewState.tab || 'hr';
   const tiActive = (typeof techInterviewState !== 'undefined' && techInterviewState && techInterviewState.activeMode === 'tech');
   const pctDisplay = metaStat ? escapeHtmlStr(String(metaStat)) : `${pctNum}%`;
+
+  if(isCanvasRoute){
+    const modeTitle = curTab === 'live' ? 'Live-Coding' : (curTab === 'star' ? 'STAR-кейсы' : (tiActive ? 'Технический скрининг' : 'HR-скрининг'));
+    return `
+      <header class="mock-slim-header">
+        <div class="pro-echelon-bar">
+          <div class="mock-mode-tabs" role="tablist" aria-label="Секции симулятора собеседования">
+            <button type="button" role="tab" aria-selected="${curTab==='hr'?'true':'false'}" class="mock-mode-btn ${curTab==='hr'?'active':''}" data-mock-tab="hr">
+              <span>${tiActive ? 'Техсобес' : 'Скрининг'}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${curTab==='live'?'true':'false'}" class="mock-mode-btn ${curTab==='live'?'active':''}" data-mock-tab="live">
+              <span>Live-Coding</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${curTab==='star'?'true':'false'}" class="mock-mode-btn ${curTab==='star'?'active':''}" data-mock-tab="star">
+              <span>STAR</span>
+            </button>
+          </div>
+        </div>
+        <div class="ti-path-header">
+          <div class="ti-path-header__left">
+            <h1 class="pro-hero-title">${modeTitle}</h1>
+            ${buildRouteEventLinkHTML()}
+          </div>
+        </div>
+        ${buildSpectralProgressBarHTML(pctNum, `Прогресс подготовки: ${modeTitle}`)}
+      </header>
+    `;
+  }
 
   return `
     <header class="mock-slim-header">
@@ -70674,55 +71538,55 @@ function buildMockProPathHTML(cfg){
     ].filter(Boolean).join(' ');
 
     const rows = Array.isArray(ch.rows) ? ch.rows : [];
-    const rowsHTML = rows.map(row => {
+    const rowsHTML = rows.map((row, rIdx) => {
       const rowCls = row.isDone
         ? 'pro-lesson-row--completed'
         : (row.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
+      const stepIdxStr = String(rIdx + 1).padStart(2, '0');
       const iconHtml = row.isDone
         ? `<div class="pro-icon-done" aria-label="Пройдено">${ICONS.checkSm}</div>`
         : (row.isActive
-          ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>'
-          : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
-      const chipColor = row.isDone
-        ? 'var(--emerald)'
-        : (row.hasPartial ? 'var(--ink)' : 'var(--ink-muted)');
+          ? '<div class="pro-icon-active" aria-label="Текущий шаг"></div>'
+          : `<div class="pro-icon-unlocked" aria-label="Шаг ${rIdx + 1}">${stepIdxStr}</div>`);
+      const chipStateCls = row.isDone
+        ? 'pro-stat-chip--done'
+        : (row.hasPartial ? 'pro-stat-chip--partial' : '');
+      const hasSub = Array.isArray(row.subitems) && row.subitems.length >= 2 && row.subKey;
+      const isSubOpen = hasSub && isRouteSubOpen(row.subKey);
+      const rowAttrs = hasSub
+        ? `data-toggle-route-sub="${escapeHtmlStr(row.subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
+        : (row.attrs || '');
+      const tailIconHTML = hasSub
+        ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
+        : '<span class="pro-lesson-chev" aria-hidden="true">›</span>';
+      const showSubLine = Boolean(row.subtitleHTML && !isSubOpen);
 
       return `
-        <div class="pro-lesson-row ${rowCls} ti-touch-btn" ${row.attrs || ''} role="button" tabindex="0">
-          <div class="pro-lesson-status-icon">${iconHtml}</div>
-          <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
-            <div class="pro-lesson-title" style="font-weight:${row.isActive ? '700' : '600'};color:${row.isActive || row.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.3;">
-              ${escapeHtmlStr(row.title)}
+        <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
+          <div class="pro-lesson-row ${rowCls} ti-touch-btn" ${rowAttrs} role="button" tabindex="0">
+            <div class="pro-lesson-status-icon">${iconHtml}</div>
+            <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
+              <div class="pro-lesson-title" style="font-weight:${row.isActive ? '700' : '600'};color:${row.isActive || row.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.32;">
+                ${escapeHtmlStr(row.title)}
+              </div>
+              ${showSubLine ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${row.subtitleHTML}</div>` : ''}
             </div>
-            ${row.subtitleHTML ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${row.subtitleHTML}</div>` : ''}
+            <div class="pro-lesson-tail">
+              ${row.chipText ? `<span class="pro-stat-chip ${chipStateCls}">${escapeHtmlStr(row.chipText)}</span>` : ''}
+              ${tailIconHTML}
+            </div>
           </div>
-          ${row.chipText ? `
-            <div class="pro-lesson-tail" style="flex-shrink:0;">
-              <span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:${chipColor};">${escapeHtmlStr(row.chipText)}</span>
-            </div>
-          ` : ''}
+          ${isSubOpen ? buildRouteSubtreeHTML(row.subitems) : ''}
         </div>
       `;
     }).join('');
 
-    let beadsRowHTML = '';
-    if(ch.isActive && rows.length > 0){
-      let curIdx = rows.findIndex(r => !r.isDone);
-      if(curIdx === -1) curIdx = rows.length - 1;
-      const resumeRow = rows[curIdx] || rows[0];
-      const resumeBtn = (resumeRow && resumeRow.attrs)
-        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" ${resumeRow.attrs}>Дальше</button>`
-        : '';
-      if(resumeBtn){
-        beadsRowHTML = `
-          <div class="route-stage-card__beads-row">
-            ${resumeBtn}
-          </div>
-        `;
-      }
-    }
-
     const cleanStat = String(ch.statText || '').replace(/\s*·\s*\d+%\s*$/, '');
+    const chPctNum = ch.isDone ? 100 : Math.max(0, Math.min(100, Number(ch.pct) || 0));
+    const edgeBarHTML = (!ch.isOpen && chPctNum > 0)
+      ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${chPctNum}%;"></div></div>`
+      : '';
+    const subText = ch.subtitle || ch.goal || '';
 
     return `
       <div class="${boxCls}">
@@ -70731,12 +71595,11 @@ function buildMockProPathHTML(cfg){
             <span class="route-stage-card__eyebrow">${ch.isActive ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${ch.isDone ? ICONS.checkSm : ''}Этап ${escapeHtmlStr(String(ch.stepNum))}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(cleanStat)}</span>
-              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+              <span class="route-stage-card__chev route-stage-card__chev--svg" aria-hidden="true">${ROUTE_ICONS.chev}</span>
             </span>
           </div>
           <div class="route-stage-card__title">${escapeHtmlStr(ch.title)}</div>
-          ${ch.goal ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(ch.goal)}">${escapeHtmlStr(ch.goal)}</div>` : ''}
-          ${beadsRowHTML}
+          ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(ch.goal || subText)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
         ${ch.isOpen ? `
           <div class="pro-lesson-list">
@@ -70744,6 +71607,7 @@ function buildMockProPathHTML(cfg){
             ${ch.extraHTML || ''}
           </div>
         ` : ''}
+        ${edgeBarHTML}
       </div>
     `;
   }).join('');
@@ -70753,7 +71617,7 @@ function buildMockProPathHTML(cfg){
       <div class="route-stage-card__header">
         <div class="route-stage-card__head" style="margin-bottom:4px;">
           <span class="route-stage-card__eyebrow">Следующий шаг</span>
-          <span class="route-stage-card__stat">${escapeHtmlStr(footer.ctaLabel)}</span>
+          <span class="route-stage-card__stat"><span>${escapeHtmlStr(footer.ctaLabel)}</span><span aria-hidden="true">›</span></span>
         </div>
         <div class="route-stage-card__title" style="font-size:0.96rem;">${escapeHtmlStr(footer.title)}</div>
         ${footer.subtitle ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(footer.subtitle)}">${escapeHtmlStr(footer.subtitle)}</div>` : ''}
@@ -70896,8 +71760,7 @@ function renderTechInterviewPathHTML(){
   });
   if(activeStageIdx === -1) activeStageIdx = Math.max(0, TECH_INTERVIEW_STAGES.length - 1);
 
-  const _openKeys = Object.keys(openMap).filter(k => openMap[k] && TECH_INTERVIEW_STAGES.some(s => s.id === k));
-  const singleOpenId = _openKeys.length === 1 ? _openKeys[0] : TECH_INTERVIEW_STAGES[activeStageIdx].id;
+  const hasExplicitOpenMap = Boolean(ti && ti.openStages && typeof ti.openStages === 'object');
 
   const stageCardsHTML = TECH_INTERVIEW_STAGES.map((st, idx) => {
     const stCards = getTechStageCards(st.id);
@@ -70907,11 +71770,14 @@ function renderTechInterviewPathHTML(){
     const isAllCardsDone = (stCards.length > 0 && stCardsDone === stCards.length);
     const isDone = isManualDone || (isNoteDone && isAllCardsDone);
     const isActive = (idx === activeStageIdx && !isDone);
-    const isOpen = (st.id === singleOpenId);
+    const isOpen = hasExplicitOpenMap ? !!openMap[st.id] : (idx === activeStageIdx);
 
     const steps = getTechLessonSteps(st);
-    const totalItems = 1 + stCards.length;
-    const doneItems = (isNoteDone ? 1 : 0) + stCardsDone;
+    const stageTasks = (typeof TECH_STAGE_TASK_IDS !== 'undefined' && Array.isArray(TECH_STAGE_TASK_IDS[st.id])) ? TECH_STAGE_TASK_IDS[st.id] : [];
+    const ideTotal = stageTasks.length;
+    const ideDone = stageTasks.filter(tid => isTechIdeTaskSolved(tid)).length;
+    const totalItems = 1 + stCards.length + ideTotal;
+    const doneItems = (isNoteDone ? 1 : 0) + stCardsDone + ideDone;
     const isProjectDefense = (st.id === 'project_defense');
     const heading = splitTechStageHeading(st);
     const rawSub = heading.subTitle || String(st.goal || '').trim();
@@ -70929,93 +71795,150 @@ function renderTechInterviewPathHTML(){
       isOpen ? 'is-open' : ''
     ].filter(Boolean).join(' ');
 
-    const statLabel = `${doneItems}/${totalItems}`;
+    const theoryCount = Math.max(1, steps.filter(s => s.type === 'theory').length);
+    const cardsLeft = Math.max(0, stCards.length - stCardsDone);
+    const isAllIdeDone = ideTotal > 0 && ideDone === ideTotal;
+    let ideStepIdx = steps.findIndex(s => s.type === 'ide_task' && s.task && !isTechIdeTaskSolved(s.task.id));
+    if(ideStepIdx < 0) ideStepIdx = steps.findIndex(s => s.type === 'ide_task');
 
-    const inlineResumeHTML = isActive
-      ? `<button type="button" class="route-stage-card__resume route-stage-card__resume--inline ti-touch-btn" data-ti-start-lesson="${st.id}">Продолжить</button>`
-      : '';
+    const theorySubitems = [];
+    let theoryNextMarked = false;
+    steps.forEach((s, sIdx) => {
+      if(s.type === 'theory' || s.type === 'checklist'){
+        const isChk = s.type === 'checklist';
+        const isFirstTodo = isActive && !isNoteDone && !theoryNextMarked && !isChk;
+        if(isFirstTodo) theoryNextMarked = true;
+        theorySubitems.push({
+          title: s.title || (isChk ? 'Чеклист самопроверки' : `Раздел ${sIdx + 1}`),
+          status: isNoteDone ? (isChk ? 'готово' : 'прочитано') : '',
+          state: isNoteDone ? 'done' : (isChk ? 'exam' : (isFirstTodo ? 'next' : 'todo')),
+          isExam: isChk,
+          attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="${sIdx}"`
+        });
+      }
+    });
+
+    const ideSubitems = [];
+    if(ideTotal >= 2){
+      let ideNextMarked = false;
+      steps.forEach((s, sIdx) => {
+        if(s.type === 'ide_task' && s.task){
+          const solved = isTechIdeTaskSolved(s.task.id);
+          const isNextTask = isActive && isNoteDone && isAllCardsDone && !solved && !ideNextMarked;
+          if(isNextTask) ideNextMarked = true;
+          ideSubitems.push({
+            title: s.task.title || `Задача #${s.task.id}`,
+            status: solved ? 'решена' : '',
+            state: solved ? 'done' : (isNextTask ? 'next' : 'todo'),
+            isExam: false,
+            attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="${sIdx}"`
+          });
+        }
+      });
+    }
+
+    const rows = [
+      {
+        title: 'Теория и разбор',
+        sub: isNoteDone ? `Прочитано · ${theoryCount} разд.` : `${theoryCount} разд. теории`,
+        chip: isNoteDone ? `${theoryCount}/${theoryCount}` : `0/${theoryCount}`,
+        isDone: isNoteDone,
+        isActive: isActive && !isNoteDone,
+        hasPartial: false,
+        subKey: `ti:${st.id}:theory`,
+        subitems: theorySubitems.length >= 2 ? theorySubitems : null,
+        attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="0"`
+      }
+    ];
+    if(stCards.length > 0){
+      rows.push({
+        title: 'Карточки этапа',
+        sub: isAllCardsDone ? 'Все карточки пройдены' : `Осталось ${cardsLeft} из ${stCards.length}`,
+        chip: `${stCardsDone}/${stCards.length}`,
+        isDone: isAllCardsDone,
+        isActive: isActive && isNoteDone && !isAllCardsDone,
+        hasPartial: stCardsDone > 0 && !isAllCardsDone,
+        subKey: null,
+        subitems: null,
+        attrs: `data-ti-open-stage-cards="${st.id}"`
+      });
+    }
+    if(ideTotal > 0){
+      const ideAttrs = ideStepIdx >= 0
+        ? `data-ti-start-lesson="${st.id}" data-ti-step-idx="${ideStepIdx}"`
+        : `data-ti-start-lesson="${st.id}"`;
+      rows.push({
+        title: 'Практика в Zen IDE',
+        sub: isAllIdeDone ? 'Все задачи решены' : `Осталось ${ideTotal - ideDone} из ${ideTotal}`,
+        chip: `${ideDone}/${ideTotal}`,
+        isDone: isAllIdeDone,
+        isActive: isActive && isNoteDone && isAllCardsDone && !isAllIdeDone,
+        hasPartial: ideDone > 0 && !isAllIdeDone,
+        subKey: ideSubitems.length >= 2 ? `ti:${st.id}:ide` : null,
+        subitems: ideSubitems.length >= 2 ? ideSubitems : null,
+        attrs: ideAttrs
+      });
+    } else if(isProjectDefense){
+      rows.push({
+        title: 'Практика защиты (STAR)',
+        sub: 'Кейсы по проектам и сложные вопросы',
+        chip: 'Открыть',
+        isDone: isDone,
+        isActive: isActive && isNoteDone && isAllCardsDone,
+        hasPartial: false,
+        subKey: null,
+        subitems: null,
+        attrs: 'data-mock-tab="star"'
+      });
+    }
+
+    const doneStepsCount = isDone ? rows.length : rows.filter(r => r.isDone).length;
+    const statLabel = `${doneStepsCount} из ${rows.length}`;
 
     let accordionHTML = '';
     if(isOpen){
-      const stageTasks = (typeof TECH_STAGE_TASK_IDS !== 'undefined' && Array.isArray(TECH_STAGE_TASK_IDS[st.id])) ? TECH_STAGE_TASK_IDS[st.id] : [];
-      const theoryCount = Math.max(1, steps.filter(s => s.type === 'theory').length);
-      const cardsLeft = Math.max(0, stCards.length - stCardsDone);
-      const ideTotal = stageTasks.length;
-      const ideDone = stageTasks.filter(tid => isTechIdeTaskSolved(tid)).length;
-      const isAllIdeDone = ideTotal > 0 && ideDone === ideTotal;
-      let ideStepIdx = steps.findIndex(s => s.type === 'ide_task' && s.task && !isTechIdeTaskSolved(s.task.id));
-      if(ideStepIdx < 0) ideStepIdx = steps.findIndex(s => s.type === 'ide_task');
-
-      const rows = [
-        {
-          title: 'Теория и разбор этапа',
-          sub: isNoteDone ? `Прочитано · ${theoryCount} разд.` : `${theoryCount} разд. теории`,
-          chip: isNoteDone ? `${theoryCount}/${theoryCount}` : `0/${theoryCount}`,
-          isDone: isNoteDone,
-          isActive: !isNoteDone,
-          hasPartial: false,
-          attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="0"`
-        }
-      ];
-      if(stCards.length > 0){
-        rows.push({
-          title: 'Карточки этапа',
-          sub: isAllCardsDone ? 'Все карточки пройдены' : `Осталось ${cardsLeft} из ${stCards.length}`,
-          chip: `${stCardsDone}/${stCards.length}`,
-          isDone: isAllCardsDone,
-          isActive: isNoteDone && !isAllCardsDone,
-          hasPartial: stCardsDone > 0 && !isAllCardsDone,
-          attrs: `data-ti-open-stage-cards="${st.id}"`
-        });
-      }
-      if(ideTotal > 0){
-        const ideAttrs = ideStepIdx >= 0
-          ? `data-ti-start-lesson="${st.id}" data-ti-step-idx="${ideStepIdx}"`
-          : `data-ti-start-lesson="${st.id}"`;
-        rows.push({
-          title: 'Практика (IDE-задачи)',
-          sub: isAllIdeDone ? 'Все задачи решены' : `Осталось ${ideTotal - ideDone} из ${ideTotal}`,
-          chip: `${ideDone}/${ideTotal}`,
-          isDone: isAllIdeDone,
-          isActive: isNoteDone && isAllCardsDone && !isAllIdeDone,
-          hasPartial: ideDone > 0 && !isAllIdeDone,
-          attrs: ideAttrs
-        });
-      } else if(isProjectDefense){
-        rows.push({
-          title: 'Практика защиты (STAR)',
-          sub: 'Кейсы по проектам и сложные вопросы',
-          chip: '→',
-          isDone: false,
-          isActive: isNoteDone && isAllCardsDone,
-          hasPartial: false,
-          attrs: 'data-mock-tab="star"'
-        });
-      }
-
-      const rowsHTML = rows.map(r => {
+      const rowsHTML = rows.map((r, rIdx) => {
         const rCls = r.isDone ? 'pro-lesson-row--completed' : (r.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
+        const stepIdxStr = String(rIdx + 1).padStart(2, '0');
         const icon = r.isDone
           ? `<div class="pro-icon-done" aria-label="Пройдено">${ICONS.checkSm}</div>`
-          : (r.isActive ? '<div class="pro-icon-active" aria-label="Текущий шаг">▶</div>' : '<div class="pro-icon-unlocked" aria-label="Доступно">▶</div>');
-        const cColor = r.isDone ? 'var(--emerald)' : (r.hasPartial ? 'var(--ink)' : 'var(--ink-muted)');
+          : (r.isActive ? '<div class="pro-icon-active" aria-label="Текущий шаг"></div>' : `<div class="pro-icon-unlocked" aria-label="Шаг ${rIdx + 1}">${stepIdxStr}</div>`);
+        const chipStateCls = r.isDone ? 'pro-stat-chip--done' : (r.hasPartial ? 'pro-stat-chip--partial' : '');
+        const hasSub = Array.isArray(r.subitems) && r.subitems.length >= 2 && r.subKey;
+        const isSubOpen = hasSub && isRouteSubOpen(r.subKey);
+        const rowAttrs = hasSub
+          ? `data-toggle-route-sub="${escapeHtmlStr(r.subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
+          : r.attrs;
+        const tailIconHTML = hasSub
+          ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
+          : '<span class="pro-lesson-chev" aria-hidden="true">›</span>';
+        const showSubLine = Boolean(r.sub && !isSubOpen);
         return `
-          <div class="pro-lesson-row ${rCls} ti-touch-btn" ${r.attrs} role="button" tabindex="0">
-            <div class="pro-lesson-status-icon">${icon}</div>
-            <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
-              <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.3;">
-                ${escapeHtmlStr(r.title)}
+          <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
+            <div class="pro-lesson-row ${rCls} ti-touch-btn" ${rowAttrs} role="button" tabindex="0">
+              <div class="pro-lesson-status-icon">${icon}</div>
+              <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
+                <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.32;">
+                  ${escapeHtmlStr(r.title)}
+                </div>
+                ${showSubLine ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>` : ''}
               </div>
-              ${r.sub ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>` : ''}
+              <div class="pro-lesson-tail">
+                ${r.chip ? `<span class="pro-stat-chip ${chipStateCls}">${escapeHtmlStr(r.chip)}</span>` : ''}
+                ${tailIconHTML}
+              </div>
             </div>
-            <div class="pro-lesson-tail" style="flex-shrink:0;">
-              <span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:${cColor};">${escapeHtmlStr(r.chip)}</span>
-            </div>
+            ${isSubOpen ? buildRouteSubtreeHTML(r.subitems) : ''}
           </div>
         `;
       }).join('');
       accordionHTML = `<div class="pro-lesson-list">${rowsHTML}</div>`;
     }
+
+    const stagePct = isDone ? 100 : (totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0);
+    const edgeBarHTML = (!isOpen && stagePct > 0)
+      ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${stagePct}%;"></div></div>`
+      : '';
 
     return `
       <div class="${boxCls}">
@@ -71024,16 +71947,16 @@ function renderTechInterviewPathHTML(){
             <span class="route-stage-card__eyebrow">${isActive ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${isDone ? ICONS.checkSm : ''}Этап ${st.stepNum}</span>
             <span class="route-stage-card__right">
               <span class="route-stage-card__stat">${escapeHtmlStr(statLabel)}</span>
-              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+              <span class="route-stage-card__chev route-stage-card__chev--svg" aria-hidden="true">${ROUTE_ICONS.chev}</span>
             </span>
           </div>
           <div class="route-stage-card__title-row">
             <div class="route-stage-card__title">${escapeHtmlStr(heading.mainTitle)}</div>
-            ${inlineResumeHTML}
           </div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(rawSub)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
         ${accordionHTML}
+        ${edgeBarHTML}
       </div>
     `;
   }).join('');
@@ -71043,22 +71966,27 @@ function renderTechInterviewPathHTML(){
   const mod10 = totalCardsNum % 10;
   const cardsWord = (mod100 >= 11 && mod100 <= 14) ? 'карточек' : (mod10 === 1 ? 'карточка' : (mod10 >= 2 && mod10 <= 4 ? 'карточки' : 'карточек'));
 
-  const tiPct = TECH_INTERVIEW_STAGES.length > 0 ? Math.round((doneStagesCount / TECH_INTERVIEW_STAGES.length) * 100) : 0;
+  const tiPct = (TECH_INTERVIEW_STAGES.length > 0 && doneStagesCount >= TECH_INTERVIEW_STAGES.length)
+    ? 100
+    : Math.max(0, Math.min(100, Number(tiStats.overallPct) || 0));
+
+  const inlineEventEditorHTML = (typeof buildMockEventEditorHTML === 'function') ? buildMockEventEditorHTML() : '';
 
   return `
     <div class="hr-path-zen-container">
       <div class="ti-path-hero-air">
         <div class="ti-path-header">
-          <div class="ti-path-header__title-block">
-            <div class="ti-path-header__title">Технический скрининг</div>
-            <div class="ti-path-header__sub">${doneStagesCount} из ${TECH_INTERVIEW_STAGES.length} этапов пройдено</div>
+          <div class="ti-path-header__left">
+            <h1 class="ti-path-header__title">Технический скрининг</h1>
+            ${buildRouteEventLinkHTML()}
           </div>
-          <button type="button" class="ti-blitz-chip ti-touch-btn" data-ti-open-stage-cards="all">⚡ ${totalCardsNum} ${cardsWord}</button>
+          <div class="ti-path-header__right">
+            <button type="button" class="ti-blitz-chip ti-touch-btn" data-ti-open-stage-cards="all">${ROUTE_ICONS.bolt}<span>${totalCardsNum} ${cardsWord}</span></button>
+          </div>
         </div>
-        <div class="pro-hero-progress-track" aria-hidden="true">
-          <div class="pro-hero-progress-fill" style="width:${tiPct}%;"></div>
-        </div>
+        ${buildSpectralProgressBarHTML(tiPct, 'Прогресс подготовки к техническому скринингу')}
       </div>
+      ${inlineEventEditorHTML}
       ${stageCardsHTML}
     </div>
   `;
@@ -71835,58 +72763,125 @@ function renderHrPathTabHTML(){
       return false;
     };
 
+    const shortTopic = String(st.shortTitle || '').replace(/^\d+\.\s*/, '').trim();
+    const cardTopic = String(st.cardLabel || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+    const taskTopicRaw = String(st.practiceLabel || '').replace(/^Задач[аи]:\s*/i, '').trim();
+    const taskTopic = taskTopicRaw ? (taskTopicRaw.charAt(0).toUpperCase() + taskTopicRaw.slice(1)) : '';
+    const noteCount = st.noteIds.length;
+    const noteWord = (typeof pluralizeRu === 'function')
+      ? pluralizeRu(noteCount, 'конспект', 'конспекта', 'конспектов')
+      : (noteCount === 1 ? 'конспект' : 'конспекта');
+
     if(firstUnreadNote){
       const notesAllDone = stNotesDone === st.noteIds.length;
+      const notesSub = notesAllDone
+        ? `Прочитано · ${noteCount} ${noteWord}`
+        : (shortTopic ? `${noteCount} ${noteWord} · ${shortTopic}` : `${noteCount} ${noteWord} по этапу`);
+      let noteSubitems = null;
+      if(st.noteIds.length >= 2){
+        let nextMarked = false;
+        noteSubitems = st.noteIds.map(nid => {
+          const nObj = (typeof HR_NOTES !== 'undefined') ? HR_NOTES.find(n => n.id === nid) : null;
+          const nDone = !!readMap[nid];
+          const isNextN = isActive && !nDone && !nextMarked;
+          if(isNextN) nextMarked = true;
+          return {
+            title: (nObj && nObj.title) ? nObj.title : 'Конспект',
+            status: nDone ? 'прочитано' : '',
+            state: nDone ? 'done' : (isNextN ? 'next' : 'todo'),
+            isExam: false,
+            attrs: `data-hr-path-open-note="${nid}"`
+          };
+        });
+      }
       rows.push({
-        title: 'Конспекты этапа',
-        subtitleHTML: 'Ключевые тезисы скрининга',
-        chipText: notesAllDone ? '100%' : `${stNotesDone}/${st.noteIds.length}`,
+        title: noteCount === 1 ? 'Конспект этапа' : 'Конспекты этапа',
+        subtitleHTML: escapeHtmlStr(notesSub),
+        chipText: `${stNotesDone}/${st.noteIds.length}`,
         isDone: notesAllDone,
         isActive: pickActive(notesAllDone),
         hasPartial: stNotesDone > 0 && !notesAllDone,
+        subKey: noteSubitems ? `hr:${st.id}:notes` : null,
+        subitems: noteSubitems,
         attrs: `data-hr-path-open-note="${firstUnreadNote}"`
       });
     }
     if(stCards.length > 0){
       const cardsAllDone = stCardsDone === stCards.length;
+      const cardsLeft = Math.max(0, stCards.length - stCardsDone);
+      const cardsSub = cardsAllDone
+        ? (cardTopic ? `${cardTopic} · все ${stCards.length} пройдены` : `Все ${stCards.length} карточек пройдены`)
+        : (cardTopic ? `${cardTopic} · осталось ${cardsLeft} из ${stCards.length}` : `Осталось ${cardsLeft} из ${stCards.length}`);
       rows.push({
         title: 'Карточки этапа',
-        subtitleHTML: 'Тренировка формулировок',
-        chipText: cardsAllDone ? '100%' : `${stCardsDone}/${stCards.length}`,
+        subtitleHTML: escapeHtmlStr(cardsSub),
+        chipText: `${stCardsDone}/${stCards.length}`,
         isDone: cardsAllDone,
         isActive: pickActive(cardsAllDone),
         hasPartial: stCardsDone > 0 && !cardsAllDone,
+        subKey: null,
+        subitems: null,
         attrs: `data-hr-path-open-cards="${cardFilterKey}"`
       });
     }
     if(st.taskIds.length > 0){
       const tasksAllDone = stTasksDone === st.taskIds.length;
+      const tasksLeft = Math.max(0, st.taskIds.length - stTasksDone);
+      const tasksSub = tasksAllDone
+        ? (taskTopic ? `${taskTopic} · все задачи решены` : 'Все задачи этапа решены')
+        : (taskTopic ? `${taskTopic} · осталось ${tasksLeft} из ${st.taskIds.length}` : `Осталось ${tasksLeft} из ${st.taskIds.length}`);
+      let taskSubitems = null;
+      if(st.taskIds.length >= 2){
+        let nextMarked = false;
+        taskSubitems = st.taskIds.map(tid => {
+          const tObj = (typeof HR_PRACTICE_TASKS !== 'undefined') ? HR_PRACTICE_TASKS.find(t => t.id === tid) : null;
+          const tDone = !!solvedMap[tid];
+          const isNextT = isActive && !tDone && !nextMarked;
+          if(isNextT) nextMarked = true;
+          return {
+            title: (tObj && tObj.title) ? tObj.title : 'Задача',
+            status: tDone ? 'решена' : '',
+            state: tDone ? 'done' : (isNextT ? 'next' : 'todo'),
+            isExam: false,
+            attrs: `data-hr-path-open-task="${tid}"`
+          };
+        });
+      }
       rows.push({
-        title: 'Задачи этапа',
-        subtitleHTML: 'Практика по темам этапа',
-        chipText: tasksAllDone ? '100%' : `${stTasksDone}/${st.taskIds.length}`,
+        title: st.taskIds.length === 1 ? 'Задача этапа' : 'Задачи этапа',
+        subtitleHTML: escapeHtmlStr(tasksSub),
+        chipText: `${stTasksDone}/${st.taskIds.length}`,
         isDone: tasksAllDone,
         isActive: pickActive(tasksAllDone),
         hasPartial: stTasksDone > 0 && !tasksAllDone,
+        subKey: taskSubitems ? `hr:${st.id}:tasks` : null,
+        subitems: taskSubitems,
         attrs: `data-hr-path-open-task="${firstUnsolvedTask}"`
       });
     } else if(st.practiceTab){
+      const pracSub = st.practiceTab === 'pitch'
+        ? 'Репетиция рассказа с таймером на 2 минуты'
+        : (st.practiceTab === 'offer' ? 'Ориентир по вилке, вопросы команде и условия оффера' : 'Перейти к тренировке');
       rows.push({
         title: st.practiceLabel || 'Практика',
-        subtitleHTML: 'Перейти к тренировке',
-        chipText: 'Открыть ➔',
-        isDone: false,
-        isActive: pickActive(false),
+        subtitleHTML: escapeHtmlStr(pracSub),
+        chipText: 'Открыть',
+        isDone: isDone,
+        isActive: pickActive(isDone),
         hasPartial: false,
         attrs: `data-hr-subtab="${st.practiceTab}"`
       });
     }
 
+    const doneStepsCount = isDone ? rows.length : rows.filter(r => r.isDone).length;
+
     return {
       stepNum: st.stepNum,
       duration: st.duration,
       title: st.title,
-      statText: isDone ? `${stDone}/${stTotal} · 100%` : `${stDone}/${stTotal} · ${pct}%`,
+      subtitle: st.subtitle || '',
+      pct,
+      statText: `${doneStepsCount} из ${rows.length}`,
       isDone,
       isActive,
       isOpen,
@@ -71901,7 +72896,7 @@ function renderHrPathTabHTML(){
     footer: {
       title: 'Следующий этап воронки: Live-Coding и STAR',
       subtitle: 'Таймер 20 минут на доменные задачи и разбор поведенческих кейсов.',
-      ctaLabel: 'К Live-Coding ➔',
+      ctaLabel: 'К Live-Coding',
       ctaAttrs: 'data-mock-tab="live"'
     }
   });
@@ -73112,14 +74107,6 @@ function viewMockInterview(){
   }
 
   const tiActive = (typeof techInterviewState !== 'undefined' && techInterviewState && techInterviewState.activeMode === 'tech');
-  const sprintStats = getHrOverallSprintStats();
-  const tiHeaderStats = (mockInterviewState.tab === 'hr' && tiActive) ? getTechInterviewStats() : null;
-  const activePct = tiHeaderStats ? tiHeaderStats.overallPct : sprintStats.overallPct;
-  const activeMetaStat = tiHeaderStats ? `${tiHeaderStats.doneUnits}/${tiHeaderStats.totalUnits}` : `${sprintStats.doneUnits}/${sprintStats.totalUnits}`;
-  const isTechScreenFocus = (mockInterviewState.tab === 'hr' && tiActive);
-  const slimHeaderHTML = isTechScreenFocus ? '' : buildMockSlimHeaderHTML(activePct, activeMetaStat);
-  const eventEditorHTML = buildMockEventEditorHTML();
-
   const curTab = mockInterviewState.tab || 'hr';
   const curHrSub = mockInterviewState.hrSubTab || 'path';
   const isWideMock = (curTab === 'live') || (curTab === 'star') || (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
@@ -73127,6 +74114,14 @@ function viewMockInterview(){
     ? techInterviewState.subView
     : 'path';
   const isCanvasRouteMock = (curTab === 'hr') && ((tiActive && tiSubView === 'path') || (!tiActive && curHrSub === 'path'));
+
+  const sprintStats = getHrOverallSprintStats();
+  const tiHeaderStats = (curTab === 'hr' && tiActive) ? getTechInterviewStats() : null;
+  const activePct = tiHeaderStats ? tiHeaderStats.overallPct : sprintStats.overallPct;
+  const activeMetaStat = tiHeaderStats ? `${tiHeaderStats.doneUnits}/${tiHeaderStats.totalUnits}` : `${sprintStats.doneUnits}/${sprintStats.totalUnits}`;
+  const isTechScreenFocus = (curTab === 'hr' && tiActive);
+  const slimHeaderHTML = isTechScreenFocus ? '' : buildMockSlimHeaderHTML(activePct, activeMetaStat, isCanvasRouteMock);
+  const eventEditorHTML = (isTechScreenFocus && tiSubView === 'path') ? '' : buildMockEventEditorHTML();
 
   let bodyHTML = '';
   if(curTab === 'hr'){
@@ -76087,10 +77082,13 @@ function viewProPath(options){
         <button type="button" role="tab" aria-selected="${curEchId === 'all' ? 'true' : 'false'}" class="pro-echelon-tab-btn ${curEchId === 'all' ? 'is-active' : ''}" data-select-echelon="all">Все</button>
       </nav>
       <button type="button" class="path-mode-btn" data-set-path-mode="game" title="Переключиться в игровой режим (Змейка)">
-        <span>🎮 Змейка</span>
+        ${ROUTE_ICONS.snake}<span>Змейка</span>
       </button>
     </div>
   `;
+
+  const proDoneCount = allUnits.filter(isUnitCompleted).length;
+  const proEchelonPct = allUnits.length > 0 ? Math.round((proDoneCount / allUnits.length) * 100) : 0;
 
   const heroCardHTML = isEchelonFullyMastered ? `
     <div class="pro-hero-card" style="border-color:${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(52,211,153,0.45)'};box-shadow:${isLightThemeActive() ? '0 12px 34px rgba(15,23,42,0.08)' : '0 16px 40px rgba(0,0,0,0.50), inset 0 1px 1px 0 rgba(255,255,255,0.20), 0 0 32px rgba(16,185,129,0.14)'};">
@@ -76124,62 +77122,39 @@ function viewProPath(options){
 
       <div style="display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};flex-wrap:wrap;">
         <button type="button" class="pro-hero-cta" data-select-echelon="${nextEchMetaPro.id}" style="height:44px;padding:0 22px;border-radius:12px;background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, #10b981 0%, #059669 100%)'};color:#fff;font-weight:700;border:1px solid ${isLightThemeActive() ? '#5b21b6' : 'rgba(255,255,255,0.25)'};box-shadow:inset 0 1px 1px rgba(255,255,255,0.25), 0 4px 20px -2px ${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(16,185,129,0.35)'};">
-          <span>${nextEchMetaPro.icon} Открыть ${escapeHtmlStr(nextTierLabel)} ➔</span>
+          <span>${nextEchMetaPro.icon} Открыть ${escapeHtmlStr(nextTierLabel)}</span>
         </button>
         <button type="button" class="pro-hero-btn" data-diag-start style="height:44px;padding:0 18px;border-radius:12px;background:${isLightThemeActive() ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.04)'};color:var(--ink-soft);font-weight:600;border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.10)'};cursor:pointer;">
           <span>🛡️ Пройти контрольный скрининг (35 вопросов)</span>
         </button>
       </div>
 
-      <div class="pro-hero-progress-track" style="margin-top:14px;">
-        <div class="pro-hero-progress-fill" style="width:100%;background:${isLightThemeActive() ? 'linear-gradient(90deg, #7c3aed, #6d28d9)' : 'linear-gradient(90deg, #10b981, #34d399)'};"></div>
-      </div>
+      ${buildSpectralProgressBarHTML(100, 'Прогресс эшелона')}
     </div>
   ` : `
     <div class="pro-hero-card">
 
       <div class="pro-hero-top pro-hero-top--has-tabs">
-        <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;">
-          <span class="echelon-interactive-pill pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
-            <span>${curEchelonMeta.icon} ${curEchId === 'all' ? 'Все 6 эшелонов' : `Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.shortTitle)}`}</span>
-            <span style="font-size:0.6rem;opacity:0.8;">▼</span>
-          </span>
-          <span>Глава ${activeChap.displayNum || 1}</span>
-          <span style="opacity:0.35;">•</span>
-          <span>Урок ${activeChap.units.findIndex(x => x.id === curActiveUnit.id) + 1} / ${activeChapTotal}</span>
-        </div>
-        <button type="button" class="path-mode-btn" data-set-path-mode="game" style="display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:${isLightThemeActive() ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'}; border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.14)'}; color:var(--ink-soft); font-size:10.5px; font-weight:800; cursor:pointer; transition:all 0.18s ease;" title="Переключиться в игровой режим (Змейка)">
-          <span>🎮 Змейка</span>
+        <button type="button" class="pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
+          <span>${curEchId === 'all' ? 'Все эшелоны' : escapeHtmlStr(curEchelonMeta.shortTitle)}</span>
+          <span style="font-size:0.62rem;opacity:0.65;" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="path-mode-btn" data-set-path-mode="game" title="Переключиться в игровой режим (Змейка)">
+          ${ROUTE_ICONS.snake}<span>Змейка</span>
         </button>
       </div>
 
       ${proEchelonTabsHTML}
 
       <div class="pro-hero-card-head">
-
         <div class="pro-hero-card-left">
-
           <div class="pro-hero-title-row">
-            <h2 class="pro-hero-title">${curEchId === 'all' ? 'Все 6 эшелонов' : escapeHtmlStr(curEchelonMeta.title)}</h2>
-            <span class="pro-hero-echelon-stat">${allUnits.filter(isUnitCompleted).length} из ${allUnits.length} · ${allUnits.length > 0 ? Math.round(allUnits.filter(isUnitCompleted).length / allUnits.length * 100) : 0}%</span>
+            <h1 class="pro-hero-title">${curEchId === 'all' ? 'Все 6 эшелонов' : escapeHtmlStr(curEchelonMeta.title)}</h1>
           </div>
-
-          <div class="pro-hero-meta" style="display:flex;align-items:center;gap:8px;font-family:var(--font-m,monospace);font-size:0.75rem;color:#8b9bb4;margin-bottom:12px;">
-            <span style="color:${isCurChallenge ? '#fecdd3' : '#94a3b8'};font-weight:${isCurChallenge ? '700' : '600'};${isCurChallenge ? 'background:rgba(190,18,60,0.14);border:1px solid rgba(244,63,94,0.30);padding:2px 8px;border-radius:6px;' : ''}">${heroTypeLabel}</span>
-
-          </div>
-
         </div>
-
       </div>
 
-
-
-      <div class="pro-hero-progress-track">
-
-        <div class="pro-hero-progress-fill" style="width:${allUnits.length > 0 ? Math.round(allUnits.filter(isUnitCompleted).length / allUnits.length * 100) : 0}%;"></div>
-
-      </div>
+      ${buildSpectralProgressBarHTML(proEchelonPct, `Прогресс эшелона: ${curEchId === 'all' ? 'Все эшелоны' : curEchelonMeta.title}`)}
 
     </div>
   `;
@@ -76208,7 +77183,7 @@ function viewProPath(options){
 
 
 
-    const lessonsListHTML = ch.units.map(u => {
+    const lessonsListHTML = ch.units.map((u, uLocalIdx) => {
 
       const isCompleted = isUnitCompleted(u);
 
@@ -76216,9 +77191,8 @@ function viewProPath(options){
 
       const isActive = (globalIdx === activeUnitIndex);
 
-      const isLocked = false;
-
-
+      const uNum = uLocalIdx + 1;
+      const uNumStr = String(uNum).padStart(2, '0');
 
       let statusClass = isCompleted ? 'pro-lesson-row--completed' : (isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
 
@@ -76226,7 +77200,7 @@ function viewProPath(options){
 
       if(isActive){
 
-        iconHtml = '<div class="pro-icon-active" aria-label="Текущий урок">▶</div>';
+        iconHtml = '<div class="pro-icon-active" aria-label="Текущий урок"></div>';
 
       } else if(isCompleted){
 
@@ -76234,17 +77208,9 @@ function viewProPath(options){
 
       } else {
 
-        iconHtml = '<div class="pro-icon-unlocked" aria-label="Доступен">▶</div>';
+        iconHtml = `<div class="pro-icon-unlocked" aria-label="Урок ${uNum}">${uNumStr}</div>`;
 
       }
-
-
-
-      const badgeClass = 'pro-lesson-badge';
-
-      const badgeText = 'Теория + Практика';
-
-      
 
       const unitTokens = [];
 
@@ -76281,41 +77247,81 @@ function viewProPath(options){
       });
 
       const skillsSnippet = unitTokens.slice(0, 4).join(', ');
+      const uSum = (typeof getUnitCompletionSummary === 'function')
+        ? getUnitCompletionSummary(u)
+        : { fullyCompleted: isCompleted, unitPct: isCompleted ? 100 : 0, isUnitTestPassed: false, allMaterialsDone: isCompleted };
+
+      const uSkills = Array.isArray(u.skills) ? u.skills : [];
+      const unitSubitems = [];
+      let nextSkillPicked = false;
+      uSkills.forEach(s => {
+        const sRaw = String(s.title || s.name || s.id || '').replace(/^[\d.]+\s*[:·•\-]?\s*/, '').trim();
+        const mParen = sRaw.match(/^(.*?)\s*\((.*?)\)$/);
+        const sClean = (mParen && mParen[1].trim()) ? mParen[1].trim() : sRaw;
+        const bd = (typeof getSkillCompletionBreakdown === 'function')
+          ? getSkillCompletionBreakdown(s.id)
+          : { mp: (typeof getSkillMP === 'function') ? getSkillMP(s.id) : 0, allMaterialsDone: false, fullyCompleted: false, doneMaterials: 0 };
+        const sDone = Boolean(bd.fullyCompleted || bd.allMaterialsDone);
+        const isNextS = isActive && !sDone && !nextSkillPicked;
+        if(isNextS) nextSkillPicked = true;
+        let statusLbl = '';
+        if(bd.fullyCompleted) statusLbl = 'сдан';
+        else if(bd.allMaterialsDone) statusLbl = 'готово';
+        else if(bd.doneMaterials > 0 && bd.mp > 0) statusLbl = `${bd.mp}%`;
+        unitSubitems.push({
+          title: sClean || 'Тема',
+          status: statusLbl,
+          state: sDone ? 'done' : (isNextS ? 'next' : 'todo'),
+          isExam: false,
+          attrs: `data-py-open-skill="${s.id}"`
+        });
+      });
+      if(uSkills.length > 0){
+        unitSubitems.push({
+          title: 'Рубежный зачёт',
+          status: uSum.isUnitTestPassed ? 'сдан' : '',
+          state: uSum.isUnitTestPassed ? 'done' : (isActive && uSum.allMaterialsDone ? 'next' : 'exam'),
+          isExam: true,
+          attrs: `data-open-unit-exam="${u.id}"`
+        });
+      }
+
+      const subKey = `pro:${u.id}`;
+      const hasSub = unitSubitems.length >= 2;
+      const isSubOpen = hasSub && isRouteSubOpen(subKey);
+      const rowAttrs = hasSub
+        ? `data-toggle-route-sub="${escapeHtmlStr(subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
+        : `data-unit-id="${u.id}"`;
+      const tailIconHTML = hasSub
+        ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
+        : '<span class="pro-lesson-chev" aria-hidden="true">›</span>';
+      const showSubLine = Boolean(skillsSnippet && !isSubOpen);
+
+      let unitStatHTML = '';
+      if(uSum.fullyCompleted){
+        unitStatHTML = '<span class="pro-stat-chip pro-stat-chip--done">100%</span>';
+      } else if(uSum.unitPct > 0){
+        const tip = uSum.isUnitTestPassed ? 'Зачёт сдан, остались материалы' : 'В процессе';
+        unitStatHTML = `<span class="pro-stat-chip pro-stat-chip--partial" title="${tip}">${uSum.unitPct}%</span>`;
+      }
 
       return `
-
-        <div class="pro-lesson-row ${statusClass}" data-unit-id="${u.id}" role="button" tabindex="0">
-
-          <div class="pro-lesson-status-icon">${iconHtml}</div>
-
-          <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;">
-
-            <div class="pro-lesson-title" style="font-weight:${isActive ? '700' : '600'}; color:${isActive || isCompleted ? 'var(--ink)' : 'var(--ink-soft)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-
-              Урок ${ch.units.findIndex(x => x.id === u.id) + 1} · ${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}
-
+        <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
+          <div class="pro-lesson-row ${statusClass}" ${rowAttrs} role="button" tabindex="0">
+            <div class="pro-lesson-status-icon">${iconHtml}</div>
+            <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
+              <div class="pro-lesson-title" style="font-weight:${isActive ? '700' : '600'}; color:${isActive || isCompleted ? 'var(--ink)' : 'var(--ink-soft)'};">
+                ${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}
+              </div>
+              ${showSubLine ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlStr(skillsSnippet)}</div>` : ''}
             </div>
-
-            ${skillsSnippet ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlStr(skillsSnippet)}</div>` : ''}
-
+            <div class="pro-lesson-tail">
+              ${unitStatHTML}
+              ${tailIconHTML}
+            </div>
           </div>
-
-          <div class="pro-lesson-tail">
-            ${(() => {
-              const uSum = (typeof getUnitCompletionSummary === 'function') ? getUnitCompletionSummary(u) : { fullyCompleted: isCompleted, unitPct: isCompleted ? 100 : 0, isUnitTestPassed: false };
-              if(uSum.fullyCompleted){
-                return '<span class="pro-stat-chip" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:var(--emerald);">100%</span>';
-              }
-              if(uSum.unitPct > 0){
-                const tip = uSum.isUnitTestPassed ? 'Зачёт сдан, остались материалы' : 'В процессе';
-                return `<span class="pro-stat-chip" title="${tip}" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:700;color:var(--ink);">${uSum.unitPct}%</span>`;
-              }
-              return '';
-            })()}
-          </div>
-
+          ${isSubOpen ? buildRouteSubtreeHTML(unitSubitems) : ''}
         </div>
-
       `;
 
     }).join('');
@@ -76323,20 +77329,9 @@ function viewProPath(options){
 
 
     const chSubText = (ch.units || []).slice(0, 3).map(u => cleanUnitTitle(u.id, u.title)).filter(Boolean).join(' · ');
-    let chBeadsHTML = '';
-    if(isCurChap && Array.isArray(ch.units) && ch.units.length > 0){
-      const resumeUnit = ch.units.find(u => !isUnitCompleted(u)) || ch.units[0];
-      const resumeBtn = resumeUnit
-        ? `<button type="button" class="route-stage-card__resume ti-touch-btn" data-unit-id="${resumeUnit.id}">Дальше</button>`
-        : '';
-      if(resumeBtn){
-        chBeadsHTML = `
-          <div class="route-stage-card__beads-row">
-            ${resumeBtn}
-          </div>
-        `;
-      }
-    }
+    const edgeBarHTML = (!isExpanded && chPct > 0)
+      ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${is100Done ? 100 : chPct}%;"></div></div>`
+      : '';
 
     return `
       <div class="pro-chapter-box route-stage-card ${isCurChap ? 'pro-chapter-box--active' : ''} ${is100Done ? 'pro-chapter-box--completed' : ''} ${isExpanded ? 'is-open' : ''}">
@@ -76344,15 +77339,15 @@ function viewProPath(options){
           <div class="route-stage-card__head">
             <span class="route-stage-card__eyebrow">${isCurChap ? '<span class="route-stage-card__dot" aria-hidden="true"></span>' : ''}${is100Done ? ICONS.checkSm : ''}Глава ${ch.displayNum || ch.chapterNum || ch.num}</span>
             <span class="route-stage-card__right">
-              <span class="route-stage-card__stat">${chCompleted}/${chTotal}</span>
-              <span class="route-stage-card__chev" aria-hidden="true">›</span>
+              <span class="route-stage-card__stat">${chCompleted} из ${chTotal}</span>
+              <span class="route-stage-card__chev route-stage-card__chev--svg" aria-hidden="true">${ROUTE_ICONS.chev}</span>
             </span>
           </div>
           <div class="route-stage-card__title">${escapeHtmlStr(cleanChTitle)}</div>
           ${chSubText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(chSubText)}">${escapeHtmlStr(chSubText)}</div>` : ''}
-          ${chBeadsHTML}
         </div>
         ${isExpanded ? `<div class="pro-lesson-list">${lessonsListHTML}</div>` : ''}
+        ${edgeBarHTML}
       </div>
     `;
 
@@ -85044,9 +86039,29 @@ document.addEventListener('click', async function(e){
     return;
   }
 
+  // Единый toggle раскрытия подтем/разделов/задач (E1 «Шёлковая нить») на всех 3 маршрутных экранах
+  const routeSubBtn = e.target.closest('[data-toggle-route-sub]');
+  if(routeSubBtn){
+    const subKey = routeSubBtn.getAttribute('data-toggle-route-sub');
+    toggleRouteSub(subKey);
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+
+  // Прямой переход в Рубежный зачёт юнита из раскрытого списка Про-пути
+  const unitExamBtn = e.target.closest('[data-open-unit-exam]');
+  if(unitExamBtn){
+    const uid = unitExamBtn.getAttribute('data-open-unit-exam');
+    const tr = getTrackForUnit(uid);
+    if(typeof playSound === 'function') playSound('tick');
+    location.hash = `#${tr.routePrefix}/unittest/${uid}`;
+    return;
+  }
+
   // Pro Mode lesson row click
   const proRow = e.target.closest('.pro-lesson-row[data-unit-id]');
-  if(proRow){
+  if(proRow && !proRow.hasAttribute('data-toggle-route-sub')){
     const uid = proRow.getAttribute('data-unit-id');
     const u = ALL_UNITS_COMBINED.find(x => x.id === uid);
     if(u){
@@ -89125,9 +90140,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
   if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
     const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
-    const _prevOpen = !!(techInterviewState.openStages && techInterviewState.openStages[stId]);
-    if(_prevOpen) return;
-    techInterviewState.openStages = { [stId]: true };
+    techInterviewState.openStages = techInterviewState.openStages || {};
+    techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
     render();
@@ -89351,8 +90365,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiToggleStageBtn = e.target.closest('[data-ti-toggle-stage]');
   if(tiToggleStageBtn){
     const stId = tiToggleStageBtn.getAttribute('data-ti-toggle-stage');
-    const _prevOpen = !!(techInterviewState.openStages && techInterviewState.openStages[stId]);
-    techInterviewState.openStages = _prevOpen ? {} : { [stId]: true };
+    techInterviewState.openStages = techInterviewState.openStages || {};
+    techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
     saveTechInterviewState(techInterviewState);
     render();
     return;
