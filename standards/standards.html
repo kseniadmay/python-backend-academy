@@ -406,15 +406,177 @@
   .sidebar-hud-capsule,
   .sidebar-hud-deck {
     display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
     width: 100% !important;
-    background: transparent !important;
-    border: none !important;
+    height: 36px !important;
+    background: var(--surface-card, rgba(255, 255, 255, 0.035)) !important;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.09)) !important;
+    border-radius: 11px !important;
     padding: 0 !important;
     box-shadow: none !important;
     margin-bottom: 0 !important;
+    overflow: visible !important;
+  }
+  .sidebar-hud-deck .sidebar-hud-search-btn {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    padding: 0 10px !important;
+    border: none !important;
+    border-radius: 10px 0 0 10px !important;
+    background: transparent !important;
+    color: var(--ink-muted) !important;
+    font-family: inherit !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+  }
+  .sidebar-hud-deck .sidebar-hud-search-btn:hover {
+    background: var(--surface-hover, rgba(255, 255, 255, 0.06)) !important;
+    color: var(--ink-soft) !important;
+  }
+  .sidebar-hud-deck .sidebar-hud-search-btn .icon {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+  .sidebar-hud-deck .sidebar-hud-search-btn span {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  /* Симметричные кнопки темы и настроек в монолитной планке */
+  .sidebar-hud-deck .theme-pill-toggle,
+  .sidebar-hud-deck .icon-btn-compact {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-left: 1px solid var(--line, rgba(255, 255, 255, 0.09)) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  .sidebar-hud-deck .theme-pill-toggle:hover,
+  .sidebar-hud-deck .icon-btn-compact:hover {
+    background: var(--surface-hover, rgba(255, 255, 255, 0.06)) !important;
+  }
+  .sidebar-hud-deck .theme-pill-track {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .sidebar-hud-deck .theme-pill-thumb {
+    display: none !important;
+  }
+  html[data-theme="dark"] .sidebar-hud-deck .theme-pill-sun {
+    display: none !important;
+  }
+  html:not([data-theme="dark"]) .sidebar-hud-deck .theme-pill-moon,
+  html[data-theme="light"] .sidebar-hud-deck .theme-pill-moon {
+    display: none !important;
+  }
+  .sidebar-hud-deck .theme-pill-icon {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    color: var(--ink-soft) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .sidebar-hud-deck .theme-pill-toggle:hover .theme-pill-icon {
+    color: var(--ink) !important;
+  }
+  .sidebar-hud-deck .cooldown-pill.sidebar-deck-cell {
+    flex: 0 0 auto !important;
+    height: 100% !important;
+    padding: 0 10px !important;
+    border-radius: 0 10px 10px 0 !important;
+    border-top: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-left: 1px solid rgba(251, 191, 36, 0.45) !important;
+    box-shadow: none !important;
+  }
+  /* Specular Rim on Sidebar Hero + quiet ETA */
+  .sidebar .card-laser,
+  .mobile-side-drawer-panel .card-laser {
+    border-top-color: rgba(52, 211, 153, 0.42) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  }
+  html:not([data-theme="dark"]) .sidebar .card-laser,
+  [data-theme="light"] .sidebar .card-laser,
+  html:not([data-theme="dark"]) .mobile-side-drawer-panel .card-laser,
+  [data-theme="light"] .mobile-side-drawer-panel .card-laser {
+    border-top-color: rgba(124, 58, 237, 0.42) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  }
+  .sidebar .card-laser .eta-chip,
+  .mobile-side-drawer-panel .card-laser .eta-chip {
+    background: transparent !important;
+    border-color: transparent !important;
+    padding: 0 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Parent highlight when child route is active */
+  .navlink.has-active-child,
+  .drawer-nav-link.has-active-child {
+    color: var(--ink) !important;
+  }
+  .navlink.has-active-child .icon,
+  .drawer-nav-link.has-active-child .icon {
+    color: #34d399 !important;
+  }
+  html:not([data-theme="dark"]) .navlink.has-active-child .icon,
+  [data-theme="light"] .navlink.has-active-child .icon,
+  html:not([data-theme="dark"]) .drawer-nav-link.has-active-child .icon,
+  [data-theme="light"] .drawer-nav-link.has-active-child .icon {
+    color: #6d28d9 !important;
+  }
+  .nav-sub-list.has-active-child {
+    border-left-color: rgba(52, 211, 153, 0.75) !important;
+  }
+  html:not([data-theme="dark"]) .nav-sub-list.has-active-child,
+  [data-theme="light"] .nav-sub-list.has-active-child {
+    border-left-color: rgba(124, 58, 237, 0.75) !important;
+  }
+  /* Keyboard focus-visible ring */
+  .sidebar a:focus-visible,
+  .sidebar button:focus-visible,
+  .mobile-side-drawer-panel a:focus-visible,
+  .mobile-side-drawer-panel button:focus-visible {
+    outline: 2px solid #34d399 !important;
+    outline-offset: -2px !important;
+  }
+  html:not([data-theme="dark"]) .sidebar a:focus-visible,
+  [data-theme="light"] .sidebar a:focus-visible,
+  html:not([data-theme="dark"]) .sidebar button:focus-visible,
+  [data-theme="light"] .sidebar button:focus-visible,
+  html:not([data-theme="dark"]) .mobile-side-drawer-panel a:focus-visible,
+  [data-theme="light"] .mobile-side-drawer-panel a:focus-visible,
+  html:not([data-theme="dark"]) .mobile-side-drawer-panel button:focus-visible,
+  [data-theme="light"] .mobile-side-drawer-panel button:focus-visible {
+    outline-color: #7c3aed !important;
   }
   #sidebar-streak-cell,
   #drawer-streak-cell {
@@ -422,10 +584,10 @@
   }
   .sidebar-hud-cell,
   .sidebar-deck-cell {
-    flex: 1 1 0 !important;
+    flex: 0 1 auto !important;
     min-width: 0 !important;
     height: 30px !important;
-    padding: 0 4px !important;
+    padding: 0 11px !important;
     border-radius: 9px !important;
     font-family: var(--font-m) !important;
     font-size: 0.72rem !important;
@@ -843,23 +1005,26 @@
 
   .navlink.active,
   .drawer-nav-link.active {
-    background: rgba(16, 185, 129, 0.04) !important;
-    border: 1px solid rgba(16, 185, 129, 0.15) !important;
-    border-left: 2px solid rgba(52, 211, 153, 0.45) !important;
-    color: #e2e8f0 !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(52, 211, 153, 0.32) !important;
+    color: #34d399 !important;
     font-weight: 600 !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
   }
   [data-theme="light"] .navlink.active,
   [data-theme="light"] .drawer-nav-link.active {
-    background: rgba(124, 58, 237, 0.06) !important;
-    border: 1px solid rgba(124, 58, 237, 0.2) !important;
-    border-left: 2px solid #7c3aed !important;
-    color: #0f172a !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    background: rgba(124, 58, 237, 0.10) !important;
+    border: 1px solid rgba(124, 58, 237, 0.30) !important;
+    color: #5b21b6 !important;
+    box-shadow: 0 1px 4px rgba(124, 58, 237, 0.08) !important;
+  }
+  .navlink:active,
+  .nav-sub-item:active {
+    opacity: 0.82 !important;
   }
 
-  .sidebar-foot{margin-top:auto;padding-top:8px;border-top:1px solid rgba(255, 255, 255, 0.06);display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+  .sidebar-foot{position:relative;margin-top:auto;padding-top:11px;padding-bottom:4px;border-top:none;display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+  .sidebar-foot::before{content:'';position:absolute;top:0;left:6px;right:6px;height:1px;background:linear-gradient(90deg, transparent, var(--line, rgba(255,255,255,0.12)), transparent);}
 
   .streak-pill{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-weight:600;font-size:.92rem;}
 
@@ -1532,8 +1697,8 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin: 2px 0 4px 14px;
-    padding-left: 10px;
+    margin: 2px 0 4px 19px;
+    padding-left: 12px;
     border-left: 2px solid rgba(16, 185, 129, 0.35) !important;
     position: relative;
     user-select: none;
@@ -1671,7 +1836,7 @@
     .dominant-btn { padding: 6px 10px; font-size: 0.79rem; }
     #nav-desktop .navlink { padding: 5px 10px; font-size: 0.83rem; margin-bottom: 1px; }
     .nav-group-label { margin-top: 5px; padding: 3px 8px 1px; font-size: 0.63rem; }
-    .nav-sub-list { gap: 1px; margin: 1px 0 3px 0; }
+    .nav-sub-list { gap: 1px; margin: 1px 0 3px 19px; }
     .nav-sub-item { padding: 3px 9px; min-height: 22px; font-size: 0.78rem; }
     .sidebar-foot { padding-top: 6px; gap: 5px; }
     .sidebar-search-bar { height: 28px; }
@@ -1688,7 +1853,7 @@
     #nav-desktop .navlink { padding: 4px 9px; font-size: 0.8rem; margin-bottom: 0; gap: 8px; }
     #nav-desktop .navlink .icon { width: 15px; height: 15px; }
     .nav-group-label { margin-top: 4px; padding: 2px 8px 1px; font-size: 0.61rem; }
-    .nav-sub-list { gap: 1px; margin: 1px 0 2px 0; }
+    .nav-sub-list { gap: 1px; margin: 1px 0 2px 19px; }
     .nav-sub-item { padding: 2.5px 9px; min-height: 20px; font-size: 0.76rem; }
     .sidebar-foot { padding-top: 5px; gap: 4px; }
     .sidebar-search-bar { height: 26px; font-size: 0.75rem; }
@@ -19101,7 +19266,7 @@
     max-height: 100dvh !important;
     background: var(--surface, #0d1117) !important;
     border-right: 1px solid var(--line, rgba(255, 255, 255, 0.12)) !important;
-    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.6) !important;
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.10), 16px 0 44px rgba(0, 0, 0, 0.62) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
@@ -19144,31 +19309,35 @@
     to { transform: translateX(-100%); }
   }
 
+  .mobile-side-drawer-panel > * {
+    flex-shrink: 0 !important;
+  }
   .mobile-side-drawer-panel .card-laser {
-    padding: 10px 12px !important;
-    margin-bottom: 10px !important;
-    overflow: hidden !important;
+    padding: 8px 11px !important;
+    margin-bottom: 7px !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
   }
   .mobile-side-drawer-panel .card-mission-title {
-    font-size: 0.96rem !important;
-    margin-bottom: 8px !important;
-    line-height: 1.24 !important;
+    font-size: 0.94rem !important;
+    margin-bottom: 6px !important;
+    line-height: 1.22 !important;
   }
   .mobile-side-drawer-panel .dominant-btn {
-    padding: 8px 12px !important;
-    font-size: 0.92rem !important;
+    padding: 7px 12px !important;
+    font-size: 0.9rem !important;
   }
   .mobile-side-drawer-panel .eta-chip {
     font-size: 0.72rem !important;
   }
 
   .drawer-nav-section-title {
-    font-size: 0.72rem !important;
+    font-size: 0.7rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.06em !important;
     color: var(--ink-muted, rgba(255, 255, 255, 0.48)) !important;
-    margin: 12px 0 4px 10px !important;
+    margin: 7px 0 2px 10px !important;
     line-height: 1.2 !important;
   }
 
@@ -19176,16 +19345,16 @@
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    padding: 7px 10px !important;
+    padding: 5.5px 10px !important;
     border-radius: 10px !important;
     background: transparent !important;
     border: 1px solid transparent !important;
     color: var(--ink-soft, #cbd5e1) !important;
     text-decoration: none !important;
-    font-size: 0.98rem !important;
+    font-size: 0.95rem !important;
     font-weight: 600 !important;
-    line-height: 1.25 !important;
-    margin-bottom: 1px !important;
+    line-height: 1.22 !important;
+    margin-bottom: 0 !important;
     transition: all 0.15s ease !important;
   }
   .drawer-nav-link .icon {
@@ -19196,15 +19365,15 @@
 
   .mobile-side-drawer-panel .nav-sub-list {
     gap: 1px !important;
-    margin: 1px 0 3px 0 !important;
-    padding-left: 29px !important;
+    margin: 1px 0 2px 19px !important;
+    padding-left: 12px !important;
   }
 
   .mobile-side-drawer-panel .nav-sub-item {
-    padding: 5px 10px !important;
-    min-height: 30px !important;
-    font-size: 0.9rem !important;
-    line-height: 1.25 !important;
+    padding: 3.5px 10px !important;
+    min-height: 25px !important;
+    font-size: 0.88rem !important;
+    line-height: 1.2 !important;
   }
 
   @media (max-height: 680px) {
@@ -19236,7 +19405,8 @@
       height: 18px !important;
     }
     .mobile-side-drawer-panel .nav-sub-list {
-      padding-left: 28px !important;
+      margin-left: 18px !important;
+      padding-left: 12px !important;
     }
     .mobile-side-drawer-panel .nav-sub-item {
       padding: 4px 10px !important;
@@ -19261,7 +19431,8 @@
       height: 17px !important;
     }
     .mobile-side-drawer-panel .nav-sub-list {
-      padding-left: 26px !important;
+      margin-left: 17px !important;
+      padding-left: 11px !important;
     }
     .mobile-side-drawer-panel .nav-sub-item {
       padding: 3px 9px !important;
@@ -19275,6 +19446,12 @@
     background: rgba(255, 255, 255, 0.05) !important;
     border-color: transparent !important;
     color: var(--ink, #ffffff) !important;
+  }
+  .drawer-nav-link:active {
+    opacity: 0.82 !important;
+  }
+  .mobile-side-drawer-panel .sidebar-search-bar {
+    border-radius: 10px !important;
   }
 
   /* ========== ТЗ: Исправление хитбоксов и корректного загорания бусин (.dot-jewel) ========== */
@@ -46114,26 +46291,13 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       <a href="#/" class="navlink" data-route="/"></a>
     </nav>
 
-    <!-- Harmonic Search Bar & HUD Deck Footer -->
+    <!-- Harmonic 1-Row HUD Deck Footer -->
     <div class="sidebar-foot" id="main-sidebar-foot">
-      <div class="sidebar-search-row">
-        <button class="sidebar-search-bar" id="sidebar-quick-search-btn" data-open-quick-search="" type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
-          <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="search-placeholder">Поиск по темам...</span>
-          <kbd class="search-kbd">Ctrl+K</kbd>
-        </button>
-      </div>
       <div class="sidebar-hud-deck" id="sidebar-hud-capsule">
-        <button class="topbar-pomo-pill sidebar-pomo-pill sidebar-deck-cell" id="sidebar-pomo-cell" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
-          <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="sidebar-pomo-time">15:00</span>
+        <button class="sidebar-hud-search-btn" id="sidebar-quick-search-btn" data-open-quick-search="" type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
+          <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Поиск...</span>
         </button>
-        <div class="cooldown-pill sidebar-deck-cell optics-dazzling-triumph" id="sidebar-cooldown-pill" style="cursor:default;opacity:1;">
-          <span id="sidebar-cooldown-label"><span class="dazzling-gold-text">✨ 100%</span></span>
-          <div class="glass-hud-tooltip">
-            <div class="tooltip-tag">Белое каление (1350°C)</div>
-            <div class="tooltip-body"></div>
-          </div>
-        </div>
         <button class="theme-pill-toggle" id="theme-toggle-d" role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
           <span class="theme-pill-track">
             <span class="theme-pill-icon theme-pill-sun" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></span>
@@ -46142,6 +46306,13 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
           </span>
         </button>
         <button class="icon-btn-compact sidebar-settings-btn btn-ghost" data-open-settings-modal="" type="button" title="Настройки" aria-label="Настройки"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="cooldown-pill sidebar-deck-cell optics-dazzling-triumph" id="sidebar-cooldown-pill" style="cursor:default;opacity:1;">
+          <span id="sidebar-cooldown-label"><span class="dazzling-gold-text">✨ 100%</span></span>
+          <div class="glass-hud-tooltip">
+            <div class="tooltip-tag">Белое каление (1350°C)</div>
+            <div class="tooltip-body"></div>
+          </div>
+        </div>
       </div>
       <button class="link-quiet" id="reset-btn-d" style="display:none;" aria-hidden="true">Сбросить прогресс</button>
       <span id="streak-num-d" style="display:none;" aria-hidden="true">0</span>
@@ -81985,10 +82156,12 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         activeRoute.indexOf('/practice-review') === 0
       );
 
+      const isMockRouteActive = (it.route === '/mock') && (activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0);
+      const hasActiveChild = (isSrs && isSrsActive) || isMockRouteActive;
       const isActive = isSrs ? false : (activeRoute === it.route);
       const cls = isMobile
-        ? `drawer-nav-link ${isActive ? 'active' : ''}`
-        : `navlink ${isActive ? 'active' : ''}`;
+        ? `drawer-nav-link ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`
+        : `navlink ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`;
       const clickAttr = isMobile ? 'onclick="closeMobileDrawer();"' : '';
 
       let dotHtml = '';
@@ -82030,7 +82203,7 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         const subItemClsPractice = `nav-sub-item ${isPracticeReviewActive ? 'active' : ''}`;
 
         subListHtml = `
-          <div class="nav-sub-list" id="${isMobile ? 'drawer' : 'sidebar'}-srs-sublist">
+          <div class="nav-sub-list ${isSrsActive ? 'has-active-child' : ''}" id="${isMobile ? 'drawer' : 'sidebar'}-srs-sublist">
             <a href="#/practice-review" class="${subItemClsPractice}" data-route="/practice-review" data-srs-subtab="practice" ${clickAttr}>
               <span>Практика</span>
               ${practiceDotHtml}
@@ -82058,7 +82231,7 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         const subItemClsTech = `nav-sub-item ${isTechSubActive ? 'active' : ''}`;
 
         subListHtml = `
-          <div class="nav-sub-list" id="${isMobile ? 'drawer' : 'sidebar'}-mock-sublist">
+          <div class="nav-sub-list ${isMockRouteActive ? 'has-active-child' : ''}" id="${isMobile ? 'drawer' : 'sidebar'}-mock-sublist">
             <a href="#/mock/hr" class="${subItemClsHr}" data-route="/mock/hr" data-screening-mode="hr" ${clickAttr}>
               <span>HR-скрининг</span>
             </a>
@@ -82104,24 +82277,11 @@ function buildUnifiedSidebarFootHTML(isMobile){
   const streakDays = (typeof state !== 'undefined' && state && state.streak) ? state.streak : 0;
 
   return `
-    <div class="sidebar-search-row">
-      <button class="sidebar-search-bar" id="${prefix}-quick-search-btn" data-open-quick-search="" type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
-        ${ICONS.search}
-        <span class="search-placeholder">${isMobile ? 'Поиск...' : 'Поиск по темам...'}</span>
-        ${!isMobile ? '<kbd class="search-kbd">Ctrl+K</kbd>' : ''}
-      </button>
-    </div>
     <div class="sidebar-hud-deck" id="${prefix}-hud-capsule">
-      <button type="button" class="topbar-pomo-pill sidebar-pomo-pill sidebar-deck-cell" id="${prefix}-pomo-cell" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
-        <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="${prefix}-pomo-time">${pomoTime}</span>
+      <button class="sidebar-hud-search-btn" id="${prefix}-quick-search-btn" data-open-quick-search="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);"' : ''} type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
+        ${ICONS.search}
+        <span>Поиск...</span>
       </button>
-      <div class="cooldown-pill sidebar-deck-cell ${cdData.cssClass}" id="${prefix}-cooldown-pill" style="cursor:default;${cdData.pillStyle || ''}">
-        <span id="${prefix}-cooldown-label">${cdData.labelHtml}</span>
-        <div class="glass-hud-tooltip">
-          <div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>
-          ${cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}
-        </div>
-      </div>
       <button class="theme-pill-toggle" id="${isMobile ? 'drawer-theme-btn' : 'theme-toggle-d'}" ${isMobile ? 'onclick="toggleTheme();"' : ''} role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
         <span class="theme-pill-track">
           <span class="theme-pill-icon theme-pill-sun" aria-hidden="true">${ICONS.sun}</span>
@@ -82129,7 +82289,14 @@ function buildUnifiedSidebarFootHTML(isMobile){
           <span class="theme-pill-thumb" aria-hidden="true"></span>
         </span>
       </button>
-      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);\"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
+      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
+      <div class="cooldown-pill sidebar-deck-cell ${cdData.cssClass}" id="${prefix}-cooldown-pill" style="cursor:default;${cdData.pillStyle || ''}">
+        <span id="${prefix}-cooldown-label">${cdData.labelHtml}</span>
+        <div class="glass-hud-tooltip">
+          <div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>
+          ${cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}
+        </div>
+      </div>
     </div>
   `;
 }
@@ -82410,8 +82577,8 @@ function openMobileDrawer(){
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:38px;height:38px;min-width:38px;min-height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,0.04);color:var(--ink-soft);transition:all 0.15s;" onclick="closeMobileDrawer();" aria-label="Закрыть меню" title="Закрыть меню">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:34px;height:34px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--ink-soft);transition:all 0.15s;" onclick="closeMobileDrawer();" aria-label="Закрыть меню" title="Закрыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
       </div>
@@ -82424,8 +82591,8 @@ function openMobileDrawer(){
 
       <div style="flex:1 1 auto;min-height:4px;"></div>
 
-      <!-- Unified Footer HUD: Pomodoro + Cooldown + Service Row -->
-      <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+      <!-- Unified Footer HUD -->
+      <div class="sidebar-foot" style="margin-top:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
         ${buildUnifiedSidebarFootHTML(true)}
       </div>
     </div>
@@ -82434,6 +82601,24 @@ function openMobileDrawer(){
   modal.addEventListener('click', function(e){
     if(e.target === modal) closeMobileDrawer();
   });
+
+  // Закрытие мобильного drawer свайпом влево
+  const drawerPanelEl = modal.querySelector('.mobile-side-drawer-panel');
+  if(drawerPanelEl){
+    let swipeStartX = 0, swipeStartY = 0;
+    drawerPanelEl.addEventListener('touchstart', function(e){
+      if(e.touches && e.touches.length === 1){
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    drawerPanelEl.addEventListener('touchend', function(e){
+      if(!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if(dx < -55 && Math.abs(dy) < 60) closeMobileDrawer();
+    }, { passive: true });
+  }
 
   // Запрет прокрутки фона при касании и свайпах
   modal.addEventListener('touchmove', function(e){
