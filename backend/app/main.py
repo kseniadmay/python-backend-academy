@@ -64,6 +64,8 @@ ALLOWED_STATIC_FILES = frozenset({
     'manifest.json',
     'sw.js',
     'icon.svg',
+    'icon-dark.svg',
+    'icon-light.svg',
     'favicon.ico',
 })
 ALLOWED_STATIC_DIRS = frozenset({'frontend'})
@@ -110,6 +112,9 @@ SITE_LOCK_ALLOWLIST = frozenset({
     '/api/v1/health',
     '/robots.txt',
     '/favicon.ico',
+    '/icon.svg',
+    '/icon-dark.svg',
+    '/icon-light.svg',
     '/manifest.json',
 })
 
