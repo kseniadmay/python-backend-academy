@@ -44913,6 +44913,9 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   .ti-event-link {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
     gap: 7px;
     padding: 3px 8px 3px 0;
     border-radius: 8px;
@@ -45971,6 +45974,49 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+  .route-unit-group:not(.is-sub-open) > .route-sub-tree {
+    display: none;
+  }
+  .route-unit-group.is-sub-open .pro-lesson-meta-sub {
+    display: none;
+  }
+  .pro-chapter-box.route-stage-card:not(.is-open) > .pro-lesson-list {
+    display: none;
+  }
+  .pro-chapter-box.route-stage-card.is-open > .route-stage-card__edge-bar {
+    display: none;
+  }
+  button,
+  a,
+  [role="button"],
+  .route-stage-card,
+  .route-stage-card *,
+  .ti-touch-btn,
+  .ti-touch-btn * {
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  .route-stage-card__header,
+  .pro-lesson-row,
+  .route-sub-row {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .route-stage-card__header:focus:not(:focus-visible),
+  .pro-lesson-row:focus:not(:focus-visible),
+  .route-sub-row:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .route-stage-card__header:focus,
+    .route-stage-card__header:focus-visible,
+    .pro-lesson-row:focus,
+    .pro-lesson-row:focus-visible,
+    .route-sub-row:focus,
+    .route-sub-row:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
   }
   .route-sub-tree::before {
     content: '';
@@ -71817,10 +71863,11 @@ function isRouteSubOpen(key){
   return Boolean(key && routeExpandedSubs.has(key));
 }
 function toggleRouteSub(key){
-  if(!key) return;
+  if(!key) return false;
   if(routeExpandedSubs.has(key)) routeExpandedSubs.delete(key);
   else routeExpandedSubs.add(key);
   saveRouteExpandedSubs();
+  return routeExpandedSubs.has(key);
 }
 
 function buildRouteStepIconHTML(index1Based, opts){
@@ -72085,7 +72132,7 @@ function buildMockProPathHTML(cfg){
       const tailIconHTML = hasSub
         ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
         : '';
-      const showSubLine = Boolean(row.subtitleHTML && !isSubOpen);
+      const showSubLine = Boolean(row.subtitleHTML);
 
       return `
         <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
@@ -72102,14 +72149,14 @@ function buildMockProPathHTML(cfg){
               ${tailIconHTML}
             </div>
           </div>
-          ${isSubOpen ? buildRouteSubtreeHTML(row.subitems) : ''}
+          ${hasSub ? buildRouteSubtreeHTML(row.subitems) : ''}
         </div>
       `;
     }).join('');
 
     const cleanStat = String(ch.statText || '').replace(/\s*·\s*\d+%\s*$/, '');
     const chPctNum = ch.isDone ? 100 : Math.max(0, Math.min(100, Number(ch.pct) || 0));
-    const edgeBarHTML = (!ch.isOpen && chPctNum > 0)
+    const edgeBarHTML = (chPctNum > 0)
       ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${chPctNum}%;"></div></div>`
       : '';
     const subText = ch.subtitle || ch.goal || '';
@@ -72127,12 +72174,10 @@ function buildMockProPathHTML(cfg){
           <div class="route-stage-card__title">${escapeHtmlStr(ch.title)}</div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(ch.goal || subText)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
-        ${ch.isOpen ? `
-          <div class="pro-lesson-list">
-            ${rowsHTML}
-            ${ch.extraHTML || ''}
-          </div>
-        ` : ''}
+        <div class="pro-lesson-list">
+          ${rowsHTML}
+          ${ch.extraHTML || ''}
+        </div>
         ${edgeBarHTML}
       </div>
     `;
@@ -72487,51 +72532,48 @@ function renderTechInterviewPathHTML(){
     const doneStepsCount = isDone ? rows.length : rows.filter(r => r.isDone).length;
     const statLabel = `${doneStepsCount} из ${rows.length}`;
 
-    let accordionHTML = '';
-    if(isOpen){
-      const rowsHTML = rows.map((r, rIdx) => {
-        const rCls = r.isDone ? 'pro-lesson-row--completed' : (r.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
-        const icon = buildRouteStepIconHTML(rIdx + 1, {
-          isDone: r.isDone,
-          isActive: r.isActive,
-          doneLabel: 'Пройдено',
-          activeLabel: 'Текущий шаг',
-          unlockedLabel: 'Шаг'
-        });
-        const chipStateCls = r.isDone ? 'pro-stat-chip--done' : (r.hasPartial ? 'pro-stat-chip--partial' : '');
-        const hasSub = Array.isArray(r.subitems) && r.subitems.length >= 1 && r.subKey;
-        const isSubOpen = hasSub && isRouteSubOpen(r.subKey);
-        const rowAttrs = hasSub
-          ? `data-toggle-route-sub="${escapeHtmlStr(r.subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
-          : r.attrs;
-        const tailIconHTML = hasSub
-          ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
-          : '';
-        const showSubLine = Boolean(r.sub && !isSubOpen);
-        return `
-          <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
-            <div class="pro-lesson-row ${rCls} ti-touch-btn" ${rowAttrs} role="button" tabindex="0">
-              <div class="pro-lesson-status-icon">${icon}</div>
-              <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
-                <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.32;">
-                  ${escapeHtmlStr(r.title)}
-                </div>
-                ${showSubLine ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>` : ''}
+    const rowsHTML = rows.map((r, rIdx) => {
+      const rCls = r.isDone ? 'pro-lesson-row--completed' : (r.isActive ? 'pro-lesson-row--active' : 'pro-lesson-row--unlocked');
+      const icon = buildRouteStepIconHTML(rIdx + 1, {
+        isDone: r.isDone,
+        isActive: r.isActive,
+        doneLabel: 'Пройдено',
+        activeLabel: 'Текущий шаг',
+        unlockedLabel: 'Шаг'
+      });
+      const chipStateCls = r.isDone ? 'pro-stat-chip--done' : (r.hasPartial ? 'pro-stat-chip--partial' : '');
+      const hasSub = Array.isArray(r.subitems) && r.subitems.length >= 1 && r.subKey;
+      const isSubOpen = hasSub && isRouteSubOpen(r.subKey);
+      const rowAttrs = hasSub
+        ? `data-toggle-route-sub="${escapeHtmlStr(r.subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
+        : r.attrs;
+      const tailIconHTML = hasSub
+        ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
+        : '';
+      const showSubLine = Boolean(r.sub);
+      return `
+        <div class="route-unit-group${isSubOpen ? ' is-sub-open' : ''}">
+          <div class="pro-lesson-row ${rCls} ti-touch-btn" ${rowAttrs} role="button" tabindex="0">
+            <div class="pro-lesson-status-icon">${icon}</div>
+            <div class="pro-lesson-info" style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
+              <div class="pro-lesson-title" style="font-weight:${r.isActive ? '700' : '600'};color:${r.isActive || r.isDone ? 'var(--ink)' : 'var(--ink-soft)'};line-height:1.32;">
+                ${escapeHtmlStr(r.title)}
               </div>
-              <div class="pro-lesson-tail">
-                ${r.chip ? `<span class="pro-stat-chip ${chipStateCls}">${escapeHtmlStr(r.chip)}</span>` : ''}
-                ${tailIconHTML}
-              </div>
+              ${showSubLine ? `<div class="pro-lesson-meta-sub" style="font-size:0.74rem;color:var(--ink-muted);line-height:1.35;">${escapeHtmlStr(r.sub)}</div>` : ''}
             </div>
-            ${isSubOpen ? buildRouteSubtreeHTML(r.subitems) : ''}
+            <div class="pro-lesson-tail">
+              ${r.chip ? `<span class="pro-stat-chip ${chipStateCls}">${escapeHtmlStr(r.chip)}</span>` : ''}
+              ${tailIconHTML}
+            </div>
           </div>
-        `;
-      }).join('');
-      accordionHTML = `<div class="pro-lesson-list">${rowsHTML}</div>`;
-    }
+          ${hasSub ? buildRouteSubtreeHTML(r.subitems) : ''}
+        </div>
+      `;
+    }).join('');
+    const accordionHTML = `<div class="pro-lesson-list">${rowsHTML}</div>`;
 
     const stagePct = isDone ? 100 : (totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0);
-    const edgeBarHTML = (!isOpen && stagePct > 0)
+    const edgeBarHTML = (stagePct > 0)
       ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${stagePct}%;"></div></div>`
       : '';
 
@@ -77860,7 +77902,7 @@ function viewProPath(options){
       const tailIconHTML = hasSub
         ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
         : '';
-      const showSubLine = Boolean(skillsSnippet && !isSubOpen);
+      const showSubLine = Boolean(skillsSnippet);
 
       let unitStatHTML = '';
       if(uSum.fullyCompleted){
@@ -77885,7 +77927,7 @@ function viewProPath(options){
               ${tailIconHTML}
             </div>
           </div>
-          ${isSubOpen ? buildRouteSubtreeHTML(unitSubitems) : ''}
+          ${hasSub ? buildRouteSubtreeHTML(unitSubitems) : ''}
         </div>
       `;
 
@@ -77894,7 +77936,7 @@ function viewProPath(options){
 
 
     const chSubText = (ch.units || []).slice(0, 3).map(u => cleanUnitTitle(u.id, u.title)).filter(Boolean).join(' · ');
-    const edgeBarHTML = (!isExpanded && chPct > 0)
+    const edgeBarHTML = (chPct > 0)
       ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${is100Done ? 100 : chPct}%;"></div></div>`
       : '';
 
@@ -77911,7 +77953,7 @@ function viewProPath(options){
           <div class="route-stage-card__title">${escapeHtmlStr(cleanChTitle)}</div>
           ${chSubText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(chSubText)}">${escapeHtmlStr(chSubText)}</div>` : ''}
         </div>
-        ${isExpanded ? `<div class="pro-lesson-list">${lessonsListHTML}</div>` : ''}
+        <div class="pro-lesson-list">${lessonsListHTML}</div>
         ${edgeBarHTML}
       </div>
     `;
@@ -86618,13 +86660,19 @@ document.addEventListener('click', async function(e){
     return;
   }
 
-  // Единый toggle раскрытия подтем/разделов/задач (E1 «Шёлковая нить») на всех 3 маршрутных экранах
+  // Единый toggle раскрытия подтем/разделов/задач (E1 «Шёлковая нить») на всех 3 маршрутных экранах — точечно в DOM без сброса анимаций
   const routeSubBtn = e.target.closest('[data-toggle-route-sub]');
   if(routeSubBtn){
     const subKey = routeSubBtn.getAttribute('data-toggle-route-sub');
-    toggleRouteSub(subKey);
+    const isNowOpen = toggleRouteSub(subKey);
     if(typeof playSound === 'function') playSound('tick');
-    render();
+    const grp = routeSubBtn.closest('.route-unit-group');
+    if(grp){
+      grp.classList.toggle('is-sub-open', !!isNowOpen);
+      routeSubBtn.setAttribute('aria-expanded', isNowOpen ? 'true' : 'false');
+    } else {
+      render();
+    }
     return;
   }
 
@@ -86657,25 +86705,22 @@ document.addEventListener('click', async function(e){
   // Pro Mode chapter expand/collapse toggle
 
   const togChap = e.target.closest('[data-toggle-chapter]');
-
   if(togChap && !e.target.closest('[data-unit-id]')){
-
     const cKey = togChap.getAttribute('data-toggle-chapter');
-
-    if(proCollapsedChapters.has(cKey)){
-
+    const card = togChap.closest('.route-stage-card');
+    const nextOpen = card ? !card.classList.contains('is-open') : proCollapsedChapters.has(cKey);
+    if(nextOpen){
       proCollapsedChapters.delete(cKey);
-
     } else {
-
       proCollapsedChapters.add(cKey);
-
     }
-
-    render();
-
+    if(card){
+      card.classList.toggle('is-open', nextOpen);
+      togChap.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    } else {
+      render();
+    }
     return;
-
   }
 
 
@@ -90515,9 +90560,16 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const toggleStageBtn = e.target.closest('[data-toggle-stage]');
   if(toggleStageBtn && !e.target.closest('[data-hr-path-open-cards], [data-hr-path-open-task], [data-hr-subtab], [data-hr-open-note], [data-mock-tab]')){
     const stId = toggleStageBtn.getAttribute('data-toggle-stage');
+    const card = toggleStageBtn.closest('.route-stage-card');
     mockInterviewState.hrOpenStages = mockInterviewState.hrOpenStages || {};
-    mockInterviewState.hrOpenStages[stId] = !mockInterviewState.hrOpenStages[stId];
-    render();
+    const nextOpen = card ? !card.classList.contains('is-open') : !mockInterviewState.hrOpenStages[stId];
+    mockInterviewState.hrOpenStages[stId] = nextOpen;
+    if(card){
+      card.classList.toggle('is-open', nextOpen);
+      toggleStageBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    } else {
+      render();
+    }
     return;
   }
   if(e.target.closest('[data-toggle-inline-event-editor]')){
@@ -90719,11 +90771,18 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
   if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
     const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
+    const card = tiRouteAccBtn.closest('.route-stage-card');
     techInterviewState.openStages = techInterviewState.openStages || {};
-    techInterviewState.openStages[stId] = !techInterviewState.openStages[stId];
+    const nextOpen = card ? !card.classList.contains('is-open') : !techInterviewState.openStages[stId];
+    techInterviewState.openStages[stId] = nextOpen;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
-    render();
+    if(card){
+      card.classList.toggle('is-open', nextOpen);
+      tiRouteAccBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    } else {
+      render();
+    }
     return;
   }
   const tiStartLessonBtn = e.target.closest('[data-ti-start-lesson]');
