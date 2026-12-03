@@ -46377,6 +46377,178 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   /* /v204 */
+
+  /* v205: Tech Interview Cards — 1:1 SRS Parity & DRY */
+  .ti-cards-shell {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .ti-cards-filter-drawer {
+    margin: -10px 0 14px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+  }
+  .ti-cards-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ti-cards-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-b);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  }
+  .ti-cards-filter-chip.active {
+    font-weight: 700;
+    border-color: var(--emerald);
+    background: var(--emerald-soft);
+    color: var(--emerald);
+  }
+  .ti-cards-filter-chip--weak-has {
+    border-color: rgba(244, 63, 94, 0.45);
+    color: var(--danger);
+  }
+  .ti-cards-filter-chip--weak.active {
+    border-color: var(--danger);
+    background: rgba(244, 63, 94, 0.14);
+    color: var(--danger);
+  }
+  html:not([data-theme="dark"]) .ti-cards-filter-chip.active,
+  html[data-theme="light"] .ti-cards-filter-chip.active {
+    border-color: rgba(124, 58, 237, 0.48);
+    background: rgba(124, 58, 237, 0.11);
+    color: #5b21b6;
+  }
+  .ti-cards-filter-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* DRY: выравнивание #ti-active-card по канону #srs-active-card (v187 + v189) */
+  #ti-active-card,
+  #ti-active-card .card-face,
+  #ti-active-card .fc-card-front,
+  #ti-active-card .fc-card-back {
+    min-height: 0 !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+  }
+  #ti-active-card .fc-card-front .fc-card-body {
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 16px 0 10px !important;
+    font-family: var(--font-b) !important;
+    font-weight: 600 !important;
+    line-height: 1.48 !important;
+    letter-spacing: -0.012em !important;
+    color: var(--ink) !important;
+  }
+  #ti-active-card .fc-card-back .fc-card-body {
+    margin: 0 !important;
+    padding: 12px 0 6px !important;
+    width: 100% !important;
+  }
+  #ti-active-card .fc-card-back .fc-q-sub {
+    font-family: var(--font-b) !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    line-height: 1.42 !important;
+    letter-spacing: -0.005em !important;
+    color: #a7f3d0 !important;
+    opacity: 0.82 !important;
+    margin: 0 0 10px !important;
+  }
+  html:not([data-theme="dark"]) #ti-active-card .fc-card-back .fc-q-sub,
+  html[data-theme="light"] #ti-active-card .fc-card-back .fc-q-sub {
+    color: #475569 !important;
+    opacity: 0.92 !important;
+  }
+  #ti-active-card .fc-card-back .fc-divider {
+    height: 1px !important;
+    margin: 0 0 12px !important;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.30), transparent) !important;
+  }
+  html:not([data-theme="dark"]) #ti-active-card .fc-card-back .fc-divider,
+  html[data-theme="light"] #ti-active-card .fc-card-back .fc-divider {
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.30), transparent) !important;
+  }
+  #ti-active-card .fc-a-mastery {
+    font-family: var(--font-b) !important;
+    font-size: 1.02rem !important;
+    font-weight: 500 !important;
+    line-height: 1.56 !important;
+    letter-spacing: -0.008em !important;
+    color: #ffffff !important;
+  }
+  html:not([data-theme="dark"]) #ti-active-card .fc-a-mastery,
+  html[data-theme="light"] #ti-active-card .fc-a-mastery {
+    color: #0f172a !important;
+  }
+  @media (min-width: 641px) {
+    #ti-active-card .fc-card-front,
+    #ti-active-card .fc-card-back {
+      min-height: 184px !important;
+    }
+    #ti-active-card .fc-card-front .fc-card-body {
+      padding: 20px 0 14px !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .ti-cards-shell {
+      min-height: calc(100dvh - 82px);
+    }
+    .ti-cards-shell .cards-hub-content {
+      padding-bottom: 84px !important;
+    }
+    .cards-hub-content #ti-active-card .fc-card-front,
+    .cards-hub-content #ti-active-card .fc-card-back {
+      padding: 18px 20px 22px !important;
+    }
+    #ti-active-card .fc-card-front .fc-card-body {
+      font-size: 1.08rem !important;
+      line-height: 1.46 !important;
+      padding: 14px 0 8px !important;
+    }
+    #ti-active-card .fc-a-mastery {
+      font-size: 0.98rem !important;
+      line-height: 1.54 !important;
+    }
+  }
+  /* /v205 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -72994,6 +73166,40 @@ function renderTechInterviewCardsHTML(){
 
   const knownCount = allCards.filter(c => knownMap[c.id] === true).length;
   const pct = allCards.length > 0 ? Math.round((knownCount / allCards.length) * 100) : 0;
+  const hidePath = !!ti.hidePathKnown;
+  const filtersOpen = !!ti._filtersOpen;
+  const hasActiveFilter = (filter !== 'all') || hidePath;
+
+  const progressWidth = Math.max(8, Math.min(100, pct));
+  const thermo = (typeof getThermodynamicProgressStyle === 'function')
+    ? getThermodynamicProgressStyle(pct)
+    : { bg: isLight ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)' : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 100%)' };
+
+  const headerBarHTML = `
+    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:28px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
+      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
+        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:28px;line-height:28px;font-size:0.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>Карточки техсобеса</span>
+      </div>
+      <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:28px;flex-shrink:0;">
+        <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="Освоено: ${knownCount} из ${allCards.length} (${pct}%)">
+          <span class="srs-emoji-kern srs-header-bolt-icon" style="color:var(--ink);display:inline-flex;align-items:center;line-height:1;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg></span>
+          <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;line-height:1;display:inline-block;">${knownCount}</span>
+          <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;line-height:1;display:inline-block;">/</span>
+          <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${allCards.length}</span>
+        </div>
+        <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(filtersOpen || hasActiveFilter) ? 'is-active' : ''}" data-ti-toggle-filters="true" aria-expanded="${filtersOpen ? 'true' : 'false'}" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(filtersOpen || hasActiveFilter) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;" title="Фильтры этапов и перемешивание" aria-label="Фильтры этапов">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+        </button>
+        <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;" title="Закрыть (К этапам)" aria-label="Закрыть">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="srs-header-progress-track" style="position:absolute;bottom:-13px;left:0;right:0;height:3.5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)'};border:none;border-radius:99px;overflow:visible;pointer-events:auto;box-shadow:none;container-type:inline-size;">
+        <div class="srs-header-progress-glow" style="position:absolute;top:-1px;left:0;height:calc(100% + 2px);width:${progressWidth}%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;border-radius:99px;pointer-events:none;"></div>
+        <div class="srs-header-progress-fill" style="position:relative;height:100%;width:${progressWidth}%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;border-radius:99px;"></div>
+      </div>
+    </header>
+  `;
 
   const filterChips = [
     { key: 'all', label: `Все этапы (${allCards.length})` }
@@ -73005,40 +73211,37 @@ function renderTechInterviewCardsHTML(){
     { key: 'weak', label: `Повторить (${weakCards.length})`, isWeak: true }
   ]);
 
-  const catChipsHTML = filterChips.map(cat => {
-    const isWeak = !!cat.isWeak;
-    const isAct = (filter === cat.key);
-    const borderCol = isAct ? (isWeak ? 'var(--danger)' : 'var(--emerald)') : (isWeak && weakCards.length > 0 ? 'rgba(244,63,94,0.45)' : 'var(--line)');
-    const bgCol = isAct ? (isWeak ? 'rgba(244,63,94,0.14)' : 'var(--emerald-soft)') : 'transparent';
-    const textCol = isAct ? (isWeak ? 'var(--danger)' : 'var(--emerald)') : (isWeak && weakCards.length > 0 ? 'var(--danger)' : 'var(--ink-soft)');
-
-    return `
-      <button type="button" class="btn btn-ghost ${isAct?'active':''}" data-ti-filter="${cat.key}"
-        style="padding:5px 11px;min-height:32px;font-size:0.76rem;font-weight:${isAct ? '700' : '600'};border-radius:999px;border:1px solid ${borderCol};background:${bgCol};color:${textCol};white-space:nowrap;flex-shrink:0;">
-        ${escapeHtmlStr(cat.label)}
-      </button>
-    `;
-  }).join('');
-
-  const hidePath = !!ti.hidePathKnown;
-  const topControlsBar = buildInterviewCardsTopBarHTML({
-    catChipsHTML,
-    hidePath,
-    hidePathAttr: 'data-ti-toggle-hide-path',
-    shuffleAttr: 'data-ti-shuffle-cards',
-    knownCount,
-    totalCount: allCards.length,
-    pct
-  });
+  const filterDrawerHTML = filtersOpen ? `
+    <div class="ti-cards-filter-drawer">
+      <div class="ti-cards-filter-row">
+        ${filterChips.map(cat => {
+          const isWeak = !!cat.isWeak;
+          const isAct = (filter === cat.key);
+          const cls = [
+            'ti-cards-filter-chip',
+            isAct ? 'active' : '',
+            isWeak ? 'ti-cards-filter-chip--weak' : '',
+            (isWeak && !isAct && weakCards.length > 0) ? 'ti-cards-filter-chip--weak-has' : ''
+          ].filter(Boolean).join(' ');
+          return `<button type="button" class="${cls}" data-ti-filter="${cat.key}">${escapeHtmlStr(cat.label)}</button>`;
+        }).join('')}
+      </div>
+      <div class="ti-cards-filter-foot">
+        <button type="button" class="ti-cards-filter-chip ${hidePath ? 'active' : ''}" data-ti-toggle-hide-path="true" aria-pressed="${hidePath ? 'true' : 'false'}">Скрыть изученные</button>
+        <button type="button" class="ti-cards-filter-chip" data-ti-shuffle-cards="true" title="Перемешать карточки">⇄ Перемешать</button>
+      </div>
+    </div>
+  ` : '';
 
   if(filter === 'weak' && weakCards.length === 0){
     return `
-      <div class="hr-terms-wrapper">
-        ${topControlsBar}
-        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:24px;">
+      <div class="ti-cards-shell">
+        ${headerBarHTML}
+        ${filterDrawerHTML}
+        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
           <h3 style="margin:0 0 8px 0;font-size:1.24rem;font-weight:800;color:var(--emerald);">Карточек на повторение нет</h3>
-          <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:420px;margin-left:auto;margin-right:auto;">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь на дорожную карту этапов.</p>
-          <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-filter="all" style="padding:10px 22px;font-weight:700;border-radius:14px;">Показать все карточки (${allCards.length})</button>
+          <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:420px;margin-left:auto;margin-right:auto;">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь к этапам.</p>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="all" style="max-width:300px;margin:0 auto;">Показать все карточки (${allCards.length})</button>
         </div>
       </div>
     `;
@@ -73046,12 +73249,13 @@ function renderTechInterviewCardsHTML(){
 
   if(filteredCards.length === 0){
     return `
-      <div class="hr-terms-wrapper">
-        ${topControlsBar}
-        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:24px;">
+      <div class="ti-cards-shell">
+        ${headerBarHTML}
+        ${filterDrawerHTML}
+        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
           <h3 style="margin:0 0 8px 0;font-size:1.22rem;font-weight:800;color:var(--ink);">Все карточки здесь уже знакомы по Пути</h3>
           <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:420px;margin-left:auto;margin-right:auto;">Отключите фильтр, чтобы потренировать устную подачу даже по знакомым темам.</p>
-          <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-toggle-hide-path="true" style="padding:10px 22px;font-weight:700;border-radius:14px;">Показать все карточки</button>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-toggle-hide-path="true" style="max-width:300px;margin:0 auto;">Показать все карточки</button>
         </div>
       </div>
     `;
@@ -73061,10 +73265,11 @@ function renderTechInterviewCardsHTML(){
   if(ti.sprintFinished){
     const nextStage = currentStage ? TECH_INTERVIEW_STAGES.find(st => st.stepNum === currentStage.stepNum + 1) : null;
     return `
-      <div class="hr-terms-wrapper">
-        ${topControlsBar}
-        <div class="card srs-empty-glow-card srs-zen-rest-screen" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:24px;">
-          <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLight ? '#5b21b6' : '#10b981'};font-size:0.74rem;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">
+      <div class="ti-cards-shell">
+        ${headerBarHTML}
+        ${filterDrawerHTML}
+        <div class="card srs-empty-glow-card srs-zen-rest-screen" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
+          <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLight ? '#5b21b6' : '#10b981'};font-size:0.74rem;font-weight:700;margin-bottom:10px;">
             ${currentStage ? `Этап «${escapeHtmlStr(currentStage.title)}» проработан` : 'Спринт техсобеса завершён'}
           </div>
           <h2 style="font-size:1.32rem;font-weight:800;color:var(--ink);margin:0 0 8px;">
@@ -73073,17 +73278,17 @@ function renderTechInterviewCardsHTML(){
           <p style="font-size:0.90rem;color:var(--ink-muted);max-width:440px;margin:0 auto 20px;line-height:1.55;">
             Освоено: <b style="color:var(--emerald);">${knownCount} из ${allCards.length}</b> карточек. Вы можете перейти к следующему этапу или повторить колоду.
           </p>
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:460px;margin:0 auto;">
+          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:360px;margin:0 auto;">
             ${nextStage ? `
-              <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-filter="${nextStage.id}" style="width:100%;padding:11px 22px;font-weight:700;border-radius:14px;">
-                К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)} ➔
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="${nextStage.id}" style="width:100%;">
+                К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)}
               </button>
             ` : `
-              <button type="button" class="btn btn-primary dominant-btn ti-touch-btn" data-ti-subview="path" style="width:100%;padding:11px 22px;font-weight:700;border-radius:14px;">
-                Вернуться к 6 этапам ➔
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-subview="path" style="width:100%;">
+                Вернуться к 6 этапам
               </button>
             `}
-            <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-restart-cards="true" style="padding:9px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
+            <button type="button" class="btn btn-ghost srs-notes-btn" data-ti-restart-cards="true" style="padding:10px 18px;border-radius:10px;font-size:0.84rem;font-weight:600;">
               Повторить колоду ещё раз ↺
             </button>
           </div>
@@ -73110,15 +73315,6 @@ function renderTechInterviewCardsHTML(){
   });
   const beadsBarHTML = buildMockBeadsBarHTML(beadsItems, curIdx, 15);
 
-  const stageBadgeBg = isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)';
-  const stageBadgeBorder = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.12)';
-  const cardStatusBadge = knownMap[card.id] === true
-    ? `<span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 9px;height:24px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.14)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.34)' : 'rgba(16,185,129,0.35)'};color:${isLight ? '#5b21b6' : '#34d399'};font-size:0.72rem;font-weight:700;white-space:nowrap;">✓ Знаю</span>`
-    : (knownMap[card.id] === false ? `<span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 9px;height:24px;border-radius:999px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:${isLight ? '#be123c' : '#fda4af'};font-size:0.72rem;font-weight:700;white-space:nowrap;">↺ Повторить</span>` : '');
-  const pathKnownBadge = (typeof isCardKnownViaPath === 'function' && isCardKnownViaPath(card))
-    ? `<span class="srs-card-status-badge srs-badge-path-known" style="display:inline-flex;align-items:center;padding:0 9px;height:24px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(56,189,248,0.14)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.34)' : 'rgba(56,189,248,0.38)'};color:${isLight ? '#5b21b6' : '#38bdf8'};font-size:0.72rem;font-weight:700;white-space:nowrap;flex-shrink:0;">Знакомо по Пути</span>`
-    : '';
-
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
   const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
 
@@ -73127,8 +73323,9 @@ function renderTechInterviewCardsHTML(){
   const formattedTrap = formatTechCardRichHTML(card.trap);
 
   return `
-    <div class="hr-terms-wrapper">
-      ${topControlsBar}
+    <div class="ti-cards-shell">
+      ${headerBarHTML}
+      ${filterDrawerHTML}
       ${beadsBarHTML}
 
       <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
@@ -73137,40 +73334,30 @@ function renderTechInterviewCardsHTML(){
 
             <div class="card-face card-front fc-card-front">
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-                <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-                  <span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 10px;height:24px;border-radius:999px;background:${stageBadgeBg};border:1px solid ${stageBadgeBorder};font-size:0.72rem;font-weight:700;color:var(--ink-soft);white-space:nowrap;">
-                    ${escapeHtmlStr(card.stageLabel)}
-                  </span>
-                  ${cardStatusBadge}
-                  ${pathKnownBadge}
-                </div>
-                <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                  <span class="fc-card-counter-badge">${curIdx + 1} / ${filteredCards.length}</span>
+                <div class="fc-badge-group" style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+                  <span class="srs-card-vopros-chip">Вопрос</span>
                 </div>
               </div>
 
-              <div class="fc-card-body fc-q" style="margin:0;padding:12px 0 16px;font-size:clamp(1.08rem, 2vw, 1.28rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
+              <div class="fc-card-body fc-q">
                 ${formattedQ}
               </div>
             </div>
 
             <div class="card-face card-back fc-card-back">
               <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-                <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <div class="fc-badge-group" style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
-                  ${cardStatusBadge}
-                  ${pathKnownBadge}
                 </div>
                 <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                  <span class="fc-card-counter-badge">${curIdx + 1} / ${filteredCards.length}</span>
                   <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLight ? '#334155' : '#fff'};">Esc</kbd></span></button>
                 </div>
               </div>
 
-              <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
-                <div class="fc-q-sub" style="font-size:0.86rem;font-weight:600;line-height:1.4;color:${isLight ? '#5b21b6' : '#a7f3d0'};opacity:${isLight ? '1' : '0.88'};margin-bottom:6px;">${formattedQ}</div>
-                <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLight ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
-                <div class="fc-a-mastery" style="font-size:0.98rem;line-height:1.58;color:${isLight ? '#0f172a' : '#ffffff'};font-weight:500;">${formattedAnswer}</div>
+              <div class="fc-card-body">
+                <div class="fc-q-sub">${formattedQ}</div>
+                <div class="fc-divider"></div>
+                <div class="fc-a-mastery">${formattedAnswer}</div>
                 ${card.trap ? `
                   <div class="ti-trap-callout">
                     <div class="ti-trap-callout-title">Ловушка интервьюера · На что смотрят</div>
@@ -73184,27 +73371,21 @@ function renderTechInterviewCardsHTML(){
         </main>
 
         <footer class="srs-action-dock" style="margin-top:14px;">
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
             <span>Показать ответ</span>
           </button>
 
           <div class="srs-rating-grid card-rating-grid hr-rating-grid ${isFlipped ? '' : 'srs-hidden'}" id="ti-rating-panel" style="${isFlipped ? 'display:grid !important;' : 'display:none !important;'}">
-            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn" data-ti-rate="repeat" data-card-id="${card.id}">
-              <span class="srs-btn-title">↺ Повторить</span>
+            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again" data-ti-rate="repeat" data-card-id="${card.id}">
+              <span class="srs-btn-title">Повторить</span>
               <span class="kbd-badge hide-on-mobile" style="font-size:0.7rem;opacity:0.7;">1</span>
             </button>
-            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn" data-ti-rate="know" data-card-id="${card.id}">
-              <span class="srs-btn-title" style="display:inline-flex;align-items:center;gap:6px;">${ICONS.checkSm}<span>Знаю</span></span>
+            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent" data-ti-rate="know" data-card-id="${card.id}">
+              <span class="srs-btn-title">Знаю</span>
               <span class="kbd-badge hide-on-mobile" style="font-size:0.7rem;opacity:0.7;">2</span>
             </button>
           </div>
         </footer>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
-          <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-prev="true" style="padding:7px 16px;border:1px solid var(--line);border-radius:12px;font-size:0.82rem;" ${curIdx===0?'disabled':''}>← Предыдущая</button>
-          <div class="hide-on-mobile" style="font-size:0.76rem;color:var(--ink-muted);">Горячие клавиши: <b>Пробел</b> — оборот · <b>1–2</b> — оценка · <b>←/→</b> — навигация</div>
-          <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-next="true" style="padding:7px 16px;border:1px solid var(--line);border-radius:12px;font-size:0.82rem;" ${curIdx===filteredCards.length-1?'disabled':''}>Следующая →</button>
-        </div>
       </div>
     </div>
   `;
@@ -73219,15 +73400,7 @@ function renderTechInterviewRoomHTML(){
   }
 
   if(subView === 'cards'){
-    return `
-      <div class="ti-room-shell">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-subview="path" style="padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.80rem;font-weight:600;">← К этапам</button>
-          <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Все карточки</span>
-        </div>
-        ${renderTechInterviewCardsHTML()}
-      </div>
-    `;
+    return `<div class="ti-room-shell">${renderTechInterviewCardsHTML()}</div>`;
   }
 
   return `<div class="ti-room-shell">${renderTechInterviewPathHTML()}</div>`;
@@ -91068,6 +91241,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     techInterviewState.cardFlipped = false;
     techInterviewState.sprintFinished = false;
     saveTechInterviewState(techInterviewState);
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+  if(e.target.closest('[data-ti-toggle-filters]')){
+    techInterviewState._filtersOpen = !techInterviewState._filtersOpen;
     if(typeof playSound === 'function') playSound('tick');
     render();
     return;
