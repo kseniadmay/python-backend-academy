@@ -510,13 +510,19 @@
   .sidebar-hud-deck .cooldown-pill.sidebar-deck-cell {
     flex: 0 0 auto !important;
     height: 100% !important;
-    padding: 0 10px !important;
+    padding: 0 12px !important;
+    white-space: nowrap !important;
     border-radius: 0 10px 10px 0 !important;
-    border-top: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-left: 1px solid rgba(251, 191, 36, 0.45) !important;
-    box-shadow: none !important;
+  }
+  .sidebar-hud-deck .cooldown-pill .glass-hud-tooltip {
+    left: auto !important;
+    right: 0 !important;
+    transform: translateY(-4px) !important;
+    max-width: 236px !important;
+    white-space: normal !important;
+  }
+  .sidebar-hud-deck .cooldown-pill:hover .glass-hud-tooltip {
+    transform: translateY(0) !important;
   }
   /* Specular Rim on Sidebar Hero + quiet ETA */
   .sidebar .card-laser,
@@ -661,19 +667,27 @@
   }
 
   .sidebar-hud-deck .theme-pill-toggle {
-    width: 58px !important;
-    height: 30px !important;
-    min-width: 58px !important;
+    width: 34px !important;
+    height: 100% !important;
+    min-width: 34px !important;
+    min-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-left: 1px solid var(--line, rgba(255, 255, 255, 0.09)) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
     flex-shrink: 0 !important;
   }
   .sidebar-hud-deck .icon-btn-compact {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-    border-radius: 50% !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    background: rgba(255, 255, 255, 0.035) !important;
+    width: 34px !important;
+    height: 100% !important;
+    min-width: 34px !important;
+    min-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-left: 1px solid var(--line, rgba(255, 255, 255, 0.09)) !important;
+    background: transparent !important;
     color: var(--ink-muted) !important;
     display: flex !important;
     align-items: center !important;
@@ -19337,7 +19351,7 @@
     text-transform: uppercase !important;
     letter-spacing: 0.06em !important;
     color: var(--ink-muted, rgba(255, 255, 255, 0.48)) !important;
-    margin: 7px 0 2px 10px !important;
+    margin: 11px 0 4px 10px !important;
     line-height: 1.2 !important;
   }
 
@@ -19345,16 +19359,16 @@
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    padding: 5.5px 10px !important;
+    padding: 8px 10px !important;
     border-radius: 10px !important;
     background: transparent !important;
     border: 1px solid transparent !important;
     color: var(--ink-soft, #cbd5e1) !important;
     text-decoration: none !important;
-    font-size: 0.95rem !important;
+    font-size: 0.96rem !important;
     font-weight: 600 !important;
-    line-height: 1.22 !important;
-    margin-bottom: 0 !important;
+    line-height: 1.24 !important;
+    margin-bottom: 2px !important;
     transition: all 0.15s ease !important;
   }
   .drawer-nav-link .icon {
@@ -19364,16 +19378,16 @@
   }
 
   .mobile-side-drawer-panel .nav-sub-list {
-    gap: 1px !important;
-    margin: 1px 0 2px 19px !important;
+    gap: 2px !important;
+    margin: 2px 0 4px 19px !important;
     padding-left: 12px !important;
   }
 
   .mobile-side-drawer-panel .nav-sub-item {
-    padding: 3.5px 10px !important;
-    min-height: 25px !important;
-    font-size: 0.88rem !important;
-    line-height: 1.2 !important;
+    padding: 6px 10px !important;
+    min-height: 33px !important;
+    font-size: 0.9rem !important;
+    line-height: 1.22 !important;
   }
 
   @media (max-height: 680px) {
@@ -20441,6 +20455,60 @@
     justify-content: space-between;
     padding: 0 4px !important;
     box-sizing: border-box;
+  }
+  .sidebar-hud-deck .theme-pill-track {
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  aside .sidebar-hud-deck .theme-pill-toggle,
+  .mobile-side-drawer-panel .sidebar-hud-deck .theme-pill-toggle,
+  aside .sidebar-hud-deck .icon-btn-compact,
+  .mobile-side-drawer-panel .sidebar-hud-deck .icon-btn-compact {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-left: 1px solid var(--line, rgba(255, 255, 255, 0.09)) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  /* Единый стиль и строгое центрирование всех 3 иконок HUD (лупа, луна/солнце, шестерёнка) */
+  aside .sidebar-hud-deck .sidebar-hud-search-btn,
+  .mobile-side-drawer-panel .sidebar-hud-deck .sidebar-hud-search-btn {
+    line-height: 1 !important;
+  }
+  aside .sidebar-hud-deck .icon,
+  .mobile-side-drawer-panel .sidebar-hud-deck .icon {
+    display: block !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin: 0 !important;
+    stroke-width: 1.8 !important;
+    color: var(--ink-soft) !important;
+    filter: none !important;
+    opacity: 0.85 !important;
+    transition: color 0.15s ease, opacity 0.15s ease !important;
+  }
+  aside .sidebar-hud-deck .theme-pill-icon,
+  .mobile-side-drawer-panel .sidebar-hud-deck .theme-pill-icon {
+    position: static !important;
+    inset: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 15px !important;
+    height: 15px !important;
+    line-height: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    color: var(--ink-soft) !important;
+  }
+  aside .sidebar-hud-deck button:hover .icon,
+  .mobile-side-drawer-panel .sidebar-hud-deck button:hover .icon {
+    color: var(--ink) !important;
+    opacity: 1 !important;
   }
 
   .theme-pill-icon {
@@ -35153,18 +35221,29 @@ html[data-theme="light"] .mx-seg__btn.is-active {
       position: relative !important;
     }
     #drawer-cooldown-pill .glass-hud-tooltip {
-      left: 50% !important;
-      right: auto !important;
-      transform: translateX(-50%) translateY(4px) !important;
+      left: auto !important;
+      right: 0 !important;
+      transform: translateY(4px) !important;
       width: max-content !important;
-      max-width: calc(100vw - 40px) !important;
+      max-width: 240px !important;
       min-width: 170px !important;
       bottom: calc(100% + 12px) !important;
+      white-space: normal !important;
     }
     #drawer-cooldown-pill:hover .glass-hud-tooltip,
     #drawer-cooldown-pill:active .glass-hud-tooltip {
-      transform: translateX(-50%) translateY(0) !important;
+      transform: translateY(0) !important;
     }
+  }
+  #sidebar-cooldown-pill .glass-hud-tooltip {
+    left: auto !important;
+    right: 0 !important;
+    transform: translateY(4px) !important;
+    max-width: 236px !important;
+    white-space: normal !important;
+  }
+  #sidebar-cooldown-pill:hover .glass-hud-tooltip {
+    transform: translateY(0) !important;
   }
 
   /* Echelon Triumph Apple Sheet & Hero Polish */
