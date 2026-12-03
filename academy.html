@@ -46777,6 +46777,344 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     color: #0f172a;
   }
 
+  /* v206: Tech Interview IDE Practice Split (A, B, C, E + G, H, K, L) */
+  @media (min-width: 900px) {
+    .mock-monolith-shell--canvas:has(.ti-ide-lesson-wide) {
+      max-width: 1080px !important;
+    }
+    .cards-hub-container.ti-ide-lesson-wide {
+      max-width: 1040px !important;
+    }
+  }
+  .ti-ide-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 16px;
+    align-items: stretch;
+    width: 100%;
+  }
+  @media (max-width: 899px) {
+    .ti-ide-split {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+  .ti-ide-col-left,
+  .ti-ide-col-right {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ti-ide-spec-card {
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  html:not([data-theme="dark"]) .ti-ide-spec-card,
+  html[data-theme="light"] .ti-ide-spec-card {
+    background: rgba(15, 23, 42, 0.025);
+  }
+  .ti-ide-spec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .ti-ide-spec-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--emerald);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .ti-ide-spec-topic {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  .ti-ide-spec-title {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .ti-ide-spec-desc {
+    font-size: 0.87rem;
+    line-height: 1.60;
+    color: var(--ink-soft);
+  }
+  .ti-ide-spec-desc p {
+    margin: 0 0 8px;
+  }
+  .ti-ide-spec-desc p:last-child {
+    margin-bottom: 0;
+  }
+  .ti-ide-io-block {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #070b12;
+    font-family: var(--font-m, monospace);
+    font-size: 0.76rem;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  html:not([data-theme="dark"]) .ti-ide-io-block,
+  html[data-theme="light"] .ti-ide-io-block {
+    background: #f8fafc;
+  }
+  .ti-ide-io-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ti-ide-io-k {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .ti-ide-io-v {
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .ti-ide-io-v--out {
+    color: var(--emerald);
+  }
+  .ti-ide-socrat-wrap {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .ti-ide-editor-frame {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ti-ide-editor-frame:focus-within {
+    border-color: rgba(52, 211, 153, 0.48);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+  }
+  html:not([data-theme="dark"]) .ti-ide-editor-frame:focus-within,
+  html[data-theme="light"] .ti-ide-editor-frame:focus-within {
+    border-color: rgba(124, 58, 237, 0.48);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
+  }
+  .ti-ide-editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  html:not([data-theme="dark"]) .ti-ide-editor-bar,
+  html[data-theme="light"] .ti-ide-editor-bar {
+    background: rgba(15, 23, 42, 0.03);
+  }
+  .ti-ide-editor-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ti-ide-kbd-hint {
+    font-family: var(--font-m, monospace);
+    font-size: 0.69rem;
+    color: var(--ink-muted);
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+  }
+  .ti-ide-reset-icon {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 7px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ti-ide-reset-icon:hover {
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .ti-ide-editor-body {
+    display: flex;
+    flex: 1;
+    background: #0a0f18;
+  }
+  html:not([data-theme="dark"]) .ti-ide-editor-body,
+  html[data-theme="light"] .ti-ide-editor-body {
+    background: #f1f5f9;
+  }
+  .ti-ide-gutter {
+    padding: 14px 10px 14px 12px;
+    font-family: var(--font-m, monospace);
+    font-size: 0.84rem;
+    line-height: 1.64;
+    color: #64748b;
+    text-align: right;
+    user-select: none;
+    border-right: 1px solid var(--line);
+    min-width: 38px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  html:not([data-theme="dark"]) .ti-ide-gutter,
+  html[data-theme="light"] .ti-ide-gutter {
+    color: #64748b;
+  }
+  #ti-ide-editor.ti-ide-textarea {
+    width: 100%;
+    min-height: 220px;
+    padding: 14px;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    resize: vertical;
+    font-family: var(--font-m, monospace);
+    font-size: 0.85rem;
+    line-height: 1.64;
+    background: transparent;
+    color: #e2e8f0;
+    box-sizing: border-box;
+    flex: 1;
+  }
+  html:not([data-theme="dark"]) #ti-ide-editor.ti-ide-textarea,
+  html[data-theme="light"] #ti-ide-editor.ti-ide-textarea {
+    color: #0f172a;
+  }
+  .ti-ide-console {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #070b12;
+    overflow: hidden;
+  }
+  html:not([data-theme="dark"]) .ti-ide-console,
+  html[data-theme="light"] .ti-ide-console {
+    background: #f8fafc;
+  }
+  .ti-ide-console--pass {
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+  html:not([data-theme="dark"]) .ti-ide-console--pass,
+  html[data-theme="light"] .ti-ide-console--pass {
+    border-color: rgba(124, 58, 237, 0.45);
+  }
+  .ti-ide-console--fail {
+    border-color: rgba(244, 63, 94, 0.38);
+  }
+  html:not([data-theme="dark"]) .ti-ide-console--fail,
+  html[data-theme="light"] .ti-ide-console--fail {
+    border-color: rgba(225, 29, 72, 0.34);
+  }
+  .ti-ide-console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  html:not([data-theme="dark"]) .ti-ide-console-head,
+  html[data-theme="light"] .ti-ide-console-head {
+    background: rgba(15, 23, 42, 0.03);
+  }
+  .ti-ide-console--pass .ti-ide-console-head {
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .ti-ide-console--pass .ti-ide-console-head,
+  html[data-theme="light"] .ti-ide-console--pass .ti-ide-console-head {
+    color: #5b21b6;
+  }
+  .ti-ide-console--fail .ti-ide-console-head {
+    color: #fda4af;
+  }
+  html:not([data-theme="dark"]) .ti-ide-console--fail .ti-ide-console-head,
+  html[data-theme="light"] .ti-ide-console--fail .ti-ide-console-head {
+    color: #be123c;
+  }
+  .ti-ide-console-toggle {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-b);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ti-ide-console-toggle:hover {
+    color: var(--ink);
+  }
+  .ti-ide-console-body {
+    margin: 0;
+    padding: 10px 12px;
+    max-height: 140px;
+    overflow-y: auto;
+    font-family: var(--font-m, monospace);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  @media (max-width: 640px) {
+    .ti-ide-gutter,
+    #ti-ide-editor.ti-ide-textarea {
+      font-size: 16px;
+    }
+    .ti-ide-kbd-hint {
+      display: none;
+    }
+  }
+  .ti-ide-dock {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    width: 100%;
+  }
+  @media (max-width: 640px) {
+    .ti-ide-dock {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ti-ide-dock-sec {
+    height: 46px;
+    padding: 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
   /* DRY: выравнивание #ti-active-card по канону #srs-active-card (v187 + v189) */
   #ti-active-card,
   #ti-active-card .card-face,
@@ -53227,18 +53565,79 @@ const IDE_TASKS = [];
 const IDE_TASKS_BY_ID = {};
 window.__IDE_TASKS_READY__ = false;
 let _ideTasksLoadPromise = null;
+function applyLoadedIdeTasks(merged){
+  if(!Array.isArray(merged) || merged.length === 0) return IDE_TASKS;
+  merged.sort(function(a, b){ return (a.id || 0) - (b.id || 0); });
+  IDE_TASKS.length = 0;
+  for(let k = 0; k < merged.length; k++){
+    IDE_TASKS.push(merged[k]);
+    IDE_TASKS_BY_ID[merged[k].id] = merged[k];
+  }
+  window.IDE_TASKS = IDE_TASKS;
+  window.IDE_TASKS_BY_ID = IDE_TASKS_BY_ID;
+  window.__IDE_TASKS_READY__ = IDE_TASKS.length > 0;
+  syncIdeTasksToSkills();
+  if(typeof practiceHubState === 'object' && practiceHubState){
+    const savedId = (typeof state === 'object' && state && state.practiceHubPos && typeof state.practiceHubPos.taskId === 'number') ? state.practiceHubPos.taskId : null;
+    if(savedId && IDE_TASKS_BY_ID[savedId]){
+      practiceHubState.taskId = savedId;
+    } else if(!IDE_TASKS_BY_ID[practiceHubState.taskId]){
+      practiceHubState.taskId = IDE_TASKS_BY_ID[240] ? 240 : (IDE_TASKS[0] ? IDE_TASKS[0].id : 240);
+    }
+  }
+  return IDE_TASKS;
+}
+function loadIdeTasksViaScript(baseCandidates){
+  if(Array.isArray(window.__IDE_TASKS_BUNDLE__) && window.__IDE_TASKS_BUNDLE__.length > 0){
+    return Promise.resolve(applyLoadedIdeTasks(window.__IDE_TASKS_BUNDLE__.slice()));
+  }
+  if(typeof document === 'undefined' || !document.head){
+    return Promise.resolve(IDE_TASKS);
+  }
+  const tryIdx = function(idx){
+    if(idx >= baseCandidates.length) return Promise.reject(new Error('No tasks_bundle.js found'));
+    return new Promise(function(resolve, reject){
+      const sc = document.createElement('script');
+      sc.src = baseCandidates[idx] + 'tasks_bundle.js';
+      sc.async = true;
+      sc.onload = function(){
+        if(Array.isArray(window.__IDE_TASKS_BUNDLE__) && window.__IDE_TASKS_BUNDLE__.length > 0){
+          resolve(applyLoadedIdeTasks(window.__IDE_TASKS_BUNDLE__.slice()));
+        } else {
+          reject(new Error('Empty tasks_bundle.js'));
+        }
+      };
+      sc.onerror = function(){
+        try { sc.remove(); } catch(_e){}
+        reject(new Error('Failed to load ' + sc.src));
+      };
+      document.head.appendChild(sc);
+    }).catch(function(err){
+      if(idx + 1 < baseCandidates.length) return tryIdx(idx + 1);
+      throw err;
+    });
+  };
+  return tryIdx(0);
+}
 function ensureIdeTasksLoaded(){
   if(window.__IDE_TASKS_READY__ && IDE_TASKS.length > 0){
     return Promise.resolve(IDE_TASKS);
   }
   if(_ideTasksLoadPromise) return _ideTasksLoadPromise;
-  if(typeof fetch !== 'function'){
-    return Promise.resolve(IDE_TASKS);
-  }
   const inStandardsDir = (typeof location === 'object' && /\/standards\//i.test(location.pathname || ''));
   const baseCandidates = inStandardsDir
     ? ['../data/content/tasks/', 'data/content/tasks/']
     : ['data/content/tasks/', '../data/content/tasks/'];
+  const isHttpProto = (typeof location === 'object' && /^https?:$/i.test(location.protocol || ''));
+  if(!isHttpProto || typeof fetch !== 'function'){
+    _ideTasksLoadPromise = loadIdeTasksViaScript(baseCandidates).catch(function(err){
+      _ideTasksLoadPromise = null;
+      window.__IDE_TASKS_READY__ = false;
+      console.error('[IDE_TASKS] Failed to load bundle script:', err);
+      return IDE_TASKS;
+    });
+    return _ideTasksLoadPromise;
+  }
   const fetchManifestFrom = function(idx){
     const base = baseCandidates[idx];
     return fetch(base + 'manifest.json').then(function(res){
@@ -53269,31 +53668,15 @@ function ensureIdeTasksLoaded(){
           for(let j = 0; j < arr.length; j++){ merged.push(arr[j]); }
         }
       }
-      merged.sort(function(a, b){ return (a.id || 0) - (b.id || 0); });
-      IDE_TASKS.length = 0;
-      for(let k = 0; k < merged.length; k++){
-        IDE_TASKS.push(merged[k]);
-        IDE_TASKS_BY_ID[merged[k].id] = merged[k];
-      }
-      window.IDE_TASKS = IDE_TASKS;
-      window.IDE_TASKS_BY_ID = IDE_TASKS_BY_ID;
-      window.__IDE_TASKS_READY__ = IDE_TASKS.length > 0;
-      syncIdeTasksToSkills();
-      if(typeof practiceHubState === 'object' && practiceHubState){
-        const savedId = (typeof state === 'object' && state && state.practiceHubPos && typeof state.practiceHubPos.taskId === 'number') ? state.practiceHubPos.taskId : null;
-        if(savedId && IDE_TASKS_BY_ID[savedId]){
-          practiceHubState.taskId = savedId;
-        } else if(!IDE_TASKS_BY_ID[practiceHubState.taskId]){
-          practiceHubState.taskId = IDE_TASKS_BY_ID[240] ? 240 : (IDE_TASKS[0] ? IDE_TASKS[0].id : 240);
-        }
-      }
-      return IDE_TASKS;
+      return applyLoadedIdeTasks(merged);
     })
-    .catch(function(err){
-      _ideTasksLoadPromise = null;
-      window.__IDE_TASKS_READY__ = false;
-      console.error('[IDE_TASKS] Failed to load chunks:', err);
-      return IDE_TASKS;
+    .catch(function(){
+      return loadIdeTasksViaScript(baseCandidates).catch(function(err){
+        _ideTasksLoadPromise = null;
+        window.__IDE_TASKS_READY__ = false;
+        console.error('[IDE_TASKS] Failed to load chunks and bundle:', err);
+        return IDE_TASKS;
+      });
     });
   return _ideTasksLoadPromise;
 }
@@ -69098,6 +69481,14 @@ function syncActiveEditorDrafts(){
 
   }
 
+  const tiEd = document.getElementById('ti-ide-editor');
+  if(tiEd && typeof tiEd.value === 'string'){
+    const tiTid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
+    if(!isNaN(tiTid) && typeof saveIdeDraft === 'function'){
+      saveIdeDraft(tiTid, tiEd.value);
+    }
+  }
+
   const sEl = document.getElementById('star-s-input');
 
   const tEl = document.getElementById('star-t-input');
@@ -71963,6 +72354,26 @@ function mergeTechInterviewStates(baseRaw, incomingRaw){
 let techInterviewState = loadTechInterviewState();
 window.techInterviewState = techInterviewState;
 window.loadTechInterviewState = loadTechInterviewState;
+
+function resetInterviewToPathRoot(nextMode){
+  const tiSt = (typeof techInterviewState !== 'undefined' && techInterviewState)
+    ? techInterviewState
+    : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : null);
+  if(tiSt){
+    if(nextMode === 'tech' || nextMode === 'hr'){
+      tiSt.activeMode = nextMode;
+    }
+    tiSt.subView = 'path';
+    tiSt.sprintFinished = false;
+    if(typeof saveTechInterviewState === 'function') saveTechInterviewState(tiSt);
+  }
+  if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
+    mockInterviewState.tab = 'hr';
+    mockInterviewState.hrSubTab = 'path';
+    if(typeof saveMockInterviewState === 'function') saveMockInterviewState();
+  }
+}
+window.resetInterviewToPathRoot = resetInterviewToPathRoot;
 window.saveTechInterviewState = saveTechInterviewState;
 window.mergeTechInterviewStates = mergeTechInterviewStates;
 
@@ -73443,21 +73854,29 @@ function renderTechInterviewLessonHTML(){
     const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
     const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
 
+    const consoleCollapsed = !!ti._ideConsoleCollapsed;
     let feedbackHTML = '';
     if(runStatus === 'running'){
-      feedbackHTML = `<div class="mock-glass-box mock-glass-box--amber" style="margin-top:12px;display:flex;align-items:center;gap:8px;color:#fbbf24;"><span class="swr-pulse-dot"></span> Проверяю решение на тестах...</div>`;
+      feedbackHTML = `<div class="ti-ide-console"><div class="ti-ide-console-head" style="color:#fbbf24;border-bottom:none;"><span style="display:inline-flex;align-items:center;gap:8px;"><span class="swr-pulse-dot"></span>Проверяю решение на тестах...</span></div></div>`;
     } else if(runStatus === 'pass'){
+      const outText = runOutput ? escapeHtmlStr(runOutput) : 'Все тесты пройдены успешно (+25 XP)';
       feedbackHTML = `
-        <div class="mock-glass-box mock-glass-box--emerald" style="margin-top:12px;">
-          <div style="font-weight:800;color:${isLight ? '#5b21b6' : '#34d399'};font-size:0.92rem;">✓ Все тесты пройдены!</div>
-          ${runOutput ? `<pre style="margin:8px 0 0;font-family:var(--font-m);font-size:0.78rem;color:var(--ink-soft);white-space:pre-wrap;">${escapeHtmlStr(runOutput)}</pre>` : ''}
+        <div class="ti-ide-console ti-ide-console--pass">
+          <div class="ti-ide-console-head">
+            <span>✓ Консоль · Все тесты пройдены</span>
+            <button type="button" class="ti-ide-console-toggle" data-ti-console-toggle="1">${consoleCollapsed ? 'Развернуть' : 'Свернуть'}</button>
+          </div>
+          ${consoleCollapsed ? '' : `<pre class="ti-ide-console-body">${outText}</pre>`}
         </div>
       `;
     } else if(runStatus === 'fail'){
       feedbackHTML = `
-        <div class="mock-glass-box mock-glass-box--carmine" style="margin-top:12px;">
-          <div style="font-weight:800;color:${isLight ? '#be123c' : '#fda4af'};font-size:0.86rem;margin-bottom:6px;">Тесты не прошли</div>
-          <pre style="margin:0;font-family:var(--font-m);font-size:0.78rem;color:var(--ink-soft);white-space:pre-wrap;">${escapeHtmlStr(runOutput || 'AssertionError')}</pre>
+        <div class="ti-ide-console ti-ide-console--fail">
+          <div class="ti-ide-console-head">
+            <span>✕ Консоль · Тесты не прошли</span>
+            <button type="button" class="ti-ide-console-toggle" data-ti-console-toggle="1">${consoleCollapsed ? 'Развернуть' : 'Свернуть'}</button>
+          </div>
+          ${consoleCollapsed ? '' : `<pre class="ti-ide-console-body">${escapeHtmlStr(runOutput || 'AssertionError')}</pre>`}
         </div>
       `;
     }
@@ -73469,44 +73888,84 @@ function renderTechInterviewLessonHTML(){
       </div>
     `).join('');
 
+    const isLastIdeTask = (step.taskIdx + 1 >= step.taskTotal);
+    const isPassedNow = (isSolved || runStatus === 'pass');
+    const nextBtnLabel = isPassedNow
+      ? (isLastIdeTask ? 'Завершить этап' : 'Следующая задача')
+      : 'Пропустить';
+    const rawTopic = String(task.topic || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+\s*/u, '').trim();
+    const cleanDescHTML = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
+    const examplesHTML = (Array.isArray(task.examples) && task.examples.length > 0 && !/io-flow-block/i.test(cleanDescHTML))
+      ? `<div class="ti-ide-io-block">
+          ${task.examples.slice(0, 2).map(ex => {
+            const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
+            const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
+            if(!inp && !out) return '';
+            return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${escapeHtmlStr(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${escapeHtmlStr(out)}</span></div>` : ''}`;
+          }).join('')}
+        </div>`
+      : '';
+    const lineCount = Math.max(7, String(draftCode || '').split('\n').length);
+    const gutterHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+    const dockHTML = isPassedNow
+      ? `<div class="ti-ide-dock">
+           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-lesson-next="true" style="width:100%;display:flex;align-items:center;justify-content:center;">
+             <span>${nextBtnLabel}</span>
+           </button>
+           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-ide-run="${task.id}">
+             <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить снова'}</span>
+           </button>
+         </div>`
+      : `<div class="ti-ide-dock">
+           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
+             <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
+           </button>
+           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-lesson-next="true">
+             <span>${nextBtnLabel}</span>
+           </button>
+         </div>`;
+
     bodyHTML = `
-      <div class="zen-ide-stage" style="width:100%;display:flex;flex-direction:column;gap:14px;">
-        <div style="padding:16px;border-radius:16px;border:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.02)' : 'rgba(255,255,255,0.025)'};">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span style="font-size:0.74rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;">Задача #${task.id} ${isSolved ? '· ✓ Решена' : ''}</span>
-            <span style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtmlStr(task.topic || '')}</span>
-          </div>
-          <h2 style="margin:0 0 8px;font-size:1.12rem;font-weight:800;color:var(--ink);line-height:1.32;">${escapeHtmlStr(task.title)}</h2>
-          <div style="font-size:0.88rem;line-height:1.58;color:var(--ink-soft);">${task.desc || ''}</div>
-          ${socraticHints.length > 0 ? `
-            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
-              <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-ide-hint="${task.id}" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
-                Наставник Сократ (${hintLvl}/${socraticHints.length})
-              </button>
-              ${hintsHTML}
+      <div class="ti-ide-split">
+        <div class="ti-ide-col-left">
+          <section class="ti-ide-spec-card">
+            <div class="ti-ide-spec-top">
+              <span class="ti-ide-spec-badge">${isSolved ? '✓ Решена' : escapeHtmlStr(stageCrumbName || 'Практика')}</span>
+              ${rawTopic ? `<span class="ti-ide-spec-topic">${escapeHtmlStr(rawTopic)}</span>` : ''}
             </div>
-          ` : ''}
+            <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
+            <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
+            ${examplesHTML}
+            ${socraticHints.length > 0 ? `
+              <div class="ti-ide-socrat-wrap">
+                <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-ide-hint="${task.id}" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
+                  Наставник Сократ (${hintLvl}/${socraticHints.length})
+                </button>
+                ${hintsHTML}
+              </div>
+            ` : ''}
+          </section>
         </div>
 
-        <div class="zen-editor-frame" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:${isLight ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.03)'};">
-            <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
-              <span class="srs-live-status-dot"></span>solution.py
-            </span>
-            <button type="button" class="btn btn-ghost" data-ti-ide-reset="${task.id}" style="padding:4px 10px;font-size:0.76rem;color:var(--ink-muted);border:none;background:transparent;cursor:pointer;">↺ Сбросить</button>
-          </div>
-          <textarea id="ti-ide-editor" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off" style="width:100%;min-height:200px;padding:14px;border:none;outline:none;resize:vertical;font-family:var(--font-m,monospace);font-size:0.86rem;line-height:1.55;background:${isLight ? '#f8fafc' : '#070b12'};color:${isLight ? '#0f172a' : '#e2e8f0'};box-sizing:border-box;">${escapeHtmlStr(draftCode)}</textarea>
-        </div>
+        <div class="ti-ide-col-right">
+          <section class="zen-editor-frame ti-ide-editor-frame">
+            <div class="ti-ide-editor-bar">
+              <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
+                <span class="srs-live-status-dot"></span>solution.py
+              </span>
+              <div class="ti-ide-editor-tools">
+                <span class="ti-ide-kbd-hint">Ctrl+Enter</span>
+                <button type="button" class="ti-ide-reset-icon" data-ti-ide-reset="${task.id}" title="Сбросить код" aria-label="Сбросить код">↺</button>
+              </div>
+            </div>
+            <div class="ti-ide-editor-body">
+              <div class="ti-ide-gutter" id="ti-ide-gutter" aria-hidden="true">${gutterHTML}</div>
+              <textarea id="ti-ide-editor" class="code-editor ti-ide-textarea" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off">${escapeHtmlStr(draftCode)}</textarea>
+            </div>
+          </section>
 
-        ${feedbackHTML}
-
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
-            <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
-          </button>
-          <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-lesson-next="true" style="width:100%;padding:10px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
-            ${isSolved || runStatus === 'pass' ? 'Дальше ➔' : 'Пропустить задачу →'}
-          </button>
+          ${feedbackHTML}
+          ${dockHTML}
         </div>
       </div>
     `;
@@ -73549,8 +74008,9 @@ function renderTechInterviewLessonHTML(){
     `;
   }
 
+  const isIdeWide = (step.type === 'ide_task' && step.task && !step.task._unavailable);
   return `
-    <div class="cards-hub-container cards-hub-theory" style="max-width:700px;margin:0 auto;width:100%;padding:4px 0 ${fixedDockHTML ? '128px' : '12px'};box-sizing:border-box;">
+    <div class="cards-hub-container cards-hub-theory${isIdeWide ? ' ti-ide-lesson-wide' : ''}" style="max-width:${isIdeWide ? '1040px' : '700px'};margin:0 auto;width:100%;padding:4px 0 ${fixedDockHTML ? '128px' : '12px'};box-sizing:border-box;">
       ${headerHTML}
       ${beadsHTML}
       ${breadcrumbHTML}
@@ -85885,19 +86345,12 @@ document.addEventListener('click', async function(e){
 
         }
 
-      } else if(targetRoute === '/mock/hr' || targetRoute === '/mock/tech' || navLinkEl.hasAttribute('data-screening-mode')){
+      } else if(targetRoute === '/mock' || targetRoute === '/mock/hr' || targetRoute === '/mock/tech' || navLinkEl.hasAttribute('data-screening-mode')){
 
-        const nextMode = navLinkEl.getAttribute('data-screening-mode') || (targetRoute === '/mock/tech' ? 'tech' : 'hr');
-        const tiSt = (typeof techInterviewState !== 'undefined' && techInterviewState)
-          ? techInterviewState
-          : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : null);
-        if(tiSt){
-          tiSt.activeMode = (nextMode === 'tech') ? 'tech' : 'hr';
-          if(typeof saveTechInterviewState === 'function') saveTechInterviewState();
-        }
-        if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
-          mockInterviewState.tab = 'hr';
-          if(typeof saveMockInterviewState === 'function') saveMockInterviewState();
+        const explicitMode = navLinkEl.getAttribute('data-screening-mode')
+          || (targetRoute === '/mock/tech' ? 'tech' : (targetRoute === '/mock/hr' ? 'hr' : null));
+        if(typeof resetInterviewToPathRoot === 'function'){
+          resetInterviewToPathRoot(explicitMode);
         }
 
       }
@@ -91356,7 +91809,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     return;
   }
   if(e.target.closest('[data-open-hr-sprint]')){
-    mockInterviewState.tab = 'hr';
+    if(typeof resetInterviewToPathRoot === 'function') resetInterviewToPathRoot('hr');
+    else { mockInterviewState.tab = 'hr'; mockInterviewState.hrSubTab = 'path'; }
     window.location.hash = '#/mock';
     render();
     return;
@@ -91365,13 +91819,21 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   if(screeningModeBtn){
     e.preventDefault();
     const nextMode = screeningModeBtn.getAttribute('data-screening-mode') === 'tech' ? 'tech' : 'hr';
-    techInterviewState.activeMode = nextMode;
-    saveTechInterviewState(techInterviewState);
-    if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
-      mockInterviewState.tab = 'hr';
+    if(typeof resetInterviewToPathRoot === 'function'){
+      resetInterviewToPathRoot(nextMode);
+    } else {
+      techInterviewState.activeMode = nextMode;
+      techInterviewState.subView = 'path';
+      techInterviewState.sprintFinished = false;
+      saveTechInterviewState(techInterviewState);
+      if(typeof mockInterviewState !== 'undefined' && mockInterviewState){
+        mockInterviewState.tab = 'hr';
+        mockInterviewState.hrSubTab = 'path';
+      }
     }
-    if(window.location.hash !== '#/mock'){
-      window.location.hash = '#/mock';
+    const targetHash = nextMode === 'tech' ? '#/mock/tech' : '#/mock/hr';
+    if(window.location.hash !== targetHash){
+      window.location.hash = targetHash;
     }
     if(typeof closeMobileDrawer === 'function') closeMobileDrawer(true);
     if(typeof playSound === 'function') playSound('tick');
@@ -91549,6 +92011,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState._ideRunTaskId = tid;
       techInterviewState._ideRunStatus = 'running';
       techInterviewState._ideRunOutput = '';
+      techInterviewState._ideConsoleCollapsed = false;
       render();
       const res = await runIdeTaskVerification(tObj, code);
       techInterviewState._ideRunTaskId = tid;
@@ -91577,6 +92040,13 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState._ideRunOutput = '';
       render();
     }
+    return;
+  }
+  const tiConsoleToggleBtn = e.target.closest('[data-ti-console-toggle]');
+  if(tiConsoleToggleBtn){
+    techInterviewState._ideConsoleCollapsed = !techInterviewState._ideConsoleCollapsed;
+    if(typeof playSound === 'function') playSound('tick');
+    render();
     return;
   }
   const tiIdeHintBtn = e.target.closest('[data-ti-ide-hint]');
@@ -95985,10 +96455,38 @@ if (!window._zenBeaconBound) {
     if (e.key === 'Escape' && window.closeSilkSheet) {
       window.closeSilkSheet();
     }
+    const tiEd = e.target && e.target.id === 'ti-ide-editor' ? e.target : null;
+    if (tiEd) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = tiEd.selectionStart;
+        const end = tiEd.selectionEnd;
+        tiEd.value = tiEd.value.substring(0, start) + '    ' + tiEd.value.substring(end);
+        tiEd.selectionStart = tiEd.selectionEnd = start + 4;
+        const tid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
+        if (!isNaN(tid) && typeof saveIdeDraft === 'function') saveIdeDraft(tid, tiEd.value);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        const runBtn = document.querySelector('[data-ti-ide-run]');
+        if (runBtn) runBtn.click();
+      }
+    }
+  });
+  document.addEventListener('input', function(e) {
+    const tiEd = e.target && e.target.id === 'ti-ide-editor' ? e.target : null;
+    if (tiEd) {
+      const tid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
+      if (!isNaN(tid) && typeof saveIdeDraft === 'function') saveIdeDraft(tid, tiEd.value);
+      const gutter = document.getElementById('ti-ide-gutter');
+      if (gutter) {
+        const n = Math.max(7, String(tiEd.value || '').split('\n').length);
+        gutter.innerHTML = Array.from({ length: n }, function(_, i){ return i + 1; }).join('<br>');
+      }
+    }
   });
 }
 
-if(typeof fetch === "function" && !window.__IDE_TASKS_READY__ && typeof location === "object" && /^https?:$/i.test(location.protocol || "")){
+if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
   ensureIdeTasksLoaded().then(function(){
     render();
     if(typeof loadAuthAndPrivateProfile === 'function'){ loadAuthAndPrivateProfile(); }
