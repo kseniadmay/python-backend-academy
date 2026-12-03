@@ -50519,6 +50519,20 @@ function applyThemeIcon(){
 
   }
 
+  const iconHref = dark ? 'icon-dark.svg' : 'icon-light.svg';
+  const faviconEl = document.querySelector('link[rel="icon"]');
+  if(faviconEl && faviconEl.getAttribute('href') !== iconHref) {
+    faviconEl.setAttribute('href', iconHref);
+  }
+  const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
+  if(appleIconEl && appleIconEl.getAttribute('href') !== iconHref) {
+    appleIconEl.setAttribute('href', iconHref);
+  }
+  const themeColorEl = document.querySelector('meta[name="theme-color"]:not([media])');
+  if(themeColorEl) {
+    themeColorEl.setAttribute('content', dark ? '#0d1016' : '#faf8f5');
+  }
+
 }
 
 function setTheme(mode){

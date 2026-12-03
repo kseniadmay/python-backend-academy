@@ -1,56 +1,161 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <style>
+    .theme-light { display: none; }
+    .theme-dark { display: inline; }
+    @media (prefers-color-scheme: light) {
+      .theme-dark { display: none; }
+      .theme-light { display: inline; }
+    }
+  </style>
   <defs>
-    <!-- Deep Obsidian Radial Base (Evening Obsidian) -->
-    <radialGradient id="obsidian-bg" cx="50%" cy="40%" r="65%">
-      <stop offset="0%" stop-color="#121620"/>
-      <stop offset="60%" stop-color="#090c12"/>
-      <stop offset="100%" stop-color="#040508"/>
+    <!-- ================= DARK THEME: EVENING OBSIDIAN ================= -->
+    <radialGradient id="obsidian-bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#151b27"/>
+      <stop offset="56%" stop-color="#0a0d14"/>
+      <stop offset="100%" stop-color="#05070b"/>
     </radialGradient>
-
-    <!-- Noble Ambient Glow Orbs -->
-    <radialGradient id="orb-emerald" cx="20%" cy="18%" r="56%">
-      <stop offset="0%" stop-color="#059669" stop-opacity="0.40"/>
-      <stop offset="50%" stop-color="#047857" stop-opacity="0.10"/>
+    <radialGradient id="orb-emerald" cx="18%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.46"/>
+      <stop offset="48%" stop-color="#047857" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#047857" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="orb-burgundy" cx="80%" cy="82%" r="56%">
-      <stop offset="0%" stop-color="#881337" stop-opacity="0.42"/>
-      <stop offset="50%" stop-color="#881337" stop-opacity="0.10"/>
+    <radialGradient id="orb-burgundy" cx="82%" cy="82%" r="60%">
+      <stop offset="0%" stop-color="#be123c" stop-opacity="0.46"/>
+      <stop offset="48%" stop-color="#881337" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#881337" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- Specular Glass Bevel Rim -->
     <linearGradient id="glass-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.60)"/>
+      <stop offset="0%" stop-color="rgba(255,255,255,0.48)"/>
       <stop offset="35%" stop-color="rgba(255,255,255,0.08)"/>
-      <stop offset="70%" stop-color="rgba(136,19,55,0.25)"/>
-      <stop offset="100%" stop-color="rgba(5,150,105,0.35)"/>
+      <stop offset="70%" stop-color="rgba(190,18,60,0.24)"/>
+      <stop offset="100%" stop-color="rgba(16,185,129,0.32)"/>
     </linearGradient>
-
-    <!-- Noble Imperial Emerald Serpent Gradient (Deep Mineral Tourmaline) -->
-    <linearGradient id="snake-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6ee7b7"/>
-      <stop offset="28%" stop-color="#059669"/>
-      <stop offset="72%" stop-color="#047857"/>
+    <linearGradient id="snake-emerald" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="32%" stop-color="#059669"/>
+      <stop offset="68%" stop-color="#046c4e"/>
       <stop offset="100%" stop-color="#022c22"/>
     </linearGradient>
-
-    <!-- Noble Grand Cru Burgundy Serpent Gradient (Vintage Velvet Bordeaux) -->
-    <linearGradient id="snake-burgundy" x1="100%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#fda4af"/>
-      <stop offset="28%" stop-color="#be123c"/>
-      <stop offset="68%" stop-color="#881337"/>
-      <stop offset="100%" stop-color="#3b0714"/>
+    <radialGradient id="sheen-emerald" cx="32%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#10b981" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#022c22" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#022c22" stop-opacity="0.58"/>
     </linearGradient>
-
-    <!-- Soft Levitation Elevation Drop Shadow -->
-    <filter id="shadow-snake" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="12" stdDeviation="15" flood-color="#000000" flood-opacity="0.85"/>
+    <linearGradient id="snake-burgundy" x1="88%" y1="96%" x2="12%" y2="4%">
+      <stop offset="0%" stop-color="#be123c"/>
+      <stop offset="34%" stop-color="#9f1239"/>
+      <stop offset="70%" stop-color="#6b1d2f"/>
+      <stop offset="100%" stop-color="#2a0610"/>
+    </linearGradient>
+    <radialGradient id="sheen-burgundy" cx="70%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#fda4af" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#be123c" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#2a0610" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-burgundy" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fda4af" stop-opacity="0.30"/>
+      <stop offset="45%" stop-color="#be123c" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#24040d" stop-opacity="0.58"/>
+    </linearGradient>
+    <clipPath id="clip-upper-dark">
+      <path d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"/>
+    </clipPath>
+    <clipPath id="clip-lower-dark">
+      <path d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"/>
+    </clipPath>
+    <filter id="shadow-snake" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.72" result="contact"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="6.5" flood-color="#000000" flood-opacity="0.82" result="ambient"/>
+      <feMerge>
+        <feMergeNode in="ambient"/>
+        <feMergeNode in="contact"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-sparkle" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.0" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
 
-    <!-- Starlight Sparkle Glow Filter -->
-    <filter id="glow-sparkle" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <!-- ================= LIGHT THEME: MORNING SILK ================= -->
+    <radialGradient id="silk-bg" cx="46%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#fdfbf7"/>
+      <stop offset="56%" stop-color="#f2ede4"/>
+      <stop offset="100%" stop-color="#e5dccb"/>
+    </radialGradient>
+    <radialGradient id="orb-amethyst" cx="18%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.46"/>
+      <stop offset="48%" stop-color="#8b5cf6" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-amber" cx="82%" cy="82%" r="62%">
+      <stop offset="0%" stop-color="#d97706" stop-opacity="0.48"/>
+      <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silk-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="38%" stop-color="rgba(124,58,237,0.20)"/>
+      <stop offset="72%" stop-color="rgba(217,119,6,0.22)"/>
+      <stop offset="100%" stop-color="rgba(15,23,42,0.14)"/>
+    </linearGradient>
+    <linearGradient id="snake-amethyst" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="34%" stop-color="#6d28d9"/>
+      <stop offset="70%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </linearGradient>
+    <radialGradient id="sheen-amethyst" cx="32%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#2e1065" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-amethyst" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ede9fe" stop-opacity="0.38"/>
+      <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#2e1065" stop-opacity="0.54"/>
+    </linearGradient>
+    <linearGradient id="snake-amber" x1="88%" y1="96%" x2="12%" y2="4%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="34%" stop-color="#b45309"/>
+      <stop offset="70%" stop-color="#92400e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <radialGradient id="sheen-amber" cx="70%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#d97706" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#451a03" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-amber" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.36"/>
+      <stop offset="45%" stop-color="#d97706" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#451a03" stop-opacity="0.54"/>
+    </linearGradient>
+    <clipPath id="clip-upper-light">
+      <path d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"/>
+    </clipPath>
+    <clipPath id="clip-lower-light">
+      <path d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"/>
+    </clipPath>
+    <filter id="shadow-snake-light" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#1e1438" flood-opacity="0.30" result="contact"/>
+      <feDropShadow dx="0" dy="5.5" stdDeviation="6" flood-color="#1e1438" flood-opacity="0.24" result="ambient"/>
+      <feMerge>
+        <feMergeNode in="ambient"/>
+        <feMergeNode in="contact"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-sparkle-light" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.9" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -58,51 +163,69 @@
     </filter>
   </defs>
 
-  <!-- Base Squircle (Evening Obsidian) -->
-  <rect width="512" height="512" rx="116" fill="url(#obsidian-bg)"/>
-
-  <!-- Backend Architecture Subtle Dot Matrix (Data Bus Layer, opacity 0.045) -->
-  <g fill="rgba(255,255,255,0.045)">
-    <circle cx="76" cy="76" r="2.6"/><circle cx="166" cy="76" r="2.6"/><circle cx="256" cy="76" r="2.6"/><circle cx="346" cy="76" r="2.6"/><circle cx="436" cy="76" r="2.6"/>
-    <circle cx="76" cy="166" r="2.6"/><circle cx="166" cy="166" r="2.6"/><circle cx="256" cy="166" r="2.6"/><circle cx="346" cy="166" r="2.6"/><circle cx="436" cy="166" r="2.6"/>
-    <circle cx="76" cy="256" r="2.6"/><circle cx="166" cy="256" r="2.6"/><circle cx="256" cy="256" r="2.6"/><circle cx="346" cy="256" r="2.6"/><circle cx="436" cy="256" r="2.6"/>
-    <circle cx="76" cy="346" r="2.6"/><circle cx="166" cy="346" r="2.6"/><circle cx="256" cy="346" r="2.6"/><circle cx="346" cy="346" r="2.6"/><circle cx="436" cy="346" r="2.6"/>
-    <circle cx="76" cy="436" r="2.6"/><circle cx="166" cy="436" r="2.6"/><circle cx="256" cy="436" r="2.6"/><circle cx="346" cy="436" r="2.6"/><circle cx="436" cy="436" r="2.6"/>
+  <!-- ================= EVENING OBSIDIAN LAYER ================= -->
+  <g class="theme-dark">
+    <rect width="512" height="512" rx="116" fill="url(#obsidian-bg)"/>
+    <g fill="rgba(255,255,255,0.045)">
+      <circle cx="76" cy="76" r="2.6"/><circle cx="166" cy="76" r="2.6"/><circle cx="256" cy="76" r="2.6"/><circle cx="346" cy="76" r="2.6"/><circle cx="436" cy="76" r="2.6"/>
+      <circle cx="76" cy="166" r="2.6"/><circle cx="166" cy="166" r="2.6"/><circle cx="256" cy="166" r="2.6"/><circle cx="346" cy="166" r="2.6"/><circle cx="436" cy="166" r="2.6"/>
+      <circle cx="76" cy="256" r="2.6"/><circle cx="166" cy="256" r="2.6"/><circle cx="256" cy="256" r="2.6"/><circle cx="346" cy="256" r="2.6"/><circle cx="436" cy="256" r="2.6"/>
+      <circle cx="76" cy="346" r="2.6"/><circle cx="166" cy="346" r="2.6"/><circle cx="256" cy="346" r="2.6"/><circle cx="346" cy="346" r="2.6"/><circle cx="436" cy="346" r="2.6"/>
+      <circle cx="76" cy="436" r="2.6"/><circle cx="166" cy="436" r="2.6"/><circle cx="256" cy="436" r="2.6"/><circle cx="346" cy="436" r="2.6"/><circle cx="436" cy="436" r="2.6"/>
+    </g>
+    <rect width="512" height="512" rx="116" fill="url(#orb-emerald)"/>
+    <rect width="512" height="512" rx="116" fill="url(#orb-burgundy)"/>
+    <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="url(#glass-rim)" stroke-width="3"/>
+    <g transform="translate(118.5, 118.5) scale(2.5)">
+      <path fill="url(#snake-emerald)" stroke="url(#rim-emerald)" stroke-width="0.7" filter="url(#shadow-snake)"
+            d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"/>
+      <rect x="0" y="0" width="110" height="110" fill="url(#sheen-emerald)" clip-path="url(#clip-upper-dark)"/>
+      <circle cx="40.27" cy="13.2" r="5.6" fill="#022c22"/>
+      <g transform="translate(40.27, 13.2)" filter="url(#glow-sparkle)">
+        <path d="M 0,-6.6 Q 0,0 6.6,0 Q 0,0 0,6.6 Q 0,0 -6.6,0 Q 0,0 0,-6.6 Z" fill="#ffffff"/>
+        <circle cx="0" cy="0" r="1.4" fill="#ecfdf5"/>
+      </g>
+      <path fill="url(#snake-burgundy)" stroke="url(#rim-burgundy)" stroke-width="0.7" filter="url(#shadow-snake)"
+            d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"/>
+      <rect x="0" y="0" width="110" height="110" fill="url(#sheen-burgundy)" clip-path="url(#clip-lower-dark)"/>
+      <circle cx="70.15" cy="96.64" r="5.6" fill="#2a0610"/>
+      <g transform="translate(70.15, 96.64)" filter="url(#glow-sparkle)">
+        <path d="M 0,-6.6 Q 0,0 6.6,0 Q 0,0 0,6.6 Q 0,0 -6.6,0 Q 0,0 0,-6.6 Z" fill="#ffffff"/>
+        <circle cx="0" cy="0" r="1.4" fill="#fff1f2"/>
+      </g>
+    </g>
   </g>
 
-  <!-- Noble Ambient Glow Orbs -->
-  <rect width="512" height="512" rx="116" fill="url(#orb-emerald)"/>
-  <rect width="512" height="512" rx="116" fill="url(#orb-burgundy)"/>
-
-  <!-- Specular Glass Bevel Rim -->
-  <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="url(#glass-rim)" stroke-width="3"/>
-
-  <!-- Canonical Python Emblem (Centered at 256, 256, scale 2.5, tx=118.5, ty=118.5) -->
-  <g transform="translate(118.5, 118.5) scale(2.5)">
-    <!-- ================= UPPER NOBLE EMERALD SERPENT (PURE CANONICAL CURVES) ================= -->
-    <path fill="url(#snake-emerald)"
-          filter="url(#shadow-snake)"
-          d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"/>
-
-    <!-- Emerald Eye Bed (Deep Midnight Jade) -->
-    <circle cx="40.27" cy="13.2" r="5.8" fill="#022c22"/>
-    <!-- Curved Sparkle Glyph ✨ (Upper Eye) -->
-    <g transform="translate(40.27, 13.2)" filter="url(#glow-sparkle)">
-      <path d="M 0,-7.2 Q 0,0 7.2,0 Q 0,0 0,7.2 Q 0,0 -7.2,0 Q 0,0 0,-7.2 Z" fill="#ffffff"/>
-      <circle cx="0" cy="0" r="1.6" fill="#ecfdf5"/>
+  <!-- ================= MORNING SILK LAYER ================= -->
+  <g class="theme-light">
+    <rect width="512" height="512" rx="116" fill="url(#silk-bg)"/>
+    <g fill="rgba(30,20,56,0.065)">
+      <circle cx="76" cy="76" r="2.6"/><circle cx="166" cy="76" r="2.6"/><circle cx="256" cy="76" r="2.6"/><circle cx="346" cy="76" r="2.6"/><circle cx="436" cy="76" r="2.6"/>
+      <circle cx="76" cy="166" r="2.6"/><circle cx="166" cy="166" r="2.6"/><circle cx="256" cy="166" r="2.6"/><circle cx="346" cy="166" r="2.6"/><circle cx="436" cy="166" r="2.6"/>
+      <circle cx="76" cy="256" r="2.6"/><circle cx="166" cy="256" r="2.6"/><circle cx="256" cy="256" r="2.6"/><circle cx="346" cy="256" r="2.6"/><circle cx="436" cy="256" r="2.6"/>
+      <circle cx="76" cy="346" r="2.6"/><circle cx="166" cy="346" r="2.6"/><circle cx="256" cy="346" r="2.6"/><circle cx="346" cy="346" r="2.6"/><circle cx="436" cy="346" r="2.6"/>
+      <circle cx="76" cy="436" r="2.6"/><circle cx="166" cy="436" r="2.6"/><circle cx="256" cy="436" r="2.6"/><circle cx="346" cy="436" r="2.6"/><circle cx="436" cy="436" r="2.6"/>
     </g>
-
-    <!-- ================= LOWER NOBLE GRAND CRU BURGUNDY SERPENT (PURE CANONICAL CURVES) ================= -->
-    <path fill="url(#snake-burgundy)"
-          filter="url(#shadow-snake)"
-          d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"/>
-
-    <!-- Burgundy Eye Bed (Deep Vintage Garnet) -->
-    <circle cx="70.15" cy="96.64" r="5.8" fill="#3b0714"/>
-    <!-- Curved Sparkle Glyph ✨ (Lower Eye) -->
-    <g transform="translate(70.15, 96.64)" filter="url(#glow-sparkle)">
-      <path d="M 0,-7.2 Q 0,0 7.2,0 Q 0,0 0,7.2 Q 0,0 -7.2,0 Q 0,0 0,-7.2 Z" fill="#ffffff"/>
-      <circle cx="0" cy="0" r="1.6" fill="#fff1f2"/>
+    <rect width="512" height="512" rx="116" fill="url(#orb-amethyst)"/>
+    <rect width="512" height="512" rx="116" fill="url(#orb-amber)"/>
+    <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="url(#silk-rim)" stroke-width="3"/>
+    <g transform="translate(118.5, 118.5) scale(2.5)">
+      <path fill="url(#snake-amethyst)" stroke="url(#rim-amethyst)" stroke-width="0.7" filter="url(#shadow-snake-light)"
+            d="M55.023-0.077c-25.971,0-26.25,10.081-26.25,12.156c0,3.148,0,12.594,0,12.594h26.75v3.781 c0,0-27.852,0-37.375,0c-7.949,0-17.938,4.833-17.938,26.25c0,19.673,7.792,27.281,15.656,27.281c2.335,0,9.344,0,9.344,0 s0-9.765,0-13.125c0-5.491,2.721-15.656,15.406-15.656c15.91,0,19.971,0,26.531,0c3.902,0,14.906-1.696,14.906-14.406 c0-13.452,0-17.89,0-24.219C82.054,11.426,81.515-0.077,55.023-0.077z"/>
+      <rect x="0" y="0" width="110" height="110" fill="url(#sheen-amethyst)" clip-path="url(#clip-upper-light)"/>
+      <circle cx="40.27" cy="13.2" r="5.6" fill="#2e1065"/>
+      <g transform="translate(40.27, 13.2)" filter="url(#glow-sparkle-light)">
+        <path d="M 0,-6.6 Q 0,0 6.6,0 Q 0,0 0,6.6 Q 0,0 -6.6,0 Q 0,0 0,-6.6 Z" fill="#ffffff"/>
+        <circle cx="0" cy="0" r="1.4" fill="#f5f3ff"/>
+      </g>
+      <path fill="url(#snake-amber)" stroke="url(#rim-amber)" stroke-width="0.7" filter="url(#shadow-snake-light)"
+            d="M55.397,109.923c25.959,0,26.282-10.271,26.282-12.156c0-3.148,0-12.594,0-12.594H54.897v-3.781 c0,0,28.032,0,37.375,0c8.009,0,17.938-4.954,17.938-26.25c0-23.322-10.538-27.281-15.656-27.281c-2.336,0-9.344,0-9.344,0 s0,10.216,0,13.125c0,5.491-2.631,15.656-15.406,15.656c-15.91,0-19.476,0-26.532,0c-3.892,0-14.906,1.896-14.906,14.406 c0,14.475,0,18.265,0,24.219C28.366,100.497,31.562,109.923,55.397,109.923z"/>
+      <rect x="0" y="0" width="110" height="110" fill="url(#sheen-amber)" clip-path="url(#clip-lower-light)"/>
+      <circle cx="70.15" cy="96.64" r="5.6" fill="#451a03"/>
+      <g transform="translate(70.15, 96.64)" filter="url(#glow-sparkle-light)">
+        <path d="M 0,-6.6 Q 0,0 6.6,0 Q 0,0 0,6.6 Q 0,0 -6.6,0 Q 0,0 0,-6.6 Z" fill="#ffffff"/>
+        <circle cx="0" cy="0" r="1.4" fill="#fffbeb"/>
+      </g>
     </g>
   </g>
 </svg>
