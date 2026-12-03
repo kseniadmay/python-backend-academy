@@ -34406,14 +34406,26 @@ a:focus:not(:focus-visible),
 
 /* ================= CRYSTAL GLASS SKILL MATRIX (#/map) ================= */
 .mx-page {
+  position: relative;
+  box-sizing: border-box;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 22px calc(56px + env(safe-area-inset-bottom, 0px));
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+    radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%);
   display: flex;
   flex-direction: column;
   gap: 18px;
   min-width: 0;
+}
+html:not([data-theme="dark"]) .mx-page,
+html[data-theme="light"] .mx-page {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+    radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%);
 }
 
 .mx-crystal {
@@ -47206,6 +47218,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
     #view-root > .dashboard-container,
     #view-root > .path-pro-wrap,
+    #view-root > .mx-page,
     #view-root > .container.cards-hub-container.mock-monolith-shell--canvas {
       padding-bottom: 18px !important;
     }
@@ -47238,10 +47251,12 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     /* Единая скруглённая подложка-аура без рамки на мобильных (1:1 .path-pro-wrap / .dashboard-container) */
     #view-root > .dashboard-container,
     #view-root > .path-pro-wrap,
+    #view-root > .mx-page,
     #view-root > .container.cards-hub-container,
     #view-root > .srs-notes-container,
     html[data-theme="dark"] #view-root > .dashboard-container,
     html[data-theme="dark"] #view-root > .path-pro-wrap,
+    html[data-theme="dark"] #view-root > .mx-page,
     html[data-theme="dark"] #view-root > .container.cards-hub-container,
     html[data-theme="dark"] #view-root > .srs-notes-container {
       width: calc(100% - 20px) !important;
@@ -47259,6 +47274,8 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     html[data-theme="light"] #view-root > .dashboard-container,
     html:not([data-theme="dark"]) #view-root > .path-pro-wrap,
     html[data-theme="light"] #view-root > .path-pro-wrap,
+    html:not([data-theme="dark"]) #view-root > .mx-page,
+    html[data-theme="light"] #view-root > .mx-page,
     html:not([data-theme="dark"]) #view-root > .container.cards-hub-container,
     html[data-theme="light"] #view-root > .container.cards-hub-container,
     html:not([data-theme="dark"]) #view-root > .srs-notes-container,
@@ -47276,6 +47293,559 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     }
   }
   /* /v205 */
+
+  /* v206: Единый канон «Тёмный Велюр» (Матрица × Техсобес) + K3 Док + T1 Рельса + Чистые цвета сетки */
+  :root {
+    --velvet-bg: rgba(13, 17, 25, 0.46);
+    --velvet-bg-hover: rgba(15, 20, 30, 0.58);
+    --velvet-bg-focus: rgba(15, 20, 30, 0.62);
+    --velvet-bg-done: rgba(13, 22, 24, 0.48);
+    --velvet-border: rgba(255, 255, 255, 0.06);
+    --velvet-border-hover: rgba(255, 255, 255, 0.11);
+    --velvet-border-focus: rgba(52, 211, 153, 0.24);
+    --velvet-border-done: rgba(52, 211, 153, 0.16);
+    --velvet-tray: rgba(0, 0, 0, 0.16);
+
+    /* Режим M1 (Ступень + 1 Сигнал) в палитре кнопок оценок карточек Академии — Вечерний Обсидиан (без светофора) */
+    --st-em-bg: linear-gradient(90deg, #1d7a59 0%, #2ea77d 100%);
+    --st-am-bg: linear-gradient(90deg, #103b2c 0%, #195944 100%);
+    --st-rb-bg: linear-gradient(90deg, #9f1239 0%, #d9435e 100%);
+    --st-gr-bg: rgba(255, 255, 255, 0.055);
+    --st-em-tile-bg: linear-gradient(180deg, #164836 0%, #091f17 100%);
+    --st-am-tile-bg: linear-gradient(180deg, #0d2a20 0%, #071611 100%);
+    --st-rb-tile-bg: linear-gradient(180deg, #3d111c 0%, #1e070e 100%);
+    --st-gr-tile-bg: rgba(255, 255, 255, 0.032);
+    --st-em-border: #2ea77d;
+    --st-am-border: rgba(46, 167, 125, 0.44);
+    --st-rb-border: #d9435e;
+    --st-gr-border: rgba(255, 255, 255, 0.085);
+    --st-em-border-hover: #6ee7b7;
+    --st-am-border-hover: #2ea77d;
+    --st-rb-border-hover: #fda4af;
+    --st-gr-border-hover: rgba(167, 139, 250, 0.78);
+    --st-em-ink: #6ee7b7;
+    --st-am-ink: #34d399;
+    --st-rb-ink: #fda4af;
+    --st-gr-dot: #64748b;
+    --tile-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --st-em-glow: 0 0 8px -1px rgba(46, 167, 125, 0.58), 0 2px 5px rgba(0, 0, 0, 0.34);
+    --st-am-glow: 0 0 5px -1px rgba(46, 167, 125, 0.24);
+    --st-rb-glow: 0 0 8px -1px rgba(217, 67, 94, 0.56), 0 2px 5px rgba(0, 0, 0, 0.34);
+    --st-em-glow-hover: 0 0 12px 0 rgba(52, 211, 153, 0.72), 0 2px 6px rgba(0, 0, 0, 0.40);
+    --st-am-glow-hover: 0 0 10px -1px rgba(46, 167, 125, 0.54), 0 2px 5px rgba(0, 0, 0, 0.36);
+    --st-rb-glow-hover: 0 0 12px 0 rgba(251, 113, 133, 0.74), 0 2px 6px rgba(0, 0, 0, 0.40);
+    --st-gr-glow-hover: 0 0 9px -1px rgba(139, 92, 246, 0.46);
+  }
+  html:not([data-theme="dark"]),
+  html[data-theme="light"] {
+    --velvet-bg: rgba(255, 254, 251, 0.64);
+    --velvet-bg-hover: rgba(255, 255, 255, 0.80);
+    --velvet-bg-focus: rgba(255, 255, 255, 0.86);
+    --velvet-bg-done: rgba(245, 243, 255, 0.68);
+    --velvet-border: rgba(15, 23, 42, 0.065);
+    --velvet-border-hover: rgba(15, 23, 42, 0.11);
+    --velvet-border-focus: rgba(109, 40, 217, 0.26);
+    --velvet-border-done: rgba(109, 40, 217, 0.16);
+    --velvet-tray: rgba(15, 23, 42, 0.024);
+
+    /* Режим M1 (Ступень + 1 Сигнал) в палитре кнопок оценок карточек Академии — Утренний Шёлк (Аметист + Рубин, WCAG AAA) */
+    --st-em-bg: linear-gradient(90deg, #6d28d9 0%, #7c3aed 100%);
+    --st-am-bg: linear-gradient(90deg, #a78bfa 0%, #c4b5fd 100%);
+    --st-rb-bg: linear-gradient(90deg, #be123c 0%, #e11d48 100%);
+    --st-gr-bg: rgba(15, 23, 42, 0.085);
+    --st-em-tile-bg: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+    --st-am-tile-bg: linear-gradient(180deg, #faf8ff 0%, #f3efff 100%);
+    --st-rb-tile-bg: linear-gradient(180deg, #fff5f6 0%, #ffe4e8 100%);
+    --st-gr-tile-bg: rgba(15, 23, 42, 0.045);
+    --st-em-border: #7c3aed;
+    --st-am-border: rgba(124, 58, 237, 0.42);
+    --st-rb-border: #e11d48;
+    --st-gr-border: rgba(15, 23, 42, 0.13);
+    --st-em-border-hover: #5b21b6;
+    --st-am-border-hover: #7c3aed;
+    --st-rb-border-hover: #be123c;
+    --st-gr-border-hover: #7c3aed;
+    --st-em-ink: #3b0764;
+    --st-am-ink: #5b21b6;
+    --st-rb-ink: #7f1030;
+    --st-gr-dot: #94a3b8;
+    --tile-sheen: inset 0 1px 0 #ffffff;
+    --st-em-glow: 0 0 7px -1px rgba(124, 58, 237, 0.38), 0 1px 2px rgba(124, 58, 237, 0.18);
+    --st-am-glow: 0 0 5px -1px rgba(124, 58, 237, 0.18);
+    --st-rb-glow: 0 0 7px -1px rgba(225, 29, 72, 0.36), 0 1px 2px rgba(225, 29, 72, 0.16);
+    --st-em-glow-hover: 0 0 11px 0 rgba(124, 58, 237, 0.52), 0 2px 4px rgba(124, 58, 237, 0.24);
+    --st-am-glow-hover: 0 0 9px -1px rgba(124, 58, 237, 0.36), 0 1px 3px rgba(124, 58, 237, 0.16);
+    --st-rb-glow-hover: 0 0 11px 0 rgba(225, 29, 72, 0.50), 0 2px 4px rgba(225, 29, 72, 0.22);
+    --st-gr-glow-hover: 0 0 8px -1px rgba(124, 58, 237, 0.38);
+  }
+
+  /* 1. Матрица (#/map): поля ауры 26x28, межсекционный зазор 26px, закон близости в шапке */
+  .mx-page {
+    padding: 26px 28px calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 26px !important;
+  }
+  .mx-summary {
+    padding: 0 2px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    gap: 0 !important;
+  }
+  .mx-summary .mx-seg-bar {
+    margin-top: 12px !important;
+  }
+  .mx-summary .mx-heat-wrap {
+    margin-top: 18px !important;
+    gap: 10px !important;
+  }
+  .mx-summary .mx-heat-preview {
+    margin-top: -3px !important;
+  }
+  .mx-domain-card {
+    padding: 15px 17px !important;
+    gap: 13px !important;
+  }
+  .mx-domain-card__head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+  .mx-summary__top {
+    align-items: center !important;
+  }
+  .mx-kpi-dock {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--velvet-border);
+    background: var(--velvet-bg);
+    overflow: hidden;
+  }
+  .mx-kpi-dock__item {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border: none;
+    border-right: 1px solid var(--line-soft);
+    background: transparent;
+    font-family: var(--font-b, var(--font-d));
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .mx-kpi-dock__item:last-child {
+    border-right: none;
+  }
+  .mx-kpi-dock__item b {
+    font-family: var(--font-m);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .mx-kpi-dock__item--ruby {
+    background: color-mix(in srgb, var(--st-rb-border) 14%, transparent);
+    color: var(--st-rb-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mx-kpi-dock__item--ruby b {
+    color: var(--st-rb-ink);
+  }
+  .mx-kpi-dock__item--ruby:hover {
+    background: color-mix(in srgb, var(--st-rb-border) 22%, transparent);
+  }
+
+  /* 2. Палитра кнопок оценок карточек + родное свечение Академии (единый материал полосы, ячеек и точек, Zero-Jitter) */
+  .mx-seg-bar {
+    height: 6px !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  .mx-seg-bar__p--em { background: var(--st-em-bg) !important; box-shadow: var(--tile-sheen), var(--st-em-glow); }
+  .mx-seg-bar__p--rb { background: var(--st-rb-bg) !important; box-shadow: var(--tile-sheen), var(--st-rb-glow); }
+  .mx-seg-bar__p--am { background: var(--st-am-bg) !important; box-shadow: var(--tile-sheen), var(--st-am-glow); }
+  .mx-seg-bar__p--gr { background: var(--st-gr-bg) !important; box-shadow: none; }
+
+  .mx-heat-wrap {
+    border-top: none !important;
+    padding-top: 0 !important;
+    gap: 10px !important;
+  }
+  .mx-heat-grid {
+    gap: 5px;
+  }
+  @media (max-width: 768px) {
+    .mx-heat-grid {
+      gap: 4px;
+    }
+  }
+  .mx-heat-tile,
+  .mx-heat-tile--ahead,
+  html:not([data-theme="dark"]) .mx-heat-tile,
+  html[data-theme="light"] .mx-heat-tile,
+  html:not([data-theme="dark"]) .mx-heat-tile--ahead,
+  html[data-theme="light"] .mx-heat-tile--ahead {
+    box-sizing: border-box;
+    contain: layout style;
+    background: var(--st-gr-tile-bg) !important;
+    border: 1px solid var(--st-gr-border) !important;
+    border-radius: var(--r-xs, 4px) !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+  .mx-heat-tile--mastered,
+  html:not([data-theme="dark"]) .mx-heat-tile--mastered,
+  html[data-theme="light"] .mx-heat-tile--mastered {
+    background: var(--st-em-tile-bg) !important;
+    border: 1px solid var(--st-em-border) !important;
+    box-shadow: var(--tile-sheen), var(--st-em-glow) !important;
+  }
+  .mx-heat-tile--inprogress,
+  html:not([data-theme="dark"]) .mx-heat-tile--inprogress,
+  html[data-theme="light"] .mx-heat-tile--inprogress {
+    background: var(--st-am-tile-bg) !important;
+    border: 1px solid var(--st-am-border) !important;
+    box-shadow: var(--tile-sheen), var(--st-am-glow) !important;
+  }
+  .mx-heat-tile--srs,
+  html:not([data-theme="dark"]) .mx-heat-tile--srs,
+  html[data-theme="light"] .mx-heat-tile--srs {
+    background: var(--st-rb-tile-bg) !important;
+    border: 1px solid var(--st-rb-border) !important;
+    box-shadow: var(--tile-sheen), var(--st-rb-glow) !important;
+  }
+  .mx-heat-tile--ahead:hover,
+  .mx-heat-tile--ahead:focus-visible,
+  html:not([data-theme="dark"]) .mx-heat-tile--ahead:hover,
+  html:not([data-theme="dark"]) .mx-heat-tile--ahead:focus-visible,
+  html[data-theme="light"] .mx-heat-tile--ahead:hover,
+  html[data-theme="light"] .mx-heat-tile--ahead:focus-visible {
+    border-color: var(--st-gr-border-hover) !important;
+    box-shadow: var(--st-gr-glow-hover) !important;
+    outline: none;
+    z-index: 2;
+  }
+  .mx-heat-tile--mastered:hover,
+  .mx-heat-tile--mastered:focus-visible,
+  html:not([data-theme="dark"]) .mx-heat-tile--mastered:hover,
+  html:not([data-theme="dark"]) .mx-heat-tile--mastered:focus-visible,
+  html[data-theme="light"] .mx-heat-tile--mastered:hover,
+  html[data-theme="light"] .mx-heat-tile--mastered:focus-visible {
+    border-color: var(--st-em-border-hover) !important;
+    box-shadow: var(--tile-sheen), var(--st-em-glow-hover) !important;
+    outline: none;
+    z-index: 2;
+  }
+  .mx-heat-tile--inprogress:hover,
+  .mx-heat-tile--inprogress:focus-visible,
+  html:not([data-theme="dark"]) .mx-heat-tile--inprogress:hover,
+  html:not([data-theme="dark"]) .mx-heat-tile--inprogress:focus-visible,
+  html[data-theme="light"] .mx-heat-tile--inprogress:hover,
+  html[data-theme="light"] .mx-heat-tile--inprogress:focus-visible {
+    border-color: var(--st-am-border-hover) !important;
+    box-shadow: var(--tile-sheen), var(--st-am-glow-hover) !important;
+    outline: none;
+    z-index: 2;
+  }
+  .mx-heat-tile--srs:hover,
+  .mx-heat-tile--srs:focus-visible,
+  html:not([data-theme="dark"]) .mx-heat-tile--srs:hover,
+  html:not([data-theme="dark"]) .mx-heat-tile--srs:focus-visible,
+  html[data-theme="light"] .mx-heat-tile--srs:hover,
+  html[data-theme="light"] .mx-heat-tile--srs:focus-visible {
+    border-color: var(--st-rb-border-hover) !important;
+    box-shadow: var(--tile-sheen), var(--st-rb-glow-hover) !important;
+    outline: none;
+    z-index: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mx-heat-tile {
+      transition: none !important;
+    }
+  }
+  .mx-st-dot--emerald,
+  html:not([data-theme="dark"]) .mx-st-dot--emerald,
+  html[data-theme="light"] .mx-st-dot--emerald {
+    background: var(--st-em-bg) !important;
+    box-shadow: var(--st-em-glow) !important;
+  }
+  .mx-st-dot--amber,
+  html:not([data-theme="dark"]) .mx-st-dot--amber,
+  html[data-theme="light"] .mx-st-dot--amber {
+    background: var(--st-am-bg) !important;
+    box-shadow: var(--st-am-glow) !important;
+  }
+  .mx-st-dot--ruby,
+  html:not([data-theme="dark"]) .mx-st-dot--ruby,
+  html[data-theme="light"] .mx-st-dot--ruby {
+    background: var(--st-rb-bg) !important;
+    box-shadow: var(--st-rb-glow) !important;
+  }
+  .mx-st-dot--graphite,
+  html:not([data-theme="dark"]) .mx-st-dot--graphite,
+  html[data-theme="light"] .mx-st-dot--graphite {
+    background: var(--st-gr-dot) !important;
+    opacity: 0.85 !important;
+    box-shadow: none !important;
+  }
+
+  /* 3. T1 Нижняя линия-рельса (Rail): единая плотность всех переключателей в Матрице и Техсобесе */
+  .mx-seg,
+  html:not([data-theme="dark"]) .mx-seg,
+  html[data-theme="light"] .mx-seg {
+    display: flex !important;
+    width: 100%;
+    padding: 0 !important;
+    gap: 18px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--line-soft) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    min-height: 34px;
+  }
+  .mx-seg__btn,
+  html:not([data-theme="dark"]) .mx-seg__btn,
+  html[data-theme="light"] .mx-seg__btn {
+    position: relative;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 0 2px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 0.81rem !important;
+    font-weight: 600 !important;
+    color: var(--ink-muted) !important;
+  }
+  .mx-seg__btn:hover,
+  .mx-seg__btn.is-active,
+  html:not([data-theme="dark"]) .mx-seg__btn.is-active,
+  html[data-theme="light"] .mx-seg__btn.is-active {
+    color: var(--ink) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  .mx-seg__btn.is-active::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #34d399;
+  }
+  html:not([data-theme="dark"]) .mx-seg__btn.is-active::after,
+  html[data-theme="light"] .mx-seg__btn.is-active::after {
+    background: #6d28d9;
+  }
+
+  /* 4. Единые поверхности «Тёмный Велюр» (Матрица + Маршруты Техсобеса) */
+  .mx-domain-card,
+  html:not([data-theme="dark"]) .mx-domain-card,
+  html[data-theme="light"] .mx-domain-card,
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open),
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open),
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open) {
+    background: var(--velvet-bg) !important;
+    border: 1px solid var(--velvet-border) !important;
+    box-shadow: none !important;
+  }
+  .mx-domain-card:hover,
+  html:not([data-theme="dark"]) .mx-domain-card:hover,
+  html[data-theme="light"] .mx-domain-card:hover,
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card:not(.is-open):hover,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card:not(.is-open):hover,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card:not(.is-open):hover {
+    background: var(--velvet-bg-hover) !important;
+    border-color: var(--velvet-border-hover) !important;
+  }
+  .mx-domain-card.is-active,
+  html:not([data-theme="dark"]) .mx-domain-card.is-active,
+  html[data-theme="light"] .mx-domain-card.is-active,
+  .mx-skills-panel,
+  html:not([data-theme="dark"]) .mx-skills-panel,
+  html[data-theme="light"] .mx-skills-panel,
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.is-open,
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.ti-flat-stage.is-open,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.is-open,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.is-open,
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.ti-flat-stage.is-open,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.ti-flat-stage.is-open {
+    background: var(--velvet-bg-focus) !important;
+    border: 1px solid var(--velvet-border-focus) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open),
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open),
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) {
+    background: var(--velvet-bg-done) !important;
+    border-color: var(--velvet-border-done) !important;
+  }
+  .mx-domain-card.is-active::before {
+    height: 1px !important;
+    top: -1px !important;
+  }
+
+  /* 5. Панель навыков Матрицы: силлабус-строки r=11 (48px / gap 5px) + поиск в шапке панели */
+  .mx-skills-panel {
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: hidden;
+  }
+  .mx-skills-head {
+    padding: 18px 20px 0 !important;
+    gap: 12px !important;
+  }
+  .mx-controls-bar {
+    align-items: flex-end !important;
+    gap: 8px 14px !important;
+  }
+  .mx-tablist {
+    border-bottom: none !important;
+    gap: 18px !important;
+    min-height: 34px !important;
+    width: 100%;
+  }
+  .mx-tab {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 0 2px !important;
+    font-size: 0.81rem !important;
+  }
+  .mx-tab[aria-selected="true"]::after {
+    inset: auto 0 0 0 !important;
+    border-radius: 2px;
+  }
+  .mx-skills-head__top .mx-search-wrap {
+    margin-bottom: 0 !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    border-radius: 9px !important;
+    border-color: var(--velvet-border) !important;
+    background: var(--velvet-tray) !important;
+  }
+  .mx-skill-list {
+    padding: 10px 12px 12px !important;
+    gap: 5px !important;
+    border-top: 1px solid var(--line-soft) !important;
+    background: var(--velvet-tray) !important;
+  }
+  .mx-skill-link {
+    padding: 11px 14px !important;
+    min-height: 48px !important;
+    border-bottom: none !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+  }
+  .mx-skill-link:hover {
+    background: rgba(255, 255, 255, 0.045) !important;
+  }
+  html:not([data-theme="dark"]) .mx-skill-link:hover,
+  html[data-theme="light"] .mx-skill-link:hover {
+    background: rgba(15, 23, 42, 0.035) !important;
+  }
+  .mx-skill-link__left {
+    align-items: center !important;
+    gap: 11px !important;
+  }
+  .mx-skill-link .mx-st-dot {
+    margin-top: 0 !important;
+  }
+  .mx-skill-link--active {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.10) 0%, rgba(16, 185, 129, 0.025) 100%) !important;
+    border-color: rgba(52, 211, 153, 0.24) !important;
+  }
+  html:not([data-theme="dark"]) .mx-skill-link--active,
+  html[data-theme="light"] .mx-skill-link--active {
+    background: linear-gradient(90deg, rgba(109, 40, 217, 0.09) 0%, rgba(109, 40, 217, 0.02) 100%) !important;
+    border-color: rgba(109, 40, 217, 0.24) !important;
+  }
+  .mx-skill-disc {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-m);
+    font-size: 0.70rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  html:not([data-theme="dark"]) .mx-skill-disc,
+  html[data-theme="light"] .mx-skill-disc {
+    background: rgba(15, 23, 42, 0.03);
+  }
+  .mx-skill-disc--done {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+  }
+  html:not([data-theme="dark"]) .mx-skill-disc--done,
+  html[data-theme="light"] .mx-skill-disc--done {
+    border-color: rgba(109, 40, 217, 0.42);
+    background: rgba(124, 58, 237, 0.11);
+    color: #6d28d9;
+  }
+  .mx-skill-disc--active {
+    border-color: #34d399;
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--ink);
+  }
+  html:not([data-theme="dark"]) .mx-skill-disc--active,
+  html[data-theme="light"] .mx-skill-disc--active {
+    border-color: #6d28d9;
+    background: rgba(109, 40, 217, 0.14);
+    color: #4c1d95;
+  }
+  .mx-skill-disc--warn {
+    border-color: rgba(244, 63, 94, 0.45);
+    background: rgba(244, 63, 94, 0.12);
+    color: #fb7185;
+  }
+  html:not([data-theme="dark"]) .mx-skill-disc--warn,
+  html[data-theme="light"] .mx-skill-disc--warn {
+    border-color: rgba(225, 29, 72, 0.36);
+    background: rgba(225, 29, 72, 0.09);
+    color: #be123c;
+  }
+
+  @media (max-width: 640px) {
+    .mx-page {
+      padding: 14px 12px 18px !important;
+      gap: 16px !important;
+    }
+    .mx-domain-card {
+      padding: 12px 13px !important;
+      gap: 9px !important;
+    }
+    .mx-kpi-dock {
+      width: 100%;
+    }
+    .mx-kpi-dock__item {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 0 8px;
+      font-size: 0.72rem;
+    }
+    .mx-skills-head {
+      padding: 14px 14px 0 !important;
+    }
+    .mx-skill-list {
+      padding: 6px 8px 8px !important;
+    }
+  }
+  /* /v206 */
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -52143,15 +52713,17 @@ function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayKey){
     const mp = getSkillMP(s.id);
     const isSrs = isSkillSrsDue(s, todayKey);
     const st = isSrs ? 'srs' : (mp >= 100 ? 'mastered' : (mp > 0 ? 'inprogress' : 'ahead'));
-    const dotCls = st === 'mastered' ? 'emerald' : (st === 'srs' ? 'ruby' : (st === 'inprogress' ? 'amber' : 'graphite'));
+    const discCls = st === 'mastered' ? ' mx-skill-disc--done' : (st === 'srs' ? ' mx-skill-disc--warn' : (st === 'inprogress' ? ' mx-skill-disc--active' : ''));
+    const discGlyph = st === 'mastered' ? '✓' : (st === 'srs' ? '!' : (st === 'inprogress' ? '●' : '○'));
+    const rowCls = st === 'inprogress' ? ' mx-skill-link--active' : '';
     const cleanTitle = cleanMatrixSkillTitle(s.title);
     const domainTitle = getMatrixDomainTitle(s.trackKey);
     const href = getMatrixSkillHref(s);
 
     return `
-      <a href="${href}" class="mx-skill-link">
+      <a href="${href}" class="mx-skill-link${rowCls}">
         <span class="mx-skill-link__left">
-          <span class="mx-st-dot mx-st-dot--${dotCls}" aria-hidden="true"></span>
+          <span class="mx-skill-disc${discCls}" aria-hidden="true">${discGlyph}</span>
           <span class="mx-skill-link__titles">
             <span class="mx-skill-link__name">${escapeHtmlStr(cleanTitle)}</span>
             ${showDomainSubtitle ? `<span class="mx-skill-link__domain">${escapeHtmlStr(domainTitle)}</span>` : ''}
@@ -52300,8 +52872,8 @@ function viewMap(){
 
   return `
     <div class="mx-page">
-      <!-- Секция 1 (A2 + Тепловая карта всех навыков): Сводка со шкалой -->
-      <section class="mx-crystal mx-summary" aria-label="Сводка зрелости и тепловая карта">
+      <!-- Секция 1 (Без рамки + K3 Велюровый док + 4-цветная шкала + T1 Рельса + Тепловая карта) -->
+      <section class="mx-summary" aria-label="Сводка зрелости и тепловая карта">
         <div class="mx-summary__top">
           <div>
             <h1 class="mx-summary__title">Матрица навыков</h1>
@@ -52309,11 +52881,11 @@ function viewMap(){
           </div>
           <div class="mx-summary__kpi">
             <span class="mx-summary__pct">${totalPct}%</span>
-            <div class="mx-kpi-pills">
-              <span class="mx-kpi-pill"><span class="mx-st-dot mx-st-dot--emerald" style="margin:0;"></span><b>${totalMastered}</b> освоено</span>
-              <span class="mx-kpi-pill"><span class="mx-st-dot mx-st-dot--amber" style="margin:0;"></span><b>${totalInProg}</b> в работе</span>
-              <span class="mx-kpi-pill"><span class="mx-st-dot mx-st-dot--graphite" style="margin:0;"></span><b>${totalAhead}</b> впереди</span>
-              ${totalSrs > 0 ? `<button type="button" class="mx-srs-pill-btn" onclick="window.focusMatrixSrs()">Освежить: <b class="mx-num">${totalSrs}</b></button>` : ''}
+            <div class="mx-kpi-dock" role="group" aria-label="Сводка статусов навыков">
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--emerald" style="margin:0;"></span><b>${totalMastered}</b> освоено</span>
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--amber" style="margin:0;"></span><b>${totalInProg}</b> в работе</span>
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--graphite" style="margin:0;"></span><b>${totalAhead}</b> впереди</span>
+              ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" onclick="window.focusMatrixSrs()"><span class="mx-st-dot mx-st-dot--ruby" style="margin:0;"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
             </div>
           </div>
         </div>
@@ -52327,16 +52899,10 @@ function viewMap(){
 
         <div class="mx-heat-wrap">
           <div class="mx-heat-head">
-            <div class="mx-seg" id="mx-heat-seg" role="group" aria-label="Срез тепловой карты">
+            <div class="mx-seg" id="mx-heat-seg" role="tablist" aria-label="Срез тепловой карты">
               <button type="button" class="mx-seg__btn ${kmHeatMode === 'all' ? 'is-active' : ''}" data-mx-heatmode="all" onclick="window.setMatrixHeatMode('all')">Общая</button>
               <button type="button" class="mx-seg__btn ${kmHeatMode === 'domains' ? 'is-active' : ''}" data-mx-heatmode="domains" onclick="window.setMatrixHeatMode('domains')">Направления</button>
               <button type="button" class="mx-seg__btn ${kmHeatMode === 'echelons' ? 'is-active' : ''}" data-mx-heatmode="echelons" onclick="window.setMatrixHeatMode('echelons')">Эшелоны</button>
-            </div>
-            <div class="mx-heat-legend">
-              <span><i class="mx-st-dot mx-st-dot--emerald" style="margin:0;"></i>Освоено</span>
-              <span><i class="mx-st-dot mx-st-dot--amber" style="margin:0;"></i>В работе</span>
-              <span><i class="mx-st-dot mx-st-dot--ruby" style="margin:0;"></i>Освежить</span>
-              <span><i class="mx-st-dot mx-st-dot--graphite" style="margin:0;"></i>Впереди</span>
             </div>
           </div>
           <div id="mx-heat-body">
@@ -52355,13 +52921,15 @@ function viewMap(){
             const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
             return `
               <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" onclick="window.selectKhanTrack('${escapeHtmlStr(g.key)}')">
-                <div class="mx-domain-card__top">
-                  <span class="mx-domain-card__name">${escapeHtmlStr(g.title)}</span>
-                  <span class="mx-domain-card__pct ${g.pct >= 75 ? 'is-strong' : ''}">${g.pct}%</span>
-                </div>
-                <div class="mx-domain-card__meta">
-                  <span><b class="mx-num">${g.mastered}</b> из <b class="mx-num">${g.total}</b> освоено</span>
-                  ${g.srsCount > 0 ? `<span class="mx-srs-mini">SRS · ${g.srsCount}</span>` : ''}
+                <div class="mx-domain-card__head">
+                  <div class="mx-domain-card__top">
+                    <span class="mx-domain-card__name">${escapeHtmlStr(g.title)}</span>
+                    <span class="mx-domain-card__pct ${g.pct >= 75 ? 'is-strong' : ''}">${g.pct}%</span>
+                  </div>
+                  <div class="mx-domain-card__meta">
+                    <span><b class="mx-num">${g.mastered}</b> из <b class="mx-num">${g.total}</b> освоено</span>
+                    ${g.srsCount > 0 ? `<span class="mx-srs-mini">SRS · ${g.srsCount}</span>` : ''}
+                  </div>
                 </div>
                 <div class="dash-progress"><div class="dash-progress__fill${g.pct <= 0 ? ' is-zero' : ''}" style="width:${g.pct}%;"></div></div>
               </button>`;
@@ -52377,6 +52945,10 @@ function viewMap(){
               <h2 class="mx-skills-head__title" id="mx-focus-title">${res.isGlobalSearch ? 'Результаты поиска по всем направлениям' : escapeHtmlStr(res.activeGroup ? res.activeGroup.title : '')}</h2>
               <p class="mx-skills-head__sub" id="mx-focus-sub">${res.isGlobalSearch ? ('Найдено навыков: ' + res.filtered.length) : ('Показано ' + res.filtered.length + ' из ' + res.counts.all + ' навыков')}</p>
             </div>
+            <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-muted);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" oninput="window.searchMatrixSkills(this.value)" placeholder="Найти навык...">
+            </label>
           </div>
 
           <div class="mx-controls-bar">
@@ -52388,11 +52960,6 @@ function viewMap(){
                 </button>
               `).join('')}
             </div>
-
-            <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-muted);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" oninput="window.searchMatrixSkills(this.value)" placeholder="Найти навык...">
-            </label>
           </div>
         </div>
 
