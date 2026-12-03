@@ -5,6 +5,8 @@ const ASSETS_TO_CACHE = [
   'academy.html',
   'manifest.json',
   'icon.svg',
+  'icon-dark.svg',
+  'icon-light.svg',
   'data/content/tasks/manifest.json',
   'data/content/tasks/py.json',
   'data/content/tasks/web.json',
