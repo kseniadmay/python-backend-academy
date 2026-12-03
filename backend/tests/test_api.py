@@ -172,6 +172,9 @@ class TestBackendApi(unittest.TestCase):
         # 4. Allowed root PWA assets
         manifest_res = self.client.get('/manifest.json')
         self.assertEqual(manifest_res.status_code, 200)
+        for icon_path in ('/icon.svg', '/icon-dark.svg', '/icon-light.svg'):
+            icon_res = self.client.get(icon_path)
+            self.assertEqual(icon_res.status_code, 200, f'Expected 200 for {icon_path}')
 
     def test_security_blocks_dotfiles_and_env(self) -> None:
         for path in ('/.env', '/.env.example', '/.git/config', '/.gitignore'):
