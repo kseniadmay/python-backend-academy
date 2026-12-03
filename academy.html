@@ -43206,88 +43206,222 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   }
 
   .prac-review-wrap {
+    position: relative;
+    box-sizing: border-box;
     max-width: 820px;
     margin: 0 auto;
-    padding: 20px 16px 36px;
+    padding: 22px 24px 26px;
+    border-radius: 28px;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+      radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%);
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
   }
-  .prac-review-card {
-    background: rgba(22, 27, 36, 0.88);
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 16px;
-    padding: 22px;
-  }
-  :root[data-theme="light"] .prac-review-card {
-    background: #ffffff;
-    backdrop-filter: none;
-    border-color: rgba(109, 40, 217, 0.16);
-    box-shadow: 0 4px 20px rgba(30, 27, 46, 0.05);
-  }
-  .prac-review-metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin: 16px 0;
-  }
-  .prac-review-stat {
-    padding: 14px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-  :root[data-theme="light"] .prac-review-stat {
-    background: #f7f7fc;
-    border-color: rgba(109, 40, 217, 0.12);
-  }
-  .prac-review-stat-val {
-    font-family: var(--font-m, monospace);
-    font-variant-numeric: tabular-nums;
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .prac-review-stat-lbl {
-    font-size: 0.78rem;
-    color: var(--ink-muted);
-    margin-top: 2px;
+  html:not([data-theme="dark"]) .prac-review-wrap,
+  html[data-theme="light"] .prac-review-wrap {
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+      radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%);
+    background-color: transparent;
   }
   .prac-review-domains {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 14px 0 20px;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 0 14px;
+    padding-bottom: 2px;
+  }
+  .prac-review-domains::-webkit-scrollbar {
+    display: none;
   }
   .prac-review-domain-btn {
-    min-height: 44px;
-    padding: 8px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
     background: transparent;
-    color: var(--ink-soft);
-    font-size: 0.82rem;
+    border: none;
+    padding: 4px 0 7px;
+    font-family: var(--font-b);
+    font-size: 0.80rem;
     font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
+    transition: color 0.16s ease;
+  }
+  .prac-review-domain-btn:hover {
+    color: var(--ink);
   }
   .prac-review-domain-btn:focus-visible {
     outline: 2px solid #10b981;
     outline-offset: 2px;
+    border-radius: 4px;
   }
   .prac-review-domain-btn.active {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.14);
-    color: #34d399;
+    color: var(--ink);
+    font-weight: 700;
   }
-  :root[data-theme="light"] .prac-review-domain-btn {
-    border-color: rgba(109, 40, 217, 0.18);
-    color: #4c1d95;
+  .prac-review-domain-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 99px;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
   }
-  :root[data-theme="light"] .prac-review-domain-btn:focus-visible {
-    outline: 2px solid #6d28d9;
+  html:not([data-theme="dark"]) .prac-review-domain-btn:focus-visible,
+  html[data-theme="light"] .prac-review-domain-btn:focus-visible {
+    outline-color: #6d28d9;
   }
-  :root[data-theme="light"] .prac-review-domain-btn.active {
-    border-color: #6d28d9;
-    background: rgba(124, 58, 237, 0.12);
-    color: #5b21b6;
+  html:not([data-theme="dark"]) .prac-review-domain-btn.active::after,
+  html[data-theme="light"] .prac-review-domain-btn.active::after {
+    background: #7c3aed;
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.45);
+  }
+  .prac-review-title {
+    margin: 0 0 14px;
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .prac-review-hairline {
+    height: 1px;
+    background: var(--line);
+    margin: 0 0 18px;
+  }
+  .prac-review-card {
+    position: relative;
+    border-radius: 16px;
+    padding: 36px 24px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .prac-review-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.78) 50%, transparent);
+    pointer-events: none;
+  }
+  html:not([data-theme="dark"]) .prac-review-card,
+  html[data-theme="light"] .prac-review-card {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(15, 23, 42, 0.15);
+    box-shadow: none;
+  }
+  html:not([data-theme="dark"]) .prac-review-card::before,
+  html[data-theme="light"] .prac-review-card::before {
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.72) 50%, transparent);
+  }
+  .prac-review-spark {
+    font-size: 2.3rem;
+    line-height: 1;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.45));
+  }
+  html:not([data-theme="dark"]) .prac-review-spark,
+  html[data-theme="light"] .prac-review-spark {
+    filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.32));
+  }
+  .prac-review-card-h2 {
+    margin: 0 0 6px;
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .prac-review-card-p {
+    margin: 0 0 18px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 480px;
+  }
+  .prac-review-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+  .prac-review-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  html:not([data-theme="dark"]) .prac-review-pill,
+  html[data-theme="light"] .prac-review-pill {
+    background: rgba(15, 23, 42, 0.04);
+  }
+  .prac-review-pill b {
+    font-family: var(--font-m, monospace);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .prac-review-cta {
+    min-height: 44px;
+    padding: 0 24px !important;
+    width: auto !important;
+    max-width: 320px;
+    text-decoration: none;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  .prac-review-settings-link {
+    margin-top: 12px;
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .prac-review-settings-link:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .prac-review-wrap {
+      width: calc(100% - 20px) !important;
+      max-width: calc(100% - 20px) !important;
+      margin: 8px 10px 0 !important;
+      padding: 16px 14px 20px !important;
+      border-radius: 24px !important;
+    }
+    .prac-review-title {
+      font-size: 1.24rem;
+    }
+    .prac-review-card {
+      padding: 26px 16px;
+    }
+    .prac-review-cta {
+      width: 100% !important;
+      max-width: 100%;
+    }
   }
 
   .ide-note-ref-banner {
@@ -46389,67 +46523,258 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   .ti-cards-filter-drawer {
     margin: -10px 0 14px;
-    padding: 12px;
-    border-radius: 14px;
+    padding: 10px;
+    border-radius: 16px;
     background: var(--surface);
     border: 1px solid var(--line);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     box-sizing: border-box;
   }
-  .ti-cards-filter-row {
-    display: flex;
-    flex-wrap: wrap;
+  html:not([data-theme="dark"]) .ti-cards-filter-drawer,
+  html[data-theme="light"] .ti-cards-filter-drawer {
+    border-top-color: #ffffff;
+  }
+  .ti-cards-filter-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
-  .ti-cards-filter-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 30px;
-    min-height: 30px;
+  .ti-cards-filter-seg {
+    height: 34px;
+    min-height: 34px;
     padding: 0 11px;
-    border-radius: 999px;
+    border-radius: 10px;
     border: 1px solid var(--line);
-    background: transparent;
+    background: var(--surface-2);
     color: var(--ink-soft);
     font-family: var(--font-b);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
     cursor: pointer;
     transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
   }
-  .ti-cards-filter-chip.active {
-    font-weight: 700;
-    border-color: var(--emerald);
+  .ti-cards-filter-seg.active {
+    border-color: rgba(52, 211, 153, 0.45);
     background: var(--emerald-soft);
     color: var(--emerald);
+    font-weight: 700;
   }
-  .ti-cards-filter-chip--weak-has {
+  .ti-cards-filter-seg--weak-has {
     border-color: rgba(244, 63, 94, 0.45);
     color: var(--danger);
   }
-  .ti-cards-filter-chip--weak.active {
+  .ti-cards-filter-seg--weak.active {
     border-color: var(--danger);
     background: rgba(244, 63, 94, 0.14);
     color: var(--danger);
   }
-  html:not([data-theme="dark"]) .ti-cards-filter-chip.active,
-  html[data-theme="light"] .ti-cards-filter-chip.active {
-    border-color: rgba(124, 58, 237, 0.48);
-    background: rgba(124, 58, 237, 0.11);
-    color: #5b21b6;
+  .ti-cards-filter-seg-cnt {
+    font-family: var(--font-m, monospace);
+    font-size: 0.73rem;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+  .ti-cards-filter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0;
+  }
+  .ti-cards-filter-stage {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-b);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .ti-cards-filter-stage:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .ti-cards-filter-stage.active {
+    background: var(--emerald-soft);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--ink);
+  }
+  .ti-cards-filter-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.80rem;
+    font-weight: 600;
+    width: 100%;
+  }
+  .ti-cards-filter-stage-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .ti-cards-filter-idx {
+    font-family: var(--font-m, monospace);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .ti-cards-filter-stage-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .ti-cards-filter-stat {
+    font-family: var(--font-m, monospace);
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .ti-cards-filter-stage.active .ti-cards-filter-idx,
+  .ti-cards-filter-stage.active .ti-cards-filter-stat {
+    color: var(--emerald);
+  }
+  .ti-cards-filter-track {
+    width: 100%;
+    height: 2.5px;
+    border-radius: 99px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .ti-cards-filter-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--emerald);
+    transition: width 0.25s ease;
   }
   .ti-cards-filter-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
+    padding: 8px 4px 2px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .ti-cards-switch-btn {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-b);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ti-cards-switch-btn.active {
+    color: var(--ink);
+  }
+  .ti-cards-switch-track {
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--line);
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .ti-cards-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease;
+  }
+  .ti-cards-switch-btn.active .ti-cards-switch-track {
+    background: var(--emerald-soft);
+    border-color: rgba(52, 211, 153, 0.48);
+  }
+  .ti-cards-switch-btn.active .ti-cards-switch-thumb {
+    transform: translateX(13px);
+    background: var(--emerald);
+  }
+  .ti-cards-shuffle-btn {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-family: var(--font-b);
+    font-size: 0.76rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .ti-cards-shuffle-btn:hover {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--ink);
+  }
+  html:not([data-theme="dark"]) .ti-cards-filter-seg.active,
+  html[data-theme="light"] .ti-cards-filter-seg.active,
+  html:not([data-theme="dark"]) .ti-cards-filter-stage.active,
+  html[data-theme="light"] .ti-cards-filter-stage.active {
+    border-color: rgba(124, 58, 237, 0.42);
+    background: rgba(124, 58, 237, 0.10);
+  }
+  html:not([data-theme="dark"]) .ti-cards-filter-seg.active,
+  html[data-theme="light"] .ti-cards-filter-seg.active,
+  html:not([data-theme="dark"]) .ti-cards-filter-stage.active .ti-cards-filter-idx,
+  html[data-theme="light"] .ti-cards-filter-stage.active .ti-cards-filter-idx,
+  html:not([data-theme="dark"]) .ti-cards-filter-stage.active .ti-cards-filter-stat,
+  html[data-theme="light"] .ti-cards-filter-stage.active .ti-cards-filter-stat {
+    color: #5b21b6;
+  }
+  html:not([data-theme="dark"]) .ti-cards-filter-fill,
+  html[data-theme="light"] .ti-cards-filter-fill {
+    background: #7c3aed;
+  }
+  html:not([data-theme="dark"]) .ti-cards-switch-track,
+  html[data-theme="light"] .ti-cards-switch-track {
+    background: rgba(15, 23, 42, 0.12);
+  }
+  html:not([data-theme="dark"]) .ti-cards-switch-btn.active .ti-cards-switch-track,
+  html[data-theme="light"] .ti-cards-switch-btn.active .ti-cards-switch-track {
+    background: rgba(124, 58, 237, 0.12);
+    border-color: rgba(124, 58, 237, 0.42);
+  }
+  html:not([data-theme="dark"]) .ti-cards-switch-btn.active .ti-cards-switch-thumb,
+  html[data-theme="light"] .ti-cards-switch-btn.active .ti-cards-switch-thumb {
+    background: #7c3aed;
+  }
+  html:not([data-theme="dark"]) .ti-cards-shuffle-btn:hover,
+  html[data-theme="light"] .ti-cards-shuffle-btn:hover {
+    border-color: rgba(124, 58, 237, 0.42);
+    color: #0f172a;
   }
 
   /* DRY: выравнивание #ti-active-card по канону #srs-active-card (v187 + v189) */
@@ -46532,7 +46857,31 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       min-height: calc(100dvh - 82px);
     }
     .ti-cards-shell .cards-hub-content {
-      padding-bottom: 84px !important;
+      padding-bottom: 0 !important;
+    }
+
+    /* Убираем двойное/тройное наложение padding-bottom на всех мобильных экранах (DRY SSOT) */
+    html body .shell,
+    html body main#view-root,
+    html body main:not(:has(.dashboard-container)) {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #view-root > .dashboard-container,
+    #view-root > .path-pro-wrap,
+    #view-root > .container.cards-hub-container.mock-monolith-shell--canvas {
+      padding-bottom: 18px !important;
+    }
+    #view-root > .container.cards-hub-container:has(.srs-action-dock),
+    #view-root > .container.cards-hub-container:has(.note-action-dock),
+    #view-root > .container.cards-hub-container:has(.srs-note-fixed-dock),
+    #view-root > .container.cards-hub-container.cards-hub-theory,
+    #view-root > .srs-notes-container,
+    .cards-hub-theory.lesson-monolith-shell {
+      padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .cards-hub-container .cards-hub-container,
+    .cards-hub-container .cards-hub-content {
+      padding-bottom: 0 !important;
     }
     .cards-hub-content #ti-active-card .fc-card-front,
     .cards-hub-content #ti-active-card .fc-card-back {
@@ -46546,6 +46895,46 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     #ti-active-card .fc-a-mastery {
       font-size: 0.98rem !important;
       line-height: 1.54 !important;
+    }
+
+    /* Единая скруглённая подложка-аура без рамки на мобильных (1:1 .path-pro-wrap / .dashboard-container) */
+    #view-root > .dashboard-container,
+    #view-root > .path-pro-wrap,
+    #view-root > .container.cards-hub-container,
+    #view-root > .srs-notes-container,
+    html[data-theme="dark"] #view-root > .dashboard-container,
+    html[data-theme="dark"] #view-root > .path-pro-wrap,
+    html[data-theme="dark"] #view-root > .container.cards-hub-container,
+    html[data-theme="dark"] #view-root > .srs-notes-container {
+      width: calc(100% - 20px) !important;
+      max-width: calc(100% - 20px) !important;
+      margin: 8px 10px 0 !important;
+      border-radius: 24px !important;
+      border: none !important;
+      box-shadow: none !important;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%) !important;
+      background-color: transparent !important;
+    }
+    html:not([data-theme="dark"]) #view-root > .dashboard-container,
+    html[data-theme="light"] #view-root > .dashboard-container,
+    html:not([data-theme="dark"]) #view-root > .path-pro-wrap,
+    html[data-theme="light"] #view-root > .path-pro-wrap,
+    html:not([data-theme="dark"]) #view-root > .container.cards-hub-container,
+    html[data-theme="light"] #view-root > .container.cards-hub-container,
+    html:not([data-theme="dark"]) #view-root > .srs-notes-container,
+    html[data-theme="light"] #view-root > .srs-notes-container {
+      width: calc(100% - 20px) !important;
+      max-width: calc(100% - 20px) !important;
+      margin: 8px 10px 0 !important;
+      border-radius: 24px !important;
+      border: none !important;
+      box-shadow: none !important;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%) !important;
+      background-color: transparent !important;
     }
   }
   /* /v205 */
@@ -52843,20 +53232,31 @@ function ensureIdeTasksLoaded(){
     return Promise.resolve(IDE_TASKS);
   }
   if(_ideTasksLoadPromise) return _ideTasksLoadPromise;
-  if(typeof fetch !== "function"){
-    window.__IDE_TASKS_READY__ = true;
+  if(typeof fetch !== 'function'){
     return Promise.resolve(IDE_TASKS);
   }
-  _ideTasksLoadPromise = fetch("data/content/tasks/manifest.json")
-    .then(function(res){
-      if(!res.ok) throw new Error("HTTP " + res.status + " loading tasks manifest");
-      return res.json();
-    })
-    .then(function(manifest){
+  const inStandardsDir = (typeof location === 'object' && /\/standards\//i.test(location.pathname || ''));
+  const baseCandidates = inStandardsDir
+    ? ['../data/content/tasks/', 'data/content/tasks/']
+    : ['data/content/tasks/', '../data/content/tasks/'];
+  const fetchManifestFrom = function(idx){
+    const base = baseCandidates[idx];
+    return fetch(base + 'manifest.json').then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + base + 'manifest.json');
+      return res.json().then(function(manifest){ return { base: base, manifest: manifest }; });
+    }).catch(function(err){
+      if(idx + 1 < baseCandidates.length) return fetchManifestFrom(idx + 1);
+      throw err;
+    });
+  };
+  _ideTasksLoadPromise = fetchManifestFrom(0)
+    .then(function(payload){
+      const base = payload.base;
+      const manifest = payload.manifest;
       const chunks = Array.isArray(manifest && manifest.chunks) ? manifest.chunks : [];
       return Promise.all(chunks.map(function(ch){
-        return fetch("data/content/tasks/" + ch.file).then(function(r){
-          if(!r.ok) throw new Error("HTTP " + r.status + " loading " + ch.file);
+        return fetch(base + ch.file).then(function(r){
+          if(!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + base + ch.file);
           return r.json();
         });
       }));
@@ -52877,10 +53277,10 @@ function ensureIdeTasksLoaded(){
       }
       window.IDE_TASKS = IDE_TASKS;
       window.IDE_TASKS_BY_ID = IDE_TASKS_BY_ID;
-      window.__IDE_TASKS_READY__ = true;
+      window.__IDE_TASKS_READY__ = IDE_TASKS.length > 0;
       syncIdeTasksToSkills();
-      if(typeof practiceHubState === "object" && practiceHubState){
-        const savedId = (typeof state === "object" && state && state.practiceHubPos && typeof state.practiceHubPos.taskId === "number") ? state.practiceHubPos.taskId : null;
+      if(typeof practiceHubState === 'object' && practiceHubState){
+        const savedId = (typeof state === 'object' && state && state.practiceHubPos && typeof state.practiceHubPos.taskId === 'number') ? state.practiceHubPos.taskId : null;
         if(savedId && IDE_TASKS_BY_ID[savedId]){
           practiceHubState.taskId = savedId;
         } else if(!IDE_TASKS_BY_ID[practiceHubState.taskId]){
@@ -52891,8 +53291,8 @@ function ensureIdeTasksLoaded(){
     })
     .catch(function(err){
       _ideTasksLoadPromise = null;
-      window.__IDE_TASKS_READY__ = true;
-      console.error("[IDE_TASKS] Failed to load chunks:", err);
+      window.__IDE_TASKS_READY__ = false;
+      console.error('[IDE_TASKS] Failed to load chunks:', err);
       return IDE_TASKS;
     });
   return _ideTasksLoadPromise;
@@ -62536,48 +62936,43 @@ function viewPracticeReview(){
     return `<button type="button" class="prac-review-domain-btn ${active}" data-prac-review-domain="${dk}">${PRACTICE_DOMAIN_LABELS[dk]}</button>`;
   }).join('');
 
-  const limitNote = stats.dailyLimit > 0
-    ? `<span style="font-size:0.82rem;color:var(--ink-muted);">Лимит: <strong style="color:var(--ink);font-variant-numeric:tabular-nums;">${stats.dailyLimit}/день</strong> · <button type="button" data-open-settings-modal style="background:transparent;border:none;padding:4px 6px;font-size:0.82rem;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;">Настройки</button></span>`
+  const limitPill = stats.dailyLimit > 0
+    ? `<span class="prac-review-pill">🎯 Лимит: <b>${stats.dailyLimit}/день</b></span>`
+    : '';
+  const settingsLink = stats.dailyLimit > 0
+    ? `<button type="button" class="prac-review-settings-link" data-open-settings-modal>Настроить лимит</button>`
     : '';
 
   const bodyBlock = stats.availableToday > 0
     ? `
-      <div class="prac-review-metrics">
-        <div class="prac-review-stat">
-          <div class="prac-review-stat-val">${stats.availableToday}</div>
-          <div class="prac-review-stat-lbl">К повторению сейчас</div>
-        </div>
-        <div class="prac-review-stat">
-          <div class="prac-review-stat-val">${stats.neededHelpCount}</div>
-          <div class="prac-review-stat-lbl">Контрольный повтор</div>
-        </div>
+      <h2 class="prac-review-card-h2">${stats.availableToday} ${stats.availableToday === 1 ? 'задача готова' : (stats.availableToday < 5 ? 'задачи готовы' : 'задач готовы')} к повторению</h2>
+      <p class="prac-review-card-p">Короткий прогон в Zen IDE закрепит решения в долговременной памяти.</p>
+      <div class="prac-review-pills">
+        <span class="prac-review-pill">⚡ Сейчас: <b>${stats.availableToday}</b></span>
+        <span class="prac-review-pill">🎯 Контрольных: <b>${stats.neededHelpCount}</b></span>
+        ${limitPill}
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;">
-        <button type="button" class="btn btn-primary dominant-btn" data-prac-review-start style="min-height:46px;padding:12px 24px;font-weight:700;">Начать практику</button>
-        ${limitNote}
-      </div>
+      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta" data-prac-review-start>Начать практику</button>
+      ${settingsLink}
     `
     : `
-      <div style="padding:22px 0 8px;">
-        <h3 style="margin:0 0 6px;font-size:1.1rem;">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Дневной лимит на сегодня выполнен' : 'Очередь практики пуста'}</h3>
-        <p class="meta" style="margin:0 0 18px;">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Оставшиеся задачи перенесены на следующий учебный день. Вы всегда можете выбрать новые задачи в основном банке.' : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию SRS.'}</p>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <a href="#/practice" class="btn btn-primary dominant-btn" style="min-height:46px;padding:12px 22px;text-decoration:none;display:inline-flex;align-items:center;">Перейти к новым задачам</a>
-          ${limitNote}
-        </div>
+      <div class="prac-review-spark" aria-hidden="true">✨</div>
+      <h2 class="prac-review-card-h2">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Дневной лимит на сегодня выполнен' : 'Очередь практики чиста'}</h2>
+      <p class="prac-review-card-p">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Оставшиеся задачи перенесены на следующий учебный день. Вы всегда можете выбрать новые задачи в основном банке.' : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию SRS.'}</p>
+      <div class="prac-review-pills">
+        <span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>
+        ${limitPill}
       </div>
+      <a href="#/practice" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">Перейти к новым задачам</a>
+      ${settingsLink}
     `;
 
   return `
     <div class="prac-review-wrap">
+      <div class="prac-review-domains">${domainsHtml}</div>
+      <h1 class="prac-review-title">Практика по расписанию</h1>
+      <div class="prac-review-hairline"></div>
       <div class="prac-review-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Интервальное закрепление</div>
-            <h1 style="margin:4px 0 0;font-size:1.45rem;">Практика по расписанию</h1>
-          </div>
-        </div>
-        <div class="prac-review-domains">${domainsHtml}</div>
         ${bodyBlock}
       </div>
     </div>
@@ -72432,8 +72827,15 @@ function isTechIdeTaskSolved(tid){
 
 function getTechStageTasks(stageId){
   const ids = TECH_STAGE_TASK_IDS[stageId] || [];
-  if(typeof IDE_TASKS_BY_ID === 'undefined' || !IDE_TASKS_BY_ID) return [];
-  return ids.map(id => IDE_TASKS_BY_ID[id]).filter(Boolean);
+  return ids.map((id, idx) => {
+    if(typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[id]){
+      return IDE_TASKS_BY_ID[id];
+    }
+    const fallbackTitle = (typeof TECH_STAGE_TASK_TITLES !== 'undefined' && TECH_STAGE_TASK_TITLES[id])
+      ? TECH_STAGE_TASK_TITLES[id]
+      : `Задача ${idx + 1}`;
+    return { id, title: fallbackTitle, topic: '', desc: '', initialCode: '', _unavailable: true };
+  });
 }
 
 function getTechLessonSteps(stage){
@@ -72607,11 +73009,11 @@ function renderTechInterviewPathHTML(){
           const isNextTask = isActive && isNoteDone && isAllCardsDone && !solved && !ideNextMarked;
           if(isNextTask) ideNextMarked = true;
           ideSubitems.push({
-            title: s.task.title || `Задача #${s.task.id}`,
+            title: s.task.title || `Задача ${ideSubitems.length + 1}`,
             status: solved ? 'решена' : '',
             state: solved ? 'done' : (isNextTask ? 'next' : 'todo'),
             isExam: false,
-            attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="${sIdx}"`
+            attrs: `data-ti-start-lesson="${st.id}" data-ti-task-id="${s.task.id}"`
           });
         }
       });
@@ -72673,9 +73075,8 @@ function renderTechInterviewPathHTML(){
       });
     }
     if(ideTotal > 0){
-      const ideAttrs = ideStepIdx >= 0
-        ? `data-ti-start-lesson="${st.id}" data-ti-step-idx="${ideStepIdx}"`
-        : `data-ti-start-lesson="${st.id}"`;
+      const firstUnsolvedTaskId = stageTasks.find(tid => !isTechIdeTaskSolved(tid)) || stageTasks[0];
+      const ideAttrs = `data-ti-start-lesson="${st.id}" data-ti-task-id="${firstUnsolvedTaskId}"`;
       rows.push({
         title: 'Практика в Zen IDE',
         sub: isAllIdeDone ? 'Все задачи решены' : 'Задачи на закрепление',
@@ -73010,6 +73411,30 @@ function renderTechInterviewLessonHTML(){
     `;
   } else if(step.type === 'ide_task'){
     const task = step.task;
+    if(task._unavailable){
+      const isFileProto = (typeof location === 'object' && location.protocol === 'file:');
+      bodyHTML = `
+        <div class="card srs-empty-glow-card srs-zen-rest-screen" style="max-width:600px;margin:16px auto 8px;text-align:center;padding:28px 22px;border-radius:22px;">
+          <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLight ? '#5b21b6' : '#10b981'};font-size:0.74rem;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">
+            Практика в Zen IDE
+          </div>
+          <h2 style="font-size:1.22rem;font-weight:800;color:var(--ink);margin:0 0 8px;line-height:1.35;">${escapeHtmlStr(task.title)}</h2>
+          <p style="font-size:0.88rem;color:var(--ink-muted);max-width:440px;margin:0 auto 20px;line-height:1.55;">
+            ${isFileProto
+              ? 'База задач Zen IDE не загружается при открытии файла напрямую (file://). Запустите локальный HTTP-сервер из корня проекта.'
+              : 'Не удалось загрузить условие и тесты задачи. Проверьте, что сервер отдаёт каталог data/content/tasks/.'}
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+            <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-retry="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
+              <span>Повторить загрузку</span>
+            </button>
+            <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-subview="path" style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
+              Вернуться на Путь
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
     const isSolved = isTechIdeTaskSolved(task.id);
     const draftCode = (typeof getIdeDraft === 'function') ? getIdeDraft(task.id, task.initialCode || '') : (task.initialCode || '');
     const isThisTaskRun = (ti._ideRunTaskId === task.id);
@@ -73085,6 +73510,7 @@ function renderTechInterviewLessonHTML(){
         </div>
       </div>
     `;
+    }
   } else {
     const nextStage = TECH_INTERVIEW_STAGES.find(s => s.stepNum === stage.stepNum + 1) || null;
     bodyHTML = `
@@ -73110,7 +73536,7 @@ function renderTechInterviewLessonHTML(){
             <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-start-lesson="${nextStage.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
               <span>Следующий этап: ${escapeHtmlStr(nextStage.title)} ➔</span>
             </button>
-            <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-subview="path" style="padding:10px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
+            <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-subview="path" style="width:100%;display:flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">
               Вернуться на Путь
             </button>
           ` : `
@@ -73201,34 +73627,55 @@ function renderTechInterviewCardsHTML(){
     </header>
   `;
 
-  const filterChips = [
-    { key: 'all', label: `Все этапы (${allCards.length})` }
-  ].concat(TECH_INTERVIEW_STAGES.map(st => {
+  const weakSegCls = [
+    'ti-cards-filter-seg',
+    'ti-cards-filter-seg--weak',
+    filter === 'weak' ? 'active' : '',
+    (filter !== 'weak' && weakCards.length > 0) ? 'ti-cards-filter-seg--weak-has' : ''
+  ].filter(Boolean).join(' ');
+
+  const stageRowsHTML = TECH_INTERVIEW_STAGES.map((st, idx) => {
     const stCards = getTechStageCards(st.id);
     const stDone = stCards.filter(c => knownMap[c.id] === true).length;
-    return { key: st.id, label: `${st.shortTitle} (${stDone}/${stCards.length})` };
-  })).concat([
-    { key: 'weak', label: `Повторить (${weakCards.length})`, isWeak: true }
-  ]);
+    const stPct = stCards.length > 0 ? Math.round((stDone / stCards.length) * 100) : 0;
+    const isAct = (filter === st.id);
+    const idxStr = String(st.stepNum || (idx + 1)).padStart(2, '0');
+    const cleanName = String(st.shortTitle || st.title || '').replace(/^\d+\.\s*/, '').trim();
+    return `
+      <button type="button" class="ti-cards-filter-stage ${isAct ? 'active' : ''}" data-ti-filter="${st.id}">
+        <div class="ti-cards-filter-stage-head">
+          <span class="ti-cards-filter-stage-left">
+            <span class="ti-cards-filter-idx">${idxStr}</span>
+            <span class="ti-cards-filter-stage-name">${escapeHtmlStr(cleanName)}</span>
+          </span>
+          <span class="ti-cards-filter-stat">${stDone}/${stCards.length}</span>
+        </div>
+        <div class="ti-cards-filter-track"><div class="ti-cards-filter-fill" style="width:${stPct}%;"></div></div>
+      </button>
+    `;
+  }).join('');
 
   const filterDrawerHTML = filtersOpen ? `
     <div class="ti-cards-filter-drawer">
-      <div class="ti-cards-filter-row">
-        ${filterChips.map(cat => {
-          const isWeak = !!cat.isWeak;
-          const isAct = (filter === cat.key);
-          const cls = [
-            'ti-cards-filter-chip',
-            isAct ? 'active' : '',
-            isWeak ? 'ti-cards-filter-chip--weak' : '',
-            (isWeak && !isAct && weakCards.length > 0) ? 'ti-cards-filter-chip--weak-has' : ''
-          ].filter(Boolean).join(' ');
-          return `<button type="button" class="${cls}" data-ti-filter="${cat.key}">${escapeHtmlStr(cat.label)}</button>`;
-        }).join('')}
+      <div class="ti-cards-filter-quick">
+        <button type="button" class="ti-cards-filter-seg ${filter === 'all' ? 'active' : ''}" data-ti-filter="all">
+          <span>Все этапы</span>
+          <span class="ti-cards-filter-seg-cnt">${allCards.length}</span>
+        </button>
+        <button type="button" class="${weakSegCls}" data-ti-filter="weak">
+          <span>Повторить</span>
+          <span class="ti-cards-filter-seg-cnt">${weakCards.length}</span>
+        </button>
+      </div>
+      <div class="ti-cards-filter-list">
+        ${stageRowsHTML}
       </div>
       <div class="ti-cards-filter-foot">
-        <button type="button" class="ti-cards-filter-chip ${hidePath ? 'active' : ''}" data-ti-toggle-hide-path="true" aria-pressed="${hidePath ? 'true' : 'false'}">Скрыть изученные</button>
-        <button type="button" class="ti-cards-filter-chip" data-ti-shuffle-cards="true" title="Перемешать карточки">⇄ Перемешать</button>
+        <button type="button" class="ti-cards-switch-btn ${hidePath ? 'active' : ''}" data-ti-toggle-hide-path="true" aria-pressed="${hidePath ? 'true' : 'false'}">
+          <span class="ti-cards-switch-track"><span class="ti-cards-switch-thumb"></span></span>
+          <span>Скрыть изученные</span>
+        </button>
+        <button type="button" class="ti-cards-shuffle-btn" data-ti-shuffle-cards="true" title="Перемешать карточки">⇄ Перемешать</button>
       </div>
     </div>
   ` : '';
@@ -90981,7 +91428,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         const foundIdx = stepsNow.findIndex(s => s.type === 'ide_task' && s.task && Number(s.task.id) === targetTid);
         openAtStep(foundIdx >= 0 ? foundIdx : getTechLessonResumeStepIdx(stObj, techInterviewState));
       };
-      if(typeof ensureIdeTasksLoaded === 'function' && !window.__IDE_TASKS_READY__){
+      const taskReady = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID && !!IDE_TASKS_BY_ID[targetTid]);
+      if(typeof ensureIdeTasksLoaded === 'function' && (!window.__IDE_TASKS_READY__ || !taskReady)){
         ensureIdeTasksLoaded().then(jumpToTask).catch(jumpToTask);
       } else {
         jumpToTask();
@@ -90992,6 +91440,16 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       ? parseInt(explicitStep, 10)
       : getTechLessonResumeStepIdx(stObj, techInterviewState);
     openAtStep(targetStep);
+    return;
+  }
+  const tiIdeRetryBtn = e.target.closest('[data-ti-ide-retry]');
+  if(tiIdeRetryBtn){
+    if(typeof playSound === 'function') playSound('tick');
+    if(typeof ensureIdeTasksLoaded === 'function'){
+      ensureIdeTasksLoaded().then(() => render()).catch(() => render());
+    } else {
+      render();
+    }
     return;
   }
   const tiLessonGotoBtn = e.target.closest('[data-ti-lesson-goto]');
