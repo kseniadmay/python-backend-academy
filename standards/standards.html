@@ -44761,14 +44761,18 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   main:has(.mock-monolith-shell--canvas),
   #view-root:has(.mock-monolith-shell--canvas),
-  .layout-main:has(.mock-monolith-shell--canvas) {
+  .layout-main:has(.mock-monolith-shell--canvas),
+  main:has(.path-pro-wrap),
+  #view-root:has(.path-pro-wrap),
+  .layout-main:has(.path-pro-wrap) {
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .mock-monolith-shell--canvas .hr-path-zen-container {
     padding-bottom: 0 !important;
     margin-bottom: 0 !important;
   }
-  .mock-monolith-shell--canvas .route-stage-card:last-child {
+  .mock-monolith-shell--canvas .route-stage-card:last-child,
+  .path-pro-wrap .route-stage-card:last-child {
     margin-bottom: 0 !important;
   }
 
@@ -46292,7 +46296,9 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       padding: 14px 12px 16px !important;
     }
     html body .shell:has(.mock-monolith-shell--canvas),
-    html body main#view-root:has(.mock-monolith-shell--canvas) {
+    html body main#view-root:has(.mock-monolith-shell--canvas),
+    html body .shell:has(.path-pro-wrap),
+    html body main#view-root:has(.path-pro-wrap) {
       padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
       min-height: 0 !important;
     }
@@ -72071,7 +72077,7 @@ function buildMockProPathHTML(cfg){
       const chipStateCls = row.isDone
         ? 'pro-stat-chip--done'
         : (row.hasPartial ? 'pro-stat-chip--partial' : '');
-      const hasSub = Array.isArray(row.subitems) && row.subitems.length >= 2 && row.subKey;
+      const hasSub = Array.isArray(row.subitems) && row.subitems.length >= 1 && row.subKey;
       const isSubOpen = hasSub && isRouteSubOpen(row.subKey);
       const rowAttrs = hasSub
         ? `data-toggle-route-sub="${escapeHtmlStr(row.subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
@@ -73377,10 +73383,17 @@ function renderHrPathTabHTML(){
     }
     if(stCards.length > 0){
       const cardsAllDone = stCardsDone === stCards.length;
-      const cardsLeft = Math.max(0, stCards.length - stCardsDone);
       const cardsSub = cardsAllDone
-        ? (cardTopic ? `${cardTopic} · все ${stCards.length} пройдены` : `Все ${stCards.length} карточек пройдены`)
-        : (cardTopic ? `${cardTopic} · осталось ${cardsLeft} из ${stCards.length}` : `Осталось ${cardsLeft} из ${stCards.length}`);
+        ? 'Все карточки пройдены'
+        : (cardTopic || 'Ключевые вопросы и блиц');
+      const deckTitle = cardTopic || shortTopic || st.title || 'Колода этапа';
+      const cardsDeckSub = [{
+        title: `Колода «${deckTitle}»`,
+        status: `${stCardsDone}/${stCards.length}`,
+        state: cardsAllDone ? 'done' : (isActive ? 'next' : 'todo'),
+        isExam: false,
+        attrs: `data-hr-path-open-cards="${cardFilterKey}"`
+      }];
       rows.push({
         title: 'Карточки этапа',
         subtitleHTML: escapeHtmlStr(cardsSub),
@@ -73388,19 +73401,18 @@ function renderHrPathTabHTML(){
         isDone: cardsAllDone,
         isActive: pickActive(cardsAllDone),
         hasPartial: stCardsDone > 0 && !cardsAllDone,
-        subKey: null,
-        subitems: null,
+        subKey: `hr:${st.id}:cards`,
+        subitems: cardsDeckSub,
         attrs: `data-hr-path-open-cards="${cardFilterKey}"`
       });
     }
     if(st.taskIds.length > 0){
       const tasksAllDone = stTasksDone === st.taskIds.length;
-      const tasksLeft = Math.max(0, st.taskIds.length - stTasksDone);
       const tasksSub = tasksAllDone
-        ? (taskTopic ? `${taskTopic} · все задачи решены` : 'Все задачи этапа решены')
-        : (taskTopic ? `${taskTopic} · осталось ${tasksLeft} из ${st.taskIds.length}` : `Осталось ${tasksLeft} из ${st.taskIds.length}`);
+        ? 'Все задачи решены'
+        : (taskTopic || 'Задачи на закрепление');
       let taskSubitems = null;
-      if(st.taskIds.length >= 2){
+      if(st.taskIds.length >= 1){
         let nextMarked = false;
         taskSubitems = st.taskIds.map(tid => {
           const tObj = (typeof HR_PRACTICE_TASKS !== 'undefined') ? HR_PRACTICE_TASKS.find(t => t.id === tid) : null;
@@ -73434,7 +73446,7 @@ function renderHrPathTabHTML(){
       rows.push({
         title: st.practiceLabel || 'Практика',
         subtitleHTML: escapeHtmlStr(pracSub),
-        chipText: 'Открыть',
+        chipText: '',
         isDone: isDone,
         isActive: pickActive(isDone),
         hasPartial: false,
