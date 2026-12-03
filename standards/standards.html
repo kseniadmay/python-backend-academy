@@ -47938,6 +47938,146 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       padding: 6px 8px 8px !important;
     }
   }
+  /* 6. Техническое интервью: слитный велюровый док (Вариант A), прогресс, кликабельное событие и сводка свёрнутых этапов */
+  .ti-trainer-dock {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: var(--r-md, 10px);
+    overflow: hidden;
+    border: 1px solid var(--velvet-border);
+    background: var(--velvet-bg);
+    flex-shrink: 0;
+  }
+  .ti-trainer-dock__btn {
+    appearance: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-d);
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .ti-trainer-dock__btn + .ti-trainer-dock__btn {
+    border-left: 1px solid var(--line-soft);
+  }
+  .ti-trainer-dock__btn--cards {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.10);
+  }
+  .ti-trainer-dock__btn--cards:hover {
+    background: rgba(16, 185, 129, 0.18);
+    color: #ffffff;
+  }
+  .ti-trainer-dock__btn--tasks:hover {
+    background: var(--velvet-bg-hover);
+    color: var(--ink);
+  }
+  html:not([data-theme="dark"]) .ti-trainer-dock__btn--cards,
+  html[data-theme="light"] .ti-trainer-dock__btn--cards {
+    color: #5b21b6;
+    background: rgba(124, 58, 237, 0.09);
+  }
+  html:not([data-theme="dark"]) .ti-trainer-dock__btn--cards:hover,
+  html[data-theme="light"] .ti-trainer-dock__btn--cards:hover {
+    background: rgba(124, 58, 237, 0.16);
+    color: #3b0764;
+  }
+  .ti-trainer-dock__btn:focus-visible {
+    outline: 2px solid var(--emerald);
+    outline-offset: -2px;
+  }
+  html:not([data-theme="dark"]) .ti-trainer-dock__btn:focus-visible,
+  html[data-theme="light"] .ti-trainer-dock__btn:focus-visible {
+    outline-color: #7c3aed;
+  }
+  html[data-theme="dark"] .mock-monolith-shell--canvas .mock-slim-header.ti-path-hero-air:has(.ti-prog-row),
+  html:not([data-theme="dark"]) .mock-monolith-shell--canvas .mock-slim-header.ti-path-hero-air:has(.ti-prog-row),
+  html[data-theme="light"] .mock-monolith-shell--canvas .mock-slim-header.ti-path-hero-air:has(.ti-prog-row) {
+    margin-bottom: 2px !important;
+    padding-bottom: 0 !important;
+  }
+  .ti-prog-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .ti-prog-row .ti-spectral-track {
+    flex: 1;
+    margin: 0 !important;
+  }
+  .ti-prog-meta {
+    font-family: var(--font-m);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ti-prog-meta--short {
+    display: none;
+  }
+  .ti-event-link__chev {
+    opacity: 0.48;
+    margin-left: 2px;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .ti-event-link:hover .ti-event-link__chev {
+    opacity: 0.90;
+    transform: translateX(2px);
+  }
+  .ti-stage-summary {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ti-flat-stage.is-open .ti-stage-summary {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .ti-path-hero-air .ti-path-header:has(.ti-trainer-dock) {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }
+    .ti-path-hero-air .ti-path-header:has(.ti-trainer-dock) .ti-path-header__right {
+      width: 100%;
+    }
+    .ti-trainer-dock {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .ti-trainer-dock__btn {
+      height: 42px !important;
+      min-height: 42px !important;
+      padding: 0 10px !important;
+      font-size: 0.80rem;
+    }
+    .ti-prog-row {
+      margin-top: 6px;
+    }
+    .ti-prog-meta--full {
+      display: none;
+    }
+    .ti-prog-meta--short {
+      display: inline;
+    }
+  }
   /* /v206 */
 </style>
 
@@ -73075,10 +73215,41 @@ function getTechInterviewStats(){
     const stCards = getTechStageCards(st.id);
     return !!readNotesMap[st.id] && stCards.length > 0 && stCards.every(c => knownMap[c.id] === true);
   }).length;
-  const totalUnits = totalCards + totalNotes;
-  const doneUnits = doneCards + doneNotes;
-  const overallPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
-  return { knownMap, readNotesMap, completedStagesMap, totalCards, doneCards, weakCount, totalNotes, doneNotes, totalStages, doneStages, totalUnits, doneUnits, overallPct };
+  let totalTasks = 0;
+  let doneTasks = 0;
+  let nextTaskStageId = '';
+  let nextTaskId = null;
+  if(typeof TECH_STAGE_TASK_IDS !== 'undefined' && TECH_STAGE_TASK_IDS){
+    TECH_INTERVIEW_STAGES.forEach(st => {
+      const ids = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
+      ids.forEach(tid => {
+        totalTasks += 1;
+        const solved = (typeof isTechIdeTaskSolved === 'function') ? isTechIdeTaskSolved(tid) : false;
+        if(solved){
+          doneTasks += 1;
+        } else if(nextTaskId === null){
+          nextTaskStageId = st.id;
+          nextTaskId = tid;
+        }
+      });
+    });
+    if(nextTaskId === null){
+      for(let i = 0; i < TECH_INTERVIEW_STAGES.length; i++){
+        const ids = Array.isArray(TECH_STAGE_TASK_IDS[TECH_INTERVIEW_STAGES[i].id]) ? TECH_STAGE_TASK_IDS[TECH_INTERVIEW_STAGES[i].id] : [];
+        if(ids.length > 0){
+          nextTaskStageId = TECH_INTERVIEW_STAGES[i].id;
+          nextTaskId = ids[0];
+          break;
+        }
+      }
+    }
+  }
+  const totalUnits = totalCards + totalNotes + totalTasks;
+  const doneUnits = doneCards + doneNotes + doneTasks;
+  const unitsPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
+  const stagesPct = totalStages > 0 ? Math.round((doneStages / totalStages) * 100) : 0;
+  const overallPct = Math.max(unitsPct, stagesPct);
+  return { knownMap, readNotesMap, completedStagesMap, totalCards, doneCards, weakCount, totalNotes, doneNotes, totalTasks, doneTasks, nextTaskStageId, nextTaskId, totalStages, doneStages, totalUnits, doneUnits, overallPct };
 }
 
 function getTechInterviewPoolCards(forceReshuffle){
@@ -73611,11 +73782,13 @@ function buildRouteEventLinkHTML(){
       <span class="ti-event-link__co">${escapeHtmlStr(companyRaw)}</span>
       ${evDateText ? `<span class="ti-event-link__sep" aria-hidden="true">·</span><span class="ti-event-link__date">${escapeHtmlStr(evDateText)}</span>` : ''}
       ${evLeftText ? `<span class="ti-event-link__tag">(${escapeHtmlStr(evLeftText)})</span>` : ''}
+      <span class="ti-event-link__chev" aria-hidden="true">›</span>
     </button>`;
   }
   return `<button type="button" class="ti-event-link ti-touch-btn${isEvEditing ? ' is-editing' : ''}" data-toggle-inline-event-editor="true" title="Указать компанию и дату собеседования">
     <span class="ti-event-link__cal">${ROUTE_ICONS.cal}</span>
     <span>+ Указать компанию и дату собеседования</span>
+    <span class="ti-event-link__chev" aria-hidden="true">›</span>
   </button>`;
 }
 
@@ -73640,21 +73813,44 @@ function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute){
   if(isCanvasRoute){
     const modeTitle = curTab === 'live' ? 'Live-Coding' : (curTab === 'star' ? 'STAR-кейсы' : (tiActive ? 'Техническое интервью' : 'HR-скрининг'));
     let cardsChipHTML = '';
+    let tiProgressMetaHTML = '';
     if(curTab === 'hr'){
-      const totalCardsNum = tiActive
-        ? (Number((typeof getTechInterviewStats === 'function' ? getTechInterviewStats().totalCards : 0)) || 0)
+      const tiSt = (tiActive && typeof getTechInterviewStats === 'function') ? getTechInterviewStats() : null;
+      const totalCardsNum = tiSt
+        ? (Number(tiSt.totalCards) || 0)
         : (Number((typeof getHrOverallSprintStats === 'function' ? getHrOverallSprintStats().totalCards : 0)) || 0);
-      if(totalCardsNum > 0){
-        const cardsWord = (typeof pluralizeRu === 'function')
-          ? pluralizeRu(totalCardsNum, 'карточка', 'карточки', 'карточек')
-          : 'карточек';
+      const totalTasksNum = tiSt ? (Number(tiSt.totalTasks) || 0) : 0;
+      const cardsWord = (typeof pluralizeRu === 'function')
+        ? pluralizeRu(totalCardsNum, 'карточка', 'карточки', 'карточек')
+        : 'карточек';
+      const tasksWord = (typeof pluralizeRu === 'function')
+        ? pluralizeRu(totalTasksNum, 'задача', 'задачи', 'задач')
+        : 'задач';
+      if(tiActive && totalCardsNum > 0 && totalTasksNum > 0 && tiSt.nextTaskId !== null){
+        cardsChipHTML = `
+          <div class="ti-path-header__right">
+            <div class="ti-trainer-dock" role="group" aria-label="Быстрые тренажёры техсобеса">
+              <button type="button" class="ti-trainer-dock__btn ti-trainer-dock__btn--cards ti-touch-btn" data-ti-open-stage-cards="all">${ROUTE_ICONS.bolt}<span>${totalCardsNum} ${cardsWord}</span></button>
+              <button type="button" class="ti-trainer-dock__btn ti-trainer-dock__btn--tasks ti-touch-btn" data-ti-start-lesson="${escapeHtmlStr(tiSt.nextTaskStageId)}" data-ti-task-id="${tiSt.nextTaskId}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>${totalTasksNum} ${tasksWord}</span></button>
+            </div>
+          </div>`;
+      } else if(totalCardsNum > 0){
         const cardsAttrs = tiActive ? 'data-ti-open-stage-cards="all"' : 'data-hr-path-open-cards="all"';
         cardsChipHTML = `
           <div class="ti-path-header__right">
             <button type="button" class="ti-blitz-chip ti-touch-btn" ${cardsAttrs}>${ROUTE_ICONS.bolt}<span>${totalCardsNum} ${cardsWord}</span></button>
           </div>`;
       }
+      if(tiSt && tiSt.totalStages > 0){
+        const stWord = (typeof pluralizeRu === 'function')
+          ? pluralizeRu(tiSt.totalStages, 'этапа', 'этапов', 'этапов')
+          : 'этапов';
+        tiProgressMetaHTML = `<span class="ti-prog-meta"><span class="ti-prog-meta--full">${tiSt.doneStages} из ${tiSt.totalStages} ${stWord}</span><span class="ti-prog-meta--short">${tiSt.doneStages} / ${tiSt.totalStages}</span></span>`;
+      }
     }
+    const progressHTML = tiProgressMetaHTML
+      ? `<div class="ti-prog-row">${buildSpectralProgressBarHTML(pctNum, `Прогресс подготовки: ${modeTitle}`)}${tiProgressMetaHTML}</div>`
+      : buildSpectralProgressBarHTML(pctNum, `Прогресс подготовки: ${modeTitle}`);
     return `
       <header class="mock-slim-header ti-path-hero-air">
         <div class="ti-path-header">
@@ -73664,7 +73860,7 @@ function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute){
           ${cardsChipHTML}
         </div>
         ${buildRouteEventLinkHTML()}
-        ${buildSpectralProgressBarHTML(pctNum, `Прогресс подготовки: ${modeTitle}`)}
+        ${progressHTML}
       </header>
     `;
   }
@@ -74239,6 +74435,19 @@ function renderTechInterviewPathHTML(){
       ? `<div class="route-stage-card__edge-bar" aria-hidden="true"><div class="route-stage-card__edge-fill" style="width:${stagePct}%;"></div></div>`
       : '';
 
+    const collapsedParts = ['Теория'];
+    if(stCards.length > 0){
+      const cw = (typeof pluralizeRu === 'function') ? pluralizeRu(stCards.length, 'карточка', 'карточки', 'карточек') : 'карточек';
+      collapsedParts.push(`${stCards.length} ${cw}`);
+    }
+    if(ideTotal > 0){
+      const tw = (typeof pluralizeRu === 'function') ? pluralizeRu(ideTotal, 'задача', 'задачи', 'задач') : 'задач';
+      collapsedParts.push(`${ideTotal} ${tw} в Zen IDE`);
+    } else if(isProjectDefense){
+      collapsedParts.push('STAR-кейсы');
+    }
+    const collapsedSummaryText = collapsedParts.join(' · ');
+
     return `
       <div class="${boxCls}">
         <div class="route-stage-card__header ti-touch-btn" data-ti-toggle-accordion="${st.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -74252,6 +74461,7 @@ function renderTechInterviewPathHTML(){
           <div class="route-stage-card__title-row">
             <div class="route-stage-card__title">${escapeHtmlStr(heading.mainTitle)}</div>
           </div>
+          <div class="ti-stage-summary">${escapeHtmlStr(collapsedSummaryText)}</div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(rawSub)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
         ${accordionHTML}
