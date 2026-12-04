@@ -75173,7 +75173,8 @@ function getTechLessonSteps(stage){
             type: 'card',
             cardIdx: cardCursor++,
             cardTotal: stCards.length,
-            card: cardsById[cid]
+            card: cardsById[cid],
+            deckTitle: item.title
           });
         }
       });
@@ -75704,15 +75705,15 @@ function renderTechInterviewLessonHTML(){
   const beadsHTML = buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, 0);
 
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+  const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
+  const deckCrumbName = (typeof splitTechStageHeading === 'function' ? splitTechStageHeading(stage).mainTitle : '') || stageCrumbName;
   const stepKindLabel = step.type === 'card'
-    ? 'Карточки'
+    ? (step.deckTitle || deckCrumbName || 'Карточки')
     : (step.type === 'ide_task'
       ? ((typeof TECH_STAGE_TASK_TOPICS !== 'undefined' && step.task && TECH_STAGE_TASK_TOPICS[step.task.id])
         || (step.task && step.task.shortTopic)
         || 'Задача')
-      : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : 'Конспект')));
-
-  const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
+      : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : (step.title || 'Конспект'))));
   const breadcrumbHTML = `
     <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;margin:8px 0 14px;padding:0;">
       <button type="button" class="srs-breadcrumb-track" data-ti-subview="path" title="К этапам (юнитам)" style="display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;font-size:0.78rem;">${shieldSvg}<span>Этап ${stage.stepNum}</span></button>
