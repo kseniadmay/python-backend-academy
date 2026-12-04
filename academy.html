@@ -75846,15 +75846,11 @@ function renderTechInterviewLessonHTML(){
            </button>
          </div>`;
 
-    const showSpecTopic = Boolean(rawTopic && rawTopic.toLowerCase() !== stageCrumbName.toLowerCase());
     bodyHTML = `
       <div class="ti-ide-split">
         <div class="ti-ide-col-left">
           <section class="ti-ide-spec-card">
-            <div class="ti-ide-spec-top">
-              <span class="ti-ide-spec-badge">${isSolved ? '✓ Решена' : `Задача ${step.taskIdx + 1} из ${step.taskTotal}`}</span>
-              ${showSpecTopic ? `<span class="ti-ide-spec-topic">${escapeHtmlStr(rawTopic)}</span>` : ''}
-            </div>
+            ${isSolved ? `<div class="ti-ide-spec-top"><span class="ti-ide-spec-badge">✓ Решена</span></div>` : ''}
             <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
             <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
             ${examplesHTML}
