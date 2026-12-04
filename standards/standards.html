@@ -74994,6 +74994,52 @@ const TECH_STAGE_TASK_TITLES = {
   1450: 'Классификатор стратегии слияния веток Git'
 };
 
+const TECH_STAGE_TASK_TOPICS = {
+  727: 'Аргументы по умолчанию',
+  703: 'Хешируемость и tuple',
+  723: 'Декораторы и wraps',
+  327: 'Генераторы и yield',
+  734: 'Контекстный менеджер',
+  249: 'MRO и super()',
+  320: 'Frozen dataclass',
+  1121: 'Two Sum за O(N)',
+  504: 'LEFT JOIN',
+  129: 'GROUP BY и HAVING',
+  517: 'NOT IN и NULL',
+  527: 'Оконные функции',
+  555: 'Составные индексы',
+  115: 'Частичные индексы',
+  196: 'EXPLAIN ANALYZE',
+  106: 'SELECT FOR UPDATE',
+  970: 'Deadlock и блокировки',
+  537: 'Внешние ключи',
+  913: 'Event Loop и потоки',
+  278: 'asyncio.to_thread',
+  78: 'Depends и yield',
+  33: 'Pydantic-схемы',
+  382: 'Валидаторы Pydantic v2',
+  905: 'Роутинг и response_model',
+  112: 'JWT-авторизация',
+  387: 'Retry и Backoff',
+  917: 'Middleware и Lifespan',
+  342: 'Модели SQLAlchemy 2.0',
+  324: 'Проблема N+1',
+  567: 'Unit of Work',
+  328: 'Миграции Alembic',
+  575: 'Alembic autogenerate',
+  569: 'Expand-and-Contract',
+  438: 'Keyset-пагинация',
+  353: 'Фикстуры pytest',
+  388: 'dependency_overrides',
+  68: 'Параметризация pytest',
+  355: 'monkeypatch',
+  351: 'pytest.raises',
+  362: 'AsyncMock',
+  3: 'Production Dockerfile',
+  131: 'Docker Healthcheck',
+  1450: 'Стратегии слияния Git'
+};
+
 function isTechIdeTaskSolved(tid){
   if(typeof isIdeTaskSolved === 'function') return !!isIdeTaskSolved(tid);
   if(typeof state !== 'undefined' && state){
@@ -75535,7 +75581,9 @@ function renderTechInterviewLessonHTML(){
   const stepKindLabel = step.type === 'card'
     ? `Карточка ${step.cardIdx + 1} из ${step.cardTotal}`
     : (step.type === 'ide_task'
-      ? `Практика IDE ${step.taskIdx + 1} из ${step.taskTotal}`
+      ? ((typeof TECH_STAGE_TASK_TOPICS !== 'undefined' && step.task && TECH_STAGE_TASK_TOPICS[step.task.id])
+        || (step.task && (step.task.shortTopic || step.task.title))
+        || `Задача ${step.taskIdx + 1}`)
       : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : `Теория ${step.theoryIdx + 1} из ${step.theoryTotal}`)));
 
   const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
@@ -75545,7 +75593,7 @@ function renderTechInterviewLessonHTML(){
       <span class="srs-breadcrumb-sep" style="color:${isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)'};font-size:0.72rem;user-select:none;">/</span>
       <button type="button" class="srs-breadcrumb-topic" data-ti-subview="path" title="К этапам (юнитам)" style="color:var(--ink-soft);font-weight:600;font-size:0.78rem;">${escapeHtmlStr(stageCrumbName)}</button>
       <span class="srs-breadcrumb-sep" style="color:${isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)'};font-size:0.72rem;user-select:none;">/</span>
-      <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;font-size:0.78rem;">${escapeHtmlStr(stepKindLabel)}</span>
+      <span class="srs-breadcrumb-skill" title="${escapeHtmlStr(step.type === 'ide_task' && step.task && step.task.title ? step.task.title : stepKindLabel)}" style="color:var(--emerald);font-weight:700;font-size:0.78rem;">${escapeHtmlStr(stepKindLabel)}</span>
     </nav>
   `;
 
