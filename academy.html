@@ -73162,8 +73162,12 @@ const TECH_INTERVIEW_STAGES = [
         detail: 'Когда вы называете ускорение (число SQL-запросов, миллисекунды, p95), всегда фиксируйте условия эксперимента: объём данных, инструмент замера, сравнение cold и warm cache и то, что именно изменилось в SQL.\n\n```python\n# Устранение N+1 в ORM (жадная загрузка)\nitems = Item.objects.select_related(\n    \'category\',\n    \'author\',\n)\n```\n\nКомпромисс кэширования — устаревшие данные после записи: сочетайте `TTL` со сбросом ключа или версионированием префикса при обновлении.\n\n❌ Подход Junior: говорит «ускорил в 10 раз» без объёма данных, перцентилей и понимания инвалидации кэша.\n✅ Подход Senior: называет p50/p95, число запросов до/после, границы локального бенчмарка и схему сброса кэша.'
       },
       {
-        title: 'Безопасность репозитория и воспроизводимость тестов',
-        detail: 'Перед показом репозитория проверяйте базовую гигиену: никаких секретов и `.env` в истории Git, `DEBUG = False` в прод-конфиге, отсутствие `print()` с токенами и привязка портов БД/Redis в Docker Compose к `127.0.0.1`.\n\nАвтотесты обязаны проходить в чистом окружении без ручного копирования локального `.env`: кэш и очереди переключают на локальный/eager-режим или моки.\n\n❌ Подход Junior: коммитит `SECRET_KEY`, открывает порт `5432:5432` наружу и держит тесты завязанными на локальный `.env`.\n✅ Подход Senior: изолирует порты БД на `127.0.0.1`, хранит секреты в окружении и запускает тесты воспроизводимо в чистом CI.'
+        title: 'Безопасность репозитория и Docker-конфигурации',
+        detail: 'Перед показом репозитория проверяйте базовую гигиену: никаких секретов и `.env` в истории Git, `DEBUG = False` в прод-конфиге, отсутствие `print()` и логов с паролями или токенами, а также привязка портов БД и Redis в Docker Compose к `127.0.0.1` вместо `0.0.0.0`.\n\n❌ Подход Junior: коммитит `SECRET_KEY` в репозиторий и открывает порт `5432:5432` наружу.\n✅ Подход Senior: хранит секреты в переменных окружения и изолирует порты БД и кэша на `127.0.0.1`.'
+      },
+      {
+        title: 'Воспроизводимость тестов и чистое окружение',
+        detail: 'Автотесты обязаны проходить в чистом окружении без ручного копирования локального `.env` и без зависимости от внешних платных сервисов: кэш и очереди переключают на локальный/eager-режим или моки.\n\n❌ Подход Junior: держит тесты завязанными на локальный `.env` и живую прод-БД.\n✅ Подход Senior: задаёт безопасные тестовые настройки по умолчанию и запускает тесты воспроизводимо в чистом CI.'
       },
       {
         title: 'Честная защита компромиссов и AI-assisted проектов',
@@ -73195,12 +73199,20 @@ const TECH_INTERVIEW_STAGES = [
         detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
       },
       {
-        title: 'Декораторы (@wraps), замыкания и генераторы (yield)',
-        detail: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)`. Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — последним. В замыканиях внутри цикла работает `late binding` (лечится фиксацией через аргумент по умолчанию).\n\n```python\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n```\n\nГенератор с `yield` отдаёт элементы лениво по одному, удерживая расход памяти `O(1)` на сколь угодно длинных потоках.\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и собирает миллион строк в список в RAM.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и строит потоковую обработку на `yield`.'
+        title: 'Декораторы (@wraps) и замыкания',
+        detail: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и обязан возвращать результат исходной функции. Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — последним. В замыканиях внутри цикла работает `late binding` (лечится фиксацией переменной через аргумент по умолчанию).\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и ловит одинаковые значения в `lambda` внутри цикла.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и фиксирует переменные замыкания.'
       },
       {
-        title: 'Контекстные менеджеры (with) и иерархия исключений',
-        detail: 'Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из `with`. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\n```python\nclass DomainError(Exception):\n    pass\n```\n\nСвои ошибки наследуют строго от `Exception` (не от `BaseException`), и никогда не пишут голый `except:`, чтобы не перехватить `KeyboardInterrupt` и `SystemExit`.\n\n❌ Подход Junior: пишет `except: pass` и возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: откатывает состояние в `__exit__` (возвращая `False`) и строит иерархию от `Exception`.'
+        title: 'Генераторы (yield) и потоковая обработка',
+        detail: 'Генератор с `yield` приостанавливает выполнение функции и отдаёт элементы лениво по одному, удерживая расход памяти `O(1)` на сколь угодно длинных потоках данных.\n\n```python\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n```\n\n❌ Подход Junior: собирает миллион строк из файла или БД в список в RAM перед обработкой.\n✅ Подход Senior: строит потоковый конвейер на генераторах (`yield`) с постоянным расходом памяти.'
+      },
+      {
+        title: 'Контекстные менеджеры (with)',
+        detail: 'Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из блока `with`, включая исключения. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\n❌ Подход Junior: забывает `finally` в `@contextmanager` или возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: гарантированно освобождает ресурс и откатывает состояние в `__exit__`, возвращая `False`.'
+      },
+      {
+        title: 'Иерархия исключений в Python',
+        detail: 'Свои ошибки приложения наследуют строго от `Exception` (а не от `BaseException`), и никогда не пишут голый `except:`, чтобы случайно не перехватить системные сигналы `KeyboardInterrupt` и `SystemExit`.\n\n```python\nclass DomainError(Exception):\n    pass\n```\n\n❌ Подход Junior: пишет `except: pass` и наследует бизнес-ошибки от `BaseException`.\n✅ Подход Senior: строит доменную иерархию от `Exception` и перехватывает только ожидаемые типы ошибок.'
       },
       {
         title: 'ООП в Python: MRO, super(), методы класса и dataclass',
@@ -73228,8 +73240,12 @@ const TECH_INTERVIEW_STAGES = [
         detail: 'СУБД вычисляет SQL не в порядке записи, а логически:\n`FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`.\n\n```sql\nSELECT\n  user_id,\n  COUNT(*) AS order_count\nFROM orders\nWHERE status = \'paid\'\nGROUP BY user_id\nHAVING COUNT(*) > 5\nORDER BY order_count DESC;\n```\n\nПсевдоним из `SELECT` ещё не виден в `WHERE` и `HAVING`, но уже доступен в `ORDER BY`.\n\n❌ Подход Junior: фильтрует обычные колонки в `HAVING` (лишаясь индекса) или обращается к алиасу из `SELECT` внутри `WHERE`.\n✅ Подход Senior: отсекает строки в `WHERE` до группировки, а в `HAVING` оставляет только фильтры по агрегатам.'
       },
       {
-        title: 'LEFT JOIN: ON vs WHERE и ловушки NULL (COUNT, NOT IN)',
-        detail: 'Фильтр по правой таблице в `WHERE` отсекает `NULL`-строки и превращает `LEFT JOIN` в `INNER JOIN` — выносите его в `ON`. При подсчёте связей используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\nВ выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк. Заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n❌ Подход Junior: переносит фильтр правой таблицы в `WHERE` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, считает `COUNT(right.id)` и применяет `NOT EXISTS`.'
+        title: 'LEFT JOIN: фильтр в ON vs WHERE',
+        detail: 'Фильтр по правой таблице в `WHERE` отсекает строки с `NULL` и незаметно превращает `LEFT JOIN` в `INNER JOIN` — условия отбора правой таблицы выносите в `ON`.\n\n❌ Подход Junior: переносит фильтр по правой таблице в `WHERE` и теряет записи без совпадений.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, сохраняя все строки левой таблицы.'
+      },
+      {
+        title: 'Ловушки NULL: COUNT, NOT IN и NOT EXISTS',
+        detail: 'При подсчёте связей после `LEFT JOIN` используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`. В выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк — заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\n❌ Подход Junior: считает связи через `COUNT(*)` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: считает `COUNT(right.id)` и применяет `NOT EXISTS` для анти-джойна.'
       },
       {
         title: 'Оконные функции ROW_NUMBER, RANK и DENSE_RANK',
@@ -73240,12 +73256,20 @@ const TECH_INTERVIEW_STAGES = [
         detail: 'Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = \'test@example.com\';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`.'
       },
       {
-        title: 'Транзакции, MVCC, SELECT FOR UPDATE и идемпотентность',
-        detail: 'По умолчанию в PostgreSQL работает `Read Committed` поверх `MVCC`: параллельные запросы видят один и тот же снимок и могут создать гонку (овербукинг или уход баланса в минус).\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\nДля списания остатка используйте атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`, а для защиты платежей от дублей — `UNIQUE (idempotency_key)` + `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`.'
+        title: 'Транзакции, MVCC и уровни изоляции',
+        detail: 'По умолчанию в PostgreSQL работает уровень изоляции `Read Committed` поверх `MVCC`: читатели не блокируют писателей, но два параллельных запроса видят один и тот же снимок данных и могут создать гонку (овербукинг или двойное списание). В `Repeatable Read` снимок фиксируется на всю транзакцию, и при конфликте записи СУБД откатывает вторую транзакцию с ошибкой сериализации.\n\n❌ Подход Junior: считает, что `BEGIN ... COMMIT` автоматически защищает от гонок при `Read Committed`.\n✅ Подход Senior: понимает разницу снимков в `Read Committed` и `Repeatable Read` и явно блокирует конфликтующие строки.'
       },
       {
-        title: 'Deadlock, политики ON DELETE и разница DELETE / TRUNCATE',
-        detail: '**Deadlock** возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл и откатывает одну транзакцию с ошибкой `40P01`. Профилактика — захватывать строки строго в едином порядке (например, по возрастанию `id`).\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\nПолитики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет по `WHERE` (WAL + триггеры + bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под `ACCESS EXCLUSIVE`.\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы и блокирует счета в порядке `from_id → to_id`.\n✅ Подход Senior: сортирует `id` перед блокировкой, разделяет `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`.'
+        title: 'SELECT FOR UPDATE, атомарность и идемпотентность',
+        detail: 'Для защиты от гонок при изменении баланса или записи на последний слот используйте `SELECT ... FOR UPDATE` или атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`. Для защиты платежей и вебхуков от дублей ставьте `UNIQUE (idempotency_key)` и `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`.'
+      },
+      {
+        title: 'Deadlock и единый порядок блокировок',
+        detail: '**Deadlock** возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл и откатывает одну транзакцию с ошибкой `40P01`. Главная профилактика — захватывать строки строго в едином порядке (например, по возрастанию `id`) и держать транзакции короткими.\n\n❌ Подход Junior: блокирует счета в порядке `from_id → to_id` и ловит случайные `40P01` под нагрузкой.\n✅ Подход Senior: сортирует `id` перед `SELECT ... FOR UPDATE` и обрабатывает ретрай при `40P01`.'
+      },
+      {
+        title: 'Политики ON DELETE и разница DELETE / TRUNCATE',
+        detail: 'Политики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет строки по `WHERE` (пишет WAL, запускает триггеры, оставляет bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под блокировкой `ACCESS EXCLUSIVE`.\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы подряд и путает `DELETE` с `TRUNCATE`.\n✅ Подход Senior: осознанно выбирает `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`.'
       }
     ],
     checklist: [
@@ -73277,12 +73301,20 @@ const TECH_INTERVIEW_STAGES = [
         detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator`, `@model_validator(mode=\'after\')`, `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\n❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
       },
       {
-        title: 'JWT (Access + Refresh) и защита внешних HTTP API',
-        detail: 'JWT состоит из `header.payload.signature` в `base64url`, подпись проверяют через `hmac.compare_digest` вместе со сроком `exp`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`.\n\nПри исходящих запросах к внешним API ставьте явные таймауты, никогда не держите открытую транзакцию БД на время сетевого вызова и делайте ретраи с Exponential Backoff + Full Jitter только для временных статусов (`429`, `502`, `503`, `504`) и идемпотентных операций.\n\n```python\nRETRY_STATUSES = {429, 502, 503, 504}\n\ndef jitter_delay(base: float, n: int):\n    cap = base * (2 ** (n - 1))\n    return random.uniform(0, cap)\n```\n\n❌ Подход Junior: вызывает платёжный шлюз внутри транзакции БД без таймаутов и ретраит `400 Bad Request`.\n✅ Подход Senior: закрывает транзакцию до HTTP-вызова, ставит таймауты и повторяет только временные `5xx/429` с Full Jitter.'
+        title: 'JWT (Access + Refresh) и отзыв токенов',
+        detail: 'JWT состоит из `header.payload.signature` в `base64url` (payload читается без ключа, поэтому секреты туда не кладут). Подпись проверяют через `hmac.compare_digest` вместе со сроком `exp`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
       },
       {
-        title: 'Middleware vs Depends, Lifespan, BackgroundTasks и Nginx',
-        detail: '`Middleware` оборачивает каждый запрос по принципу «луковицы» (LIFO: вход `A → B`, выход `B → A`) и подходит для `request_id`, логирования и `CORS`. `Depends` подключается точечно к роутам и подменяется в тестах (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и закрывает их в `finally`.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_pools()\n    try:\n        yield\n    finally:\n        await close_pools()\n```\n\n`BackgroundTasks` выполняется в том же процессе `Uvicorn` без ретраев — для критичной/тяжёлой работы нужен `Celery`. В проде перед `Uvicorn` ставят `Nginx` (TLS/HTTPS, статика, буферизация, балансировка).\n\n❌ Подход Junior: выносит авторизацию в глобальный `Middleware` и шлёт биллинг в `BackgroundTasks`.\n✅ Подход Senior: держит БД и JWT в `Depends`, управляет ресурсами в `lifespan`, выносит критичный фон в `Celery` и ставит `Nginx`.'
+        title: 'Защита внешних HTTP API: таймауты и ретраи',
+        detail: 'При исходящих запросах к внешним API ставьте явные таймауты, никогда не держите открытую транзакцию БД на время сетевого вызова и делайте ретраи с Exponential Backoff + Full Jitter только для временных статусов (`429`, `502`, `503`, `504`) и идемпотентных операций.\n\n```python\nRETRY_STATUSES = {429, 502, 503, 504}\n\ndef jitter_delay(base: float, n: int):\n    cap = base * (2 ** (n - 1))\n    return random.uniform(0, cap)\n```\n\n❌ Подход Junior: вызывает платёжный шлюз внутри транзакции БД без таймаутов и ретраит `400 Bad Request`.\n✅ Подход Senior: закрывает транзакцию до HTTP-вызова, ставит таймауты и повторяет только временные `5xx/429` с Full Jitter.'
+      },
+      {
+        title: 'Middleware vs Depends и жизненный цикл Lifespan',
+        detail: '`Middleware` оборачивает каждый запрос по принципу «луковицы» (LIFO: вход `A → B`, выход `B → A`) и подходит для `request_id`, логирования и `CORS`. `Depends` подключается точечно к роутам и легко подменяется в тестах (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и закрывает их в `finally`.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_pools()\n    try:\n        yield\n    finally:\n        await close_pools()\n```\n\n❌ Подход Junior: выносит авторизацию в глобальный `Middleware` и использует устаревшие `on_event`.\n✅ Подход Senior: держит БД и JWT в `Depends`, а пулы соединений — в `lifespan` с гарантированным закрытием.'
+      },
+      {
+        title: 'BackgroundTasks vs Celery и Nginx в продакшене',
+        detail: '`BackgroundTasks` выполняется в том же процессе `Uvicorn` без персистентной очереди и ретраев — при падении воркера задача теряется. Для критичной или тяжёлой работы (письма, биллинг, отчёты) нужен брокер и `Celery`. В проде перед `Uvicorn` ставят `Nginx` для TLS/HTTPS, отдачи статики, буферизации медленных клиентов и балансировки.\n\n❌ Подход Junior: отправляет биллинг в `BackgroundTasks` и выставляет `Uvicorn` напрямую в интернет.\n✅ Подход Senior: выносит критичный фон в `Celery` с ретраями и ставит `Nginx` перед `Uvicorn`.'
       }
     ],
     checklist: [
@@ -73318,8 +73350,12 @@ const TECH_INTERVIEW_STAGES = [
         detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
       },
       {
-        title: 'Keyset-пагинация и диагностика медленного API',
-        detail: 'Глубокий `OFFSET 100000` работает за `O(N)` и даёт дубли при новых вставках. **Keyset-пагинация** фильтрует по композитному курсору `(created_at, id)` за `O(log N)` и запрашивает `limit + 1` строк для расчёта `has_more`:\n\n```sql\nSELECT id, created_at, title\nFROM events\nWHERE created_at < :ts\n   OR (created_at = :ts AND id < :id)\nORDER BY created_at DESC, id DESC\nLIMIT :limit_plus_one;\n```\n\nТормоза API диагностируют по слоям: логи/метрики → счётчик SQL (N+1) → `EXPLAIN (ANALYZE, BUFFERS)` → `pg_stat_activity` и пул соединений.\n\n❌ Подход Junior: пагинирует ленты через `OFFSET` + `COUNT(*)` и пытается лечить тормоза вслепую.\n✅ Подход Senior: использует Keyset-курсор с `limit + 1` и локализует узкое место по замерам и плану запроса.'
+        title: 'Keyset-пагинация вместо глубокого OFFSET',
+        detail: 'Глубокий `OFFSET 100000` работает за `O(N)` (БД читает и отбрасывает все предыдущие строки) и даёт дубли при новых вставках. **Keyset-пагинация** фильтрует по композитному курсору `(created_at, id)` за `O(log N)` и запрашивает `limit + 1` строк для расчёта `has_more`:\n\n```sql\nSELECT id, created_at, title\nFROM events\nWHERE created_at < :ts\n   OR (created_at = :ts AND id < :id)\nORDER BY created_at DESC, id DESC\nLIMIT :limit_plus_one;\n```\n\n❌ Подход Junior: пагинирует большие ленты через `OFFSET` + `COUNT(*)`.\n✅ Подход Senior: использует Keyset-курсор по индексу `(created_at, id)` с `limit + 1`.'
+      },
+      {
+        title: 'Диагностика медленного API в продакшене',
+        detail: 'Тормоза эндпоинта диагностируют системно по слоям: логи и метрики (p95, разделение времени Python vs БД vs внешние HTTP) → счётчик SQL-запросов на поиск N+1 → `EXPLAIN (ANALYZE, BUFFERS)` для медленных запросов → `pg_stat_activity`, блокировки и исчерпание пула соединений.\n\n❌ Подход Junior: гадает на кофейной гуще и добавляет индексы или кэш вслепую.\n✅ Подход Senior: локализует узкое место по замерам, числу SQL и плану запроса до любых правок.'
       }
     ],
     checklist: [
@@ -75091,43 +75127,45 @@ const TECH_STAGE_LESSON_PLAN = {
     { cards: ['ti-pd-1'], tasks: [] },
     { cards: ['ti-pd-2', 'ti-pd-8'], tasks: [] },
     { cards: ['ti-pd-3'], tasks: [] },
-    { cards: ['ti-pd-4', 'ti-pd-7'], tasks: [] },
-    { cards: ['ti-pd-5', 'ti-pd-6'], tasks: [] }
+    { cards: ['ti-pd-7'], tasks: [] },
+    { cards: ['ti-pd-4', 'ti-pd-5', 'ti-pd-6'], tasks: [] }
   ],
   python_core: [
     { cards: ['ti-py-1', 'ti-py-2', 'ti-py-4'], tasks: [262, 258] },
     { cards: ['ti-py-3'], tasks: [164, 1121] },
-    { cards: ['ti-py-5', 'ti-py-6'], tasks: [723, 327] },
-    { cards: ['ti-py-7', 'ti-py-8'], tasks: [734] },
+    { cards: ['ti-py-5'], tasks: [723] },
+    { cards: ['ti-py-6'], tasks: [327] },
+    { cards: ['ti-py-7'], tasks: [734] },
+    { cards: ['ti-py-8'], tasks: [] },
     { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] }
   ],
   sql_postgres: [
     { cards: ['ti-sql-2'], tasks: [129] },
-    { cards: ['ti-sql-1', 'ti-sql-3'], tasks: [504] },
-    { cards: ['ti-sql-8'], tasks: [517] },
+    { cards: ['ti-sql-1'], tasks: [504] },
+    { cards: ['ti-sql-3', 'ti-sql-8'], tasks: [517] },
     { cards: ['ti-sql-7'], tasks: [527] },
     { cards: ['ti-sql-4', 'ti-sql-5'], tasks: [555, 115, 196] },
-    { cards: ['ti-sql-6'], tasks: [106] },
-    { cards: ['ti-case-1'], tasks: [] },
-    { cards: ['ti-case-2'], tasks: [] },
-    { cards: ['ti-case-3'], tasks: [] },
-    { cards: ['ti-sql-9', 'ti-sql-10'], tasks: [970, 537] }
+    { cards: ['ti-sql-6'], tasks: [] },
+    { cards: ['ti-case-1', 'ti-case-2', 'ti-case-3'], tasks: [106] },
+    { cards: ['ti-sql-9'], tasks: [970] },
+    { cards: ['ti-sql-10'], tasks: [537] }
   ],
   fastapi_pydantic: [
     { cards: ['ti-fa-1'], tasks: [913, 278] },
     { cards: ['ti-fa-2'], tasks: [78] },
-    { cards: ['ti-fa-3'], tasks: [33, 382, 1324] },
-    { cards: ['ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [909] },
-    { cards: ['ti-case-7'], tasks: [] },
-    { cards: ['ti-fa-7', 'ti-case-5'], tasks: [112, 387] },
-    { cards: ['ti-fa-8', 'ti-fa-9'], tasks: [144, 122, 1303] }
+    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 382, 1324, 909] },
+    { cards: ['ti-fa-7', 'ti-case-7'], tasks: [112] },
+    { cards: ['ti-case-5'], tasks: [387] },
+    { cards: ['ti-fa-8'], tasks: [144, 1303] },
+    { cards: ['ti-fa-9'], tasks: [122] }
   ],
   sqlalchemy_alembic: [
     { cards: ['ti-sa-1'], tasks: [342] },
     { cards: ['ti-sa-2'], tasks: [324] },
     { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [133, 230, 328] },
     { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [575, 512, 572] },
-    { cards: ['ti-case-4', 'ti-case-6'], tasks: [438] }
+    { cards: ['ti-case-4'], tasks: [438] },
+    { cards: ['ti-case-6'], tasks: [] }
   ],
   pytest_docker_git: [
     { cards: ['ti-pdg-1', 'ti-pdg-2', 'ti-pdg-3'], tasks: [353, 388] },
