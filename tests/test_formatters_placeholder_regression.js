@@ -57,6 +57,12 @@ const cases = [
     checkNoFormulaInCode: true,
   },
   {
+    fn: 'formatTechCardRichHTML',
+    input: '- **`@classmethod`:** получает класс `cls`',
+    mustNotContain: ['**', '\uE000', '\uE001'],
+    mustContain: ['<strong style="color:var(--ink);font-weight:700;"><code', '<span class="tok-dec">@classmethod</span></code>:</strong>'],
+  },
+  {
     fn: 'formatRichInlineText',
     input: 'Проверка `$a + $b` и `O(n)` и ```sql\nSELECT $1, $2 FROM t;\n``` и user@example.com',
     mustNotContain: ['>sql\n', 'user<code', 'user@<code', '\uE000', '\uE001'],

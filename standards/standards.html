@@ -35534,7 +35534,7 @@ html[data-theme="light"] .mx-seg__btn.is-active {
   }
 
   /* Краевые бусины скользящего 7-точечного окна шагов конспекта */
-  .dock-quantum-bead.dock-quantum-bead--edge {
+  .dock-quantum-bead.future.dock-quantum-bead--edge {
     opacity: 0.35 !important;
   }
   .dock-quantum-bead[data-py-jump-step] {
@@ -40607,17 +40607,17 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     #view-root:has(.cards-hub-content),
     main:has(.cards-hub-content) {
       padding: 0 !important;
-      min-height: 100dvh !important;
+      min-height: 0 !important;
       display: flex !important;
       flex-direction: column !important;
     }
     body:not(.is-sprint-focus) #view-root:has(.cards-hub-content),
     body:not(.is-sprint-focus) main:has(.cards-hub-content),
     body:not(.is-sprint-focus) .cards-hub-container:has(.cards-hub-content) {
-      min-height: calc(100dvh - var(--topbar-h, 52px)) !important;
+      min-height: 0 !important;
     }
     body.is-sprint-focus .cards-hub-container:has(.cards-hub-content) {
-      min-height: 100dvh !important;
+      min-height: 0 !important;
     }
     .cards-hub-container:has(.cards-hub-content) {
       height: auto !important;
@@ -40640,17 +40640,17 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
       padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .cards-hub-content {
-      flex: 1 1 auto !important;
+      flex: 0 0 auto !important;
       display: flex !important;
       flex-direction: column !important;
-      justify-content: center !important;
+      justify-content: flex-start !important;
       margin: 0 auto !important;
       width: 100% !important;
       min-height: 0 !important;
     }
     .cards-hub-content .fc-stage {
       min-height: 0 !important;
-      margin: auto 0 !important;
+      margin: 12px auto 0 !important;
       width: 100% !important;
       flex: 0 0 auto !important;
     }
@@ -47147,7 +47147,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   @media (max-width: 640px) {
     .ti-cards-shell {
-      min-height: calc(100dvh - var(--topbar-h, 52px) - 36px);
+      min-height: 0;
       display: flex;
       flex-direction: column;
       width: 100%;
@@ -47161,10 +47161,10 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .ti-cards-shell .cards-hub-content {
-      flex: 1 1 auto !important;
+      flex: 0 0 auto !important;
       display: flex !important;
       flex-direction: column !important;
-      justify-content: center !important;
+      justify-content: flex-start !important;
       padding-bottom: 0 !important;
     }
 
@@ -73834,13 +73834,16 @@ function formatTechCardRichHTML(rawStr){
   let html = (typeof formatRichInlineText === 'function')
     ? formatRichInlineText(withPlaceholders)
     : escapeHtmlStr(withPlaceholders);
-  const boldParts = html.split(/(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>)/gi);
-  for(let i = 0; i < boldParts.length; i += 2){
-    if(boldParts[i]){
-      boldParts[i] = boldParts[i].replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
-    }
-  }
-  html = boldParts.join('');
+  const boldVault = [];
+  html = html.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>/gi, function(m){
+    const tok = '\uE000TIBOLDMASK' + boldVault.length + '\uE001';
+    boldVault.push(m);
+    return tok;
+  });
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
+  boldVault.forEach((mHtml, idx) => {
+    html = html.split('\uE000TIBOLDMASK' + idx + '\uE001').join(mHtml);
+  });
   html = html.replace(/\n/g, '<br>');
   blocks.forEach((bHtml, idx) => {
     html = html.split('\uE000TICODEBLOCK' + idx + '\uE001').join(bHtml);
