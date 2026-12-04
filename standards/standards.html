@@ -73194,7 +73194,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Хеш-таблицы dict/set, хешируемость и поиск за O(N)',
-        detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
+        detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict`.\n\nПри совпадении индекса бакета (`hash(key) % size`) возникает **коллизия**. В реализации методом цепочек (chaining) каждый бакет — отдельный список пар `(key, value)`. Инициализировать бакеты нужно через `[[] for _ in range(size)]`, а не `[[]] * size`, иначе все слоты будут ссылаться на один список. ❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
       },
       {
         title: 'Декораторы (@wraps) и замыкания',
@@ -73206,7 +73206,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Контекстные менеджеры (with)',
-        detail: 'Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из блока `with`, включая исключения. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\n❌ Подход Junior: забывает `finally` в `@contextmanager` или возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: гарантированно освобождает ресурс и откатывает состояние в `__exit__`, возвращая `False`.'
+        detail: 'Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из блока `with`, включая исключения. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\nЕсли нужно подавлять только конкретный тип ошибок, проверяйте `exc_type is not None and issubclass(exc_type, ignore_exc)`. Для отката словаря восстанавливайте состояние на месте через `clear()` и `update(snapshot)`, а не переприсваиванием ссылки. ❌ Подход Junior: забывает `finally` в `@contextmanager` или возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: гарантированно освобождает ресурс и откатывает состояние в `__exit__`, возвращая `False`.'
       },
       {
         title: 'Иерархия исключений в Python',
@@ -73239,7 +73239,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'LEFT JOIN: фильтр в ON vs WHERE',
-        detail: 'Фильтр по правой таблице в `WHERE` отсекает строки с `NULL` и незаметно превращает `LEFT JOIN` в `INNER JOIN` — условия отбора правой таблицы выносите в `ON`.\n\n❌ Подход Junior: переносит фильтр по правой таблице в `WHERE` и теряет записи без совпадений.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, сохраняя все строки левой таблицы.'
+        detail: 'Фильтр по правой таблице в `WHERE` отсекает строки с `NULL` и незаметно превращает `LEFT JOIN` в `INNER JOIN` — условия отбора правой таблицы выносите в `ON`.\n\nДля пустой группы после `LEFT JOIN` функция `SUM(o.amount)` вернёт `NULL`, а не `0` — оборачивайте агрегат в `COALESCE(SUM(o.amount), 0)`. ❌ Подход Junior: переносит фильтр по правой таблице в `WHERE` и теряет записи без совпадений.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, сохраняя все строки левой таблицы.'
       },
       {
         title: 'Ловушки NULL: COUNT, NOT IN и NOT EXISTS',
@@ -73296,7 +73296,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Pydantic v2, response_model и коды HTTP',
-        detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator`, `@model_validator(mode=\'after\')`, `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\n❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
+        detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator`, `@model_validator(mode=\'after\')`, `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\nДва маршрута с одинаковым HTTP-методом и одинаковой структурой пути конфликтуют независимо от имён параметров (`GET /items/{id}` и `GET /items/{item_id}` — конфликт), тогда как разные методы (`GET` и `POST`) на одном пути не конфликтуют. ❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
       },
       {
         title: 'JWT (Access + Refresh) и отзыв токенов',
@@ -73308,7 +73308,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Middleware vs Depends и жизненный цикл Lifespan',
-        detail: '`Middleware` оборачивает каждый запрос по принципу «луковицы» (LIFO: вход `A → B`, выход `B → A`) и подходит для `request_id`, логирования и `CORS`. `Depends` подключается точечно к роутам и легко подменяется в тестах (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и закрывает их в `finally`.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_pools()\n    try:\n        yield\n    finally:\n        await close_pools()\n```\n\n❌ Подход Junior: выносит авторизацию в глобальный `Middleware` и использует устаревшие `on_event`.\n✅ Подход Senior: держит БД и JWT в `Depends`, а пулы соединений — в `lifespan` с гарантированным закрытием.'
+        detail: '`Middleware` оборачивает каждый запрос по принципу «луковицы» (LIFO: вход `A → B`, выход `B → A`) и подходит для `request_id`, логирования и `CORS`. `Depends` подключается точечно к роутам и легко подменяется в тестах (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и закрывает их в `finally`.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_pools()\n    try:\n        yield\n    finally:\n        await close_pools()\n```\n\nДля `CORS` middleware проверяет заголовок `Origin` по белому списку, возвращает `Access-Control-Allow-Origin` и `Access-Control-Allow-Credentials`, а для preflight-запроса `OPTIONS` добавляет `Access-Control-Allow-Methods` и `Access-Control-Allow-Headers`. По принципу **Disposability** при получении `SIGTERM` сервер запускает **Graceful Shutdown**: перестаёт принимать новые запросы, дожидается завершения активных (дренирование) и только потом закрывает пулы в `lifespan`. ❌ Подход Junior: выносит авторизацию в глобальный `Middleware` и использует устаревшие `on_event`.\n✅ Подход Senior: держит БД и JWT в `Depends`, а пулы соединений — в `lifespan` с гарантированным закрытием.'
       },
       {
         title: 'BackgroundTasks vs Celery и Nginx в продакшене',
@@ -73333,7 +73333,7 @@ const TECH_INTERVIEW_STAGES = [
     cheatsheet: [
       {
         title: 'SQLAlchemy 2.0: Mapped, select и scalars',
-        detail: 'В стиле 2.0 вместо устаревшего `session.query(Model)` используют конструктор `select(...)`, единый для sync и async. Модели типизируются через `Mapped[T]` и `mapped_column()`.\n\n```python\nclass Author(Base):\n    __tablename__ = \'authors\'\n    id: Mapped[int] = mapped_column(\n        primary_key=True\n    )\n    name: Mapped[str] = mapped_column(\n        String(100)\n    )\n\nstmt = select(Author).where(\n    Author.id >= min_id\n)\nauthors = session.scalars(stmt).all()\n```\n\n`execute(stmt)` возвращает кортежи `Row`, а `scalars(stmt)` сразу отдаёт ORM-объекты.\n\n❌ Подход Junior: смешивает legacy `session.query()` с асинхронным кодом и путает `execute()` со `scalars()`.\n✅ Подход Senior: описывает схемы через `Mapped`/`mapped_column` и строит запросы через `select()` + `scalars()`.'
+        detail: 'В стиле 2.0 вместо устаревшего `session.query(Model)` используют конструктор `select(...)`, единый для sync и async. Модели типизируются через `Mapped[T]` и `mapped_column()`.\n\n```python\nclass Author(Base):\n    __tablename__ = \'authors\'\n    id: Mapped[int] = mapped_column(\n        primary_key=True\n    )\n    name: Mapped[str] = mapped_column(\n        String(100)\n    )\n\nstmt = select(Author).where(\n    Author.id >= min_id\n)\nauthors = session.scalars(stmt).all()\n```\n\n`execute(stmt)` возвращает кортежи `Row`, а `scalars(stmt)` сразу отдаёт ORM-объекты.\n\nБазовый класс наследуют от `DeclarativeBase`, внешние ключи задают через `mapped_column(ForeignKey(\'authors.id\'))`, а двусторонние связи — через `relationship(back_populates=...)`. ❌ Подход Junior: смешивает legacy `session.query()` с асинхронным кодом и путает `execute()` со `scalars()`.\n✅ Подход Senior: описывает схемы через `Mapped`/`mapped_column` и строит запросы через `select()` + `scalars()`.'
       },
       {
         title: 'Устранение N+1: joinedload vs selectinload',
@@ -73341,11 +73341,11 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Жизненный цикл сессии: add, flush, commit и DetachedInstanceError',
-        detail: '`session.add(obj)` переводит объект в `pending`; `flush()` отправляет `INSERT` внутри транзакции и получает `obj.id` без фиксации; `commit()` фиксирует транзакцию. При ошибке `rollback()` откатывает всё и очищает pending-буфер.\n\nВ `AsyncSession` ставят `expire_on_commit=False`, иначе чтение атрибута после `commit()`/`close()` приведёт к `MissingGreenlet` или `DetachedInstanceError`. Одну `AsyncSession` нельзя делить между корутинами в `asyncio.gather()`.\n\n❌ Подход Junior: путает `flush()` с `commit()` и передаёт общую `AsyncSession` в `asyncio.gather()`.\n✅ Подход Senior: получает PK через `flush()`, включает `expire_on_commit=False` и открывает отдельную сессию на корутину.'
+        detail: '`session.add(obj)` переводит объект в `pending`; `flush()` отправляет `INSERT` внутри транзакции и получает `obj.id` без фиксации; `commit()` фиксирует транзакцию. При ошибке `rollback()` откатывает всё и очищает pending-буфер.\n\nВ `AsyncSession` ставят `expire_on_commit=False`, иначе чтение атрибута после `commit()`/`close()` приведёт к `MissingGreenlet` или `DetachedInstanceError`. Одну `AsyncSession` нельзя делить между корутинами в `asyncio.gather()`.\n\nДля объединения нескольких репозиториев под одной транзакцией используют паттерн **Unit of Work** (контекстный менеджер): `__enter__` открывает сессию и инициализирует репозитории, а `__exit__` делает `commit()` при успехе, `rollback()` при исключении и `close()` в любом случае. ❌ Подход Junior: путает `flush()` с `commit()` и передаёт общую `AsyncSession` в `asyncio.gather()`.\n✅ Подход Senior: получает PK через `flush()`, включает `expire_on_commit=False` и открывает отдельную сессию на корутину.'
       },
       {
         title: 'Alembic: autogenerate, downgrade и expand-and-contract',
-        detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
+        detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\nВ живом PostgreSQL опасные DDL-операции берут тяжёлые блокировки: `CREATE INDEX` без `CONCURRENTLY` блокирует запись в таблицу, добавление `FOREIGN KEY` без `NOT VALID` сканирует всю таблицу под блокировкой, а `ADD COLUMN ... NOT NULL` без `DEFAULT` падает на непустой таблице. ❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
       },
       {
         title: 'Keyset-пагинация вместо глубокого OFFSET',
@@ -73378,11 +73378,11 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Параметризация, monkeypatch, AsyncMock и pytest.raises',
-        detail: 'Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    \'val,expected\',\n    [(\'\', False), (\'admin\', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\n❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`.'
+        detail: 'Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    \'val,expected\',\n    [(\'\', False), (\'admin\', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\nПередавайте `AsyncMock(spec=GatewayClass)`, чтобы тест падал при опечатке в имени метода, и проверяйте вызов через `assert_awaited_once_with(...)`. ❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`.'
       },
       {
         title: 'Dockerfile и Docker Compose: кэш слоёв и healthcheck',
-        detail: 'В `Dockerfile` сначала копируют и устанавливают зависимости (`--no-cache-dir`), и только потом копируют код — тогда правки Python не инвалидируют слой пакетов. Контейнер запускают от непривилегированного пользователя (`USER appuser`).\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir \\\n    -r requirements.txt\nCOPY . .\nUSER appuser\n```\n\nВ `docker-compose.yml` для PostgreSQL задают `healthcheck` (`pg_isready`) + `depends_on: condition: service_healthy`, именованные `volumes` и привязку портов БД к `127.0.0.1`.\n\n❌ Подход Junior: копирует весь проект до `pip install`, запускает процесс от `root` и не добавляет `healthcheck`.\n✅ Подход Senior: разделяет слои (или multi-stage), запускает от `appuser` и ждёт `service_healthy` через `pg_isready`.'
+        detail: 'В `Dockerfile` сначала копируют и устанавливают зависимости (`--no-cache-dir`), и только потом копируют код — тогда правки Python не инвалидируют слой пакетов. Контейнер запускают от непривилегированного пользователя (`USER appuser`).\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir \\\n    -r requirements.txt\nCOPY . .\nUSER appuser\n```\n\nВ `docker-compose.yml` для PostgreSQL задают `healthcheck` (`pg_isready`) + `depends_on: condition: service_healthy`, именованные `volumes` и привязку портов БД к `127.0.0.1`.\n\nВ production применяют **multi-stage сборку**: этап `FROM python:3.12-slim AS builder` собирает зависимости (например, экспорт из Poetry), а финальный образ копирует только артефакты через `COPY --from=builder`, открывает порт (`EXPOSE 8000`) и запускает сервер через `CMD`. ❌ Подход Junior: копирует весь проект до `pip install`, запускает процесс от `root` и не добавляет `healthcheck`.\n✅ Подход Senior: разделяет слои (или multi-stage), запускает от `appuser` и ждёт `service_healthy` через `pg_isready`.'
       },
       {
         title: 'Git в команде: merge, rebase и безопасный откат',
@@ -73847,6 +73847,30 @@ const TECH_INTERVIEW_CARDS = [
     q: 'Эндпоинт в проде начал отвечать 2–4 секунды вместо 50 мс. Какой ваш пошаговый алгоритм диагностики?',
     answer: '1) Посмотреть логи и метрики, чтобы понять слой задержки: база данных, внешний API, сериализация или загрузка CPU и GIL.\n2) Посчитать число SQL-запросов на один HTTP-вызов и исключить проблему N+1.\n3) Взять самый медленный запрос из `pg_stat_statements` и прогнать для него `EXPLAIN (ANALYZE, BUFFERS)`.\n4) Проверить `pg_stat_activity` на висящие блокировки и исчерпание пула соединений.',
     trap: 'Гадать «на глаз» и сразу переписывать код или добавлять Redis-кэш до того, как локализована реальная причина задержки.'
+  },
+  {
+    "id": "tech_sql_not_in_null",
+    "stageId": "sql_postgres",
+    "q": "Почему `WHERE id NOT IN (SELECT assignee_id FROM tasks)` может вернуть 0 строк, и как написать запрос безопасно?",
+    "answer": "Если подзапрос возвращает хотя бы один `NULL`, сравнение `id != NULL` даёт `UNKNOWN`, и всё выражение `NOT IN` отбрасывает каждую строку. Безопасная замена — `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)` или `LEFT JOIN ... WHERE t.assignee_id IS NULL`."
+  },
+  {
+    "id": "tech_sql_window_functions",
+    "stageId": "sql_postgres",
+    "q": "Чем `ROW_NUMBER()`, `RANK()` и `DENSE_RANK()` отличаются на дублях, почему их нельзя фильтровать в `WHERE` и зачем вторичный ключ в `ORDER BY`?",
+    "answer": "На значениях `(100, 100, 90)`: `ROW_NUMBER` → `1, 2, 3`; `RANK` → `1, 1, 3`; `DENSE_RANK` → `1, 1, 2`. Оконные функции вычисляются после `WHERE`, поэтому их оборачивают в `CTE` и фильтруют снаружи (`WHERE rn = 1`). Вторичный уникальный ключ (`ORDER BY paid_at DESC, id DESC`) гарантирует детерминированный выбор строки при совпадении дат."
+  },
+  {
+    "id": "tech_sql_partial_index",
+    "stageId": "sql_postgres",
+    "q": "Зачем в PostgreSQL нужен частичный индекс (`CREATE INDEX ... WHERE ...`) и когда планировщик его использует?",
+    "answer": "Частичный индекс хранит только строки, удовлетворяющие условию `WHERE` (например, `WHERE is_active = true AND is_premium = true`). Он кратно меньше по размеру, быстрее обновляется при записи и лучше держится в кэше, но планировщик применит его только если условие запроса логически покрывается предикатом индекса."
+  },
+  {
+    "id": "tech_fastapi_jwt_refresh",
+    "stageId": "fastapi_pydantic",
+    "q": "Из чего состоит JWT, как его безопасно верифицировать и как реализовать отзыв (logout) при stateless-токенах?",
+    "answer": "Формат `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут). При проверке сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= now`. Для отзыва используют короткоживущий `access`-токен + `refresh`-токен с ротацией и хранением отозванных `jti` / активных `refresh` в `Redis`."
   }
 ];
 
