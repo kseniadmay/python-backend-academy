@@ -73233,7 +73233,7 @@ const TECH_INTERVIEW_STAGES = [
     shortTitle: '3. PostgreSQL и SQL',
     icon: '🐘',
     duration: '60 мин',
-    goal: 'Свободно писать аналитические и бизнес-запросы (LEFT JOIN, GROUP BY/HAVING, оконные функции), проектировать составные индексы, читать EXPLAIN ANALYZE и защищать транзакции от гонок и дедлоков.',
+    goal: 'Свободно писать аналитические и бизнес-запросы (`LEFT JOIN`, `GROUP BY`/HAVING, оконные функции), проектировать составные индексы, читать `EXPLAIN` `ANALYZE` и защищать транзакции от гонок и дедлоков.',
     cheatsheet: [
       {
         title: 'Порядок выполнения SQL: WHERE vs HAVING',
@@ -73269,7 +73269,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Политики ON DELETE и разница DELETE / TRUNCATE',
-        detail: 'Политики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет строки по `WHERE` (пишет WAL, запускает триггеры, оставляет bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под блокировкой `ACCESS EXCLUSIVE`.\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы подряд и путает `DELETE` с `TRUNCATE`.\n✅ Подход Senior: осознанно выбирает `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`.'
+        detail: 'Политики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет строки по `WHERE` (пишет `WAL`, запускает триггеры, оставляет bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под блокировкой `ACCESS EXCLUSIVE`.\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы подряд и путает `DELETE` с `TRUNCATE`.\n✅ Подход Senior: осознанно выбирает `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`.'
       }
     ],
     checklist: [
@@ -73286,7 +73286,7 @@ const TECH_INTERVIEW_STAGES = [
     shortTitle: '4. FastAPI & Pydantic',
     icon: '⚡',
     duration: '60 мин',
-    goal: 'Объяснять модель конкурентности (event loop vs threadpool), DI через Depends с yield, валидацию Pydantic v2, JWT, защиту внешних HTTP API, Middleware, lifespan и BackgroundTasks.',
+    goal: 'Объяснять модель конкурентности (event loop vs threadpool), DI через `Depends` с `yield`, валидацию Pydantic v2, JWT, защиту внешних HTTP API, `Middleware`, lifespan и `BackgroundTasks`.',
     cheatsheet: [
       {
         title: 'async def vs def, event loop и asyncio.to_thread',
@@ -73331,7 +73331,7 @@ const TECH_INTERVIEW_STAGES = [
     shortTitle: '5. SQLAlchemy & Alembic',
     icon: '🧱',
     duration: '60 мин',
-    goal: 'Писать запросы в стиле 2.0 (select/scalars), устранять N+1 через joinedload/selectinload, управлять flush/commit, вести миграции Alembic и применять Keyset-пагинацию.',
+    goal: 'Писать запросы в стиле 2.0 (select/scalars), устранять N+1 через `joinedload`/selectinload, управлять flush/commit, вести миграции Alembic и применять Keyset-пагинацию.',
     cheatsheet: [
       {
         title: 'SQLAlchemy 2.0: Mapped, select и scalars',
@@ -73372,7 +73372,7 @@ const TECH_INTERVIEW_STAGES = [
     shortTitle: '6. pytest, Docker & Git',
     icon: '🐳',
     duration: '50 мин',
-    goal: 'Настраивать фикстуры и изоляцию тестов FastAPI, оптимизировать слои Dockerfile, настраивать Docker Compose healthcheck и безопасно работать с историей Git.',
+    goal: 'Настраивать фикстуры и изоляцию тестов FastAPI, оптимизировать слои `Dockerfile`, настраивать Docker Compose healthcheck и безопасно работать с историей Git.',
     cheatsheet: [
       {
         title: 'Pytest: scope фикстур, yield и dependency_overrides',
@@ -73606,7 +73606,7 @@ const TECH_INTERVIEW_CARDS = [
     stageId: 'sql_postgres',
     stageLabel: '3. PostgreSQL и SQL',
     q: 'Чем `DELETE` отличается от `TRUNCATE`, и какую политику `ON DELETE` (`CASCADE`, `RESTRICT`, `SET NULL`) выбрать при проектировании схемы?',
-    answer: '`DELETE` удаляет строки по `WHERE`, пишет каждую в WAL, запускает триггеры и создаёт bloat до `VACUUM`; `TRUNCATE` мгновенно очищает всю таблицу под `ACCESS EXCLUSIVE`. `RESTRICT` защищает родителя от случайного удаления с детьми, `SET NULL` сохраняет историю без ссылки, `CASCADE` удаляет строго подчинённые строки.',
+    answer: '`DELETE` удаляет строки по `WHERE`, пишет каждую в `WAL`, запускает триггеры и создаёт bloat до `VACUUM`; `TRUNCATE` мгновенно очищает всю таблицу под `ACCESS EXCLUSIVE`. `RESTRICT` защищает родителя от случайного удаления с детьми, `SET NULL` сохраняет историю без ссылки, `CASCADE` удаляет строго подчинённые строки.',
     trap: 'Вешать `ON DELETE CASCADE` на пользователей/клиентов — случайное удаление сотрёт финансовую историю.'
   },
 
@@ -75656,7 +75656,6 @@ function renderTechInterviewLessonHTML(){
   const readStepsMap = ti.readSteps || {};
 
   const necklaceMeta = [];
-  let cardClusterPushed = false;
   let activeBeadIdx = 0;
   steps.forEach((s, idx) => {
     if(s.type === 'theory'){
@@ -75678,19 +75677,23 @@ function renderTechInterviewLessonHTML(){
         attrs: `data-ti-lesson-goto="${idx}"`
       });
     } else if(s.type === 'card'){
-      if(!cardClusterPushed){
-        cardClusterPushed = true;
-        const cardSteps = steps.map((stItem, sIdx) => ({ stItem, sIdx })).filter(x => x.stItem.type === 'card');
-        const allCardsDone = cardSteps.length > 0 && cardSteps.every(x => knownMap[x.stItem.card.id] === true);
-        const firstUnlearned = cardSteps.find(x => knownMap[x.stItem.card.id] !== true);
+      const prevStep = idx > 0 ? steps[idx - 1] : null;
+      if(!prevStep || prevStep.type !== 'card'){
+        const cluster = [];
+        for(let k = idx; k < steps.length && steps[k].type === 'card'; k++){
+          cluster.push({ stItem: steps[k], sIdx: k });
+        }
+        const allCardsDone = cluster.length > 0 && cluster.every(x => knownMap[x.stItem.card.id] === true);
+        const firstUnlearned = cluster.find(x => knownMap[x.stItem.card.id] !== true);
         const targetCardStepIdx = firstUnlearned ? firstUnlearned.sIdx : idx;
-        const isAct = (step.type === 'card');
+        const isAct = cluster.some(x => x.sIdx === stepIdx);
+        const clusterTitle = s.lessonTitle ? `Карточки: ${s.lessonTitle}` : 'Карточки';
         if(isAct) activeBeadIdx = necklaceMeta.length;
         necklaceMeta.push({
           isActive: isAct,
           isDone: allCardsDone,
           extraCls: 'dot-card',
-          title: `${necklaceMeta.length + 1}. Карточки этапа (${cardSteps.length})`,
+          title: `${necklaceMeta.length + 1}. ${clusterTitle} (${cluster.length})`,
           attrs: `data-ti-lesson-goto="${targetCardStepIdx}"`
         });
       }
@@ -75975,7 +75978,7 @@ function renderTechInterviewLessonHTML(){
     const hintsHTML = socraticHints.slice(0, hintLvl).map((h, i) => `
       <div class="socratic-hint ti-socratic-hint">
         <div class="ti-socratic-hint__head">Подсказка ${i + 1}</div>
-        <div>${h}</div>
+        <div>${(typeof formatRichInlineText === 'function') ? formatRichInlineText(h) : h}</div>
       </div>
     `).join('');
 
@@ -75985,7 +75988,8 @@ function renderTechInterviewLessonHTML(){
       ? (isLastIdeTask ? 'Завершить этап' : 'Следующая задача')
       : 'Пропустить';
     const rawTopic = String(task.topic || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+\s*/u, '').trim();
-    const cleanDescHTML = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
+    const rawCleanDesc = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
+    const cleanDescHTML = (typeof formatRichInlineText === 'function') ? formatRichInlineText(rawCleanDesc) : rawCleanDesc;
     const examplesHTML = (Array.isArray(task.examples) && task.examples.length > 0 && !/io-flow-block/i.test(cleanDescHTML))
       ? `<div class="ti-ide-io-block">
           ${task.examples.slice(0, 2).map(ex => {
