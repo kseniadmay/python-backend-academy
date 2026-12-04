@@ -75439,21 +75439,65 @@ function renderTechInterviewLessonHTML(){
   const readMap = ti.readNotes || {};
   const readStepsMap = ti.readSteps || {};
 
-  const stepMeta = steps.map((s, idx) => {
-    let isDone = false;
-    if(s.type === 'theory') isDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
-    else if(s.type === 'checklist') isDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:checklist`];
-    else if(s.type === 'card') isDone = knownMap[s.card.id] === true;
-    else if(s.type === 'ide_task') isDone = isTechIdeTaskSolved(s.task.id);
-    else if(s.type === 'practice') isDone = !!(ti.completedStages && ti.completedStages[stage.id]) || !!readStepsMap[`${stage.id}:practice`];
-    const label = s.type === 'card'
-      ? `Карточка ${s.cardIdx + 1}`
-      : (s.type === 'ide_task' ? `Задача ${s.taskIdx + 1}: ${s.task.title}` : (s.type === 'practice' ? 'Финал этапа' : s.title));
-    return {
-      isDone,
-      title: `${idx + 1}. ${label}`,
-      attrs: `data-ti-lesson-goto="${idx}"`
-    };
+  const necklaceMeta = [];
+  let cardClusterPushed = false;
+  let activeBeadIdx = 0;
+  steps.forEach((s, idx) => {
+    if(s.type === 'theory'){
+      const isAct = (idx === stepIdx);
+      if(isAct) activeBeadIdx = necklaceMeta.length;
+      necklaceMeta.push({
+        isActive: isAct,
+        isDone: !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`],
+        title: `${necklaceMeta.length + 1}. ${s.title}`,
+        attrs: `data-ti-lesson-goto="${idx}"`
+      });
+    } else if(s.type === 'checklist'){
+      const isAct = (idx === stepIdx);
+      if(isAct) activeBeadIdx = necklaceMeta.length;
+      necklaceMeta.push({
+        isActive: isAct,
+        isDone: !!readMap[stage.id] || !!readStepsMap[`${stage.id}:checklist`],
+        title: `${necklaceMeta.length + 1}. ${s.title}`,
+        attrs: `data-ti-lesson-goto="${idx}"`
+      });
+    } else if(s.type === 'card'){
+      if(!cardClusterPushed){
+        cardClusterPushed = true;
+        const cardSteps = steps.map((stItem, sIdx) => ({ stItem, sIdx })).filter(x => x.stItem.type === 'card');
+        const allCardsDone = cardSteps.length > 0 && cardSteps.every(x => knownMap[x.stItem.card.id] === true);
+        const firstUnlearned = cardSteps.find(x => knownMap[x.stItem.card.id] !== true);
+        const targetCardStepIdx = firstUnlearned ? firstUnlearned.sIdx : idx;
+        const isAct = (step.type === 'card');
+        if(isAct) activeBeadIdx = necklaceMeta.length;
+        necklaceMeta.push({
+          isActive: isAct,
+          isDone: allCardsDone,
+          extraCls: 'dot-card',
+          title: `${necklaceMeta.length + 1}. Карточки этапа (${cardSteps.length})`,
+          attrs: `data-ti-lesson-goto="${targetCardStepIdx}"`
+        });
+      }
+    } else if(s.type === 'ide_task'){
+      const isAct = (idx === stepIdx);
+      if(isAct) activeBeadIdx = necklaceMeta.length;
+      necklaceMeta.push({
+        isActive: isAct,
+        isDone: isTechIdeTaskSolved(s.task.id),
+        title: `${necklaceMeta.length + 1}. Задача ${s.taskIdx + 1}: ${s.task.title}`,
+        attrs: `data-ti-lesson-goto="${idx}"`
+      });
+    } else if(s.type === 'practice'){
+      const isAct = (idx === stepIdx);
+      if(isAct) activeBeadIdx = necklaceMeta.length;
+      necklaceMeta.push({
+        isActive: isAct,
+        isDone: !!(ti.completedStages && ti.completedStages[stage.id]) || !!readStepsMap[`${stage.id}:practice`],
+        extraCls: 'milestone',
+        title: `${necklaceMeta.length + 1}. Финал этапа`,
+        attrs: `data-ti-lesson-goto="${idx}"`
+      });
+    }
   });
   const tiStats = (typeof getTechInterviewStats === 'function') ? getTechInterviewStats() : null;
   const progressPct = tiStats
@@ -75485,7 +75529,7 @@ function renderTechInterviewLessonHTML(){
     </header>
   `;
 
-  const beadsHTML = buildMockBeadsBarHTML(stepMeta, stepIdx, 15);
+  const beadsHTML = buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, 0);
 
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const stepKindLabel = step.type === 'card'
@@ -76440,8 +76484,9 @@ function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15){
   const beadsHTML = [];
   for(let idx = startIdx; idx < endIdx; idx++){
     const it = list[idx];
-    let cls = 'dot-jewel';
-    if(idx === curIdx) cls += ' active bead-active-leading';
+    const isAct = (typeof it.isActive === 'boolean') ? it.isActive : (idx === curIdx);
+    let cls = 'dot-jewel' + (it.extraCls ? ' ' + it.extraCls : '');
+    if(isAct) cls += ' active bead-active-leading';
     else if(it.isDone) cls += ' done bead-done rating-easy';
     else cls += ' future bead-future';
     beadsHTML.push(`<span class="${cls}" ${it.attrs || ''} role="button" tabindex="0" title="${escapeHtmlStr(it.title || ('Шаг ' + (idx + 1)))}"></span>`);
