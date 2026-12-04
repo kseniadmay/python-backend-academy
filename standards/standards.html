@@ -75431,17 +75431,23 @@ function renderTechInterviewPathHTML(){
       }
     }
 
+    const theoryOnlySteps = steps.filter(s => s.type === 'theory');
+    const theoryDoneCount = isNoteDone
+      ? theoryCount
+      : theoryOnlySteps.filter(s => Boolean(ti.readSteps && ti.readSteps[`${st.id}:theory:${s.theoryIdx}`])).length;
     const theoryWord = (typeof pluralizeRu === 'function')
       ? pluralizeRu(theoryCount, 'раздел', 'раздела', 'разделов')
       : 'разделов';
     const rows = [
       {
         title: 'Теория и разбор',
-        sub: isNoteDone ? `Прочитано · ${theoryCount} ${theoryWord}` : `${theoryCount} ${theoryWord} теории`,
-        chip: isNoteDone ? `${theoryCount}/${theoryCount}` : `0/${theoryCount}`,
+        sub: isNoteDone
+          ? `Прочитано · ${theoryCount} ${theoryWord}`
+          : (theoryDoneCount > 0 ? `Прочитано ${theoryDoneCount} из ${theoryCount}` : `${theoryCount} ${theoryWord} теории`),
+        chip: `${theoryDoneCount}/${theoryCount}`,
         isDone: isNoteDone,
         isActive: isActive && !isNoteDone,
-        hasPartial: false,
+        hasPartial: theoryDoneCount > 0 && !isNoteDone,
         subKey: `ti:${st.id}:theory`,
         subitems: theorySubitems.length >= 2 ? theorySubitems : null,
         attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="0"`
