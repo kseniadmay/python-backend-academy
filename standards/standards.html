@@ -39604,65 +39604,57 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     --dash-line: rgba(15, 23, 42, 0.09);
     --dash-line-strong: rgba(124, 58, 237, 0.32);
     --dash-muted: #475569;
-    background: radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%), radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%);
-  }
-  [data-theme="light"] body:has(.dash-stage.dashboard-container) {
-    background-color: #f7f7fc;
-    background-image:
-      radial-gradient(56% 36% at 50% 0%, rgba(79, 70, 229, 0.10) 0%, transparent 72%),
-      radial-gradient(36% 30% at 86% 80%, rgba(124, 58, 237, 0.09) 0%, transparent 70%),
-      radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
   }
 
-  /* Crystal Wire Surfaces (Approved Horizon Config: crystal-wire, Zero Blur) */
+  /* Matrix Crystal Surfaces (.mx-crystal inherited) */
   .dash-glass {
     position: relative;
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0.008) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: var(--r-lg, 16px);
-    box-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
     transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     contain: layout style;
   }
   .dash-glass:hover {
-    border-color: rgba(52, 211, 153, 0.44);
-    background: rgba(255, 255, 255, 0.025);
+    border-color: rgba(52, 211, 153, 0.40);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
   }
   html:not([data-theme="dark"]) .dash-stage .dash-glass,
   [data-theme="light"] .dash-stage .dash-glass {
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid rgba(15, 23, 42, 0.15);
-    box-shadow: none;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -16px rgba(15, 23, 42, 0.10);
   }
   html:not([data-theme="dark"]) .dash-stage .dash-glass:hover,
   [data-theme="light"] .dash-stage .dash-glass:hover {
-    border-color: rgba(79, 70, 229, 0.36);
-    background: rgba(255, 255, 255, 0.36);
+    border-color: rgba(79, 70, 229, 0.32);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
   }
 
-  /* Block 1: Echelon Horizon (span 12) */
+  /* Block 1: Echelon Horizon (Matrix Summary Header Style, Frameless) */
   .dash-horizon {
     grid-column: span 12;
     order: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 16px 20px;
+    padding: 4px 2px 6px;
     font-family: var(--font-d);
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
   }
-  .dash-horizon:hover {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: transparent;
-  }
+  .dash-horizon:hover,
   html:not([data-theme="dark"]) .dash-stage .dash-horizon:hover,
   [data-theme="light"] .dash-stage .dash-horizon:hover {
-    border-color: rgba(15, 23, 42, 0.15);
-    background: rgba(255, 255, 255, 0.18);
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
   .dash-horizon__head {
     display: flex;
@@ -39680,9 +39672,10 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     gap: 8px 10px;
   }
   .dash-rhythm__rank {
+    font-size: clamp(1.18rem, 1.04rem + 0.48vw, 1.44rem);
     font-weight: 700;
     color: var(--ink);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   .dash-rhythm__ech-pill {
     display: inline-flex;
@@ -39690,11 +39683,11 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     gap: 6px;
     font-size: 0.72rem;
     font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    color: var(--dash-bordeaux);
-    background: var(--dash-bordeaux-soft);
-    border: 1px solid rgba(var(--dash-bordeaux-rgb), 0.34);
+    padding: 4px 10px;
+    border-radius: var(--r-sm, 8px);
+    color: var(--ink-soft);
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.025));
+    border: 1px solid var(--velvet-border, rgba(255, 255, 255, 0.10));
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -39702,6 +39695,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     font-family: var(--font-m);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
+    color: var(--ink);
   }
   .dash-horizon__remaining {
     font-family: var(--font-m);
@@ -39709,64 +39703,73 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--dash-muted);
-    padding: 3px 10px;
+    padding: 4px 10px;
     border-radius: var(--r-sm, 8px);
-    border: 1px solid var(--dash-line);
-    background: rgba(255, 255, 255, 0.02);
-  }
-  html:not([data-theme="dark"]) .dash-horizon__remaining,
-  [data-theme="light"] .dash-horizon__remaining {
-    background: rgba(15, 23, 42, 0.025);
+    border: 1px solid var(--velvet-border, var(--dash-line));
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.02));
   }
   .dash-horizon__rail {
     display: grid;
     grid-template-columns: repeat(var(--ech-count, 4), minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
   .dash-horizon__node {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: var(--r-md, 10px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.018);
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-lg, 16px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0.008) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
     text-decoration: none;
     color: var(--dash-muted);
     transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   }
   .dash-horizon__node:hover {
-    border-color: rgba(52, 211, 153, 0.38);
-    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(52, 211, 153, 0.40);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
     color: var(--ink);
   }
   html:not([data-theme="dark"]) .dash-horizon__node,
   [data-theme="light"] .dash-horizon__node {
-    border-color: rgba(15, 23, 42, 0.08);
-    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(15, 23, 42, 0.09);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -16px rgba(15, 23, 42, 0.10);
   }
   html:not([data-theme="dark"]) .dash-horizon__node:hover,
   [data-theme="light"] .dash-horizon__node:hover {
-    border-color: rgba(79, 70, 229, 0.34);
-    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(79, 70, 229, 0.32);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 100%);
   }
   .dash-horizon__node.is-done {
-    border-color: rgba(var(--dash-accent-rgb), 0.30);
-    background: rgba(var(--dash-accent-rgb), 0.055);
+    border-color: rgba(var(--dash-accent-rgb), 0.34);
+    background: linear-gradient(165deg, rgba(var(--dash-accent-rgb), 0.09) 0%, rgba(255, 255, 255, 0.012) 100%);
     color: var(--ink);
   }
   .dash-horizon__node.is-current {
-    border-color: rgba(var(--dash-bordeaux-rgb), 0.42);
-    background: linear-gradient(140deg, rgba(var(--dash-bordeaux-rgb), 0.11) 0%, rgba(var(--dash-accent-rgb), 0.06) 100%);
+    border-color: rgba(52, 211, 153, 0.65);
+    background: linear-gradient(165deg, rgba(16, 185, 129, 0.11) 0%, rgba(255, 255, 255, 0.018) 100%);
     color: var(--ink);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.25), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
+  }
+  .dash-horizon__node.is-current::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--dash-accent) 50%, transparent);
+    pointer-events: none;
   }
   html:not([data-theme="dark"]) .dash-horizon__node.is-current,
   [data-theme="light"] .dash-horizon__node.is-current {
-    border-color: rgba(var(--dash-bordeaux-rgb), 0.34);
-    background: linear-gradient(140deg, rgba(var(--dash-bordeaux-rgb), 0.07) 0%, rgba(var(--dash-accent-rgb), 0.06) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+    border-color: rgba(79, 70, 229, 0.52);
+    background: linear-gradient(165deg, rgba(79, 70, 229, 0.09) 0%, rgba(255, 255, 255, 0.70) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 24px -16px rgba(79, 70, 229, 0.16);
   }
   .dash-horizon__node-top {
     display: flex;
@@ -39811,7 +39814,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     color: var(--dash-accent);
   }
 
-  /* Block 2: 3-column Fruits of Labor Dock */
+  /* Block 2: 3-column Velvet Dock */
   .dash-dock {
     grid-column: span 12;
     order: 2;
@@ -39819,15 +39822,24 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
     overflow: hidden;
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.025));
+    border-color: var(--velvet-border, rgba(255, 255, 255, 0.10));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px -18px rgba(0, 0, 0, 0.50);
   }
   .dash-dock:hover {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: transparent;
+    border-color: var(--velvet-border, rgba(255, 255, 255, 0.14));
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.025));
+  }
+  html:not([data-theme="dark"]) .dash-stage .dash-dock,
+  [data-theme="light"] .dash-stage .dash-dock {
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.56));
+    border-color: var(--velvet-border, rgba(15, 23, 42, 0.09));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -16px rgba(15, 23, 42, 0.10);
   }
   html:not([data-theme="dark"]) .dash-stage .dash-dock:hover,
   [data-theme="light"] .dash-stage .dash-dock:hover {
-    border-color: rgba(15, 23, 42, 0.15);
-    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--velvet-border, rgba(15, 23, 42, 0.12));
+    background: var(--velvet-bg, rgba(255, 255, 255, 0.56));
   }
   .dash-dock__col {
     position: relative;
@@ -39928,7 +39940,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     box-shadow: 0 0 9px rgba(245, 158, 11, 0.52);
   }
 
-  /* Block 3: Hero Card (Approved Horizon Config: hero-solid-cta + crystal-wire) */
+  /* Block 3: Hero Card (.mx-crystal + Specular Rim) */
   .dash-card {
     grid-column: span 12;
     order: 3;
@@ -39936,12 +39948,12 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     width: 100%;
     padding: 24px 28px;
     border-radius: var(--r-lg, 16px);
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0.008) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     contain: layout style;
   }
   .dash-card::before {
@@ -39950,33 +39962,33 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     top: -1px;
     left: 14%;
     right: 14%;
-    height: 1px;
+    height: 1.5px;
     background: linear-gradient(90deg, transparent, rgba(var(--dash-accent-rgb), 0.78) 50%, transparent);
     pointer-events: none;
   }
   .dash-card--srs {
-    background: transparent;
-    border-color: rgba(var(--dash-warn-rgb), 0.30);
-    box-shadow: none;
+    background: linear-gradient(165deg, rgba(245, 158, 11, 0.065) 0%, rgba(255, 255, 255, 0.012) 100%);
+    border-color: rgba(var(--dash-warn-rgb), 0.34);
+    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.18), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
   }
   .dash-card--srs::before {
-    background: linear-gradient(90deg, transparent, rgba(var(--dash-warn-rgb), 0.78) 50%, transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--dash-warn-rgb), 0.85) 50%, transparent);
   }
   html:not([data-theme="dark"]) .dash-card,
   [data-theme="light"] .dash-card {
-    background: rgba(255, 255, 255, 0.22);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-color: rgba(15, 23, 42, 0.15);
-    box-shadow: none;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(15, 23, 42, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -16px rgba(15, 23, 42, 0.10);
   }
   html:not([data-theme="dark"]) .dash-card--srs,
   [data-theme="light"] .dash-card--srs {
-    background: rgba(255, 255, 255, 0.24);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-color: rgba(var(--dash-warn-rgb), 0.30);
-    box-shadow: none;
+    background: linear-gradient(165deg, rgba(254, 243, 199, 0.38) 0%, rgba(255, 255, 255, 0.52) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(var(--dash-warn-rgb), 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px -16px rgba(180, 83, 9, 0.12);
   }
 
   .dash-eyebrow {
@@ -40089,12 +40101,12 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     position: relative;
     display: block;
     width: 100%;
-    height: 3px;
-    min-height: 3px;
+    height: 5px;
+    min-height: 5px;
     flex: 0 0 auto;
     border-radius: 999px;
     background: var(--dash-line);
-    overflow: visible;
+    overflow: hidden;
   }
   html:not([data-theme="dark"]) .dash-progress,
   [data-theme="light"] .dash-progress {
@@ -40106,39 +40118,17 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   .dash-progress__fill {
     position: relative;
     display: block;
-    height: 3px;
-    min-height: 3px;
+    height: 5px;
+    min-height: 5px;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--dash-accent-2), var(--dash-accent));
-    box-shadow: 0 0 10px rgba(var(--dash-accent-rgb), 0.48);
+    box-shadow: none;
     transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .dash-progress__fill::after {
-    content: '';
-    position: absolute;
-    right: -2px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 0 8px rgba(var(--dash-accent-rgb), 0.90);
-  }
-  [data-theme="light"] .dash-progress__fill::after {
-    background: var(--dash-accent);
-  }
-  .dash-progress__fill.is-zero::after {
-    display: none;
   }
   .dash-card--srs .dash-progress__fill,
   .dash-progress__fill--amber {
     background: linear-gradient(90deg, #d97706, #fbbf24);
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.50);
-  }
-  .dash-card--srs .dash-progress__fill::after,
-  .dash-progress__fill--amber::after {
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.90);
+    box-shadow: none;
   }
 
   /* Native Emerald Dominant CTA (left-aligned with Hero title) */
@@ -40349,6 +40339,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     align-items: center;
     gap: 4px;
     flex-wrap: wrap;
+    border-bottom: 1px solid var(--line-soft, rgba(255, 255, 255, 0.06));
   }
   .dash-tab-btn {
     appearance: none;
@@ -40357,10 +40348,10 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     background: transparent;
     color: var(--dash-muted);
     font-family: var(--font-d);
-    font-size: 0.76rem;
+    font-size: 0.80rem;
     font-weight: 600;
-    min-height: 32px;
-    padding: 6px 10px;
+    min-height: 36px;
+    padding: 7px 12px 9px;
     border-radius: 6px 6px 0 0;
     cursor: pointer;
     transition: color 0.16s ease, border-color 0.16s ease;
@@ -40378,22 +40369,22 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     gap: 12px;
   }
   .dash-track-item {
-    padding: 12px 16px;
-    border-radius: 12px;
+    padding: 14px 16px;
+    border-radius: var(--r-lg, 16px);
     text-decoration: none;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 64px;
+    gap: 11px;
+    min-height: 70px;
   }
   .dash-track-item__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    font-size: 0.82rem;
-    font-weight: 600;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
     color: var(--ink);
   }
   .dash-track-item__name {
@@ -40404,8 +40395,8 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
   .dash-track-item__pct {
     font-family: var(--font-m);
     font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
-    font-weight: 700;
+    font-size: 0.88rem;
+    font-weight: 800;
     color: var(--dash-muted);
     flex-shrink: 0;
   }
@@ -40491,7 +40482,7 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
       width: 100%;
     }
     .dash-horizon {
-      padding: 12px 14px 14px;
+      padding: 2px 0 4px;
     }
     .dash-card {
       padding: 20px 18px;
@@ -40618,21 +40609,30 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     body:not(.is-sprint-focus) #view-root:has(.cards-hub-content),
     body:not(.is-sprint-focus) main:has(.cards-hub-content),
     body:not(.is-sprint-focus) .cards-hub-container:has(.cards-hub-content) {
-      min-height: calc(100dvh - 52px) !important;
+      min-height: calc(100dvh - var(--topbar-h, 52px)) !important;
+    }
+    body.is-sprint-focus .cards-hub-container:has(.cards-hub-content) {
+      min-height: 100dvh !important;
     }
     .cards-hub-container:has(.cards-hub-content) {
-      min-height: 100dvh !important;
       height: auto !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: flex-start !important;
-      padding: 6px 14px calc(138px + env(safe-area-inset-bottom, 0px)) !important;
+      padding: 6px 14px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
       contain: style !important;
       transform: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       filter: none !important;
       box-sizing: border-box !important;
+    }
+    .cards-hub-container:has(.cards-hub-content):has(.dock-quanta-spacer):not(:has(.fc-card--flipped)):not(:has(.is-flipped)) {
+      padding-bottom: calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .cards-hub-container:has(.cards-hub-content):has(.fc-card--flipped),
+    .cards-hub-container:has(.cards-hub-content):has(.is-flipped) {
+      padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .cards-hub-content {
       flex: 1 1 auto !important;
@@ -44545,8 +44545,8 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     height: auto !important;
     flex: 0 0 auto !important;
     display: block !important;
-    margin: 0 !important;
-    padding: 16px 0 10px !important;
+    margin: auto 0 !important;
+    padding: 16px 0 12px !important;
   }
   @media (min-width: 641px) {
     .cards-hub-content #srs-active-card .fc-card-front,
@@ -47142,9 +47142,24 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
   @media (max-width: 640px) {
     .ti-cards-shell {
-      min-height: calc(100dvh - 82px);
+      min-height: calc(100dvh - var(--topbar-h, 52px) - 36px);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+      padding: 6px 14px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .ti-cards-shell:has(.fc-card--flipped),
+    .ti-cards-shell:has(.is-flipped) {
+      padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .ti-cards-shell .cards-hub-content {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
       padding-bottom: 0 !important;
     }
 
@@ -68884,7 +68899,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curKey, freeIdx, freeCards.length, 'data-hub-rescue', showFreeRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${freeRescueHTML}
 
@@ -69004,7 +69019,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, duePos, qLen, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${rescueHTML}
 
@@ -69270,7 +69285,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, cIdx, cards.length, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
 
               ${rescueHTML}
 
@@ -75533,9 +75548,14 @@ function renderTechInterviewLessonHTML(){
     const statusLabel = knownMap[card.id] === true ? 'Знаю' : (knownMap[card.id] === false ? 'Повторить' : 'Новая');
     const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
     const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
-    const miniDots = Array.from({ length: step.cardTotal }, (_, i) =>
-      `<span style="width:6px;height:6px;border-radius:50%;background:${i === step.cardIdx ? 'var(--emerald)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)')};box-shadow:${i === step.cardIdx ? '0 0 8px var(--emerald)' : 'none'};"></span>`
-    ).join('');
+    const tiCardBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function' && typeof buildPySkillCardBeadsHTML === 'function')
+      ? buildDockQuantaRowHTML({
+          id: 'ti-card-quanta-beads',
+          variant: 'cards',
+          ariaLabel: `Карточка ${step.cardIdx + 1} из ${step.cardTotal}`,
+          beadsHTML: buildPySkillCardBeadsHTML(step.cardIdx, step.cardTotal)
+        })
+      : '';
 
     bodyHTML = `
       <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
@@ -75548,7 +75568,7 @@ function renderTechInterviewLessonHTML(){
                 </div>
                 <span class="fc-card-counter-badge">${step.cardIdx + 1} / ${step.cardTotal}</span>
               </div>
-              <div class="fc-card-body fc-q" style="margin:0;padding:16px 0;font-size:clamp(1.08rem, 2vw, 1.28rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
+              <div class="fc-card-body fc-q" style="margin:auto 0;padding:16px 0;font-size:clamp(1.08rem, 2vw, 1.28rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">
                 ${formattedQ}
               </div>
             </div>
@@ -75578,11 +75598,13 @@ function renderTechInterviewLessonHTML(){
           </div>
         </main>
 
-        <div style="display:flex;justify-content:center;gap:7px;margin:18px 0 12px;">${miniDots}</div>
-        <footer class="srs-action-dock" style="margin-top:0;">
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
-            <span>Показать ответ</span>
-          </button>
+        <footer class="srs-action-dock" style="margin-top:14px;">
+          <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+            ${tiCardBeadsRowHTML}
+            <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="width:100%;${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
+              <span>Показать ответ</span>
+            </button>
+          </div>
           <div class="srs-rating-grid card-rating-grid hr-rating-grid ${isFlipped ? '' : 'srs-hidden'}" id="ti-rating-panel" style="${isFlipped ? 'display:grid !important;' : 'display:none !important;'}">
             <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn" data-ti-lesson-rate="repeat" data-card-id="${card.id}">
               <span class="srs-btn-title">↺ Повторить</span>
@@ -75910,10 +75932,10 @@ function renderTechInterviewCardsHTML(){
       <div class="ti-cards-shell">
         ${headerBarHTML}
         ${filterDrawerHTML}
-        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
+        <div class="card srs-empty-glow-card" style="width:100%;max-width:600px;margin:20px auto 8px;text-align:center;padding:28px 20px;border-radius:22px;box-sizing:border-box;">
           <h3 style="margin:0 0 8px 0;font-size:1.24rem;font-weight:800;color:var(--emerald);">Карточек на повторение нет</h3>
           <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:420px;margin-left:auto;margin-right:auto;">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь к этапам.</p>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="all" style="max-width:300px;margin:0 auto;">Показать все карточки (${allCards.length})</button>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="all" style="width:100%;max-width:300px;margin:0 auto;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">Показать все карточки (${allCards.length})</button>
         </div>
       </div>
     `;
@@ -75924,10 +75946,10 @@ function renderTechInterviewCardsHTML(){
       <div class="ti-cards-shell">
         ${headerBarHTML}
         ${filterDrawerHTML}
-        <div class="card srs-empty-glow-card" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
+        <div class="card srs-empty-glow-card" style="width:100%;max-width:600px;margin:20px auto 8px;text-align:center;padding:28px 20px;border-radius:22px;box-sizing:border-box;">
           <h3 style="margin:0 0 8px 0;font-size:1.22rem;font-weight:800;color:var(--ink);">Все карточки здесь уже знакомы по Пути</h3>
           <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:420px;margin-left:auto;margin-right:auto;">Отключите фильтр, чтобы потренировать устную подачу даже по знакомым темам.</p>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-toggle-hide-path="true" style="max-width:300px;margin:0 auto;">Показать все карточки</button>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-toggle-hide-path="true" style="width:100%;max-width:300px;margin:0 auto;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">Показать все карточки</button>
         </div>
       </div>
     `;
@@ -75940,8 +75962,8 @@ function renderTechInterviewCardsHTML(){
       <div class="ti-cards-shell">
         ${headerBarHTML}
         ${filterDrawerHTML}
-        <div class="card srs-empty-glow-card srs-zen-rest-screen" style="max-width:600px;margin:20px auto 8px;text-align:center;padding:34px 24px;border-radius:22px;">
-          <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLight ? '#5b21b6' : '#10b981'};font-size:0.74rem;font-weight:700;margin-bottom:10px;">
+        <div class="card srs-empty-glow-card srs-zen-rest-screen" style="width:100%;max-width:600px;margin:20px auto 8px;text-align:center;padding:28px 20px;border-radius:22px;box-sizing:border-box;">
+          <div style="display:inline-block;max-width:100%;padding:6px 12px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLight ? '#5b21b6' : '#10b981'};font-size:0.74rem;font-weight:700;margin-bottom:10px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;">
             ${currentStage ? `Этап «${escapeHtmlStr(currentStage.title)}» проработан` : 'Спринт техсобеса завершён'}
           </div>
           <h2 style="font-size:1.32rem;font-weight:800;color:var(--ink);margin:0 0 8px;">
@@ -75950,13 +75972,13 @@ function renderTechInterviewCardsHTML(){
           <p style="font-size:0.90rem;color:var(--ink-muted);max-width:440px;margin:0 auto 20px;line-height:1.55;">
             Освоено: <b style="color:var(--emerald);">${knownCount} из ${allCards.length}</b> карточек. Вы можете перейти к следующему этапу или повторить колоду.
           </p>
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:360px;margin:0 auto;">
+          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;box-sizing:border-box;">
             ${nextStage ? `
-              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="${nextStage.id}" style="width:100%;">
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="${nextStage.id}" style="width:100%;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">
                 К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)}
               </button>
             ` : `
-              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-subview="path" style="width:100%;">
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-subview="path" style="width:100%;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">
                 Вернуться к этапам
               </button>
             `}
