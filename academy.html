@@ -75045,7 +75045,19 @@ const TECH_STAGE_TASK_TOPICS = {
   362: 'AsyncMock',
   3: 'Production Dockerfile',
   131: 'Docker Healthcheck',
-  1450: 'Стратегии слияния Git'
+  1450: 'Стратегии слияния Git',
+  262: 'Аргумент по умолчанию',
+  258: 'Список и кортеж',
+  164: 'Хэш-таблица и коллизии',
+  909: 'Валидатор маршрутов',
+  1324: 'Изоляция DTO ответа',
+  144: 'CORS middleware',
+  122: 'BackgroundTasks',
+  1303: 'Graceful Shutdown',
+  133: 'Unit of Work',
+  230: 'Транзакции и rollback',
+  512: 'Миграция ALTER TABLE',
+  572: 'Аудитор DDL-миграций'
 };
 
 function isTechIdeTaskSolved(tid){
@@ -75693,12 +75705,12 @@ function renderTechInterviewLessonHTML(){
 
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const stepKindLabel = step.type === 'card'
-    ? `Карточка ${step.cardIdx + 1} из ${step.cardTotal}`
+    ? 'Карточки'
     : (step.type === 'ide_task'
       ? ((typeof TECH_STAGE_TASK_TOPICS !== 'undefined' && step.task && TECH_STAGE_TASK_TOPICS[step.task.id])
-        || (step.task && (step.task.shortTopic || step.task.title))
-        || `Задача ${step.taskIdx + 1}`)
-      : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : `Теория ${step.theoryIdx + 1} из ${step.theoryTotal}`)));
+        || (step.task && step.task.shortTopic)
+        || 'Задача')
+      : (step.type === 'practice' ? 'Финал этапа' : (step.type === 'checklist' ? 'Чеклист' : 'Конспект')));
 
   const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
   const breadcrumbHTML = `
