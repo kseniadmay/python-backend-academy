@@ -684,6 +684,12 @@
         "input": "client.post('/users/?email=alice@example.com').json()",
         "output": "{'status': 'created', 'email': 'alice@example.com'} (фоновая задача добавлена в sent_notifications)"
       }
+    ],
+    "socraticSteps": [
+      "В какой момент жизненного цикла HTTP-запроса FastAPI запускает функции, добавленные через `BackgroundTasks`, и как это влияет на время ответа клиенту?",
+      "Как объявить параметр `bg_tasks: BackgroundTasks` в сигнатуре эндпоинта `@app.post('/users/')` и передать туда функцию `send_email_notification` с аргументами без её немедленного вызова?",
+      "Вызови `bg_tasks.add_task(send_email_notification, email, 'Welcome to platform!')` и верни JSON-ответ `{'status': 'created', 'email': email}`.",
+      "Прогони эндпоинт через `TestClient(app)` и убедись, что статус равен `200`, а кортеж `(email, message)` действительно записался в `sent_notifications`."
     ]
   },
   {
@@ -779,6 +785,12 @@
         "input": "_created_sessions[0].events",
         "output": "['commit', 'close']"
       }
+    ],
+    "socraticSteps": [
+      "Почему `self.session` и `self.users` нужно создавать именно в `__enter__`, а не в `__init__`, и зачем `__enter__` возвращает `self`?",
+      "Как по аргументам `__exit__(self, exc_type, exc_val, exc_tb)` определить, завершился ли блок `with` штатно или с исключением?",
+      "При `exc_type` вызови `self.session.rollback()`, иначе `self.session.commit()`, и в обоих случаях гарантированно закрой сессию через `self.session.close()`.",
+      "Убедись, что `__exit__` не возвращает `True`, чтобы исключение не подавлялось молча, а пробрасывалось вызывающему коду после отката и закрытия сессии."
     ]
   },
   {
@@ -2116,6 +2128,12 @@
         "input": "find_route_conflicts([('GET', '/a/{x}'), ('GET', '/a/{y}'), ('GET', '/a/{z}')])",
         "output": "[('GET', '/a/{}')]"
       }
+    ],
+    "socraticSteps": [
+      "Почему маршруты `GET /api/v1/items/{id}` и `GET /api/v1/items/{item_id}` конфликтуют, несмотря на разные имена параметров, а `GET /items/{id}` и `POST /items/{id}` — нет?",
+      "Как нормализовать путь, чтобы убрать лишние/хвостовые слэши и привести любой параметрический сегмент `{...}` к единому маркеру `{}` (не забыв про корневой путь `'/'`)?",
+      "Собери канонический ключ `(method.upper(), canon_path)`, посчитай частоту каждого ключа в словаре `counts` и отбери те, у которых счётчик `> 1`.",
+      "Убедись, что `find_route_conflicts` возвращает именно `sorted(...)` список уникальных пар `(METHOD, canonical_path)` без дубликатов, даже если маршрут повторился 3 раза."
     ]
   },
   {
