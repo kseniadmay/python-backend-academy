@@ -46010,9 +46010,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   .pro-chapter-box.route-stage-card:not(.is-open) > .pro-lesson-list {
     display: none;
   }
-  .pro-chapter-box.route-stage-card.is-open > .route-stage-card__edge-bar {
-    display: none;
-  }
+  /* .route-stage-card__edge-bar остаётся видимой и в раскрытом состоянии */
   button,
   a,
   [role="button"],
@@ -81103,15 +81101,10 @@ function viewProPath(options){
         });
       }
 
-      const subKey = `pro:${u.id}`;
       const hasSub = unitSubitems.length >= 2;
-      const isSubOpen = hasSub && isRouteSubOpen(subKey);
-      const rowAttrs = hasSub
-        ? `data-toggle-route-sub="${escapeHtmlStr(subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
-        : `data-unit-id="${u.id}"`;
-      const tailIconHTML = hasSub
-        ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
-        : '';
+      const isSubOpen = hasSub;
+      const rowAttrs = `data-unit-id="${u.id}"`;
+      const tailIconHTML = '';
       const showSubLine = Boolean(skillsSnippet);
 
       let unitStatHTML = '';
@@ -89892,15 +89885,24 @@ document.addEventListener('click', async function(e){
     return;
   }
 
-  // Pro Mode lesson row click
+  // Pro Mode lesson row click — открывает последний завершённый урок юнита (или первый, если завершённых ещё нет)
   const proRow = e.target.closest('.pro-lesson-row[data-unit-id]');
   if(proRow && !proRow.hasAttribute('data-toggle-route-sub')){
     const uid = proRow.getAttribute('data-unit-id');
     const u = ALL_UNITS_COMBINED.find(x => x.id === uid);
     if(u){
       const track = getTrackForUnit(uid);
-      const activeSkill = (u.skills || []).find(s => (typeof getSkillMP === 'function' ? getSkillMP(s.id) : 0) < 80) || (u.skills && u.skills[0]);
-      const targetSkillId = activeSkill ? activeSkill.id : '';
+      const skills = u.skills || [];
+      let lastCompleted = null;
+      for(let i = skills.length - 1; i >= 0; i--){
+        const s = skills[i];
+        const done = (typeof getSkillBreakdown === 'function')
+          ? Boolean((getSkillBreakdown(s.id) || {}).fullyCompleted || (getSkillBreakdown(s.id) || {}).allMaterialsDone)
+          : ((typeof getSkillMP === 'function' ? getSkillMP(s.id) : 0) >= 80);
+        if(done){ lastCompleted = s; break; }
+      }
+      const targetSkill = lastCompleted || skills[0];
+      const targetSkillId = targetSkill ? targetSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
     return;
