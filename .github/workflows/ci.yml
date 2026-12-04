@@ -51,21 +51,46 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: SSH Remote Deployment to zetalink
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT || 22 }}
-          script: |
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          DEPLOY_EVENT_NAME: ${{ github.event_name }}
+          DEPLOY_FRESH_CLONE: ${{ inputs.fresh_clone }}
+          DEPLOY_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f -- "$KEY_FILE"' EXIT
+          printf '%s\n' "$SERVER_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          SSH_PORT="${SERVER_PORT:-22}"
+
+          rc=0
+          for attempt in 1 2 3; do
+            echo "🔌 Попытка подключения по SSH ($attempt/3)..."
+            set +e
+            ssh -i "$KEY_FILE" -p "$SSH_PORT" \
+              -o BatchMode=yes \
+              -o StrictHostKeyChecking=no \
+              -o UserKnownHostsFile=/dev/null \
+              -o ConnectTimeout=25 \
+              -o ConnectionAttempts=2 \
+              -o ServerAliveInterval=10 \
+              "${SERVER_USER}@${SERVER_HOST}" \
+              "bash -s -- '$DEPLOY_EVENT_NAME' '$DEPLOY_FRESH_CLONE' '$DEPLOY_RUN_ID'" <<'REMOTE_SCRIPT'
             set -e
+            EVENT_NAME="$1"
+            FRESH_CLONE="$2"
+            RUN_ID="$3"
             echo "🚀 Начало автоматического деплоя на сервер zetalink..."
 
             APP_DIR=/home/fury/python-backend-academy
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.fresh_clone }}" = "true" ]; then
-              NEW_DIR="/home/fury/python-backend-academy.fresh-${{ github.run_id }}"
-              BACKUP_DIR="/home/fury/python-backend-academy.backup-${{ github.run_id }}"
-              FAILED_DIR="/home/fury/python-backend-academy.failed-${{ github.run_id }}"
+            if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FRESH_CLONE" = "true" ]; then
+              NEW_DIR="/home/fury/python-backend-academy.fresh-${RUN_ID}"
+              BACKUP_DIR="/home/fury/python-backend-academy.backup-${RUN_ID}"
+              FAILED_DIR="/home/fury/python-backend-academy.failed-${RUN_ID}"
 
               rollback_fresh_clone() {
                 result=$?
@@ -115,7 +140,7 @@ jobs:
               echo "🔄 Запускаю службу Академии..."
               systemctl --user restart academy.service
               healthy=0
-              for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+              for check_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
                 if curl --fail --silent http://127.0.0.1:8765/healthz >/dev/null; then healthy=1; break; fi
                 sleep 2
               done
@@ -141,3 +166,16 @@ jobs:
             fi
 
             echo "✅ Сервер zetalink успешно обновлён и работает!"
+REMOTE_SCRIPT
+            rc=$?
+            set -e
+
+            if [ "$rc" -eq 0 ]; then
+              break
+            elif [ "$rc" -eq 255 ] && [ "$attempt" -lt 3 ]; then
+              echo "⚠️ Сетевой сбой SSH (код 255). Повторная попытка через 10 секунд..."
+              sleep 10
+            else
+              exit "$rc"
+            fi
+          done
