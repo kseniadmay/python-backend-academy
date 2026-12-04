@@ -75100,8 +75100,12 @@ const TECH_STAGE_TASK_TOPICS = {
 };
 
 function isTechIdeTaskSolved(tid){
-  if(typeof isIdeTaskSolved === 'function') return !!isIdeTaskSolved(tid);
+  if(typeof getIdeSolvedMap === 'function'){
+    const sm = getIdeSolvedMap();
+    if(sm && (sm[tid] === 'solved' || sm[String(tid)] === 'solved')) return true;
+  }
   if(typeof state !== 'undefined' && state){
+    if(Array.isArray(state.completedTasks) && (state.completedTasks.includes(tid) || state.completedTasks.includes(Number(tid)) || state.completedTasks.includes(String(tid)))) return true;
     if(state.ideSolved && state.ideSolved[tid]) return true;
     if(state.solvedTasks && state.solvedTasks[tid]) return true;
   }
