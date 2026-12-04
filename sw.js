@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'academy-pwa-v218';
+﻿const CACHE_NAME = 'academy-pwa-v219';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -59,10 +59,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First для главного HTML-документа, чтобы обновления кода применялись немедленно
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/')) {
+  // Network-First для HTML и JSON-чанков задач, чтобы правки контента применялись сразу
+  if (
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.includes('/data/content/tasks/')
+  ) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic' && !networkResponse.redirected) {
             const responseToCache = networkResponse.clone();
@@ -75,7 +81,8 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {
           return caches.match(event.request).then((cachedResponse) => {
             if (cachedResponse) return cachedResponse;
-            return caches.match('academy.html');
+            if (event.request.mode === 'navigate') return caches.match('academy.html');
+            return new Response('Offline', { status: 503, statusText: 'Offline' });
           });
         })
     );

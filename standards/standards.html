@@ -54992,7 +54992,7 @@ function ensureIdeTasksLoaded(){
   }
   const fetchManifestFrom = function(idx){
     const base = baseCandidates[idx];
-    return fetch(base + 'manifest.json').then(function(res){
+    return fetch(base + 'manifest.json', { cache: 'no-cache' }).then(function(res){
       if(!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + base + 'manifest.json');
       return res.json().then(function(manifest){ return { base: base, manifest: manifest }; });
     }).catch(function(err){
@@ -55006,7 +55006,7 @@ function ensureIdeTasksLoaded(){
       const manifest = payload.manifest;
       const chunks = Array.isArray(manifest && manifest.chunks) ? manifest.chunks : [];
       return Promise.all(chunks.map(function(ch){
-        return fetch(base + ch.file).then(function(r){
+        return fetch(base + ch.file, { cache: 'no-cache' }).then(function(r){
           if(!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + base + ch.file);
           return r.json();
         });
@@ -75994,7 +75994,8 @@ function renderTechInterviewLessonHTML(){
             const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
             const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
             if(!inp && !out) return '';
-            return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${escapeHtmlStr(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${escapeHtmlStr(out)}</span></div>` : ''}`;
+            const fmtIo = (v) => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
+            return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
           }).join('')}
         </div>`
       : '';
