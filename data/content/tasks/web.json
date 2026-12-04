@@ -250,6 +250,12 @@
         "input": "headers.get('Access-Control-Allow-Origin')",
         "output": "'https://frontend.com'"
       }
+    ],
+    "socraticSteps": [
+      "Зачем браузер отправляет preflight-запрос `OPTIONS` перед сложным кросс-доменным запросом и какие заголовки он ожидает в ответе?",
+      "Что должна вернуть функция `cors_middleware`, если `Origin` отсутствует или не входит в белый список `ALLOWED_ORIGINS = {'https://frontend.com'}`?",
+      "Для разрешённого `Origin` добавь `Access-Control-Allow-Origin` и `Access-Control-Allow-Credentials: 'true'`, а при `REQUEST_METHOD == 'OPTIONS'` допиши `Access-Control-Allow-Methods` и `Access-Control-Allow-Headers`.",
+      "Проверь три сценария: `GET` с разрешённым `Origin` (2 заголовка), `OPTIONS` с разрешённым `Origin` (4 заголовка) и любой запрос с чужим `Origin` (пустой словарь `{}`)."
     ]
   },
   {

@@ -1967,6 +1967,12 @@
         "input": "SQL-запрос в переменной sql",
         "output": "[(1, 10, 'Pro Plan', 99, 'USD'), (2, 20, 'Team Plan', 299, 'USD')]"
       }
+    ],
+    "socraticSteps": [
+      "Почему в продакшене нельзя просто сделать `DROP TABLE` и `CREATE TABLE` для переименования колонки, и какая DDL-команда меняет имя столбца на месте?",
+      "Зачем при добавлении `NOT NULL`-колонки `currency` в таблицу с уже существующими строками обязательно указывать `DEFAULT 'USD'`?",
+      "Собери в строковой переменной `sql` три инструкции через `;`: `ALTER TABLE orders RENAME COLUMN title TO description`, `ALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'` и `CREATE INDEX idx_orders_user_id ON orders(user_id)`.",
+      "Проверь точные имена таблицы, новой колонки (`description`, `currency`), значения по умолчанию (`'USD'`) и индекса (`idx_orders_user_id`), чтобы существующие строки сохранились без ошибок."
     ]
   },
   {
@@ -3943,6 +3949,12 @@
         "input": "audit_ddl(safe_sql)",
         "output": "[]"
       }
+    ],
+    "socraticSteps": [
+      "Почему `CREATE INDEX` без `CONCURRENTLY` и `ADD COLUMN ... NOT NULL` без `DEFAULT` опасны для живой продакшен-таблицы в PostgreSQL?",
+      "Как аккуратно разбить `sql` по `;` на отдельные инструкции и нормализовать пробелы/регистр, чтобы не споткнуться о переносы строк и двойные пробелы?",
+      "Для каждой инструкции проверь все правила аудита и добавь в `findings` словарь с точными ключами `'rule'`, `'severity'` и осмысленным `'suggestion'` (упомянув `CONCURRENTLY`, `DEFAULT`/`nullable` и т.д.).",
+      "Проверь, что безопасные миграции (например, `CREATE INDEX CONCURRENTLY` или `ADD COLUMN ... DEFAULT`) возвращают пустой список `[]`, а комбинированный SQL с несколькими нарушениями ловит каждую находку."
     ]
   },
   {
