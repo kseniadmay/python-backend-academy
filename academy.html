@@ -75074,45 +75074,148 @@ function getTechStageTasks(stageId){
   });
 }
 
+const TECH_STAGE_LESSON_PLAN = {
+  project_defense: [
+    { cards: ['ti-pd-1'], tasks: [] },
+    { cards: ['ti-pd-2', 'ti-pd-8'], tasks: [] },
+    { cards: ['ti-pd-3'], tasks: [] },
+    { cards: ['ti-pd-4', 'ti-pd-7'], tasks: [] },
+    { cards: ['ti-pd-5', 'ti-pd-6'], tasks: [] }
+  ],
+  python_core: [
+    { cards: ['ti-py-1', 'ti-py-2', 'ti-py-4'], tasks: [262, 258] },
+    { cards: ['ti-py-3'], tasks: [164, 1121] },
+    { cards: ['ti-py-5', 'ti-py-6'], tasks: [723, 327] },
+    { cards: ['ti-py-7', 'ti-py-8'], tasks: [734] },
+    { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] }
+  ],
+  sql_postgres: [
+    { cards: ['ti-sql-2'], tasks: [129] },
+    { cards: ['ti-sql-1', 'ti-sql-3'], tasks: [504] },
+    { cards: ['ti-sql-8'], tasks: [517] },
+    { cards: ['ti-sql-7'], tasks: [527] },
+    { cards: ['ti-sql-4', 'ti-sql-5'], tasks: [555, 115, 196] },
+    { cards: ['ti-sql-6'], tasks: [106] },
+    { cards: ['ti-case-1'], tasks: [] },
+    { cards: ['ti-case-2'], tasks: [] },
+    { cards: ['ti-case-3'], tasks: [] },
+    { cards: ['ti-sql-9', 'ti-sql-10'], tasks: [970, 537] }
+  ],
+  fastapi_pydantic: [
+    { cards: ['ti-fa-1'], tasks: [913, 278] },
+    { cards: ['ti-fa-2'], tasks: [78] },
+    { cards: ['ti-fa-3'], tasks: [33, 382, 1324] },
+    { cards: ['ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [909] },
+    { cards: ['ti-case-7'], tasks: [] },
+    { cards: ['ti-fa-7', 'ti-case-5'], tasks: [112, 387] },
+    { cards: ['ti-fa-8', 'ti-fa-9'], tasks: [144, 122, 1303] }
+  ],
+  sqlalchemy_alembic: [
+    { cards: ['ti-sa-1'], tasks: [342] },
+    { cards: ['ti-sa-2'], tasks: [324] },
+    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [133, 230, 328] },
+    { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [575, 512, 572] },
+    { cards: ['ti-case-4', 'ti-case-6'], tasks: [438] }
+  ],
+  pytest_docker_git: [
+    { cards: ['ti-pdg-1', 'ti-pdg-2', 'ti-pdg-3'], tasks: [353, 388] },
+    { cards: ['ti-pdg-7', 'ti-pdg-8'], tasks: [68, 355, 351, 362] },
+    { cards: ['ti-pdg-4', 'ti-pdg-5'], tasks: [3, 131] },
+    { cards: ['ti-pdg-6'], tasks: [1450] }
+  ]
+};
+
 function getTechLessonSteps(stage){
   if(!stage) return [];
   const steps = [];
-  (stage.cheatsheet || []).forEach((item, idx) => {
+  const cheats = stage.cheatsheet || [];
+  const hasChecklist = Array.isArray(stage.checklist) && stage.checklist.length > 0;
+  const theoryTotal = cheats.length + (hasChecklist ? 1 : 0);
+  const stCards = getTechStageCards(stage.id);
+  const stTasks = getTechStageTasks(stage.id);
+  const cardsById = {};
+  stCards.forEach(c => { if(c && c.id) cardsById[c.id] = c; });
+  const tasksById = {};
+  stTasks.forEach(t => { if(t && t.id !== undefined) tasksById[Number(t.id)] = t; });
+
+  const plan = TECH_STAGE_LESSON_PLAN[stage.id] || [];
+  const usedCards = new Set();
+  const usedTasks = new Set();
+  let cardCursor = 0;
+  let taskCursor = 0;
+
+  cheats.forEach((item, idx) => {
     steps.push({
       type: 'theory',
       theoryIdx: idx,
-      theoryTotal: (stage.cheatsheet || []).length + (Array.isArray(stage.checklist) && stage.checklist.length ? 1 : 0),
+      theoryTotal,
       title: item.title,
       detail: item.detail
     });
+    const slot = plan[idx] || null;
+    if(slot && Array.isArray(slot.cards)){
+      slot.cards.forEach(cid => {
+        if(cardsById[cid] && !usedCards.has(cid)){
+          usedCards.add(cid);
+          steps.push({
+            type: 'card',
+            cardIdx: cardCursor++,
+            cardTotal: stCards.length,
+            card: cardsById[cid]
+          });
+        }
+      });
+    }
+    if(slot && Array.isArray(slot.tasks)){
+      slot.tasks.forEach(rawTid => {
+        const tid = Number(rawTid);
+        if(tasksById[tid] && !usedTasks.has(tid)){
+          usedTasks.add(tid);
+          steps.push({
+            type: 'ide_task',
+            taskIdx: taskCursor++,
+            taskTotal: stTasks.length,
+            task: tasksById[tid]
+          });
+        }
+      });
+    }
   });
-  if(Array.isArray(stage.checklist) && stage.checklist.length > 0){
+
+  // Fallback: если в профиле появились новые карточки или задачи вне плана, не теряем их
+  stCards.forEach(card => {
+    if(card && card.id && !usedCards.has(card.id)){
+      usedCards.add(card.id);
+      steps.push({
+        type: 'card',
+        cardIdx: cardCursor++,
+        cardTotal: stCards.length,
+        card
+      });
+    }
+  });
+  stTasks.forEach(task => {
+    const tid = Number(task && task.id);
+    if(task && !Number.isNaN(tid) && !usedTasks.has(tid)){
+      usedTasks.add(tid);
+      steps.push({
+        type: 'ide_task',
+        taskIdx: taskCursor++,
+        taskTotal: stTasks.length,
+        task
+      });
+    }
+  });
+
+  if(hasChecklist){
     steps.push({
       type: 'checklist',
-      theoryIdx: (stage.cheatsheet || []).length,
-      theoryTotal: (stage.cheatsheet || []).length + 1,
+      theoryIdx: cheats.length,
+      theoryTotal,
       title: 'Чеклист самопроверки',
       items: stage.checklist
     });
   }
-  const stCards = getTechStageCards(stage.id);
-  stCards.forEach((card, idx) => {
-    steps.push({
-      type: 'card',
-      cardIdx: idx,
-      cardTotal: stCards.length,
-      card
-    });
-  });
-  const stTasks = getTechStageTasks(stage.id);
-  stTasks.forEach((task, idx) => {
-    steps.push({
-      type: 'ide_task',
-      taskIdx: idx,
-      taskTotal: stTasks.length,
-      task
-    });
-  });
   steps.push({
     type: 'practice',
     isProjectDefense: stage.id === 'project_defense',
@@ -75126,18 +75229,14 @@ function getTechLessonResumeStepIdx(stage, ti){
   const readMap = (ti && ti.readNotes) || {};
   const readStepsMap = (ti && ti.readSteps) || {};
   const knownMap = (ti && ti.knownCards) || {};
-  if(!readMap[stage.id]){
-    const firstUnreadTheory = steps.findIndex(s =>
-      (s.type === 'theory' && !readStepsMap[`${stage.id}:theory:${s.theoryIdx}`]) ||
-      (s.type === 'checklist' && !readStepsMap[`${stage.id}:checklist`])
-    );
-    return firstUnreadTheory !== -1 ? firstUnreadTheory : 0;
-  }
-  const firstUnlearnedCardStep = steps.findIndex(s => s.type === 'card' && knownMap[s.card.id] !== true);
-  if(firstUnlearnedCardStep !== -1) return firstUnlearnedCardStep;
-  const firstUnsolvedTaskStep = steps.findIndex(s => s.type === 'ide_task' && !isTechIdeTaskSolved(s.task.id));
-  if(firstUnsolvedTaskStep !== -1) return firstUnsolvedTaskStep;
-  return Math.max(0, steps.length - 1);
+  const firstPending = steps.findIndex(s => {
+    if(s.type === 'theory') return !readMap[stage.id] && !readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
+    if(s.type === 'card') return knownMap[s.card.id] !== true;
+    if(s.type === 'ide_task') return !isTechIdeTaskSolved(s.task.id);
+    if(s.type === 'checklist') return !readMap[stage.id] && !readStepsMap[`${stage.id}:checklist`];
+    return false;
+  });
+  return firstPending !== -1 ? firstPending : Math.max(0, steps.length - 1);
 }
 
 function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, nextIdx){
@@ -75147,13 +75246,15 @@ function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, nextIdx)
   if(curStep){
     if(curStep.type === 'theory'){
       tiState.readSteps[`${stObj.id}:theory:${curStep.theoryIdx}`] = true;
-      const nextStep = steps[curIdx + 1];
-      if(!nextStep || (nextStep.type !== 'theory' && nextStep.type !== 'checklist')){
-        tiState.readNotes = tiState.readNotes || {};
-        tiState.readNotes[stObj.id] = true;
-      }
     } else if(curStep.type === 'checklist'){
       tiState.readSteps[`${stObj.id}:checklist`] = true;
+    }
+    const allNotesRead = steps.every(s => {
+      if(s.type === 'theory') return Boolean(tiState.readSteps[`${stObj.id}:theory:${s.theoryIdx}`]);
+      if(s.type === 'checklist') return Boolean(tiState.readSteps[`${stObj.id}:checklist`]);
+      return true;
+    });
+    if(allNotesRead){
       tiState.readNotes = tiState.readNotes || {};
       tiState.readNotes[stObj.id] = true;
     }
