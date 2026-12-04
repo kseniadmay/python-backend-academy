@@ -63,6 +63,12 @@ const cases = [
     mustContain: ['<strong style="color:var(--ink);font-weight:700;"><code', '<span class="tok-dec">@classmethod</span></code>:</strong>'],
   },
   {
+    fn: 'formatTechCardRichHTML',
+    input: 'Оператор is проверяет адрес, а сравнивают через == и != или := (и in тоже).',
+    mustNotContain: ['\uE000', '\uE001'],
+    mustContain: ['<code class="notranslate" translate="no"><span class="tok-kw">is</span></code>', '<code class="notranslate" translate="no"><span class="tok-op">==</span></code>', '<code class="notranslate" translate="no"><span class="tok-op">!=</span></code>', '<code class="notranslate" translate="no"><span class="tok-op">:=</span></code>', '<code class="notranslate" translate="no"><span class="tok-kw">in</span></code>'],
+  },
+  {
     fn: 'formatRichInlineText',
     input: 'Проверка `$a + $b` и `O(n)` и ```sql\nSELECT $1, $2 FROM t;\n``` и user@example.com',
     mustNotContain: ['>sql\n', 'user<code', 'user@<code', '\uE000', '\uE001'],
