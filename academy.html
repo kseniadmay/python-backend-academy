@@ -75561,10 +75561,11 @@ function renderTechInterviewLessonHTML(){
       }
     } else if(s.type === 'ide_task'){
       const isAct = (idx === stepIdx);
+      const isTaskDone = isTechIdeTaskSolved(s.task.id) || (isAct && ti._ideRunTaskId === s.task.id && ti._ideRunStatus === 'pass');
       if(isAct) activeBeadIdx = necklaceMeta.length;
       necklaceMeta.push({
-        isActive: isAct,
-        isDone: isTechIdeTaskSolved(s.task.id),
+        isActive: isAct && !isTaskDone,
+        isDone: isTaskDone,
         title: `${necklaceMeta.length + 1}. Задача ${s.taskIdx + 1}: ${s.task.title}`,
         attrs: `data-ti-lesson-goto="${idx}"`
       });
