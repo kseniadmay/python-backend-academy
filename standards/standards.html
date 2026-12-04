@@ -73901,6 +73901,7 @@ function getDefaultTechInterviewState(){
     lessonStepIdx: 0,
     lessonChunkIdx: 0,
     readNotes: {},
+    readSteps: {},
     openStages: { project_defense: true },
     completedStages: {},
     knownCards: {},
@@ -73929,6 +73930,7 @@ function sanitizeTechInterviewState(raw){
   s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
   s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
   s.readNotes = (s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes)) ? Object.assign({}, s.readNotes) : {};
+  s.readSteps = (s.readSteps && typeof s.readSteps === 'object' && !Array.isArray(s.readSteps)) ? Object.assign({}, s.readSteps) : {};
   s.openStages = (s.openStages && typeof s.openStages === 'object' && !Array.isArray(s.openStages)) ? Object.assign({}, s.openStages) : { project_defense: true };
   s.completedStages = (s.completedStages && typeof s.completedStages === 'object' && !Array.isArray(s.completedStages)) ? Object.assign({}, s.completedStages) : {};
   s.knownCards = (s.knownCards && typeof s.knownCards === 'object' && !Array.isArray(s.knownCards)) ? Object.assign({}, s.knownCards) : {};
@@ -73978,6 +73980,10 @@ function mergeTechInterviewStates(baseRaw, incomingRaw){
   merged.readNotes = Object.assign({}, a.readNotes || {});
   Object.keys(b.readNotes || {}).forEach(k => {
     if(b.readNotes[k]) merged.readNotes[k] = true;
+  });
+  merged.readSteps = Object.assign({}, a.readSteps || {});
+  Object.keys(b.readSteps || {}).forEach(k => {
+    if(b.readSteps[k]) merged.readSteps[k] = true;
   });
   merged.knownCards = Object.assign({}, a.knownCards || {}, b.knownCards || {});
   Object.keys(a.knownCards || {}).forEach(k => {
@@ -75009,13 +75015,53 @@ function getTechLessonSteps(stage){
 function getTechLessonResumeStepIdx(stage, ti){
   const steps = getTechLessonSteps(stage);
   const readMap = (ti && ti.readNotes) || {};
+  const readStepsMap = (ti && ti.readSteps) || {};
   const knownMap = (ti && ti.knownCards) || {};
-  if(!readMap[stage.id]) return 0;
+  if(!readMap[stage.id]){
+    const firstUnreadTheory = steps.findIndex(s =>
+      (s.type === 'theory' && !readStepsMap[`${stage.id}:theory:${s.theoryIdx}`]) ||
+      (s.type === 'checklist' && !readStepsMap[`${stage.id}:checklist`])
+    );
+    return firstUnreadTheory !== -1 ? firstUnreadTheory : 0;
+  }
   const firstUnlearnedCardStep = steps.findIndex(s => s.type === 'card' && knownMap[s.card.id] !== true);
   if(firstUnlearnedCardStep !== -1) return firstUnlearnedCardStep;
   const firstUnsolvedTaskStep = steps.findIndex(s => s.type === 'ide_task' && !isTechIdeTaskSolved(s.task.id));
   if(firstUnsolvedTaskStep !== -1) return firstUnsolvedTaskStep;
   return Math.max(0, steps.length - 1);
+}
+
+function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, nextIdx){
+  if(!tiState || !stObj || !Array.isArray(steps)) return;
+  const curStep = steps[curIdx];
+  tiState.readSteps = tiState.readSteps || {};
+  if(curStep){
+    if(curStep.type === 'theory'){
+      tiState.readSteps[`${stObj.id}:theory:${curStep.theoryIdx}`] = true;
+      const nextStep = steps[curIdx + 1];
+      if(!nextStep || (nextStep.type !== 'theory' && nextStep.type !== 'checklist')){
+        tiState.readNotes = tiState.readNotes || {};
+        tiState.readNotes[stObj.id] = true;
+      }
+    } else if(curStep.type === 'checklist'){
+      tiState.readSteps[`${stObj.id}:checklist`] = true;
+      tiState.readNotes = tiState.readNotes || {};
+      tiState.readNotes[stObj.id] = true;
+    }
+  }
+  const destStep = steps[nextIdx];
+  if(destStep && destStep.type === 'practice'){
+    tiState.readSteps[`${stObj.id}:practice`] = true;
+    const knownMap = tiState.knownCards || {};
+    const stCards = getTechStageCards(stObj.id);
+    const stTasks = (typeof TECH_STAGE_TASK_IDS !== 'undefined' && Array.isArray(TECH_STAGE_TASK_IDS[stObj.id])) ? TECH_STAGE_TASK_IDS[stObj.id] : [];
+    const allCardsDone = stCards.length === 0 || stCards.every(c => knownMap[c.id] === true);
+    const allTasksDone = stTasks.length === 0 || stTasks.every(tid => isTechIdeTaskSolved(tid));
+    if(tiState.readNotes && tiState.readNotes[stObj.id] && allCardsDone && allTasksDone){
+      tiState.completedStages = tiState.completedStages || {};
+      tiState.completedStages[stObj.id] = true;
+    }
+  }
 }
 
 function splitTechStageHeading(st){
@@ -75111,12 +75157,14 @@ function renderTechInterviewPathHTML(){
     steps.forEach((s, sIdx) => {
       if(s.type === 'theory' || s.type === 'checklist'){
         const isChk = s.type === 'checklist';
-        const isFirstTodo = isActive && !isNoteDone && !theoryNextMarked && !isChk;
+        const stepKey = isChk ? `${st.id}:checklist` : `${st.id}:theory:${s.theoryIdx}`;
+        const isStepDone = isNoteDone || !!(ti.readSteps && ti.readSteps[stepKey]);
+        const isFirstTodo = isActive && !isStepDone && !theoryNextMarked && !isChk;
         if(isFirstTodo) theoryNextMarked = true;
         theorySubitems.push({
           title: s.title || (isChk ? 'Чеклист самопроверки' : `Раздел ${sIdx + 1}`),
-          status: isNoteDone ? (isChk ? 'готово' : 'прочитано') : '',
-          state: isNoteDone ? 'done' : (isChk ? 'exam' : (isFirstTodo ? 'next' : 'todo')),
+          status: isStepDone ? (isChk ? 'готово' : 'прочитано') : '',
+          state: isStepDone ? 'done' : (isChk ? 'exam' : (isFirstTodo ? 'next' : 'todo')),
           isExam: isChk,
           attrs: `data-ti-start-lesson="${st.id}" data-ti-step-idx="${sIdx}"`
         });
@@ -75338,13 +75386,15 @@ function renderTechInterviewLessonHTML(){
   const isLight = isLightThemeActive();
   const knownMap = ti.knownCards || {};
   const readMap = ti.readNotes || {};
+  const readStepsMap = ti.readSteps || {};
 
   const stepMeta = steps.map((s, idx) => {
     let isDone = false;
-    if(s.type === 'theory' || s.type === 'checklist') isDone = !!readMap[stage.id];
+    if(s.type === 'theory') isDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
+    else if(s.type === 'checklist') isDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:checklist`];
     else if(s.type === 'card') isDone = knownMap[s.card.id] === true;
     else if(s.type === 'ide_task') isDone = isTechIdeTaskSolved(s.task.id);
-    else if(s.type === 'practice') isDone = !!(ti.completedStages && ti.completedStages[stage.id]);
+    else if(s.type === 'practice') isDone = !!(ti.completedStages && ti.completedStages[stage.id]) || !!readStepsMap[`${stage.id}:practice`];
     const label = s.type === 'card'
       ? `Карточка ${s.cardIdx + 1}`
       : (s.type === 'ide_task' ? `Задача ${s.taskIdx + 1}: ${s.task.title}` : (s.type === 'practice' ? 'Финал этапа' : s.title));
@@ -93738,12 +93788,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   if(e.target.closest('[data-ti-lesson-next]')){
     const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
     const steps = getTechLessonSteps(stObj);
-    const curStep = steps[techInterviewState.lessonStepIdx];
-    if(curStep && curStep.type === 'checklist'){
-      techInterviewState.readNotes = techInterviewState.readNotes || {};
-      techInterviewState.readNotes[stObj.id] = true;
-    }
-    techInterviewState.lessonStepIdx = Math.min(steps.length - 1, (techInterviewState.lessonStepIdx || 0) + 1);
+    const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+    const nextIdx = Math.min(steps.length - 1, curIdx + 1);
+    syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
+    techInterviewState.lessonStepIdx = nextIdx;
     techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
@@ -93835,7 +93883,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState.knownCards = techInterviewState.knownCards || {};
       techInterviewState.knownCards[cardId] = (rate === 'know');
     }
-    techInterviewState.lessonStepIdx = Math.min(steps.length - 1, (techInterviewState.lessonStepIdx || 0) + 1);
+    const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+    const nextIdx = Math.min(steps.length - 1, curIdx + 1);
+    syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
+    techInterviewState.lessonStepIdx = nextIdx;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound(rate === 'know' ? 'success' : 'tick');
