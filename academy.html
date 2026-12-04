@@ -61740,6 +61740,8 @@ function autoWrapInlineCodeSegments(html){
   const operand = "(?:[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:\\([^)\\n]{0,40}\\)|\\[[^\\]\\n]{0,24}\\])?|\\d+(?:\\.\\d+)?|'[^'\\n]{0,24}'|\"[^\"\\n]{0,24}\")";
   const binOp = "(?:===|!==|==|!=|:=|\\+=|-=|\\*=|\\/=|\\/\\/=|\\*\\*=|&lt;=|&gt;=|&lt;&lt;|&gt;&gt;|->|=>)";
   const exprRe = operand + "(?:\\s*" + binOp + "\\s*" + operand + ")+";
+  const standaloneOpRe = "(?<=^|[\\s(«\"'])(?:===|!==|==|!=|:=|\\+=|-=|\\*=|\\/=|\\/\\/=|\\*\\*=|\\/\\/|&lt;=|&gt;=|&lt;&lt;|&gt;&gt;|-&gt;|=&gt;)(?=[\\s.,;:!?)\"'»]|$)";
+  const ruWordOpRe = "(?<=^|[\\s(«\"'])(?:is\\s+not|not\\s+in|is|in)(?=\\s+[а-яА-ЯёЁ]|[.,;:!?)\"'»]|$)";
   const isNoneRe = "\\b[A-Za-z_][A-Za-z0-9_.]*\\s+is(?:\\s+not)?\\s+(?:None|True|False)\\b";
   const shortInRe = "\\b[a-z_][a-z0-9_]{0,2}\\s+(?:is(?:\\s+not)?|(?:not\\s+)?in)\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\([^)\\n]{0,24}\\)|\\[[^\\]\\n]{0,16}\\])?\\b";
   const decoratorRe = "(?<![A-Za-z0-9_@.])@[A-Za-z_][A-Za-z0-9_.]*(?:\\([^)\\n]{0,36}\\))?";
@@ -61753,7 +61755,7 @@ function autoWrapInlineCodeSegments(html){
   const sqlRe = "\\b(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM(?:\\s+[a-z_][a-z0-9_]*;?)?|PRIMARY\\s+KEY|FOREIGN\\s+KEY|GROUP\\s+BY|ORDER\\s+BY|HAVING|WHERE|LEFT\\s+JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN|FULL\\s+JOIN|CROSS\\s+JOIN|JOIN|UNION\\s+ALL|UNION|COMMIT|ROLLBACK|SAVEPOINT|EXPLAIN\\s+ANALYZE|CREATE\\s+INDEX|FOR\\s+UPDATE|SKIP\\s+LOCKED|ON\\s+CONFLICT|RETURNING|IS\\s+NOT\\s+NULL|IS\\s+NULL|NOT\\s+NULL|NULL)\\b";
   const headerRe = "(?:Content-Type|Authorization|Cache-Control|Set-Cookie|application\\/json|text\\/html|multipart\\/form-data)";
   const combined = new RegExp(
-    [exprRe, isNoneRe, shortInRe, decoratorRe, cliRe, callRe, subRe, dunderRe, dottedRe, snakeRe, pyTokRe, sqlRe, headerRe].join("|"),
+    [exprRe, isNoneRe, shortInRe, standaloneOpRe, ruWordOpRe, decoratorRe, cliRe, callRe, subRe, dunderRe, dottedRe, snakeRe, pyTokRe, sqlRe, headerRe].join("|"),
     "g"
   );
 
