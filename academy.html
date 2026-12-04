@@ -61586,9 +61586,15 @@ function formatRichInlineText(rawStr){
 
   // Поддержка fenced code blocks в карточках
 
-  s = s.replace(/```(?:python)?\s*([\s\S]*?)```/g, function(_, codeInner){
+  s = s.replace(/```([a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, function(_, lang, codeInner){
 
-    const highlighted = (typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escapeHtmlStr(codeInner.trim())) : escapeHtmlStr(codeInner.trim());
+    const trimmed = String(codeInner || '').replace(/^\n+|\n+$/g, '');
+
+    const escaped = escapeHtmlStr(trimmed);
+
+    const highlighted = (typeof highlightSyntax === 'function')
+      ? highlightSyntax(escaped, lang || '')
+      : ((typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escaped) : escaped);
 
     return `<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="margin:10px 0;text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>`;
 
@@ -61615,6 +61621,20 @@ function formatRichInlineText(rawStr){
     const highlighted = (typeof highlightPythonTokens === 'function') ? highlightPythonTokens(reescaped) : reescaped;
 
     return `<code class="notranslate" translate="no">${highlighted}</code>`;
+
+  });
+
+  // Mask <pre> and <code> blocks so math-formula / Big-O replacements never corrupt code contents
+
+  const richCodeVault = [];
+
+  s = s.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>/gi, function(m){
+
+    const tok = '\uE000RICHCODE' + richCodeVault.length + '\uE001';
+
+    richCodeVault.push(m);
+
+    return tok;
 
   });
 
@@ -61656,6 +61676,12 @@ function formatRichInlineText(rawStr){
 
   });
 
+  if(richCodeVault.length > 0){
+
+    s = s.replace(/\uE000RICHCODE(\d+)\uE001/g, function(_, idx){ return richCodeVault[Number(idx)] || ''; });
+
+  }
+
   s = autoWrapInlineCodeSegments(s);
 
   return s;
@@ -61670,12 +61696,12 @@ function autoWrapInlineCodeSegments(html){
   const exprRe = operand + "(?:\\s*" + binOp + "\\s*" + operand + ")+";
   const isNoneRe = "\\b[A-Za-z_][A-Za-z0-9_.]*\\s+is(?:\\s+not)?\\s+(?:None|True|False)\\b";
   const shortInRe = "\\b[a-z_][a-z0-9_]{0,2}\\s+(?:is(?:\\s+not)?|(?:not\\s+)?in)\\s+[A-Za-z_][A-Za-z0-9_]*(?:\\([^)\\n]{0,24}\\)|\\[[^\\]\\n]{0,16}\\])?\\b";
-  const decoratorRe = "@[A-Za-z_][A-Za-z0-9_.]*(?:\\([^)\\n]{0,36}\\))?";
+  const decoratorRe = "(?<![A-Za-z0-9_@.])@[A-Za-z_][A-Za-z0-9_.]*(?:\\([^)\\n]{0,36}\\))?";
   const cliRe = "\\b(?:git\\s+(?:commit|push|pull|clone|init|rebase|merge|cherry-pick|reset|revert|stash|bisect|checkout|switch|branch|log|diff|status|fetch)|docker(?:\\s+compose)?\\s+[a-z-]+|alembic\\s+(?:upgrade|downgrade|revision|history|current|heads)|pytest(?:\\s+--?[a-z0-9-]+)+)(?:\\s+--?[a-z0-9-]+)*\\b";
   const callRe = "(?:\\.[a-z_][a-z0-9_]*|\\b(?:COUNT|SUM|AVG|MIN|MAX|COALESCE|NOW|EXPLAIN)\\b|\\b(?![A-Z]{1,6}\\()[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\([^)\\n]{0,48}\\)";
   const subRe = "\\b[A-Za-z_][A-Za-z0-9_]*\\[[^\\]\\n]{1,32}\\]";
   const dunderRe = "\\b__[a-z][a-z0-9_]*__\\b";
-  const dottedRe = "\\b[A-Za-z_][A-Za-z0-9_]*\\.[a-z_][a-z0-9_]*(?:\\.[a-z_][a-z0-9_]*)*\\b";
+  const dottedRe = "(?<!@)\\b[A-Za-z_][A-Za-z0-9_]*\\.[a-z_][a-z0-9_]*(?:\\.[a-z_][a-z0-9_]*)*\\b";
   const snakeRe = "\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b";
   const pyTokRe = "\\b(?:True|False|None|NotImplemented|Ellipsis|NaN|StopIteration|GeneratorExit|SystemExit|KeyboardInterrupt|async\\s+def|yield\\s+from|yield|await|lambda|elif|nonlocal|except|finally|isinstance|issubclass|staticmethod|classmethod|dataclass|kwargs|args|[A-Z][A-Za-z0-9]*(?:Error|Exception|Warning))\\b";
   const sqlRe = "\\b(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM(?:\\s+[a-z_][a-z0-9_]*;?)?|PRIMARY\\s+KEY|FOREIGN\\s+KEY|GROUP\\s+BY|ORDER\\s+BY|HAVING|WHERE|LEFT\\s+JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN|FULL\\s+JOIN|CROSS\\s+JOIN|JOIN|UNION\\s+ALL|UNION|COMMIT|ROLLBACK|SAVEPOINT|EXPLAIN\\s+ANALYZE|CREATE\\s+INDEX|FOR\\s+UPDATE|SKIP\\s+LOCKED|ON\\s+CONFLICT|RETURNING|IS\\s+NOT\\s+NULL|IS\\s+NULL|NOT\\s+NULL|NULL)\\b";
@@ -61772,12 +61798,16 @@ function formatCardQuestionHTML(rawText){
 
 
   // 0. Если в вопросе есть fenced code block ```
-  const fencedMatch = s.match(/^([\s\S]*?)\n*```(?:python)?\s*([\s\S]*?)```([\s\S]*)$/i);
+  const fencedMatch = s.match(/^([\s\S]*?)\n*```([a-z0-9_+-]+)?\s*([\s\S]*?)```([\s\S]*)$/i);
   if(fencedMatch){
     const leadText = fencedMatch[1].trim();
-    const codePart = fencedMatch[2].trim();
-    const trailText = fencedMatch[3].trim();
-    const highlighted = (typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escapeHtmlStr(codePart)) : escapeHtmlStr(codePart);
+    const lang = fencedMatch[2] || '';
+    const codePart = fencedMatch[3].trim();
+    const trailText = fencedMatch[4].trim();
+    const escaped = escapeHtmlStr(codePart);
+    const highlighted = (typeof highlightSyntax === 'function')
+      ? highlightSyntax(escaped, lang)
+      : ((typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escaped) : escaped);
     const leadHTML = leadText ? `<div class="fc-q-statement" style="font-size:1.05rem;font-weight:600;margin-bottom:10px;line-height:1.45;">${formatRichInlineText(leadText)}</div>` : '';
     const trailHTML = trailText ? `<div class="fc-q-statement" style="font-size:1.05rem;font-weight:600;margin-top:10px;line-height:1.45;">${formatRichInlineText(trailText)}</div>` : '';
     return `${leadHTML}<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>${trailHTML}`;
@@ -62625,7 +62655,7 @@ function splitStepHtmlIntoChunks(htmlStr, stepTitle){
     if(/<(?:pre|table|ul|ol|div|blockquote)\b/i.test(pInner)) return full;
     const codeTokens = [];
     const masked = pInner.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, function(m){
-      const tok = '@@SRS_CODE_' + codeTokens.length + '@@';
+      const tok = '\uE000SRSCODE' + codeTokens.length + '\uE001';
       codeTokens.push(m);
       return tok;
     });
@@ -62639,8 +62669,8 @@ function splitStepHtmlIntoChunks(htmlStr, stepTitle){
       const leftRaw = m[1];
       const rightRaw = m[2];
       if(/(?:https?|ftp|ws|file):$/i.test(leftRaw) || (/\d:$/.test(leftRaw) && /^\d/.test(rightRaw))) break;
-      const leftPlain = leftRaw.replace(/@@SRS_CODE_\d+@@/g, 'code').replace(/<[^>]+>/g, '').trim();
-      const rightPlain = rightRaw.replace(/@@SRS_CODE_\d+@@/g, 'code').replace(/<[^>]+>/g, '').trim();
+      const leftPlain = leftRaw.replace(/\uE000SRSCODE\d+\uE001/g, 'code').replace(/<[^>]+>/g, '').trim();
+      const rightPlain = rightRaw.replace(/\uE000SRSCODE\d+\uE001/g, 'code').replace(/<[^>]+>/g, '').trim();
       if(leftPlain.length >= 82 && rightPlain.length >= 25){
         const openTags = (leftRaw.match(/<(strong|b|em|span)\b[^>]*>/gi) || []).length;
         const closeTags = (leftRaw.match(/<\/(strong|b|em|span)>/gi) || []).length;
@@ -62655,7 +62685,7 @@ function splitStepHtmlIntoChunks(htmlStr, stepTitle){
     if(parts.length === 0) return full;
     parts.push(rest);
     return parts.map(part => {
-      const restored = part.replace(/@@SRS_CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || '');
+      const restored = part.replace(/\uE000SRSCODE(\d+)\uE001/g, (_, idx) => codeTokens[Number(idx)] || '');
       return `<p${pAttrs}>${restored}</p>`;
     }).join('\n');
   });
@@ -65750,13 +65780,13 @@ function formatTaskRichHTML(rawStr, opts){
     s = s.replace(/<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>/gi, function(m){
       const idx = saved.length;
       saved.push(m);
-      return '\x01TASKTAG' + idx + '\x01';
+      return '\uE000TASKTAG' + idx + '\uE001';
     });
     s = s.replace(/`([^`\n]+)`/g, function(_, inner){
       return '<code>' + escapeHtmlStr(inner) + '</code>';
     });
     for(let i = 0; i < saved.length; i++){
-      s = s.replace('\x01TASKTAG' + i + '\x01', saved[i]);
+      s = s.split('\uE000TASKTAG' + i + '\uE001').join(saved[i]);
     }
     return s;
   }
@@ -65767,19 +65797,19 @@ function formatTaskRichHTML(rawStr, opts){
       const idx = codes.length;
       const cls = lang ? (' class="language-' + escapeHtmlStr(lang) + '"') : '';
       codes.push('<pre><code' + cls + '>' + escapeHtmlStr(inner.replace(/\n$/, '')) + '</code></pre>');
-      return '\x01TASKCODE' + idx + '\x01';
+      return '\uE000TASKCODE' + idx + '\uE001';
     });
   }
   s = s.replace(/`([^`\n]+)`/g, function(_, inner){
     const idx = codes.length;
     codes.push('<code>' + escapeHtmlStr(inner) + '</code>');
-    return '\x01TASKCODE' + idx + '\x01';
+    return '\uE000TASKCODE' + idx + '\uE001';
   });
   s = escapeHtmlStr(s);
   s = s.replace(/(^|[^A-Za-z0-9_'"*])\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*(?![A-Za-z0-9_'"*])/g, '$1<strong>$2</strong>');
   s = s.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
   for(let i = 0; i < codes.length; i++){
-    s = s.replace('\x01TASKCODE' + i + '\x01', codes[i]);
+    s = s.split('\uE000TASKCODE' + i + '\uE001').join(codes[i]);
   }
   return s;
 }
@@ -67558,7 +67588,7 @@ function formatCardAnswerHTML(rawAnswer){
       const tokenMap = {};
       let tokenCounter = 0;
       function createToken(val){
-        const key = `___TK_${tokenCounter++}___`;
+        const key = `\uE000TK_${tokenCounter++}\uE001`;
         tokenMap[key] = val;
         return key;
       }
@@ -67581,7 +67611,7 @@ function formatCardAnswerHTML(rawAnswer){
           let limit = 10;
           while(changed && limit-- > 0){
             changed = false;
-            res = res.replace(/___TK_\d+___/g, m => {
+            res = res.replace(/\uE000TK_\d+\uE001/g, m => {
               if(tokenMap[m] !== undefined){
                 changed = true;
                 return tokenMap[m];
@@ -73745,19 +73775,26 @@ function formatTechCardRichHTML(rawStr){
     return `<div class="jvs-grid"><div class="jvs-card jvs-card--junior"><div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#fb7185;margin-bottom:6px;">❌ Подход Junior</div><div>${jrHtml}</div></div><div class="jvs-card jvs-card--senior"><div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--emerald);margin-bottom:6px;">✅ Подход Senior</div><div>${srHtml}</div></div></div>`;
   }
   const blocks = [];
-  const withPlaceholders = s.replace(/```(?:[a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, function(_, codeInner){
+  const withPlaceholders = s.replace(/```([a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, function(_, lang, codeInner){
     const token = '\uE000TICODEBLOCK' + blocks.length + '\uE001';
     const trimmed = String(codeInner || '').replace(/^\n+|\n+$/g, '');
-    const highlighted = (typeof highlightPythonTokens === 'function')
-      ? highlightPythonTokens(escapeHtmlStr(trimmed))
-      : escapeHtmlStr(trimmed);
+    const escaped = escapeHtmlStr(trimmed);
+    const highlighted = (typeof highlightSyntax === 'function')
+      ? highlightSyntax(escaped, lang || '')
+      : ((typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escaped) : escaped);
     blocks.push(`<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="margin:10px 0 4px;text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>`);
     return token;
   });
   let html = (typeof formatRichInlineText === 'function')
     ? formatRichInlineText(withPlaceholders)
     : escapeHtmlStr(withPlaceholders);
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
+  const boldParts = html.split(/(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>)/gi);
+  for(let i = 0; i < boldParts.length; i += 2){
+    if(boldParts[i]){
+      boldParts[i] = boldParts[i].replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
+    }
+  }
+  html = boldParts.join('');
   html = html.replace(/\n/g, '<br>');
   blocks.forEach((bHtml, idx) => {
     html = html.split('\uE000TICODEBLOCK' + idx + '\uE001').join(bHtml);
@@ -73771,16 +73808,16 @@ function splitTechTheoryIntoChunks(rawStr){
 
   const codeBlocks = [];
   const masked = s.replace(/```(?:[a-z0-9_+-]+)?\s*[\s\S]*?```/gi, function(m){
-    const token = '@@TI_QCODE_' + codeBlocks.length + '@@';
+    const token = '\uE000TIQCODE' + codeBlocks.length + '\uE001';
     codeBlocks.push(m);
     return '\n' + token + '\n';
   });
 
   function splitLineAfterColons(line){
-    if(/^@@TI_QCODE_\d+@@$/.test(line)) return [line];
+    if(/^\uE000TIQCODE\d+\uE001$/.test(line)) return [line];
     const inlineCodes = [];
     const maskedLine = line.replace(/`[^`]+`/g, function(m){
-      const tok = '@@TI_ICODE_' + inlineCodes.length + '@@';
+      const tok = '\uE000TIICODE' + inlineCodes.length + '\uE001';
       inlineCodes.push(m);
       return tok;
     });
@@ -73794,7 +73831,7 @@ function splitTechTheoryIntoChunks(rawStr){
       const left = m[1].trim();
       const right = m[2].trim();
       if(/(?:https?|ftp|ws|file):$/i.test(left) || (/\d:$/.test(left) && /^\d/.test(right))) break;
-      const leftPlain = left.replace(/@@TI_ICODE_\d+@@/g, 'code').replace(/\*\*/g, '').trim();
+      const leftPlain = left.replace(/\uE000TIICODE\d+\uE001/g, 'code').replace(/\*\*/g, '').trim();
       const boldStars = (left.match(/\*\*/g) || []).length;
       if(leftPlain.length >= 2 && leftPlain.length <= 130 && right.length >= 2 && boldStars % 2 === 0){
         out.push(left);
@@ -73804,12 +73841,12 @@ function splitTechTheoryIntoChunks(rawStr){
       break;
     }
     if(rest) out.push(rest);
-    return out.map(part => part.replace(/@@TI_ICODE_(\d+)@@/g, (_, idx) => inlineCodes[Number(idx)] || ''));
+    return out.map(part => part.replace(/\uE000TIICODE(\d+)\uE001/g, (_, idx) => inlineCodes[Number(idx)] || ''));
   }
 
   const paragraphs = masked.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
   const rawChunks = [];
-  const itemStartRe = /^(?:\d+[\.)]\s+|[-•—–*]\s+|[✓✔✅❌⚠️🎯🔥💡📌]\s*|@@TI_QCODE_\d+@@$)/;
+  const itemStartRe = /^(?:\d+[\.)]\s+|[-•—–*]\s+|[✓✔✅❌⚠️🎯🔥💡📌]\s*|\uE000TIQCODE\d+\uE001$)/;
   const boldLeadRe = /^\*\*[^*]{2,80}\*\*\s*(?:[:—–-]|→|$)/;
   const colonEndRe = /:(?:\*\*|__|`|»|")?\s*$/;
 
@@ -73825,7 +73862,7 @@ function splitTechTheoryIntoChunks(rawStr){
     }
     let cur = [];
     for(const line of lines){
-      const isCodeToken = /^@@TI_QCODE_\d+@@$/.test(line);
+      const isCodeToken = /^\uE000TIQCODE\d+\uE001$/.test(line);
       const prevEndedColon = cur.length > 0 && colonEndRe.test(cur[cur.length - 1]);
       const isBoundary = isCodeToken || prevEndedColon || itemStartRe.test(line) || (cur.length > 0 && boldLeadRe.test(line));
       if(cur.length > 0 && isBoundary){
@@ -73839,7 +73876,7 @@ function splitTechTheoryIntoChunks(rawStr){
   }
 
   let finalChunks = rawChunks;
-  if(finalChunks.length === 1 && finalChunks[0].length > 360 && !/@@TI_QCODE_\d+@@/.test(finalChunks[0])){
+  if(finalChunks.length === 1 && finalChunks[0].length > 360 && !/\uE000TIQCODE\d+\uE001/.test(finalChunks[0])){
     const sentences = finalChunks[0].split(/(?<=[.!?])\s+/).filter(Boolean);
     if(sentences.length >= 2){
       const mid = Math.ceil(sentences.length / 2);
@@ -73848,7 +73885,7 @@ function splitTechTheoryIntoChunks(rawStr){
   }
 
   const restored = finalChunks.map(ch =>
-    ch.replace(/@@TI_QCODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '')
+    ch.replace(/\uE000TIQCODE(\d+)\uE001/g, (_, idx) => codeBlocks[Number(idx)] || '')
   ).filter(Boolean);
 
   return restored.length ? restored : [s];
