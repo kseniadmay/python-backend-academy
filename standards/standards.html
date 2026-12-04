@@ -46010,7 +46010,22 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   .pro-chapter-box.route-stage-card:not(.is-open) > .pro-lesson-list {
     display: none;
   }
-  /* .route-stage-card__edge-bar остаётся видимой и в раскрытом состоянии */
+  /* DRY: этапы/главы всегда раскрыты, без шеврона, полоса прогресса под шапкой */
+.pro-chapter-box.route-stage-card > .route-stage-card__header .route-stage-card__chev {
+    display: none !important;
+  }
+  .pro-chapter-box.route-stage-card > .pro-lesson-list {
+    display: flex !important;
+  }
+  .pro-chapter-box.route-stage-card > .route-stage-card__edge-bar {
+    display: block !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: 2px !important;
+  }
   button,
   a,
   [role="button"],
@@ -74973,11 +74988,11 @@ function buildMockProPathHTML(cfg){
           <div class="route-stage-card__title">${escapeHtmlStr(ch.title)}</div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(ch.goal || subText)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
+        ${edgeBarHTML}
         <div class="pro-lesson-list">
           ${rowsHTML}
           ${ch.extraHTML || ''}
         </div>
-        ${edgeBarHTML}
       </div>
     `;
   }).join('');
@@ -75637,8 +75652,8 @@ function renderTechInterviewPathHTML(){
           <div class="ti-stage-summary">${escapeHtmlStr(collapsedSummaryText)}</div>
           ${subText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(rawSub)}">${escapeHtmlStr(subText)}</div>` : ''}
         </div>
-        ${accordionHTML}
         ${edgeBarHTML}
+        ${accordionHTML}
       </div>
     `;
   }).join('');
@@ -81101,10 +81116,15 @@ function viewProPath(options){
         });
       }
 
+      const subKey = `pro:${u.id}`;
       const hasSub = unitSubitems.length >= 2;
-      const isSubOpen = hasSub;
-      const rowAttrs = `data-unit-id="${u.id}"`;
-      const tailIconHTML = '';
+      const isSubOpen = hasSub && isRouteSubOpen(subKey);
+      const rowAttrs = hasSub
+        ? `data-toggle-route-sub="${escapeHtmlStr(subKey)}" aria-expanded="${isSubOpen ? 'true' : 'false'}"`
+        : `data-unit-id="${u.id}"`;
+      const tailIconHTML = hasSub
+        ? `<span class="route-sub-chev" aria-hidden="true">${ROUTE_ICONS.chev}</span>`
+        : '';
       const showSubLine = Boolean(skillsSnippet);
 
       let unitStatHTML = '';
@@ -81156,8 +81176,8 @@ function viewProPath(options){
           <div class="route-stage-card__title">${escapeHtmlStr(cleanChTitle)}</div>
           ${chSubText ? `<div class="route-stage-card__sub" title="${escapeHtmlStr(chSubText)}">${escapeHtmlStr(chSubText)}</div>` : ''}
         </div>
-        <div class="pro-lesson-list">${lessonsListHTML}</div>
         ${edgeBarHTML}
+        <div class="pro-lesson-list">${lessonsListHTML}</div>
       </div>
     `;
 
@@ -89895,24 +89915,15 @@ document.addEventListener('click', async function(e){
     return;
   }
 
-  // Pro Mode lesson row click — открывает последний завершённый урок юнита (или первый, если завершённых ещё нет)
+  // Pro Mode lesson row click
   const proRow = e.target.closest('.pro-lesson-row[data-unit-id]');
   if(proRow && !proRow.hasAttribute('data-toggle-route-sub')){
     const uid = proRow.getAttribute('data-unit-id');
     const u = ALL_UNITS_COMBINED.find(x => x.id === uid);
     if(u){
       const track = getTrackForUnit(uid);
-      const skills = u.skills || [];
-      let lastCompleted = null;
-      for(let i = skills.length - 1; i >= 0; i--){
-        const s = skills[i];
-        const done = (typeof getSkillBreakdown === 'function')
-          ? Boolean((getSkillBreakdown(s.id) || {}).fullyCompleted || (getSkillBreakdown(s.id) || {}).allMaterialsDone)
-          : ((typeof getSkillMP === 'function' ? getSkillMP(s.id) : 0) >= 80);
-        if(done){ lastCompleted = s; break; }
-      }
-      const targetSkill = lastCompleted || skills[0];
-      const targetSkillId = targetSkill ? targetSkill.id : '';
+      const activeSkill = (u.skills || []).find(s => (typeof getSkillMP === 'function' ? getSkillMP(s.id) : 0) < 80) || (u.skills && u.skills[0]);
+      const targetSkillId = activeSkill ? activeSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
     return;
@@ -89922,22 +89933,22 @@ document.addEventListener('click', async function(e){
 
   // Pro Mode chapter expand/collapse toggle
 
-  const togChap = e.target.closest('[data-toggle-chapter]');
+  function openRouteCardLastDone(card){
+  if(!card) return false;
+  const list = card.querySelector('.pro-lesson-list');
+  if(!list) return false;
+  const doneItems = [...list.querySelectorAll('.route-sub-item--done, .route-sub-item.is-done, .pro-lesson-row--completed:not([data-toggle-route-sub])')];
+  const target = doneItems.length
+    ? doneItems[doneItems.length - 1]
+    : list.querySelector('.route-sub-item, .pro-lesson-row:not([data-toggle-route-sub])');
+  if(target){ target.click(); return true; }
+  return false;
+}
+
+const togChap = e.target.closest('[data-toggle-chapter]');
   if(togChap && !e.target.closest('[data-unit-id]')){
-    const cKey = togChap.getAttribute('data-toggle-chapter');
     const card = togChap.closest('.route-stage-card');
-    const nextOpen = card ? !card.classList.contains('is-open') : proCollapsedChapters.has(cKey);
-    if(nextOpen){
-      proCollapsedChapters.delete(cKey);
-    } else {
-      proCollapsedChapters.add(cKey);
-    }
-    if(card){
-      card.classList.toggle('is-open', nextOpen);
-      togChap.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    } else {
-      render();
-    }
+    openRouteCardLastDone(card);
     return;
   }
 
@@ -94017,19 +94028,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   }
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
   if(tiRouteAccBtn && !e.target.closest('[data-ti-start-lesson], [data-ti-open-stage-cards], [data-mock-tab]')){
-    const stId = tiRouteAccBtn.getAttribute('data-ti-toggle-accordion');
     const card = tiRouteAccBtn.closest('.route-stage-card');
-    techInterviewState.openStages = techInterviewState.openStages || {};
-    const nextOpen = card ? !card.classList.contains('is-open') : !techInterviewState.openStages[stId];
-    techInterviewState.openStages[stId] = nextOpen;
-    saveTechInterviewState(techInterviewState);
-    if(typeof playSound === 'function') playSound('tick');
-    if(card){
-      card.classList.toggle('is-open', nextOpen);
-      tiRouteAccBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    } else {
-      render();
-    }
+    openRouteCardLastDone(card);
     return;
   }
   const tiStartLessonBtn = e.target.closest('[data-ti-start-lesson]');
