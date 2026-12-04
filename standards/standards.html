@@ -48366,6 +48366,41 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     scrollbar-gutter: stable;
     overscroll-behavior: contain;
   }
+
+  /* 3. Карточки вопроса (.fc-card-front / .card-front) — единый «Тёмный Велюр» без стеклянных бликов */
+  .fc-card .fc-card-front,
+  .fc-card .card-front,
+  #srs-active-card .fc-card-front,
+  #srs-active-card .card-front,
+  #ti-active-card .fc-card-front,
+  #ti-active-card .card-front,
+  html[data-theme="dark"] .fc-card .fc-card-front,
+  html[data-theme="dark"] .fc-card .card-front,
+  html:not([data-theme="dark"]) .fc-card .fc-card-front,
+  html:not([data-theme="dark"]) .fc-card .card-front,
+  html[data-theme="light"] .fc-card .fc-card-front,
+  html[data-theme="light"] .fc-card .card-front,
+  html:not([data-theme="dark"]) #srs-active-card .fc-card-front,
+  html[data-theme="light"] #srs-active-card .fc-card-front,
+  html:not([data-theme="dark"]) #ti-active-card .fc-card-front,
+  html[data-theme="light"] #ti-active-card .fc-card-front {
+    background: var(--velvet-bg) !important;
+    border: 1px solid var(--velvet-border) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: background 0.22s ease, border-color 0.22s ease !important;
+  }
+  .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .fc-card-front,
+  .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .card-front,
+  html:not([data-theme="dark"]) .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .fc-card-front,
+  html:not([data-theme="dark"]) .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .card-front,
+  html[data-theme="light"] .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .fc-card-front,
+  html[data-theme="light"] .fc-card:not(.is-flipped):not(.fc-card--flipped):hover .card-front {
+    background: var(--velvet-bg-hover) !important;
+    border-color: var(--velvet-border-hover) !important;
+    box-shadow: none !important;
+  }
   .practice-atomic-split,
   .ti-ide-split {
     display: grid;
@@ -73711,7 +73746,7 @@ function formatTechCardRichHTML(rawStr){
   }
   const blocks = [];
   const withPlaceholders = s.replace(/```(?:[a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, function(_, codeInner){
-    const token = '@@TI_CODE_BLOCK_' + blocks.length + '@@';
+    const token = '\uE000TICODEBLOCK' + blocks.length + '\uE001';
     const trimmed = String(codeInner || '').replace(/^\n+|\n+$/g, '');
     const highlighted = (typeof highlightPythonTokens === 'function')
       ? highlightPythonTokens(escapeHtmlStr(trimmed))
@@ -73725,7 +73760,7 @@ function formatTechCardRichHTML(rawStr){
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
   html = html.replace(/\n/g, '<br>');
   blocks.forEach((bHtml, idx) => {
-    html = html.replace('@@TI_CODE_BLOCK_' + idx + '@@', bHtml);
+    html = html.split('\uE000TICODEBLOCK' + idx + '\uE001').join(bHtml);
   });
   return html;
 }
