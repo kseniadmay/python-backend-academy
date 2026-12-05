@@ -1173,9 +1173,8 @@
     ],
     "socraticSteps": [
       "Что должно происходить с новыми и уже выполняющимися запросами после получения `SIGTERM` и вызова `initiate_shutdown()`?",
-      "Какая структура данных лучше подходит для `self.active_requests`, чтобы добавление, удаление (`discard` без ошибки при повторном вызове) и проверка пустоты работали за `O(1)`?",
-      "В `start_request(req_id)` возвращай `False`, если `self.is_stopping` уже `True`, иначе добавляй `req_id` и возвращай `True`; в `finish_request(req_id)` удаляй `req_id` через `discard`.",
-      "Проверь `is_drained()`: он должен возвращать `True` только когда одновременно `self.is_stopping is True` и `len(self.active_requests) == 0` (до остановки на пустом сервере — `False`)."
+      "Почему для `active_requests` лучше использовать `set` и удаление через `discard`, а не `remove`?",
+      "Что должен вернуть `is_drained()`, если активных запросов 0, но остановка ещё не была инициирована?"
     ]
   },
   {
@@ -1394,7 +1393,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "В платёжном шлюзе сетевой сбой при повторном запросе клиента не должен приводить к двойному списанию средств. Реализуйте класс IdempotentPaymentHandler. Метод process_payment(idempotency_key: str, amount: int, handler_fn) вызывает handler_fn(amount) ровно один раз для уникального ключа и сохраняет результат. При повторном вызове с тем же idempotency_key возвращается сохранённый результат без вызова handler_fn. Если предыдущий вызов того же ключа завершился исключением, следующий вызов с этим же ключом должен повторить попытку.",
+    "desc": "<p><strong>Задание:</strong> В платёжном шлюзе сетевой сбой при повторном запросе клиента не должен приводить к двойному списанию средств. Реализуйте класс <code>IdempotentPaymentHandler</code>.</p><p class='meta'>Метод <code>process_payment(idempotency_key: str, amount: int, handler_fn)</code> вызывает <code>handler_fn(amount)</code> ровно один раз для уникального ключа и сохраняет результат. При повторном вызове с тем же <code>idempotency_key</code> возвращается сохранённый результат без вызова <code>handler_fn</code>. Если предыдущий вызов завершился исключением, следующий вызов с тем же ключом должен повторить попытку.</p>",
     "initialCode": "class IdempotentPaymentHandler:\n    def __init__(self):\n        pass\n    def process_payment(self, idempotency_key: str, amount: int, handler_fn):\n        # Ошибка: всегда вызывает handler_fn повторно\n        return handler_fn(amount)",
     "solution": "class IdempotentPaymentHandler:\n    def __init__(self):\n        self.storage = {}\n    def process_payment(self, idempotency_key: str, amount: int, handler_fn):\n        if idempotency_key in self.storage:\n            return self.storage[idempotency_key]\n        result = handler_fn(amount)\n        self.storage[idempotency_key] = result\n        return result",
     "hint": "Шаг 1: Проверьте наличие idempotency_key в словаре сохранённых ответов. Шаг 2: Если ключ найден, верните сохранённое значение без выполнения обработчика. Шаг 3: Если ключа нет, вызовите handler_fn(amount) и запишите результат в хранилище только при успешном завершении.",
@@ -1903,10 +1902,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему в API безопаснее собирать DTO по белому списку разрешённых полей (allowlist), а не удалять `password_hash` и `salt` из копии исходного словаря (denylist)?",
-      "Как вычислить `display_name`, если `username` равен `None` или пустой строке, и как безопасно извлечь префикс из `email`, если в нём вдруг нет символа `'@'`?",
-      "Сформируй новый словарь ровно с четырьмя ключами: `'id'`, `'username'`, `'email'` и `'display_name'`, не мутируя входной `entity`.",
-      "Проверь, что ни `password_hash`, ни `salt`, ни любые дополнительные внутренние поля из `entity` не попадают в возвращаемый DTO."
+      "Почему собирать DTO ответа по белому списку (allowlist) безопаснее, чем удалять `password_hash` и `salt` из копии словаря?",
+      "Как вычислить `display_name`, если `username` пустой или `None`, а `email` может не содержать `@`?",
+      "Почему `to_user_dto` не должна мутировать исходный словарь `entity`?"
     ]
   },
   {
