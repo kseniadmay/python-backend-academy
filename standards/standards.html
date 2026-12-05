@@ -74472,7 +74472,7 @@ function sanitizeTechInterviewState(raw){
   const def = getDefaultTechInterviewState();
   const s = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? Object.assign({}, def, raw) : def;
   s.activeMode = (s.activeMode === 'tech') ? 'tech' : 'hr';
-  s.subView = (s.subView === 'cards' || s.subView === 'lesson') ? s.subView : (s.subView === 'notes' ? 'lesson' : 'path');
+  s.subView = (s.subView === 'cards' || s.subView === 'lesson' || s.subView === 'srs') ? s.subView : (s.subView === 'notes' ? 'lesson' : 'path');
   const validStageIds = ['all', 'weak'].concat(TECH_INTERVIEW_STAGES.map(st => st.id));
   if(!validStageIds.includes(s.selectedStageId)) s.selectedStageId = 'all';
   const stageOnlyIds = TECH_INTERVIEW_STAGES.map(st => st.id);
@@ -79211,7 +79211,7 @@ function viewMockInterview(){
   const curTab = mockInterviewState.tab || 'hr';
   const curHrSub = mockInterviewState.hrSubTab || 'path';
   const isWideMock = (curTab === 'live') || (curTab === 'star') || (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
-  const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards'))
+  const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards' || techInterviewState.subView === 'srs'))
     ? techInterviewState.subView
     : 'path';
   const isCanvasRouteMock = (curTab === 'live') || ((curTab === 'hr') && ((tiActive && (tiSubView === 'path' || tiSubView === 'lesson' || tiSubView === 'cards')) || (!tiActive && ['path', 'notes', 'tasks'].includes(curHrSub))));
