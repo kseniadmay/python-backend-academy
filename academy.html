@@ -45902,6 +45902,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     color: var(--ink-muted);
     white-space: nowrap;
   }
+  .pro-chapter-box.route-stage-card .route-stage-card__title,
   .pro-chapter-box.route-stage-card.is-open .route-stage-card__title,
   .pro-chapter-box.route-stage-card.pro-chapter-box--active .route-stage-card__title {
     font-size: 1.06rem !important;
@@ -46314,9 +46315,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
 
   /* S3: мягкое стекло + микро-линия прогресса (2px) по нижней кромке свёрнутой карточки этапа */
-  .pro-chapter-box.route-stage-card:not(.is-open) {
-    overflow: hidden !important;
-  }
+  /* .pro-chapter-box.route-stage-card:not(.is-open) overflow removed (cards always open) */
   .route-stage-card__edge-bar {
     position: absolute;
     left: 0;
@@ -46339,11 +46338,11 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     background-size: 100cqw 100%;
     background-position: left top;
   }
-  .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill {
+  .pro-chapter-box.route-stage-card.pro-chapter-box--completed .route-stage-card__edge-fill {
     background: #34d399;
   }
-  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill,
-  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed:not(.is-open) .route-stage-card__edge-fill {
+  html:not([data-theme="dark"]) .pro-chapter-box.route-stage-card.pro-chapter-box--completed .route-stage-card__edge-fill,
+  html[data-theme="light"] .pro-chapter-box.route-stage-card.pro-chapter-box--completed .route-stage-card__edge-fill {
     background: #6d28d9;
   }
 
@@ -46404,9 +46403,7 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       font-size: 0.74rem !important;
       white-space: nowrap !important;
     }
-    .pro-chapter-box.route-stage-card .route-stage-card__header {
-      padding: 13px 16px !important;
-    }
+    .pro-chapter-box.route-stage-card .route-stage-card__header,
     .pro-chapter-box.route-stage-card.is-open .route-stage-card__header {
       padding: 16px 16px 14px !important;
     }
@@ -89934,16 +89931,16 @@ document.addEventListener('click', async function(e){
   // Pro Mode chapter expand/collapse toggle
 
   function openRouteCardLastDone(card){
-  if(!card) return false;
-  const list = card.querySelector('.pro-lesson-list');
-  if(!list) return false;
-  const doneItems = [...list.querySelectorAll('.route-sub-item--done, .route-sub-item.is-done, .pro-lesson-row--completed:not([data-toggle-route-sub])')];
-  const target = doneItems.length
-    ? doneItems[doneItems.length - 1]
-    : list.querySelector('.route-sub-item, .pro-lesson-row:not([data-toggle-route-sub])');
-  if(target){ target.click(); return true; }
-  return false;
-}
+    if(!card) return false;
+    const list = card.querySelector('.pro-lesson-list');
+    if(!list) return false;
+    const doneItems = [...list.querySelectorAll('.route-sub-row--done, .pro-lesson-row--completed:not([data-toggle-route-sub])')];
+    const target = doneItems.length
+      ? doneItems[doneItems.length - 1]
+      : list.querySelector('.route-sub-row, .pro-lesson-row:not([data-toggle-route-sub])');
+    if(target){ target.click(); return true; }
+    return false;
+  }
 
 const togChap = e.target.closest('[data-toggle-chapter]');
   if(togChap && !e.target.closest('[data-unit-id]')){
@@ -93808,17 +93805,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
   const toggleStageBtn = e.target.closest('[data-toggle-stage]');
   if(toggleStageBtn && !e.target.closest('[data-hr-path-open-cards], [data-hr-path-open-task], [data-hr-subtab], [data-hr-open-note], [data-mock-tab]')){
-    const stId = toggleStageBtn.getAttribute('data-toggle-stage');
     const card = toggleStageBtn.closest('.route-stage-card');
-    mockInterviewState.hrOpenStages = mockInterviewState.hrOpenStages || {};
-    const nextOpen = card ? !card.classList.contains('is-open') : !mockInterviewState.hrOpenStages[stId];
-    mockInterviewState.hrOpenStages[stId] = nextOpen;
-    if(card){
-      card.classList.toggle('is-open', nextOpen);
-      toggleStageBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    } else {
-      render();
-    }
+    openRouteCardLastDone(card);
     return;
   }
   if(e.target.closest('[data-toggle-inline-event-editor]')){
