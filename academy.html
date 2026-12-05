@@ -46918,14 +46918,13 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     color: #6d28d9;
   }
 
-/* Floating draggable & pinnable cheatsheet paragraph modal for Tech Interview IDE */
+/* Floating draggable & pinnable cheatsheet paragraph modal (DRY tokens) */
 .ti-cheat-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(2, 6, 23, 0.48);
+  background: rgba(2, 6, 23, 0.44);
   backdrop-filter: blur(2px);
-  display: block;
 }
 .ti-cheat-backdrop.is-pinned {
   background: transparent;
@@ -46940,27 +46939,27 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   min-height: 180px;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: var(--surface, #0f172a);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
-  color: var(--ink, #f8fafc);
+  border-radius: var(--r-lg, 16px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42);
+  color: var(--ink);
   pointer-events: auto;
   overflow: hidden;
   resize: both;
 }
 .ti-cheat-float.is-pinned {
-  border-color: rgba(16, 185, 129, 0.55);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  border-color: var(--emerald);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.36);
 }
 .ti-cheat-float__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px 10px 14px;
-  background: rgba(16, 185, 129, 0.10);
-  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.10));
+  padding: 12px 12px 11px 16px;
+  background: var(--emerald-soft);
+  border-bottom: 1px solid var(--line);
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -46977,17 +46976,19 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #34d399;
-  margin-bottom: 2px;
+  color: var(--emerald);
+  margin-bottom: 3px;
 }
 .ti-cheat-float__title {
-  font-size: 0.94rem;
+  font-family: var(--font-d);
+  font-size: 0.96rem;
   font-weight: 800;
-  line-height: 1.25;
-  color: var(--ink, #f8fafc);
-  white-space: nowrap;
+  line-height: 1.3;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .ti-cheat-float__actions {
   display: flex;
@@ -46995,86 +46996,37 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   gap: 6px;
   flex-shrink: 0;
 }
-.ti-cheat-float__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.ti-cheat-float__pin {
+  width: auto !important;
+  padding: 0 10px !important;
   gap: 5px;
-  height: 30px;
-  padding: 0 9px;
-  border-radius: 8px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ink, #f8fafc);
   font-size: 0.76rem;
   font-weight: 700;
-  cursor: pointer;
-}
-.ti-cheat-float__btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-.ti-cheat-float__btn.is-pinned {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(16, 185, 129, 0.55);
-  color: #6ee7b7;
 }
 .ti-cheat-float__body {
-  padding: 14px 16px 16px;
+  padding: 16px 18px 18px;
   overflow-y: auto;
   font-size: 0.92rem;
-  line-height: 1.58;
-  color: var(--ink, #e2e8f0);
+  line-height: 1.62;
+  color: var(--ink-soft);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.ti-cheat-float__body::-webkit-scrollbar {
+  width: 6px;
+}
+.ti-cheat-float__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ti-cheat-float__body::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
 }
 .ti-cheat-float__body p {
   margin: 0 0 10px;
 }
 .ti-cheat-float__body p:last-child {
   margin-bottom: 0;
-}
-html:not([data-theme="dark"]) .ti-cheat-float,
-html[data-theme="light"] .ti-cheat-float {
-  background: #ffffff;
-  border-color: rgba(124, 58, 237, 0.26);
-  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.20);
-  color: #0f172a;
-}
-html:not([data-theme="dark"]) .ti-cheat-float.is-pinned,
-html[data-theme="light"] .ti-cheat-float.is-pinned {
-  border-color: rgba(124, 58, 237, 0.52);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
-}
-html:not([data-theme="dark"]) .ti-cheat-float__header,
-html[data-theme="light"] .ti-cheat-float__header {
-  background: rgba(124, 58, 237, 0.08);
-  border-bottom-color: rgba(15, 23, 42, 0.10);
-}
-html:not([data-theme="dark"]) .ti-cheat-float__kicker,
-html[data-theme="light"] .ti-cheat-float__kicker {
-  color: #6d28d9;
-}
-html:not([data-theme="dark"]) .ti-cheat-float__title,
-html[data-theme="light"] .ti-cheat-float__title {
-  color: #0f172a;
-}
-html:not([data-theme="dark"]) .ti-cheat-float__btn,
-html[data-theme="light"] .ti-cheat-float__btn {
-  background: rgba(15, 23, 42, 0.05);
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #0f172a;
-}
-html:not([data-theme="dark"]) .ti-cheat-float__btn:hover,
-html[data-theme="light"] .ti-cheat-float__btn:hover {
-  background: rgba(15, 23, 42, 0.10);
-}
-html:not([data-theme="dark"]) .ti-cheat-float__btn.is-pinned,
-html[data-theme="light"] .ti-cheat-float__btn.is-pinned {
-  background: rgba(124, 58, 237, 0.16);
-  border-color: rgba(124, 58, 237, 0.48);
-  color: #5b21b6;
-}
-html:not([data-theme="dark"]) .ti-cheat-float__body,
-html[data-theme="light"] .ti-cheat-float__body {
-  color: #1e293b;
 }
 
   .ti-ide-icon-badge {
@@ -65048,10 +65000,13 @@ function openTechCheatModal(stageId, theoryIdx){
         <div class="ti-cheat-float__title">${escapeHtmlStr(item.title || '')}</div>
       </div>
       <div class="ti-cheat-float__actions">
-        <button type="button" class="ti-cheat-float__btn ${mem.pinned ? 'is-pinned' : ''}" data-ti-cheat-pin="1" title="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}">
-          <span>${mem.pinned ? '📌 Закреплено' : '📌 Закрепить'}</span>
+        <button type="button" class="ti-ide-icon-chip ti-cheat-float__pin ${mem.pinned ? 'is-active' : ''}" data-ti-cheat-pin="1" title="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          <span data-ti-pin-label="1">${mem.pinned ? 'Закреплено' : 'Закрепить'}</span>
         </button>
-        <button type="button" class="ti-cheat-float__btn" data-ti-cheat-close="1" title="Закрыть" aria-label="Закрыть">✕</button>
+        <button type="button" class="ti-ide-icon-chip" data-ti-cheat-close="1" title="Закрыть" aria-label="Закрыть">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
     </div>
     <div class="ti-cheat-float__body lesson-theory">${bodyFormatted}</div>
@@ -65081,9 +65036,10 @@ function openTechCheatModal(stageId, theoryIdx){
     mem.pinned = !mem.pinned;
     backdrop.classList.toggle('is-pinned', mem.pinned);
     panel.classList.toggle('is-pinned', mem.pinned);
-    pinBtn.classList.toggle('is-pinned', mem.pinned);
+    pinBtn.classList.toggle('is-active', mem.pinned);
     pinBtn.title = mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора';
-    pinBtn.innerHTML = `<span>${mem.pinned ? '📌 Закреплено' : '📌 Закрепить'}</span>`;
+    const lbl = pinBtn.querySelector('[data-ti-pin-label]');
+    if(lbl) lbl.textContent = mem.pinned ? 'Закреплено' : 'Закрепить';
   });
 
   closeBtn.addEventListener('click', (ev) => {
