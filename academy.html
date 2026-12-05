@@ -75077,11 +75077,11 @@ function buildMockProPathHTML(cfg){
 
 const TECH_STAGE_TASK_IDS = {
   project_defense: [],
-  python_core: [262, 258, 164, 723, 327, 734, 249, 320, 1121, 1162, 1122],
-  sql_postgres: [504, 129, 517, 527, 555, 115, 196, 106, 970, 537],
-  fastapi_pydantic: [913, 278, 78, 33, 382, 909, 1324, 112, 387, 144, 122, 1303, 905, 389],
-  sqlalchemy_alembic: [342, 324, 133, 230, 328, 575, 512, 572, 438],
-  pytest_docker_git: [353, 388, 68, 355, 351, 362, 3, 131, 1450]
+  python_core: [262, 258, 164, 723, 327, 734, 249, 320, 1121, 1162, 1120, 1103, 1101, 1122],
+  sql_postgres: [503, 129, 508, 504, 517, 519, 59, 527, 555, 115, 543, 196, 550, 106, 514, 970, 537],
+  fastapi_pydantic: [913, 273, 278, 78, 33, 907, 1324, 906, 383, 382, 905, 909, 112, 389, 956, 387, 1310, 144, 1303, 122],
+  sqlalchemy_alembic: [342, 324, 25, 116, 133, 230, 328, 575, 512, 572, 152, 438],
+  pytest_docker_git: [353, 388, 351, 68, 355, 357, 362, 3, 111, 131, 1450, 192]
 };
 
 const TECH_STAGE_TASK_TITLES = {
@@ -75127,7 +75127,29 @@ const TECH_STAGE_TASK_TITLES = {
   362: 'Протестируйте асинхронный сервис с помощью unittest.mock.AsyncMock',
   3: 'Напишите production Dockerfile для Python приложения',
   131: 'Настройте Healthcheck для базы данных в Docker Compose',
-  1450: 'Классификатор стратегии слияния веток Git'
+  1450: 'Классификатор стратегии слияния веток Git',
+  1120: 'Дедупликация потока данных с сохранением порядка за O(N) времени',
+  1103: 'Устойчивая сортировка событий с сохранением порядка поступления',
+  1101: 'Починка многоуровневой сортировки пользователей с разнонаправленным порядком',
+  273: 'Реализуйте асинхронную загрузку данных с помощью asyncio.gather',
+  503: 'Исправьте перепутанные условия в WHERE и HAVING для отчёта по продажам',
+  508: 'Найдите товары без продаж за период через Anti-Join',
+  59: 'Используйте оконную функцию ROW_NUMBER() с PARTITION BY',
+  519: 'Рассчитайте воронку заказов по каналам через многошаговый CTE и NULLIF',
+  514: 'Реализуйте условный UPSERT остатков товара по версии времени',
+  550: 'Проверьте матрицу аномалий изоляции SQL Standard vs PostgreSQL MVCC',
+  543: 'Настройте частичный уникальный индекс для Soft Delete аккаунтов',
+  907: 'Реализуйте MiniAPIRouter с prefix, tags и вложенным include_router',
+  906: 'Обработчик контракта REST статус-кодов: 201, 204, 404, 409 и 422',
+  383: 'Реализуйте частичное обновление ресурса (PATCH)',
+  956: 'Реализуйте ротацию пары Access + Refresh с reuse detection по jti и family_id',
+  1310: 'Гарантия идемпотентности платежей по Idempotency-Key',
+  25: 'Опишите интерфейс UserRepository с get_by_id и save',
+  152: 'Реализуйте фильтрацию, сортировку и пагинацию в SQLAlchemy 2.0',
+  116: 'Реализуйте SqlAlchemyUserRepository с реальной БД',
+  357: 'Замокайте внешний HTTP-клиент через unittest.mock.patch по месту использования',
+  111: 'Оптимизируйте размер образа через multi-stage сборку',
+  192: 'Напишите workflow GitHub Actions: линтеры + тесты pytest'
 };
 
 const TECH_STAGE_TASK_TOPICS = {
@@ -75189,7 +75211,29 @@ const TECH_STAGE_TASK_TOPICS = {
   133: 'Unit of Work',
   230: 'Транзакции и rollback',
   512: 'Миграция ALTER TABLE',
-  572: 'Аудитор DDL-миграций'
+  572: 'Аудитор DDL-миграций',
+  1120: 'Дедупликация за O(N)',
+  1103: 'Устойчивая сортировка',
+  1101: 'Многоуровневая сортировка',
+  273: 'asyncio.gather',
+  503: 'WHERE vs HAVING',
+  508: 'Anti-Join за период',
+  59: 'ROW_NUMBER() OVER',
+  519: 'Многошаговый CTE и NULLIF',
+  514: 'Условный UPSERT',
+  550: 'Изоляция и MVCC',
+  543: 'Уникальный индекс Soft Delete',
+  907: 'APIRouter и include_router',
+  906: 'REST статус-коды',
+  383: 'Частичный PATCH',
+  956: 'Ротация Refresh-токенов',
+  1310: 'Idempotency-Key',
+  25: 'Интерфейс Repository',
+  152: 'Пагинация SQLAlchemy 2.0',
+  116: 'SQLAlchemy Repository',
+  357: 'mock.patch по месту',
+  111: 'Multi-stage Dockerfile',
+  192: 'GitHub Actions CI'
 };
 
 function isTechIdeTaskSolved(tid){
@@ -75234,41 +75278,41 @@ const TECH_STAGE_LESSON_PLAN = {
     { cards: ['ti-py-7'], tasks: [734] },
     { cards: ['ti-py-8'], tasks: [] },
     { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] },
-    { cards: ['ti-py-11'], tasks: [1122] }
+    { cards: ['ti-py-11'], tasks: [1120, 1103, 1101, 1122] }
   ],
   sql_postgres: [
-    { cards: ['ti-sql-2'], tasks: [129] },
-    { cards: ['ti-sql-1'], tasks: [504] },
-    { cards: ['ti-sql-3', 'tech_sql_not_in_null'], tasks: [517] },
-    { cards: ['tech_sql_window_functions'], tasks: [527] },
-    { cards: ['ti-sql-4', 'ti-sql-5', 'tech_sql_partial_index'], tasks: [555, 115, 196] },
-    { cards: ['ti-sql-6'], tasks: [] },
-    { cards: ['ti-case-1', 'ti-case-2', 'ti-case-3'], tasks: [106] },
+    { cards: ['ti-sql-2'], tasks: [503, 129] },
+    { cards: ['ti-sql-1'], tasks: [508, 504] },
+    { cards: ['ti-sql-3', 'tech_sql_not_in_null'], tasks: [517, 519] },
+    { cards: ['tech_sql_window_functions'], tasks: [59, 527] },
+    { cards: ['ti-sql-4', 'ti-sql-5', 'tech_sql_partial_index'], tasks: [555, 115, 543, 196] },
+    { cards: ['ti-sql-6'], tasks: [550] },
+    { cards: ['ti-case-1', 'ti-case-2', 'ti-case-3'], tasks: [106, 514] },
     { cards: ['ti-sql-9'], tasks: [970] },
     { cards: ['ti-sql-10'], tasks: [537] }
   ],
   fastapi_pydantic: [
-    { cards: ['ti-fa-1'], tasks: [913, 278] },
+    { cards: ['ti-fa-1'], tasks: [913, 273, 278] },
     { cards: ['ti-fa-2'], tasks: [78] },
-    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 382, 1324, 905, 909] },
-    { cards: ['tech_fastapi_jwt_refresh', 'ti-fa-10'], tasks: [112, 389] },
-    { cards: ['ti-case-5'], tasks: [387] },
+    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 907, 1324, 906, 383, 382, 905, 909] },
+    { cards: ['tech_fastapi_jwt_refresh', 'ti-fa-10'], tasks: [112, 389, 956] },
+    { cards: ['ti-case-5'], tasks: [387, 1310] },
     { cards: ['ti-fa-8'], tasks: [144, 1303] },
     { cards: ['ti-fa-9'], tasks: [122] }
   ],
   sqlalchemy_alembic: [
     { cards: ['ti-sa-1'], tasks: [342] },
     { cards: ['ti-sa-2'], tasks: [324] },
-    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [133, 230] },
+    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [25, 116, 133, 230] },
     { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [328, 575, 512, 572] },
-    { cards: ['ti-case-4'], tasks: [438] },
+    { cards: ['ti-case-4'], tasks: [152, 438] },
     { cards: ['ti-case-6'], tasks: [] }
   ],
   pytest_docker_git: [
     { cards: ['ti-pdg-1', 'ti-pdg-2', 'ti-pdg-3'], tasks: [353, 388] },
-    { cards: ['ti-pdg-7', 'ti-pdg-8'], tasks: [68, 355, 351, 362] },
-    { cards: ['ti-pdg-4', 'ti-pdg-5'], tasks: [3, 131] },
-    { cards: ['ti-pdg-6'], tasks: [1450] }
+    { cards: ['ti-pdg-7', 'ti-pdg-8'], tasks: [351, 68, 355, 357, 362] },
+    { cards: ['ti-pdg-4', 'ti-pdg-5'], tasks: [3, 111, 131] },
+    { cards: ['ti-pdg-6'], tasks: [1450, 192] }
   ]
 };
 
