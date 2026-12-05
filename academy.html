@@ -46850,6 +46850,43 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     padding-top: 12px;
     border-top: 1px solid var(--line);
   }
+  .ti-ide-tools-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ide-note-focus-step {
+    padding: 14px 14px !important;
+    margin: 8px -6px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.07);
+    border: 1px solid rgba(16, 185, 129, 0.34) !important;
+    scroll-margin-top: 16px;
+  }
+  html:not([data-theme="dark"]) .ide-note-focus-step,
+  html[data-theme="light"] .ide-note-focus-step {
+    background: rgba(124, 58, 237, 0.06);
+    border-color: rgba(124, 58, 237, 0.28) !important;
+  }
+  .ide-note-focus-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    vertical-align: middle;
+  }
+  html:not([data-theme="dark"]) .ide-note-focus-badge,
+  html[data-theme="light"] .ide-note-focus-badge {
+    background: rgba(124, 58, 237, 0.12);
+    color: #5b21b6;
+  }
   .ti-ide-editor-frame {
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -64561,28 +64598,88 @@ function getPracticeSrsStats(domainFilter){
 }
 window.getPracticeSrsStats = getPracticeSrsStats;
 
+function findMatchingNoteStepIndices(noteObj, signalTextBags, maxCount){
+  const steps = (noteObj && Array.isArray(noteObj.steps)) ? noteObj.steps : [];
+  if(steps.length <= 1 || !Array.isArray(signalTextBags) || signalTextBags.length === 0) return [];
+  if(typeof extractSmartMatchTokens !== 'function') return [];
+
+  const limit = Math.max(1, Number(maxCount) || 2);
+  const stepCorpus = steps.map((st, idx) => ({
+    idx,
+    titleTokens: new Set(extractSmartMatchTokens(st.pureTitle || st.title || '')),
+    bodyTokens: new Set(extractSmartMatchTokens(st.html || ''))
+  }));
+
+  const stepTotals = new Array(steps.length).fill(0);
+  const focusStepsSet = new Set();
+  signalTextBags.forEach(bag => {
+    const tokens = extractSmartMatchTokens(bag);
+    if(tokens.length === 0) return;
+    let bestIdx = -1;
+    let bestScore = 0;
+    stepCorpus.forEach(sc => {
+      let score = 0;
+      tokens.forEach(tok => {
+        if(sc.titleTokens.has(tok)) score += 3.0;
+        else if(sc.bodyTokens.has(tok)) score += 1.0;
+      });
+      stepTotals[sc.idx] += score;
+      if(score > bestScore){
+        bestScore = score;
+        bestIdx = sc.idx;
+      }
+    });
+    if(bestIdx >= 0 && bestScore >= 2.0){
+      focusStepsSet.add(bestIdx);
+    }
+  });
+
+  if(focusStepsSet.size > limit){
+    const ranked = Array.from(focusStepsSet).sort((a, b) => stepTotals[b] - stepTotals[a]).slice(0, limit);
+    focusStepsSet.clear();
+    ranked.forEach(i => focusStepsSet.add(i));
+  }
+  return Array.from(focusStepsSet).sort((a, b) => a - b);
+}
+window.findMatchingNoteStepIndices = findMatchingNoteStepIndices;
+
 function openIdeNoteModal(noteId, taskId){
   const noteObj = (typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[noteId]) ? ALL_NOTES_COMBINED[noteId] : null;
   if(!noteObj) return;
 
-  // Mark usedHelp in active IDE session without resetting editor code!
-  if(typeof practiceReviewState === 'object' && practiceReviewState && practiceReviewState.active){
-    practiceReviewState.usedHelp = true;
-  } else if(typeof pySkillViewState === 'object' && pySkillViewState && pySkillViewState.tab === 'code'){
-    pySkillViewState.usedHelp = true;
-  } else if(typeof practiceHubState === 'object' && practiceHubState){
-    practiceHubState.usedHelp = true;
+  // Mark usedHelp in active regular IDE session without resetting editor code!
+  const isTechLesson = (typeof techInterviewState === 'object' && techInterviewState && techInterviewState.subView === 'lesson');
+  if(!isTechLesson){
+    if(typeof practiceReviewState === 'object' && practiceReviewState && practiceReviewState.active){
+      practiceReviewState.usedHelp = true;
+    } else if(typeof pySkillViewState === 'object' && pySkillViewState && pySkillViewState.tab === 'code'){
+      pySkillViewState.usedHelp = true;
+    } else if(typeof practiceHubState === 'object' && practiceHubState){
+      practiceHubState.usedHelp = true;
+    }
   }
 
   const existing = document.getElementById('ide-note-modal');
   if(existing) existing.remove();
 
-  const stepsHTML = (noteObj.steps || []).map((st, idx) => `
-    <div style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
-      <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${noteObj.steps.length}</div>
-      <div class="lesson-theory">${st.html || ''}</div>
-    </div>
-  `).join('');
+  let focusStepIdx = -1;
+  if(taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[Number(taskId)]){
+    const tObj = IDE_TASKS_BY_ID[Number(taskId)];
+    const aspectsStr = Array.isArray(tObj.aspects) ? tObj.aspects.join(' ') : '';
+    const taskBag = [tObj.title || tObj.name || '', tObj.desc || tObj.prompt || '', aspectsStr].join(' ');
+    const matched = findMatchingNoteStepIndices(noteObj, [taskBag], 1);
+    if(matched.length > 0) focusStepIdx = matched[0];
+  }
+
+  const stepsHTML = (noteObj.steps || []).map((st, idx) => {
+    const isFocus = (idx === focusStepIdx);
+    return `
+      <div ${isFocus ? 'id="ide-note-modal-focus-step" class="ide-note-focus-step"' : ''} style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
+        <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${noteObj.steps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
+        <div class="lesson-theory">${st.html || ''}</div>
+      </div>
+    `;
+  }).join('');
 
   const modal = document.createElement('div');
   modal.id = 'ide-note-modal';
@@ -64607,6 +64704,15 @@ function openIdeNoteModal(noteId, taskId){
     </div>
   `;
   document.body.appendChild(modal);
+
+  if(focusStepIdx >= 0){
+    requestAnimationFrame(() => {
+      const el = document.getElementById('ide-note-modal-focus-step');
+      if(el && typeof el.scrollIntoView === 'function'){
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(_e){}
+      }
+    });
+  }
 }
 window.openIdeNoteModal = openIdeNoteModal;
 
@@ -76575,6 +76681,7 @@ function renderTechInterviewLessonHTML(){
     const runOutput = isThisTaskRun ? (ti._ideRunOutput || '') : '';
     const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
     const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
+    const taskNoteId = (typeof getTaskCanonicalNoteId === 'function') ? getTaskCanonicalNoteId(task) : '';
 
     const tiMiniDrawerHTML = buildZenTerminalDrawerHTML({
       runStatus: runStatus,
@@ -76641,11 +76748,20 @@ function renderTechInterviewLessonHTML(){
             <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
             <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
             ${examplesHTML}
-            ${socraticHints.length > 0 ? `
+            ${(socraticHints.length > 0 || taskNoteId) ? `
               <div class="ti-ide-socrat-wrap">
-                <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-ide-hint="${task.id}" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
-                  Наставник Сократ (${hintLvl}/${socraticHints.length})
-                </button>
+                <div class="ti-ide-tools-row">
+                  ${socraticHints.length > 0 ? `
+                    <button type="button" class="btn btn-ghost ti-touch-btn" data-ti-ide-hint="${task.id}" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
+                      Наставник Сократ (${hintLvl}/${socraticHints.length})
+                    </button>
+                  ` : ''}
+                  ${taskNoteId ? `
+                    <button type="button" class="btn btn-ghost ti-touch-btn" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${task.id}" title="Открыть нужный параграф конспекта без потери кода" style="padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.78rem;font-weight:600;">
+                      📖 Конспект
+                    </button>
+                  ` : ''}
+                </div>
                 ${hintsHTML}
               </div>
             ` : ''}
@@ -83740,47 +83856,12 @@ function buildNoteRemediationContext(noteId, noteObj){
     if(tObj) signalTextBags.push(String(tObj.title || tObj.name || '') + ' ' + String(tObj.desc || tObj.prompt || ''));
   });
 
-  const steps = (noteObj && Array.isArray(noteObj.steps)) ? noteObj.steps : [];
-  const focusStepsSet = new Set();
-  if(steps.length > 1 && signalTextBags.length > 0){
-    const stepCorpus = steps.map((st, idx) => ({
-      idx,
-      titleTokens: new Set(extractSmartMatchTokens(st.pureTitle || st.title || '')),
-      bodyTokens: new Set(extractSmartMatchTokens(st.html || ''))
-    }));
-
-    const stepTotals = new Array(steps.length).fill(0);
-    signalTextBags.forEach(bag => {
-      const tokens = extractSmartMatchTokens(bag);
-      if(tokens.length === 0) return;
-      let bestIdx = -1;
-      let bestScore = 0;
-      stepCorpus.forEach(sc => {
-        let score = 0;
-        tokens.forEach(tok => {
-          if(sc.titleTokens.has(tok)) score += 3.0;
-          else if(sc.bodyTokens.has(tok)) score += 1.0;
-        });
-        stepTotals[sc.idx] += score;
-        if(score > bestScore){
-          bestScore = score;
-          bestIdx = sc.idx;
-        }
-      });
-      if(bestIdx >= 0 && bestScore >= 2.0){
-        focusStepsSet.add(bestIdx);
-      }
-    });
-
-    if(focusStepsSet.size > 2){
-      const ranked = Array.from(focusStepsSet).sort((a, b) => stepTotals[b] - stepTotals[a]).slice(0, 2);
-      focusStepsSet.clear();
-      ranked.forEach(i => focusStepsSet.add(i));
-    }
-  }
+  const focusSteps = (typeof findMatchingNoteStepIndices === 'function')
+    ? findMatchingNoteStepIndices(noteObj, signalTextBags, 2)
+    : [];
 
   return {
-    focusSteps: Array.from(focusStepsSet).sort((a, b) => a - b),
+    focusSteps: focusSteps,
     errorRatio: errorRatio,
     deckSize: deckSize
   };
