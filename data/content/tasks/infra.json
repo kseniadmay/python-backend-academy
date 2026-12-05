@@ -15,7 +15,7 @@
     "noteId": "К-182",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Multi-stage `Dockerfile` на `slim`-образе с `--no-cache-dir` и непривилегированным `USER appuser` кратно уменьшает размер образа и поверхность атаки в проде. На собеседовании часто спрашивают про порядок слоёв для кэширования зависимостей и роль `.dockerignore`.",
     "examples": [
       {
         "kind": "var",
@@ -25,10 +25,9 @@
       }
     ],
     "socraticSteps": [
-      "Зачем в production `Dockerfile` разделяют сборку на этап `builder` и финальный образ, и почему зависимости копируют до исходного кода?",
-      "Какие три обязательные меры безопасности и гигиены образа требуются в задании: флаг `pip`, пользователь и стартовая команда?",
-      "В этапе `builder` возьми `python:3.12-slim-bookworm AS builder`, поставь `poetry`, скопируй `pyproject.toml poetry.lock` и экспортируй `requirements.txt`. В финальном образе создай `appuser`, скопируй `requirements.txt` через `COPY --from=builder`, установи пакеты с `--no-cache-dir`, скопируй код, переключись на `USER appuser`, открой порт `8000` и задай `CMD` с `uvicorn main:app`.",
-      "Проверь, что в строке `dockerfile` явно указаны `AS builder`, `COPY --from=builder`, `--no-cache-dir`, `USER appuser`, `EXPOSE 8000` и `uvicorn main:app`."
+      "Зачем разделять production `Dockerfile` на этап `builder` и финальный runtime-образ?",
+      "Почему файл зависимостей копируют и устанавливают до `COPY . .`?",
+      "Зачем создавать и переключаться на непривилегированного пользователя `USER appuser` и передавать `--no-cache-dir` в `pip`?"
     ]
   },
   {
@@ -105,7 +104,7 @@
     "noteId": "К-207",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`@pytest.mark.parametrize` покрывает таблицу позитивных и граничных кейсов одной функцией и показывает в отчёте `pytest`, какой именно набор параметров упал. На собеседовании часто упоминают `pytest.param(..., id=...)` для читаемых имён кейсов.",
     "examples": [
       {
         "kind": "legacy",
@@ -115,10 +114,9 @@
       }
     ],
     "socraticSteps": [
-      "Как декоратор `@pytest.mark.parametrize` связывает имена параметров в строке `'input_val,expected'` с кортежами входных данных и аргументами тестовой функции?",
-      "Сформулируй оба условия валидности логина из задания: минимальная длина 4 символа и наличие исключительно букв (`isalpha()`).",
-      "Внутри `test_username_validator(input_val, expected)` вычисли булево выражение `len(input_val) >= 4 and input_val.isalpha()` и сравни его с `expected` через `assert`.",
-      "Проверь граничные случаи из списка: пустая строка `\"\"` и `\"123\"` должны давать `False`, а `\"admin\"` и `\"guest\"` — `True`."
+      "Как `@pytest.mark.parametrize` избавляет от копипасты при проверке граничных случаев одной функции?",
+      "Как имена параметров в первой строке декоратора связываются с аргументами тестовой функции?",
+      "Какие граничные значения логина обязательно должны попасть в таблицу кейсов (пустая строка, цифры, короткая строка, валидный логин)?"
     ]
   },
   {
@@ -163,7 +161,7 @@
     "noteId": "К-187",
     "taskType": "optimize",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Разделение `builder` и `runtime` стадий в `Dockerfile` оставляет компиляторы и сборочный кэш за бортом финального образа, ускоряя деплой и снижая риски безопасности. На собеседовании уточняют, как кэшировать `pip`/`poetry` в CI через BuildKit cache mounts.",
     "examples": [
       {
         "kind": "var",
@@ -250,14 +248,14 @@
     "desc": "<p><strong>Задание:</strong> Задайте в строковой переменной <code>compose_healthcheck</code> YAML-фрагмент сервиса <code>postgres</code> для <code>docker-compose.yml</code>.</p><ul><li>Образ: <code>postgres:16-alpine</code>.</li><li>Секция <code>healthcheck</code> с проверкой готовности через <code>pg_isready</code> (<code>test: [\"CMD-SHELL\", \"pg_isready -U user -d app_db\"]</code>) и параметрами <code>interval</code>, <code>timeout</code>, <code>retries</code>.</li></ul>",
     "initialCode": "compose_healthcheck = None",
     "solution": "# Настройте Healthcheck для базы данных в Docker Compose\ncompose_healthcheck = \"\"\"\npostgres:\n  image: postgres:16-alpine\n  healthcheck:\n    test: [\"CMD-SHELL\", \"pg_isready -U user -d app_db\"]\n    interval: 5s\n    timeout: 5s\n    retries: 5\n\"\"\"",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, `None`, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Опишите в строке compose_healthcheck YAML-секцию сервиса postgres с образом image: postgres:16-alpine.\n\nШаг 2: Добавьте блок healthcheck с командой test: [\"CMD-SHELL\", \"pg_isready -U user -d app_db\"].\n\nШаг 3: Задайте параметры периодичности проверки: interval, timeout и retries (например, 5s / 5s / 5).",
     "tests": "import ast as _ast\nassert \"compose_healthcheck\" in globals() and compose_healthcheck is not None, \"Переменная compose_healthcheck должна быть определена и не равна None\"\nassert isinstance(compose_healthcheck, str) and \"postgres\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'postgres'\"\nassert isinstance(compose_healthcheck, str) and \"image\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'image'\"\nassert isinstance(compose_healthcheck, str) and \"alpine\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'alpine'\"\nassert isinstance(compose_healthcheck, str) and \"healthcheck\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'healthcheck'\"\nassert isinstance(compose_healthcheck, str) and \"interval\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'interval'\"\nassert isinstance(compose_healthcheck, str) and \"timeout\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'timeout'\"\nassert isinstance(compose_healthcheck, str) and \"retries\".lower() in compose_healthcheck.lower(), \"Строка compose_healthcheck должна содержать ключевой элемент 'retries'\"",
     "code": "# Настройте Healthcheck для базы данных в Docker Compose\ncompose_healthcheck = \"\"\"\npostgres:\n  image: postgres:16-alpine\n  healthcheck:\n    test: [\"CMD-SHELL\", \"pg_isready -U user -d app_db\"]\n    interval: 5s\n    timeout: 5s\n    retries: 5\n\"\"\"",
     "skillId": "7.2.3",
     "noteId": "К-183",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`healthcheck` с `pg_isready` в паре с `depends_on: condition: service_healthy` гарантирует, что контейнер API стартует только после реальной готовности PostgreSQL принимать подключения. Без этого приложение падает при холодном старте на `Connection refused`.",
     "examples": [
       {
         "kind": "var",
@@ -267,10 +265,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему простого `depends_on: [postgres]` недостаточно в Docker Compose и зачем базе данных нужен блок `healthcheck`?",
-      "Какая стандартная утилита PostgreSQL внутри контейнера проверяет готовность СУБД принимать подключения?",
-      "Опиши в строке `compose_healthcheck` сервис `postgres` на образе `postgres:16-alpine` и секцию `healthcheck` с командой `pg_isready` и параметрами периодичности.",
-      "Убедись, что в YAML присутствуют ключи `postgres`, `image: postgres:16-alpine`, `healthcheck`, `test` (`CMD-SHELL`, `pg_isready ...`), `interval`, `timeout` и `retries`."
+      "Почему простого `depends_on: [postgres]` недостаточно в Docker Compose для надёжного старта API?",
+      "Какая встроенная утилита PostgreSQL проверяет реальную готовность БД принимать подключения?",
+      "Как параметры `interval`, `timeout` и `retries` определяют момент перехода контейнера в статус `healthy`?"
     ]
   },
   {
@@ -363,7 +360,7 @@
     "noteId": "К-192",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Автоматический CI-пайплайн в GitHub Actions на каждый `push` и `pull_request` блокирует попадание в `main` кода с ошибками линтера (`ruff`) и сломанными тестами (`pytest`). На собеседовании часто спрашивают про кэширование зависимостей и поднятие сервисного контейнера PostgreSQL в CI.",
     "examples": [
       {
         "kind": "var",
@@ -608,7 +605,7 @@
     "noteId": "К-207",
     "taskType": "edge",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`pytest.raises(ValueError, match=...)` проверяет одновременно и сам факт выброса исключения, и точность контракта сообщения об ошибке, исключая ложно-зелёные тесты. На собеседовании спрашивают, как проверить атрибуты пойманного исключения через `as exc_info`.",
     "examples": [
       {
         "kind": "legacy",
@@ -618,10 +615,9 @@
       }
     ],
     "socraticSteps": [
-      "Как в `pytest` проверить не только сам факт выброса исключения нужного типа, но и соответствие его текста ожидаемому шаблону?",
-      "Какой тип исключения и точный текст должна выбросить `divide_safe(a, b)` при `b == 0`?",
-      "В `divide_safe` проверь `if b == 0: raise ValueError('Деление на ноль запрещено')`, иначе верни `a / b`. В тесте оберни вызов `divide_safe(10, 0)` в контекстный менеджер `with pytest.raises(...)`.",
-      "Передай в `pytest.raises` оба параметра: класс `ValueError` и `match='Деление на ноль запрещено'`."
+      "Чем `with pytest.raises(ValueError, match=...)` надёжнее ручного `try / except ValueError: pass` в тесте?",
+      "Что произойдёт с тестом, если тестируемая функция НЕ выбросит исключение внутри `with pytest.raises(...)`?",
+      "Зачем проверять не только класс ошибки, но и шаблон сообщения через `match`?"
     ]
   },
   {
@@ -666,7 +662,7 @@
     "noteId": "К-207",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Генераторная фикстура с `yield` гарантирует выполнение teardown (`rollback` + `close`) даже при падении теста, сохраняя изоляцию БД между тестами. На собеседовании часто спрашивают про `scope` фикстур (`function` vs `session`) и риск утечки состояния.",
     "examples": [
       {
         "kind": "legacy",
@@ -676,10 +672,9 @@
       }
     ],
     "socraticSteps": [
-      "Как в фикстуре `pytest` гарантировать выполнение очистки (`rollback` и `close`) после теста — где ставится `yield`?",
-      "Какие начальные флаги нужны в `FakeDBConnection.__init__`, чтобы во время теста соединение считалось открытым (`closed = False`) и внутри транзакции (`in_tx = True`)?",
-      "Реализуй методы `rollback()` (`in_tx = False`) и `close()` (`closed = True`), в фикстуре `db_conn` создай соединение, отдай его через `yield conn`, а после `yield` вызови `conn.rollback()` и `conn.close()`.",
-      "В `test_connection_active_during_test(db_conn)` проверь через `assert`, что во время работы теста `db_conn.closed is False` и `db_conn.in_tx is True`."
+      "Как генераторная фикстура с `yield` разделяет фазы подготовки (`setup`) и гарантированной очистки (`teardown`)?",
+      "Что должно происходить с флагами `in_tx` и `closed` во время выполнения теста и после выхода из него?",
+      "Выполнится ли код после `yield`, если внутри самого теста упадёт `assert`?"
     ]
   },
   {
@@ -724,7 +719,7 @@
     "noteId": "К-207",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`monkeypatch.setenv` временно подменяет переменные окружения и автоматически откатывает их после теста, не загрязняя `os.environ` для остальных тестов. На собеседовании спрашивают, чем `monkeypatch` отличается от `unittest.mock.patch.dict`.",
     "examples": [
       {
         "kind": "legacy",
@@ -734,10 +729,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему в тестах опасно менять `os.environ` напрямую вместо использования встроенной фикстуры `monkeypatch`?",
-      "Какой метод `os` позволяет прочитать переменную окружения со значением по умолчанию, если она не задана?",
-      "Реализуй `get_api_dsn()`: прочитай `API_HOST` (дефолт `'localhost'`) и `API_PORT` (дефолт `'8000'`) через `os.getenv` и верни `f'https://{host}:{port}/v1'`.",
-      "В `test_get_api_dsn_custom_env(monkeypatch)` вызови `monkeypatch.setenv(...)` для `API_HOST` и `API_PORT` и проверь возвращаемый `get_api_dsn()` через `assert`."
+      "Почему прямая правка `os.environ` в тесте опасна для изоляции всего тестового прогона?",
+      "Как встроенная фикстура `monkeypatch.setenv(...)` гарантирует чистоту окружения после завершения теста?",
+      "Как `get_api_dsn()` должна вести себя, когда переменные `API_HOST` и `API_PORT` не заданы?"
     ]
   },
   {
@@ -775,14 +769,14 @@
     "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>fetch_currency_rate(currency: str) -&gt; float</code> и протестируйте её без реального сетевого запроса через <code>unittest.mock.patch</code>.</p><ul><li><code>fetch_currency_rate</code> открывает <code>https://api.example.com/rates/{currency}</code> через <code>urllib.request.urlopen(url, timeout=3)</code> и возвращает курс как <code>float</code>.</li><li>Подмените <code>urllib.request.urlopen</code> контекстным менеджером <code>with patch(...)</code> и <code>MagicMock</code>, вернув байты курса (например, <code>b\"92.50\"</code>), и проверьте результат и аргументы вызова через <code>assert_called_once_with</code>.</li></ul>",
     "initialCode": "import urllib.request\nfrom unittest.mock import patch, MagicMock\ndef fetch_currency_rate(currency: str) -> float:\n    pass",
     "solution": "# Замокайте внешний HTTP-клиент через unittest.mock.patch\nimport urllib.request\nfrom unittest.mock import patch, MagicMock\n\ndef fetch_currency_rate(currency: str) -> float:\n    url = f\"https://api.example.com/rates/{currency}\"\n    with urllib.request.urlopen(url, timeout=3) as response:\n        return float(response.read().decode(\"utf-8\"))\n\n# Патчим urllib.request.urlopen, чтобы тест не делал реальный сетевой запрос\nmock_response = MagicMock()\nmock_response.__enter__.return_value.read.return_value = b\"92.50\"\n\nwith patch(\"urllib.request.urlopen\", return_value=mock_response) as mock_Get:\n    rate = fetch_currency_rate(\"USD\")\n    assert rate == 92.5\n    mock_Get.assert_called_once_with(\"https://api.example.com/rates/USD\", timeout=3)\nprint(\"Курс из мока:\", rate)",
-    "hint": "Шаг 1: В fetch_currency_rate откройте запрос через urllib.request.urlopen с таймаутом, прочитайте JSON из тела ответа и верните float курса валюты. Шаг 2: Подготовьте мок-ответ mock_response через MagicMock, настроив __enter__ и байтовый вывод read(). Шаг 3: Замокайте 'urllib.request.urlopen' с помощью контекстного менеджера patch, выполните вызов и проверьте аргументы мока через assert_called_once_with.",
+    "hint": "Шаг 1: В fetch_currency_rate откройте URL https://api.example.com/rates/{currency} через urllib.request.urlopen(url, timeout=3), прочитайте байты response.read().decode('utf-8') и верните float.\n\nШаг 2: Подготовьте mock_response = MagicMock() и настройте mock_response.__enter__.return_value.read.return_value = b'92.50'.\n\nШаг 3: Подмените 'urllib.request.urlopen' через with patch(..., return_value=mock_response) as mock_get, вызовите fetch_currency_rate('USD') и проверьте вызов через assert_called_once_with.",
     "tests": "import ast as _ast\nassert \"fetch_currency_rate\" in globals() and callable(fetch_currency_rate), \"Функция fetch_currency_rate() должна быть определена\"\n_fn_nodes_fetch_currency_rate = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"fetch_currency_rate\"]\nassert _fn_nodes_fetch_currency_rate and not (len(_fn_nodes_fetch_currency_rate[0].body) == 1 and isinstance(_fn_nodes_fetch_currency_rate[0].body[0], _ast.Pass)), \"Реализуйте тело функции fetch_currency_rate() (сейчас там только pass)\"\nmock_response = MagicMock()\nmock_response.__enter__.return_value.read.return_value = b\"92.50\"\nwith patch(\"urllib.request.urlopen\", return_value=mock_response) as mock_Get:\n    rate = fetch_currency_rate(\"USD\")\n    assert rate == 92.5\n    mock_Get.assert_called_once_with(\"https://api.example.com/rates/USD\", timeout=3)\nprint(\"Курс из мока:\", rate)\nassert \"mock_response\" in globals(), \"Переменная mock_response должна быть вычислена\"",
     "code": "# Замокайте внешний HTTP-клиент через unittest.mock.patch\nimport urllib.request\nfrom unittest.mock import patch, MagicMock\n\ndef fetch_currency_rate(currency: str) -> float:\n    url = f\"https://api.example.com/rates/{currency}\"\n    with urllib.request.urlopen(url, timeout=3) as response:\n        return float(response.read().decode(\"utf-8\"))\n\n# Патчим urllib.request.urlopen, чтобы тест не делал реальный сетевой запрос\nmock_response = MagicMock()\nmock_response.__enter__.return_value.read.return_value = b\"92.50\"\n\nwith patch(\"urllib.request.urlopen\", return_value=mock_response) as mock_Get:\n    rate = fetch_currency_rate(\"USD\")\n    assert rate == 92.5\n    mock_Get.assert_called_once_with(\"https://api.example.com/rates/USD\", timeout=3)\nprint(\"Курс из мока:\", rate)",
     "skillId": "7.6.2",
     "noteId": "К-207",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Правило `unittest.mock.patch` — патчить объект строго по месту его использования (импорта), а не определения, иначе ссылка в тестируемом модуле останется прежней. На собеседовании часто просят объяснить разницу между `import urllib.request` и `from urllib.request import urlopen` при патчинге.",
     "examples": [
       {
         "kind": "legacy",
@@ -865,7 +859,7 @@
     "noteId": "К-208",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`AsyncMock(spec=...)` позволяет тестировать асинхронные сервисы без сетевых вызовов, страхует от опечаток в именах методов через `spec` и проверяет реальный `await` через `assert_awaited_once_with`. На собеседовании спрашивают, почему обычный `MagicMock` падает с `TypeError` на `await`.",
     "examples": [
       {
         "kind": "call",
@@ -875,10 +869,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему обычный `MagicMock` не подходит для подмены `async def charge(...)` — какая ошибка возникнет при попытке сделать `await` на обычном моке?",
-      "Какой класс из `unittest.mock` создаёт мок с асинхронными методами и каким параметром (`spec=...`) фиксируют его соответствие интерфейсу `PaymentGateway`?",
-      "В `checkout_order(gateway, user_id, amount)` вызови `await gateway.charge(user_id=user_id, amount=amount)` и верни `resp['transaction_id']`. В `main()` создай `AsyncMock(spec=PaymentGateway)` и задай `return_value = {'transaction_id': 'tx_async_777'}`.",
-      "Убедись, что в `main()` проверен результат через `assert`, а сам вызов подтверждён через `mock_gateway.charge.assert_awaited_once_with(user_id=10, amount=1500)`, и вызван `asyncio.run(main())`."
+      "Почему обычный `MagicMock` ломается при попытке сделать `await` на замоканном асинхронном методе?",
+      "Зачем передавать `spec=PaymentGateway` при создании `AsyncMock`?",
+      "Чем `assert_awaited_once_with(...)` полезнее обычного `assert_called_once_with(...)` для корутин?"
     ]
   },
   {
@@ -1123,10 +1116,9 @@
     "hint": "Шаг 1: Как представить отношение достижимости в DAG коммитов? Если коммит A достижим из B по стрелкам родителей, что это означает с точки зрения истории ветки?\nШаг 2: В каком случае возможен fast-forward? Должен ли текущий target_head быть предком вливаемого source_head?\nШаг 3: Что делать, если ни одна ветка не является предком другой? Какая стратегия используется для объединения независимых линий разработки?",
     "initialCode": "def classify_merge_strategy(dag: dict[str, list[str]], target_head: str, source_head: str) -> str:\n    # TODO: определите стратегию слияния коммитов\n    pass\n",
     "socraticSteps": [
-      "Как проверить в графе коммитов (DAG), является ли один коммит предком другого, двигаясь от коммита назад к его родителям?",
-      "Что нужно проверить в самом начале функции, если `target_head` или `source_head` отсутствуют в `dag`, или если они совпадают?",
-      "Напиши вспомогательный обход BFS/DFS `get_ancestors_inclusive(start)`, возвращающий множество всех достижимых предков коммита (включая его самого). Если `source_head` среди предков `target_head` — это `UP_TO_DATE`; если `target_head` среди предков `source_head` — `FAST_FORWARD`; иначе — `THREE_WAY`.",
-      "Проверь, что при отсутствии любого из коммитов в `dag` выбрасывается `ValueError('Commit not found in DAG')`, а при обходе родителей используется `visited`, чтобы не зацикливаться на merge-коммитах с двумя родителями."
+      "Как в графе коммитов (DAG) проверить, является ли одна ветка предком другой, двигаясь по ссылкам на родителей?",
+      "В чём принципиальная разница между `UP_TO_DATE`, `FAST_FORWARD` и `THREE_WAY` слиянием по достижимости вершин?",
+      "Зачем при обходе предков хранить множество `visited` (подумай про merge-коммиты с двумя родителями)?"
     ],
     "tests": "dag = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'c4': ['c1']}\nassert classify_merge_strategy(dag, 'c3', 'c2') == 'UP_TO_DATE'\nassert classify_merge_strategy(dag, 'c2', 'c3') == 'FAST_FORWARD'\nassert classify_merge_strategy(dag, 'c3', 'c4') == 'THREE_WAY'\nassert classify_merge_strategy(dag, 'c1', 'c1') == 'UP_TO_DATE'\n\ntry:\n    classify_merge_strategy(dag, 'c1', 'c99')\n    assert False, 'Expected ValueError for missing source commit'\nexcept ValueError as e:\n    assert 'Commit not found in DAG' in str(e)\n\ntry:\n    classify_merge_strategy(dag, 'c99', 'c1')\n    assert False, 'Expected ValueError for missing target commit'\nexcept ValueError as e:\n    assert 'Commit not found in DAG' in str(e)",
     "skillId": "7.1.1",

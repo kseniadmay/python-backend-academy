@@ -73257,7 +73257,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         "title": "Ловушки NULL: COUNT, NOT IN и NOT EXISTS",
-        "detail": "При подсчёте связей после `LEFT JOIN` используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`. В выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк — заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\n❌ Подход Junior: считает связи через `COUNT(*)` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: считает `COUNT(right.id)` и применяет `NOT EXISTS` для анти-джойна."
+        "detail": "При подсчёте связей после `LEFT JOIN` используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`. В выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк — заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\nСложные воронки разбивают на многошаговые `CTE` (`WITH a AS (...), b AS (...)`), защищают деление на ноль через `NULLIF(den, 0)` и умножают на `100.0` для вещественного деления.\n\n❌ Подход Junior: считает связи через `COUNT(*)` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: считает `COUNT(right.id)` и применяет `NOT EXISTS` для анти-джойна."
       },
       {
         "title": "Оконные функции ROW_NUMBER, RANK и DENSE_RANK",
@@ -73265,15 +73265,15 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         "title": "Составные и частичные индексы, EXPLAIN (ANALYZE, BUFFERS)",
-        "detail": "Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = 'test@example.com';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`. Флаг `VERBOSE` (`EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`) дополнительно показывает выходные колонки и квалифицированные имена таблиц.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`."
+        "detail": "Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = 'test@example.com';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`. Флаг `VERBOSE` (`EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`) дополнительно показывает выходные колонки и квалифицированные имена таблиц.\n\nДля Soft Delete применяют частичный уникальный индекс `CREATE UNIQUE INDEX ... ON users(email) WHERE deleted_at IS NULL` (обычный `UNIQUE(email, deleted_at)` не работает из-за `NULL != NULL`).\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`."
       },
       {
         "title": "Транзакции, MVCC и уровни изоляции",
-        "detail": "По умолчанию в PostgreSQL работает уровень изоляции `Read Committed` поверх `MVCC`: читатели не блокируют писателей, но два параллельных запроса видят один и тот же снимок данных и могут создать гонку (овербукинг или двойное списание). В `Repeatable Read` снимок фиксируется на всю транзакцию, и при конфликте записи СУБД откатывает вторую транзакцию с ошибкой сериализации.\n\n❌ Подход Junior: считает, что `BEGIN ... COMMIT` автоматически защищает от гонок при `Read Committed`.\n✅ Подход Senior: понимает разницу снимков в `Read Committed` и `Repeatable Read` и явно блокирует конфликтующие строки."
+        "detail": "По умолчанию в PostgreSQL работает уровень изоляции `Read Committed` поверх `MVCC`: читатели не блокируют писателей, но два параллельных запроса видят один и тот же снимок данных и могут создать гонку (овербукинг или двойное списание). В `Repeatable Read` снимок фиксируется на всю транзакцию, и при конфликте записи СУБД откатывает вторую транзакцию с ошибкой сериализации.\n\nВ PostgreSQL (`MVCC`) на `Read Uncommitted` нет `Dirty Read`, на `Repeatable Read` (Snapshot Isolation) уже нет `Phantom Read`, но возможен `Write Skew` — от него защищает только `Serializable` (SSI, с ретраем при `40001`).\n\n❌ Подход Junior: считает, что `BEGIN ... COMMIT` автоматически защищает от гонок при `Read Committed`.\n✅ Подход Senior: понимает разницу снимков в `Read Committed` и `Repeatable Read` и явно блокирует конфликтующие строки."
       },
       {
         "title": "SELECT FOR UPDATE, атомарность и идемпотентность",
-        "detail": "Для защиты от гонок при изменении баланса или записи на последний слот используйте `SELECT ... FOR UPDATE` или атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`. Для защиты платежей и вебхуков от дублей ставьте `UNIQUE (idempotency_key)` и `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`."
+        "detail": "Для защиты от гонок при изменении баланса или записи на последний слот используйте `SELECT ... FOR UPDATE` или атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`. Для защиты платежей и вебхуков от дублей ставьте `UNIQUE (idempotency_key)` и `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\nДля неупорядоченных событий применяют условный UPSERT `ON CONFLICT (sku) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at WHERE excluded.updated_at > inventory.updated_at`.\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`."
       },
       {
         "title": "Deadlock и единый порядок блокировок",
@@ -73396,7 +73396,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         "title": "Параметризация, monkeypatch, AsyncMock и pytest.raises",
-        "detail": "Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    'val,expected',\n    [('', False), ('admin', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\nПередавайте `AsyncMock(spec=GatewayClass)`, чтобы тест падал при опечатке в имени метода, и проверяйте вызов через `assert_awaited_once_with(...)`.\n\n❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`."
+        "detail": "Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    'val,expected',\n    [('', False), ('admin', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\nПередавайте `AsyncMock(spec=GatewayClass)`, чтобы тест падал при опечатке в имени метода, и проверяйте вызов через `assert_awaited_once_with(...)`.\n\nПри использовании `unittest.mock.patch` цель всегда указывают **по месту использования**, а не определения, и проверяют вызов через `assert_called_once_with(...)`.\n\n❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`."
       },
       {
         "title": "Dockerfile и Docker Compose: кэш слоёв и healthcheck",
@@ -75132,12 +75132,92 @@ function buildMockProPathHTML(cfg){
 }
 
 const TECH_STAGE_TASK_IDS = {
-  project_defense: [],
-  python_core: [262, 258, 164, 723, 327, 734, 249, 320, 1121, 1162, 1120, 1103, 1101, 1122],
-  sql_postgres: [503, 129, 508, 504, 517, 519, 59, 527, 555, 115, 543, 196, 550, 106, 514, 970, 537],
-  fastapi_pydantic: [913, 273, 278, 78, 33, 907, 1324, 906, 383, 382, 905, 909, 112, 389, 956, 387, 1310, 144, 1303, 122],
-  sqlalchemy_alembic: [342, 324, 25, 116, 133, 230, 328, 575, 512, 572, 152, 438],
-  pytest_docker_git: [353, 388, 351, 68, 355, 357, 362, 3, 111, 131, 1450, 192]
+  "project_defense": [],
+  "python_core": [
+    262,
+    258,
+    1121,
+    164,
+    1162,
+    723,
+    327,
+    734,
+    320,
+    249,
+    1120,
+    1103,
+    1101,
+    1122
+  ],
+  "sql_postgres": [
+    503,
+    129,
+    508,
+    504,
+    517,
+    519,
+    59,
+    527,
+    115,
+    555,
+    543,
+    196,
+    550,
+    106,
+    514,
+    970,
+    537
+  ],
+  "fastapi_pydantic": [
+    913,
+    273,
+    278,
+    78,
+    33,
+    1324,
+    382,
+    383,
+    907,
+    906,
+    905,
+    909,
+    112,
+    389,
+    956,
+    387,
+    1310,
+    144,
+    1303,
+    122
+  ],
+  "sqlalchemy_alembic": [
+    342,
+    324,
+    25,
+    116,
+    133,
+    230,
+    328,
+    512,
+    575,
+    572,
+    152,
+    438
+  ],
+  "pytest_docker_git": [
+    353,
+    388,
+    351,
+    68,
+    355,
+    357,
+    362,
+    3,
+    111,
+    131,
+    1450,
+    192
+  ]
 };
 
 const TECH_STAGE_TASK_TITLES = {
@@ -75152,7 +75232,7 @@ const TECH_STAGE_TASK_TITLES = {
   "112": "Реализуйте генерацию и верификацию JWT с проверкой exp",
   "115": "Создайте частичный индекс для активных премиум-пользователей",
   "116": "Реализуйте SqlAlchemyUserRepository с реальной БД",
-  "122": "Напишите асинхронный эндпоинт с BackgroundTasks",
+  "122": "Напишите эндпоинт FastAPI с фоновой задачей BackgroundTasks",
   "129": "Отфильтруйте группы через HAVING COUNT(orders) > 5",
   "131": "Настройте Healthcheck для базы данных в Docker Compose",
   "133": "Постройте Unit of Work с контекстным менеджером",
@@ -75345,13 +75425,13 @@ const TECH_STAGE_LESSON_PLAN = {
     },
     {
       "cards": [
+        "ti-pd-4",
         "ti-pd-7"
       ],
       "tasks": []
     },
     {
       "cards": [
-        "ti-pd-4",
         "ti-pd-5",
         "ti-pd-6"
       ],
@@ -75376,8 +75456,8 @@ const TECH_STAGE_LESSON_PLAN = {
         "ti-py-3b"
       ],
       "tasks": [
-        164,
         1121,
+        164,
         1162
       ]
     },
@@ -75417,8 +75497,8 @@ const TECH_STAGE_LESSON_PLAN = {
         "ti-py-10"
       ],
       "tasks": [
-        249,
-        320
+        320,
+        249
       ]
     },
     {
@@ -75478,8 +75558,8 @@ const TECH_STAGE_LESSON_PLAN = {
         "tech_sql_partial_index"
       ],
       "tasks": [
-        555,
         115,
+        555,
         543,
         196
       ]
@@ -75542,19 +75622,19 @@ const TECH_STAGE_LESSON_PLAN = {
     },
     {
       "cards": [
-        "ti-fa-3",
-        "ti-fa-5"
+        "ti-fa-3"
       ],
       "tasks": [
         33,
+        1324,
         382,
-        383,
-        1324
+        383
       ]
     },
     {
       "cards": [
         "ti-fa-4",
+        "ti-fa-5",
         "ti-fa-6"
       ],
       "tasks": [
@@ -75638,8 +75718,8 @@ const TECH_STAGE_LESSON_PLAN = {
       ],
       "tasks": [
         328,
-        575,
         512,
+        575,
         572
       ]
     },

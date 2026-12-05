@@ -1155,7 +1155,7 @@
     "noteId": "К-037",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Кооперативный `super().__init__(**kwargs)` передаёт вызов следующему классу по цепочке C3-MRO, исключая двойную инициализацию базового класса в ромбовидном наследовании. На собеседовании любят спрашивать, почему `super()` вызывает не прямого родителя, а соседа в MRO дочернего класса.",
     "examples": [
       {
         "kind": "call",
@@ -1171,10 +1171,9 @@
       }
     ],
     "socraticSteps": [
-      "В каком порядке Python обойдёт классы при вызове `Order()`, если `class Order(LoggingMixin, TimestampMixin, Base)` (порядок MRO)?",
-      "Почему каждый миксин должен вызывать `super().__init__(**kwargs)`, а не напрямую имя базового класса, и почему в `Base.__init__` вызов `super().__init__(**kwargs)` уже не нужен?",
-      "В конструкторе каждого класса выведи его точное имя (`print('ClassName.__init__')`), а в `Order`, `LoggingMixin` и `TimestampMixin` передай управление дальше по MRO через `super().__init__(**kwargs)`.",
-      "Проверь точность вывода (`Order.__init__`, `LoggingMixin.__init__`, `TimestampMixin.__init__`, `Base.__init__`) и то, что `Base.__init__` завершает цепочку."
+      "В каком порядке Python строит цепочку `MRO` для `class Order(LoggingMixin, TimestampMixin, Base)`?",
+      "Почему в миксинах вызывают кооперативный `super().__init__(**kwargs)` вместо прямого `Base.__init__(self)`?",
+      "Почему в замыкающем классе `Base.__init__` вызов `super().__init__(**kwargs)` уже не нужен (или требует осторожности с аргументами)?"
     ]
   },
   {
@@ -1436,7 +1435,7 @@
     "noteId": "К-001",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Неизменяемость кортежа гарантирует постоянство его хеша на всём времени жизни, благодаря чему он может быть ключом словаря или элементом `set` за `O(1)`. На собеседовании часто подлавливают на кортеже со списком внутри `(1, [2])` — такой кортеж нехешируем.",
     "examples": [
       {
         "kind": "legacy",
@@ -1446,10 +1445,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему список `list` нельзя использовать как ключ словаря `dict`, а кортеж `tuple` из чисел — можно? Что именно происходит с хэшем объекта при его изменении?",
-      "Как изменить первый элемент `point_list` на `99` на месте, и почему аналогичное присваивание `point_tuple[0] = 99` вызовет `TypeError`?",
-      "Присвой `point_list[0] = 99` и создай словарь `cache = {point_tuple: 'запись в кэше'}`.",
-      "Убедись, что `point_list == [99, 20]`, кортеж `point_tuple` остался `(10, 20)`, а `cache[point_tuple]` возвращает точную строку `'запись в кэше'`."
+      "Почему `list` нельзя использовать как ключ словаря `dict`, а кортеж `tuple` из чисел — можно?",
+      "Что произойдёт с поиском в хеш-таблице, если бы ключ мог менять своё содержимое и хеш после вставки?",
+      "Будет ли хешируем кортеж `(10, [20, 30])`, если внутри него лежит список?"
     ]
   },
   {
@@ -1548,7 +1546,7 @@
     "noteId": "К-010",
     "taskType": "debug",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Значение по умолчанию в Python вычисляется один раз при определении `def`, поэтому изменяемый `cart=[]` превращается в скрытое глобальное состояние между вызовами. Паттерн `cart=None` + `if cart is None:` полностью изолирует вызовы; на собеседовании часто уточняют, почему нельзя писать `if not cart:`.",
     "examples": [
       {
         "kind": "call",
@@ -1558,10 +1556,9 @@
       }
     ],
     "socraticSteps": [
-      "В какой момент Python вычисляет значение по умолчанию в сигнатуре `def add_item(item, cart=[])` — при каждом вызове функции или один раз при её определении?",
-      "Почему использование `cart=None` в сигнатуре и проверка `if cart is None:` (а не `if not cart:`) безопасно, даже если вызывающий код передал пустой список `[]`?",
-      "Создай новый список `cart = []`, только если `cart is None`, затем добавь элемент через `cart.append(item)` и верни `cart`.",
-      "Проверь два последовательных вызова `add_item('a')` и `add_item('b')`: они должны вернуть независимые списки `['a']` и `['b']`, а переданный вручную список должен мутироваться на месте."
+      "В какой момент Python вычисляет значение по умолчанию `cart=[]` — при каждом вызове функции или один раз при выполнении `def`?",
+      "Почему проверка `if cart is None:` безопаснее, чем `if not cart:`, если вызывающий код передал существующий пустой список `[]`?",
+      "Что должно происходить при передаче внешнего списка `my_cart` — создавать копию или мутировать его на месте?"
     ]
   },
   {
@@ -1798,7 +1795,7 @@
     "noteId": "К-049",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`asyncio.gather` запускает независимые I/O-корутины конкурентно в одном event loop, сокращая общее время до максимума вместо суммы, и возвращает результаты в исходном порядке аргументов. На собеседовании уточняют поведение при исключении и флаг `return_exceptions=True`.",
     "examples": [
       {
         "kind": "call",
@@ -1913,7 +1910,7 @@
     "noteId": "К-054",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`asyncio.to_thread` выносит синхронный блокирующий вызов в системный threadpool, не замораживая event loop для остальных запросов. На собеседовании часто спрашивают границу применимости: для долгого CPU-bound кода в Python потоки упрутся в GIL и понадобится `ProcessPoolExecutor` или `Celery`.",
     "examples": [
       {
         "kind": "call",
@@ -1923,10 +1920,9 @@
       }
     ],
     "socraticSteps": [
-      "Что произойдёт с остальными асинхронными запросами в `event loop`, если вызвать тяжёлую синхронную функцию `blocking_hash(data)` напрямую внутри `async def`?",
-      "Какая встроенная функция модуля `asyncio` (Python 3.9+) выносит синхронный вызов в фоновый поток пула и позволяет дождаться его через `await`?",
-      "Сначала реализуй `blocking_hash(data)` с кодированием строки в UTF-8 и расчётом SHA-256 в hex-виде, затем оберни её вызов в `async_process_data`.",
-      "Проверь, что `blocking_hash` возвращает `hashlib.sha256(data.encode('utf-8')).hexdigest()`, а `async_process_data` делает `return await asyncio.to_thread(blocking_hash, data)` без вызова `blocking_hash(data)` заранее."
+      "Что случится со всеми остальными HTTP-запросами в `event loop`, если вызвать тяжёлую синхронную функцию напрямую внутри `async def`?",
+      "Какая функция модуля `asyncio` выносит синхронный вызов в фоновый поток пула без ручного создания `ThreadPoolExecutor`?",
+      "Почему в `asyncio.to_thread` передают саму функцию и её аргументы раздельно, а не результат её вызова?"
     ]
   },
   {
@@ -2937,14 +2933,14 @@
     "desc": "<p><strong>Задание:</strong> Создайте неизменяемый (и хешируемый) датакласс <code>Money</code> через <code>@dataclass(frozen=True)</code>.</p><ul><li>Объявите поля <code>amount: int</code> и <code>currency: str = 'USD'</code>.</li><li>Убедитесь, что <code>Money(100)</code> создаётся со значением валюты <code>'USD'</code>, запрещает изменение поля (<code>FrozenInstanceError</code>) и корректно дедуплицируется в <code>set</code>.</li></ul>",
     "initialCode": "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Money:\n    pass",
     "solution": "# Создайте неизменяемый dataclass через frozen=True\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    amount: int\n    currency: str = \"USD\"   # значение по умолчанию\n\n\nm = Money(100)\nprint(m)              # Money(amount=100, currency='USD')\n\ntry:\n    m.amount = 200      # FrozenInstanceError — frozen запрещает изменение после создания\nexcept Exception as e:\n    print(f\"Ошибка: {type(e).__name__}\")\n\n# frozen=True также делает объект хэшируемым — можно класть в set\nmoney_set = {Money(100), Money(100), Money(200)}\nprint(len(money_set))   # 2 — дубликат Money(100) схлопнулся",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, `None`, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Внутри класса Money под декоратором @dataclass(frozen=True) объявите поля amount: int и currency: str = 'USD'.\n\nШаг 2: Создайте экземпляр m = Money(100) и убедитесь, что попытка m.amount = 200 вызывает FrozenInstanceError.\n\nШаг 3: Проверьте хешируемость, сложив несколько объектов Money в множество money_set = {Money(100), Money(100), Money(200)}.",
     "tests": "import ast as _ast\nassert \"Money\" in globals() and isinstance(Money, type), \"Класс Money должен быть определён\"\n_cl_def_Money = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"Money\"]\nassert _cl_def_Money and not (len(_cl_def_Money[0].body) == 1 and isinstance(_cl_def_Money[0].body[0], _ast.Pass)), \"Реализуйте тело класса Money (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nm = Money(100)\nprint(m)\ntry:\n    m.amount = 200      # FrozenInstanceError — frozen запрещает изменение после создания\nexcept Exception as e:\n    print(f\"Ошибка: {type(e).__name__}\")\nmoney_set = {Money(100), Money(100), Money(200)}\nprint(len(money_set))\nassert \"m\" in globals(), \"Переменная m должна быть вычислена\"\nassert \"money_set\" in globals(), \"Переменная money_set должна быть вычислена\"",
     "code": "# Создайте неизменяемый dataclass через frozen=True\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    amount: int\n    currency: str = \"USD\"   # значение по умолчанию\n\n\nm = Money(100)\nprint(m)              # Money(amount=100, currency='USD')\n\ntry:\n    m.amount = 200      # FrozenInstanceError — frozen запрещает изменение после создания\nexcept Exception as e:\n    print(f\"Ошибка: {type(e).__name__}\")\n\n# frozen=True также делает объект хэшируемым — можно класть в set\nmoney_set = {Money(100), Money(100), Money(200)}\nprint(len(money_set))   # 2 — дубликат Money(100) схлопнулся",
     "skillId": "1.6.2",
     "noteId": "К-042",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`@dataclass(frozen=True)` даёт компактные неизменяемые Value Object с готовыми `__eq__`, `__repr__` и `__hash__` для внутренних DTO без оверхеда валидации. На собеседовании часто уточняют разницу между `dataclass` и `Pydantic BaseModel`, а также роль `slots=True`.",
     "examples": [
       {
         "kind": "call",
@@ -2960,10 +2956,9 @@
       }
     ],
     "socraticSteps": [
-      "Что делает параметр `frozen=True` в декораторе `@dataclass` с попыткой перезаписать поле объекта и с его хешируемостью (`__hash__`)?",
-      "Какие поля и с каким значением по умолчанию ожидает проверка в классе `Money`?",
-      "Объяви внутри `@dataclass(frozen=True) class Money` поля `amount: int` и `currency: str = 'USD'`, чтобы `Money(100)` работал и мог храниться в `set` без дублей.",
-      "Убедись, что тело класса `Money` не содержит заглушку `pass`, `Money(100)` даёт `currency == 'USD'`, а попытка `m.amount = 200` вызывает `FrozenInstanceError`."
+      "Что именно запрещает `frozen=True` в `@dataclass`, и почему это одновременно делает объект хешируемым?",
+      "В каком порядке должны идти поля с дефолтными значениями и без них в теле `@dataclass`?",
+      "Когда для хранения данных в FastAPI-проекте лучше выбрать `@dataclass(frozen=True, slots=True)`, а когда — `Pydantic BaseModel`?"
     ]
   },
   {
@@ -3118,7 +3113,7 @@
     "noteId": "К-023",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Конвейер генераторов обрабатывает поток данных лениво с расходом памяти `O(1)`, что критично для экспорта отчётов, логов и батчей из БД. На собеседовании часто спрашивают про одноразовость генератора и разницу между `yield` и `yield from`.",
     "examples": [
       {
         "kind": "call",
@@ -3128,10 +3123,9 @@
       }
     ],
     "socraticSteps": [
-      "Чем функция с `yield` отличается от функции, возвращающей список, с точки зрения расхода памяти и проверки `inspect.isgenerator(...)`?",
-      "Как соединить три генератора в ленивый конвейер так, чтобы элементы вычислялись по одному по мере чтения, без создания промежуточных списков?",
-      "Реализуй три генератора: `numbers(n)` отдаёт `i` из `range(n)`, `double_values(nums)` отдаёт `n * 2`, а `only_positive(nums)` отдаёт только `n > 0`.",
-      "Проверь, что во всех трёх функциях используется именно `yield` (не `return [...]`), и в `only_positive` условие строгое (`n > 0`, чтобы `0` отсеивался)."
+      "Чем функция с `yield` отличается от функции, возвращающей список, по расходу памяти на миллионе элементов?",
+      "Как ленивый конвейер из трёх генераторов протаскивает каждый элемент по одному без создания промежуточных списков?",
+      "Что произойдёт, если попытаться пройти по одному и тому же объекту-генератору второй раз?"
     ]
   },
   {
@@ -5038,10 +5032,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему без `@functools.wraps(fn)` у декорированной функции `format_msg.__name__` становится `'wrapper'`, а `__doc__` превращается в `None`?",
-      "В каком порядке применяются два декоратора, стоящие друг над другом: `@outer` над `@inner`? Какой из них должен обернуть `format_msg` ближе к функции, чтобы сначала сработал `uppercase`, а потом добавился `'[LOG] '`?",
-      "Поставь `@wraps(fn)` над обеими функциями `wrapper`, добавь пропущенный `return` в обоих декораторах и поменяй порядок декораторов над `format_msg`.",
-      "Проверь, что `@add_prefix` стоит выше `@uppercase` (тогда `uppercase` превращает `'hello'` в `'HELLO'`, а `add_prefix` дописывает `'[LOG] '` в нижнем регистре, не переводя префикс в верхний)."
+      "Почему без `@functools.wraps(fn)` декорированная функция теряет `__name__` и `__doc__`, и как это ломает OpenAPI в FastAPI?",
+      "Что вернёт декорированная функция, если внутри `wrapper` забыть `return`?",
+      "В каком порядке применяются два декоратора друг над другом (`@A` над `@B`) — какой из них обработает строку первым?"
     ]
   },
   {
@@ -5434,10 +5427,9 @@
       }
     ],
     "socraticSteps": [
-      "Что означает возврат `True` из метода `__exit__(self, exc_type, exc_val, exc_tb)` в протоколе контекстного менеджера Python?",
-      "Почему в `__enter__` нельзя просто написать `self._snapshot = self.store`, и почему при откате нужно делать `clear()` + `update()`, а не `self.store = self._snapshot`?",
-      "В `__enter__` сохрани копию `dict(self.store)`. В `__exit__` при `exc_type is None` верни `False`; иначе восстанови `self.store` на месте (`clear()` + `update(self._snapshot)`) и верни `True` только если `ignore_exc` задан и `issubclass(exc_type, self.ignore_exc)`.",
-      "Убедись, что даже при подавленном `ValueError` (`ignore_exc=ValueError`) откат `store` всё равно выполняется, а неподходящее исключение (`RuntimeError`, `KeyError`) пробрасывается дальше (`return False`)."
+      "Что означает возврат `True` из `__exit__(self, exc_type, exc_val, exc_tb)` и почему безусловный `return True` опасен в проде?",
+      "Почему при откате словаря нужно вызывать `clear()` + `update(snapshot)`, а не переприсваивать `self.store = snapshot`?",
+      "Должен ли выполняться откат словаря, если возникшее исключение совпало с `ignore_exc` и будет подавлено?"
     ]
   },
   {

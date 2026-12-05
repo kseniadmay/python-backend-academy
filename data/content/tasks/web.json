@@ -242,7 +242,7 @@
     "noteId": "К-104",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "CORS — механизм безопасности браузера, требующий явного белого списка `Origin` и отдельной обработки preflight-запросов `OPTIONS`. На собеседовании часто спрашивают, почему при `Access-Control-Allow-Credentials: true` браузер запрещает подстановочный знак `*` в `Allow-Origin`.",
     "examples": [
       {
         "kind": "var",
@@ -252,10 +252,9 @@
       }
     ],
     "socraticSteps": [
-      "Зачем браузер отправляет preflight-запрос `OPTIONS` перед сложным кросс-доменным запросом и какие заголовки он ожидает в ответе?",
-      "Что должна вернуть функция `cors_middleware`, если `Origin` отсутствует или не входит в белый список `ALLOWED_ORIGINS = {'https://frontend.com'}`?",
-      "Для разрешённого `Origin` добавь `Access-Control-Allow-Origin` и `Access-Control-Allow-Credentials: 'true'`, а при `REQUEST_METHOD == 'OPTIONS'` допиши `Access-Control-Allow-Methods` и `Access-Control-Allow-Headers`.",
-      "Проверь три сценария: `GET` с разрешённым `Origin` (2 заголовка), `OPTIONS` с разрешённым `Origin` (4 заголовка) и любой запрос с чужим `Origin` (пустой словарь `{}`)."
+      "Зачем браузер отправляет preflight-запрос `OPTIONS` перед сложным кросс-доменным запросом и какие дополнительные заголовки ждёт в ответ?",
+      "Что должна вернуть функция `cors_middleware`, если `Origin` отсутствует или не входит в белый список `ALLOWED_ORIGINS`?",
+      "Почему небезопасно сочетать `Access-Control-Allow-Origin: *` с `Access-Control-Allow-Credentials: true`?"
     ]
   },
   {
@@ -1722,10 +1721,9 @@
       }
     ],
     "socraticSteps": [
-      "Почему `OFFSET` при вставке новой записи в начало ленты вызывает дубли на следующей странице, и как композитный курсор `(created_at, id)` решает эту проблему?",
-      "Почему для точного определения `has_more` запрашивают `limit + 1` строк вместо второго запроса `COUNT(*)`?",
-      "Если `cursor is None`, выбери `LIMIT limit + 1` с сортировкой `created_at DESC, id DESC`. Если курсор `(c_ts, c_id)` передан — добавь `WHERE created_at < ? OR (created_at = ? AND id < ?)`. Затем обрежь список до `limit` строк.",
-      "Проверь ключи итогового словаря: `items` (список словарей `id`, `created_at`, `title`), `has_more = len(rows) > limit`, `next_cursor = (items[-1]['created_at'], items[-1]['id'])` если `has_more and items`, иначе `None`."
+      "Почему `OFFSET` при вставке новых записей в начало ленты вызывает дубли на следующих страницах, а курсор `(created_at, id)` — нет?",
+      "Зачем в Keyset-пагинации запрашивать `limit + 1` строк вместо отдельного `COUNT(*)`?",
+      "Почему в условии `WHERE` нельзя сравнивать только `created_at < ?` без вторичного ключа `id`?"
     ]
   },
   {
