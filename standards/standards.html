@@ -46917,6 +46917,166 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
     background: rgba(124, 58, 237, 0.10);
     color: #6d28d9;
   }
+
+/* Floating draggable & pinnable cheatsheet paragraph modal for Tech Interview IDE */
+.ti-cheat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(2, 6, 23, 0.48);
+  backdrop-filter: blur(2px);
+  display: block;
+}
+.ti-cheat-backdrop.is-pinned {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.ti-cheat-float {
+  position: fixed;
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(76vh, 640px);
+  min-width: 280px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--surface, #0f172a);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  color: var(--ink, #f8fafc);
+  pointer-events: auto;
+  overflow: hidden;
+  resize: both;
+}
+.ti-cheat-float.is-pinned {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+.ti-cheat-float__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  background: rgba(16, 185, 129, 0.10);
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.10));
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.ti-cheat-float__header:active {
+  cursor: grabbing;
+}
+.ti-cheat-float__title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.ti-cheat-float__kicker {
+  font-size: 0.70rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #34d399;
+  margin-bottom: 2px;
+}
+.ti-cheat-float__title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ti-cheat-float__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ti-cheat-float__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink, #f8fafc);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ti-cheat-float__btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ti-cheat-float__btn.is-pinned {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+.ti-cheat-float__body {
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--ink, #e2e8f0);
+}
+.ti-cheat-float__body p {
+  margin: 0 0 10px;
+}
+.ti-cheat-float__body p:last-child {
+  margin-bottom: 0;
+}
+html:not([data-theme="dark"]) .ti-cheat-float,
+html[data-theme="light"] .ti-cheat-float {
+  background: #ffffff;
+  border-color: rgba(124, 58, 237, 0.26);
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.20);
+  color: #0f172a;
+}
+html:not([data-theme="dark"]) .ti-cheat-float.is-pinned,
+html[data-theme="light"] .ti-cheat-float.is-pinned {
+  border-color: rgba(124, 58, 237, 0.52);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+html:not([data-theme="dark"]) .ti-cheat-float__header,
+html[data-theme="light"] .ti-cheat-float__header {
+  background: rgba(124, 58, 237, 0.08);
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+html:not([data-theme="dark"]) .ti-cheat-float__kicker,
+html[data-theme="light"] .ti-cheat-float__kicker {
+  color: #6d28d9;
+}
+html:not([data-theme="dark"]) .ti-cheat-float__title,
+html[data-theme="light"] .ti-cheat-float__title {
+  color: #0f172a;
+}
+html:not([data-theme="dark"]) .ti-cheat-float__btn,
+html[data-theme="light"] .ti-cheat-float__btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+html:not([data-theme="dark"]) .ti-cheat-float__btn:hover,
+html[data-theme="light"] .ti-cheat-float__btn:hover {
+  background: rgba(15, 23, 42, 0.10);
+}
+html:not([data-theme="dark"]) .ti-cheat-float__btn.is-pinned,
+html[data-theme="light"] .ti-cheat-float__btn.is-pinned {
+  background: rgba(124, 58, 237, 0.16);
+  border-color: rgba(124, 58, 237, 0.48);
+  color: #5b21b6;
+}
+html:not([data-theme="dark"]) .ti-cheat-float__body,
+html[data-theme="light"] .ti-cheat-float__body {
+  color: #1e293b;
+}
+
   .ti-ide-icon-badge {
     position: absolute;
     top: 1px;
@@ -64849,6 +65009,133 @@ function findMatchingNoteStepIndices(noteObj, signalTextBags, maxCount){
 }
 window.findMatchingNoteStepIndices = findMatchingNoteStepIndices;
 
+function closeTechCheatModal(){
+  const el = document.getElementById('ti-cheat-backdrop');
+  if(el) el.remove();
+  if(window._tiCheatEscHandler){
+    document.removeEventListener('keydown', window._tiCheatEscHandler);
+    window._tiCheatEscHandler = null;
+  }
+}
+
+function openTechCheatModal(stageId, theoryIdx){
+  const st = (typeof TECH_INTERVIEW_STAGES !== 'undefined' && Array.isArray(TECH_INTERVIEW_STAGES))
+    ? TECH_INTERVIEW_STAGES.find(s => s && s.id === stageId)
+    : null;
+  if(!st || !Array.isArray(st.cheatsheet) || !st.cheatsheet[theoryIdx]) return;
+  const item = st.cheatsheet[theoryIdx];
+
+  closeTechCheatModal();
+
+  const mem = window._tiCheatFloatState || (window._tiCheatFloatState = { pinned: false, left: null, top: null });
+  const bodyFormatted = (typeof formatTechCardRichHTML === 'function')
+    ? formatTechCardRichHTML(item.detail || '')
+    : escapeHtmlStr(item.detail || '');
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'ti-cheat-backdrop';
+  backdrop.className = 'ti-cheat-backdrop' + (mem.pinned ? ' is-pinned' : '');
+
+  const panel = document.createElement('div');
+  panel.className = 'ti-cheat-float' + (mem.pinned ? ' is-pinned' : '');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', item.title || 'Конспект параграфа');
+
+  panel.innerHTML = `
+    <div class="ti-cheat-float__header" title="Потяните, чтобы переместить окно">
+      <div class="ti-cheat-float__title-wrap">
+        <div class="ti-cheat-float__kicker">${escapeHtmlStr(st.shortTitle || st.title || 'Техсобес')} · параграф ${theoryIdx + 1}</div>
+        <div class="ti-cheat-float__title">${escapeHtmlStr(item.title || '')}</div>
+      </div>
+      <div class="ti-cheat-float__actions">
+        <button type="button" class="ti-cheat-float__btn ${mem.pinned ? 'is-pinned' : ''}" data-ti-cheat-pin="1" title="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}">
+          <span>${mem.pinned ? '📌 Закреплено' : '📌 Закрепить'}</span>
+        </button>
+        <button type="button" class="ti-cheat-float__btn" data-ti-cheat-close="1" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+    </div>
+    <div class="ti-cheat-float__body lesson-theory">${bodyFormatted}</div>
+  `;
+
+  backdrop.appendChild(panel);
+  document.body.appendChild(backdrop);
+
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 800;
+  const rect = panel.getBoundingClientRect();
+  const initLeft = (typeof mem.left === 'number')
+    ? Math.max(8, Math.min(vw - rect.width - 8, mem.left))
+    : Math.max(12, Math.round(vw - rect.width - 24));
+  const initTop = (typeof mem.top === 'number')
+    ? Math.max(8, Math.min(vh - 80, mem.top))
+    : Math.max(16, Math.round((vh - rect.height) * 0.18));
+  panel.style.left = initLeft + 'px';
+  panel.style.top = initTop + 'px';
+
+  const pinBtn = panel.querySelector('[data-ti-cheat-pin]');
+  const closeBtn = panel.querySelector('[data-ti-cheat-close]');
+  const header = panel.querySelector('.ti-cheat-float__header');
+
+  pinBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    mem.pinned = !mem.pinned;
+    backdrop.classList.toggle('is-pinned', mem.pinned);
+    panel.classList.toggle('is-pinned', mem.pinned);
+    pinBtn.classList.toggle('is-pinned', mem.pinned);
+    pinBtn.title = mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора';
+    pinBtn.innerHTML = `<span>${mem.pinned ? '📌 Закреплено' : '📌 Закрепить'}</span>`;
+  });
+
+  closeBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    closeTechCheatModal();
+  });
+
+  backdrop.addEventListener('click', (ev) => {
+    if(ev.target === backdrop && !mem.pinned){
+      closeTechCheatModal();
+    }
+  });
+
+  window._tiCheatEscHandler = (ev) => {
+    if(ev.key === 'Escape' && !mem.pinned){
+      closeTechCheatModal();
+    }
+  };
+  document.addEventListener('keydown', window._tiCheatEscHandler);
+
+  let dragging = false;
+  let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  header.addEventListener('pointerdown', (ev) => {
+    if(ev.target.closest('button')) return;
+    dragging = true;
+    const r = panel.getBoundingClientRect();
+    startX = ev.clientX;
+    startY = ev.clientY;
+    origLeft = r.left;
+    origTop = r.top;
+    if(header.setPointerCapture) header.setPointerCapture(ev.pointerId);
+  });
+
+  header.addEventListener('pointermove', (ev) => {
+    if(!dragging) return;
+    const w = panel.offsetWidth || 320;
+    const maxL = Math.max(8, (window.innerWidth || 1280) - Math.min(w, 120));
+    const maxT = Math.max(8, (window.innerHeight || 800) - 56);
+    const nextL = Math.max(8 - w + 120, Math.min(maxL, origLeft + (ev.clientX - startX)));
+    const nextT = Math.max(8, Math.min(maxT, origTop + (ev.clientY - startY)));
+    panel.style.left = nextL + 'px';
+    panel.style.top = nextT + 'px';
+    mem.left = nextL;
+    mem.top = nextT;
+  });
+
+  const stopDrag = () => { dragging = false; };
+  header.addEventListener('pointerup', stopDrag);
+  header.addEventListener('pointercancel', stopDrag);
+}
+
 function openIdeNoteModal(noteId, taskId){
   const noteObj = (typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[noteId]) ? ALL_NOTES_COMBINED[noteId] : null;
   if(!noteObj) return;
@@ -76505,7 +76792,9 @@ function getTechLessonSteps(stage){
             type: 'ide_task',
             taskIdx: taskCursor++,
             taskTotal: stTasks.length,
-            task: tasksById[tid]
+            task: tasksById[tid],
+            stageId: stage.id,
+            theoryIdx: idx
           });
         }
       });
@@ -76532,7 +76821,9 @@ function getTechLessonSteps(stage){
         type: 'ide_task',
         taskIdx: taskCursor++,
         taskTotal: stTasks.length,
-        task
+        task,
+        stageId: stage.id,
+        theoryIdx: -1
       });
     }
   });
@@ -77250,7 +77541,9 @@ function renderTechInterviewLessonHTML(){
     const runOutput = isThisTaskRun ? (ti._ideRunOutput || '') : '';
     const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
     const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
-    const taskNoteId = (typeof getTaskCanonicalNoteId === 'function') ? getTaskCanonicalNoteId(task) : '';
+    const tiCheatStageId = step.stageId || (stage && stage.id) || '';
+    const tiCheatIdx = (typeof step.theoryIdx === 'number' && step.theoryIdx >= 0) ? step.theoryIdx : -1;
+    const hasTiCheat = !!(tiCheatStageId && tiCheatIdx >= 0 && stage && Array.isArray(stage.cheatsheet) && stage.cheatsheet[tiCheatIdx]);
 
     const tiMiniDrawerHTML = buildZenTerminalDrawerHTML({
       runStatus: runStatus,
@@ -77325,15 +77618,15 @@ function renderTechInterviewLessonHTML(){
             ${isSolved ? `<div class="ti-ide-spec-top"><span class="ti-ide-spec-badge">✓ Решена</span></div>` : ''}
             <div class="ti-ide-head-row">
               <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
-              ${(socraticHints.length > 0 || taskNoteId) ? `
+              ${(socraticHints.length > 0 || hasTiCheat) ? `
                 <div class="ti-ide-icon-cluster">
                   ${socraticHints.length > 0 ? `
                     <button type="button" class="ti-ide-icon-chip ${hintLvl > 0 ? 'is-active' : ''}" data-ti-ide-hint="${task.id}" title="Наставник Сократ (${hintLvl}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLvl} из ${socraticHints.length})" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
                     </button>
                   ` : ''}
-                  ${taskNoteId ? `
-                    <button type="button" class="ti-ide-icon-chip" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${task.id}" title="Открыть нужный параграф конспекта без потери кода" aria-label="Открыть конспект">
+                  ${hasTiCheat ? `
+                    <button type="button" class="ti-ide-icon-chip" data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" title="Открыть параграф конспекта (можно двигать и закреплять)" aria-label="Открыть параграф конспекта">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                     </button>
                   ` : ''}
@@ -99769,6 +100062,20 @@ document.addEventListener('click', async function(e){
     });
     if(typeof renderNav === 'function') renderNav();
     if(typeof render === 'function') render();
+    return;
+  }
+
+  const openTiCheatBtn = e.target.closest('[data-ti-open-cheat-modal]');
+  if(openTiCheatBtn){
+    const raw = String(openTiCheatBtn.getAttribute('data-ti-open-cheat-modal') || '');
+    const sep = raw.lastIndexOf(':');
+    if(sep > 0){
+      const stId = raw.slice(0, sep);
+      const tIdx = parseInt(raw.slice(sep + 1), 10);
+      if(!isNaN(tIdx) && typeof openTechCheatModal === 'function'){
+        openTechCheatModal(stId, tIdx);
+      }
+    }
     return;
   }
 
