@@ -73208,7 +73208,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Декораторы (@wraps) и замыкания',
-        detail: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и обязан возвращать результат исходной функции. Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — последним. В замыканиях внутри цикла работает `late binding` (лечится фиксацией переменной через аргумент по умолчанию).\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и ловит одинаковые значения в `lambda` внутри цикла.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и фиксирует переменные замыкания.'
+        detail: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и обязан возвращать результат исходной функции (`return`). Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — снаружи (`@outer` над `@inner` = `outer(inner(fn))`).\n\n```python\ndef add_prefix(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return \'[LOG] \' + fn(*args, **kwargs)\n    return wrapper\n```\n\nОтдельно про замыкания: внутри цикла переменная захватывается по ссылке (`late binding`), а не по значению — чтобы избежать одинаковых результатов в `lambda` или вложенных функциях, фиксируйте значение через аргумент по умолчанию (`lambda x, i=i: ...`).\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и ловит одинаковые значения в `lambda` внутри цикла.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и фиксирует переменные замыкания.'
       },
       {
         title: 'Генераторы (yield) и потоковая обработка',
@@ -73261,7 +73261,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Составные и частичные индексы, EXPLAIN (ANALYZE, BUFFERS)',
-        detail: 'Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = \'test@example.com\';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`.'
+        detail: 'Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = \'test@example.com\';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`. Флаг `VERBOSE` (`EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`) дополнительно показывает выходные колонки и квалифицированные имена таблиц.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`.'
       },
       {
         title: 'Транзакции, MVCC и уровни изоляции',
@@ -73298,7 +73298,7 @@ const TECH_INTERVIEW_STAGES = [
     cheatsheet: [
       {
         title: 'async def vs def, event loop и asyncio.to_thread',
-        detail: '`async def` исполняется прямо в `event loop` воркера — любой синхронный блокирующий вызов (`requests`, `psycopg2`, тяжёлое хеширование) замораживает все запросы. Обычный `def` FastAPI автоматически отправляет в `threadpool`.\n\n```python\n# Вынос блокирующей функции из async def\nasync def process(data: str) -> str:\n    return await asyncio.to_thread(\n        blocking_hash,\n        data,\n    )\n```\n\n`GIL` в CPython отпускается на время I/O (поэтому работают `asyncio` и потоки), а тяжёлый CPU-код выносят в `multiprocessing` или воркеры `Celery`.\n\n❌ Подход Junior: вешает `async def` везде и вызывает внутри синхронный `requests.get()`.\n✅ Подход Senior: использует `async def` только с `await`-драйверами, синхронный I/O выносит в `def` или `asyncio.to_thread`, а CPU — в воркеры.'
+        detail: '`async def` исполняется прямо в `event loop` воркера — любой синхронный блокирующий вызов (`requests`, `psycopg2`, тяжёлое хеширование) замораживает все запросы. Обычный `def` FastAPI автоматически отправляет в ограниченный `threadpool`: на уровне диспетчера корутины распознаются через `inspect.iscoroutinefunction(fn)` и идут в `event_loop`, а синхронные функции занимают слот пула потоков.\n\n```python\n# Вынос блокирующей функции из async def\nasync def process(data: str) -> str:\n    return await asyncio.to_thread(\n        blocking_hash,\n        data,\n    )\n```\n\n`GIL` в CPython отпускается на время I/O (поэтому работают `asyncio` и потоки), а тяжёлый CPU-код выносят в `multiprocessing` или воркеры `Celery`.\n\n❌ Подход Junior: вешает `async def` везде и вызывает внутри синхронный `requests.get()`.\n✅ Подход Senior: использует `async def` только с `await`-драйверами, синхронный I/O выносит в `def` или `asyncio.to_thread`, а CPU — в воркеры.'
       },
       {
         title: 'Depends с yield и жизненный цикл ресурсов',
@@ -73306,11 +73306,11 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Pydantic v2, response_model и коды HTTP',
-        detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator`, `@model_validator(mode=\'after\')`, `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\nДва маршрута с одинаковым HTTP-методом и одинаковой структурой пути конфликтуют независимо от имён параметров (`GET /items/{id}` и `GET /items/{item_id}` — конфликт), тогда как разные методы (`GET` и `POST`) на одном пути не конфликтуют.\n\n❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
+        detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator` (с `@classmethod`), `@model_validator(mode=\'after\')` (обязательно возвращает `self`), `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\nДва маршрута с одинаковым HTTP-методом и одинаковой структурой пути конфликтуют независимо от имён параметров (`GET /items/{id}` и `GET /items/{item_id}` — конфликт), тогда как разные методы (`GET` и `POST`) на одном пути не конфликтуют.\n\n❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
       },
       {
         title: 'JWT (Access + Refresh) и отзыв токенов',
-        detail: 'JWT состоит из `header.payload.signature` в `base64url` (payload читается без ключа, поэтому секреты туда не кладут). Подпись проверяют через `hmac.compare_digest` вместе со сроком `exp`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
+        detail: 'JWT состоит из трёх сегментов `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут): при кодировании `base64.urlsafe_b64encode(...)` убирают хвостовые `=`, а при декодировании восстанавливают padding до кратности 4. Подпись HS256 вычисляют через `hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()`, а при проверке валидируют 3 сегмента, сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= time.time()`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
       },
       {
         title: 'Защита внешних HTTP API: таймауты и ретраи',
@@ -73322,7 +73322,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'BackgroundTasks vs Celery и Nginx в продакшене',
-        detail: '`BackgroundTasks` выполняется в том же процессе `Uvicorn` без персистентной очереди и ретраев — при падении воркера задача теряется. Для критичной или тяжёлой работы (письма, биллинг, отчёты) нужен брокер и `Celery`. В проде перед `Uvicorn` ставят `Nginx` для TLS/HTTPS, отдачи статики, буферизации медленных клиентов и балансировки.\n\n❌ Подход Junior: отправляет биллинг в `BackgroundTasks` и выставляет `Uvicorn` напрямую в интернет.\n✅ Подход Senior: выносит критичный фон в `Celery` с ретраями и ставит `Nginx` перед `Uvicorn`.'
+        detail: '`BackgroundTasks` (`background_tasks.add_task(fn, ...)`) выполняется в том же процессе `Uvicorn` после отправки ответа без персистентной очереди и ретраев — при падении воркера задача теряется. Для критичной или тяжёлой работы (письма, биллинг, отчёты) нужен брокер и `Celery`. В проде перед `Uvicorn` ставят `Nginx` для TLS/HTTPS, отдачи статики, буферизации медленных клиентов и балансировки.\n\n❌ Подход Junior: отправляет биллинг в `BackgroundTasks` и выставляет `Uvicorn` напрямую в интернет.\n✅ Подход Senior: выносит критичный фон в `Celery` с ретраями и ставит `Nginx` перед `Uvicorn`.'
       }
     ],
     checklist: [
@@ -73355,7 +73355,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Alembic: autogenerate, downgrade и expand-and-contract',
-        detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\nВ живом PostgreSQL опасные DDL-операции берут тяжёлые блокировки: `CREATE INDEX` без `CONCURRENTLY` блокирует запись в таблицу, добавление `FOREIGN KEY` без `NOT VALID` сканирует всю таблицу под блокировкой, а `ADD COLUMN ... NOT NULL` без `DEFAULT` падает на непустой таблице.\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
+        detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\nВ `upgrade()` и `downgrade()` операции идут строго в обратном порядке (`op.add_column` + `op.create_index` → в `downgrade()` сначала `op.drop_index`, затем `op.drop_column`).\n\nВ живом PostgreSQL опасные DDL-операции берут тяжёлые блокировки или ломают старый код: `CREATE INDEX` без `CONCURRENTLY` блокирует запись, `FOREIGN KEY` без `NOT VALID` сканирует всю таблицу под блокировкой, `ADD COLUMN ... NOT NULL` без `DEFAULT` падает на непустой таблице, `ALTER COLUMN ... TYPE` переписывает таблицу под блокировкой, а `RENAME COLUMN` ломает старые инстансы (требует expand-and-contract).\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
       },
       {
         title: 'Keyset-пагинация вместо глубокого OFFSET',
@@ -73456,6 +73456,22 @@ const TECH_INTERVIEW_CARDS = [
     q: 'Как спокойно отвечать, если интервьюер находит расхождение или амбициозную формулировку в резюме (покрытие, опыт, CI/CD)?',
     answer: 'Не уходите в глухую оборону и не придумывайте детали на ходу. Спокойно уточните реальный масштаб: где использовался локальный деплой/контейнеры вместо сложного CI, какой именно процент модулей покрыт тестами и какие задачи вы готовы сразу закрывать под код-ревью.',
     trap: 'Смотрят на инженерную честность и адекватность под давлением: спокойное признание границ опыта ценится выше, чем попытка выкрутиться.'
+  },
+  {
+    id: 'ti-pd-7',
+    stageId: 'project_defense',
+    stageLabel: '1. Защита проектов',
+    q: 'Как обеспечить воспроизводимость автотестов в чистом окружении (CI) без локального `.env` и живых внешних сервисов?',
+    answer: 'Задавать безопасные тестовые настройки по умолчанию в `conftest.py` или фабрике конфигурации, переключать кэш и очереди на in-memory/eager-режим, а внешние HTTP API изолировать через моки (`respx`, `AsyncMock`, `monkeypatch`).',
+    trap: 'Держать тесты завязанными на ручной `.env`, локальный Redis или живую БД — такой проект не проходит проверку в CI.'
+  },
+  {
+    id: 'ti-pd-8',
+    stageId: 'project_defense',
+    stageLabel: '1. Защита проектов',
+    q: 'Какие компромиссы появляются при добавлении кэша (Redis) ради ускорения эндпоинтов и как вы решаете инвалидацию?',
+    answer: 'Главный компромисс — устаревшие данные после записи и риск cache stampede при сбросе горячего ключа. Используют связку `TTL` + явный сброс ключа или версионирование префикса при `UPDATE`/`DELETE`, а в замерах честно разделяют cold и warm cache.',
+    trap: 'Показать ускорение на прогретом кэше без объяснения, как пользователь увидит свежие данные сразу после редактирования.'
   },
 
   // --- Stage 2: python_core (10) ---
@@ -73875,28 +73891,36 @@ const TECH_INTERVIEW_CARDS = [
     trap: 'Гадать «на глаз» и сразу переписывать код или добавлять Redis-кэш до того, как локализована реальная причина задержки.'
   },
   {
-    "id": "tech_sql_not_in_null",
-    "stageId": "sql_postgres",
-    "q": "Почему `WHERE id NOT IN (SELECT assignee_id FROM tasks)` может вернуть 0 строк, и как написать запрос безопасно?",
-    "answer": "Если подзапрос возвращает хотя бы один `NULL`, сравнение `id != NULL` даёт `UNKNOWN`, и всё выражение `NOT IN` отбрасывает каждую строку. Безопасная замена — `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)` или `LEFT JOIN ... WHERE t.assignee_id IS NULL`."
+    id: 'tech_sql_not_in_null',
+    stageId: 'sql_postgres',
+    stageLabel: '3. PostgreSQL и SQL',
+    q: 'Почему `WHERE id NOT IN (SELECT assignee_id FROM tasks)` может вернуть 0 строк, и как написать запрос безопасно?',
+    answer: 'Если подзапрос возвращает хотя бы один `NULL`, сравнение `id != NULL` даёт `UNKNOWN`, и всё выражение `NOT IN` отбрасывает каждую строку. Безопасная замена — `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)` или `LEFT JOIN ... WHERE t.assignee_id IS NULL`.',
+    trap: 'Писать `NOT IN (SELECT nullable_col ...)` без фильтра `IS NOT NULL` — на продакшен-данных запрос молча вернёт пустой результат.'
   },
   {
-    "id": "tech_sql_window_functions",
-    "stageId": "sql_postgres",
-    "q": "Чем `ROW_NUMBER()`, `RANK()` и `DENSE_RANK()` отличаются на дублях, почему их нельзя фильтровать в `WHERE` и зачем вторичный ключ в `ORDER BY`?",
-    "answer": "На значениях `(100, 100, 90)`: `ROW_NUMBER` → `1, 2, 3`; `RANK` → `1, 1, 3`; `DENSE_RANK` → `1, 1, 2`. Оконные функции вычисляются после `WHERE`, поэтому их оборачивают в `CTE` и фильтруют снаружи (`WHERE rn = 1`). Вторичный уникальный ключ (`ORDER BY paid_at DESC, id DESC`) гарантирует детерминированный выбор строки при совпадении дат."
+    id: 'tech_sql_window_functions',
+    stageId: 'sql_postgres',
+    stageLabel: '3. PostgreSQL и SQL',
+    q: 'Чем `ROW_NUMBER()`, `RANK()` и `DENSE_RANK()` отличаются на дублях, почему их нельзя фильтровать в `WHERE` и зачем вторичный ключ в `ORDER BY`?',
+    answer: 'На значениях `(100, 100, 90)`: `ROW_NUMBER` → `1, 2, 3`; `RANK` → `1, 1, 3`; `DENSE_RANK` → `1, 1, 2`. Оконные функции вычисляются после `WHERE`, поэтому их оборачивают в `CTE` и фильтруют снаружи (`WHERE rn = 1`). Вторичный уникальный ключ (`ORDER BY paid_at DESC, id DESC`) гарантирует детерминированный выбор строки при совпадении дат.',
+    trap: 'Ставить `ROW_NUMBER()` прямо в `WHERE` или сортировать только по `paid_at DESC` без уникального `id DESC`.'
   },
   {
-    "id": "tech_sql_partial_index",
-    "stageId": "sql_postgres",
-    "q": "Зачем в PostgreSQL нужен частичный индекс (`CREATE INDEX ... WHERE ...`) и когда планировщик его использует?",
-    "answer": "Частичный индекс хранит только строки, удовлетворяющие условию `WHERE` (например, `WHERE is_active = true AND is_premium = true`). Он кратно меньше по размеру, быстрее обновляется при записи и лучше держится в кэше, но планировщик применит его только если условие запроса логически покрывается предикатом индекса."
+    id: 'tech_sql_partial_index',
+    stageId: 'sql_postgres',
+    stageLabel: '3. PostgreSQL и SQL',
+    q: 'Зачем в PostgreSQL нужен частичный индекс (`CREATE INDEX ... WHERE ...`) и когда планировщик его использует?',
+    answer: 'Частичный индекс хранит только строки, удовлетворяющие условию `WHERE` (например, `WHERE is_active = true AND is_premium = true`). Он кратно меньше по размеру, быстрее обновляется при записи и лучше держится в кэше, но планировщик применит его только если условие запроса логически покрывается предикатом индекса.',
+    trap: 'Создать частичный индекс с `WHERE is_active = true`, а в `SELECT` забыть указать `is_active = true` — планировщик пойдёт в `Seq Scan`.'
   },
   {
-    "id": "tech_fastapi_jwt_refresh",
-    "stageId": "fastapi_pydantic",
-    "q": "Из чего состоит JWT, как его безопасно верифицировать и как реализовать отзыв (logout) при stateless-токенах?",
-    "answer": "Формат `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут). При проверке сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= now`. Для отзыва используют короткоживущий `access`-токен + `refresh`-токен с ротацией и хранением отозванных `jti` / активных `refresh` в `Redis`."
+    id: 'tech_fastapi_jwt_refresh',
+    stageId: 'fastapi_pydantic',
+    stageLabel: '4. FastAPI & Pydantic',
+    q: 'Из чего состоит JWT, как его безопасно верифицировать и как реализовать отзыв (logout) при stateless-токенах?',
+    answer: 'Формат `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут). При проверке сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= now`. Для отзыва используют короткоживущий `access`-токен + `refresh`-токен с ротацией и хранением отозванных `jti` / активных `refresh` в `Redis`.',
+    trap: 'Сравнивать подпись обычным `==` (уязвимость к timing-атаке), забыть проверку `exp` или хранить пароли в payload.'
   }
 ];
 
@@ -75190,8 +75214,8 @@ const TECH_STAGE_LESSON_PLAN = {
   sql_postgres: [
     { cards: ['ti-sql-2'], tasks: [129] },
     { cards: ['ti-sql-1'], tasks: [504] },
-    { cards: ['ti-sql-3', 'ti-sql-8', 'tech_sql_not_in_null'], tasks: [517] },
-    { cards: ['ti-sql-7', 'tech_sql_window_functions'], tasks: [527] },
+    { cards: ['ti-sql-3', 'tech_sql_not_in_null'], tasks: [517] },
+    { cards: ['tech_sql_window_functions'], tasks: [527] },
     { cards: ['ti-sql-4', 'ti-sql-5', 'tech_sql_partial_index'], tasks: [555, 115, 196] },
     { cards: ['ti-sql-6'], tasks: [] },
     { cards: ['ti-case-1', 'ti-case-2', 'ti-case-3'], tasks: [106] },
@@ -75202,7 +75226,7 @@ const TECH_STAGE_LESSON_PLAN = {
     { cards: ['ti-fa-1'], tasks: [913, 278] },
     { cards: ['ti-fa-2'], tasks: [78] },
     { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 382, 1324, 909] },
-    { cards: ['ti-fa-7', 'ti-case-7', 'tech_fastapi_jwt_refresh'], tasks: [112] },
+    { cards: ['tech_fastapi_jwt_refresh'], tasks: [112] },
     { cards: ['ti-case-5'], tasks: [387] },
     { cards: ['ti-fa-8'], tasks: [144, 1303] },
     { cards: ['ti-fa-9'], tasks: [122] }
@@ -75210,8 +75234,8 @@ const TECH_STAGE_LESSON_PLAN = {
   sqlalchemy_alembic: [
     { cards: ['ti-sa-1'], tasks: [342] },
     { cards: ['ti-sa-2'], tasks: [324] },
-    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [133, 230, 328] },
-    { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [575, 512, 572] },
+    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [133, 230] },
+    { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [328, 575, 512, 572] },
     { cards: ['ti-case-4'], tasks: [438] },
     { cards: ['ti-case-6'], tasks: [] }
   ],
