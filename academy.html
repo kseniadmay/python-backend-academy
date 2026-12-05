@@ -47143,6 +47143,51 @@ html[data-theme="light"] .ti-cheat-float {
     font-weight: 600;
     opacity: 0.86;
   }
+  .ti-srs-locked-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .ti-srs-locked-wrap.ti-srs-rate-grid--ide {
+    max-width: none;
+  }
+  .ti-srs-locked-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.24);
+    background: rgba(16, 185, 129, 0.08);
+    color: var(--ink-soft);
+    font-size: 0.80rem;
+    line-height: 1.35;
+  }
+  .ti-srs-locked-bar__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: #6ee7b7;
+  }
+  .ti-srs-locked-bar__due {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  html:not([data-theme="dark"]) .ti-srs-locked-bar,
+  html[data-theme="light"] .ti-srs-locked-bar {
+    border-color: rgba(124, 58, 237, 0.22);
+    background: rgba(124, 58, 237, 0.07);
+  }
+  html:not([data-theme="dark"]) .ti-srs-locked-bar__status,
+  html[data-theme="light"] .ti-srs-locked-bar__status {
+    color: #5b21b6;
+  }
   .ti-srs-due-card {
     margin: 0 0 14px;
     padding: 14px 16px;
@@ -48430,14 +48475,25 @@ html[data-theme="light"] .ti-cheat-float {
     }
     .ti-trainer-dock {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       width: 100%;
     }
     .ti-trainer-dock__btn {
       height: 42px !important;
       min-height: 42px !important;
-      padding: 0 10px !important;
-      font-size: 0.80rem;
+      padding: 0 clamp(4px, 1.4vw, 8px) !important;
+      gap: 4px;
+      font-size: clamp(0.69rem, 3.1vw, 0.78rem);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ti-trainer-dock__btn svg {
+      flex-shrink: 0;
+      width: 13px;
+      height: 13px;
     }
     .ti-prog-row {
       margin-top: 6px;
@@ -74898,13 +74954,21 @@ function computeTiTurboNextIntervalMs(entry, grade, itemType){
   return computeTiTurboNext(entry, grade, itemType).intervalMs;
 }
 
+function isTechTurboSrsLocked(entry, now){
+  const ts = (typeof now === 'number' && now > 0) ? now : Date.now();
+  return Boolean(entry && Number(entry.nextDue) > ts);
+}
+
 function recordTechTurboSrs(tiState, itemKey, grade, itemType){
   if(!tiState || !itemKey) return null;
   tiState.srs = (tiState.srs && typeof tiState.srs === 'object') ? tiState.srs : {};
   const prev = tiState.srs[itemKey] || null;
+  const now = Date.now();
+  if(isTechTurboSrsLocked(prev, now)){
+    return Object.assign({}, prev, { _locked: true });
+  }
   const resolvedType = resolveTiTurboItemType(itemType, itemKey);
   const nextPlan = computeTiTurboNext(prev, grade, resolvedType);
-  const now = Date.now();
   const nextEntry = {
     grade,
     reps: nextPlan.reps,
@@ -74932,6 +74996,16 @@ function buildTechTurboSrsGridHTML(opts){
   const extraCls = o.extraClass ? ` ${o.extraClass}` : '';
   const idAttr = o.id ? ` id="${o.id}"` : '';
   const styleAttr = o.style ? ` style="${o.style}"` : '';
+  const now = Date.now();
+  if(isTechTurboSrsLocked(entry, now)){
+    const gradeMap = { again: 'Снова', hard: 'Трудно', good: 'Хорошо', easy: 'Легко' };
+    const gradeTitle = gradeMap[entry.grade] || 'Оценено';
+    const remText = formatTiTurboInterval(Math.max(60000, Number(entry.nextDue) - now));
+    const nextActionHTML = (itemType !== 'task')
+      ? `<button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single ti-touch-btn" data-ti-lesson-next="true" style="height:44px;border-radius:10px;font-size:0.90rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;"><span>Далее →</span></button>`
+      : '';
+    return `<div class="ti-srs-locked-wrap${extraCls}"${idAttr}${styleAttr}><div class="ti-srs-locked-bar" role="status"><span class="ti-srs-locked-bar__status">✓ Оценено: ${escapeHtmlStr(gradeTitle)}</span><span class="ti-srs-locked-bar__due">Повтор через ${escapeHtmlStr(remText)}</span></div>${nextActionHTML}</div>`;
+  }
   return `<div class="ti-srs-rate-grid${extraCls}"${idAttr}${styleAttr}>${grades.map(g => {
     const ivLabel = formatTiTurboInterval(computeTiTurboNextIntervalMs(entry, g.key, itemType));
     return `<button type="button" class="fc-rate-btn card-rating-btn ${g.cls} ti-srs-rate-btn ti-touch-btn" data-ti-srs-rate="${g.key}" data-ti-srs-key="${escapeHtmlStr(o.itemKey || '')}" data-ti-srs-type="${escapeHtmlStr(itemType)}"${cardAttr}${taskAttr}><span class="srs-btn-title">${g.label}</span><span class="ti-srs-rate-iv">${ivLabel}</span></button>`;
@@ -95846,11 +95920,24 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   }
   const tiSrsRateBtn = e.target.closest('[data-ti-srs-rate]');
   if(tiSrsRateBtn){
+    if(tiSrsRateBtn.disabled) return;
+    const parentGrid = tiSrsRateBtn.closest('.ti-srs-rate-grid');
+    if(parentGrid){
+      parentGrid.querySelectorAll('.ti-srs-rate-btn').forEach(b => { b.disabled = true; });
+    }
     const grade = tiSrsRateBtn.getAttribute('data-ti-srs-rate') || 'good';
     const itemKey = tiSrsRateBtn.getAttribute('data-ti-srs-key') || '';
     const itemType = tiSrsRateBtn.getAttribute('data-ti-srs-type') || '';
     const cardId = tiSrsRateBtn.getAttribute('data-card-id') || '';
     const entry = recordTechTurboSrs(techInterviewState, itemKey, grade, itemType);
+    if(entry && entry._locked){
+      if(typeof showToast === 'function'){
+        const remText = formatTiTurboInterval(Math.max(60000, Number(entry.nextDue) - Date.now()));
+        showToast(`Оценка уже выставлена · повтор через ${remText}`, 'info');
+      }
+      render();
+      return;
+    }
     if(itemType === 'card' && cardId){
       techInterviewState.knownCards = techInterviewState.knownCards || {};
       techInterviewState.knownCards[cardId] = (grade !== 'again');
