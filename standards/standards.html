@@ -73204,7 +73204,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'Хеш-таблицы dict/set, хешируемость и поиск за O(N)',
-        detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict`.\n\nПри совпадении индекса бакета (`hash(key) % size`) возникает **коллизия**. В реализации методом цепочек (separate chaining) каждый бакет — отдельный список пар `(key, value)`. Инициализировать бакеты нужно строго через `[[] for _ in range(size)]` (не `[[]] * size`, иначе все слоты разделят один список).\n\n```python\nclass SimpleHashTable:\n    def __init__(self, size: int):\n        self.size = size\n        self.buckets = [[] for _ in range(size)]\n\n    def put(self, key, value):\n        bucket = self.buckets[hash(key) % self.size]\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n\n    def get(self, key):\n        for k, v in self.buckets[hash(key) % self.size]:\n            if k == key:\n                return v\n        raise KeyError(key)\n```\n\nВ `put(key, value)` сначала проверяют, нет ли уже такого ключа в бакете (чтобы обновить значение без дублей), а в `get(key)` при отсутствии ключа выбрасывают `KeyError(key)`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
+        detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict(list)` (например, группировка анаграмм по каноническому ключу `tuple(sorted(w))` или вектору частот букв за `O(N)`).\n\nПри совпадении индекса бакета (`hash(key) % size`) возникает **коллизия**. В реализации методом цепочек (separate chaining) каждый бакет — отдельный список пар `(key, value)`. Инициализировать бакеты нужно строго через `[[] for _ in range(size)]` (не `[[]] * size`, иначе все слоты разделят один список).\n\n```python\nclass SimpleHashTable:\n    def __init__(self, size: int):\n        self.size = size\n        self.buckets = [[] for _ in range(size)]\n\n    def put(self, key, value):\n        bucket = self.buckets[hash(key) % self.size]\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n\n    def get(self, key):\n        for k, v in self.buckets[hash(key) % self.size]:\n            if k == key:\n                return v\n        raise KeyError(key)\n```\n\nВ `put(key, value)` сначала проверяют, нет ли уже такого ключа в бакете (чтобы обновить значение без дублей), а в `get(key)` при отсутствии ключа выбрасывают `KeyError(key)`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
       },
       {
         title: 'Декораторы (@wraps) и замыкания',
@@ -73225,6 +73225,10 @@ const TECH_INTERVIEW_STAGES = [
       {
         title: 'ООП в Python: MRO, super(), методы класса и dataclass',
         detail: 'При множественном наследовании Python выстраивает порядок поиска методов `MRO` (линеаризация `C3`). Кооперативный `super().__init__(**kwargs)` передаёт вызов следующему классу в `MRO` без дублей. `@classmethod` получает `cls` (альтернативные конструкторы), `@staticmethod` — чистая утилита, `@property` — вычисляемое поле.\n\n```python\n@dataclass(frozen=True, slots=True)\nclass Money:\n    amount: int\n    currency: str = \'USD\'\n```\n\n`@dataclass(frozen=True, slots=True)` даёт неизменяемые, хешируемые и компактные объекты для внутренних DTO, тогда как на внешней границе API используют `Pydantic BaseModel`.\n\n❌ Подход Junior: вызывает `Base.__init__(self)` вручную в миксинах и путает `@dataclass` с `Pydantic`.\n✅ Подход Senior: использует кооперативный `super()` по `MRO`, `dataclass` для внутренних Value Object и `Pydantic` на границе API.'
+      },
+      {
+        title: 'Лайвкодинг: слияние интервалов, сортировка и чистый код',
+        detail: 'На лайвкодинге оценивают не только верный ответ, но и ход мысли: сначала уточните краевые случаи (пустой список, один элемент, стыкующиеся границы), проговорите асимптотику, затем пишите чистый код с типами и понятными именами.\n\nДля задач на интервалы и расписание слотов сначала сортируют пары по началу (`O(N log N)`), а затем за один проход объединяют перекрывающиеся отрезки:\n\n```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    ordered = sorted(intervals, key=lambda x: x[0])\n    merged = [ordered[0][:]]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n```\n\n❌ Подход Junior: сравнивает интервалы попарно за `O(N^2)`, мутирует входной список и забывает пустой вход.\n✅ Подход Senior: сортирует за `O(N log N)`, сливает за один проход, обрабатывает краевые случаи и объясняет сложность вслух.'
       }
     ],
     checklist: [
@@ -73310,7 +73314,7 @@ const TECH_INTERVIEW_STAGES = [
       },
       {
         title: 'JWT (Access + Refresh) и отзыв токенов',
-        detail: 'JWT состоит из трёх сегментов `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут): при кодировании `base64.urlsafe_b64encode(...)` убирают хвостовые `=`, а при декодировании восстанавливают padding до кратности 4. Подпись HS256 вычисляют через `hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()`, а при проверке валидируют 3 сегмента, сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= time.time()`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
+        detail: 'JWT состоит из трёх сегментов `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут): при кодировании `base64.urlsafe_b64encode(...)` убирают хвостовые `=`, а при декодировании восстанавливают padding до кратности 4. Подпись HS256 вычисляют через `hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()`, а при проверке валидируют 3 сегмента, сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= time.time()`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`. Для проверки прав доступа (RBAC) в FastAPI пишут параметризованную фабрику зависимостей `require_roles(*allowed_roles)`, которая возвращает вложенную зависимость для `Depends(...)` и выбрасывает `HTTPException(403)` при нехватке роли.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
       },
       {
         title: 'Защита внешних HTTP API: таймауты и ретраи',
@@ -73581,6 +73585,14 @@ const TECH_INTERVIEW_CARDS = [
     answer: '`@dataclass` автоматически генерирует `__init__`, `__repr__` и `__eq__`; `frozen=True` делает объект неизменяемым и хешируемым, а `slots=True` экономит память. `Pydantic` применяют на внешней границе API для валидации JSON, а лёгкий `dataclass` — для внутренних DTO.',
     trap: 'Объявлять изменяемый дефолт `items: list = []` без `field(default_factory=list)`.'
   },
+  {
+    id: 'ti-py-11',
+    stageId: 'python_core',
+    stageLabel: '2. Python Core',
+    q: 'Как объединить пересекающиеся интервалы (например, занятые слоты расписания) быстрее `O(N^2)` и какие краевые случаи проверить?',
+    answer: 'Отсортировать интервалы по началу за `O(N log N)` и пройти один раз: если `start <= merged[-1][1]`, расширить правую границу через `max(merged[-1][1], end)`, иначе добавить новый интервал. Краевые случаи: пустой список, 1 интервал, полностью вложенный отрезок `[1, 10]` + `[2, 5]` и касание границ `[1, 3]` + `[3, 5]`.',
+    trap: 'Перезаписать `merged[-1][1] = end` без `max(...)` — тогда вложенный интервал `[2, 5]` обрежет `[1, 10]` до `[1, 5]`.'
+  },
 
   // --- Stage 3: sql_postgres ---
   {
@@ -73717,6 +73729,14 @@ const TECH_INTERVIEW_CARDS = [
     q: 'Когда в FastAPI хватает `BackgroundTasks`, а когда нужен `Celery`, и зачем в продакшене ставить `Nginx` перед `Uvicorn`?',
     answer: '`BackgroundTasks` крутится в процессе `Uvicorn` после HTTP-ответа без брокера и ретраев — годится только для лёгких некритичных задач. Для надёжной или CPU-тяжёлой работы нужен `Celery`. `Nginx` перед `Uvicorn` терминирует TLS/HTTPS, отдаёт статику, буферизует медленных клиентов и балансирует воркеры.',
     trap: 'Класть биллинг или тяжёлый CPU-код в `BackgroundTasks` — задачи пропадут при рестарте контейнера.'
+  },
+  {
+    id: 'ti-fa-10',
+    stageId: 'fastapi_pydantic',
+    stageLabel: '4. FastAPI & Pydantic',
+    q: 'Как в FastAPI реализовать переиспользуемую проверку ролей (RBAC) через `Depends`?',
+    answer: 'Написать фабрику `def require_roles(*allowed_roles):`, которая возвращает внутреннюю зависимость `def checker(user = Depends(get_current_user)):`. Если роль пользователя не входит в `allowed_roles`, выбрасывать `HTTPException(status_code=403)`, иначе возвращать `user`.',
+    trap: 'Возвращать `401` вместо `403`, когда пользователь уже аутентифицирован, но не имеет нужной роли.'
   },
 
   // --- Stage 5: sqlalchemy_alembic ---
@@ -75057,9 +75077,9 @@ function buildMockProPathHTML(cfg){
 
 const TECH_STAGE_TASK_IDS = {
   project_defense: [],
-  python_core: [262, 258, 164, 723, 327, 734, 249, 320, 1121],
+  python_core: [262, 258, 164, 723, 327, 734, 249, 320, 1121, 1162, 1122],
   sql_postgres: [504, 129, 517, 527, 555, 115, 196, 106, 970, 537],
-  fastapi_pydantic: [913, 278, 78, 33, 382, 909, 1324, 112, 387, 144, 122, 1303],
+  fastapi_pydantic: [913, 278, 78, 33, 382, 909, 1324, 112, 387, 144, 122, 1303, 905, 389],
   sqlalchemy_alembic: [342, 324, 133, 230, 328, 575, 512, 572, 438],
   pytest_docker_git: [353, 388, 68, 355, 351, 362, 3, 131, 1450]
 };
@@ -75157,6 +75177,10 @@ const TECH_STAGE_TASK_TOPICS = {
   262: 'Аргумент по умолчанию',
   258: 'Список и кортеж',
   164: 'Хэш-таблица и коллизии',
+  1162: 'Группировка анаграмм (defaultdict)',
+  1122: 'Слияние интервалов O(N log N)',
+  905: 'Маршрут /users/me и response_model',
+  389: 'RBAC-зависимость require_roles',
   909: 'Валидатор маршрутов',
   1324: 'Изоляция DTO ответа',
   144: 'CORS middleware',
@@ -75204,12 +75228,13 @@ const TECH_STAGE_LESSON_PLAN = {
   ],
   python_core: [
     { cards: ['ti-py-1', 'ti-py-2', 'ti-py-4'], tasks: [262, 258] },
-    { cards: ['ti-py-3', 'ti-py-3b'], tasks: [164, 1121] },
+    { cards: ['ti-py-3', 'ti-py-3b'], tasks: [164, 1121, 1162] },
     { cards: ['ti-py-5'], tasks: [723] },
     { cards: ['ti-py-6'], tasks: [327] },
     { cards: ['ti-py-7'], tasks: [734] },
     { cards: ['ti-py-8'], tasks: [] },
-    { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] }
+    { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] },
+    { cards: ['ti-py-11'], tasks: [1122] }
   ],
   sql_postgres: [
     { cards: ['ti-sql-2'], tasks: [129] },
@@ -75225,8 +75250,8 @@ const TECH_STAGE_LESSON_PLAN = {
   fastapi_pydantic: [
     { cards: ['ti-fa-1'], tasks: [913, 278] },
     { cards: ['ti-fa-2'], tasks: [78] },
-    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 382, 1324, 909] },
-    { cards: ['tech_fastapi_jwt_refresh'], tasks: [112] },
+    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 382, 1324, 905, 909] },
+    { cards: ['tech_fastapi_jwt_refresh', 'ti-fa-10'], tasks: [112, 389] },
     { cards: ['ti-case-5'], tasks: [387] },
     { cards: ['ti-fa-8'], tasks: [144, 1303] },
     { cards: ['ti-fa-9'], tasks: [122] }
