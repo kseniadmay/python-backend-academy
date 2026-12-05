@@ -73152,795 +73152,851 @@ const TECH_INTERVIEW_STORE_KEY = 'academy_tech_interview_v1';
 
 const TECH_INTERVIEW_STAGES = [
   {
-    id: 'project_defense',
-    stepNum: 1,
-    title: 'Защита проектов и кода',
-    subtitle: 'Архитектура пет-проектов · честные замеры · безопасность репозитория',
-    shortTitle: '1. Защита проектов',
-    icon: '🛡️',
-    duration: '45 мин',
-    goal: 'Уверенно рассказать архитектуру своих пет-проектов, обосновать замеры производительности, безопасность репозитория и компромиссы стека.',
-    cheatsheet: [
+    "id": "project_defense",
+    "stepNum": 1,
+    "title": "Защита проектов и кода",
+    "subtitle": "Архитектура пет-проектов · честные замеры · безопасность репозитория",
+    "shortTitle": "1. Защита проектов",
+    "icon": "🛡️",
+    "duration": "45 мин",
+    "goal": "Уверенно рассказать архитектуру своих пет-проектов, обосновать замеры производительности, безопасность репозитория и компромиссы стека.",
+    "cheatsheet": [
       {
-        title: 'Архитектура слоёв и путь HTTP-запроса',
-        detail: 'Описывайте бэкенд-проект сверху вниз по пути запроса: HTTP-слой (роутеры/вьюхи и схемы валидации), сервисный слой с бизнес-правилами, слой доступа к реляционной БД и кэшу, а также фоновые воркеры для тяжёлых задач.\n\nЧёткое разделение слоёв позволяет тестировать бизнес-логику отдельно от HTTP и переиспользовать её из очередей или CLI-команд.\n\n❌ Подход Junior: перечисляет названия библиотек из резюме без понимания потока данных между контейнерами.\n✅ Подход Senior: ведёт собеседника по пути запроса от HTTP до БД/кэша и называет зону ответственности каждого слоя.'
+        "title": "Архитектура слоёв и путь HTTP-запроса",
+        "detail": "Описывайте бэкенд-проект сверху вниз по пути запроса: HTTP-слой (роутеры/вьюхи и схемы валидации), сервисный слой с бизнес-правилами, слой доступа к реляционной БД и кэшу, а также фоновые воркеры для тяжёлых задач.\n\nЧёткое разделение слоёв позволяет тестировать бизнес-логику отдельно от HTTP и переиспользовать её из очередей или CLI-команд.\n\n❌ Подход Junior: перечисляет названия библиотек из резюме без понимания потока данных между контейнерами.\n✅ Подход Senior: ведёт собеседника по пути запроса от HTTP до БД/кэша и называет зону ответственности каждого слоя."
       },
       {
-        title: 'Честные замеры производительности и оптимизация N+1',
-        detail: 'Когда вы называете ускорение (число SQL-запросов, миллисекунды, p95), всегда фиксируйте условия эксперимента: объём данных, инструмент замера, сравнение cold и warm cache и то, что именно изменилось в SQL.\n\n```python\n# Устранение N+1 в ORM (жадная загрузка)\nitems = Item.objects.select_related(\n    \'category\',\n    \'author\',\n)\n```\n\nКомпромисс кэширования — устаревшие данные после записи: сочетайте `TTL` со сбросом ключа или версионированием префикса при обновлении.\n\n❌ Подход Junior: говорит «ускорил в 10 раз» без объёма данных, перцентилей и понимания инвалидации кэша.\n✅ Подход Senior: называет p50/p95, число запросов до/после, границы локального бенчмарка и схему сброса кэша.'
+        "title": "Честные замеры производительности и оптимизация N+1",
+        "detail": "Когда вы называете ускорение (число SQL-запросов, миллисекунды, p95), всегда фиксируйте условия эксперимента: объём данных, инструмент замера, сравнение cold и warm cache и то, что именно изменилось в SQL.\n\n```python\n# Устранение N+1 в ORM (жадная загрузка)\nitems = Item.objects.select_related(\n    'category',\n    'author',\n)\n```\n\nКомпромисс кэширования — устаревшие данные после записи: сочетайте `TTL` со сбросом ключа или версионированием префикса при обновлении.\n\n❌ Подход Junior: говорит «ускорил в 10 раз» без объёма данных, перцентилей и понимания инвалидации кэша.\n✅ Подход Senior: называет p50/p95, число запросов до/после, границы локального бенчмарка и схему сброса кэша."
       },
       {
-        title: 'Безопасность репозитория и Docker-конфигурации',
-        detail: 'Перед показом репозитория проверяйте базовую гигиену: никаких секретов и `.env` в истории Git, `DEBUG = False` в прод-конфиге, отсутствие `print()` и логов с паролями или токенами, а также привязка портов БД и Redis в Docker Compose к `127.0.0.1` вместо `0.0.0.0`.\n\n❌ Подход Junior: коммитит `SECRET_KEY` в репозиторий и открывает порт `5432:5432` наружу.\n✅ Подход Senior: хранит секреты в переменных окружения и изолирует порты БД и кэша на `127.0.0.1`.'
+        "title": "Безопасность репозитория и Docker-конфигурации",
+        "detail": "Перед показом репозитория проверяйте базовую гигиену: никаких секретов и `.env` в истории Git, `DEBUG = False` в прод-конфиге, отсутствие `print()` и логов с паролями или токенами, а также привязка портов БД и Redis в Docker Compose к `127.0.0.1` вместо `0.0.0.0`.\n\n❌ Подход Junior: коммитит `SECRET_KEY` в репозиторий и открывает порт `5432:5432` наружу.\n✅ Подход Senior: хранит секреты в переменных окружения и изолирует порты БД и кэша на `127.0.0.1`."
       },
       {
-        title: 'Воспроизводимость тестов и чистое окружение',
-        detail: 'Автотесты обязаны проходить в чистом окружении без ручного копирования локального `.env` и без зависимости от внешних платных сервисов: кэш и очереди переключают на локальный/eager-режим или моки.\n\n❌ Подход Junior: держит тесты завязанными на локальный `.env` и живую прод-БД.\n✅ Подход Senior: задаёт безопасные тестовые настройки по умолчанию и запускает тесты воспроизводимо в чистом CI.'
+        "title": "Воспроизводимость тестов и чистое окружение",
+        "detail": "Автотесты обязаны проходить в чистом окружении без ручного копирования локального `.env` и без зависимости от внешних платных сервисов: кэш и очереди переключают на локальный/eager-режим или моки.\n\n❌ Подход Junior: держит тесты завязанными на локальный `.env` и живую прод-БД.\n✅ Подход Senior: задаёт безопасные тестовые настройки по умолчанию и запускает тесты воспроизводимо в чистом CI."
       },
       {
-        title: 'Честная защита компромиссов и AI-assisted проектов',
-        detail: 'Чётко отделяйте код, написанный вручную по документации, от инструментов и шаблонов, ускоренных ИИ-ассистентом. По любой строке своего резюме будьте готовы за 10 секунд назвать проверяемый факт без преувеличений.\n\nУмение спокойно назвать ограничения своего пет-проекта (монолит, локальный деплой, один инстанс БД) и план роста ценится выше, чем попытка выкрутиться под давлением.\n\n❌ Подход Junior: уходит в глухую оборону на уточняющем вопросе или выдаёт чужой/сгенерированный код за ручной.\n✅ Подход Senior: честно фиксирует границы опыта, объясняет принятые упрощения и переводит диалог на инженерные задачи.'
+        "title": "Честная защита компромиссов и AI-assisted проектов",
+        "detail": "Чётко отделяйте код, написанный вручную по документации, от инструментов и шаблонов, ускоренных ИИ-ассистентом. По любой строке своего резюме будьте готовы за 10 секунд назвать проверяемый факт без преувеличений.\n\nУмение спокойно назвать ограничения своего пет-проекта (монолит, локальный деплой, один инстанс БД) и план роста ценится выше, чем попытка выкрутиться под давлением.\n\n❌ Подход Junior: уходит в глухую оборону на уточняющем вопросе или выдаёт чужой/сгенерированный код за ручной.\n✅ Подход Senior: честно фиксирует границы опыта, объясняет принятые упрощения и переводит диалог на инженерные задачи."
       }
     ],
-    checklist: [
-      'Готова схема потоков данных и сервисов основного пет-проекта',
-      'Понятно, как измерялось ускорение запросов и кэширования (p50/p95, число SQL)',
-      'Сформулированы честные и спокойные ответы по границам опыта и безопасности'
+    "checklist": [
+      "Готова схема потоков данных и сервисов основного пет-проекта",
+      "Понятно, как измерялось ускорение запросов и кэширования (p50/p95, число SQL)",
+      "Сформулированы честные и спокойные ответы по границам опыта и безопасности"
     ]
   },
   {
-    id: 'python_core',
-    stepNum: 2,
-    title: 'Python Core и структуры данных',
-    subtitle: 'Мутабельность и память CPython · dict/set · декораторы · генераторы · ООП',
-    shortTitle: '2. Python Core',
-    icon: '🐍',
-    duration: '55 мин',
-    goal: 'Уверенно закрывать базовую секцию техсобеса по Python: типы и память CPython, хеш-таблицы, декораторы и генераторы, контекстные менеджеры, ООП и лайвкодинг за O(N).',
-    cheatsheet: [
+    "id": "python_core",
+    "stepNum": 2,
+    "title": "Python Core и структуры данных",
+    "subtitle": "Мутабельность и память CPython · dict/set · декораторы · генераторы · ООП",
+    "shortTitle": "2. Python Core",
+    "icon": "🐍",
+    "duration": "55 мин",
+    "goal": "Уверенно закрывать базовую секцию техсобеса по Python: типы и память CPython, хеш-таблицы, декораторы и генераторы, контекстные менеджеры, ООП и лайвкодинг за O(N).",
+    "cheatsheet": [
       {
-        title: 'Типы, мутабельность, копирование и память CPython',
-        detail: 'Неизменяемые типы (`int`, `str`, `tuple`, `frozenset`) при изменении создают новый объект, а изменяемые (`list`, `dict`, `set`) меняются на месте. `==` сравнивает значения, а `is` — идентичность в памяти (используйте `is` только для `None`). Значение по умолчанию в `def f(items=[]):` создаётся один раз — всегда ставьте `None`.\n\n```python\ndef add_item(\n    item: str,\n    bucket: list[str] | None = None,\n) -> list[str]:\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```\n\nДля независимой копии вложенных структур нужен `copy.deepcopy`. Память в CPython освобождается подсчётом ссылок (`refcount`), а циклические ссылки разрывает сборщик мусора `gc`.\n\n❌ Подход Junior: ставит `items=[]` в аргументе по умолчанию и копирует вложенные словари через `.copy()`.\n✅ Подход Senior: использует `None`-сентинел (`is None`), `deepcopy` для вложенных структур и понимает связку `refcount + gc`.'
+        "title": "Типы, мутабельность, копирование и память CPython",
+        "detail": "Неизменяемые типы (`int`, `str`, `tuple`, `frozenset`) при изменении создают новый объект, а изменяемые (`list`, `dict`, `set`) меняются на месте. `==` сравнивает значения, а `is` — идентичность в памяти (используйте `is` только для `None`). Значение по умолчанию в `def f(items=[]):` создаётся один раз — всегда ставьте `None`.\n\n```python\ndef add_item(\n    item: str,\n    bucket: list[str] | None = None,\n) -> list[str]:\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```\n\nДля независимой копии вложенных структур нужен `copy.deepcopy`. Память в CPython освобождается подсчётом ссылок (`refcount`), а циклические ссылки разрывает сборщик мусора `gc`.\n\n❌ Подход Junior: ставит `items=[]` в аргументе по умолчанию и копирует вложенные словари через `.copy()`.\n✅ Подход Senior: использует `None`-сентинел (`is None`), `deepcopy` для вложенных структур и понимает связку `refcount + gc`."
       },
       {
-        title: 'Хеш-таблицы dict/set, хешируемость и поиск за O(N)',
-        detail: '`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict(list)` (например, группировка анаграмм по каноническому ключу `tuple(sorted(w))` или вектору частот букв за `O(N)`).\n\nПри совпадении индекса бакета (`hash(key) % size`) возникает **коллизия**. В реализации методом цепочек (separate chaining) каждый бакет — отдельный список пар `(key, value)`. Инициализировать бакеты нужно строго через `[[] for _ in range(size)]` (не `[[]] * size`, иначе все слоты разделят один список).\n\n```python\nclass SimpleHashTable:\n    def __init__(self, size: int):\n        self.size = size\n        self.buckets = [[] for _ in range(size)]\n\n    def put(self, key, value):\n        bucket = self.buckets[hash(key) % self.size]\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n\n    def get(self, key):\n        for k, v in self.buckets[hash(key) % self.size]:\n            if k == key:\n                return v\n        raise KeyError(key)\n```\n\nВ `put(key, value)` сначала проверяют, нет ли уже такого ключа в бакете (чтобы обновить значение без дублей), а в `get(key)` при отсутствии ключа выбрасывают `KeyError(key)`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей.'
+        "title": "Хеш-таблицы dict/set, хешируемость и поиск за O(N)",
+        "detail": "`dict` и `set` работают на хеш-таблицах со средним временем поиска `O(1)` против `O(n)` у `list`. Ключ словаря обязан быть хешируемым (`__hash__` + согласованный `__eq__`). Кортеж с изменяемым списком внутри `(1, [2, 3])` нехешируем и вызывает `TypeError`.\n\n```python\ndef two_sum(nums: list[int], target: int):\n    seen: dict[int, int] = {}\n    for idx, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return (seen[need], idx)\n        seen[num] = idx\n    return None\n```\n\nДля подсчёта и группировки используйте `collections.Counter` и `collections.defaultdict(list)` (например, группировка анаграмм по каноническому ключу `tuple(sorted(w))` или вектору частот букв за `O(N)`).\n\nПри совпадении индекса бакета (`hash(key) % size`) возникает **коллизия**. В реализации методом цепочек (separate chaining) каждый бакет — отдельный список пар `(key, value)`. Инициализировать бакеты нужно строго через `[[] for _ in range(size)]` (не `[[]] * size`, иначе все слоты разделят один список).\n\n```python\nclass SimpleHashTable:\n    def __init__(self, size: int):\n        self.size = size\n        self.buckets = [[] for _ in range(size)]\n\n    def put(self, key, value):\n        bucket = self.buckets[hash(key) % self.size]\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n\n    def get(self, key):\n        for k, v in self.buckets[hash(key) % self.size]:\n            if k == key:\n                return v\n        raise KeyError(key)\n```\n\nВ `put(key, value)` сначала проверяют, нет ли уже такого ключа в бакете (чтобы обновить значение без дублей), а в `get(key)` при отсутствии ключа выбрасывают `KeyError(key)`.\n\n❌ Подход Junior: решает поиск пары вложенным циклом `O(n^2)` и считает любой `tuple` хешируемым.\n✅ Подход Senior: сводит поиск к `O(1)` через `dict`/`set` и проверяет глубокую хешируемость ключей."
       },
       {
-        title: 'Декораторы (@wraps) и замыкания',
-        detail: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и обязан возвращать результат исходной функции (`return`). Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — снаружи (`@outer` над `@inner` = `outer(inner(fn))`).\n\n```python\ndef add_prefix(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return \'[LOG] \' + fn(*args, **kwargs)\n    return wrapper\n```\n\nОтдельно про замыкания: внутри цикла переменная захватывается по ссылке (`late binding`), а не по значению — чтобы избежать одинаковых результатов в `lambda` или вложенных функциях, фиксируйте значение через аргумент по умолчанию (`lambda x, i=i: ...`).\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и ловит одинаковые значения в `lambda` внутри цикла.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и фиксирует переменные замыкания.'
+        "title": "Декораторы (@wraps) и замыкания",
+        "detail": "Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и обязан возвращать результат исходной функции (`return`). Без `@functools.wraps(fn)` теряются `__name__` и `__doc__`. В стеке декораторов нижний применяется к функции первым, а верхний — снаружи (`@outer` над `@inner` = `outer(inner(fn))`).\n\n```python\ndef add_prefix(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return '[LOG] ' + fn(*args, **kwargs)\n    return wrapper\n```\n\nОтдельно про замыкания: внутри цикла переменная захватывается по ссылке (`late binding`), а не по значению — чтобы избежать одинаковых результатов в `lambda` или вложенных функциях, фиксируйте значение через аргумент по умолчанию (`lambda x, i=i: ...`).\n\n❌ Подход Junior: забывает `@wraps` и `return` в обёртке декоратора и ловит одинаковые значения в `lambda` внутри цикла.\n✅ Подход Senior: сохраняет метаданные через `@wraps`, помнит порядок стека и фиксирует переменные замыкания."
       },
       {
-        title: 'Генераторы (yield) и потоковая обработка',
-        detail: 'Генератор с `yield` приостанавливает выполнение функции и отдаёт элементы лениво по одному, удерживая расход памяти `O(1)` на сколь угодно длинных потоках данных.\n\n```python\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n```\n\n❌ Подход Junior: собирает миллион строк из файла или БД в список в RAM перед обработкой.\n✅ Подход Senior: строит потоковый конвейер на генераторах (`yield`) с постоянным расходом памяти.'
+        "title": "Генераторы (yield) и потоковая обработка",
+        "detail": "Генератор с `yield` приостанавливает выполнение функции и отдаёт элементы лениво по одному, удерживая расход памяти `O(1)` на сколь угодно длинных потоках данных.\n\n```python\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n```\n\n❌ Подход Junior: собирает миллион строк из файла или БД в список в RAM перед обработкой.\n✅ Подход Senior: строит потоковый конвейер на генераторах (`yield`) с постоянным расходом памяти."
       },
       {
-        title: 'Контекстные менеджеры (with)',
-        detail: 'Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из блока `with`, включая исключения. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\nЕсли нужно подавлять только конкретный тип ошибок, проверяйте `exc_type is not None and issubclass(exc_type, ignore_exc)`. Для отката словаря восстанавливайте состояние на месте через `clear()` и `update(snapshot)`, а не переприсваиванием ссылки.\n\n❌ Подход Junior: забывает `finally` в `@contextmanager` или возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: гарантированно освобождает ресурс и откатывает состояние в `__exit__`, возвращая `False`.'
+        "title": "Контекстные менеджеры (with)",
+        "detail": "Контекстный менеджер (`__enter__`/`__exit__` или `@contextmanager` с `try ... finally`) гарантирует закрытие и откат ресурса при любом выходе из блока `with`, включая исключения. Возврат `True` из `__exit__` молча подавляет исключение — по умолчанию возвращайте `False`.\n\nЕсли нужно подавлять только конкретный тип ошибок, проверяйте `exc_type is not None and issubclass(exc_type, ignore_exc)`. Для отката словаря восстанавливайте состояние на месте через `clear()` и `update(snapshot)`, а не переприсваиванием ссылки.\n\n❌ Подход Junior: забывает `finally` в `@contextmanager` или возвращает `True` из `__exit__`, пряча сбои.\n✅ Подход Senior: гарантированно освобождает ресурс и откатывает состояние в `__exit__`, возвращая `False`."
       },
       {
-        title: 'Иерархия исключений в Python',
-        detail: 'Свои ошибки приложения наследуют строго от `Exception` (а не от `BaseException`), и никогда не пишут голый `except:`, чтобы случайно не перехватить системные сигналы `KeyboardInterrupt` и `SystemExit`.\n\n```python\nclass DomainError(Exception):\n    pass\n```\n\n❌ Подход Junior: пишет `except: pass` и наследует бизнес-ошибки от `BaseException`.\n✅ Подход Senior: строит доменную иерархию от `Exception` и перехватывает только ожидаемые типы ошибок.'
+        "title": "Иерархия исключений в Python",
+        "detail": "Свои ошибки приложения наследуют строго от `Exception` (а не от `BaseException`), и никогда не пишут голый `except:`, чтобы случайно не перехватить системные сигналы `KeyboardInterrupt` и `SystemExit`.\n\n```python\nclass DomainError(Exception):\n    pass\n```\n\n❌ Подход Junior: пишет `except: pass` и наследует бизнес-ошибки от `BaseException`.\n✅ Подход Senior: строит доменную иерархию от `Exception` и перехватывает только ожидаемые типы ошибок."
       },
       {
-        title: 'ООП в Python: MRO, super(), методы класса и dataclass',
-        detail: 'При множественном наследовании Python выстраивает порядок поиска методов `MRO` (линеаризация `C3`). Кооперативный `super().__init__(**kwargs)` передаёт вызов следующему классу в `MRO` без дублей. `@classmethod` получает `cls` (альтернативные конструкторы), `@staticmethod` — чистая утилита, `@property` — вычисляемое поле.\n\n```python\n@dataclass(frozen=True, slots=True)\nclass Money:\n    amount: int\n    currency: str = \'USD\'\n```\n\n`@dataclass(frozen=True, slots=True)` даёт неизменяемые, хешируемые и компактные объекты для внутренних DTO, тогда как на внешней границе API используют `Pydantic BaseModel`.\n\n❌ Подход Junior: вызывает `Base.__init__(self)` вручную в миксинах и путает `@dataclass` с `Pydantic`.\n✅ Подход Senior: использует кооперативный `super()` по `MRO`, `dataclass` для внутренних Value Object и `Pydantic` на границе API.'
+        "title": "ООП в Python: MRO, super(), методы класса и dataclass",
+        "detail": "При множественном наследовании Python выстраивает порядок поиска методов `MRO` (линеаризация `C3`). Кооперативный `super().__init__(**kwargs)` передаёт вызов следующему классу в `MRO` без дублей. `@classmethod` получает `cls` (альтернативные конструкторы), `@staticmethod` — чистая утилита, `@property` — вычисляемое поле.\n\n```python\n@dataclass(frozen=True, slots=True)\nclass Money:\n    amount: int\n    currency: str = 'USD'\n```\n\n`@dataclass(frozen=True, slots=True)` даёт неизменяемые, хешируемые и компактные объекты для внутренних DTO, тогда как на внешней границе API используют `Pydantic BaseModel`.\n\n❌ Подход Junior: вызывает `Base.__init__(self)` вручную в миксинах и путает `@dataclass` с `Pydantic`.\n✅ Подход Senior: использует кооперативный `super()` по `MRO`, `dataclass` для внутренних Value Object и `Pydantic` на границе API."
       },
       {
-        title: 'Лайвкодинг: слияние интервалов, сортировка и чистый код',
-        detail: 'На лайвкодинге оценивают не только верный ответ, но и ход мысли: сначала уточните краевые случаи (пустой список, один элемент, стыкующиеся границы), проговорите асимптотику, затем пишите чистый код с типами и понятными именами.\n\nДля задач на интервалы и расписание слотов сначала сортируют пары по началу (`O(N log N)`), а затем за один проход объединяют перекрывающиеся отрезки:\n\n```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    ordered = sorted(intervals, key=lambda x: x[0])\n    merged = [ordered[0][:]]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n```\n\n❌ Подход Junior: сравнивает интервалы попарно за `O(N^2)`, мутирует входной список и забывает пустой вход.\n✅ Подход Senior: сортирует за `O(N log N)`, сливает за один проход, обрабатывает краевые случаи и объясняет сложность вслух.'
+        "title": "Лайвкодинг: слияние интервалов, сортировка и чистый код",
+        "detail": "На лайвкодинге оценивают не только верный ответ, но и ход мысли: сначала уточните краевые случаи (пустой список, один элемент, стыкующиеся границы), проговорите асимптотику, затем пишите чистый код с типами и понятными именами.\n\nДля задач на интервалы и расписание слотов сначала сортируют пары по началу (`O(N log N)`), а затем за один проход объединяют перекрывающиеся отрезки:\n\n```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    ordered = sorted(intervals, key=lambda x: x[0])\n    merged = [ordered[0][:]]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n```\n\n❌ Подход Junior: сравнивает интервалы попарно за `O(N^2)`, мутирует входной список и забывает пустой вход.\n✅ Подход Senior: сортирует за `O(N log N)`, сливает за один проход, обрабатывает краевые случаи и объясняет сложность вслух."
       }
     ],
-    checklist: [
-      'Понимаете mutable default, is vs ==, copy vs deepcopy и refcount + gc',
-      'Знаете устройство dict/set (O(1), __hash__), @wraps, генераторы yield и __exit__',
-      'Уверенно объясняете MRO/super(), @classmethod/@staticmethod и @dataclass vs Pydantic'
+    "checklist": [
+      "Понимаете mutable default, is vs ==, copy vs deepcopy и refcount + gc",
+      "Знаете устройство dict/set (O(1), __hash__), @wraps, генераторы yield и __exit__",
+      "Уверенно объясняете MRO/super(), @classmethod/@staticmethod и @dataclass vs Pydantic"
     ]
   },
   {
-    id: 'sql_postgres',
-    stepNum: 3,
-    title: 'PostgreSQL и SQL',
-    subtitle: 'LEFT JOIN, GROUP BY/HAVING · индексы · EXPLAIN · блокировки и Deadlock',
-    shortTitle: '3. PostgreSQL и SQL',
-    icon: '🐘',
-    duration: '60 мин',
-    goal: 'Свободно писать аналитические и бизнес-запросы (`LEFT JOIN`, `GROUP BY`/HAVING, оконные функции), проектировать составные индексы, читать `EXPLAIN` `ANALYZE` и защищать транзакции от гонок и дедлоков.',
-    cheatsheet: [
+    "id": "sql_postgres",
+    "stepNum": 3,
+    "title": "PostgreSQL и SQL",
+    "subtitle": "LEFT JOIN, GROUP BY/HAVING · индексы · EXPLAIN · блокировки и Deadlock",
+    "shortTitle": "3. PostgreSQL и SQL",
+    "icon": "🐘",
+    "duration": "60 мин",
+    "goal": "Свободно писать аналитические и бизнес-запросы (`LEFT JOIN`, `GROUP BY`/HAVING, оконные функции), проектировать составные индексы, читать `EXPLAIN` `ANALYZE` и защищать транзакции от гонок и дедлоков.",
+    "cheatsheet": [
       {
-        title: 'Порядок выполнения SQL: WHERE vs HAVING',
-        detail: 'СУБД вычисляет SQL не в порядке записи, а логически:\n`FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`.\n\n```sql\nSELECT\n  user_id,\n  COUNT(*) AS order_count\nFROM orders\nWHERE status = \'paid\'\nGROUP BY user_id\nHAVING COUNT(*) > 5\nORDER BY order_count DESC;\n```\n\nПсевдоним из `SELECT` ещё не виден в `WHERE` и `HAVING`, но уже доступен в `ORDER BY`.\n\n❌ Подход Junior: фильтрует обычные колонки в `HAVING` (лишаясь индекса) или обращается к алиасу из `SELECT` внутри `WHERE`.\n✅ Подход Senior: отсекает строки в `WHERE` до группировки, а в `HAVING` оставляет только фильтры по агрегатам.'
+        "title": "Порядок выполнения SQL: WHERE vs HAVING",
+        "detail": "СУБД вычисляет SQL не в порядке записи, а логически:\n`FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`.\n\n```sql\nSELECT\n  user_id,\n  COUNT(*) AS order_count\nFROM orders\nWHERE status = 'paid'\nGROUP BY user_id\nHAVING COUNT(*) > 5\nORDER BY order_count DESC;\n```\n\nПсевдоним из `SELECT` ещё не виден в `WHERE` и `HAVING`, но уже доступен в `ORDER BY`.\n\n❌ Подход Junior: фильтрует обычные колонки в `HAVING` (лишаясь индекса) или обращается к алиасу из `SELECT` внутри `WHERE`.\n✅ Подход Senior: отсекает строки в `WHERE` до группировки, а в `HAVING` оставляет только фильтры по агрегатам."
       },
       {
-        title: 'LEFT JOIN: фильтр в ON vs WHERE',
-        detail: 'Фильтр по правой таблице в `WHERE` отсекает строки с `NULL` и незаметно превращает `LEFT JOIN` в `INNER JOIN` — условия отбора правой таблицы выносите в `ON`.\n\nДля пустой группы после `LEFT JOIN` функция `SUM(o.amount)` вернёт `NULL`, а не `0` — оборачивайте агрегат в `COALESCE(SUM(o.amount), 0)`.\n\n❌ Подход Junior: переносит фильтр по правой таблице в `WHERE` и теряет записи без совпадений.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, сохраняя все строки левой таблицы.'
+        "title": "LEFT JOIN: фильтр в ON vs WHERE",
+        "detail": "Фильтр по правой таблице в `WHERE` отсекает строки с `NULL` и незаметно превращает `LEFT JOIN` в `INNER JOIN` — условия отбора правой таблицы выносите в `ON`.\n\nДля пустой группы после `LEFT JOIN` функция `SUM(o.amount)` вернёт `NULL`, а не `0` — оборачивайте агрегат в `COALESCE(SUM(o.amount), 0)`.\n\n❌ Подход Junior: переносит фильтр по правой таблице в `WHERE` и теряет записи без совпадений.\n✅ Подход Senior: держит фильтры правой таблицы в `ON`, сохраняя все строки левой таблицы."
       },
       {
-        title: 'Ловушки NULL: COUNT, NOT IN и NOT EXISTS',
-        detail: 'При подсчёте связей после `LEFT JOIN` используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`. В выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк — заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\n❌ Подход Junior: считает связи через `COUNT(*)` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: считает `COUNT(right.id)` и применяет `NOT EXISTS` для анти-джойна.'
+        "title": "Ловушки NULL: COUNT, NOT IN и NOT EXISTS",
+        "detail": "При подсчёте связей после `LEFT JOIN` используйте `COUNT(o.id)` вместо `COUNT(*)`, чтобы пустая группа дала `0`, а не `1`. В выражении `NOT IN (1, 2, NULL)` сравнение с `NULL` даёт `UNKNOWN`, и запрос вернёт 0 строк — заменяйте его на `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.\n\n```sql\n-- Анти-джойн без ловушки NOT IN с NULL\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM tasks t\n  WHERE t.assignee_id = e.id\n);\n```\n\n❌ Подход Junior: считает связи через `COUNT(*)` и использует `NOT IN` по nullable-колонке.\n✅ Подход Senior: считает `COUNT(right.id)` и применяет `NOT EXISTS` для анти-джойна."
       },
       {
-        title: 'Оконные функции ROW_NUMBER, RANK и DENSE_RANK',
-        detail: 'Оконная функция (`OVER (...)`) вычисляет ранг или агрегат, не схлопывая строки. Поскольку её нельзя фильтровать напрямую в `WHERE`, расчёт оборачивают в `CTE`:\n\n```sql\nWITH ranked AS (\n  SELECT\n    user_id, id, paid_at,\n    ROW_NUMBER() OVER (\n      PARTITION BY user_id\n      ORDER BY paid_at DESC, id DESC\n    ) AS rn\n  FROM payments\n)\nSELECT user_id, id, paid_at\nFROM ranked\nWHERE rn = 1;\n```\n\nНа равных значениях (`100, 100, 90`): `ROW_NUMBER` → `1, 2, 3`, `RANK` → `1, 1, 3`, `DENSE_RANK` → `1, 1, 2`.\n\n❌ Подход Junior: ставит `ROW_NUMBER()` в `WHERE` и сортирует только по дате без вторичного ключа `id DESC`.\n✅ Подход Senior: выносит окно в `CTE` и гарантирует детерминизм сортировки через вторичный уникальный ключ.'
+        "title": "Оконные функции ROW_NUMBER, RANK и DENSE_RANK",
+        "detail": "Оконная функция (`OVER (...)`) вычисляет ранг или агрегат, не схлопывая строки. Поскольку её нельзя фильтровать напрямую в `WHERE`, расчёт оборачивают в `CTE`:\n\n```sql\nWITH ranked AS (\n  SELECT\n    user_id, id, paid_at,\n    ROW_NUMBER() OVER (\n      PARTITION BY user_id\n      ORDER BY paid_at DESC, id DESC\n    ) AS rn\n  FROM payments\n)\nSELECT user_id, id, paid_at\nFROM ranked\nWHERE rn = 1;\n```\n\nНа равных значениях (`100, 100, 90`): `ROW_NUMBER` → `1, 2, 3`, `RANK` → `1, 1, 3`, `DENSE_RANK` → `1, 1, 2`.\n\n❌ Подход Junior: ставит `ROW_NUMBER()` в `WHERE` и сортирует только по дате без вторичного ключа `id DESC`.\n✅ Подход Senior: выносит окно в `CTE` и гарантирует детерминизм сортировки через вторичный уникальный ключ."
       },
       {
-        title: 'Составные и частичные индексы, EXPLAIN (ANALYZE, BUFFERS)',
-        detail: 'Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = \'test@example.com\';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`. Флаг `VERBOSE` (`EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`) дополнительно показывает выходные колонки и квалифицированные имена таблиц.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`.'
+        "title": "Составные и частичные индексы, EXPLAIN (ANALYZE, BUFFERS)",
+        "detail": "Составной B-Tree индекс подчиняется правилу левого префикса: `(status, created_at)` ускоряет `WHERE status = ... AND created_at >= ...`, но не `WHERE created_at >= ...`. Сначала ставят равенство (`=`), затем сортировку/диапазон. Частичный индекс (`WHERE is_active = true`) кратно экономит память и ускоряет записи.\n\n```sql\nCREATE INDEX idx_orders_status_dt\n  ON orders (status, created_at);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM users\nWHERE email = 'test@example.com';\n```\n\nВ плане проверяйте `Seq Scan` vs `Index Scan`, расхождение `estimated` и `actual rows` (лечится `ANALYZE`) и `shared hit` vs `shared read`. Флаг `VERBOSE` (`EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`) дополнительно показывает выходные колонки и квалифицированные имена таблиц.\n\n❌ Подход Junior: ставит диапазон перед равенством в составном индексе и гоняет `EXPLAIN ANALYZE DELETE` без транзакции.\n✅ Подход Senior: строит индекс по ESR, применяет partial-индексы и оборачивает пишущий `EXPLAIN ANALYZE` в `BEGIN; ... ROLLBACK;`."
       },
       {
-        title: 'Транзакции, MVCC и уровни изоляции',
-        detail: 'По умолчанию в PostgreSQL работает уровень изоляции `Read Committed` поверх `MVCC`: читатели не блокируют писателей, но два параллельных запроса видят один и тот же снимок данных и могут создать гонку (овербукинг или двойное списание). В `Repeatable Read` снимок фиксируется на всю транзакцию, и при конфликте записи СУБД откатывает вторую транзакцию с ошибкой сериализации.\n\n❌ Подход Junior: считает, что `BEGIN ... COMMIT` автоматически защищает от гонок при `Read Committed`.\n✅ Подход Senior: понимает разницу снимков в `Read Committed` и `Repeatable Read` и явно блокирует конфликтующие строки.'
+        "title": "Транзакции, MVCC и уровни изоляции",
+        "detail": "По умолчанию в PostgreSQL работает уровень изоляции `Read Committed` поверх `MVCC`: читатели не блокируют писателей, но два параллельных запроса видят один и тот же снимок данных и могут создать гонку (овербукинг или двойное списание). В `Repeatable Read` снимок фиксируется на всю транзакцию, и при конфликте записи СУБД откатывает вторую транзакцию с ошибкой сериализации.\n\n❌ Подход Junior: считает, что `BEGIN ... COMMIT` автоматически защищает от гонок при `Read Committed`.\n✅ Подход Senior: понимает разницу снимков в `Read Committed` и `Repeatable Read` и явно блокирует конфликтующие строки."
       },
       {
-        title: 'SELECT FOR UPDATE, атомарность и идемпотентность',
-        detail: 'Для защиты от гонок при изменении баланса или записи на последний слот используйте `SELECT ... FOR UPDATE` или атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`. Для защиты платежей и вебхуков от дублей ставьте `UNIQUE (idempotency_key)` и `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`.'
+        "title": "SELECT FOR UPDATE, атомарность и идемпотентность",
+        "detail": "Для защиты от гонок при изменении баланса или записи на последний слот используйте `SELECT ... FOR UPDATE` или атомарный `UPDATE ... WHERE remaining >= 1 RETURNING`. Для защиты платежей и вебхуков от дублей ставьте `UNIQUE (idempotency_key)` и `INSERT ... ON CONFLICT DO NOTHING RETURNING id`.\n\n```sql\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1 AND balance >= 100;\nCOMMIT;\n```\n\n❌ Подход Junior: проверяет остаток в Python перед `UPDATE` и делает `SELECT` перед `INSERT` без `UNIQUE`.\n✅ Подход Senior: защищает инварианты в БД через `SELECT ... FOR UPDATE`, условный `UPDATE RETURNING` и `ON CONFLICT`."
       },
       {
-        title: 'Deadlock и единый порядок блокировок',
-        detail: '**Deadlock** возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл и откатывает одну транзакцию с ошибкой `40P01`. Главная профилактика — захватывать строки строго в едином порядке (например, по возрастанию `id`) и держать транзакции короткими.\n\n❌ Подход Junior: блокирует счета в порядке `from_id → to_id` и ловит случайные `40P01` под нагрузкой.\n✅ Подход Senior: сортирует `id` перед `SELECT ... FOR UPDATE` и обрабатывает ретрай при `40P01`.'
+        "title": "Deadlock и единый порядок блокировок",
+        "detail": "**Deadlock** возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл и откатывает одну транзакцию с ошибкой `40P01`. Главная профилактика — захватывать строки строго в едином порядке (например, по возрастанию `id`) и держать транзакции короткими.\n\n❌ Подход Junior: блокирует счета в порядке `from_id → to_id` и ловит случайные `40P01` под нагрузкой.\n✅ Подход Senior: сортирует `id` перед `SELECT ... FOR UPDATE` и обрабатывает ретрай при `40P01`."
       },
       {
-        title: 'Политики ON DELETE и разница DELETE / TRUNCATE',
-        detail: 'Политики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет строки по `WHERE` (пишет `WAL`, запускает триггеры, оставляет bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под блокировкой `ACCESS EXCLUSIVE`.\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы подряд и путает `DELETE` с `TRUNCATE`.\n✅ Подход Senior: осознанно выбирает `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`.'
+        "title": "Политики ON DELETE и разница DELETE / TRUNCATE",
+        "detail": "Политики `ON DELETE`: `RESTRICT` запрещает удаление родителя с детьми, `SET NULL` сохраняет историю с обнулением ссылки, `CASCADE` удаляет дочерние записи. `DELETE` удаляет строки по `WHERE` (пишет `WAL`, запускает триггеры, оставляет bloat до `VACUUM`), а `TRUNCATE` мгновенно очищает всю таблицу под блокировкой `ACCESS EXCLUSIVE`.\n\n```sql\nCREATE TABLE order_items (\n  id INT PRIMARY KEY,\n  order_id INT NOT NULL\n    REFERENCES orders(id)\n    ON DELETE CASCADE\n);\n```\n\n❌ Подход Junior: ставит `ON DELETE CASCADE` на все таблицы подряд и путает `DELETE` с `TRUNCATE`.\n✅ Подход Senior: осознанно выбирает `RESTRICT`/`SET NULL`/`CASCADE` и понимает цену `DELETE` vs `TRUNCATE`."
       }
     ],
-    checklist: [
-      'Умеете искать записи без связей через LEFT JOIN (ON vs WHERE) и NOT EXISTS',
-      'Различаете COUNT(*)/COUNT(col), ROW_NUMBER/RANK/DENSE_RANK и порядок колонок индекса',
-      'Читаете EXPLAIN (ANALYZE, BUFFERS), защищаете гонки (FOR UPDATE), дедлоки и политики ON DELETE'
+    "checklist": [
+      "Умеете искать записи без связей через LEFT JOIN (ON vs WHERE) и NOT EXISTS",
+      "Различаете COUNT(*)/COUNT(col), ROW_NUMBER/RANK/DENSE_RANK и порядок колонок индекса",
+      "Читаете EXPLAIN (ANALYZE, BUFFERS), защищаете гонки (FOR UPDATE), дедлоки и политики ON DELETE"
     ]
   },
   {
-    id: 'fastapi_pydantic',
-    stepNum: 4,
-    title: 'FastAPI и Pydantic v2',
-    subtitle: 'Event loop vs threadpool · Depends · Pydantic v2 · JWT · Middleware & Lifespan',
-    shortTitle: '4. FastAPI & Pydantic',
-    icon: '⚡',
-    duration: '60 мин',
-    goal: 'Объяснять модель конкурентности (event loop vs threadpool), DI через `Depends` с `yield`, валидацию Pydantic v2, JWT, защиту внешних HTTP API, `Middleware`, lifespan и `BackgroundTasks`.',
-    cheatsheet: [
+    "id": "fastapi_pydantic",
+    "stepNum": 4,
+    "title": "FastAPI и Pydantic v2",
+    "subtitle": "Event loop vs threadpool · Depends · Pydantic v2 · JWT · Middleware & Lifespan",
+    "shortTitle": "4. FastAPI & Pydantic",
+    "icon": "⚡",
+    "duration": "60 мин",
+    "goal": "Объяснять модель конкурентности (event loop vs threadpool), DI через `Depends` с `yield`, валидацию Pydantic v2, JWT, защиту внешних HTTP API, `Middleware`, lifespan и `BackgroundTasks`.",
+    "cheatsheet": [
       {
-        title: 'async def vs def, event loop и asyncio.to_thread',
-        detail: '`async def` исполняется прямо в `event loop` воркера — любой синхронный блокирующий вызов (`requests`, `psycopg2`, тяжёлое хеширование) замораживает все запросы. Обычный `def` FastAPI автоматически отправляет в ограниченный `threadpool`: на уровне диспетчера корутины распознаются через `inspect.iscoroutinefunction(fn)` и идут в `event_loop`, а синхронные функции занимают слот пула потоков.\n\n```python\n# Вынос блокирующей функции из async def\nasync def process(data: str) -> str:\n    return await asyncio.to_thread(\n        blocking_hash,\n        data,\n    )\n```\n\n`GIL` в CPython отпускается на время I/O (поэтому работают `asyncio` и потоки), а тяжёлый CPU-код выносят в `multiprocessing` или воркеры `Celery`.\n\n❌ Подход Junior: вешает `async def` везде и вызывает внутри синхронный `requests.get()`.\n✅ Подход Senior: использует `async def` только с `await`-драйверами, синхронный I/O выносит в `def` или `asyncio.to_thread`, а CPU — в воркеры.'
+        "title": "async def vs def, event loop, GIL и asyncio.gather/to_thread",
+        "detail": "Связка `Uvicorn` + `FastAPI` обслуживает сотни одновременных запросов в одном `event loop`, переключаясь в точках `await`. Синхронный I/O (`requests`, `psycopg2`) внутри `async def` блокирует весь воркер.\n\n`GIL` в CPython не даёт двум потокам одновременно исполнять Python-байткод, но отпускается на время I/O:\n- **`asyncio`:** тысячи сетевых I/O-запросов в одном потоке (`asyncpg`, `httpx.AsyncClient`, параллельный запуск через `asyncio.gather`).\n- **`threading` / `threadpool`:** синхронные `def`-роуты FastAPI и разовые блокирующие вызовы через `await asyncio.to_thread(...)`.\n- **`multiprocessing` / `Celery`:** тяжёлый CPU-bound код на нескольких ядрах.\n\n```python\n# Параллельный async I/O без блокировки event loop\nuser, orders = await asyncio.gather(\n    fetch_user(uid),\n    fetch_orders(uid),\n)\n```\n\n❌ Подход Junior: ставит `async def` на каждый роут с синхронным `requests` и считает, что `asyncio` ускоряет CPU-вычисления.\n✅ Подход Senior: разделяет `async def` (`await`-драйверы + `asyncio.gather`), `def` (`threadpool` / `to_thread`) и `multiprocessing` для CPU-задач."
       },
       {
-        title: 'Depends с yield и жизненный цикл ресурсов',
-        detail: 'Зависимость с `yield` открывает ресурс (например, сессию БД) до выполнения маршрута и гарантированно закрывает его в `finally` после ответа. В рамках одного HTTP-запроса результат зависимости кэшируется по умолчанию (`use_cache=True`).\n\n```python\nasync def get_db() -> AsyncGenerator:\n    session = session_factory()\n    try:\n        yield session\n        await session.commit()\n    except Exception:\n        await session.rollback()\n        raise\n    finally:\n        await session.close()\n```\n\nКод после `yield` выполняется уже после формирования ответа, поэтому изменить HTTP-статус клиенту оттуда нельзя.\n\n❌ Подход Junior: создаёт сессию вручную в каждом роуте и забывает `rollback()`/`close()` при исключении.\n✅ Подход Senior: инкапсулирует жизненный цикл в `Depends` с `yield` + `finally` и подменяет его в тестах.'
+        "title": "Depends с yield и жизненный цикл ресурсов",
+        "detail": "`Depends` выносит инфраструктуру (сессию БД, проверку JWT, текущего пользователя) из роутов. FastAPI строит граф зависимостей, кэширует результат в рамках одного запроса (`use_cache=True`) и закрывает ресурсы после ответа.\n\n```python\nasync def get_db() -> AsyncGenerator[AsyncSession, None]:\n    async with session_maker() as db:\n        yield db\n```\n\nКонтекстный менеджер `async with` сам гарантированно закроет сессию при выходе из `yield` (включая исключения). Код после `yield` выполняется уже после отправки ответа, поэтому бизнес-`commit()` делают до `return` в сервисе.\n\n❌ Подход Junior: открывает сессию БД вручную в каждом роуте или пытается поменять HTTP-статус после `yield`.\n✅ Подход Senior: собирает цепочку `Depends` с `yield`, коммитит в сервисе до `return` и подменяет зависимости в тестах."
       },
       {
-        title: 'Pydantic v2, response_model и коды HTTP',
-        detail: 'Схемы входа (`Create`/`Update`) и ответа (`Read`) всегда разделяют, чтобы через `response_model` отсекать внутренние поля вроде `password_hash`. В Pydantic v2 применяют `@field_validator` (с `@classmethod`), `@model_validator(mode=\'after\')` (обязательно возвращает `self`), `model_validate()` и `ConfigDict(from_attributes=True)`.\n\n```python\nclass UserRead(BaseModel):\n    model_config = ConfigDict(\n        from_attributes=True\n    )\n    id: int\n    username: str\n```\n\nСтатический маршрут `/users/me` регистрируйте раньше `/users/{user_id}`. По статусам: `401` — нет аутентификации, `403` — нет прав, `404` — не найдено, `409` — бизнес-конфликт, `422` — ошибка схемы Pydantic.\n\nДва маршрута с одинаковым HTTP-методом и одинаковой структурой пути конфликтуют независимо от имён параметров (`GET /items/{id}` и `GET /items/{item_id}` — конфликт), тогда как разные методы (`GET` и `POST`) на одном пути не конфликтуют.\n\n❌ Подход Junior: отдаёт ORM-объект напрямую без `response_model` и возвращает `500` на бизнес-конфликты.\n✅ Подход Senior: фильтрует выход через `Read`-схему, валидирует кросс-поля в `@model_validator` и соблюдает семантику `401/403/409/422`.'
+        "title": "Pydantic v2: схемы Create/Read, DTO и валидаторы",
+        "detail": "Нельзя возвращать ORM-модель напрямую: схемы входа (`Create`, `Update`) и выхода (`Read` + `response_model`) всегда разделяют, чтобы зафиксировать контракт API и исключить утечку приватных полей (`password_hash`).\n\n```python\nclass EventCreate(BaseModel):\n    starts_at: datetime\n    ends_at: datetime\n    capacity: int = Field(gt=0, le=100)\n\n    @model_validator(mode='after')\n    def check_range(self):\n        if self.ends_at <= self.starts_at:\n            raise ValueError('bad range')\n        return self\n\nclass EventRead(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    capacity: int\n```\n\nВ Pydantic v2 вместо `from_orm()` используют `model_validate()`, вместо `dict()` — `model_dump(exclude_unset=True)` (идеально для `PATCH`), вместо `@validator` — `@field_validator` (с `@classmethod`), а вместо `orm_mode = True` — `ConfigDict(from_attributes=True)`.\n\n❌ Подход Junior: возвращает ORM-модель без `response_model`, использует синтаксис Pydantic v1 и затирает поля при `PATCH`.\n✅ Подход Senior: разделяет `Create`/`Update`/`Read` схемы с `ConfigDict(from_attributes=True)` и `exclude_unset=True`."
       },
       {
-        title: 'JWT (Access + Refresh) и отзыв токенов',
-        detail: 'JWT состоит из трёх сегментов `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут): при кодировании `base64.urlsafe_b64encode(...)` убирают хвостовые `=`, а при декодировании восстанавливают padding до кратности 4. Подпись HS256 вычисляют через `hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()`, а при проверке валидируют 3 сегмента, сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= time.time()`. Для отзыва сочетают короткий `access`-токен с хранением отозванных `jti` или `refresh`-токенов в `Redis`. Для проверки прав доступа (RBAC) в FastAPI пишут параметризованную фабрику зависимостей `require_roles(*allowed_roles)`, которая возвращает вложенную зависимость для `Depends(...)` и выбрасывает `HTTPException(403)` при нехватке роли.\n\n❌ Подход Junior: кладёт чувствительные данные в payload JWT и выдаёт `access`-токен на месяц без механизма отзыва.\n✅ Подход Senior: использует короткий `access` + `refresh` с ротацией и отзывом через `Redis`.'
+        "title": "REST-статусы, APIRouter и перенос опыта с DRF на FastAPI",
+        "detail": "Предсказуемые HTTP-статусы и чистая структура маршрутов (`APIRouter` с `prefix`/`tags`, слои `routers → services → repositories`) формируют стабильный REST-контракт:\n- **`201 Created` / `204 No Content`:** создание ресурса (`POST`) и удаление без тела ответа.\n- **`401 Unauthorized` vs `403 Forbidden`:** `401` — нет/невалиден токен; `403` — пользователь распознан, но нет прав.\n- **`404 Not Found` / `409 Conflict` / `422 Unprocessable Entity`:** `422` отдаёт `Pydantic` на ошибку схемы, а `409` — бизнес-конфликт состояния.\n\nСтатические маршруты вроде `/users/me` всегда регистрируют раньше параметрических `/users/{user_id}`, иначе `me` перехватится как `user_id`.\n\nПараллели с `Django/DRF`: `Serializer` → `Pydantic v2`, `ViewSet` → `APIRouter` + сервисы, `Permissions` → `Depends`, `Django ORM` → `SQLAlchemy 2.0`, `Django Migrations` → `Alembic`.\n\n❌ Подход Junior: отдаёт `400`/`500` на доменные конфликты, путает `401` с `403` и регистрирует `/users/{id}` выше `/users/me`.\n✅ Подход Senior: чётко разводит `422`/`409`/`401`/`403`, держит роутеры тонкими и следит за порядком маршрутов."
       },
       {
-        title: 'Защита внешних HTTP API: таймауты и ретраи',
-        detail: 'При исходящих запросах к внешним API ставьте явные таймауты, никогда не держите открытую транзакцию БД на время сетевого вызова и делайте ретраи с Exponential Backoff + Full Jitter только для временных статусов (`429`, `502`, `503`, `504`) и идемпотентных операций.\n\n```python\nRETRY_STATUSES = {429, 502, 503, 504}\n\ndef jitter_delay(base: float, n: int):\n    cap = base * (2 ** (n - 1))\n    return random.uniform(0, cap)\n```\n\n❌ Подход Junior: вызывает платёжный шлюз внутри транзакции БД без таймаутов и ретраит `400 Bad Request`.\n✅ Подход Senior: закрывает транзакцию до HTTP-вызова, ставит таймауты и повторяет только временные `5xx/429` с Full Jitter.'
+        "title": "JWT (Access + Refresh, ротация jti) и RBAC через Depends",
+        "detail": "JWT состоит из `header.payload.signature` в `base64url` (`payload` не зашифрован — секреты туда не кладут). Подпись проверяют через `hmac.compare_digest` вместе с сроком `exp`.\n\nДля безопасного logout и защиты от кражи используют короткий `access`-токен (15–30 мин) и `refresh`-токен с ротацией: каждый `refresh` хранит `jti` и `family_id` в `Redis`/БД. Повторное использование уже погашенного `refresh` (reuse detection) отзывает всю семью токенов.\n\n```python\ndef require_roles(*allowed_roles: str):\n    def checker(user=Depends(get_current_user)):\n        if user.role not in allowed_roles:\n            raise HTTPException(status_code=403)\n        return user\n    return checker\n```\n\n❌ Подход Junior: сравнивает подпись через `==`, кладёт секреты в `payload` и отдаёт `401` вместо `403` при нехватке роли.\n✅ Подход Senior: проверяет подпись через `hmac.compare_digest`, реализует ротацию refresh с `jti`/`family_id` и RBAC через фабрику `Depends`."
       },
       {
-        title: 'Middleware vs Depends и жизненный цикл Lifespan',
-        detail: '`Middleware` оборачивает каждый запрос по принципу «луковицы» (LIFO: вход `A → B`, выход `B → A`) и подходит для `request_id`, логирования и `CORS`. `Depends` подключается точечно к роутам и легко подменяется в тестах (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и закрывает их в `finally`.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_pools()\n    try:\n        yield\n    finally:\n        await close_pools()\n```\n\nДля `CORS` middleware проверяет заголовок `Origin` по белому списку, возвращает `Access-Control-Allow-Origin` и `Access-Control-Allow-Credentials`, а для preflight-запроса `OPTIONS` добавляет `Access-Control-Allow-Methods` и `Access-Control-Allow-Headers`. По принципу **Disposability** при получении `SIGTERM` сервер запускает **Graceful Shutdown**: перестаёт принимать новые запросы, дожидается завершения активных (дренирование) и только потом закрывает пулы в `lifespan`.\n\n❌ Подход Junior: выносит авторизацию в глобальный `Middleware` и использует устаревшие `on_event`.\n✅ Подход Senior: держит БД и JWT в `Depends`, а пулы соединений — в `lifespan` с гарантированным закрытием.'
+        "title": "Защита внешних HTTP API: таймауты, ретраи и Idempotency-Key",
+        "detail": "При исходящих вызовах к внешним API (оплата, SMS, уведомления) обязательны четыре правила:\n- **Явные таймауты** на соединение и чтение (`httpx.Timeout`).\n- **Никаких открытых транзакций БД** на время сетевого запроса — иначе тормоза внешнего шлюза исчерпают пул соединений `PostgreSQL`.\n- **Ретраи с Exponential Backoff и Full Jitter** только на временные статусы (`429`, `502`, `503`, `504`).\n- **`Idempotency-Key`** для мутирующих запросов (`POST /payments`), чтобы повтор после таймаута не создал дубль списания.\n\n```python\nRETRY_CODES = {429, 502, 503, 504}\n\ndef calc_delay(base: float, step: int) -> float:\n    return random.uniform(0, base * (2 ** (step - 1)))\n```\n\n❌ Подход Junior: вызывает внешний `POST` внутри транзакции БД без таймаутов и ретраит даже `400`.\n✅ Подход Senior: выносит сетевой вызов из транзакции, задаёт таймауты, повторяет только временные статусы с Full Jitter и защищает операции `Idempotency-Key`."
       },
       {
-        title: 'BackgroundTasks vs Celery и Nginx в продакшене',
-        detail: '`BackgroundTasks` (`background_tasks.add_task(fn, ...)`) выполняется в том же процессе `Uvicorn` после отправки ответа без персистентной очереди и ретраев — при падении воркера задача теряется. Для критичной или тяжёлой работы (письма, биллинг, отчёты) нужен брокер и `Celery`. В проде перед `Uvicorn` ставят `Nginx` для TLS/HTTPS, отдачи статики, буферизации медленных клиентов и балансировки.\n\n❌ Подход Junior: отправляет биллинг в `BackgroundTasks` и выставляет `Uvicorn` напрямую в интернет.\n✅ Подход Senior: выносит критичный фон в `Celery` с ретраями и ставит `Nginx` перед `Uvicorn`.'
+        "title": "Middleware vs Depends, CORS, Lifespan и Graceful Shutdown",
+        "detail": "Не смешивайте сквозную инфраструктуру и точечные зависимости маршрутов:\n- **`Middleware`:** работает как «луковица» (вход `A → B`, выход `B → A` в порядке LIFO) вокруг **всех** маршрутов — подходит для `request_id`, замера latency и `CORS`.\n- **`Depends`:** подключается точечно, попадает в OpenAPI и легко подменяется через `dependency_overrides` — подходит для БД, JWT и RBAC.\n- **`lifespan` и Graceful Shutdown:** `@asynccontextmanager` до `yield` поднимает пулы `SQLAlchemy`/`Redis`, а при `SIGTERM` сервер перестаёт принимать новые запросы, дожидается завершения активных (draining) и в `finally` закрывает пулы.\n\n```python\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    await init_db_pool()\n    try:\n        yield\n    finally:\n        await close_db_pool()\n```\n\n❌ Подход Junior: кладёт авторизацию и БД в глобальный `Middleware` и обрывает активные запросы при рестарте контейнера.\n✅ Подход Senior: держит `CORS`/`request_id` в `Middleware`, БД и права в `Depends`, а пулы и graceful shutdown — в `lifespan`."
+      },
+      {
+        "title": "BackgroundTasks vs Celery и Nginx + Uvicorn в продакшене",
+        "detail": "- **`BackgroundTasks`:** выполняется в том же процессе `Uvicorn` сразу после отправки HTTP-ответа — годится для лёгкого аудита или письма, но задачи теряются при рестарте процесса и не имеют ретраев.\n- **`Celery` + `Redis`/брокер:** нужен для критичных или тяжёлых задач (биллинг, PDF, массовые рассылки), где важны сохранность в очереди, ретраи и отдельные воркеры.\n- **`Nginx` + `Uvicorn`:** `Nginx` стоит перед `Uvicorn` как reverse proxy — терминирует `HTTPS/TLS`, отдаёт статику, буферизует медленных клиентов и балансирует нагрузку на несколько воркеров.\n\n❌ Подход Junior: отправляет критичные списания в `BackgroundTasks` и выставляет `Uvicorn` напрямую на порт 80.\n✅ Подход Senior: выносит критичный фон в `Celery` с ретраями и ставит `Nginx` перед `Uvicorn`."
       }
     ],
-    checklist: [
-      'Не вызываете блокирующий I/O внутри async def (используете def или asyncio.to_thread)',
-      'Разделяете Pydantic v2 схемы входа и ответа (response_model) и пишете Depends с yield',
-      'Понимаете JWT, ретраи внешних HTTP API, Middleware/lifespan, BackgroundTasks vs Celery и Nginx'
+    "checklist": [
+      "Не вызываете блокирующий I/O внутри async def (используете def или asyncio.to_thread)",
+      "Разделяете Pydantic v2 схемы входа и ответа (response_model) и пишете Depends с yield",
+      "Понимаете JWT, ретраи внешних HTTP API, Middleware/lifespan, BackgroundTasks vs Celery и Nginx"
     ]
   },
   {
-    id: 'sqlalchemy_alembic',
-    stepNum: 5,
-    title: 'SQLAlchemy 2.0 и Alembic',
-    subtitle: 'Стиль 2.0 (select/Mapped) · N+1 · Unit of Work · Alembic и Keyset',
-    shortTitle: '5. SQLAlchemy & Alembic',
-    icon: '🧱',
-    duration: '60 мин',
-    goal: 'Писать запросы в стиле 2.0 (select/scalars), устранять N+1 через `joinedload`/selectinload, управлять flush/commit, вести миграции Alembic и применять Keyset-пагинацию.',
-    cheatsheet: [
+    "id": "sqlalchemy_alembic",
+    "stepNum": 5,
+    "title": "SQLAlchemy 2.0 и Alembic",
+    "subtitle": "Стиль 2.0 (select/Mapped) · N+1 · Unit of Work · Alembic и Keyset",
+    "shortTitle": "5. SQLAlchemy & Alembic",
+    "icon": "🧱",
+    "duration": "60 мин",
+    "goal": "Писать запросы в стиле 2.0 (select/scalars), устранять N+1 через `joinedload`/selectinload, управлять flush/commit, вести миграции Alembic и применять Keyset-пагинацию.",
+    "cheatsheet": [
       {
-        title: 'SQLAlchemy 2.0: Mapped, select и scalars',
-        detail: 'В стиле 2.0 вместо устаревшего `session.query(Model)` используют конструктор `select(...)`, единый для sync и async. Модели типизируются через `Mapped[T]` и `mapped_column()`.\n\n```python\nclass Author(Base):\n    __tablename__ = \'authors\'\n    id: Mapped[int] = mapped_column(\n        primary_key=True\n    )\n    name: Mapped[str] = mapped_column(\n        String(100)\n    )\n\nstmt = select(Author).where(\n    Author.id >= min_id\n)\nauthors = session.scalars(stmt).all()\n```\n\n`execute(stmt)` возвращает кортежи `Row`, а `scalars(stmt)` сразу отдаёт ORM-объекты.\n\nБазовый класс наследуют от `DeclarativeBase`, внешние ключи задают через `mapped_column(ForeignKey(\'authors.id\'))`, а двусторонние связи — через `relationship(back_populates=...)`.\n\n❌ Подход Junior: смешивает legacy `session.query()` с асинхронным кодом и путает `execute()` со `scalars()`.\n✅ Подход Senior: описывает схемы через `Mapped`/`mapped_column` и строит запросы через `select()` + `scalars()`.'
+        "title": "SQLAlchemy 2.0: Mapped, select и scalars",
+        "detail": "В стиле 2.0 вместо устаревшего `session.query(Model)` используют конструктор `select(...)`, единый для sync и async. Модели типизируются через `Mapped[T]` и `mapped_column()`.\n\n```python\nclass Author(Base):\n    __tablename__ = 'authors'\n    id: Mapped[int] = mapped_column(\n        primary_key=True\n    )\n    name: Mapped[str] = mapped_column(\n        String(100)\n    )\n\nstmt = select(Author).where(\n    Author.id >= min_id\n)\nauthors = session.scalars(stmt).all()\n```\n\n`execute(stmt)` возвращает кортежи `Row`, а `scalars(stmt)` сразу отдаёт ORM-объекты.\n\nБазовый класс наследуют от `DeclarativeBase`, внешние ключи задают через `mapped_column(ForeignKey('authors.id'))`, а двусторонние связи — через `relationship(back_populates=...)`.\n\n❌ Подход Junior: смешивает legacy `session.query()` с асинхронным кодом и путает `execute()` со `scalars()`.\n✅ Подход Senior: описывает схемы через `Mapped`/`mapped_column` и строит запросы через `select()` + `scalars()`."
       },
       {
-        title: 'Устранение N+1: joinedload vs selectinload',
-        detail: 'В `AsyncSession` ленивая подгрузка запрещена (падает с `MissingGreenlet`), поэтому связи загружают явно:\n- **`joinedload`:** один `LEFT OUTER JOIN` — оптимален для `many-to-one`, но для `one-to-many` раздувает строки и искажает `LIMIT`.\n- **`selectinload`:** второй запрос `WHERE id IN (...)` — лучший выбор для коллекций `one-to-many`.\n\n```python\nstmt = select(Author).options(\n    selectinload(Author.books)\n)\n```\n\n❌ Подход Junior: вешает `joinedload` на `one-to-many` с `.limit(20)` или ловит `MissingGreenlet` на ленивом чтении.\n✅ Подход Senior: применяет `selectinload` для коллекций и `joinedload` для одиночных связей.'
+        "title": "Устранение N+1: joinedload vs selectinload",
+        "detail": "В `AsyncSession` ленивая подгрузка запрещена (падает с `MissingGreenlet`), поэтому связи загружают явно:\n- **`joinedload`:** один `LEFT OUTER JOIN` — оптимален для `many-to-one`, но для `one-to-many` раздувает строки и искажает `LIMIT`.\n- **`selectinload`:** второй запрос `WHERE id IN (...)` — лучший выбор для коллекций `one-to-many`.\n\n```python\nstmt = select(Author).options(\n    selectinload(Author.books)\n)\n```\n\n❌ Подход Junior: вешает `joinedload` на `one-to-many` с `.limit(20)` или ловит `MissingGreenlet` на ленивом чтении.\n✅ Подход Senior: применяет `selectinload` для коллекций и `joinedload` для одиночных связей."
       },
       {
-        title: 'Жизненный цикл сессии: add, flush, commit и DetachedInstanceError',
-        detail: '`session.add(obj)` переводит объект в `pending`; `flush()` отправляет `INSERT` внутри транзакции и получает `obj.id` без фиксации; `commit()` фиксирует транзакцию. При ошибке `rollback()` откатывает всё и очищает pending-буфер.\n\nВ `AsyncSession` ставят `expire_on_commit=False`, иначе чтение атрибута после `commit()`/`close()` приведёт к `MissingGreenlet` или `DetachedInstanceError`. Одну `AsyncSession` нельзя делить между корутинами в `asyncio.gather()`.\n\nДля объединения нескольких репозиториев под одной транзакцией используют паттерн **Unit of Work** (контекстный менеджер): `__enter__` открывает сессию и инициализирует репозитории, а `__exit__` делает `commit()` при успехе, `rollback()` при исключении и `close()` в любом случае.\n\n❌ Подход Junior: путает `flush()` с `commit()` и передаёт общую `AsyncSession` в `asyncio.gather()`.\n✅ Подход Senior: получает PK через `flush()`, включает `expire_on_commit=False` и открывает отдельную сессию на корутину.'
+        "title": "Жизненный цикл сессии: add, flush, commit и DetachedInstanceError",
+        "detail": "`session.add(obj)` переводит объект в `pending`; `flush()` отправляет `INSERT` внутри транзакции и получает `obj.id` без фиксации; `commit()` фиксирует транзакцию. При ошибке `rollback()` откатывает всё и очищает pending-буфер.\n\nВ `AsyncSession` ставят `expire_on_commit=False`, иначе чтение атрибута после `commit()`/`close()` приведёт к `MissingGreenlet` или `DetachedInstanceError`. Одну `AsyncSession` нельзя делить между корутинами в `asyncio.gather()`.\n\nДля объединения нескольких репозиториев под одной транзакцией используют паттерн **Unit of Work** (контекстный менеджер): `__enter__` открывает сессию и инициализирует репозитории, а `__exit__` делает `commit()` при успехе, `rollback()` при исключении и `close()` в любом случае.\n\n❌ Подход Junior: путает `flush()` с `commit()` и передаёт общую `AsyncSession` в `asyncio.gather()`.\n✅ Подход Senior: получает PK через `flush()`, включает `expire_on_commit=False` и открывает отдельную сессию на корутину."
       },
       {
-        title: 'Alembic: autogenerate, downgrade и expand-and-contract',
-        detail: 'Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\nВ `upgrade()` и `downgrade()` операции идут строго в обратном порядке (`op.add_column` + `op.create_index` → в `downgrade()` сначала `op.drop_index`, затем `op.drop_column`).\n\nВ живом PostgreSQL опасные DDL-операции берут тяжёлые блокировки или ломают старый код: `CREATE INDEX` без `CONCURRENTLY` блокирует запись, `FOREIGN KEY` без `NOT VALID` сканирует всю таблицу под блокировкой, `ADD COLUMN ... NOT NULL` без `DEFAULT` падает на непустой таблице, `ALTER COLUMN ... TYPE` переписывает таблицу под блокировкой, а `RENAME COLUMN` ломает старые инстансы (требует expand-and-contract).\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`.'
+        "title": "Alembic: autogenerate, downgrade и expand-and-contract",
+        "detail": "Всегда проверяйте сгенерированную ревизию (`alembic revision --autogenerate`) и симметричный `downgrade()` глазами: автогенерация путает переименование с `drop+add`, пропускает `server_default` у `NOT NULL`, изменения `ENUM` и условия partial-индексов.\n\nДля несовместимых изменений без простоя применяют **expand-and-contract**: добавить nullable-колонки → писать в оба места → выполнить батчевый backfill → переключить чтение → отдельным релизом удалить старую колонку.\n\nВ `upgrade()` и `downgrade()` операции идут строго в обратном порядке (`op.add_column` + `op.create_index` → в `downgrade()` сначала `op.drop_index`, затем `op.drop_column`).\n\nВ живом PostgreSQL опасные DDL-операции берут тяжёлые блокировки или ломают старый код: `CREATE INDEX` без `CONCURRENTLY` блокирует запись, `FOREIGN KEY` без `NOT VALID` сканирует всю таблицу под блокировкой, `ADD COLUMN ... NOT NULL` без `DEFAULT` падает на непустой таблице, `ALTER COLUMN ... TYPE` переписывает таблицу под блокировкой, а `RENAME COLUMN` ломает старые инстансы (требует expand-and-contract).\n\n❌ Подход Junior: выкатывает `autogenerate` не глядя и ломает старые инстансы приложения удалением колонки за один релиз.\n✅ Подход Senior: аудирует `upgrade()`/`downgrade()`, ловит ловушки автогенерации и применяет `expand-and-contract`."
       },
       {
-        title: 'Keyset-пагинация вместо глубокого OFFSET',
-        detail: 'Глубокий `OFFSET 100000` работает за `O(N)` (БД читает и отбрасывает все предыдущие строки) и даёт дубли при новых вставках. **Keyset-пагинация** фильтрует по композитному курсору `(created_at, id)` за `O(log N)` и запрашивает `limit + 1` строк для расчёта `has_more`:\n\n```sql\nSELECT id, created_at, title\nFROM events\nWHERE created_at < :ts\n   OR (created_at = :ts AND id < :id)\nORDER BY created_at DESC, id DESC\nLIMIT :limit_plus_one;\n```\n\n❌ Подход Junior: пагинирует большие ленты через `OFFSET` + `COUNT(*)`.\n✅ Подход Senior: использует Keyset-курсор по индексу `(created_at, id)` с `limit + 1`.'
+        "title": "Keyset-пагинация вместо глубокого OFFSET",
+        "detail": "Глубокий `OFFSET 100000` работает за `O(N)` (БД читает и отбрасывает все предыдущие строки) и даёт дубли при новых вставках. **Keyset-пагинация** фильтрует по композитному курсору `(created_at, id)` за `O(log N)` и запрашивает `limit + 1` строк для расчёта `has_more`:\n\n```sql\nSELECT id, created_at, title\nFROM events\nWHERE created_at < :ts\n   OR (created_at = :ts AND id < :id)\nORDER BY created_at DESC, id DESC\nLIMIT :limit_plus_one;\n```\n\n❌ Подход Junior: пагинирует большие ленты через `OFFSET` + `COUNT(*)`.\n✅ Подход Senior: использует Keyset-курсор по индексу `(created_at, id)` с `limit + 1`."
       },
       {
-        title: 'Диагностика медленного API в продакшене',
-        detail: 'Тормоза эндпоинта диагностируют системно по слоям: логи и метрики (p95, разделение времени Python vs БД vs внешние HTTP) → счётчик SQL-запросов на поиск N+1 → `EXPLAIN (ANALYZE, BUFFERS)` для медленных запросов → `pg_stat_activity`, блокировки и исчерпание пула соединений.\n\n❌ Подход Junior: гадает на кофейной гуще и добавляет индексы или кэш вслепую.\n✅ Подход Senior: локализует узкое место по замерам, числу SQL и плану запроса до любых правок.'
+        "title": "Диагностика медленного API в продакшене",
+        "detail": "Тормоза эндпоинта диагностируют системно по слоям: логи и метрики (p95, разделение времени Python vs БД vs внешние HTTP) → счётчик SQL-запросов на поиск N+1 → `EXPLAIN (ANALYZE, BUFFERS)` для медленных запросов → `pg_stat_activity`, блокировки и исчерпание пула соединений.\n\n❌ Подход Junior: гадает на кофейной гуще и добавляет индексы или кэш вслепую.\n✅ Подход Senior: локализует узкое место по замерам, числу SQL и плану запроса до любых правок."
       }
     ],
-    checklist: [
-      'Уверенно пишете модели SQLAlchemy 2.0 и устраняете N+1 через selectinload/joinedload',
-      'Различаете add, flush, commit, expire_on_commit=False и запрет шаринга AsyncSession',
-      'Проверяете слепые зоны Alembic autogenerate, expand-and-contract и Keyset-пагинацию'
+    "checklist": [
+      "Уверенно пишете модели SQLAlchemy 2.0 и устраняете N+1 через selectinload/joinedload",
+      "Различаете add, flush, commit, expire_on_commit=False и запрет шаринга AsyncSession",
+      "Проверяете слепые зоны Alembic autogenerate, expand-and-contract и Keyset-пагинацию"
     ]
   },
   {
-    id: 'pytest_docker_git',
-    stepNum: 6,
-    title: 'pytest, Docker и Git',
-    subtitle: 'Фикстуры и dependency_overrides · слои Dockerfile · Compose · Git',
-    shortTitle: '6. pytest, Docker & Git',
-    icon: '🐳',
-    duration: '50 мин',
-    goal: 'Настраивать фикстуры и изоляцию тестов FastAPI, оптимизировать слои `Dockerfile`, настраивать Docker Compose healthcheck и безопасно работать с историей Git.',
-    cheatsheet: [
+    "id": "pytest_docker_git",
+    "stepNum": 6,
+    "title": "pytest, Docker и Git",
+    "subtitle": "Фикстуры и dependency_overrides · слои Dockerfile · Compose · Git",
+    "shortTitle": "6. pytest, Docker & Git",
+    "icon": "🐳",
+    "duration": "50 мин",
+    "goal": "Настраивать фикстуры и изоляцию тестов FastAPI, оптимизировать слои `Dockerfile`, настраивать Docker Compose healthcheck и безопасно работать с историей Git.",
+    "cheatsheet": [
       {
-        title: 'Pytest: scope фикстур, yield и dependency_overrides',
-        detail: 'Фикстуры `pytest` поддерживают `scope` (`function`, `class`, `module`, `session`) и гарантированную очистку после `yield` (откат транзакции БД и закрытие соединения).\n\n```python\n@pytest.fixture\ndef db_conn():\n    conn = FakeDBConnection()\n    yield conn\n    conn.rollback()\n    conn.close()\n```\n\nВ FastAPI зависимости подменяют через `app.dependency_overrides[get_db] = override_db` с обязательным `app.dependency_overrides.clear()` в `finally`, чтобы подмена не протекла в соседние тесты.\n\n❌ Подход Junior: тестирует поверх реальной БД без отката и забывает очищать `dependency_overrides`.\n✅ Подход Senior: изолирует каждый тест откатом транзакции в `yield`-фикстуре и чистит `dependency_overrides` в `finally`.'
+        "title": "Pytest: scope фикстур, yield и dependency_overrides",
+        "detail": "Фикстуры `pytest` поддерживают `scope` (`function`, `class`, `module`, `session`) и гарантированную очистку после `yield` (откат транзакции БД и закрытие соединения).\n\n```python\n@pytest.fixture\ndef db_conn():\n    conn = FakeDBConnection()\n    yield conn\n    conn.rollback()\n    conn.close()\n```\n\nВ FastAPI зависимости подменяют через `app.dependency_overrides[get_db] = override_db` с обязательным `app.dependency_overrides.clear()` в `finally`, чтобы подмена не протекла в соседние тесты.\n\n❌ Подход Junior: тестирует поверх реальной БД без отката и забывает очищать `dependency_overrides`.\n✅ Подход Senior: изолирует каждый тест откатом транзакции в `yield`-фикстуре и чистит `dependency_overrides` в `finally`."
       },
       {
-        title: 'Параметризация, monkeypatch, AsyncMock и pytest.raises',
-        detail: 'Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    \'val,expected\',\n    [(\'\', False), (\'admin\', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\nПередавайте `AsyncMock(spec=GatewayClass)`, чтобы тест падал при опечатке в имени метода, и проверяйте вызов через `assert_awaited_once_with(...)`.\n\n❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`.'
+        "title": "Параметризация, monkeypatch, AsyncMock и pytest.raises",
+        "detail": "Граничные случаи проверяют через `@pytest.mark.parametrize`, ожидаемые ошибки — через `with pytest.raises(ValueError, match=...)`, а переменные окружения подменяют через `monkeypatch.setenv(...)` (с автоматическим откатом после теста).\n\n```python\n@pytest.mark.parametrize(\n    'val,expected',\n    [('', False), ('admin', True)],\n)\ndef test_login(val, expected):\n    ok = len(val) >= 4 and val.isalpha()\n    assert ok == expected\n```\n\nВнешние асинхронные клиенты изолируют через `AsyncMock`, чтобы тесты не ходили в сеть.\n\nПередавайте `AsyncMock(spec=GatewayClass)`, чтобы тест падал при опечатке в имени метода, и проверяйте вызов через `assert_awaited_once_with(...)`.\n\n❌ Подход Junior: правит `os.environ` вручную и проверяет ошибки через `try/except` без гарантии выброса.\n✅ Подход Senior: комбинирует `parametrize`, `monkeypatch`, `AsyncMock` и `pytest.raises(..., match=...)`."
       },
       {
-        title: 'Dockerfile и Docker Compose: кэш слоёв и healthcheck',
-        detail: 'В `Dockerfile` сначала копируют и устанавливают зависимости (`--no-cache-dir`), и только потом копируют код — тогда правки Python не инвалидируют слой пакетов. Контейнер запускают от непривилегированного пользователя (`USER appuser`).\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir \\\n    -r requirements.txt\nCOPY . .\nUSER appuser\n```\n\nВ `docker-compose.yml` для PostgreSQL задают `healthcheck` (`pg_isready`) + `depends_on: condition: service_healthy`, именованные `volumes` и привязку портов БД к `127.0.0.1`.\n\nВ production применяют **multi-stage сборку**: этап `FROM python:3.12-slim AS builder` собирает зависимости (например, экспорт из Poetry), а финальный образ копирует только артефакты через `COPY --from=builder`, открывает порт (`EXPOSE 8000`) и запускает сервер через `CMD`.\n\n❌ Подход Junior: копирует весь проект до `pip install`, запускает процесс от `root` и не добавляет `healthcheck`.\n✅ Подход Senior: разделяет слои (или multi-stage), запускает от `appuser` и ждёт `service_healthy` через `pg_isready`.'
+        "title": "Dockerfile и Docker Compose: кэш слоёв и healthcheck",
+        "detail": "В `Dockerfile` сначала копируют и устанавливают зависимости (`--no-cache-dir`), и только потом копируют код — тогда правки Python не инвалидируют слой пакетов. Контейнер запускают от непривилегированного пользователя (`USER appuser`).\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir \\\n    -r requirements.txt\nCOPY . .\nUSER appuser\n```\n\nВ `docker-compose.yml` для PostgreSQL задают `healthcheck` (`pg_isready`) + `depends_on: condition: service_healthy`, именованные `volumes` и привязку портов БД к `127.0.0.1`.\n\nВ production применяют **multi-stage сборку**: этап `FROM python:3.12-slim AS builder` собирает зависимости (например, экспорт из Poetry), а финальный образ копирует только артефакты через `COPY --from=builder`, открывает порт (`EXPOSE 8000`) и запускает сервер через `CMD`.\n\n❌ Подход Junior: копирует весь проект до `pip install`, запускает процесс от `root` и не добавляет `healthcheck`.\n✅ Подход Senior: разделяет слои (или multi-stage), запускает от `appuser` и ждёт `service_healthy` через `pg_isready`."
       },
       {
-        title: 'Git в команде: merge, rebase и безопасный откат',
-        detail: 'При слиянии веток Git выбирает одну из трёх стратегий по графу коммитов (DAG): `UP_TO_DATE` (коммиты уже в целевой ветке), `FAST_FORWARD` (линейный сдвиг указателя) или `THREE_WAY` (создание merge-коммита с двумя родителями).\n\n`git rebase` выстраивает линейную историю, переписывая хэши коммитов — его применяют только в локальной ветке и никогда в общем `main`. Ошибки в опубликованных ветках откатывают исключительно через `git revert <hash>`.\n\n❌ Подход Junior: делает `rebase` на общем `main` и пушит с `--force`.\n✅ Подход Senior: оставляет `rebase`/`reset` для локальной ветки, а в `main` откатывает ошибки через `git revert`.'
+        "title": "Git в команде (merge, rebase, revert) и базовый CI (GitHub Actions)",
+        "detail": "При слиянии веток Git выбирает одну из трёх стратегий по графу коммитов (DAG): `UP_TO_DATE` (коммиты уже в целевой ветке), `FAST_FORWARD` (линейный сдвиг указателя) или `THREE_WAY` (создание merge-коммита с двумя родителями).\n\n`git rebase` выстраивает линейную историю, переписывая хэши коммитов — его применяют только в локальной ветке и никогда в общем `main`. Ошибки в опубликованных ветках откатывают исключительно через `git revert <hash>`.\n\nВ базовом CI (`GitHub Actions`) на каждый `push` и `pull_request` автоматически гоняют линтер (`ruff`) и `pytest`, чтобы не вливать сломанный код в `main`:\n\n```yaml\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt\n      - run: ruff check . && pytest -q\n```\n\n❌ Подход Junior: делает `rebase` на общем `main` и пушит с `--force`.\n✅ Подход Senior: оставляет `rebase`/`reset` для локальной ветки, а в `main` откатывает ошибки через `git revert`."
       }
     ],
-    checklist: [
-      'Тесты проходят изолированно (yield, dependency_overrides.clear, monkeypatch, parametrize, AsyncMock)',
-      'В Dockerfile кэшируются зависимости и задан non-root USER, а в Compose — healthcheck',
-      'Понимаете стратегии merge (FF / 3-way), границы git rebase и откат через git revert'
+    "checklist": [
+      "Тесты проходят изолированно (yield, dependency_overrides.clear, monkeypatch, parametrize, AsyncMock)",
+      "В Dockerfile кэшируются зависимости и задан non-root USER, а в Compose — healthcheck",
+      "Понимаете стратегии merge (FF / 3-way), границы git rebase и откат через git revert"
     ]
   }
 ];
 
 const TECH_INTERVIEW_CARDS = [
-  // --- Stage 1: project_defense (6) ---
   {
-    id: 'ti-pd-1',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Как кратко и структурированно описать архитектуру вашего основного backend-проекта за 60 секунд?',
-    answer: 'Идите сверху вниз по пути запроса: 1) клиент и REST API (валидация входа и коды ответов); 2) сервисный слой с бизнес-правилами; 3) хранилище (реляционная БД с индексами + кэш для горячих чтений + фоновые задачи для тяжёлых операций); 4) упаковка в Docker Compose и покрытие тестами.',
-    trap: 'Интервьюер проверяет, видите ли вы границы ответственности слоёв, или просто перечисляете модные названия библиотек без понимания потока данных.'
+    "id": "ti-pd-1",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Как кратко и структурированно описать архитектуру вашего основного backend-проекта за 60 секунд?",
+    "answer": "Идите сверху вниз по пути запроса: 1) клиент и REST API (валидация входа и коды ответов); 2) сервисный слой с бизнес-правилами; 3) хранилище (реляционная БД с индексами + кэш для горячих чтений + фоновые задачи для тяжёлых операций); 4) упаковка в Docker Compose и покрытие тестами.",
+    "trap": "Интервьюер проверяет, видите ли вы границы ответственности слоёв, или просто перечисляете модные названия библиотек без понимания потока данных."
   },
   {
-    id: 'ti-pd-2',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Вы называете в проекте метрики ускорения (число SQL-запросов, миллисекунды, p95). Как доказать, что это честные замеры?',
-    answer: 'Назовите конкретные условия эксперимента: объём данных (сколько строк в таблицах), инструмент замера (логирование SQL, profiling/middleware, нагрузочный прогон), сравнение медианы и p95 до/после и то, что именно изменилось в плане запроса или кэше.',
-    trap: 'Ловушка — сказать «ускорил в 10 раз» без знания объёма выборки, разницы между cold/warm cache и отличия локального теста от продакшена.'
+    "id": "ti-pd-2",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Вы называете в проекте метрики ускорения (число SQL-запросов, миллисекунды, p95). Как доказать, что это честные замеры?",
+    "answer": "Назовите конкретные условия эксперимента: объём данных (сколько строк в таблицах), инструмент замера (логирование SQL, profiling/middleware, нагрузочный прогон), сравнение медианы и p95 до/после и то, что именно изменилось в плане запроса или кэше.",
+    "trap": "Ловушка — сказать «ускорил в 10 раз» без знания объёма выборки, разницы между cold/warm cache и отличия локального теста от продакшена."
   },
   {
-    id: 'ti-pd-3',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Какие базовые меры безопасности вы проверяете в репозитории и Docker-конфигурации перед показом кода?',
-    answer: 'Отсутствие секретов и `.env` в истории Git, выключенный `DEBUG` в прод-конфиге, отсутствие `print()`/логов с паролями и токенами, закрытие портов БД/кэша через `127.0.0.1` вместо `0.0.0.0`, хеширование паролей и проверка прав доступа на уровне владельца ресурса.',
-    trap: 'Частая ошибка джунов — закоммитить `SECRET_KEY` или оставить открытый наружу порт PostgreSQL/Redis в `docker-compose.yml`.'
+    "id": "ti-pd-3",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Какие базовые меры безопасности вы проверяете в репозитории и Docker-конфигурации перед показом кода?",
+    "answer": "Отсутствие секретов и `.env` в истории Git, выключенный `DEBUG` в прод-конфиге, отсутствие `print()`/логов с паролями и токенами, закрытие портов БД/кэша через `127.0.0.1` вместо `0.0.0.0`, хеширование паролей и проверка прав доступа на уровне владельца ресурса.",
+    "trap": "Частая ошибка джунов — закоммитить `SECRET_KEY` или оставить открытый наружу порт PostgreSQL/Redis в `docker-compose.yml`."
   },
   {
-    id: 'ti-pd-4',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Почему вы выбрали именно этот стек в проекте и какие у него ограничения при росте нагрузки?',
-    answer: 'Объясните выбор через требования задачи: быстрая разработка CRUD и админки (Django) или строгие контракты и асинхронный I/O (FastAPI). Честно назовите узкие места: например, синхронный воркер, один инстанс БД или отсутствие горизонтального шардирования — и как бы вы их снимали (индексы, кэш, очереди, read-реплики).',
-    trap: 'Ответ «потому что все так пишут» или «это самый быстрый фреймворк» сразу показывает отсутствие инженерного мышления.'
+    "id": "ti-pd-4",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Почему вы выбрали именно этот стек в проекте и какие у него ограничения при росте нагрузки?",
+    "answer": "Объясните выбор через требования задачи: быстрая разработка CRUD и админки (Django) или строгие контракты и асинхронный I/O (FastAPI). Честно назовите узкие места: например, синхронный воркер, один инстанс БД или отсутствие горизонтального шардирования — и как бы вы их снимали (индексы, кэш, очереди, read-реплики).",
+    "trap": "Ответ «потому что все так пишут» или «это самый быстрый фреймворк» сразу показывает отсутствие инженерного мышления."
   },
   {
-    id: 'ti-pd-5',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Если часть пет-проекта или инструментов вы делали с помощью ИИ-ассистентов, как честно защищать такой проект на техсобесе?',
-    answer: 'Говорите прямо: что именно вы проектировали и писали руками, а где использовали ИИ как ускоритель рутины (шаблоны, UI, генерация заготовок), при этом вы сами проверяли архитектуру, запускали тесты и можете объяснить ключевые модули кода.',
-    trap: 'Попытка выдать чужой или полностью сгенерированный код за полностью ручной мгновенно вскрывается на первом уточняющем вопросе по файлу.'
+    "id": "ti-pd-5",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Если часть пет-проекта или инструментов вы делали с помощью ИИ-ассистентов, как честно защищать такой проект на техсобесе?",
+    "answer": "Говорите прямо: что именно вы проектировали и писали руками, а где использовали ИИ как ускоритель рутины (шаблоны, UI, генерация заготовок), при этом вы сами проверяли архитектуру, запускали тесты и можете объяснить ключевые модули кода.",
+    "trap": "Попытка выдать чужой или полностью сгенерированный код за полностью ручной мгновенно вскрывается на первом уточняющем вопросе по файлу."
   },
   {
-    id: 'ti-pd-6',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Как спокойно отвечать, если интервьюер находит расхождение или амбициозную формулировку в резюме (покрытие, опыт, CI/CD)?',
-    answer: 'Не уходите в глухую оборону и не придумывайте детали на ходу. Спокойно уточните реальный масштаб: где использовался локальный деплой/контейнеры вместо сложного CI, какой именно процент модулей покрыт тестами и какие задачи вы готовы сразу закрывать под код-ревью.',
-    trap: 'Смотрят на инженерную честность и адекватность под давлением: спокойное признание границ опыта ценится выше, чем попытка выкрутиться.'
+    "id": "ti-pd-6",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Как спокойно отвечать, если интервьюер находит расхождение или амбициозную формулировку в резюме (покрытие, опыт, CI/CD)?",
+    "answer": "Не уходите в глухую оборону и не придумывайте детали на ходу. Спокойно уточните реальный масштаб: где использовался локальный деплой/контейнеры вместо сложного CI, какой именно процент модулей покрыт тестами и какие задачи вы готовы сразу закрывать под код-ревью.",
+    "trap": "Смотрят на инженерную честность и адекватность под давлением: спокойное признание границ опыта ценится выше, чем попытка выкрутиться."
   },
   {
-    id: 'ti-pd-7',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Как обеспечить воспроизводимость автотестов в чистом окружении (CI) без локального `.env` и живых внешних сервисов?',
-    answer: 'Задавать безопасные тестовые настройки по умолчанию в `conftest.py` или фабрике конфигурации, переключать кэш и очереди на in-memory/eager-режим, а внешние HTTP API изолировать через моки (`respx`, `AsyncMock`, `monkeypatch`).',
-    trap: 'Держать тесты завязанными на ручной `.env`, локальный Redis или живую БД — такой проект не проходит проверку в CI.'
+    "id": "ti-pd-7",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Как обеспечить воспроизводимость автотестов в чистом окружении (CI) без локального `.env` и живых внешних сервисов?",
+    "answer": "Задавать безопасные тестовые настройки по умолчанию в `conftest.py` или фабрике конфигурации, переключать кэш и очереди на in-memory/eager-режим, а внешние HTTP API изолировать через моки (`respx`, `AsyncMock`, `monkeypatch`).",
+    "trap": "Держать тесты завязанными на ручной `.env`, локальный Redis или живую БД — такой проект не проходит проверку в CI."
   },
   {
-    id: 'ti-pd-8',
-    stageId: 'project_defense',
-    stageLabel: '1. Защита проектов',
-    q: 'Какие компромиссы появляются при добавлении кэша (Redis) ради ускорения эндпоинтов и как вы решаете инвалидацию?',
-    answer: 'Главный компромисс — устаревшие данные после записи и риск cache stampede при сбросе горячего ключа. Используют связку `TTL` + явный сброс ключа или версионирование префикса при `UPDATE`/`DELETE`, а в замерах честно разделяют cold и warm cache.',
-    trap: 'Показать ускорение на прогретом кэше без объяснения, как пользователь увидит свежие данные сразу после редактирования.'
-  },
-
-  // --- Stage 2: python_core (10) ---
-  {
-    id: 'ti-py-1',
-    syncCardKeys: ['Ф-034:3'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Чем изменяемые типы в Python отличаются от неизменяемых, и почему опасно писать `def add_item(item, bucket=[])`?',
-    answer: 'Неизменяемые типы (`int`, `str`, `tuple`) при модификации создают новый объект, а изменяемые (`list`, `dict`, `set`) меняются на месте. Значение по умолчанию вычисляется один раз при `def`, поэтому все вызовы без аргумента делят один общий список. Правильно ставить `None` и проверять `if bucket is None: bucket = []`.',
-    trap: 'Проверять `if not bucket:` вместо `if bucket is None:` — переданный пустой список будет проигнорирован.'
+    "id": "ti-pd-8",
+    "stageId": "project_defense",
+    "stageLabel": "1. Защита проектов",
+    "q": "Какие компромиссы появляются при добавлении кэша (Redis) ради ускорения эндпоинтов и как вы решаете инвалидацию?",
+    "answer": "Главный компромисс — устаревшие данные после записи и риск cache stampede при сбросе горячего ключа. Используют связку `TTL` + явный сброс ключа или версионирование префикса при `UPDATE`/`DELETE`, а в замерах честно разделяют cold и warm cache.",
+    "trap": "Показать ускорение на прогретом кэше без объяснения, как пользователь увидит свежие данные сразу после редактирования."
   },
   {
-    id: 'ti-py-2',
-    syncCardKeys: ['Ф-068:1', 'Ф-068:5'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'В чём разница между `==` и `is`, а также между поверхностной (`copy`) и глубокой (`deepcopy`) копией?',
-    answer: '`==` сравнивает значения (`__eq__`), а `is` — идентичность объектов в памяти (используйте `is` только для `None`). Поверхностная копия создаёт новый внешний контейнер с общими ссылками на вложенные объекты, а `copy.deepcopy` рекурсивно клонирует всю структуру.',
-    trap: 'Сравнивать числа через `is` — кэширование малых целых `-5..256` в CPython скрывает баг до первых больших чисел.'
+    "id": "ti-py-1",
+    "syncCardKeys": [
+      "Ф-034:3"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Чем изменяемые типы в Python отличаются от неизменяемых, и почему опасно писать `def add_item(item, bucket=[])`?",
+    "answer": "Неизменяемые типы (`int`, `str`, `tuple`) при модификации создают новый объект, а изменяемые (`list`, `dict`, `set`) меняются на месте. Значение по умолчанию вычисляется один раз при `def`, поэтому все вызовы без аргумента делят один общий список. Правильно ставить `None` и проверять `if bucket is None: bucket = []`.",
+    "trap": "Проверять `if not bucket:` вместо `if bucket is None:` — переданный пустой список будет проигнорирован."
   },
   {
-    id: 'ti-py-3',
-    syncCardKeys: ['Ф-008:9'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Почему поиск в `dict` и `set` работает за `O(1)` против `O(n)` в `list`, и какие требования предъявляются к ключу словаря?',
-    answer: '`dict` и `set` построены на хеш-таблицах: хеш ключа напрямую даёт индекс слота за `O(1)`. Ключом может быть только хешируемый объект с неизменным `__hash__` и согласованным `__eq__`. Кортеж со списком внутри `(1, [2, 3])` нехешируем и бросит `TypeError`.',
-    trap: 'Считать, что любой `tuple` годится в ключ `dict` без проверки хешируемости вложенных элементов.'
+    "id": "ti-py-2",
+    "syncCardKeys": [
+      "Ф-068:1",
+      "Ф-068:5"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "В чём разница между `==` и `is`, а также между поверхностной (`copy`) и глубокой (`deepcopy`) копией?",
+    "answer": "`==` сравнивает значения (`__eq__`), а `is` — идентичность объектов в памяти (используйте `is` только для `None`). Поверхностная копия создаёт новый внешний контейнер с общими ссылками на вложенные объекты, а `copy.deepcopy` рекурсивно клонирует всю структуру.",
+    "trap": "Сравнивать числа через `is` — кэширование малых целых `-5..256` в CPython скрывает баг до первых больших чисел."
   },
   {
-    id: 'ti-py-3b',
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Что такое коллизия в хеш-таблице, как работает метод цепочек (separate chaining) и почему нельзя инициализировать бакеты через `[[]] * size`?',
-    answer: 'Коллизия возникает, когда два разных ключа дают один индекс бакета (`hash(key) % size`). В методе цепочек каждый бакет хранит список пар `(key, value)`: `put` обновляет существующий ключ или добавляет пару в конец, а `get` ищет ключ в бакете и при отсутствии бросает `KeyError(key)`. Бакеты создают через `[[] for _ in range(size)]`, так как `[[]] * size` копирует ссылку на один и тот же список во все слоты.',
-    trap: 'Забыть обновление существующего ключа в `put` (создавая дубли в бакете) или вернуть `None` вместо `raise KeyError(key)` в `get`.'
+    "id": "ti-py-3",
+    "syncCardKeys": [
+      "Ф-008:9"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Почему поиск в `dict` и `set` работает за `O(1)` против `O(n)` в `list`, и какие требования предъявляются к ключу словаря?",
+    "answer": "`dict` и `set` построены на хеш-таблицах: хеш ключа напрямую даёт индекс слота за `O(1)`. Ключом может быть только хешируемый объект с неизменным `__hash__` и согласованным `__eq__`. Кортеж со списком внутри `(1, [2, 3])` нехешируем и бросит `TypeError`.",
+    "trap": "Считать, что любой `tuple` годится в ключ `dict` без проверки хешируемости вложенных элементов."
   },
   {
-    id: 'ti-py-3b',
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Что такое коллизия в хеш-таблице, как работает метод цепочек (separate chaining) и почему нельзя инициализировать бакеты через `[[]] * size`?',
-    answer: 'Коллизия возникает, когда два разных ключа дают один индекс бакета (`hash(key) % size`). В методе цепочек каждый бакет хранит список пар `(key, value)`: `put` обновляет существующий ключ или добавляет пару в конец, а `get` ищет ключ в бакете и при отсутствии бросает `KeyError(key)`. Бакеты создают через `[[] for _ in range(size)]`, так как `[[]] * size` копирует ссылку на один и тот же список во все слоты.',
-    trap: 'Забыть обновление существующего ключа в `put` (создавая дубли в бакете) или вернуть `None` вместо `raise KeyError(key)` в `get`.'
+    "id": "ti-py-3b",
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Что такое коллизия в хеш-таблице, как работает метод цепочек (separate chaining) и почему нельзя инициализировать бакеты через `[[]] * size`?",
+    "answer": "Коллизия возникает, когда два разных ключа дают один индекс бакета (`hash(key) % size`). В методе цепочек каждый бакет хранит список пар `(key, value)`: `put` обновляет существующий ключ или добавляет пару в конец, а `get` ищет ключ в бакете и при отсутствии бросает `KeyError(key)`. Бакеты создают через `[[] for _ in range(size)]`, так как `[[]] * size` копирует ссылку на один и тот же список во все слоты.",
+    "trap": "Забыть обновление существующего ключа в `put` (создавая дубли в бакете) или вернуть `None` вместо `raise KeyError(key)` в `get`."
   },
   {
-    id: 'ti-py-4',
-    syncCardKeys: ['Ф-069:0'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Как в CPython освобождается память — зачем кроме подсчёта ссылок нужен ещё и циклический сборщик мусора (`gc`)?',
-    answer: 'Основной механизм — подсчёт ссылок (`refcount`): как только счётчик падает до 0, память освобождается немедленно. Но при циклических ссылках (A ссылается на B, а B на A) счётчики не обнуляются — для их обнаружения и очистки работает поколенческий сборщик мусора `gc`.',
-    trap: 'Путать порядок: `refcount` — основной и мгновенный механизм, а `gc` нужен именно для циклов ссылок.'
+    "id": "ti-py-4",
+    "syncCardKeys": [
+      "Ф-069:0"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Как в CPython освобождается память — зачем кроме подсчёта ссылок нужен ещё и циклический сборщик мусора (`gc`)?",
+    "answer": "Основной механизм — подсчёт ссылок (`refcount`): как только счётчик падает до 0, память освобождается немедленно. Но при циклических ссылках (A ссылается на B, а B на A) счётчики не обнуляются — для их обнаружения и очистки работает поколенческий сборщик мусора `gc`.",
+    "trap": "Путать порядок: `refcount` — основной и мгновенный механизм, а `gc` нужен именно для циклов ссылок."
   },
   {
-    id: 'ti-py-5',
-    syncCardKeys: ['Ф-026:6', 'Ф-029:6', 'Ф-029:13'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Как работает декоратор в Python, зачем нужен `@functools.wraps` и в чём ловушка позднего связывания в замыканиях?',
-    answer: 'Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и возвращает её результат; `@wraps(fn)` сохраняет `__name__`, `__doc__` и сигнатуру. В замыкании внутри цикла переменные читаются в момент вызова (late binding) — фиксируйте значение через аргумент по умолчанию.',
-    trap: 'Забыть `return` внутри `wrapper`, из-за чего декорированная функция всегда возвращает `None`.'
+    "id": "ti-py-5",
+    "syncCardKeys": [
+      "Ф-026:6",
+      "Ф-029:6",
+      "Ф-029:13"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Как работает декоратор в Python, зачем нужен `@functools.wraps` и в чём ловушка позднего связывания в замыканиях?",
+    "answer": "Декоратор оборачивает функцию в `wrapper(*args, **kwargs)` и возвращает её результат; `@wraps(fn)` сохраняет `__name__`, `__doc__` и сигнатуру. В замыкании внутри цикла переменные читаются в момент вызова (late binding) — фиксируйте значение через аргумент по умолчанию.",
+    "trap": "Забыть `return` внутри `wrapper`, из-за чего декорированная функция всегда возвращает `None`."
   },
   {
-    id: 'ti-py-6',
-    syncCardKeys: ['Ф-236:2'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Чем генератор с `yield` отличается от функции, возвращающей список, и почему генераторы полезны в бэкенде?',
-    answer: 'Функция со списком загружает весь результат в память сразу, а генератор с `yield` вычисляет элементы лениво по одному, удерживая расход RAM на уровне `O(1)` при потоковой обработке логов, CSV и больших выборок.',
-    trap: 'Пытаться повторно пройти по уже исчерпанному генератору — второй цикл вернёт 0 элементов.'
+    "id": "ti-py-6",
+    "syncCardKeys": [
+      "Ф-236:2"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Чем генератор с `yield` отличается от функции, возвращающей список, и почему генераторы полезны в бэкенде?",
+    "answer": "Функция со списком загружает весь результат в память сразу, а генератор с `yield` вычисляет элементы лениво по одному, удерживая расход RAM на уровне `O(1)` при потоковой обработке логов, CSV и больших выборок.",
+    "trap": "Пытаться повторно пройти по уже исчерпанному генератору — второй цикл вернёт 0 элементов."
   },
   {
-    id: 'ti-py-7',
-    syncCardKeys: ['Ф-039:3', 'Ф-039:7'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Как работает протокол контекстного менеджера (`__enter__` / `__exit__` и `@contextmanager`) и что означает возврат `True` из `__exit__`?',
-    answer: '`__enter__` подготавливает и отдаёт ресурс, а `__exit__` гарантированно освобождает или откатывает его даже при ошибке (в `@contextmanager` очистку кладут в `finally` после `yield`). Возврат `True` из `__exit__` молча подавляет исключение, поэтому обычно возвращают `False`.',
-    trap: 'Забыть `try ... finally` вокруг `yield` в `@contextmanager` — при ошибке очистка не выполнится.'
+    "id": "ti-py-7",
+    "syncCardKeys": [
+      "Ф-039:3",
+      "Ф-039:7"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Как работает протокол контекстного менеджера (`__enter__` / `__exit__` и `@contextmanager`) и что означает возврат `True` из `__exit__`?",
+    "answer": "`__enter__` подготавливает и отдаёт ресурс, а `__exit__` гарантированно освобождает или откатывает его даже при ошибке (в `@contextmanager` очистку кладут в `finally` после `yield`). Возврат `True` из `__exit__` молча подавляет исключение, поэтому обычно возвращают `False`.",
+    "trap": "Забыть `try ... finally` вокруг `yield` в `@contextmanager` — при ошибке очистка не выполнится."
   },
   {
-    id: 'ti-py-8',
-    syncCardKeys: ['Ф-066:0', 'Ф-066:8'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Почему свои ошибки наследуют от `Exception`, а не от `BaseException`, и чем опасен голый `except:`?',
-    answer: 'От `BaseException` наследуются системные сигналы (`KeyboardInterrupt`, `SystemExit`). Голый `except:` или перехват `BaseException` перехватывают их и мешают остановке процесса. Доменные ошибки наследуют от `Exception` и ловят конкретно.',
-    trap: 'Писать `except Exception: pass` без логирования, скрывая реальные баги и сбои.'
+    "id": "ti-py-8",
+    "syncCardKeys": [
+      "Ф-066:0",
+      "Ф-066:8"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Почему свои ошибки наследуют от `Exception`, а не от `BaseException`, и чем опасен голый `except:`?",
+    "answer": "От `BaseException` наследуются системные сигналы (`KeyboardInterrupt`, `SystemExit`). Голый `except:` или перехват `BaseException` перехватывают их и мешают остановке процесса. Доменные ошибки наследуют от `Exception` и ловят конкретно.",
+    "trap": "Писать `except Exception: pass` без логирования, скрывая реальные баги и сбои."
   },
   {
-    id: 'ti-py-9',
-    syncCardKeys: ['Ф-044:8'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'В чём разница между `@classmethod`, `@staticmethod` и `@property`, и как `super()` работает с `MRO` при множественном наследовании?',
-    answer: '`@classmethod` получает `cls` (альтернативные конструкторы), `@staticmethod` не привязан к классу/экземпляру, `@property` делает метод вычисляемым атрибутом. При множественном наследовании Python строит `MRO` по C3-линеаризации, и `super()` передаёт вызов следующему классу в цепочке без дублей.',
-    trap: 'Вызывать `Base.__init__(self)` напрямую в миксинах вместо кооперативного `super().__init__(**kwargs)`.'
+    "id": "ti-py-9",
+    "syncCardKeys": [
+      "Ф-044:8"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "В чём разница между `@classmethod`, `@staticmethod` и `@property`, и как `super()` работает с `MRO` при множественном наследовании?",
+    "answer": "`@classmethod` получает `cls` (альтернативные конструкторы), `@staticmethod` не привязан к классу/экземпляру, `@property` делает метод вычисляемым атрибутом. При множественном наследовании Python строит `MRO` по C3-линеаризации, и `super()` передаёт вызов следующему классу в цепочке без дублей.",
+    "trap": "Вызывать `Base.__init__(self)` напрямую в миксинах вместо кооперативного `super().__init__(**kwargs)`."
   },
   {
-    id: 'ti-py-10',
-    syncCardKeys: ['Ф-064:1', 'Ф-064:3'],
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Зачем в Python используют `@dataclass` с `frozen=True` и `slots=True`, и когда выбрать `dataclass`, а когда `Pydantic BaseModel`?',
-    answer: '`@dataclass` автоматически генерирует `__init__`, `__repr__` и `__eq__`; `frozen=True` делает объект неизменяемым и хешируемым, а `slots=True` экономит память. `Pydantic` применяют на внешней границе API для валидации JSON, а лёгкий `dataclass` — для внутренних DTO.',
-    trap: 'Объявлять изменяемый дефолт `items: list = []` без `field(default_factory=list)`.'
+    "id": "ti-py-10",
+    "syncCardKeys": [
+      "Ф-064:1",
+      "Ф-064:3"
+    ],
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Зачем в Python используют `@dataclass` с `frozen=True` и `slots=True`, и когда выбрать `dataclass`, а когда `Pydantic BaseModel`?",
+    "answer": "`@dataclass` автоматически генерирует `__init__`, `__repr__` и `__eq__`; `frozen=True` делает объект неизменяемым и хешируемым, а `slots=True` экономит память. `Pydantic` применяют на внешней границе API для валидации JSON, а лёгкий `dataclass` — для внутренних DTO.",
+    "trap": "Объявлять изменяемый дефолт `items: list = []` без `field(default_factory=list)`."
   },
   {
-    id: 'ti-py-11',
-    stageId: 'python_core',
-    stageLabel: '2. Python Core',
-    q: 'Как объединить пересекающиеся интервалы (например, занятые слоты расписания) быстрее `O(N^2)` и какие краевые случаи проверить?',
-    answer: 'Отсортировать интервалы по началу за `O(N log N)` и пройти один раз: если `start <= merged[-1][1]`, расширить правую границу через `max(merged[-1][1], end)`, иначе добавить новый интервал. Краевые случаи: пустой список, 1 интервал, полностью вложенный отрезок `[1, 10]` + `[2, 5]` и касание границ `[1, 3]` + `[3, 5]`.',
-    trap: 'Перезаписать `merged[-1][1] = end` без `max(...)` — тогда вложенный интервал `[2, 5]` обрежет `[1, 10]` до `[1, 5]`.'
-  },
-
-  // --- Stage 3: sql_postgres ---
-  {
-    id: 'ti-sql-1',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'В чём критическая разница между фильтром правой таблицы в `ON` и в `WHERE` при `LEFT JOIN`?',
-    answer: '```sql\nSELECT u.id, o.id\nFROM users u\nLEFT JOIN orders o\n  ON o.user_id = u.id\n AND o.status = \'paid\';\n```\nУсловие в `ON` фильтрует строки `orders` до соединения и сохраняет пользователей без оплаченных заказов (`o.id IS NULL`). Если перенести `o.status = \'paid\'` в `WHERE`, все строки с `NULL` отбросятся, и `LEFT JOIN` фактически превратится в `INNER JOIN`.',
-    trap: 'Классическая ловушка на лайвкодинге: кандидат пишет `LEFT JOIN ... WHERE right.status = ...` и теряет строки с нулём связей.'
+    "id": "ti-py-11",
+    "stageId": "python_core",
+    "stageLabel": "2. Python Core",
+    "q": "Как объединить пересекающиеся интервалы (например, занятые слоты расписания) быстрее `O(N^2)` и какие краевые случаи проверить?",
+    "answer": "Отсортировать интервалы по началу за `O(N log N)` и пройти один раз: если `start <= merged[-1][1]`, расширить правую границу через `max(merged[-1][1], end)`, иначе добавить новый интервал. Краевые случаи: пустой список, 1 интервал, полностью вложенный отрезок `[1, 10]` + `[2, 5]` и касание границ `[1, 3]` + `[3, 5]`.",
+    "trap": "Перезаписать `merged[-1][1] = end` без `max(...)` — тогда вложенный интервал `[2, 5]` обрежет `[1, 10]` до `[1, 5]`."
   },
   {
-    id: 'ti-sql-2',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Чем `WHERE` отличается от `HAVING` и в каком логическом порядке выполняется SQL-запрос?',
-    answer: 'Порядок выполнения: `FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`. `WHERE` отсекает отдельные строки до группировки (и работает с индексами), а `HAVING` фильтрует уже сформированные группы (обычно по агрегатам `COUNT`, `SUM`).',
-    trap: 'Интервьюер проверяет, не пытаетесь ли вы фильтровать обычные поля в `HAVING` (теряя индексную оптимизацию) или использовать алиас из `SELECT` внутри `WHERE`.'
+    "id": "ti-sql-1",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "В чём критическая разница между фильтром правой таблицы в `ON` и в `WHERE` при `LEFT JOIN`?",
+    "answer": "```sql\nSELECT u.id, o.id\nFROM users u\nLEFT JOIN orders o\n  ON o.user_id = u.id\n AND o.status = 'paid';\n```\nУсловие в `ON` фильтрует строки `orders` до соединения и сохраняет пользователей без оплаченных заказов (`o.id IS NULL`). Если перенести `o.status = 'paid'` в `WHERE`, все строки с `NULL` отбросятся, и `LEFT JOIN` фактически превратится в `INNER JOIN`.",
+    "trap": "Классическая ловушка на лайвкодинге: кандидат пишет `LEFT JOIN ... WHERE right.status = ...` и теряет строки с нулём связей."
   },
   {
-    id: 'ti-sql-3',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'В чём разница между `COUNT(*)`, `COUNT(col)` и `COUNT(DISTINCT col)` при наличии `NULL` и в `LEFT JOIN`?',
-    answer: '`COUNT(*)` считает все строки группы, включая те, где все колонки `NULL`. `COUNT(col)` считает только строки, где `col IS NOT NULL`. При `LEFT JOIN` для подсчёта связанных записей важно писать `COUNT(right.id)`, иначе `COUNT(*)` вернёт `1` вместо `0` для сущности без связей.',
-    trap: 'На собеседовании просят вывести элементы с `0` связей, и кандидат получает `1` из-за `COUNT(*)` после `LEFT JOIN`.'
+    "id": "ti-sql-2",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Чем `WHERE` отличается от `HAVING` и в каком логическом порядке выполняется SQL-запрос?",
+    "answer": "Порядок выполнения: `FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`. `WHERE` отсекает отдельные строки до группировки (и работает с индексами), а `HAVING` фильтрует уже сформированные группы (обычно по агрегатам `COUNT`, `SUM`).",
+    "trap": "Интервьюер проверяет, не пытаетесь ли вы фильтровать обычные поля в `HAVING` (теряя индексную оптимизацию) или использовать алиас из `SELECT` внутри `WHERE`."
   },
   {
-    id: 'ti-sql-4',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Как работает составной B-Tree индекс `(a, b)` в PostgreSQL и в каком порядке выбирать колонки?',
-    answer: 'B-Tree отсортирован сначала по `a`, затем при равных `a` — по `b` (правило левого префикса). Индекс `(a, b)` эффективен для `a = 1`, `a = 1 AND b = 2`, `a = 1 ORDER BY b`, но обычно бесполезен для фильтра только по `b`. Сначала ставят колонку с равенством (`=`) и высокой селективностью, потом диапазоны (`>`, `BETWEEN`) или сортировку.',
-    trap: 'Распространённая ошибка — поставить колонку с диапазоном (`created_at >= ...`) первой перед равенством (`status = \'active\'`), ломая эффективный поиск по второй колонке.'
+    "id": "ti-sql-3",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "В чём разница между `COUNT(*)`, `COUNT(col)` и `COUNT(DISTINCT col)` при наличии `NULL` и в `LEFT JOIN`?",
+    "answer": "`COUNT(*)` считает все строки группы, включая те, где все колонки `NULL`. `COUNT(col)` считает только строки, где `col IS NOT NULL`. При `LEFT JOIN` для подсчёта связанных записей важно писать `COUNT(right.id)`, иначе `COUNT(*)` вернёт `1` вместо `0` для сущности без связей.",
+    "trap": "На собеседовании просят вывести элементы с `0` связей, и кандидат получает `1` из-за `COUNT(*)` после `LEFT JOIN`."
   },
   {
-    id: 'ti-sql-5',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'На какие метрики смотреть в выводе `EXPLAIN (ANALYZE, BUFFERS)` при поиске тормозов?',
-    answer: '1) Тип сканирования: `Seq Scan` на большой таблице вместо `Index Scan` / `Index Only Scan`; 2) `actual rows` vs `estimated rows` (сильный перекос означает устаревшую статистику — нужен `ANALYZE`); 3) `Buffers: shared hit` (кэш памяти) vs `shared read` (чтение с диска); 4) `loops` и дорогие узлы `Sort` / `Nested Loop`.',
-    trap: 'Не путайте `EXPLAIN` (только оценка планировщика) и `EXPLAIN ANALYZE` (реальное выполнение запроса с замером времени и строк — осторожнее с `UPDATE`/`DELETE` без `ROLLBACK`!).'
+    "id": "ti-sql-4",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Как работает составной B-Tree индекс `(a, b)` в PostgreSQL и в каком порядке выбирать колонки?",
+    "answer": "B-Tree отсортирован сначала по `a`, затем при равных `a` — по `b` (правило левого префикса). Индекс `(a, b)` эффективен для `a = 1`, `a = 1 AND b = 2`, `a = 1 ORDER BY b`, но обычно бесполезен для фильтра только по `b`. Сначала ставят колонку с равенством (`=`) и высокой селективностью, потом диапазоны (`>`, `BETWEEN`) или сортировку.",
+    "trap": "Распространённая ошибка — поставить колонку с диапазоном (`created_at >= ...`) первой перед равенством (`status = 'active'`), ломая эффективный поиск по второй колонке."
   },
   {
-    id: 'ti-sql-6',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Чем `Read Committed` отличается от `Repeatable Read` в PostgreSQL и зачем нужен `SELECT ... FOR UPDATE`?',
-    answer: 'При `Read Committed` каждый оператор внутри транзакции видит свой свежий снимок зафиксированных данных (возможны неповторяемое чтение и гонка read-then-write). При `Repeatable Read` вся транзакция работает со снимком на момент первого запроса (при конфликте обновления кидает serialization failure). `SELECT ... FOR UPDATE` ставит строковую блокировку до конца транзакции, заставляя конкурентные транзакции ждать.',
-    trap: 'Многие думают, что оборачивания чтения и записи в `BEGIN ... COMMIT` на дефолтном `Read Committed` достаточно от race condition — это не так без блокировки или атомарного `UPDATE`.'
+    "id": "ti-sql-5",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "На какие метрики смотреть в выводе `EXPLAIN (ANALYZE, BUFFERS)` при поиске тормозов?",
+    "answer": "1) Тип сканирования: `Seq Scan` на большой таблице вместо `Index Scan` / `Index Only Scan`; 2) `actual rows` vs `estimated rows` (сильный перекос означает устаревшую статистику — нужен `ANALYZE`); 3) `Buffers: shared hit` (кэш памяти) vs `shared read` (чтение с диска); 4) `loops` и дорогие узлы `Sort` / `Nested Loop`.",
+    "trap": "Не путайте `EXPLAIN` (только оценка планировщика) и `EXPLAIN ANALYZE` (реальное выполнение запроса с замером времени и строк — осторожнее с `UPDATE`/`DELETE` без `ROLLBACK`!)."
   },
   {
-    id: 'ti-sql-9',
-    syncCardKeys: ['Ф-146:9', 'Ф-159:2', 'Ф-159:5'],
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Что такое `Deadlock` (взаимная блокировка) в PostgreSQL, как СУБД его разрешает и как предотвратить его в коде бэкенда?',
-    answer: 'Deadlock возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл (~1 сек) и откатывает одну транзакцию с кодом `40P01`. Главная профилактика — захватывать блокировки в едином порядке (сортировка `id` по возрастанию) плюс `lock_timeout` и retry.',
-    trap: 'Блокировать строки в произвольном порядке `from_id → to_id` и надеяться на увеличение таймаута.'
+    "id": "ti-sql-6",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Чем `Read Committed` отличается от `Repeatable Read` в PostgreSQL и зачем нужен `SELECT ... FOR UPDATE`?",
+    "answer": "При `Read Committed` каждый оператор внутри транзакции видит свой свежий снимок зафиксированных данных (возможны неповторяемое чтение и гонка read-then-write). При `Repeatable Read` вся транзакция работает со снимком на момент первого запроса (при конфликте обновления кидает serialization failure). `SELECT ... FOR UPDATE` ставит строковую блокировку до конца транзакции, заставляя конкурентные транзакции ждать.",
+    "trap": "Многие думают, что оборачивания чтения и записи в `BEGIN ... COMMIT` на дефолтном `Read Committed` достаточно от race condition — это не так без блокировки или атомарного `UPDATE`."
   },
   {
-    id: 'ti-sql-10',
-    syncCardKeys: ['Ф-146:13', 'Ф-153:6', 'Ф-153:23'],
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Чем `DELETE` отличается от `TRUNCATE`, и какую политику `ON DELETE` (`CASCADE`, `RESTRICT`, `SET NULL`) выбрать при проектировании схемы?',
-    answer: '`DELETE` удаляет строки по `WHERE`, пишет каждую в `WAL`, запускает триггеры и создаёт bloat до `VACUUM`; `TRUNCATE` мгновенно очищает всю таблицу под `ACCESS EXCLUSIVE`. `RESTRICT` защищает родителя от случайного удаления с детьми, `SET NULL` сохраняет историю без ссылки, `CASCADE` удаляет строго подчинённые строки.',
-    trap: 'Вешать `ON DELETE CASCADE` на пользователей/клиентов — случайное удаление сотрёт финансовую историю.'
-  },
-
-  // --- Stage 4: fastapi_pydantic ---
-  {
-    id: 'ti-fa-1',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'В чём разница между `async def` и обычной `def` функцией эндпоинта в FastAPI?',
-    answer: '```python\n@router.get(\'/fast\')\nasync def fast_route():\n    return await fetch_async()\n\n@router.get(\'/sync\')\ndef sync_route():\n    return sync_db_call()\n```\n`async def` выполняется прямо в основном event loop: любой блокирующий вызов (`time.sleep`, `requests.get`, синхронный драйвер БД) замораживает весь воркер. Обычный `def` FastAPI автоматически запускает во внешнем `anyio` threadpool.',
-    trap: 'Главная ошибка — объявить `async def`, а внутри вызвать синхронный SQLAlchemy `Session` или `requests`, убив конкурентность.'
+    "id": "ti-sql-9",
+    "syncCardKeys": [
+      "Ф-146:9",
+      "Ф-159:2",
+      "Ф-159:5"
+    ],
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Что такое `Deadlock` (взаимная блокировка) в PostgreSQL, как СУБД его разрешает и как предотвратить его в коде бэкенда?",
+    "answer": "Deadlock возникает при перекрёстном ожидании блокировок (`1 → 2` и `2 → 1`). PostgreSQL обнаруживает цикл (~1 сек) и откатывает одну транзакцию с кодом `40P01`. Главная профилактика — захватывать блокировки в едином порядке (сортировка `id` по возрастанию) плюс `lock_timeout` и retry.",
+    "trap": "Блокировать строки в произвольном порядке `from_id → to_id` и надеяться на увеличение таймаута."
   },
   {
-    id: 'ti-fa-2',
-    syncCardKeys: ['Ф-280:11', 'Ф-115:8'],
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Как работает `Depends` с генератором `yield` и что происходит с ним при исключении в роуте?',
-    answer: '```python\nasync def get_db():\n    async with SessionLocal() as db:\n        try:\n            yield db\n        finally:\n            await db.close()\n```\nКод до `yield` выполняется до обработчика маршрута и передаёт ресурс внутрь. После формирования ответа или при ошибке в роуте FastAPI возобновляет генератор и пробрасывает исключение, поэтому блок `finally` гарантированно закрывает ресурс. В рамках одного запроса результат `Depends` по умолчанию кэшируется благодаря флагу `use_cache=True`.',
-    trap: 'Если не обернуть `yield` в блок `try ... finally` или сделать `commit()` после `yield` без отката при ошибке, транзакция может повести себя непредсказуемо.'
+    "id": "ti-sql-10",
+    "syncCardKeys": [
+      "Ф-146:13",
+      "Ф-153:6",
+      "Ф-153:23"
+    ],
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Чем `DELETE` отличается от `TRUNCATE`, и какую политику `ON DELETE` (`CASCADE`, `RESTRICT`, `SET NULL`) выбрать при проектировании схемы?",
+    "answer": "`DELETE` удаляет строки по `WHERE`, пишет каждую в `WAL`, запускает триггеры и создаёт bloat до `VACUUM`; `TRUNCATE` мгновенно очищает всю таблицу под `ACCESS EXCLUSIVE`. `RESTRICT` защищает родителя от случайного удаления с детьми, `SET NULL` сохраняет историю без ссылки, `CASCADE` удаляет строго подчинённые строки.",
+    "trap": "Вешать `ON DELETE CASCADE` на пользователей/клиентов — случайное удаление сотрёт финансовую историю."
   },
   {
-    id: 'ti-fa-3',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Какие ключевые возможности и изменения появились в Pydantic v2 (`model_validate`, `from_attributes`, валидаторы)?',
-    answer: 'Ядро переписано на Rust (`pydantic-core`), в 5–50× быстрее. Вместо `parse_obj`/`from_orm` используется `Model.model_validate(obj)` с `model_config = ConfigDict(from_attributes=True)`. Для сериализации — `model_dump()` / `model_dump_json()`. Валидаторы объявляются через `@field_validator` (`@classmethod`) и `@model_validator(mode=\'after\')`.',
-    trap: 'Смешивание синтаксиса Pydantic v1 (`class Config: orm_mode = True`, `@validator`, `.dict()`) и v2 в новом коде вызывает предупреждения или ошибки.'
+    "id": "ti-fa-1",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "В чём разница между `async def` и обычной `def` функцией эндпоинта в FastAPI?",
+    "answer": "```python\n@router.get('/fast')\nasync def fast_route():\n    return await fetch_async()\n\n@router.get('/sync')\ndef sync_route():\n    return sync_db_call()\n```\n`async def` выполняется прямо в основном event loop: любой блокирующий вызов (`time.sleep`, `requests.get`, синхронный драйвер БД) замораживает весь воркер. Обычный `def` FastAPI автоматически запускает во внешнем `anyio` threadpool.",
+    "trap": "Главная ошибка — объявить `async def`, а внутри вызвать синхронный SQLAlchemy `Session` или `requests`, убив конкурентность."
   },
   {
-    id: 'ti-fa-4',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Когда в REST API возвращать `400`, `401`, `403`, `404`, `409` и `422`?',
-    answer: '• `400 Bad Request` — синтаксически битый запрос или бизнес-невозможность операции.\n• `401 Unauthorized` — клиент не аутентифицирован (нет/просрочен токен).\n• `403 Forbidden` — пользователь известен, но нет прав на действие.\n• `404 Not Found` — ресурс не найден (или скрыт из соображений приватности).\n• `409 Conflict` — конфликт состояния (дубликат email, нет мест, гонка версий).\n• `422 Unprocessable Entity` — валидация типов/схемы (дефолт FastAPI/Pydantic).',
-    trap: 'Путаница между `401` (кто ты?) и `403` (мы тебя знаем, но тебе нельзя), а также возврат `400` там, где нарушен конфликт состояния ресурса (`409`).'
+    "id": "ti-fa-2",
+    "syncCardKeys": [
+      "Ф-280:11",
+      "Ф-115:8"
+    ],
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Как работает `Depends` с генератором `yield` и что происходит с ним при исключении в роуте?",
+    "answer": "```python\nasync def get_db():\n    async with SessionLocal() as db:\n        try:\n            yield db\n        finally:\n            await db.close()\n```\nКод до `yield` выполняется до обработчика маршрута и передаёт ресурс внутрь. После формирования ответа или при ошибке в роуте FastAPI возобновляет генератор и пробрасывает исключение, поэтому блок `finally` гарантированно закрывает ресурс. В рамках одного запроса результат `Depends` по умолчанию кэшируется благодаря флагу `use_cache=True`.",
+    "trap": "Если не обернуть `yield` в блок `try ... finally` или сделать `commit()` после `yield` без отката при ошибке, транзакция может повести себя непредсказуемо."
   },
   {
-    id: 'ti-fa-5',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Зачем в FastAPI разделять проект через `APIRouter`, `schemas`, `services` и `repositories`?',
-    answer: '`APIRouter` группирует маршруты по доменам с общим `prefix`, `tags` и `dependencies`. Слой `routers` отвечает только за HTTP: параметры, коды ответов и DI. Слой `schemas` держит DTO-контракты, `services` — бизнес-логику и границы транзакций, а репозитории и ORM — работу с SQL. Так бизнес-логику легко тестировать и переиспользовать вне HTTP, например из CLI или фонового воркера.',
-    trap: '«Толстые контроллеры» с сырым SQL и бизнес-правилами прямо внутри `@router.post` быстро становятся нетестируемыми и дублируют логику.'
+    "id": "ti-fa-3",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Какие ключевые возможности и изменения появились в Pydantic v2 (`model_validate`, `from_attributes`, валидаторы)?",
+    "answer": "Ядро переписано на Rust (`pydantic-core`), в 5–50× быстрее. Вместо `parse_obj`/`from_orm` используется `Model.model_validate(obj)` с `model_config = ConfigDict(from_attributes=True)`. Для сериализации — `model_dump()` / `model_dump_json()`. Валидаторы объявляются через `@field_validator` (`@classmethod`) и `@model_validator(mode='after')`.",
+    "trap": "Смешивание синтаксиса Pydantic v1 (`class Config: orm_mode = True`, `@validator`, `.dict()`) и v2 в новом коде вызывает предупреждения или ошибки."
   },
   {
-    id: 'ti-fa-6',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'В чём главные архитектурные отличия FastAPI от Django/DRF при переходе с одного фреймворка на другой?',
-    answer: 'Django и DRF — это «батарейки в комплекте»: единая ORM, встроенные миграции, админка, аутентификация и синхронный пайплайн с middleware и viewsets. FastAPI — микрофреймворк поверх Starlette и Pydantic: здесь асинхронность из коробки, явный Dependency Injection через `Depends`, автогенерация OpenAPI по аннотациям типов, а SQLAlchemy и миграции Alembic подключаются и управляются явно.',
-    trap: 'Кандидат с опытом Django иногда пытается искать в FastAPI встроенную магию вроде `ModelViewSet` или глобального `request.user` без понимания `Depends`.'
+    "id": "ti-fa-4",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Когда в REST API возвращать `400`, `401`, `403`, `404`, `409` и `422`?",
+    "answer": "• `400 Bad Request` — синтаксически битый запрос или бизнес-невозможность операции.\n• `401 Unauthorized` — клиент не аутентифицирован (нет/просрочен токен).\n• `403 Forbidden` — пользователь известен, но нет прав на действие.\n• `404 Not Found` — ресурс не найден (или скрыт из соображений приватности).\n• `409 Conflict` — конфликт состояния (дубликат email, нет мест, гонка версий).\n• `422 Unprocessable Entity` — валидация типов/схемы (дефолт FastAPI/Pydantic).",
+    "trap": "Путаница между `401` (кто ты?) и `403` (мы тебя знаем, но тебе нельзя), а также возврат `400` там, где нарушен конфликт состояния ресурса (`409`)."
   },
   {
-    id: 'ti-fa-8',
-    syncCardKeys: ['Ф-075:1', 'Ф-075:8', 'Ф-075:11'],
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'В чём разница между `Middleware` и `Depends` в FastAPI, и зачем нужен `lifespan` вместо устаревшего `@app.on_event`?',
-    answer: '`Middleware` оборачивает каждый запрос «луковицей» (LIFO) и подходит для `request_id`, логирования и `CORS`. `Depends` работает точечно на роутах, виден в OpenAPI и подменяется через `dependency_overrides` (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и гарантированно закрывает их в `finally`.',
-    trap: 'Выносить авторизацию и сессию БД в глобальный `Middleware`, ломая `/health` и `dependency_overrides`.'
+    "id": "ti-fa-5",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Зачем в FastAPI разделять проект через `APIRouter`, `schemas`, `services` и `repositories`?",
+    "answer": "`APIRouter` группирует маршруты по доменам с общим `prefix`, `tags` и `dependencies`. Слой `routers` отвечает только за HTTP: параметры, коды ответов и DI. Слой `schemas` держит DTO-контракты, `services` — бизнес-логику и границы транзакций, а репозитории и ORM — работу с SQL. Так бизнес-логику легко тестировать и переиспользовать вне HTTP, например из CLI или фонового воркера.",
+    "trap": "«Толстые контроллеры» с сырым SQL и бизнес-правилами прямо внутри `@router.post` быстро становятся нетестируемыми и дублируют логику."
   },
   {
-    id: 'ti-fa-9',
-    syncCardKeys: ['Ф-097:41', 'Ф-222:0'],
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Когда в FastAPI хватает `BackgroundTasks`, а когда нужен `Celery`, и зачем в продакшене ставить `Nginx` перед `Uvicorn`?',
-    answer: '`BackgroundTasks` крутится в процессе `Uvicorn` после HTTP-ответа без брокера и ретраев — годится только для лёгких некритичных задач. Для надёжной или CPU-тяжёлой работы нужен `Celery`. `Nginx` перед `Uvicorn` терминирует TLS/HTTPS, отдаёт статику, буферизует медленных клиентов и балансирует воркеры.',
-    trap: 'Класть биллинг или тяжёлый CPU-код в `BackgroundTasks` — задачи пропадут при рестарте контейнера.'
+    "id": "ti-fa-6",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "В чём главные архитектурные отличия FastAPI от Django/DRF при переходе с одного фреймворка на другой?",
+    "answer": "Django и DRF — это «батарейки в комплекте»: единая ORM, встроенные миграции, админка, аутентификация и синхронный пайплайн с middleware и viewsets. FastAPI — микрофреймворк поверх Starlette и Pydantic: здесь асинхронность из коробки, явный Dependency Injection через `Depends`, автогенерация OpenAPI по аннотациям типов, а SQLAlchemy и миграции Alembic подключаются и управляются явно.",
+    "trap": "Кандидат с опытом Django иногда пытается искать в FastAPI встроенную магию вроде `ModelViewSet` или глобального `request.user` без понимания `Depends`."
   },
   {
-    id: 'ti-fa-10',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Как в FastAPI реализовать переиспользуемую проверку ролей (RBAC) через `Depends`?',
-    answer: 'Написать фабрику `def require_roles(*allowed_roles):`, которая возвращает внутреннюю зависимость `def checker(user = Depends(get_current_user)):`. Если роль пользователя не входит в `allowed_roles`, выбрасывать `HTTPException(status_code=403)`, иначе возвращать `user`.',
-    trap: 'Возвращать `401` вместо `403`, когда пользователь уже аутентифицирован, но не имеет нужной роли.'
-  },
-
-  // --- Stage 5: sqlalchemy_alembic ---
-  {
-    id: 'ti-sa-1',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Как выглядит современный стиль SQLAlchemy 2.0 (`select`, `scalars`, `Mapped`) в отличие от legacy 1.x?',
-    answer: '```python\nclass User(Base):\n    __tablename__ = \'users\'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    email: Mapped[str] = mapped_column(unique=True)\n\nstmt = select(User).where(User.email == email)\nuser = await session.scalar(stmt)\n```\nВместо старого стиля `session.query(User).filter_by(...)` в версии 2.0 строятся явные объекты `select()`, `update()` и `delete()`, которые выполняются через `session.execute()` или `session.scalars()`, а модели строго типизированы через `Mapped`.',
-    trap: 'Использование `session.query()` в асинхронном проекте: в `AsyncSession` метода `.query()` вообще нет.'
+    "id": "ti-fa-8",
+    "syncCardKeys": [
+      "Ф-075:1",
+      "Ф-075:8",
+      "Ф-075:11"
+    ],
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "В чём разница между `Middleware` и `Depends` в FastAPI, и зачем нужен `lifespan` вместо устаревшего `@app.on_event`?",
+    "answer": "`Middleware` оборачивает каждый запрос «луковицей» (LIFO) и подходит для `request_id`, логирования и `CORS`. `Depends` работает точечно на роутах, виден в OpenAPI и подменяется через `dependency_overrides` (БД, JWT, права). `lifespan` (`@asynccontextmanager`) инициализирует пулы БД/Redis до `yield` и гарантированно закрывает их в `finally`.",
+    "trap": "Выносить авторизацию и сессию БД в глобальный `Middleware`, ломая `/health` и `dependency_overrides`."
   },
   {
-    id: 'ti-sa-2',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Как бороться с проблемой N+1 в SQLAlchemy: когда выбирать `joinedload`, а когда `selectinload`?',
-    answer: 'По умолчанию в `AsyncSession` ленивые связи при обращении падают с ошибкой (`MissingGreenlet`).\n• `joinedload` делает `LEFT OUTER JOIN` в одном запросе — идеален для `many-to-one` / `one-to-one` (у записи 1 родитель).\n• `selectinload` делает второй запрос `SELECT ... WHERE fk IN (...)` — лучший выбор для коллекций `one-to-many` / `many-to-many`, чтобы `JOIN` не умножал строки и не ломал `LIMIT` по родителю.',
-    trap: 'Использовать `joinedload` для коллекции `one-to-many` с `.limit(20)`: без `.unique()` или `selectinload` можно получить дубликаты или урезанную страницу.'
+    "id": "ti-fa-9",
+    "syncCardKeys": [
+      "Ф-097:41",
+      "Ф-222:0"
+    ],
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Когда в FastAPI хватает `BackgroundTasks`, а когда нужен `Celery`, и зачем в продакшене ставить `Nginx` перед `Uvicorn`?",
+    "answer": "`BackgroundTasks` крутится в процессе `Uvicorn` после HTTP-ответа без брокера и ретраев — годится только для лёгких некритичных задач. Для надёжной или CPU-тяжёлой работы нужен `Celery`. `Nginx` перед `Uvicorn` терминирует TLS/HTTPS, отдаёт статику, буферизует медленных клиентов и балансирует воркеры.",
+    "trap": "Класть биллинг или тяжёлый CPU-код в `BackgroundTasks` — задачи пропадут при рестарте контейнера."
   },
   {
-    id: 'ti-sa-3',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Чем `session.flush()` отличается от `session.commit()` и зачем в `AsyncSession` ставят `expire_on_commit=False`?',
-    answer: '`flush()` отправляет накопленные `INSERT`, `UPDATE` и `DELETE` в базу в рамках текущей транзакции: можно сразу прочитать сгенерированный `id`, но изменения ещё не видны другим и откатятся при `rollback()`. `commit()` фиксирует транзакцию и по умолчанию помечает атрибуты ORM-объектов как устаревшие. В `AsyncSession` обращение к такому полю после `commit()` попытается сделать ленивый синхронный запрос и упадёт, поэтому ставят `expire_on_commit=False`.',
-    trap: 'Классическая ошибка в связке FastAPI и `AsyncSession`: вернуть ORM-объект после `await session.commit()` и получить `MissingGreenlet` при сериализации Pydantic.'
+    "id": "ti-fa-10",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Как в FastAPI реализовать переиспользуемую проверку ролей (RBAC) через `Depends`?",
+    "answer": "Написать фабрику `def require_roles(*allowed_roles):`, которая возвращает внутреннюю зависимость `def checker(user = Depends(get_current_user)):`. Если роль пользователя не входит в `allowed_roles`, выбрасывать `HTTPException(status_code=403)`, иначе возвращать `user`.",
+    "trap": "Возвращать `401` вместо `403`, когда пользователь уже аутентифицирован, но не имеет нужной роли."
   },
   {
-    id: 'ti-sa-4',
-    syncCardKeys: ['Ф-280:15'],
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Почему нельзя делить одну `AsyncSession` между параллельными задачами в `asyncio.gather()`?',
-    answer: '`AsyncSession` не является coroutine-safe, она держит одно соединение и свой буфер состояния `identity map`. Конкурентное использование одной сессии в `asyncio.gather()` приводит к гонкам состояний и ошибке `InvalidRequestError` на драйвере вроде `asyncpg`. Каждая независимая задача должна создавать свою сессию из `async_sessionmaker`.',
-    trap: 'Передача одной `session` из `Depends` в несколько фоновых корутин через `asyncio.gather`.'
+    "id": "ti-sa-1",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Как выглядит современный стиль SQLAlchemy 2.0 (`select`, `scalars`, `Mapped`) в отличие от legacy 1.x?",
+    "answer": "```python\nclass User(Base):\n    __tablename__ = 'users'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    email: Mapped[str] = mapped_column(unique=True)\n\nstmt = select(User).where(User.email == email)\nuser = await session.scalar(stmt)\n```\nВместо старого стиля `session.query(User).filter_by(...)` в версии 2.0 строятся явные объекты `select()`, `update()` и `delete()`, которые выполняются через `session.execute()` или `session.scalars()`, а модели строго типизированы через `Mapped`.",
+    "trap": "Использование `session.query()` в асинхронном проекте: в `AsyncSession` метода `.query()` вообще нет."
   },
   {
-    id: 'ti-sa-5',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Как устроен рабочий цикл миграций Alembic и что `alembic revision --autogenerate` НЕ умеет отслеживать?',
-    answer: 'Рабочий цикл такой: меняем модель, затем генерируем ревизию через `alembic revision --autogenerate -m "..."`, вручную читаем функции `upgrade` и `downgrade` в файле и применяем `alembic upgrade head`. При этом `autogenerate` не ловит переименование таблиц и колонок, потому что генерирует удаление и добавление с потерей данных. Также он пропускает миграции данных через `UPDATE`, часть правок в PostgreSQL `ENUM`, кастомные триггеры, представления view и сложные функциональные индексы.',
-    trap: 'Слепо накатывать `--autogenerate` в прод без чтения файла миграции — верный способ потерять колонку с данными при её переименовании.'
+    "id": "ti-sa-2",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Как бороться с проблемой N+1 в SQLAlchemy: когда выбирать `joinedload`, а когда `selectinload`?",
+    "answer": "По умолчанию в `AsyncSession` ленивые связи при обращении падают с ошибкой (`MissingGreenlet`).\n• `joinedload` делает `LEFT OUTER JOIN` в одном запросе — идеален для `many-to-one` / `one-to-one` (у записи 1 родитель).\n• `selectinload` делает второй запрос `SELECT ... WHERE fk IN (...)` — лучший выбор для коллекций `one-to-many` / `many-to-many`, чтобы `JOIN` не умножал строки и не ломал `LIMIT` по родителю.",
+    "trap": "Использовать `joinedload` для коллекции `one-to-many` с `.limit(20)`: без `.unique()` или `selectinload` можно получить дубликаты или урезанную страницу."
   },
   {
-    id: 'ti-sa-6',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Как безопасно откатывать миграции и делать несовместимые изменения схемы без простоя (zero-downtime)?',
-    answer: 'Откат схемы делается через `alembic downgrade -1` или до целевой ревизии, но при уже удалённой колонке данные не вернутся. Поэтому в проде используют паттерн **expand-and-contract**: сначала добавляют новую nullable-колонку или новый индекс через `CONCURRENTLY`, затем выкатывают код, пишущий в оба поля, потом переливают данные и переключают чтение, и только отдельным релизом удаляют старую колонку.',
-    trap: 'На собеседовании проверяют, понимаете ли вы, что во время деплоя старая и новая версии кода работают одновременно против одной БД.'
-  },
-
-  // --- Stage 5: pytest_docker_git (6) ---
-  {
-    id: 'ti-pdg-1',
-    syncCardKeys: ['Ф-256:2', 'Ф-215:1', 'Ф-256:1'],
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Какие `scope` есть у фикстур `pytest` и как правильно очищать ресурсы после теста?',
-    answer: 'Уровни `scope` бывают пяти видов: `function` по умолчанию на каждый тест, `class`, `module`, `package` и `session` один раз за весь запуск. Для подготовки и очистки ресурсов используют генераторную фикстуру с `yield`: код до `yield` создаёт ресурс, а код после `yield` выполняется даже при падении теста, как блок `finally`.',
-    trap: 'Поместить изменяемый ресурс, например общую сессию базы без отката, в `scope="session"` и получить взаимовлияние тестов друг на друга.'
+    "id": "ti-sa-3",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Чем `session.flush()` отличается от `session.commit()` и зачем в `AsyncSession` ставят `expire_on_commit=False`?",
+    "answer": "`flush()` отправляет накопленные `INSERT`, `UPDATE` и `DELETE` в базу в рамках текущей транзакции: можно сразу прочитать сгенерированный `id`, но изменения ещё не видны другим и откатятся при `rollback()`. `commit()` фиксирует транзакцию и по умолчанию помечает атрибуты ORM-объектов как устаревшие. В `AsyncSession` обращение к такому полю после `commit()` попытается сделать ленивый синхронный запрос и упадёт, поэтому ставят `expire_on_commit=False`.",
+    "trap": "Классическая ошибка в связке FastAPI и `AsyncSession`: вернуть ORM-объект после `await session.commit()` и получить `MissingGreenlet` при сериализации Pydantic."
   },
   {
-    id: 'ti-pdg-2',
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Как тестировать эндпоинты FastAPI с подменой зависимостей (`dependency_overrides`)?',
-    answer: '```python\napp.dependency_overrides[get_db] = override_get_db\ntry:\n    with TestClient(app) as client:\n        res = client.get(\'/items\')\nfinally:\n    app.dependency_overrides.clear()\n```\nЧерез `app.dependency_overrides` подменяют БД, текущего пользователя или внешний клиент на тестовые дублёры. Обязательно очищать `dependency_overrides` в teardown (`yield`-фикстуры), чтобы оверрайд не протёк в соседние тесты.',
-    trap: 'Забыть сделать `app.dependency_overrides.clear()` после теста, из-за чего следующие тесты неожиданно используют мок вместо своей зависимости.'
+    "id": "ti-sa-4",
+    "syncCardKeys": [
+      "Ф-280:15"
+    ],
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Почему нельзя делить одну `AsyncSession` между параллельными задачами в `asyncio.gather()`?",
+    "answer": "`AsyncSession` не является coroutine-safe, она держит одно соединение и свой буфер состояния `identity map`. Конкурентное использование одной сессии в `asyncio.gather()` приводит к гонкам состояний и ошибке `InvalidRequestError` на драйвере вроде `asyncpg`. Каждая независимая задача должна создавать свою сессию из `async_sessionmaker`.",
+    "trap": "Передача одной `session` из `Depends` в несколько фоновых корутин через `asyncio.gather`."
   },
   {
-    id: 'ti-pdg-3',
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Как обеспечить полную изоляцию БД, кэша и настроек в автотестах, чтобы `pytest` запускался в чистом окружении?',
-    answer: '1) Тесты не должны зависеть от ручного `.env` — задавайте тестовые переменные по умолчанию в `conftest.py` или фабриках настроек.\n2) Каждому тесту даётся откат транзакции через `ROLLBACK` и savepoint или полная очистка таблиц.\n3) Кэш и очереди в юнит- и интеграционных тестах подменяются на режим в памяти, eager-режим или отдельные тестовые инстансы, а внешние HTTP API мокаются через `respx` или `monkeypatch`.',
-    trap: 'Тесты, падающие на машине коллеги или в CI, потому что требуют локально запущенного Redis или секретов из незакоммиченного `.env`.'
+    "id": "ti-sa-5",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Как устроен рабочий цикл миграций Alembic и что `alembic revision --autogenerate` НЕ умеет отслеживать?",
+    "answer": "Рабочий цикл такой: меняем модель, затем генерируем ревизию через `alembic revision --autogenerate -m \"...\"`, вручную читаем функции `upgrade` и `downgrade` в файле и применяем `alembic upgrade head`. При этом `autogenerate` не ловит переименование таблиц и колонок, потому что генерирует удаление и добавление с потерей данных. Также он пропускает миграции данных через `UPDATE`, часть правок в PostgreSQL `ENUM`, кастомные триггеры, представления view и сложные функциональные индексы.",
+    "trap": "Слепо накатывать `--autogenerate` в прод без чтения файла миграции — верный способ потерять колонку с данными при её переименовании."
   },
   {
-    id: 'ti-pdg-4',
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Как правильно организовать слои `Dockerfile` для Python-приложения, чтобы сборка и образ были оптимальными?',
-    answer: '```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n```\nЗависимости копируются и ставятся до копирования исходников, чтобы при правке кода переиспользовался кэш Docker-слоя. Также добавляют `.dockerignore` для исключения `.git`, `.venv` и `__pycache__`, используют флаг `--no-cache-dir`, многоэтапную сборку при компиляции и запуск от непривилегированного пользователя.',
-    trap: 'Сделать `COPY . .` перед `pip install -r requirements.txt` — тогда любое изменение в `.py`-файле инвалидирует кэш и заново качает все пакеты.'
+    "id": "ti-sa-6",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Как безопасно откатывать миграции и делать несовместимые изменения схемы без простоя (zero-downtime)?",
+    "answer": "Откат схемы делается через `alembic downgrade -1` или до целевой ревизии, но при уже удалённой колонке данные не вернутся. Поэтому в проде используют паттерн **expand-and-contract**: сначала добавляют новую nullable-колонку или новый индекс через `CONCURRENTLY`, затем выкатывают код, пишущий в оба поля, потом переливают данные и переключают чтение, и только отдельным релизом удаляют старую колонку.",
+    "trap": "На собеседовании проверяют, понимаете ли вы, что во время деплоя старая и новая версии кода работают одновременно против одной БД."
   },
   {
-    id: 'ti-pdg-5',
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'На что обращают внимание в `docker-compose.yml` для связки API + PostgreSQL + Redis?',
-    answer: '1) Настраивают `healthcheck` у базы и брокера, например `pg_isready` и `redis-cli ping`, в паре с `depends_on: condition: service_healthy`, чтобы приложение не падало при холодном старте.\n2) Используют именованные тома named volumes для сохранности данных PostgreSQL.\n3) Привязывают служебные порты к `127.0.0.1:5432:5432`, чтобы не светить базу в публичную сеть сервера.',
-    trap: 'Простое `depends_on: [db]` ждёт только старта контейнера, но не готовности PostgreSQL принимать TCP-подключения.'
+    "id": "ti-pdg-1",
+    "syncCardKeys": [
+      "Ф-256:2",
+      "Ф-215:1",
+      "Ф-256:1"
+    ],
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Какие `scope` есть у фикстур `pytest` и как правильно очищать ресурсы после теста?",
+    "answer": "Уровни `scope` бывают пяти видов: `function` по умолчанию на каждый тест, `class`, `module`, `package` и `session` один раз за весь запуск. Для подготовки и очистки ресурсов используют генераторную фикстуру с `yield`: код до `yield` создаёт ресурс, а код после `yield` выполняется даже при падении теста, как блок `finally`.",
+    "trap": "Поместить изменяемый ресурс, например общую сессию базы без отката, в `scope=\"session\"` и получить взаимовлияние тестов друг на друга."
   },
   {
-    id: 'ti-pdg-6',
-    syncCardKeys: ['Ф-292:11', 'Ф-189:21', 'Ф-189:13'],
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'В чём разница между `git merge` и `git rebase`, и как безопасно исправить ошибку в уже запушенной ветке?',
-    answer: '`git merge` создаёт merge-коммит и сохраняет точную ветвистую историю. `git rebase` переносит ваши коммиты поверх целевой ветки, делая историю линейной, но переписывает хэши коммитов. Золотое правило: не делать `rebase` и `reset --hard` на общих ветках вроде `main` и `develop`, уже открытых команде — ошибку в опубликованной ветке отменяют новым коммитом через `git revert`.',
-    trap: 'Сделать `git push --force` в общую ветку после `rebase` — это ломает историю всем участникам команды.'
+    "id": "ti-pdg-2",
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Как тестировать эндпоинты FastAPI с подменой зависимостей (`dependency_overrides`)?",
+    "answer": "```python\napp.dependency_overrides[get_db] = override_get_db\ntry:\n    with TestClient(app) as client:\n        res = client.get('/items')\nfinally:\n    app.dependency_overrides.clear()\n```\nЧерез `app.dependency_overrides` подменяют БД, текущего пользователя или внешний клиент на тестовые дублёры. Обязательно очищать `dependency_overrides` в teardown (`yield`-фикстуры), чтобы оверрайд не протёк в соседние тесты.",
+    "trap": "Забыть сделать `app.dependency_overrides.clear()` после теста, из-за чего следующие тесты неожиданно используют мок вместо своей зависимости."
   },
   {
-    id: 'ti-pdg-7',
-    syncCardKeys: ['Ф-215:2', 'Ф-256:4', 'Ф-256:5'],
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Зачем в `pytest` используют `@pytest.mark.parametrize` и как правильно проверять выбрасывание ожидаемых исключений?',
-    answer: 'Декоратор `@pytest.mark.parametrize` прогоняет один тест на таблице входных данных и граничных случаев без копипасты. Ожидаемые исключения проверяют через `with pytest.raises(ValueError, match=...)`, что одновременно валидирует тип ошибки и её сообщение.',
-    trap: 'Ловить ошибку ручным `try/except` без `assert False` в конце `try` — тест тихо пройдёт, даже если исключение не выбросилось.'
+    "id": "ti-pdg-3",
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Как обеспечить полную изоляцию БД, кэша и настроек в автотестах, чтобы `pytest` запускался в чистом окружении?",
+    "answer": "1) Тесты не должны зависеть от ручного `.env` — задавайте тестовые переменные по умолчанию в `conftest.py` или фабриках настроек.\n2) Каждому тесту даётся откат транзакции через `ROLLBACK` и savepoint или полная очистка таблиц.\n3) Кэш и очереди в юнит- и интеграционных тестах подменяются на режим в памяти, eager-режим или отдельные тестовые инстансы, а внешние HTTP API мокаются через `respx` или `monkeypatch`.",
+    "trap": "Тесты, падающие на машине коллеги или в CI, потому что требуют локально запущенного Redis или секретов из незакоммиченного `.env`."
   },
   {
-    id: 'ti-pdg-8',
-    syncCardKeys: ['Ф-256:9', 'Ф-256:12'],
-    stageId: 'pytest_docker_git',
-    stageLabel: '6. pytest, Docker & Git',
-    q: 'Когда в тестах FastAPI используют `monkeypatch`, когда `AsyncMock`, а когда `app.dependency_overrides`?',
-    answer: '`monkeypatch` временно подменяет переменные окружения (`setenv`) и атрибуты модулей с автоматическим откатом после теста. `AsyncMock` мокает асинхронные вызовы внешних сервисов без сетевых запросов. `app.dependency_overrides` подменяет зависимости FastAPI (`get_db`, `get_current_user`) на уровне приложения с очисткой в `finally`.',
-    trap: 'Менять `os.environ` напрямую без `monkeypatch` — изменения протекают в соседние тесты.'
-  },
-
-  // --- Stage 6: crm_cases_livecoding (6) ---
-  {
-    id: 'ti-case-1',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'На событие или слот осталось 1 место, но два пользователя нажали «Записаться» одновременно. Как не допустить овербукинга?',
-    answer: '```python\nstmt = select(Event).where(Event.id == eid).with_for_update()\nevent = await session.scalar(stmt)\n\nconfirmed = await count_confirmed(session, eid)\nif confirmed >= event.capacity:\n    raise ConflictError(\'Мест нет\')\n```\nОткрываем транзакцию, блокируем родительскую запись (`SELECT ... FOR UPDATE`), пересчитываем подтверждённые записи, вставляем бронь и страхуемся `UNIQUE (event_id, user_id)` от дубля одного пользователя. При `IntegrityError` — `409 Conflict`.',
-    trap: 'Обычный `SELECT count(*)` без `FOR UPDATE` даёт классическую гонку: оба запроса увидят `count = 9` при лимите `10` и оба вставят бронь.'
+    "id": "ti-pdg-4",
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Как правильно организовать слои `Dockerfile` для Python-приложения, чтобы сборка и образ были оптимальными?",
+    "answer": "```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n```\nЗависимости копируются и ставятся до копирования исходников, чтобы при правке кода переиспользовался кэш Docker-слоя. Также добавляют `.dockerignore` для исключения `.git`, `.venv` и `__pycache__`, используют флаг `--no-cache-dir`, многоэтапную сборку при компиляции и запуск от непривилегированного пользователя.",
+    "trap": "Сделать `COPY . .` перед `pip install -r requirements.txt` — тогда любое изменение в `.py`-файле инвалидирует кэш и заново качает все пакеты."
   },
   {
-    id: 'ti-case-2',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Как атомарно списать 1 единицу ресурса (баланс или лимит пакета) в PostgreSQL без ухода в минус?',
-    answer: '```sql\nUPDATE balances\nSET remaining = remaining - 1\nWHERE id = :bid\n  AND status = \'active\'\n  AND remaining >= 1\nRETURNING remaining;\n```\nЛучше избегать паттерна «прочитал в Python → проверил `if >= 1` → обновил». Условный `UPDATE ... WHERE remaining >= 1 RETURNING` (плюс `CHECK (remaining >= 0)` в схеме БД) выполняется атомарно под строковой блокировкой PostgreSQL: если вернулось 0 строк, ресурса недостаточно.',
-    trap: 'Проверка остатка только на уровне Python-кода без `FOR UPDATE` или условия в `WHERE` при параллельных запросах загонит баланс в отрицательное значение.'
+    "id": "ti-pdg-5",
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "На что обращают внимание в `docker-compose.yml` для связки API + PostgreSQL + Redis?",
+    "answer": "1) Настраивают `healthcheck` у базы и брокера, например `pg_isready` и `redis-cli ping`, в паре с `depends_on: condition: service_healthy`, чтобы приложение не падало при холодном старте.\n2) Используют именованные тома named volumes для сохранности данных PostgreSQL.\n3) Привязывают служебные порты к `127.0.0.1:5432:5432`, чтобы не светить базу в публичную сеть сервера.",
+    "trap": "Простое `depends_on: [db]` ждёт только старта контейнера, но не готовности PostgreSQL принимать TCP-подключения."
   },
   {
-    id: 'ti-case-3',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Платёжный шлюз или клиент прислал вебхук или запрос на оплату дважды из-за сетевого таймаута. Как гарантировать идемпотентность?',
-    answer: 'Принимать уникальный `Idempotency-Key` (или `external_payment_id` от шлюза) с `UNIQUE`-ограничением в таблице платежей/идемпотентности. Вся операция идёт в одной транзакции: при повторном ключе (`IntegrityError` или найденная запись) не создаём второй платёж и не начисляем баланс повторно, а возвращаем ранее сохранённый статус и результат.',
-    trap: 'Проверка `if exists` перед вставкой без `UNIQUE`-индекса в БД всё равно падает в гонке двух одновременных запросов.'
+    "id": "ti-pdg-6",
+    "syncCardKeys": [
+      "Ф-292:11",
+      "Ф-189:21",
+      "Ф-189:13"
+    ],
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "В чём разница между `git merge` и `git rebase`, и как безопасно исправить ошибку в уже запушенной ветке?",
+    "answer": "`git merge` создаёт merge-коммит и сохраняет точную ветвистую историю. `git rebase` переносит ваши коммиты поверх целевой ветки, делая историю линейной, но переписывает хэши коммитов. Золотое правило: не делать `rebase` и `reset --hard` на общих ветках вроде `main` и `develop`, уже открытых команде — ошибку в опубликованной ветке отменяют новым коммитом через `git revert`.",
+    "trap": "Сделать `git push --force` в общую ветку после `rebase` — это ломает историю всем участникам команды."
   },
   {
-    id: 'ti-case-4',
-    syncCardKeys: ['Ф-266:3', 'Ф-266:0', 'Ф-266:1'],
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Пагинация больших списков: почему `OFFSET / LIMIT` плох на глубине и как работает Keyset (Cursor) pagination?',
-    answer: 'При `OFFSET 100000 LIMIT 20` база всё равно читает и отбрасывает первые сто тысяч строк за линейное время `O(N)`, а при вставке новой записи строки сдвигаются и дублируются между страницами. Keyset-пагинация фильтрует по последнему виденному ключу: `WHERE (created_at, id) < (:last_ts, :last_id) ORDER BY created_at DESC, id DESC LIMIT 20` — это всегда логарифмическое время `O(log N)` по индексу и стабильный результат при вставках.',
-    trap: 'Использовать keyset только по `created_at` без вторичного ключа `id`: при одинаковом времени создания записи на границе страницы пропадут.'
+    "id": "ti-pdg-7",
+    "syncCardKeys": [
+      "Ф-215:2",
+      "Ф-256:4",
+      "Ф-256:5"
+    ],
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Зачем в `pytest` используют `@pytest.mark.parametrize` и как правильно проверять выбрасывание ожидаемых исключений?",
+    "answer": "Декоратор `@pytest.mark.parametrize` прогоняет один тест на таблице входных данных и граничных случаев без копипасты. Ожидаемые исключения проверяют через `with pytest.raises(ValueError, match=...)`, что одновременно валидирует тип ошибки и её сообщение.",
+    "trap": "Ловить ошибку ручным `try/except` без `assert False` в конце `try` — тест тихо пройдёт, даже если исключение не выбросилось."
   },
   {
-    id: 'ti-case-5',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Ваш сервис обращается к внешнему HTTP API (оплата, SMS, CRM). Какие защитные механизмы обязательны?',
-    answer: '1) Ставят явные таймауты на соединение и чтение, никогда не оставляя бесконечное ожидание по умолчанию.\n2) Не держат открытую транзакцию базы во время внешнего HTTP-запроса.\n3) Делают повторы с экспоненциальной задержкой и случайным джиттером только для временных ошибок `5xx` или таймаута, и только для идемпотентных запросов или с ключом идемпотентности.\n4) Логируют request ID и закладывают безопасную деградацию.',
-    trap: 'Самая болезненная ошибка — делать внешний HTTP-вызов внутри транзакции БД: тормоза стороннего API мгновенно исчерпают пул соединений PostgreSQL.'
+    "id": "ti-pdg-8",
+    "syncCardKeys": [
+      "Ф-256:9",
+      "Ф-256:12"
+    ],
+    "stageId": "pytest_docker_git",
+    "stageLabel": "6. pytest, Docker & Git",
+    "q": "Когда в тестах FastAPI используют `monkeypatch`, когда `AsyncMock`, а когда `app.dependency_overrides`?",
+    "answer": "`monkeypatch` временно подменяет переменные окружения (`setenv`) и атрибуты модулей с автоматическим откатом после теста. `AsyncMock` мокает асинхронные вызовы внешних сервисов без сетевых запросов. `app.dependency_overrides` подменяет зависимости FastAPI (`get_db`, `get_current_user`) на уровне приложения с очисткой в `finally`.",
+    "trap": "Менять `os.environ` напрямую без `monkeypatch` — такие правки протекают в соседние тесты и делают прогон нестабильным."
   },
   {
-    id: 'ti-case-6',
-    stageId: 'sqlalchemy_alembic',
-    stageLabel: '5. SQLAlchemy & Alembic',
-    q: 'Эндпоинт в проде начал отвечать 2–4 секунды вместо 50 мс. Какой ваш пошаговый алгоритм диагностики?',
-    answer: '1) Посмотреть логи и метрики, чтобы понять слой задержки: база данных, внешний API, сериализация или загрузка CPU и GIL.\n2) Посчитать число SQL-запросов на один HTTP-вызов и исключить проблему N+1.\n3) Взять самый медленный запрос из `pg_stat_statements` и прогнать для него `EXPLAIN (ANALYZE, BUFFERS)`.\n4) Проверить `pg_stat_activity` на висящие блокировки и исчерпание пула соединений.',
-    trap: 'Гадать «на глаз» и сразу переписывать код или добавлять Redis-кэш до того, как локализована реальная причина задержки.'
+    "id": "ti-case-1",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "На событие или слот осталось 1 место, но два пользователя нажали «Записаться» одновременно. Как не допустить овербукинга?",
+    "answer": "```python\nstmt = select(Event).where(Event.id == eid).with_for_update()\nevent = await session.scalar(stmt)\n\nconfirmed = await count_confirmed(session, eid)\nif confirmed >= event.capacity:\n    raise ConflictError('Мест нет')\n```\nОткрываем транзакцию, блокируем родительскую запись (`SELECT ... FOR UPDATE`), пересчитываем подтверждённые записи, вставляем бронь и страхуемся `UNIQUE (event_id, user_id)` от дубля одного пользователя. При `IntegrityError` — `409 Conflict`.",
+    "trap": "Обычный `SELECT count(*)` без `FOR UPDATE` даёт классическую гонку: оба запроса увидят `count = 9` при лимите `10` и оба вставят бронь."
   },
   {
-    id: 'tech_sql_not_in_null',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Почему `WHERE id NOT IN (SELECT assignee_id FROM tasks)` может вернуть 0 строк, и как написать запрос безопасно?',
-    answer: 'Если подзапрос возвращает хотя бы один `NULL`, сравнение `id != NULL` даёт `UNKNOWN`, и всё выражение `NOT IN` отбрасывает каждую строку. Безопасная замена — `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)` или `LEFT JOIN ... WHERE t.assignee_id IS NULL`.',
-    trap: 'Писать `NOT IN (SELECT nullable_col ...)` без фильтра `IS NOT NULL` — на продакшен-данных запрос молча вернёт пустой результат.'
+    "id": "ti-case-2",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Как атомарно списать 1 единицу ресурса (баланс или лимит пакета) в PostgreSQL без ухода в минус?",
+    "answer": "```sql\nUPDATE balances\nSET remaining = remaining - 1\nWHERE id = :bid\n  AND status = 'active'\n  AND remaining >= 1\nRETURNING remaining;\n```\nЛучше избегать паттерна «прочитал в Python → проверил `if >= 1` → обновил». Условный `UPDATE ... WHERE remaining >= 1 RETURNING` (плюс `CHECK (remaining >= 0)` в схеме БД) выполняется атомарно под строковой блокировкой PostgreSQL: если вернулось 0 строк, ресурса недостаточно.",
+    "trap": "Проверка остатка только на уровне Python-кода без `FOR UPDATE` или условия в `WHERE` при параллельных запросах загонит баланс в отрицательное значение."
   },
   {
-    id: 'tech_sql_window_functions',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Чем `ROW_NUMBER()`, `RANK()` и `DENSE_RANK()` отличаются на дублях, почему их нельзя фильтровать в `WHERE` и зачем вторичный ключ в `ORDER BY`?',
-    answer: 'На значениях `(100, 100, 90)`: `ROW_NUMBER` → `1, 2, 3`; `RANK` → `1, 1, 3`; `DENSE_RANK` → `1, 1, 2`. Оконные функции вычисляются после `WHERE`, поэтому их оборачивают в `CTE` и фильтруют снаружи (`WHERE rn = 1`). Вторичный уникальный ключ (`ORDER BY paid_at DESC, id DESC`) гарантирует детерминированный выбор строки при совпадении дат.',
-    trap: 'Ставить `ROW_NUMBER()` прямо в `WHERE` или сортировать только по `paid_at DESC` без уникального `id DESC`.'
+    "id": "ti-case-3",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Платёжный шлюз или клиент прислал вебхук или запрос на оплату дважды из-за сетевого таймаута. Как гарантировать идемпотентность?",
+    "answer": "Принимать уникальный `Idempotency-Key` (или `external_payment_id` от шлюза) с `UNIQUE`-ограничением в таблице платежей/идемпотентности. Вся операция идёт в одной транзакции: при повторном ключе (`IntegrityError` или найденная запись) не создаём второй платёж и не начисляем баланс повторно, а возвращаем ранее сохранённый статус и результат.",
+    "trap": "Проверка `if exists` перед вставкой без `UNIQUE`-индекса в БД всё равно падает в гонке двух одновременных запросов."
   },
   {
-    id: 'tech_sql_partial_index',
-    stageId: 'sql_postgres',
-    stageLabel: '3. PostgreSQL и SQL',
-    q: 'Зачем в PostgreSQL нужен частичный индекс (`CREATE INDEX ... WHERE ...`) и когда планировщик его использует?',
-    answer: 'Частичный индекс хранит только строки, удовлетворяющие условию `WHERE` (например, `WHERE is_active = true AND is_premium = true`). Он кратно меньше по размеру, быстрее обновляется при записи и лучше держится в кэше, но планировщик применит его только если условие запроса логически покрывается предикатом индекса.',
-    trap: 'Создать частичный индекс с `WHERE is_active = true`, а в `SELECT` забыть указать `is_active = true` — планировщик пойдёт в `Seq Scan`.'
+    "id": "ti-case-4",
+    "syncCardKeys": [
+      "Ф-266:3",
+      "Ф-266:0",
+      "Ф-266:1"
+    ],
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Пагинация больших списков: почему `OFFSET / LIMIT` плох на глубине и как работает Keyset (Cursor) pagination?",
+    "answer": "При `OFFSET 100000 LIMIT 20` база всё равно читает и отбрасывает первые сто тысяч строк за линейное время `O(N)`, а при вставке новой записи строки сдвигаются и дублируются между страницами. Keyset-пагинация фильтрует по последнему виденному ключу: `WHERE (created_at, id) < (:last_ts, :last_id) ORDER BY created_at DESC, id DESC LIMIT 20` — это всегда логарифмическое время `O(log N)` по индексу и стабильный результат при вставках.",
+    "trap": "Использовать keyset только по `created_at` без вторичного ключа `id`: при одинаковом времени создания записи на границе страницы пропадут."
   },
   {
-    id: 'tech_fastapi_jwt_refresh',
-    stageId: 'fastapi_pydantic',
-    stageLabel: '4. FastAPI & Pydantic',
-    q: 'Из чего состоит JWT, как его безопасно верифицировать и как реализовать отзыв (logout) при stateless-токенах?',
-    answer: 'Формат `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут). При проверке сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= now`. Для отзыва используют короткоживущий `access`-токен + `refresh`-токен с ротацией и хранением отозванных `jti` / активных `refresh` в `Redis`.',
-    trap: 'Сравнивать подпись обычным `==` (уязвимость к timing-атаке), забыть проверку `exp` или хранить пароли в payload.'
+    "id": "ti-case-5",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Ваш сервис обращается к внешнему HTTP API (оплата, SMS, CRM). Какие защитные механизмы обязательны?",
+    "answer": "Во-первых, всегда задавайте явные таймауты (`connect` и `read`) в `httpx.AsyncClient`. Во-вторых, никогда не держите открытую транзакцию БД на время внешнего HTTP-вызова, чтобы не исчерпать пул соединений.\n\nВ-третьих, ретраи с `Exponential Backoff` и `Full Jitter` делайте только на временные статусы (`429`, `502`, `503`, `504`) и только для идемпотентных операций (или с `Idempotency-Key`), иначе повторный `POST` может списать деньги дважды.",
+    "trap": "Самая болезненная ошибка — делать внешний HTTP-вызов внутри транзакции БД: тормоза стороннего API мгновенно исчерпают пул соединений `PostgreSQL`."
+  },
+  {
+    "id": "ti-case-6",
+    "stageId": "sqlalchemy_alembic",
+    "stageLabel": "5. SQLAlchemy & Alembic",
+    "q": "Эндпоинт в проде начал отвечать 2–4 секунды вместо 50 мс. Какой ваш пошаговый алгоритм диагностики?",
+    "answer": "1) Посмотреть логи и метрики, чтобы понять слой задержки: база данных, внешний API, сериализация или загрузка CPU и GIL.\n2) Посчитать число SQL-запросов на один HTTP-вызов и исключить проблему N+1.\n3) Взять самый медленный запрос из `pg_stat_statements` и прогнать для него `EXPLAIN (ANALYZE, BUFFERS)`.\n4) Проверить `pg_stat_activity` на висящие блокировки и исчерпание пула соединений.",
+    "trap": "Гадать «на глаз» и сразу переписывать код или добавлять Redis-кэш до того, как локализована реальная причина задержки."
+  },
+  {
+    "id": "tech_sql_not_in_null",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Почему `WHERE id NOT IN (SELECT assignee_id FROM tasks)` может вернуть 0 строк, и как написать запрос безопасно?",
+    "answer": "Если подзапрос возвращает хотя бы один `NULL`, сравнение `id != NULL` даёт `UNKNOWN`, и всё выражение `NOT IN` отбрасывает каждую строку. Безопасная замена — `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)` или `LEFT JOIN ... WHERE t.assignee_id IS NULL`.",
+    "trap": "Писать `NOT IN (SELECT nullable_col ...)` без фильтра `IS NOT NULL` — на продакшен-данных запрос молча вернёт пустой результат."
+  },
+  {
+    "id": "tech_sql_window_functions",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Чем `ROW_NUMBER()`, `RANK()` и `DENSE_RANK()` отличаются на дублях, почему их нельзя фильтровать в `WHERE` и зачем вторичный ключ в `ORDER BY`?",
+    "answer": "На значениях `(100, 100, 90)`: `ROW_NUMBER` → `1, 2, 3`; `RANK` → `1, 1, 3`; `DENSE_RANK` → `1, 1, 2`. Оконные функции вычисляются после `WHERE`, поэтому их оборачивают в `CTE` и фильтруют снаружи (`WHERE rn = 1`). Вторичный уникальный ключ (`ORDER BY paid_at DESC, id DESC`) гарантирует детерминированный выбор строки при совпадении дат.",
+    "trap": "Ставить `ROW_NUMBER()` прямо в `WHERE` или сортировать только по `paid_at DESC` без уникального `id DESC`."
+  },
+  {
+    "id": "tech_sql_partial_index",
+    "stageId": "sql_postgres",
+    "stageLabel": "3. PostgreSQL и SQL",
+    "q": "Зачем в PostgreSQL нужен частичный индекс (`CREATE INDEX ... WHERE ...`) и когда планировщик его использует?",
+    "answer": "Частичный индекс хранит только строки, удовлетворяющие условию `WHERE` (например, `WHERE is_active = true AND is_premium = true`). Он кратно меньше по размеру, быстрее обновляется при записи и лучше держится в кэше, но планировщик применит его только если условие запроса логически покрывается предикатом индекса.",
+    "trap": "Создать частичный индекс с `WHERE is_active = true`, а в `SELECT` забыть указать `is_active = true` — планировщик пойдёт в `Seq Scan`."
+  },
+  {
+    "id": "tech_fastapi_jwt_refresh",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic",
+    "q": "Из чего состоит JWT, как его безопасно верифицировать и как реализовать отзыв (logout) при stateless-токенах?",
+    "answer": "Формат `header.payload.signature` в `base64url` (payload не зашифрован — секреты туда не кладут). При проверке сравнивают подпись через `hmac.compare_digest` и проверяют `exp >= now`. Для отзыва используют короткоживущий `access`-токен + `refresh`-токен с ротацией и хранением отозванных `jti` / активных `refresh` в `Redis`.",
+    "trap": "Сравнивать подпись обычным `==` (уязвимость к timing-атаке), забыть проверку `exp` или хранить пароли в payload."
+  },
+  {
+    "id": "ti-case-7",
+    "stageId": "fastapi_pydantic",
+    "stageLabel": "4. FastAPI & Pydantic · GIL и Async",
+    "q": "Когда на Python-бэкенде нужен `asyncio`, когда `threading`, а когда `multiprocessing` — и как на это влияет `GIL`?",
+    "answer": "`GIL` в CPython не даёт двум потокам одного процесса одновременно исполнять Python-байткод, но отпускается на время операций ввода-вывода (сеть, сокеты, БД, диск).\n\nПоэтому выбор простой: тысячи сетевых I/O-запросов с неблокирующими драйверами — это `asyncio`; синхронный I/O (`requests`, `psycopg2`) — потоки (`threading` / `threadpool`); тяжёлые CPU-вычисления — `multiprocessing` или отдельные воркеры очереди задач (`Celery`).",
+    "trap": "Частая ошибка — говорить, что `asyncio` ускоряет CPU-вычисления или использует несколько ядер. На самом деле `asyncio` работает в одном потоке и блокируется тяжёлым CPU-кодом."
   }
 ];
 
@@ -75085,155 +75141,159 @@ const TECH_STAGE_TASK_IDS = {
 };
 
 const TECH_STAGE_TASK_TITLES = {
-  727: 'Устраните баг изменяемых аргументов по умолчанию (list/dict)',
-  703: 'Глубокая хешируемость и ловушка изменяемого элемента внутри tuple',
-  723: 'Исправьте декоратор: @functools.wraps, стек и return результата',
-  327: 'Реализуйте конвейер генераторов данных с трансформацией через yield',
-  734: 'Исправьте __exit__ контекстного менеджера: откат и отказ от подавления',
-  249: 'Реализуйте кооперативный super() в цепочке из трёх классов',
-  320: 'Создайте неизменяемый dataclass через frozen=True',
-  1121: 'Поиск пары чисел с заданной суммой (Two Sum) за один проход O(N)',
-  504: 'Сохраните пользователей без оплаченных заказов в LEFT JOIN',
-  129: 'Отфильтруйте группы через HAVING COUNT(orders) > 5',
-  517: 'Исправьте ловушку NOT IN с NULL при поиске свободных сотрудников',
-  527: 'Исправьте фильтрацию оконной функции в WHERE и детерминизм сортировки',
-  555: 'Спроектируйте составной индекс по правилу левого префикса',
-  115: 'Создайте частичный индекс для активных премиум-пользователей',
-  196: 'Профилирование запроса с помощью EXPLAIN ANALYZE',
-  106: 'Примените пессимистическую блокировку SELECT FOR UPDATE',
-  970: 'Устраните deadlock при встречных переводах с SELECT FOR UPDATE',
-  537: 'Настройте три политики удаления (CASCADE, SET NULL, RESTRICT) в одной схеме',
-  913: 'Диспетчер обработчиков FastAPI: Event Loop vs пул потоков',
-  278: 'Изоляция блокирующего I/O: выполнение через asyncio.to_thread',
-  78: 'Создайте зависимость Depends(get_db_session) с yield',
-  33: 'Опишите Pydantic схему создания пользователя с валидацией',
-  382: 'Реализуйте кросс-валидацию полей в Pydantic v2 через @field_validator и @model_validator',
-  905: 'Исправьте конфликт маршрутов /users/me и фильтрацию по response_model',
-  112: 'Реализуйте генерацию и верификацию JWT с проверкой exp',
-  387: 'Реализуйте HTTP-клиент с Exponential Backoff, Full Jitter и фильтром retry-статусов',
-  917: 'Исправьте 3 бага конвейера FastAPI: Middleware, Lifespan и BackgroundTasks',
-  342: 'Опишите связанные модели Author и Book в стиле SQLAlchemy 2.0',
-  324: 'Устраните проблему N+1 в SQLAlchemy 2.0 через selectinload',
-  567: 'Исправьте жизненный цикл Unit of Work: flush, commit и DetachedInstanceError',
-  328: 'Напишите миграцию Alembic: upgrade() и симметричный downgrade()',
-  575: 'Реализуйте анализатор ловушек alembic --autogenerate',
-  569: 'Реализуйте безопасное разделение колонки по паттерну Expand-and-Contract',
-  438: 'Замена Offset-пагинации на Keyset (Cursor) на sqlite3',
-  353: 'Напишите фикстуру pytest с setup и teardown через yield',
-  388: 'Протестируйте защищённый эндпоинт FastAPI с подменой зависимости через app.dependency_overrides',
-  68: 'Создайте параметризованный тест через @pytest.mark.parametrize',
-  355: 'Подмените переменные окружения в тесте через фикстуру monkeypatch',
-  351: 'Проверьте выброс исключения и текст ошибки через pytest.raises',
-  362: 'Протестируйте асинхронный сервис с помощью unittest.mock.AsyncMock',
-  3: 'Напишите production Dockerfile для Python приложения',
-  131: 'Настройте Healthcheck для базы данных в Docker Compose',
-  1450: 'Классификатор стратегии слияния веток Git',
-  1120: 'Дедупликация потока данных с сохранением порядка за O(N) времени',
-  1103: 'Устойчивая сортировка событий с сохранением порядка поступления',
-  1101: 'Починка многоуровневой сортировки пользователей с разнонаправленным порядком',
-  273: 'Реализуйте асинхронную загрузку данных с помощью asyncio.gather',
-  503: 'Исправьте перепутанные условия в WHERE и HAVING для отчёта по продажам',
-  508: 'Найдите товары без продаж за период через Anti-Join',
-  59: 'Используйте оконную функцию ROW_NUMBER() с PARTITION BY',
-  519: 'Рассчитайте воронку заказов по каналам через многошаговый CTE и NULLIF',
-  514: 'Реализуйте условный UPSERT остатков товара по версии времени',
-  550: 'Проверьте матрицу аномалий изоляции SQL Standard vs PostgreSQL MVCC',
-  543: 'Настройте частичный уникальный индекс для Soft Delete аккаунтов',
-  907: 'Реализуйте MiniAPIRouter с prefix, tags и вложенным include_router',
-  906: 'Обработчик контракта REST статус-кодов: 201, 204, 404, 409 и 422',
-  383: 'Реализуйте частичное обновление ресурса (PATCH)',
-  956: 'Реализуйте ротацию пары Access + Refresh с reuse detection по jti и family_id',
-  1310: 'Гарантия идемпотентности платежей по Idempotency-Key',
-  25: 'Опишите интерфейс UserRepository с get_by_id и save',
-  152: 'Реализуйте фильтрацию, сортировку и пагинацию в SQLAlchemy 2.0',
-  116: 'Реализуйте SqlAlchemyUserRepository с реальной БД',
-  357: 'Замокайте внешний HTTP-клиент через unittest.mock.patch по месту использования',
-  111: 'Оптимизируйте размер образа через multi-stage сборку',
-  192: 'Напишите workflow GitHub Actions: линтеры + тесты pytest'
+  "3": "Напишите production Dockerfile для Python приложения",
+  "25": "Опишите интерфейс UserRepository с get_by_id и save",
+  "33": "Опишите Pydantic схему создания пользователя с валидацией",
+  "59": "Используйте оконную функцию ROW_NUMBER() с PARTITION BY",
+  "68": "Создайте параметризованный тест через @pytest.mark.parametrize",
+  "78": "Создайте зависимость Depends(get_db_session) с yield",
+  "106": "Примените пессимистическую блокировку SELECT FOR UPDATE",
+  "111": "Оптимизируйте размер образа через multi-stage сборку",
+  "112": "Реализуйте генерацию и верификацию JWT с проверкой exp",
+  "115": "Создайте частичный индекс для активных премиум-пользователей",
+  "116": "Реализуйте SqlAlchemyUserRepository с реальной БД",
+  "122": "Напишите асинхронный эндпоинт с BackgroundTasks",
+  "129": "Отфильтруйте группы через HAVING COUNT(orders) > 5",
+  "131": "Настройте Healthcheck для базы данных в Docker Compose",
+  "133": "Постройте Unit of Work с контекстным менеджером",
+  "144": "Реализуйте middleware обработки CORS-заголовков",
+  "152": "Реализуйте фильтрацию, сортировку и пагинацию в SQLAlchemy 2.0",
+  "164": "Напишите хэш-таблицу с коллизиями методом цепочек",
+  "192": "Напишите workflow GitHub Actions: линтеры + тесты pytest",
+  "196": "Профилирование запроса с помощью EXPLAIN ANALYZE",
+  "230": "Реализуйте контекстный менеджер транзакций с rollback при ошибке",
+  "249": "Реализуйте кооперативный super() в цепочке из трёх классов",
+  "258": "Различие списка и кортежа: мутабельность и хешируемость в словаре",
+  "262": "Исправьте функцию с ловушкой изменяемого аргумента по умолчанию",
+  "273": "Реализуйте асинхронную загрузку данных с помощью asyncio.gather",
+  "278": "Изоляция блокирующего I/O: выполнение через asyncio.to_thread",
+  "320": "Создайте неизменяемый dataclass через frozen=True",
+  "324": "Устраните проблему N+1 в SQLAlchemy 2.0 через selectinload",
+  "327": "Реализуйте конвейер генераторов данных с трансформацией через yield",
+  "328": "Напишите миграцию Alembic: upgrade() и симметричный downgrade()",
+  "342": "Опишите связанные модели Author и Book в стиле SQLAlchemy 2.0",
+  "351": "Проверьте выброс исключения и текст ошибки через pytest.raises",
+  "353": "Напишите фикстуру pytest с setup и teardown через yield",
+  "355": "Подмените переменные окружения в тесте через фикстуру monkeypatch",
+  "357": "Замокайте внешний HTTP-клиент через unittest.mock.patch по месту использования",
+  "362": "Протестируйте асинхронный сервис с помощью unittest.mock.AsyncMock",
+  "382": "Реализуйте кросс-валидацию полей в Pydantic v2 через @field_validator и @model_validator",
+  "383": "Реализуйте частичное обновление ресурса (PATCH)",
+  "387": "Реализуйте HTTP-клиент с Exponential Backoff, Full Jitter и фильтром retry-статусов",
+  "388": "Протестируйте защищённый эндпоинт FastAPI с подменой зависимости через app.dependency_overrides",
+  "389": "Реализуйте параметризованную фабрику зависимостей RBAC require_roles в FastAPI",
+  "438": "Замена Offset-пагинации на Keyset (Cursor) на sqlite3",
+  "503": "Исправьте перепутанные условия в WHERE и HAVING для отчёта по продажам",
+  "504": "Сохраните пользователей без оплаченных заказов в LEFT JOIN",
+  "508": "Найдите товары без продаж за период через Anti-Join",
+  "512": "Выполните миграцию таблицы заказов через ALTER TABLE без потери данных",
+  "514": "Реализуйте условный UPSERT остатков товара по версии времени",
+  "517": "Исправьте ловушку NOT IN с NULL при поиске свободных сотрудников",
+  "519": "Рассчитайте воронку заказов по каналам через многошаговый CTE и NULLIF",
+  "527": "Исправьте фильтрацию оконной функции в WHERE и детерминизм сортировки",
+  "537": "Настройте три политики удаления (CASCADE, SET NULL, RESTRICT) в одной схеме",
+  "543": "Настройте частичный уникальный индекс для Soft Delete аккаунтов",
+  "550": "Проверьте матрицу аномалий изоляции SQL Standard vs PostgreSQL MVCC",
+  "555": "Спроектируйте составной индекс по правилу левого префикса",
+  "572": "Создайте статический аудитор опасных DDL-миграций в продакшене",
+  "575": "Реализуйте анализатор ловушек alembic --autogenerate",
+  "723": "Исправьте декоратор: @functools.wraps, стек и return результата",
+  "734": "Исправьте __exit__ контекстного менеджера: откат и отказ от подавления",
+  "905": "Исправьте конфликт маршрутов /users/me и фильтрацию по response_model",
+  "906": "Обработчик контракта REST статус-кодов: 201, 204, 404, 409 и 422",
+  "907": "Реализуйте MiniAPIRouter с prefix, tags и вложенным include_router",
+  "909": "Валидатор дерева маршрутов для обнаружения структурных конфликтов",
+  "913": "Диспетчер обработчиков FastAPI: Event Loop vs пул потоков",
+  "956": "Реализуйте ротацию пары Access + Refresh с reuse detection по jti и family_id",
+  "970": "Устраните deadlock при встречных переводах с SELECT FOR UPDATE",
+  "1101": "Починка многоуровневой сортировки пользователей с разнонаправленным порядком",
+  "1103": "Устойчивая сортировка событий с сохранением порядка поступления",
+  "1120": "Дедупликация потока данных с сохранением порядка за O(N) времени",
+  "1121": "Поиск пары чисел с заданной суммой (Two Sum) за один проход O(N)",
+  "1122": "Оптимизация слияния интервалов с сортировкой за O(N log N)",
+  "1162": "Группировка анаграмм через канонические хэш-ключи за линейное время",
+  "1303": "Дренирование запросов при Graceful Shutdown процесса",
+  "1310": "Гарантия идемпотентности платежей по Idempotency-Key",
+  "1324": "Изоляция доменной модели от утечки приватных полей в DTO ответа",
+  "1450": "Классификатор стратегии слияния веток Git"
 };
 
 const TECH_STAGE_TASK_TOPICS = {
-  727: 'Аргументы по умолчанию',
-  703: 'Хешируемость и tuple',
-  723: 'Декораторы и wraps',
-  327: 'Генераторы и yield',
-  734: 'Контекстный менеджер',
-  249: 'MRO и super()',
-  320: 'Frozen dataclass',
-  1121: 'Two Sum за O(N)',
-  504: 'LEFT JOIN',
-  129: 'GROUP BY и HAVING',
-  517: 'NOT IN и NULL',
-  527: 'Оконные функции',
-  555: 'Составные индексы',
-  115: 'Частичные индексы',
-  196: 'EXPLAIN ANALYZE',
-  106: 'SELECT FOR UPDATE',
-  970: 'Deadlock и блокировки',
-  537: 'Внешние ключи',
-  913: 'Event Loop и потоки',
-  278: 'asyncio.to_thread',
-  78: 'Depends и yield',
-  33: 'Pydantic-схемы',
-  382: 'Валидаторы Pydantic v2',
-  905: 'Роутинг и response_model',
-  112: 'JWT-авторизация',
-  387: 'Retry и Backoff',
-  917: 'Middleware и Lifespan',
-  342: 'Модели SQLAlchemy 2.0',
-  324: 'Проблема N+1',
-  567: 'Unit of Work',
-  328: 'Миграции Alembic',
-  575: 'Alembic autogenerate',
-  569: 'Expand-and-Contract',
-  438: 'Keyset-пагинация',
-  353: 'Фикстуры pytest',
-  388: 'dependency_overrides',
-  68: 'Параметризация pytest',
-  355: 'monkeypatch',
-  351: 'pytest.raises',
-  362: 'AsyncMock',
-  3: 'Production Dockerfile',
-  131: 'Docker Healthcheck',
-  1450: 'Стратегии слияния Git',
-  262: 'Аргумент по умолчанию',
-  258: 'Список и кортеж',
-  164: 'Хэш-таблица и коллизии',
-  1162: 'Группировка анаграмм (defaultdict)',
-  1122: 'Слияние интервалов O(N log N)',
-  905: 'Маршрут /users/me и response_model',
-  389: 'RBAC-зависимость require_roles',
-  909: 'Валидатор маршрутов',
-  1324: 'Изоляция DTO ответа',
-  144: 'CORS middleware',
-  122: 'BackgroundTasks',
-  1303: 'Graceful Shutdown',
-  133: 'Unit of Work',
-  230: 'Транзакции и rollback',
-  512: 'Миграция ALTER TABLE',
-  572: 'Аудитор DDL-миграций',
-  1120: 'Дедупликация за O(N)',
-  1103: 'Устойчивая сортировка',
-  1101: 'Многоуровневая сортировка',
-  273: 'asyncio.gather',
-  503: 'WHERE vs HAVING',
-  508: 'Anti-Join за период',
-  59: 'ROW_NUMBER() OVER',
-  519: 'Многошаговый CTE и NULLIF',
-  514: 'Условный UPSERT',
-  550: 'Изоляция и MVCC',
-  543: 'Уникальный индекс Soft Delete',
-  907: 'APIRouter и include_router',
-  906: 'REST статус-коды',
-  383: 'Частичный PATCH',
-  956: 'Ротация Refresh-токенов',
-  1310: 'Idempotency-Key',
-  25: 'Интерфейс Repository',
-  152: 'Пагинация SQLAlchemy 2.0',
-  116: 'SQLAlchemy Repository',
-  357: 'mock.patch по месту',
-  111: 'Multi-stage Dockerfile',
-  192: 'GitHub Actions CI'
+  "3": "Production Dockerfile",
+  "25": "Интерфейс Repository",
+  "33": "Pydantic-схемы",
+  "59": "ROW_NUMBER() OVER",
+  "68": "Параметризация pytest",
+  "78": "Depends и yield",
+  "106": "SELECT FOR UPDATE",
+  "111": "Multi-stage Dockerfile",
+  "112": "JWT-авторизация",
+  "115": "Частичные индексы",
+  "116": "SQLAlchemy Repository",
+  "122": "BackgroundTasks",
+  "129": "GROUP BY и HAVING",
+  "131": "Docker Healthcheck",
+  "133": "Unit of Work",
+  "144": "CORS middleware",
+  "152": "Пагинация SQLAlchemy 2.0",
+  "164": "Хэш-таблица и коллизии",
+  "192": "GitHub Actions CI",
+  "196": "EXPLAIN ANALYZE",
+  "230": "Транзакции и rollback",
+  "249": "MRO и super()",
+  "258": "Список и кортеж",
+  "262": "Аргумент по умолчанию",
+  "273": "asyncio.gather",
+  "278": "asyncio.to_thread",
+  "320": "Frozen dataclass",
+  "324": "Проблема N+1",
+  "327": "Генераторы и yield",
+  "328": "Миграции Alembic",
+  "342": "Модели SQLAlchemy 2.0",
+  "351": "pytest.raises",
+  "353": "Фикстуры pytest",
+  "355": "monkeypatch",
+  "357": "mock.patch по месту",
+  "362": "AsyncMock",
+  "382": "Валидаторы Pydantic v2",
+  "383": "Частичный PATCH",
+  "387": "Retry и Backoff",
+  "388": "dependency_overrides",
+  "389": "RBAC-зависимость require_roles",
+  "438": "Keyset-пагинация",
+  "503": "WHERE vs HAVING",
+  "504": "LEFT JOIN",
+  "508": "Anti-Join за период",
+  "512": "Миграция ALTER TABLE",
+  "514": "Условный UPSERT",
+  "517": "NOT IN и NULL",
+  "519": "Многошаговый CTE и NULLIF",
+  "527": "Оконные функции",
+  "537": "Внешние ключи",
+  "543": "Уникальный индекс Soft Delete",
+  "550": "Изоляция и MVCC",
+  "555": "Составные индексы",
+  "572": "Аудитор DDL-миграций",
+  "575": "Alembic autogenerate",
+  "723": "Декораторы и wraps",
+  "734": "Контекстный менеджер",
+  "905": "Маршрут /users/me и response_model",
+  "906": "REST статус-коды",
+  "907": "APIRouter и include_router",
+  "909": "Валидатор маршрутов",
+  "913": "Event Loop и потоки",
+  "956": "Ротация Refresh-токенов",
+  "970": "Deadlock и блокировки",
+  "1101": "Многоуровневая сортировка",
+  "1103": "Устойчивая сортировка",
+  "1120": "Дедупликация за O(N)",
+  "1121": "Two Sum за O(N)",
+  "1122": "Слияние интервалов O(N log N)",
+  "1162": "Группировка анаграмм (defaultdict)",
+  "1303": "Graceful Shutdown",
+  "1310": "Idempotency-Key",
+  "1324": "Изоляция DTO ответа",
+  "1450": "Стратегии слияния Git"
 };
 
 function isTechIdeTaskSolved(tid){
@@ -75263,56 +75323,387 @@ function getTechStageTasks(stageId){
 }
 
 const TECH_STAGE_LESSON_PLAN = {
-  project_defense: [
-    { cards: ['ti-pd-1'], tasks: [] },
-    { cards: ['ti-pd-2', 'ti-pd-8'], tasks: [] },
-    { cards: ['ti-pd-3'], tasks: [] },
-    { cards: ['ti-pd-7'], tasks: [] },
-    { cards: ['ti-pd-4', 'ti-pd-5', 'ti-pd-6'], tasks: [] }
+  "project_defense": [
+    {
+      "cards": [
+        "ti-pd-1"
+      ],
+      "tasks": []
+    },
+    {
+      "cards": [
+        "ti-pd-2",
+        "ti-pd-8"
+      ],
+      "tasks": []
+    },
+    {
+      "cards": [
+        "ti-pd-3"
+      ],
+      "tasks": []
+    },
+    {
+      "cards": [
+        "ti-pd-7"
+      ],
+      "tasks": []
+    },
+    {
+      "cards": [
+        "ti-pd-4",
+        "ti-pd-5",
+        "ti-pd-6"
+      ],
+      "tasks": []
+    }
   ],
-  python_core: [
-    { cards: ['ti-py-1', 'ti-py-2', 'ti-py-4'], tasks: [262, 258] },
-    { cards: ['ti-py-3', 'ti-py-3b'], tasks: [164, 1121, 1162] },
-    { cards: ['ti-py-5'], tasks: [723] },
-    { cards: ['ti-py-6'], tasks: [327] },
-    { cards: ['ti-py-7'], tasks: [734] },
-    { cards: ['ti-py-8'], tasks: [] },
-    { cards: ['ti-py-9', 'ti-py-10'], tasks: [249, 320] },
-    { cards: ['ti-py-11'], tasks: [1120, 1103, 1101, 1122] }
+  "python_core": [
+    {
+      "cards": [
+        "ti-py-1",
+        "ti-py-2",
+        "ti-py-4"
+      ],
+      "tasks": [
+        262,
+        258
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-3",
+        "ti-py-3b"
+      ],
+      "tasks": [
+        164,
+        1121,
+        1162
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-5"
+      ],
+      "tasks": [
+        723
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-6"
+      ],
+      "tasks": [
+        327
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-7"
+      ],
+      "tasks": [
+        734
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-8"
+      ],
+      "tasks": []
+    },
+    {
+      "cards": [
+        "ti-py-9",
+        "ti-py-10"
+      ],
+      "tasks": [
+        249,
+        320
+      ]
+    },
+    {
+      "cards": [
+        "ti-py-11"
+      ],
+      "tasks": [
+        1120,
+        1103,
+        1101,
+        1122
+      ]
+    }
   ],
-  sql_postgres: [
-    { cards: ['ti-sql-2'], tasks: [503, 129] },
-    { cards: ['ti-sql-1'], tasks: [508, 504] },
-    { cards: ['ti-sql-3', 'tech_sql_not_in_null'], tasks: [517, 519] },
-    { cards: ['tech_sql_window_functions'], tasks: [59, 527] },
-    { cards: ['ti-sql-4', 'ti-sql-5', 'tech_sql_partial_index'], tasks: [555, 115, 543, 196] },
-    { cards: ['ti-sql-6'], tasks: [550] },
-    { cards: ['ti-case-1', 'ti-case-2', 'ti-case-3'], tasks: [106, 514] },
-    { cards: ['ti-sql-9'], tasks: [970] },
-    { cards: ['ti-sql-10'], tasks: [537] }
+  "sql_postgres": [
+    {
+      "cards": [
+        "ti-sql-2"
+      ],
+      "tasks": [
+        503,
+        129
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-1"
+      ],
+      "tasks": [
+        508,
+        504
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-3",
+        "tech_sql_not_in_null"
+      ],
+      "tasks": [
+        517,
+        519
+      ]
+    },
+    {
+      "cards": [
+        "tech_sql_window_functions"
+      ],
+      "tasks": [
+        59,
+        527
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-4",
+        "ti-sql-5",
+        "tech_sql_partial_index"
+      ],
+      "tasks": [
+        555,
+        115,
+        543,
+        196
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-6"
+      ],
+      "tasks": [
+        550
+      ]
+    },
+    {
+      "cards": [
+        "ti-case-1",
+        "ti-case-2",
+        "ti-case-3"
+      ],
+      "tasks": [
+        106,
+        514
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-9"
+      ],
+      "tasks": [
+        970
+      ]
+    },
+    {
+      "cards": [
+        "ti-sql-10"
+      ],
+      "tasks": [
+        537
+      ]
+    }
   ],
-  fastapi_pydantic: [
-    { cards: ['ti-fa-1'], tasks: [913, 273, 278] },
-    { cards: ['ti-fa-2'], tasks: [78] },
-    { cards: ['ti-fa-3', 'ti-fa-4', 'ti-fa-5', 'ti-fa-6'], tasks: [33, 907, 1324, 906, 383, 382, 905, 909] },
-    { cards: ['tech_fastapi_jwt_refresh', 'ti-fa-10'], tasks: [112, 389, 956] },
-    { cards: ['ti-case-5'], tasks: [387, 1310] },
-    { cards: ['ti-fa-8'], tasks: [144, 1303] },
-    { cards: ['ti-fa-9'], tasks: [122] }
+  "fastapi_pydantic": [
+    {
+      "cards": [
+        "ti-fa-1",
+        "ti-case-7"
+      ],
+      "tasks": [
+        913,
+        273,
+        278
+      ]
+    },
+    {
+      "cards": [
+        "ti-fa-2"
+      ],
+      "tasks": [
+        78
+      ]
+    },
+    {
+      "cards": [
+        "ti-fa-3",
+        "ti-fa-5"
+      ],
+      "tasks": [
+        33,
+        382,
+        383,
+        1324
+      ]
+    },
+    {
+      "cards": [
+        "ti-fa-4",
+        "ti-fa-6"
+      ],
+      "tasks": [
+        907,
+        906,
+        905,
+        909
+      ]
+    },
+    {
+      "cards": [
+        "tech_fastapi_jwt_refresh",
+        "ti-fa-10"
+      ],
+      "tasks": [
+        112,
+        389,
+        956
+      ]
+    },
+    {
+      "cards": [
+        "ti-case-5"
+      ],
+      "tasks": [
+        387,
+        1310
+      ]
+    },
+    {
+      "cards": [
+        "ti-fa-8"
+      ],
+      "tasks": [
+        144,
+        1303
+      ]
+    },
+    {
+      "cards": [
+        "ti-fa-9"
+      ],
+      "tasks": [
+        122
+      ]
+    }
   ],
-  sqlalchemy_alembic: [
-    { cards: ['ti-sa-1'], tasks: [342] },
-    { cards: ['ti-sa-2'], tasks: [324] },
-    { cards: ['ti-sa-3', 'ti-sa-4'], tasks: [25, 116, 133, 230] },
-    { cards: ['ti-sa-5', 'ti-sa-6'], tasks: [328, 575, 512, 572] },
-    { cards: ['ti-case-4'], tasks: [152, 438] },
-    { cards: ['ti-case-6'], tasks: [] }
+  "sqlalchemy_alembic": [
+    {
+      "cards": [
+        "ti-sa-1"
+      ],
+      "tasks": [
+        342
+      ]
+    },
+    {
+      "cards": [
+        "ti-sa-2"
+      ],
+      "tasks": [
+        324
+      ]
+    },
+    {
+      "cards": [
+        "ti-sa-3",
+        "ti-sa-4"
+      ],
+      "tasks": [
+        25,
+        116,
+        133,
+        230
+      ]
+    },
+    {
+      "cards": [
+        "ti-sa-5",
+        "ti-sa-6"
+      ],
+      "tasks": [
+        328,
+        575,
+        512,
+        572
+      ]
+    },
+    {
+      "cards": [
+        "ti-case-4"
+      ],
+      "tasks": [
+        152,
+        438
+      ]
+    },
+    {
+      "cards": [
+        "ti-case-6"
+      ],
+      "tasks": []
+    }
   ],
-  pytest_docker_git: [
-    { cards: ['ti-pdg-1', 'ti-pdg-2', 'ti-pdg-3'], tasks: [353, 388] },
-    { cards: ['ti-pdg-7', 'ti-pdg-8'], tasks: [351, 68, 355, 357, 362] },
-    { cards: ['ti-pdg-4', 'ti-pdg-5'], tasks: [3, 111, 131] },
-    { cards: ['ti-pdg-6'], tasks: [1450, 192] }
+  "pytest_docker_git": [
+    {
+      "cards": [
+        "ti-pdg-1",
+        "ti-pdg-2",
+        "ti-pdg-3"
+      ],
+      "tasks": [
+        353,
+        388
+      ]
+    },
+    {
+      "cards": [
+        "ti-pdg-7",
+        "ti-pdg-8"
+      ],
+      "tasks": [
+        351,
+        68,
+        355,
+        357,
+        362
+      ]
+    },
+    {
+      "cards": [
+        "ti-pdg-4",
+        "ti-pdg-5"
+      ],
+      "tasks": [
+        3,
+        111,
+        131
+      ]
+    },
+    {
+      "cards": [
+        "ti-pdg-6"
+      ],
+      "tasks": [
+        1450,
+        192
+      ]
+    }
   ]
 };
 
