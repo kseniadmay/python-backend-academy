@@ -159,64 +159,7 @@ LOGIN_PAGE_HTML = """<!DOCTYPE html>
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
-    .ambient-orb {
-      position: fixed;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      transform: translate3d(0, 0, 0);
-      will-change: transform, opacity;
-    }
-    .ambient-orb--burgundy {
-      width: 440px;
-      height: 440px;
-      top: -70px;
-      left: -70px;
-      background: radial-gradient(circle, rgba(190, 18, 60, 0.32) 0%, rgba(136, 19, 55, 0.16) 60%, transparent 80%);
-      filter: blur(75px);
-      animation: celestialDriftBurgundy 16s ease-in-out infinite alternate;
-    }
-    .ambient-orb--emerald {
-      width: 460px;
-      height: 460px;
-      bottom: -70px;
-      right: -60px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(6, 78, 59, 0.14) 60%, transparent 80%);
-      filter: blur(80px);
-      animation: celestialDriftEmerald 18s ease-in-out infinite alternate;
-    }
-    @keyframes celestialDriftBurgundy {
-      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
-      50% { transform: translate3d(48px, 58px, 0) scale(1.18); opacity: 1.0; }
-      100% { transform: translate3d(22px, 95px, 0) scale(0.96); opacity: 0.75; }
-    }
-    @keyframes celestialDriftEmerald {
-      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
-      50% { transform: translate3d(-52px, -48px, 0) scale(1.22); opacity: 1.0; }
-      100% { transform: translate3d(-26px, -85px, 0) scale(0.92); opacity: 0.75; }
-    }
-    @media (max-width: 768px) {
-      .ambient-orb--burgundy {
-        width: 270px;
-        height: 270px;
-        top: -50px;
-        left: -50px;
-        filter: blur(58px);
-      }
-      .ambient-orb--emerald {
-        width: 280px;
-        height: 280px;
-        bottom: -50px;
-        right: -50px;
-        filter: blur(62px);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ambient-orb--burgundy,
-      .ambient-orb--emerald {
-        animation: none !important;
-      }
-    }
+    /* __CANONICAL_AMBIENT_ORBS_CSS__ */
     .card {
       position: relative;
       z-index: 1;
@@ -390,8 +333,8 @@ LOGIN_PAGE_HTML = """<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <div class="ambient-orb ambient-orb--burgundy" aria-hidden="true"></div>
-  <div class="ambient-orb ambient-orb--emerald" aria-hidden="true"></div>
+  <div id="ambient-orb-burgundy" class="ambient-orb ambient-orb--burgundy" aria-hidden="true"></div>
+  <div id="ambient-orb-emerald" class="ambient-orb ambient-orb--emerald" aria-hidden="true"></div>
   <main class="card">
     <div class="brand-head">
       <svg class="brand-icon" viewBox="0 0 512 512" aria-hidden="true">
@@ -486,9 +429,58 @@ LOGIN_PAGE_HTML = """<!DOCTYPE html>
       }
     });
   </script>
+  <!-- __CANONICAL_ACADEMY_SNOW_HTML__ -->
 </body>
 </html>
 """
+
+_CANONICAL_ORBS_START = '/* === CANONICAL AMBIENT ORBS START === */'
+_CANONICAL_ORBS_END = '/* === CANONICAL AMBIENT ORBS END === */'
+_CANONICAL_SNOW_START = '<!-- === CANONICAL ACADEMY SNOW START === -->'
+_CANONICAL_SNOW_END = '<!-- === CANONICAL ACADEMY SNOW END === -->'
+_LOGIN_PAGE_CACHE: dict[str, object] = {'sig': None, 'html': None}
+
+
+def _extract_marked_block(source: str, start_marker: str, end_marker: str) -> str:
+    start_idx = source.find(start_marker)
+    if start_idx == -1:
+        return ''
+    end_idx = source.find(end_marker, start_idx + len(start_marker))
+    if end_idx == -1:
+        return ''
+    return source[start_idx + len(start_marker):end_idx].strip()
+
+
+def _render_login_page_html(root_dir: Path) -> str:
+    academy_path = root_dir / 'academy.html'
+    try:
+        st = academy_path.stat()
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+
+    if sig is not None and _LOGIN_PAGE_CACHE['sig'] == sig and isinstance(_LOGIN_PAGE_CACHE['html'], str):
+        return _LOGIN_PAGE_CACHE['html']
+
+    orbs_css = ''
+    snow_html = ''
+    if sig is not None:
+        try:
+            academy_text = academy_path.read_text(encoding='utf-8')
+            orbs_css = _extract_marked_block(academy_text, _CANONICAL_ORBS_START, _CANONICAL_ORBS_END)
+            snow_html = _extract_marked_block(academy_text, _CANONICAL_SNOW_START, _CANONICAL_SNOW_END)
+        except OSError:
+            pass
+
+    rendered = (
+        LOGIN_PAGE_HTML
+        .replace('/* __CANONICAL_AMBIENT_ORBS_CSS__ */', orbs_css)
+        .replace('<!-- __CANONICAL_ACADEMY_SNOW_HTML__ -->', snow_html)
+    )
+    if sig is not None:
+        _LOGIN_PAGE_CACHE['sig'] = sig
+        _LOGIN_PAGE_CACHE['html'] = rendered
+    return rendered
 
 
 def _apply_security_headers(response: Response, path: str) -> Response:
@@ -529,7 +521,7 @@ def robots_txt() -> PlainTextResponse:
 
 @app.get('/login', include_in_schema=False)
 def login_page() -> HTMLResponse:
-    return HTMLResponse(LOGIN_PAGE_HTML, headers=dict(NO_STORE_HEADERS))
+    return HTMLResponse(_render_login_page_html(settings.ROOT_DIR), headers=dict(NO_STORE_HEADERS))
 
 
 # Подключение API роутеров
