@@ -49426,6 +49426,394 @@ html[data-theme="light"] .ti-cheat-float {
     background: rgba(15, 23, 42, 0.06);
     color: var(--ink-muted);
   }
+  .ti-srs-kind-pill--err {
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+  }
+  html:not([data-theme="dark"]) .ti-srs-kind-pill--err,
+  html[data-theme="light"] .ti-srs-kind-pill--err {
+    background: rgba(190, 18, 60, 0.10);
+    color: #9f1239;
+  }
+
+  /* P13: Бенто-трио 1+2 (СРС + свободные базы Карточек и Задач) + встроенный лоток + шторка Базы задач */
+  .ti-bento-wrap {
+    margin: 2px 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ti-bento-hub {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ti-bento-hub--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ti-bento-srs {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-lg, 16px);
+    border: 1px solid var(--velvet-border-focus);
+    background: var(--velvet-bg-focus);
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .ti-bento-srs::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.58), transparent);
+    pointer-events: none;
+  }
+  html:not([data-theme="dark"]) .ti-bento-srs::before,
+  html[data-theme="light"] .ti-bento-srs::before {
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.50), transparent);
+  }
+  .ti-bento-srs--calm {
+    border-color: var(--velvet-border);
+    background: var(--velvet-bg);
+  }
+  .ti-bento-srs--calm::before {
+    display: none;
+  }
+  .ti-bento-srs__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .ti-bento-srs__check {
+    color: var(--emerald);
+    font-weight: 800;
+  }
+  html:not([data-theme="dark"]) .ti-bento-srs__check,
+  html[data-theme="light"] .ti-bento-srs__check {
+    color: #6d28d9;
+  }
+  .ti-bento-srs__sub {
+    margin-top: 3px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .ti-bento-srs__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ti-bento-srs__cta {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    padding: 0 16px !important;
+    border-radius: var(--r-md, 10px) !important;
+    font-size: 0.83rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  html:not([data-theme="dark"]) .ti-bento-srs__cta,
+  html[data-theme="light"] .ti-bento-srs__cta {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.08) 100%) !important;
+    border: 1.5px solid #7c3aed !important;
+    color: #4c1d95 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px -4px rgba(109, 40, 217, 0.20) !important;
+  }
+  html:not([data-theme="dark"]) .ti-bento-srs__cta:hover,
+  html[data-theme="light"] .ti-bento-srs__cta:hover {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.21) 0%, rgba(109, 40, 217, 0.13) 100%) !important;
+    border-color: #5b21b6 !important;
+  }
+  .ti-bento-srs__toggle {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 6px 2px;
+    font-family: var(--font-d);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.14s ease;
+  }
+  .ti-bento-srs__toggle:hover,
+  .ti-bento-srs__toggle.is-open {
+    color: var(--ink);
+  }
+  .ti-bento-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ti-bento-cap {
+    appearance: none;
+    width: 100%;
+    flex: 1;
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--velvet-border);
+    background: var(--velvet-bg);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--ink-soft);
+    font-family: var(--font-d);
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .ti-bento-cap:hover {
+    background: var(--velvet-bg-hover);
+    border-color: var(--velvet-border-hover);
+    color: var(--ink);
+  }
+  .ti-bento-cap__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .ti-bento-cap__ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .ti-bento-cap__ic--acc {
+    background: rgba(16, 185, 129, 0.13);
+    color: #6ee7b7;
+  }
+  html:not([data-theme="dark"]) .ti-bento-cap__ic,
+  html[data-theme="light"] .ti-bento-cap__ic {
+    background: rgba(15, 23, 42, 0.055);
+  }
+  html:not([data-theme="dark"]) .ti-bento-cap__ic--acc,
+  html[data-theme="light"] .ti-bento-cap__ic--acc {
+    background: rgba(124, 58, 237, 0.10);
+    color: #5b21b6;
+  }
+  .ti-bento-cap__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .ti-bento-cap__title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.24;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ti-bento-cap__sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    line-height: 1.28;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ti-bento-cap__meta {
+    font-family: var(--font-m);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ti-bento-drawer {
+    border-radius: var(--r-lg, 16px);
+    border: 1px solid var(--velvet-border);
+    background: var(--velvet-bg);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ti-bento-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .ti-bento-drawer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .ti-tasks-drawer-stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ti-tasks-drawer-stage-btn {
+    appearance: none;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--r-sm, 8px);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-d);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .ti-tasks-drawer-stage-btn:hover {
+    color: var(--ink);
+    border-color: var(--velvet-border-hover);
+  }
+  .ti-tasks-drawer-stage-btn.active {
+    background: rgba(16, 185, 129, 0.13);
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+  }
+  html:not([data-theme="dark"]) .ti-tasks-drawer-stage-btn.active,
+  html[data-theme="light"] .ti-tasks-drawer-stage-btn.active {
+    background: rgba(124, 58, 237, 0.10);
+    border-color: rgba(124, 58, 237, 0.36);
+    color: #5b21b6;
+  }
+  .ti-tasks-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 290px;
+    overflow-y: auto;
+  }
+  .ti-tasks-drawer-item {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 11px;
+    border-radius: var(--r-md, 10px);
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--ink-soft);
+    font-family: var(--font-d);
+    font-size: 0.81rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  html:not([data-theme="dark"]) .ti-tasks-drawer-item,
+  html[data-theme="light"] .ti-tasks-drawer-item {
+    background: rgba(15, 23, 42, 0.022);
+  }
+  .ti-tasks-drawer-item:hover {
+    background: var(--velvet-bg-hover);
+    border-color: var(--velvet-border-hover);
+    color: var(--ink);
+  }
+  .ti-tasks-drawer-item.is-current {
+    border-color: rgba(52, 211, 153, 0.44);
+    background: rgba(16, 185, 129, 0.09);
+    color: var(--ink);
+  }
+  html:not([data-theme="dark"]) .ti-tasks-drawer-item.is-current,
+  html[data-theme="light"] .ti-tasks-drawer-item.is-current {
+    border-color: rgba(124, 58, 237, 0.40);
+    background: rgba(124, 58, 237, 0.08);
+  }
+  .ti-tasks-drawer-item__main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .ti-tasks-drawer-item__title {
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .ti-tasks-drawer-item__sub {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 640px) {
+    .ti-bento-hub {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ti-bento-hub--pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ti-bento-right {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ti-bento-srs {
+      padding: 13px 14px;
+      gap: 10px;
+    }
+    .ti-bento-cap {
+      padding: 10px 11px;
+      gap: 6px;
+    }
+    .ti-bento-cap__ic {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+    }
+    .ti-bento-cap__sub {
+      display: none;
+    }
+    .ti-bento-cap__title {
+      font-size: 0.82rem;
+    }
+    .ti-bento-cap__meta {
+      font-size: 0.72rem;
+    }
+  }
 
   /* P12: Однострочные хлебные крошки урока с ellipsis на 390px и расширенной зоной нажатия */
   .ti-lesson-breadcrumbs {
@@ -77170,6 +77558,8 @@ function getDefaultTechInterviewState(){
     activeMode: 'hr',
     subView: 'path',
     selectedStageId: 'all',
+    tasksFilter: 'all',
+    activeTaskId: null,
     noteStageId: 'project_defense',
     lessonStageId: 'project_defense',
     lessonStepIdx: 0,
@@ -77197,9 +77587,12 @@ function sanitizeTechInterviewState(raw){
   const def = getDefaultTechInterviewState();
   const s = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? Object.assign({}, def, raw) : def;
   s.activeMode = (s.activeMode === 'tech') ? 'tech' : 'hr';
-  s.subView = (s.subView === 'cards' || s.subView === 'lesson' || s.subView === 'srs') ? s.subView : (s.subView === 'notes' ? 'lesson' : 'path');
+  s.subView = (s.subView === 'cards' || s.subView === 'tasks' || s.subView === 'lesson' || s.subView === 'srs') ? s.subView : (s.subView === 'notes' ? 'lesson' : 'path');
   const validStageIds = ['all', 'weak'].concat(TECH_INTERVIEW_STAGES.map(st => st.id));
   if(!validStageIds.includes(s.selectedStageId)) s.selectedStageId = 'all';
+  const validTasksFilters = ['all', 'todo', 'done'].concat(TECH_INTERVIEW_STAGES.map(st => st.id));
+  if(!validTasksFilters.includes(s.tasksFilter)) s.tasksFilter = 'all';
+  s.activeTaskId = (s.activeTaskId !== null && s.activeTaskId !== undefined && !isNaN(parseInt(s.activeTaskId, 10))) ? parseInt(s.activeTaskId, 10) : null;
   const stageOnlyIds = TECH_INTERVIEW_STAGES.map(st => st.id);
   if(!stageOnlyIds.includes(s.noteStageId)) s.noteStageId = stageOnlyIds[0] || 'project_defense';
   if(!stageOnlyIds.includes(s.lessonStageId)) s.lessonStageId = stageOnlyIds[0] || 'project_defense';
@@ -77680,6 +78073,7 @@ function collectTechTurboSrsDue(tiState){
   const srsMap = (tiState && tiState.srs && typeof tiState.srs === 'object') ? tiState.srs : {};
   const now = Date.now();
   const due = [];
+  const upcoming = [];
   let totalScheduled = 0;
   let nextUpcoming = 0;
 
@@ -77689,6 +78083,7 @@ function collectTechTurboSrsDue(tiState){
       let key = '';
       let kind = '';
       let title = '';
+      let taskId = null;
       if(s.type === 'theory'){
         key = `theory:${st.id}:${s.theoryIdx}`;
         kind = 'theory';
@@ -77700,6 +78095,7 @@ function collectTechTurboSrsDue(tiState){
       } else if(s.type === 'ide_task' && s.task){
         key = `task:${s.task.id}`;
         kind = 'task';
+        taskId = Number(s.task.id);
         title = s.task.title || 'Задача IDE';
       } else {
         return;
@@ -77708,25 +78104,215 @@ function collectTechTurboSrsDue(tiState){
       if(!entry || !entry.nextDue) return;
       if(kind === 'theory' && !hasTechTheoryErrorTrigger(entry)) return;
       totalScheduled += 1;
+      const payload = {
+        stageId: st.id,
+        stageNum: st.stepNum,
+        stepIdx: sIdx,
+        kind,
+        key,
+        taskId,
+        title: title,
+        nextDue: entry.nextDue,
+        reasonText: kind === 'theory' ? buildTechTheoryErrorReasonText(entry) : ''
+      };
       if(entry.nextDue <= now){
-        due.push({
-          stageId: st.id,
-          stageNum: st.stepNum,
-          stepIdx: sIdx,
-          kind,
-          key,
-          title: title,
-          nextDue: entry.nextDue,
-          reasonText: kind === 'theory' ? buildTechTheoryErrorReasonText(entry) : ''
-        });
-      } else if(!nextUpcoming || entry.nextDue < nextUpcoming){
-        nextUpcoming = entry.nextDue;
+        due.push(payload);
+      } else {
+        upcoming.push(payload);
+        if(!nextUpcoming || entry.nextDue < nextUpcoming){
+          nextUpcoming = entry.nextDue;
+        }
       }
     });
   });
 
   due.sort((a, b) => a.nextDue - b.nextDue);
-  return { due, totalScheduled, nextUpcoming, now };
+  upcoming.sort((a, b) => a.nextDue - b.nextDue);
+  return { due, upcoming, totalScheduled, nextUpcoming, now };
+}
+
+function advanceTechSrsStream(tiState){
+  const ti = tiState || techInterviewState || loadTechInterviewState();
+  const info = collectTechTurboSrsDue(ti);
+  if(!info.due.length){
+    ti._fromSrsQueue = false;
+    ti._srsStreamTotal = 0;
+    ti._srsStreamDone = 0;
+    ti.subView = 'path';
+    ti.lessonChunkIdx = 0;
+    ti.cardFlipped = false;
+    saveTechInterviewState(ti);
+    if(typeof showToast === 'function'){
+      showToast('Вся очередь повторения пройдена', 'success');
+    }
+    if(typeof playSound === 'function') playSound('success');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const nextItem = info.due[0];
+  const openNext = () => {
+    const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === nextItem.stageId) || TECH_INTERVIEW_STAGES[0];
+    let targetIdx = nextItem.stepIdx;
+    if(nextItem.kind === 'task' && nextItem.taskId !== null){
+      const stepsNow = getTechLessonSteps(stObj);
+      const foundIdx = stepsNow.findIndex(s => s.type === 'ide_task' && s.task && Number(s.task.id) === nextItem.taskId);
+      if(foundIdx >= 0) targetIdx = foundIdx;
+    }
+    ti.subView = 'lesson';
+    ti.lessonStageId = nextItem.stageId;
+    ti.lessonStepIdx = Math.max(0, targetIdx);
+    ti.lessonChunkIdx = 0;
+    ti.cardFlipped = false;
+    ti._fromSrsQueue = true;
+    saveTechInterviewState(ti);
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  if(nextItem.kind === 'task' && nextItem.taskId !== null && typeof ensureIdeTasksLoaded === 'function' && (!window.__IDE_TASKS_READY__ || !IDE_TASKS_BY_ID || !IDE_TASKS_BY_ID[nextItem.taskId])){
+    ensureIdeTasksLoaded().then(openNext).catch(openNext);
+  } else {
+    openNext();
+  }
+}
+
+function buildTechInterviewBentoHubHTML(ti, tiStats){
+  const info = collectTechTurboSrsDue(ti);
+  const now = info.now || Date.now();
+  const totalCards = Number(tiStats && tiStats.totalCards) || 0;
+  const doneCards = Number(tiStats && tiStats.doneCards) || 0;
+  const totalTasks = Number(tiStats && tiStats.totalTasks) || 0;
+  const doneTasks = Number(tiStats && tiStats.doneTasks) || 0;
+  const cardsMeta = doneCards > 0 ? `${doneCards}/${totalCards}` : `${totalCards}`;
+  const tasksMeta = doneTasks > 0 ? `${doneTasks}/${totalTasks}` : `${totalTasks}`;
+  const codeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+
+  const cardsCapHTML = `
+    <button type="button" class="ti-bento-cap ti-touch-btn" data-ti-open-stage-cards="all">
+      <span class="ti-bento-cap__left">
+        <span class="ti-bento-cap__ic ti-bento-cap__ic--acc">${ROUTE_ICONS.bolt}</span>
+        <span class="ti-bento-cap__text">
+          <span class="ti-bento-cap__title">Карточки</span>
+          <span class="ti-bento-cap__sub">Все этапы и фильтры</span>
+        </span>
+      </span>
+      <span class="ti-bento-cap__meta">${cardsMeta} ›</span>
+    </button>
+  `;
+  const tasksCapHTML = `
+    <button type="button" class="ti-bento-cap ti-touch-btn" data-ti-open-tasks="all">
+      <span class="ti-bento-cap__left">
+        <span class="ti-bento-cap__ic">${codeSvg}</span>
+        <span class="ti-bento-cap__text">
+          <span class="ti-bento-cap__title">Задачи</span>
+          <span class="ti-bento-cap__sub">Свободная база Zen IDE</span>
+        </span>
+      </span>
+      <span class="ti-bento-cap__meta">${tasksMeta} ›</span>
+    </button>
+  `;
+
+  if(info.totalScheduled === 0){
+    return `
+      <div class="ti-bento-wrap">
+        <div class="ti-bento-hub ti-bento-hub--pair" aria-label="Свободные тренажёры техсобеса">
+          ${cardsCapHTML}
+          ${tasksCapHTML}
+        </div>
+      </div>
+    `;
+  }
+
+  const isDue = info.due.length > 0;
+  const drawerOpen = !!ti._srsDrawerOpen;
+  const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
+
+  let srsCardHTML = '';
+  if(isDue){
+    const cntCard = info.due.filter(x => x.kind === 'card').length;
+    const cntTask = info.due.filter(x => x.kind === 'task').length;
+    const cntTheory = info.due.filter(x => x.kind === 'theory').length;
+    const parts = [];
+    if(cntCard > 0) parts.push(`${cntCard} ${typeof pluralizeRu === 'function' ? pluralizeRu(cntCard, 'карточка', 'карточки', 'карточек') : 'карт.'}`);
+    if(cntTask > 0) parts.push(`${cntTask} ${typeof pluralizeRu === 'function' ? pluralizeRu(cntTask, 'задача', 'задачи', 'задач') : 'зад.'}`);
+    if(cntTheory > 0) parts.push(`${cntTheory} ${typeof pluralizeRu === 'function' ? pluralizeRu(cntTheory, 'разбор ошибок', 'разбора ошибок', 'разборов ошибок') : 'разборов'}`);
+    srsCardHTML = `
+      <section class="ti-bento-srs" aria-label="Очередь повторения СРС">
+        <div>
+          <div class="ti-bento-srs__title"><span class="srs-live-status-dot"></span><span>Повторить · ${info.due.length}</span></div>
+          <div class="ti-bento-srs__sub">${parts.join(' · ')}</div>
+        </div>
+        <div class="ti-bento-srs__foot">
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-bento-srs__cta ti-touch-btn" data-ti-start-srs-stream="1">
+            Повторить
+          </button>
+          <button type="button" class="ti-bento-srs__toggle ${drawerOpen ? 'is-open' : ''}" data-ti-toggle-srs-drawer="1" aria-expanded="${drawerOpen ? 'true' : 'false'}">
+            <span>${drawerOpen ? 'Скрыть список ⌄' : `Список ${info.due.length} ›`}</span>
+          </button>
+        </div>
+      </section>
+    `;
+  } else {
+    const waitText = info.nextUpcoming > now ? formatTiTurboInterval(info.nextUpcoming - now) : 'скоро';
+    srsCardHTML = `
+      <section class="ti-bento-srs ti-bento-srs--calm" aria-label="Статус повторения СРС">
+        <div>
+          <div class="ti-bento-srs__title"><span class="ti-bento-srs__check" aria-hidden="true">✓</span><span>Повторение чисто</span></div>
+          <div class="ti-bento-srs__sub">В графике ${info.totalScheduled} · ближайший повтор через ${waitText}</div>
+        </div>
+        <div class="ti-bento-srs__foot">
+          <button type="button" class="ti-bento-srs__toggle ${drawerOpen ? 'is-open' : ''}" data-ti-toggle-srs-drawer="1" aria-expanded="${drawerOpen ? 'true' : 'false'}">
+            <span>${drawerOpen ? 'Скрыть график ⌄' : `График ${info.upcoming.length} ›`}</span>
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
+  let drawerHTML = '';
+  if(drawerOpen){
+    const listItems = isDue ? info.due : info.upcoming.slice(0, 20);
+    if(listItems.length > 0){
+      const drawerTitle = isDue ? `Очередь повторения (${info.due.length})` : `Запланировано в графике (${info.upcoming.length})`;
+      const rowsHTML = listItems.map(item => {
+        const pillCls = isDue
+          ? (item.kind === 'theory' ? 'ti-srs-kind-pill ti-srs-kind-pill--err' : 'ti-srs-kind-pill')
+          : 'ti-srs-kind-pill ti-srs-kind-pill--muted';
+        const pillText = isDue
+          ? (item.kind === 'theory' ? (item.reasonText || 'Разбор ошибок') : (kindLabels[item.kind] || ''))
+          : `${kindLabels[item.kind] || ''} · через ${formatTiTurboInterval(Math.max(60000, item.nextDue - now))}`;
+        const taskAttr = (item.kind === 'task' && item.taskId !== null) ? ` data-ti-task-id="${item.taskId}"` : '';
+        return `
+          <button type="button" class="ti-srs-due-item ti-touch-btn" data-ti-start-lesson="${item.stageId}" data-ti-step-idx="${item.stepIdx}"${taskAttr}${isDue ? ' data-ti-from-srs="1"' : ''}>
+            <span class="ti-srs-due-item__text"><strong>Этап ${item.stageNum}</strong> · ${escapeHtmlStr(item.title)}</span>
+            <span class="${pillCls}">${escapeHtmlStr(pillText)}</span>
+          </button>
+        `;
+      }).join('');
+      drawerHTML = `
+        <div class="ti-bento-drawer">
+          <div class="ti-bento-drawer__head">
+            <span>${drawerTitle}</span>
+            <button type="button" class="ti-bento-srs__toggle" data-ti-toggle-srs-drawer="1" style="padding:2px 4px;">Свернуть ✕</button>
+          </div>
+          <div class="ti-bento-drawer__list">${rowsHTML}</div>
+        </div>
+      `;
+    }
+  }
+
+  return `
+    <div class="ti-bento-wrap">
+      <div class="ti-bento-hub" aria-label="Повторение и свободные тренажёры техсобеса">
+        ${srsCardHTML}
+        <div class="ti-bento-right">
+          ${cardsCapHTML}
+          ${tasksCapHTML}
+        </div>
+      </div>
+      ${drawerHTML}
+    </div>
+  `;
 }
 
 function buildTechTurboSrsHubStripHTML(kind){
@@ -78713,26 +79299,7 @@ function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute){
       const tasksWord = (typeof pluralizeRu === 'function')
         ? pluralizeRu(totalTasksNum, 'задача', 'задачи', 'задач')
         : 'задач';
-      const tiSrsInfo = (tiActive && typeof collectTechTurboSrsDue === 'function')
-        ? collectTechTurboSrsDue(typeof techInterviewState !== 'undefined' ? techInterviewState : null)
-        : null;
-      const tiSrsDueCnt = tiSrsInfo ? tiSrsInfo.due.length : 0;
-      const tiSrsBtnHTML = tiActive
-        ? `<button type="button" class="ti-trainer-dock__btn ti-trainer-dock__btn--srs ${tiSrsDueCnt > 0 ? 'has-due' : ''} ti-touch-btn" data-ti-subview="srs" title="Турбо SRS техсобеса: карточки, задачи и разбор ошибок по конспектам"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>${tiSrsDueCnt > 0 ? `SRS · ${tiSrsDueCnt}` : 'SRS'}</span></button>`
-        : '';
-      if(tiActive && totalCardsNum > 0){
-        const tasksBtnHTML = (totalTasksNum > 0 && tiSt.nextTaskId !== null)
-          ? `<button type="button" class="ti-trainer-dock__btn ti-trainer-dock__btn--tasks ti-touch-btn" data-ti-start-lesson="${escapeHtmlStr(tiSt.nextTaskStageId)}" data-ti-task-id="${tiSt.nextTaskId}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>${totalTasksNum} ${tasksWord}</span></button>`
-          : '';
-        cardsChipHTML = `
-          <div class="ti-path-header__right">
-            <div class="ti-trainer-dock" role="group" aria-label="Быстрые тренажёры техсобеса">
-              <button type="button" class="ti-trainer-dock__btn ti-trainer-dock__btn--cards ti-touch-btn" data-ti-open-stage-cards="all">${ROUTE_ICONS.bolt}<span>${totalCardsNum} ${cardsWord}</span></button>
-              ${tasksBtnHTML}
-              ${tiSrsBtnHTML}
-            </div>
-          </div>`;
-      } else if(totalCardsNum > 0){
+      if(!tiActive && totalCardsNum > 0){
         const cardsAttrs = 'data-hr-path-open-cards="all"';
         cardsChipHTML = `
           <div class="ti-path-header__right">
@@ -80082,10 +80649,12 @@ function renderTechInterviewPathHTML(){
     : Math.max(0, Math.min(100, Number(tiStats.overallPct) || 0));
 
   const inlineEventEditorHTML = (typeof buildMockEventEditorHTML === 'function') ? buildMockEventEditorHTML() : '';
+  const bentoHubHTML = (typeof buildTechInterviewBentoHubHTML === 'function') ? buildTechInterviewBentoHubHTML(ti, tiStats) : '';
 
   return `
     <div class="hr-path-zen-container">
       ${inlineEventEditorHTML}
+      ${bentoHubHTML}
       ${stageCardsHTML}
     </div>
   `;
@@ -80180,27 +80749,41 @@ function renderTechInterviewLessonHTML(){
     ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)'
     : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 90%, #a7f3d0 100%)';
 
+  const isSrsStream = !!ti._fromSrsQueue;
+  const srsStreamInfo = isSrsStream ? collectTechTurboSrsDue(ti) : null;
+  const srsLeftCount = srsStreamInfo ? Math.max(1, srsStreamInfo.due.length) : 1;
+  const srsTotalCount = Math.max(srsLeftCount, Number(ti._srsStreamTotal) || srsLeftCount);
+  const srsCurNum = Math.min(srsTotalCount, Math.max(1, (srsTotalCount - srsLeftCount) + 1));
+  const barPct = isSrsStream
+    ? Math.max(8, Math.min(100, Math.round((srsCurNum / srsTotalCount) * 100)))
+    : progressPct;
+  const headerModeTitle = isSrsStream ? 'Повторение техсобеса' : 'Урок техсобеса';
+  const headerCounterHTML = isSrsStream
+    ? `<span style="font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink-soft);padding:0 4px;" title="Шаг ${srsCurNum} из ${srsTotalCount} в очереди повторения">${srsCurNum} / ${srsTotalCount}</span>`
+    : '';
+
   const headerHTML = `
     <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;min-height:30px;gap:12px;margin-bottom:20px;padding:0 2px;background:transparent !important;border:none !important;box-shadow:none !important;box-sizing:border-box;">
       <div class="srs-header-title-wrap" style="min-width:0;flex:1;display:flex;align-items:center;gap:10px;height:30px;justify-content:flex-start;">
         <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:8px;font-size:0.76rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.04em;text-transform:uppercase;box-sizing:border-box;">
           <span class="srs-live-status-dot"></span>
-          <span class="srs-header-mode-label">Урок техсобеса</span>
+          <span class="srs-header-mode-label">${headerModeTitle}</span>
         </span>
       </div>
       <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:30px;flex-shrink:0;">
+        ${headerCounterHTML}
         <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" title="Закрыть (На Путь)" aria-label="Закрыть">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
-      <div class="srs-header-progress-track" style="container-type:inline-size;position:absolute;bottom:-12px;left:0;right:0;height:4px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)'};border:none;border-radius:99px;overflow:visible;margin:0;padding:0;z-index:2;" title="Прогресс техсобеса: ${doneUnitsCount} из ${totalUnitsCount} (${progressPct}%)">
-        <div class="srs-header-progress-glow" style="position:absolute;top:-1px;left:0;height:calc(100% + 2px);width:${progressPct}%;background:${lessonBarBg};background-size:100cqw 100%;background-position:left top;border-radius:99px;pointer-events:none;"></div>
-        <div class="srs-header-progress-fill-echelon" style="position:relative;width:${progressPct}%;height:100%;border-radius:99px;background:${lessonBarBg};background-size:100cqw 100%;background-position:left top;transition:width 0.35s ease;"></div>
+      <div class="srs-header-progress-track" style="container-type:inline-size;position:absolute;bottom:-12px;left:0;right:0;height:4px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)'};border:none;border-radius:99px;overflow:visible;margin:0;padding:0;z-index:2;" title="${isSrsStream ? `Повторение: ${srsCurNum} из ${srsTotalCount}` : `Прогресс техсобеса: ${doneUnitsCount} из ${totalUnitsCount} (${progressPct}%)`}">
+        <div class="srs-header-progress-glow" style="position:absolute;top:-1px;left:0;height:calc(100% + 2px);width:${barPct}%;background:${lessonBarBg};background-size:100cqw 100%;background-position:left top;border-radius:99px;pointer-events:none;"></div>
+        <div class="srs-header-progress-fill-echelon" style="position:relative;width:${barPct}%;height:100%;border-radius:99px;background:${lessonBarBg};background-size:100cqw 100%;background-position:left top;transition:width 0.35s ease;"></div>
       </div>
     </header>
   `;
 
-  const beadsHTML = buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, 0);
+  const beadsHTML = isSrsStream ? '' : buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, 0);
 
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const stageCrumbName = String(stage.shortTitle || stage.title || '').replace(/^\d+\.\s*/, '');
@@ -80433,133 +81016,23 @@ function renderTechInterviewLessonHTML(){
         </div>
       `;
     } else {
-    const isSolved = isTechIdeTaskSolved(task.id);
-    const draftCode = (typeof getIdeDraft === 'function') ? getIdeDraft(task.id, task.initialCode || '') : (task.initialCode || '');
-    const isThisTaskRun = (ti._ideRunTaskId === task.id);
-    const runStatus = isThisTaskRun ? ti._ideRunStatus : null;
-    const runOutput = isThisTaskRun ? (ti._ideRunOutput || '') : '';
-    const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
-    const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
-    const tiCheatStageId = step.stageId || (stage && stage.id) || '';
-    const tiCheatIdx = (typeof step.theoryIdx === 'number' && step.theoryIdx >= 0) ? step.theoryIdx : -1;
-    const hasTiCheat = !!(tiCheatStageId && tiCheatIdx >= 0 && stage && Array.isArray(stage.cheatsheet) && stage.cheatsheet[tiCheatIdx]);
-
-    const tiMiniDrawerHTML = buildZenTerminalDrawerHTML({
-      runStatus: runStatus,
-      runOutput: runOutput,
-      drawerTab: ti._ideDrawerTab || 'tests',
-      drawerCollapsed: ti._ideConsoleCollapsed,
-      tabAttr: 'data-ti-drawer-tab',
-      toggleAttr: 'data-ti-console-toggle="1"',
-      dataAttr: 'data-ti-drawer="1"',
-      passExtraHTML: runOutput ? `<pre style="margin:6px 0 0;font-family:var(--font-m, monospace);font-size:0.76rem;white-space:pre-wrap;color:var(--ink-soft);">${escapeHtmlStr(runOutput)}</pre>` : ''
-    });
-
-    const hintsHTML = socraticHints.slice(0, hintLvl).map((h, i) => `
-      <div class="socratic-hint ti-socratic-hint">
-        <div class="ti-socratic-hint__head">Подсказка ${i + 1} / ${socraticHints.length}</div>
-        <div>${(typeof formatRichInlineText === 'function') ? formatRichInlineText(h) : h}</div>
-      </div>
-    `).join('');
-
-    const isLastIdeTask = (step.taskIdx + 1 >= step.taskTotal);
-    const isPassedNow = (isSolved || runStatus === 'pass');
-    const nextBtnLabel = isPassedNow
-      ? (isLastIdeTask ? 'Завершить этап' : 'Следующая задача')
-      : 'Пропустить';
-    const rawTopic = String(task.topic || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+\s*/u, '').trim();
-    const rawCleanDesc = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
-    const cleanDescHTML = (typeof formatRichInlineText === 'function') ? formatRichInlineText(rawCleanDesc) : rawCleanDesc;
-    const examplesHTML = (Array.isArray(task.examples) && task.examples.length > 0 && !/io-flow-block/i.test(cleanDescHTML))
-      ? `<div class="ti-ide-io-block">
-          ${task.examples.slice(0, 2).map(ex => {
-            const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
-            const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
-            if(!inp && !out) return '';
-            const fmtIo = (v) => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
-            return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
-          }).join('')}
-        </div>`
-      : '';
-    const lineCount = Math.max(7, String(draftCode || '').split('\n').length);
-    const gutterHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
-    const ideSrsHTML = buildTechTurboSrsGridHTML({
-      itemKey: `task:${task.id}`,
-      itemType: 'task',
-      taskId: task.id,
-      extraClass: 'ti-srs-rate-grid--ide'
-    });
-    const dockHTML = isPassedNow
-      ? `<div style="display:flex;flex-direction:column;gap:8px;width:100%;">
-           ${ideSrsHTML}
-           <div class="ti-ide-dock">
-             <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-ide-run="${task.id}" style="flex:1;">
-               <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить снова'}</span>
-             </button>
-             <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-lesson-next="true">
-               <span>${nextBtnLabel}</span>
-             </button>
-           </div>
-         </div>`
-      : `<div class="ti-ide-dock">
-           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
-             <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
-           </button>
-           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-lesson-next="true">
-             <span>${nextBtnLabel}</span>
-           </button>
-         </div>`;
-
-    bodyHTML = `
-      <div class="ti-ide-split">
-        <div class="ti-ide-col-left">
-          <section class="ti-ide-spec-card">
-            ${isSolved ? `<div class="ti-ide-spec-top"><span class="ti-ide-spec-badge">✓ Решена</span></div>` : ''}
-            <div class="ti-ide-head-row">
-              <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
-              ${(socraticHints.length > 0 || hasTiCheat) ? `
-                <div class="ti-ide-icon-cluster">
-                  ${socraticHints.length > 0 ? `
-                    <button type="button" class="ti-ide-icon-chip ${hintLvl > 0 ? 'is-active' : ''}" data-ti-ide-hint="${task.id}" title="Наставник Сократ (${hintLvl}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLvl} из ${socraticHints.length})" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-                    </button>
-                  ` : ''}
-                  ${hasTiCheat ? `
-                    <button type="button" class="ti-ide-icon-chip" data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" title="Открыть параграф конспекта (можно двигать и закреплять)" aria-label="Открыть параграф конспекта">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                    </button>
-                  ` : ''}
-                </div>
-              ` : ''}
-            </div>
-            <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
-            ${examplesHTML}
-            ${hintsHTML ? `<div class="ti-ide-socrat-wrap">${hintsHTML}</div>` : ''}
-          </section>
-        </div>
-
-        <div class="ti-ide-col-right">
-          <section class="zen-editor-frame ti-ide-editor-frame">
-            <div class="ti-ide-editor-bar">
-              <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
-                <span class="srs-live-status-dot"></span>solution.py
-              </span>
-              <div class="ti-ide-editor-tools">
-                <span class="ti-ide-kbd-hint">Ctrl+Enter</span>
-                <button type="button" class="ti-ide-reset-icon" data-ti-ide-reset="${task.id}" title="Сбросить код" aria-label="Сбросить код">↺</button>
-              </div>
-            </div>
-            <div class="ti-ide-editor-body">
-              <div class="ti-ide-gutter" id="ti-ide-gutter" aria-hidden="true">${gutterHTML}</div>
-              <textarea id="ti-ide-editor" class="code-editor ti-ide-textarea" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off">${escapeHtmlStr(draftCode)}</textarea>
-            </div>
-            ${tiMiniDrawerHTML}
-          </section>
-
-          ${dockHTML}
-        </div>
-      </div>
-    `;
+      const isLastIdeTask = (step.taskIdx + 1 >= step.taskTotal);
+      const isSolved = isTechIdeTaskSolved(task.id);
+      const isThisTaskRun = (ti._ideRunTaskId === task.id);
+      const runStatus = isThisTaskRun ? ti._ideRunStatus : null;
+      const isPassedNow = (isSolved || runStatus === 'pass');
+      const nextBtnLabel = isPassedNow
+        ? (isLastIdeTask ? 'Завершить этап' : 'Следующая задача')
+        : 'Пропустить';
+      bodyHTML = buildTechIdeTaskSplitHTML({
+        ti,
+        task,
+        stage,
+        cheatStageId: step.stageId || (stage && stage.id) || '',
+        cheatIdx: (typeof step.theoryIdx === 'number' && step.theoryIdx >= 0) ? step.theoryIdx : -1,
+        nextBtnAttr: 'data-ti-lesson-next="true"',
+        nextBtnLabel
+      });
     }
   } else {
     const nextStage = TECH_INTERVIEW_STAGES.find(s => s.stepNum === stage.stepNum + 1) || null;
@@ -80889,9 +81362,321 @@ function renderTechInterviewCardsHTML(){
   `;
 }
 
+function buildTechIdeTaskSplitHTML(opts){
+  const ti = opts.ti || techInterviewState || loadTechInterviewState();
+  const task = opts.task;
+  const stage = opts.stage || null;
+  const isSolved = isTechIdeTaskSolved(task.id);
+  const draftCode = (typeof getIdeDraft === 'function') ? getIdeDraft(task.id, task.initialCode || '') : (task.initialCode || '');
+  const isThisTaskRun = (ti._ideRunTaskId === task.id);
+  const runStatus = isThisTaskRun ? ti._ideRunStatus : null;
+  const runOutput = isThisTaskRun ? (ti._ideRunOutput || '') : '';
+  const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(task) : [];
+  const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
+  const tiCheatStageId = opts.cheatStageId || (stage && stage.id) || '';
+  const tiCheatIdx = (typeof opts.cheatIdx === 'number' && opts.cheatIdx >= 0) ? opts.cheatIdx : -1;
+  const hasTiCheat = !!(tiCheatStageId && tiCheatIdx >= 0 && stage && Array.isArray(stage.cheatsheet) && stage.cheatsheet[tiCheatIdx]);
+
+  const tiMiniDrawerHTML = buildZenTerminalDrawerHTML({
+    runStatus: runStatus,
+    runOutput: runOutput,
+    drawerTab: ti._ideDrawerTab || 'tests',
+    drawerCollapsed: ti._ideConsoleCollapsed,
+    tabAttr: 'data-ti-drawer-tab',
+    toggleAttr: 'data-ti-console-toggle="1"',
+    dataAttr: 'data-ti-drawer="1"',
+    passExtraHTML: runOutput ? `<pre style="margin:6px 0 0;font-family:var(--font-m, monospace);font-size:0.76rem;white-space:pre-wrap;color:var(--ink-soft);">${escapeHtmlStr(runOutput)}</pre>` : ''
+  });
+
+  const hintsHTML = socraticHints.slice(0, hintLvl).map((h, i) => `
+    <div class="socratic-hint ti-socratic-hint">
+      <div class="ti-socratic-hint__head">Подсказка ${i + 1} / ${socraticHints.length}</div>
+      <div>${(typeof formatRichInlineText === 'function') ? formatRichInlineText(h) : h}</div>
+    </div>
+  `).join('');
+
+  const isPassedNow = (isSolved || runStatus === 'pass');
+  const nextBtnAttr = opts.nextBtnAttr || 'data-ti-lesson-next="true"';
+  const nextBtnLabel = opts.nextBtnLabel || (isPassedNow ? 'Следующая задача' : 'Пропустить');
+  const rawCleanDesc = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
+  const cleanDescHTML = (typeof formatRichInlineText === 'function') ? formatRichInlineText(rawCleanDesc) : rawCleanDesc;
+  const examplesHTML = (Array.isArray(task.examples) && task.examples.length > 0 && !/io-flow-block/i.test(cleanDescHTML))
+    ? `<div class="ti-ide-io-block">
+        ${task.examples.slice(0, 2).map(ex => {
+          const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
+          const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
+          if(!inp && !out) return '';
+          const fmtIo = (v) => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
+          return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
+        }).join('')}
+      </div>`
+    : '';
+  const lineCount = Math.max(7, String(draftCode || '').split('\n').length);
+  const gutterHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+  const ideSrsHTML = buildTechTurboSrsGridHTML({
+    itemKey: `task:${task.id}`,
+    itemType: 'task',
+    taskId: task.id,
+    extraClass: 'ti-srs-rate-grid--ide'
+  });
+  const dockHTML = isPassedNow
+    ? `<div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+         ${ideSrsHTML}
+         <div class="ti-ide-dock">
+           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-ide-run="${task.id}" style="flex:1;">
+             <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить снова'}</span>
+           </button>
+           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${nextBtnAttr}>
+             <span>${nextBtnLabel}</span>
+           </button>
+         </div>
+       </div>`
+    : `<div class="ti-ide-dock">
+         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
+           <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
+         </button>
+         <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${nextBtnAttr}>
+           <span>${nextBtnLabel}</span>
+         </button>
+       </div>`;
+
+  const stageTagHTML = opts.stageBadgeText
+    ? `<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(opts.stageBadgeText)}</span>`
+    : '';
+  const topRowHTML = (isSolved || stageTagHTML)
+    ? `<div class="ti-ide-spec-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">${stageTagHTML}${isSolved ? '<span class="ti-ide-spec-badge">✓ Решена</span>' : ''}</div>`
+    : '';
+
+  return `
+    <div class="ti-ide-split">
+      <div class="ti-ide-col-left">
+        <section class="ti-ide-spec-card">
+          ${topRowHTML}
+          <div class="ti-ide-head-row">
+            <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
+            ${(socraticHints.length > 0 || hasTiCheat) ? `
+              <div class="ti-ide-icon-cluster">
+                ${socraticHints.length > 0 ? `
+                  <button type="button" class="ti-ide-icon-chip ${hintLvl > 0 ? 'is-active' : ''}" data-ti-ide-hint="${task.id}" title="Наставник Сократ (${hintLvl}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLvl} из ${socraticHints.length})" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                  </button>
+                ` : ''}
+                ${hasTiCheat ? `
+                  <button type="button" class="ti-ide-icon-chip" data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" title="Открыть параграф конспекта (можно двигать и закреплять)" aria-label="Открыть параграф конспекта">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
+          ${examplesHTML}
+          ${hintsHTML ? `<div class="ti-ide-socrat-wrap">${hintsHTML}</div>` : ''}
+        </section>
+      </div>
+
+      <div class="ti-ide-col-right">
+        <section class="zen-editor-frame ti-ide-editor-frame">
+          <div class="ti-ide-editor-bar">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
+              <span class="srs-live-status-dot"></span>solution.py
+            </span>
+            <div class="ti-ide-editor-tools">
+              <span class="ti-ide-kbd-hint">Ctrl+Enter</span>
+              <button type="button" class="ti-ide-reset-icon" data-ti-ide-reset="${task.id}" title="Сбросить код" aria-label="Сбросить код">↺</button>
+            </div>
+          </div>
+          <div class="ti-ide-editor-body">
+            <div class="ti-ide-gutter" id="ti-ide-gutter" aria-hidden="true">${gutterHTML}</div>
+            <textarea id="ti-ide-editor" class="code-editor ti-ide-textarea" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off">${escapeHtmlStr(draftCode)}</textarea>
+          </div>
+          ${tiMiniDrawerHTML}
+        </section>
+
+        ${dockHTML}
+      </div>
+    </div>
+  `;
+}
+
+function getAllTechInterviewTasksMeta(){
+  const list = [];
+  if(typeof TECH_STAGE_TASK_IDS === 'undefined' || !TECH_STAGE_TASK_IDS) return list;
+  (TECH_INTERVIEW_STAGES || []).forEach(st => {
+    const ids = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
+    const steps = (typeof getTechLessonSteps === 'function') ? getTechLessonSteps(st) : [];
+    const cleanStage = String(st.shortTitle || st.title || '').replace(/^\d+\.\s*/, '').trim();
+    ids.forEach(tid => {
+      const numId = Number(tid);
+      const tObj = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID) ? IDE_TASKS_BY_ID[numId] : null;
+      const stepMatch = steps.find(s => s.type === 'ide_task' && s.task && Number(s.task.id) === numId) || null;
+      const title = (tObj && tObj.title)
+        || ((typeof TECH_STAGE_TASK_TITLES !== 'undefined' && TECH_STAGE_TASK_TITLES[numId]) ? TECH_STAGE_TASK_TITLES[numId] : `Задача #${numId}`);
+      list.push({
+        taskId: numId,
+        stage: st,
+        stageId: st.id,
+        stageNum: st.stepNum,
+        stageShort: cleanStage,
+        title,
+        task: tObj || null,
+        solved: (typeof isTechIdeTaskSolved === 'function') ? isTechIdeTaskSolved(numId) : false,
+        theoryIdx: (stepMatch && typeof stepMatch.theoryIdx === 'number') ? stepMatch.theoryIdx : -1
+      });
+    });
+  });
+  return list;
+}
+
+function getFilteredTechInterviewTasks(tiState){
+  const ti = tiState || techInterviewState || loadTechInterviewState();
+  const filter = ti.tasksFilter || 'all';
+  const all = getAllTechInterviewTasksMeta();
+  if(filter === 'todo') return all.filter(x => !x.solved);
+  if(filter === 'done') return all.filter(x => x.solved);
+  if(filter !== 'all') return all.filter(x => x.stageId === filter);
+  return all;
+}
+
+function renderTechInterviewTasksHTML(){
+  const ti = techInterviewState || loadTechInterviewState();
+  const isLight = isLightThemeActive();
+  const allMeta = getAllTechInterviewTasksMeta();
+  const solvedCount = allMeta.filter(x => x.solved).length;
+  const todoCount = allMeta.length - solvedCount;
+  const pct = allMeta.length > 0 ? Math.round((solvedCount / allMeta.length) * 100) : 0;
+  const progressWidth = Math.max(8, Math.min(100, pct));
+  const thermo = (typeof getThermodynamicProgressStyle === 'function')
+    ? getThermodynamicProgressStyle(pct)
+    : { bg: isLight ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)' : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 100%)' };
+  const filter = ti.tasksFilter || 'all';
+  const filtersOpen = !!ti._tasksFiltersOpen;
+  const hasActiveFilter = (filter !== 'all');
+  const pool = getFilteredTechInterviewTasks(ti);
+
+  let activeMeta = pool.find(x => x.taskId === ti.activeTaskId)
+    || pool.find(x => !x.solved)
+    || pool[0]
+    || allMeta[0]
+    || null;
+  if(activeMeta) ti.activeTaskId = activeMeta.taskId;
+
+  const headerBarHTML = `
+    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:24px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
+      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
+        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:28px;line-height:28px;font-size:0.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>Задачи техсобеса</span>
+      </div>
+      <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:28px;flex-shrink:0;">
+        <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="Решено: ${solvedCount} из ${allMeta.length} (${pct}%)">
+          <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;line-height:1;display:inline-block;">${solvedCount}</span>
+          <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;line-height:1;display:inline-block;">/</span>
+          <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${allMeta.length}</span>
+        </div>
+        <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(filtersOpen || hasActiveFilter) ? 'is-active' : ''}" data-ti-tasks-toggle-filters="true" aria-expanded="${filtersOpen ? 'true' : 'false'}" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(filtersOpen || hasActiveFilter) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;" title="Фильтры и выбор задачи" aria-label="Фильтры и выбор задачи">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+        </button>
+        <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;" title="Закрыть (К этапам)" aria-label="Закрыть">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="srs-header-progress-track" style="position:absolute;bottom:-13px;left:0;right:0;height:3.5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)'};border:none;border-radius:99px;overflow:visible;pointer-events:auto;box-shadow:none;container-type:inline-size;">
+        <div class="srs-header-progress-glow" style="position:absolute;top:-1px;left:0;height:calc(100% + 2px);width:${progressWidth}%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;border-radius:99px;pointer-events:none;"></div>
+        <div class="srs-header-progress-fill" style="position:relative;height:100%;width:${progressWidth}%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;border-radius:99px;"></div>
+      </div>
+    </header>
+  `;
+
+  const stageBtnsHTML = (TECH_INTERVIEW_STAGES || []).map(st => {
+    const stTasks = allMeta.filter(x => x.stageId === st.id);
+    if(stTasks.length === 0) return '';
+    const stDone = stTasks.filter(x => x.solved).length;
+    const cleanName = String(st.shortTitle || st.title || '').replace(/^\d+\.\s*/, '').trim();
+    return `
+      <button type="button" class="ti-tasks-drawer-stage-btn ${filter === st.id ? 'active' : ''}" data-ti-tasks-filter="${st.id}">
+        <span>${String(st.stepNum).padStart(2, '0')} · ${escapeHtmlStr(cleanName)}</span>
+        <span style="font-family:var(--font-m);font-size:0.71rem;opacity:0.75;">${stDone}/${stTasks.length}</span>
+      </button>
+    `;
+  }).join('');
+
+  const drawerListHTML = pool.length > 0
+    ? pool.map(item => `
+        <button type="button" class="ti-tasks-drawer-item ti-touch-btn ${activeMeta && activeMeta.taskId === item.taskId ? 'is-current' : ''}" data-ti-tasks-pick="${item.taskId}">
+          <span class="ti-tasks-drawer-item__main">
+            <span class="ti-tasks-drawer-item__title">${escapeHtmlStr(item.title)}</span>
+            <span class="ti-tasks-drawer-item__sub">Этап ${item.stageNum} · ${escapeHtmlStr(item.stageShort)}</span>
+          </span>
+          <span class="ti-srs-kind-pill ${item.solved ? '' : 'ti-srs-kind-pill--muted'}">${item.solved ? '✓ Решена' : 'Новая'}</span>
+        </button>
+      `).join('')
+    : `<div style="padding:14px 8px;text-align:center;font-size:0.82rem;color:var(--ink-muted);">По этому фильтру задач нет.</div>`;
+
+  const filterDrawerHTML = filtersOpen ? `
+    <div class="ti-cards-filter-drawer" style="margin-bottom:14px;">
+      <div class="ti-cards-filter-quick" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <button type="button" class="ti-cards-filter-seg ${filter === 'all' ? 'active' : ''}" data-ti-tasks-filter="all">
+          <span>Все</span><span class="ti-cards-filter-seg-cnt">${allMeta.length}</span>
+        </button>
+        <button type="button" class="ti-cards-filter-seg ${filter === 'todo' ? 'active' : ''}" data-ti-tasks-filter="todo">
+          <span>Нерешённые</span><span class="ti-cards-filter-seg-cnt">${todoCount}</span>
+        </button>
+        <button type="button" class="ti-cards-filter-seg ${filter === 'done' ? 'active' : ''}" data-ti-tasks-filter="done">
+          <span>Решённые</span><span class="ti-cards-filter-seg-cnt">${solvedCount}</span>
+        </button>
+      </div>
+      ${stageBtnsHTML ? `<div class="ti-tasks-drawer-stages">${stageBtnsHTML}</div>` : ''}
+      <div class="ti-tasks-drawer-list">${drawerListHTML}</div>
+    </div>
+  ` : '';
+
+  let bodyHTML = '';
+  if(!activeMeta){
+    bodyHTML = `
+      <div class="card srs-empty-glow-card" style="max-width:600px;margin:16px auto;text-align:center;padding:28px 20px;border-radius:22px;">
+        <h3 style="margin:0 0 8px;font-size:1.12rem;font-weight:800;color:var(--ink);">Задач по фильтру нет</h3>
+        <p style="margin:0 0 18px;font-size:0.88rem;color:var(--ink-soft);">Сбросьте фильтр, чтобы открыть все ${allMeta.length} задач техсобеса.</p>
+        <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-tasks-filter="all" style="max-width:240px;margin:0 auto;">Показать все задачи</button>
+      </div>
+    `;
+  } else if(!activeMeta.task){
+    if(typeof ensureIdeTasksLoaded === 'function' && !window.__IDE_TASKS_READY__ && !ti._ideAutoLoadAttempted){
+      ti._ideAutoLoadAttempted = true;
+      ensureIdeTasksLoaded().then(() => render()).catch(() => {});
+    }
+    bodyHTML = `
+      <div class="card srs-empty-glow-card" style="max-width:600px;margin:16px auto;text-align:center;padding:28px 20px;border-radius:22px;">
+        <h3 style="margin:0 0 8px;font-size:1.12rem;font-weight:800;color:var(--ink);">Загружаем базу задач Zen IDE...</h3>
+        <p style="margin:0 0 18px;font-size:0.86rem;color:var(--ink-soft);">Если загрузка задержалась, нажмите «Повторить».</p>
+        <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-retry="1" style="max-width:240px;margin:0 auto;">Повторить загрузку</button>
+      </div>
+    `;
+  } else {
+    const posInPool = Math.max(0, pool.findIndex(x => x.taskId === activeMeta.taskId));
+    const hasNext = pool.length > 1;
+    bodyHTML = buildTechIdeTaskSplitHTML({
+      ti,
+      task: activeMeta.task,
+      stage: activeMeta.stage,
+      cheatStageId: activeMeta.stageId,
+      cheatIdx: activeMeta.theoryIdx,
+      stageBadgeText: `Этап ${activeMeta.stageNum} · ${activeMeta.stageShort} · ${posInPool + 1} / ${Math.max(1, pool.length)}`,
+      nextBtnAttr: 'data-ti-tasks-next="true"',
+      nextBtnLabel: hasNext ? 'Следующая задача' : 'К этапам'
+    });
+  }
+
+  return `
+    <div class="cards-hub-container cards-hub-theory ti-ide-lesson-wide" style="max-width:1140px;margin:0 auto;width:100%;padding:0;box-sizing:border-box;">
+      ${headerBarHTML}
+      ${filterDrawerHTML}
+      ${bodyHTML}
+    </div>
+  `;
+}
+
 function renderTechInterviewRoomHTML(){
   const ti = techInterviewState || loadTechInterviewState();
-  const subView = (ti.subView === 'lesson' || ti.subView === 'cards' || ti.subView === 'srs') ? ti.subView : 'path';
+  const subView = (ti.subView === 'lesson' || ti.subView === 'cards' || ti.subView === 'tasks' || ti.subView === 'srs') ? ti.subView : 'path';
 
   if(subView === 'lesson'){
     return `<div class="ti-room-shell">${renderTechInterviewLessonHTML()}</div>`;
@@ -80899,6 +81684,10 @@ function renderTechInterviewRoomHTML(){
 
   if(subView === 'cards'){
     return `<div class="ti-room-shell">${renderTechInterviewCardsHTML()}</div>`;
+  }
+
+  if(subView === 'tasks'){
+    return `<div class="ti-room-shell">${renderTechInterviewTasksHTML()}</div>`;
   }
 
   if(subView === 'srs'){
@@ -82411,10 +83200,10 @@ function viewMockInterview(){
   const curTab = mockInterviewState.tab || 'hr';
   const curHrSub = mockInterviewState.hrSubTab || 'path';
   const isWideMock = (curTab === 'live') || (curTab === 'star') || (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
-  const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards' || techInterviewState.subView === 'srs'))
+  const tiSubView = (tiActive && techInterviewState && (techInterviewState.subView === 'lesson' || techInterviewState.subView === 'cards' || techInterviewState.subView === 'tasks' || techInterviewState.subView === 'srs'))
     ? techInterviewState.subView
     : 'path';
-  const isCanvasRouteMock = (curTab === 'live') || ((curTab === 'hr') && ((tiActive && (tiSubView === 'path' || tiSubView === 'lesson' || tiSubView === 'cards' || tiSubView === 'srs')) || (!tiActive && ['path', 'notes', 'tasks'].includes(curHrSub))));
+  const isCanvasRouteMock = (curTab === 'live') || ((curTab === 'hr') && ((tiActive && (tiSubView === 'path' || tiSubView === 'lesson' || tiSubView === 'cards' || tiSubView === 'tasks' || tiSubView === 'srs')) || (!tiActive && ['path', 'notes', 'tasks'].includes(curHrSub))));
 
   const sprintStats = getHrOverallSprintStats();
   const tiHeaderStats = (curTab === 'hr' && tiActive) ? getTechInterviewStats() : null;
@@ -98554,11 +99343,106 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiSubviewBtn = e.target.closest('[data-ti-subview]');
   if(tiSubviewBtn){
     const nextSv = tiSubviewBtn.getAttribute('data-ti-subview');
-    techInterviewState.subView = (nextSv === 'cards' || nextSv === 'lesson' || nextSv === 'srs') ? nextSv : 'path';
+    techInterviewState.subView = (nextSv === 'cards' || nextSv === 'tasks' || nextSv === 'lesson' || nextSv === 'srs') ? nextSv : 'path';
+    if(techInterviewState.subView === 'path'){
+      techInterviewState._fromSrsQueue = false;
+      techInterviewState._srsStreamTotal = 0;
+    }
     techInterviewState.sprintFinished = false;
     saveTechInterviewState(techInterviewState);
     if(typeof playSound === 'function') playSound('tick');
     render();
+    return;
+  }
+  if(e.target.closest('[data-ti-toggle-srs-drawer]')){
+    techInterviewState._srsDrawerOpen = !techInterviewState._srsDrawerOpen;
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+  if(e.target.closest('[data-ti-start-srs-stream]')){
+    const info = collectTechTurboSrsDue(techInterviewState);
+    techInterviewState._srsStreamTotal = Math.max(1, info.due.length);
+    techInterviewState._srsDrawerOpen = false;
+    if(typeof playSound === 'function') playSound('tick');
+    advanceTechSrsStream(techInterviewState);
+    return;
+  }
+  const tiOpenTasksBtn = e.target.closest('[data-ti-open-tasks]');
+  if(tiOpenTasksBtn){
+    const flt = tiOpenTasksBtn.getAttribute('data-ti-open-tasks') || 'all';
+    const openTasksView = () => {
+      techInterviewState.subView = 'tasks';
+      techInterviewState.tasksFilter = flt;
+      techInterviewState._tasksFiltersOpen = false;
+      techInterviewState._fromSrsQueue = false;
+      const pool = getFilteredTechInterviewTasks(techInterviewState);
+      if(!pool.some(x => x.taskId === techInterviewState.activeTaskId)){
+        const firstTodo = pool.find(x => !x.solved) || pool[0] || null;
+        techInterviewState.activeTaskId = firstTodo ? firstTodo.taskId : null;
+      }
+      saveTechInterviewState(techInterviewState);
+      if(typeof playSound === 'function') playSound('tick');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    if(typeof ensureIdeTasksLoaded === 'function' && !window.__IDE_TASKS_READY__){
+      ensureIdeTasksLoaded().then(openTasksView).catch(openTasksView);
+    } else {
+      openTasksView();
+    }
+    return;
+  }
+  if(e.target.closest('[data-ti-tasks-toggle-filters]')){
+    techInterviewState._tasksFiltersOpen = !techInterviewState._tasksFiltersOpen;
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+  const tiTasksFilterBtn = e.target.closest('[data-ti-tasks-filter]');
+  if(tiTasksFilterBtn){
+    const nextFlt = tiTasksFilterBtn.getAttribute('data-ti-tasks-filter') || 'all';
+    techInterviewState.tasksFilter = nextFlt;
+    const pool = getFilteredTechInterviewTasks(techInterviewState);
+    if(!pool.some(x => x.taskId === techInterviewState.activeTaskId)){
+      const firstTodo = pool.find(x => !x.solved) || pool[0] || null;
+      techInterviewState.activeTaskId = firstTodo ? firstTodo.taskId : null;
+    }
+    saveTechInterviewState(techInterviewState);
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    return;
+  }
+  const tiTasksPickBtn = e.target.closest('[data-ti-tasks-pick]');
+  if(tiTasksPickBtn){
+    const tid = parseInt(tiTasksPickBtn.getAttribute('data-ti-tasks-pick'), 10);
+    if(!isNaN(tid)){
+      techInterviewState.activeTaskId = tid;
+      techInterviewState._tasksFiltersOpen = false;
+      saveTechInterviewState(techInterviewState);
+      if(typeof playSound === 'function') playSound('tick');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+  if(e.target.closest('[data-ti-tasks-next]')){
+    const pool = getFilteredTechInterviewTasks(techInterviewState);
+    if(pool.length <= 1){
+      techInterviewState.subView = 'path';
+      saveTechInterviewState(techInterviewState);
+      if(typeof playSound === 'function') playSound('tick');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const curIdx = pool.findIndex(x => x.taskId === techInterviewState.activeTaskId);
+    const nextItem = pool[(curIdx + 1) % pool.length];
+    techInterviewState.activeTaskId = nextItem ? nextItem.taskId : pool[0].taskId;
+    saveTechInterviewState(techInterviewState);
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
   const tiRouteAccBtn = e.target.closest('[data-ti-toggle-accordion]');
@@ -98581,6 +99465,13 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState.lessonChunkIdx = 0;
       techInterviewState.cardFlipped = false;
       techInterviewState._fromSrsQueue = fromSrsQueue;
+      if(fromSrsQueue){
+        const curDue = collectTechTurboSrsDue(techInterviewState);
+        techInterviewState._srsStreamTotal = Math.max(1, curDue.due.length);
+        techInterviewState._srsDrawerOpen = false;
+      } else {
+        techInterviewState._srsStreamTotal = 0;
+      }
       saveTechInterviewState(techInterviewState);
       if(typeof playSound === 'function') playSound('tick');
       render();
@@ -98698,6 +99589,25 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     return;
   }
   if(e.target.closest('[data-ti-lesson-next]')){
+    if(techInterviewState._fromSrsQueue){
+      const info = collectTechTurboSrsDue(techInterviewState);
+      const curStId = techInterviewState.lessonStageId;
+      const curStepIdx = Number(techInterviewState.lessonStepIdx) || 0;
+      const alt = info.due.find(x => !(x.stageId === curStId && x.stepIdx === curStepIdx)) || null;
+      if(alt){
+        techInterviewState.lessonStageId = alt.stageId;
+        techInterviewState.lessonStepIdx = Math.max(0, alt.stepIdx);
+        techInterviewState.lessonChunkIdx = 0;
+        techInterviewState.cardFlipped = false;
+        saveTechInterviewState(techInterviewState);
+        if(typeof playSound === 'function') playSound('tick');
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      advanceTechSrsStream(techInterviewState);
+      return;
+    }
     const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
     const steps = getTechLessonSteps(stObj);
     const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
@@ -98735,11 +99645,19 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState._ideRunTaskId = tid;
       techInterviewState._ideRunStatus = res.passed ? 'pass' : 'fail';
       techInterviewState._ideRunOutput = res.output || '';
-      const stObjNow = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || null;
-      const stepsNow = stObjNow ? getTechLessonSteps(stObjNow) : [];
-      const curStepNow = stepsNow[Math.max(0, Math.min(stepsNow.length - 1, Number(techInterviewState.lessonStepIdx) || 0))] || null;
-      const fbStageId = (curStepNow && curStepNow.stageId) || (stObjNow && stObjNow.id) || '';
-      const fbTheoryIdx = (curStepNow && typeof curStepNow.theoryIdx === 'number') ? curStepNow.theoryIdx : -1;
+      let fbStageId = '';
+      let fbTheoryIdx = -1;
+      if(techInterviewState.subView === 'tasks'){
+        const taskMetaNow = getAllTechInterviewTasksMeta().find(x => x.taskId === tid) || null;
+        fbStageId = taskMetaNow ? taskMetaNow.stageId : '';
+        fbTheoryIdx = taskMetaNow ? taskMetaNow.theoryIdx : -1;
+      } else {
+        const stObjNow = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || null;
+        const stepsNow = stObjNow ? getTechLessonSteps(stObjNow) : [];
+        const curStepNow = stepsNow[Math.max(0, Math.min(stepsNow.length - 1, Number(techInterviewState.lessonStepIdx) || 0))] || null;
+        fbStageId = (curStepNow && curStepNow.stageId) || (stObjNow && stObjNow.id) || '';
+        fbTheoryIdx = (curStepNow && typeof curStepNow.theoryIdx === 'number') ? curStepNow.theoryIdx : -1;
+      }
       if(res.passed){
         if(typeof setIdeTaskSolved === 'function') setIdeTaskSolved(tid, code);
         if(typeof awardXp === 'function') awardXp(25);
@@ -98854,11 +99772,14 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const nextIdx = Math.min(steps.length - 1, curIdx + 1);
     syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
     if(techInterviewState._fromSrsQueue){
-      techInterviewState._fromSrsQueue = false;
-      techInterviewState.subView = 'srs';
-    } else {
-      techInterviewState.lessonStepIdx = nextIdx;
+      if(typeof showToast === 'function'){
+        showToast(action === 'done' ? 'Конспект закреплён и убран из разбора ошибок' : 'Конспект вернётся на разбор через 10 мин', action === 'done' ? 'success' : 'info');
+      }
+      if(typeof playSound === 'function') playSound(action === 'done' ? 'success' : 'tick');
+      advanceTechSrsStream(techInterviewState);
+      return;
     }
+    techInterviewState.lessonStepIdx = nextIdx;
     techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
@@ -98891,12 +99812,24 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       render();
       return;
     }
-    const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
-    const steps = getTechLessonSteps(stObj);
-    const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
-    const curStep = steps[curIdx] || null;
-    const fbStageId = (curStep && curStep.stageId) || (stObj && stObj.id) || '';
-    const fbTheoryIdx = (curStep && typeof curStep.theoryIdx === 'number') ? curStep.theoryIdx : -1;
+    const inFreeTasks = (techInterviewState.subView === 'tasks');
+    let fbStageId = '';
+    let fbTheoryIdx = -1;
+    let stObj = null;
+    let steps = [];
+    let curIdx = 0;
+    if(inFreeTasks && taskId){
+      const taskMeta = getAllTechInterviewTasksMeta().find(x => x.taskId === Number(taskId)) || null;
+      fbStageId = taskMeta ? taskMeta.stageId : '';
+      fbTheoryIdx = taskMeta ? taskMeta.theoryIdx : -1;
+    } else {
+      stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
+      steps = getTechLessonSteps(stObj);
+      curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+      const curStep = steps[curIdx] || null;
+      fbStageId = (curStep && curStep.stageId) || (stObj && stObj.id) || '';
+      fbTheoryIdx = (curStep && typeof curStep.theoryIdx === 'number') ? curStep.theoryIdx : -1;
+    }
     let theorySync = null;
     if(itemType === 'card' && cardId){
       techInterviewState.knownCards = techInterviewState.knownCards || {};
@@ -98905,23 +99838,34 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     } else if(itemType === 'task' && taskId){
       theorySync = syncTechTheorySrsFromTaskEvent(techInterviewState, taskId, grade, fbStageId, fbTheoryIdx);
     }
-    const nextIdx = Math.min(steps.length - 1, curIdx + 1);
-    syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
-    if(techInterviewState._fromSrsQueue){
-      techInterviewState._fromSrsQueue = false;
-      techInterviewState.subView = 'srs';
-    } else {
-      techInterviewState.lessonStepIdx = nextIdx;
-    }
-    techInterviewState.lessonChunkIdx = 0;
-    techInterviewState.cardFlipped = false;
-    saveTechInterviewState(techInterviewState);
     if(typeof showToast === 'function' && entry){
       const ivText = formatTiTurboInterval(entry.intervalMs);
       const extraNote = (theorySync && theorySync.newlyTriggered) ? ' · Конспект добавлен на разбор' : '';
       showToast(`Турбо SRS: повтор через ${ivText}${extraNote}`, grade === 'again' ? 'info' : 'success');
     }
     if(typeof playSound === 'function') playSound((grade === 'good' || grade === 'easy') ? 'success' : 'tick');
+    if(inFreeTasks){
+      const pool = getFilteredTechInterviewTasks(techInterviewState);
+      if(pool.length > 1){
+        const pos = pool.findIndex(x => x.taskId === Number(taskId));
+        const nextTask = pool[(pos + 1) % pool.length];
+        if(nextTask) techInterviewState.activeTaskId = nextTask.taskId;
+      }
+      saveTechInterviewState(techInterviewState);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const nextIdx = Math.min(steps.length - 1, curIdx + 1);
+    syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
+    if(techInterviewState._fromSrsQueue){
+      advanceTechSrsStream(techInterviewState);
+      return;
+    }
+    techInterviewState.lessonStepIdx = nextIdx;
+    techInterviewState.lessonChunkIdx = 0;
+    techInterviewState.cardFlipped = false;
+    saveTechInterviewState(techInterviewState);
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
