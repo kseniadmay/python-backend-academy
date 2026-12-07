@@ -76600,6 +76600,31 @@ function resolveTechTheorySteps(item){
 }
 window.resolveTechTheorySteps = resolveTechTheorySteps;
 
+function resolveTechTheoryChunks(item){
+  const steps = resolveTechTheorySteps(item);
+  if(typeof splitStepHtmlIntoChunks !== 'function') return steps;
+  const out = [];
+  const itemTitle = (item && typeof item.title === 'string') ? item.title : '';
+  steps.forEach((st, stIdx) => {
+    const rawHtml = (st && typeof st.html === 'string') ? st.html.trim() : '';
+    if(!rawHtml) return;
+    const stepTitle = (st && st.title) ? st.title : (stIdx === 0 ? itemTitle : '');
+    const titleToStrip = (stIdx === 0 && itemTitle) ? itemTitle : '';
+    const parts = splitStepHtmlIntoChunks(rawHtml, titleToStrip);
+    parts.forEach(partHtml => {
+      const trimmed = String(partHtml || '').trim();
+      if(!trimmed) return;
+      out.push({
+        title: stepTitle,
+        html: trimmed,
+        sourceNoteId: st.sourceNoteId
+      });
+    });
+  });
+  return out.length > 0 ? out : steps;
+}
+window.resolveTechTheoryChunks = resolveTechTheoryChunks;
+
 function isTechTheoryBaseReadOnPath(item){
   const ids = (item && Array.isArray(item.syncNoteIds)) ? item.syncNoteIds.filter(Boolean) : [];
   if(!ids.length || typeof state === 'undefined' || !state || !Array.isArray(state.readNotes)){
@@ -79818,9 +79843,11 @@ function renderTechInterviewLessonHTML(){
   let fixedDockHTML = '';
 
   if(step.type === 'theory'){
-    const resolvedTheorySteps = (typeof resolveTechTheorySteps === 'function')
-      ? resolveTechTheorySteps(step)
-      : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+    const resolvedTheorySteps = (typeof resolveTechTheoryChunks === 'function')
+      ? resolveTechTheoryChunks(step)
+      : ((typeof resolveTechTheorySteps === 'function')
+        ? resolveTechTheorySteps(step)
+        : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
     const totalChunks = Math.max(1, resolvedTheorySteps.length);
     const curChunkIdx = Math.min(Math.max(0, Number(ti.lessonChunkIdx) || 0), totalChunks - 1);
     ti.lessonChunkIdx = curChunkIdx;
@@ -80845,9 +80872,9 @@ function renderHrNotesTabHTML(){
   const readMap = state.hrReadNotes || {};
   const isCurRead = !!readMap[curNote.id];
 
-  const resolvedSteps = (typeof resolveTechTheorySteps === 'function')
-    ? resolveTechTheorySteps(curNote)
-    : [];
+  const resolvedSteps = (typeof resolveTechTheoryChunks === 'function')
+    ? resolveTechTheoryChunks(curNote)
+    : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
   const totalChunks = Math.max(1, resolvedSteps.length);
   state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
   const savedChunk = Number(state.hrNoteChunkPos[curNote.id]);
@@ -97715,7 +97742,9 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     const curNote = orderedNotes.find(n => n.id === curId) || orderedNotes[0];
     const curIdx = Math.max(0, orderedNotes.findIndex(n => n.id === curNote.id));
-    const resolvedSteps = (typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : [];
+    const resolvedSteps = (typeof resolveTechTheoryChunks === 'function')
+      ? resolveTechTheoryChunks(curNote)
+      : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
     const totalChunks = Math.max(1, resolvedSteps.length);
     state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
     const nextChunkIdx = Math.min(totalChunks - 1, (Number(state.hrNoteChunkPos[curNote.id]) || 0) + 1);
@@ -98225,9 +98254,11 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const stepIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
     const curStep = steps[stepIdx];
     if(curStep && curStep.type === 'theory'){
-      const resolvedTheorySteps = (typeof resolveTechTheorySteps === 'function')
-        ? resolveTechTheorySteps(curStep)
-        : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+      const resolvedTheorySteps = (typeof resolveTechTheoryChunks === 'function')
+        ? resolveTechTheoryChunks(curStep)
+        : ((typeof resolveTechTheorySteps === 'function')
+          ? resolveTechTheorySteps(curStep)
+          : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
       const totalChunks = Math.max(1, resolvedTheorySteps.length);
       const nextChunkIdx = Math.min(totalChunks - 1, (Number(techInterviewState.lessonChunkIdx) || 0) + 1);
       techInterviewState.lessonChunkIdx = nextChunkIdx;
