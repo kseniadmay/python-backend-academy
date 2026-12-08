@@ -14,6 +14,36 @@
 
 <title>Academy — Python Backend</title>
 
+<script>
+(function(){
+  try {
+    var root = document.documentElement;
+    var theme = 'dark';
+    var raw = localStorage.getItem('academy_state_v1');
+    if (raw) {
+      var st = JSON.parse(raw);
+      if (st && (st.theme === 'light' || st.theme === 'dark')) {
+        theme = st.theme;
+      }
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      theme = 'light';
+    }
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('theme-light', theme === 'light');
+    root.classList.toggle('theme-dark', theme === 'dark');
+    root.classList.add('is-booting');
+    var h = (location.hash || '').replace(/^#/, '') || '/';
+    if (h.indexOf('/skill/') !== -1 || h.indexOf('/lesson/') === 0) {
+      root.setAttribute('data-boot-sprint', '1');
+    }
+    window.__bootRevealFallback = setTimeout(function(){
+      root.classList.remove('is-booting');
+      root.removeAttribute('data-boot-sprint');
+    }, 2200);
+  } catch (_e) {}
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,13 +112,43 @@
 
     *{box-sizing:border-box;}
 
-  html{-webkit-text-size-adjust:100%;}
+  html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable;}
+
+  html.is-booting #app{opacity:0 !important;pointer-events:none !important;}
+  html.is-booting #app,
+  html.is-booting #app *,
+  html.is-booting #app *::before,
+  html.is-booting #app *::after{
+    transition-duration:0s !important;
+    transition-delay:0s !important;
+  }
+  html[data-boot-sprint="1"] .topbar,
+  html[data-boot-sprint="1"] .tabbar{display:none !important;}
+  :is(html.is-booting, html.is-silent-rerender) :is(
+    .pro-chapter-box.route-stage-card .pro-lesson-list,
+    .route-sub-tree,
+    .hr-sprint-container,
+    .hr-path-zen-container,
+    .hr-stage-content-body,
+    .hr-notes-zen-split,
+    .hr-theses-card,
+    .stage-info-bar,
+    .practice-left-pane,
+    .practice-right-pane,
+    .zen-accordion-content,
+    .sprint-finish-card,
+    .scroll-feed .feed-chunk.feed-chunk-new
+  ){
+    animation-duration:0.001s !important;
+    animation-delay:0s !important;
+  }
 
   body{
     margin:0;
     background-color:var(--paper);
     color:var(--ink);
     font-family:var(--font-b);
+    font-size-adjust:from-font;
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
     position:relative;
@@ -133,7 +193,7 @@
 
   .muted{color:var(--ink-muted);}
 
-  code,.mono{font-family:var(--font-m);}
+  code,.mono{font-family:var(--font-m);font-size-adjust:from-font;}
 
   .icon{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.2em;flex:none;}
 
@@ -58787,6 +58847,28 @@ function canonicalProgressSignature(val){
   }catch(e){ return ''; }
 }
 
+function runSilentUiRerender(){
+  if(typeof render !== 'function') return;
+  const rootEl = document.documentElement;
+  const prevScrollY = (typeof window !== 'undefined' && typeof window.scrollY === 'number') ? window.scrollY : 0;
+  try { if(rootEl) rootEl.classList.add('is-silent-rerender'); } catch(_e){}
+  try {
+    render();
+    if(prevScrollY > 0 && typeof window !== 'undefined' && typeof window.scrollTo === 'function'){
+      window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+    }
+  } finally {
+    const clearSilent = function(){
+      try { if(rootEl) rootEl.classList.remove('is-silent-rerender'); } catch(_e){}
+    };
+    if(typeof requestAnimationFrame === 'function'){
+      requestAnimationFrame(function(){ requestAnimationFrame(clearSilent); });
+    } else {
+      setTimeout(clearSilent, 32);
+    }
+  }
+}
+
 function applyProgressSyncUiUpdate(){
   const h = location.hash || '';
   const activeEl = (typeof document !== 'undefined') ? document.activeElement : null;
@@ -58809,7 +58891,7 @@ function applyProgressSyncUiUpdate(){
     if(typeof renderNav === 'function') renderNav();
     if(typeof restoreSnippetOutputs === 'function') restoreSnippetOutputs();
   } else if(typeof render === 'function'){
-    render();
+    runSilentUiRerender();
   }
 }
 
@@ -79462,12 +79544,32 @@ function updateAuthButtonsUI(){
   });
 }
 
+const PRIVATE_PROFILE_SESSION_KEY = 'academy_private_profile_cache_v1';
+
+function hydrateCachedPrivateProfileSync(){
+  if(typeof sessionStorage === 'undefined') return false;
+  try {
+    const raw = sessionStorage.getItem(PRIVATE_PROFILE_SESSION_KEY);
+    if(!raw) return false;
+    if(window.__appliedPrivateProfileSig === raw) return true;
+    const profData = JSON.parse(raw);
+    if(!profData || typeof profData !== 'object') return false;
+    applyPrivateProfile(profData);
+    window.__appliedPrivateProfileSig = raw;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function handleAuthToggleAction(){
   if(typeof location === 'undefined' || location.protocol === 'file:') return;
   if(window.AUTH_STATUS && window.AUTH_STATUS.authenticated){
     try {
       await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
     } catch (_) {}
+    try { sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY); } catch (_) {}
+    window.__appliedPrivateProfileSig = null;
     window.AUTH_STATUS.authenticated = false;
     window.PRIVATE_PROFILE_DATA = null;
     if(window.AUTH_STATUS.site_lock_enabled){
@@ -79497,22 +79599,38 @@ async function loadAuthAndPrivateProfile(forceReload){
       }
       const meData = await meRes.json();
       window.AUTH_STATUS = Object.assign({ checked: true }, meData);
-      if(meData.authenticated === true && (!window.PRIVATE_PROFILE_DATA || forceReload)){
+      if(meData.authenticated !== true){
+        try { sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY); } catch (_) {}
+      }
+      if(meData.authenticated === true && (!window.PRIVATE_PROFILE_DATA || forceReload || !window.__privateProfileFetchedFromNet)){
         const profRes = await fetch('/api/v1/private/profile', { credentials: 'same-origin', cache: 'no-store' });
         if(profRes.ok){
           const profData = await profRes.json();
-          applyPrivateProfile(profData);
-          const _actEl = (typeof document !== 'undefined') ? document.activeElement : null;
-          const _actTag = (_actEl && _actEl.tagName) ? _actEl.tagName.toLowerCase() : '';
-          const _inEditor = (_actTag === 'textarea' || _actTag === 'input' || Boolean(_actEl && _actEl.isContentEditable) || Boolean(typeof document !== 'undefined' && document.getElementById('ti-ide-editor')));
-          if(_inEditor){
-            if(typeof renderUnifiedNavigation === 'function') renderUnifiedNavigation();
-          } else if(typeof render === 'function'){
-            const h = (typeof location !== 'undefined' ? location.hash : '') || '#/';
-            if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#practice-review') || h.startsWith('#/practice-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
-              render();
-            } else if(typeof renderUnifiedNavigation === 'function'){
-              renderUnifiedNavigation();
+          window.__privateProfileFetchedFromNet = true;
+          let nextSig = '';
+          try { nextSig = JSON.stringify(profData); } catch (_) {}
+          if(nextSig){
+            try { sessionStorage.setItem(PRIVATE_PROFILE_SESSION_KEY, nextSig); } catch (_) {}
+          }
+          const profileChanged = !nextSig || (nextSig !== window.__appliedPrivateProfileSig);
+          if(profileChanged){
+            applyPrivateProfile(profData);
+            if(nextSig) window.__appliedPrivateProfileSig = nextSig;
+            if(window.__initialBootRenderedOnce){
+              const _actEl = (typeof document !== 'undefined') ? document.activeElement : null;
+              const _actTag = (_actEl && _actEl.tagName) ? _actEl.tagName.toLowerCase() : '';
+              const _inEditor = (_actTag === 'textarea' || _actTag === 'input' || Boolean(_actEl && _actEl.isContentEditable) || Boolean(typeof document !== 'undefined' && document.getElementById('ti-ide-editor')));
+              if(_inEditor){
+                if(typeof renderUnifiedNavigation === 'function') renderUnifiedNavigation();
+              } else if(typeof render === 'function'){
+                const h = (typeof location !== 'undefined' ? location.hash : '') || '#/';
+                if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#practice-review') || h.startsWith('#/practice-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
+                  if(typeof runSilentUiRerender === 'function') runSilentUiRerender();
+                  else render();
+                } else if(typeof renderUnifiedNavigation === 'function'){
+                  renderUnifiedNavigation();
+                }
+              }
             }
           }
         }
@@ -86855,21 +86973,27 @@ function viewProPath(options){
 
 
 
-  // Auto-init Floating Beacon IntersectionObserver
-  setTimeout(() => {
+  // Auto-init Floating Beacon IntersectionObserver (on next frame, zero 60ms jump)
+  const initProBeaconObserver = function() {
     try {
       const heroEl = document.querySelector('.pro-hero-card');
       const beaconEl = document.getElementById('pro-floating-beacon');
       if(heroEl && beaconEl && typeof IntersectionObserver !== 'undefined'){
+        if(window.__proBeaconObs && typeof window.__proBeaconObs.disconnect === 'function'){
+          window.__proBeaconObs.disconnect();
+        }
         const obs = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             beaconEl.style.display = entry.isIntersecting ? 'none' : 'inline-flex';
           });
         }, { threshold: 0.1 });
         obs.observe(heroEl);
+        window.__proBeaconObs = obs;
       }
     } catch(err){}
-  }, 60);
+  };
+  if(typeof requestAnimationFrame === 'function') requestAnimationFrame(initProBeaconObserver);
+  else setTimeout(initProBeaconObserver, 0);
 
   return `
 
@@ -90950,14 +91074,23 @@ function updateThermodynamicPills(){
     const cdLabel = document.getElementById(`${pfx}-cooldown-label`);
     const cdPill = document.getElementById(`${pfx}-cooldown-pill`);
     if(cdLabel && cdPill){
-      cdPill.className = cdData.cssClass ? `cooldown-pill sidebar-deck-cell ${cdData.cssClass}` : 'cooldown-pill sidebar-deck-cell';
-      cdPill.style.background = cdData.bgGrad;
-      cdPill.style.borderColor = cdData.borderCol;
-      cdPill.style.boxShadow = cdData.shadowGlow;
-      cdPill.style.color = cdData.textCol;
-      cdPill.style.opacity = '1';
-      cdPill.style.cursor = 'default';
-      cdLabel.innerHTML = cdData.labelHtml;
+      const nextClass = cdData.cssClass ? `cooldown-pill sidebar-deck-cell ${cdData.cssClass}` : 'cooldown-pill sidebar-deck-cell';
+      const nextTipHtml = `<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>` + (cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : '');
+      const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
+      if(cdPill.__lastThermoStyleKey !== styleKey){
+        cdPill.__lastThermoStyleKey = styleKey;
+        cdPill.className = nextClass;
+        cdPill.style.background = cdData.bgGrad;
+        cdPill.style.borderColor = cdData.borderCol;
+        cdPill.style.boxShadow = cdData.shadowGlow;
+        cdPill.style.color = cdData.textCol;
+        cdPill.style.opacity = '1';
+        cdPill.style.cursor = 'default';
+      }
+      if(cdLabel.__lastHtml !== cdData.labelHtml){
+        cdLabel.__lastHtml = cdData.labelHtml;
+        cdLabel.innerHTML = cdData.labelHtml;
+      }
 
       let tipEl = cdPill.querySelector('.glass-hud-tooltip');
       if(!tipEl){
@@ -90965,7 +91098,10 @@ function updateThermodynamicPills(){
         tipEl.className = 'glass-hud-tooltip';
         cdPill.appendChild(tipEl);
       }
-      tipEl.innerHTML = `<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>` + (cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : '');
+      if(tipEl.__lastHtml !== nextTipHtml){
+        tipEl.__lastHtml = nextTipHtml;
+        tipEl.innerHTML = nextTipHtml;
+      }
     }
   });
 
@@ -91389,10 +91525,18 @@ renderNav = function(){
   if(!isMobViewport){
     window.__desktopSidebarNeedsSync = false;
     if(heroBox){
-      heroBox.innerHTML = renderDominantHeroCard(false);
+      const nextHeroHtml = renderDominantHeroCard(false);
+      if(heroBox.__lastHtml !== nextHeroHtml){
+        heroBox.__lastHtml = nextHeroHtml;
+        heroBox.innerHTML = nextHeroHtml;
+      }
     }
     if(desk){
-      desk.innerHTML = renderUnifiedNavLinks(false);
+      const nextDeskHtml = renderUnifiedNavLinks(false);
+      if(desk.__lastHtml !== nextDeskHtml){
+        desk.__lastHtml = nextDeskHtml;
+        desk.innerHTML = nextDeskHtml;
+      }
       if(typeof updateSidebarLevelBadge === 'function') updateSidebarLevelBadge();
 
       // Update Streak in compact footer
@@ -93323,6 +93467,8 @@ render = function(){
 
     document.body.classList.toggle('is-dashboard-route', isDashboardRoute);
 
+    document.body.classList.toggle('is-path-route', route === '/path');
+
   }catch(e){}
 
   if(route === '/' || route === '/dashboard'){
@@ -93676,12 +93822,9 @@ render = function(){
 
     navRoute = '/path';
 
-    // V12: активная нода Пути не должна оставаться под таб-баром — умный автоскролл только при выходе из вьюпорта
-
-    setTimeout(function(){
-
+    // V12: активная нода Пути не должна оставаться под таб-баром — синхронная раскладка без скачка через 60мс
+    const syncPathPostRender = function(){
       try{
-
         const activeNode = document.querySelector('.hex-node--active');
         const popover = document.getElementById('path-anchored-popover');
         if(popover && activeNode && window.innerWidth <= 640){
@@ -93704,72 +93847,42 @@ render = function(){
         }
 
         if(activeNode && typeof activeNode.scrollIntoView === 'function'){
-
           const r = activeNode.getBoundingClientRect();
-
           const vh = window.innerHeight || 800;
-
           if(r.top < 110 || r.bottom > vh - 90){
-
-            const scrollBehavior = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
-
+            const isBootOrReduced = Boolean(window.__isInitialBootRender) || Boolean(document.documentElement && document.documentElement.classList.contains('is-booting')) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            const scrollBehavior = isBootOrReduced ? 'instant' : 'smooth';
             activeNode.scrollIntoView({ behavior: scrollBehavior, block: 'nearest' });
-
           }
-
         }
 
         // Умная плавающая кнопка прыжка к активному уроку
-
         const jumpBtn = document.getElementById('path-jump-btn');
-
         if(jumpBtn && activeNode){
-
           const updateJumpBtn = function(){
-
             const rect = activeNode.getBoundingClientRect();
-
             const vh = window.innerHeight || 800;
-
             const isVisible = (rect.top >= 60 && rect.bottom <= vh - 60);
-
             if(window.scrollY > 30){
-
               document.body.classList.add('path-scrolled');
-
             } else {
-
               document.body.classList.remove('path-scrolled');
-
             }
-
             if(isVisible){
-
               jumpBtn.classList.add('is-hidden');
-
             } else {
-
               jumpBtn.classList.remove('is-hidden');
-
               if(rect.top < 60){
-
                 jumpBtn.classList.add('path-jump-btn--up');
-
                 jumpBtn.title = 'Вернуться к текущему уроку (вверх)';
-
               } else {
-
                 jumpBtn.classList.remove('path-jump-btn--up');
-
                 jumpBtn.title = 'Перейти к текущему уроку (вниз)';
-
               }
-
             }
-
           };
 
-                    const updateRailActive = function() {
+          const updateRailActive = function() {
             const railBtns = document.querySelectorAll('.pfc-rail-btn');
             if(!railBtns.length) return;
             const viewMid = window.innerHeight / 2;
@@ -93795,21 +93908,16 @@ render = function(){
           };
 
           if(!window._pathJumpScrollBound){
-
             window._pathJumpScrollBound = true;
-
             window.addEventListener('scroll', () => { updateJumpBtn(); updateRailActive(); }, { passive: true });
-
           }
 
           updateJumpBtn();
           updateRailActive();
-
         }
-
       }catch(err){}
-
-    }, 60);
+    };
+    syncPathPostRender();
 
   } else if(route === '/map' || route === '/matrix' || route === '/skills'){
 
@@ -93901,29 +94009,16 @@ render = function(){
     try { renderNav(); } catch(_e) {}
   }
 
-  // V8: экспресс-песочница навыка растёт по контенту — последняя строка кода не срезается
-
-  setTimeout(function(){
-
-    try{
-
-      const growTa = document.getElementById('skill-lab-scratchpad');
-
-      if(growTa && !growTa.dataset.autogrow){
-
-        growTa.dataset.autogrow = '1';
-
-        const fitTa = () => { growTa.style.height = 'auto'; growTa.style.height = Math.max(112, growTa.scrollHeight + 2) + 'px'; };
-
-        fitTa();
-
-        growTa.addEventListener('input', fitTa);
-
-      }
-
-    }catch(err){}
-
-  }, 60);
+  // V8: экспресс-песочница навыка растёт по контенту синхронно — без скачка высоты через 60мс
+  try{
+    const growTa = document.getElementById('skill-lab-scratchpad');
+    if(growTa && !growTa.dataset.autogrow){
+      growTa.dataset.autogrow = '1';
+      const fitTa = () => { growTa.style.height = 'auto'; growTa.style.height = Math.max(112, growTa.scrollHeight + 2) + 'px'; };
+      fitTa();
+      growTa.addEventListener('input', fitTa);
+    }
+  }catch(err){}
 
   const snd1 = document.getElementById('streak-num-d'); if(snd1) snd1.textContent = state.streak;
 
@@ -104099,10 +104194,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
 
 
-// Re-render navigation & current view with all upgrades active!
-
-renderNav();
-
+// Sync theme icon before unified initial boot render
 applyThemeIcon();
 
 // Grill-Me Approved: Cool-down modal/flow & Enter hotkey for sidebar
@@ -104942,15 +105034,72 @@ if (!window._zenBeaconBound) {
   });
 }
 
-if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
-  ensureIdeTasksLoaded().then(function(){
-    render();
-    if(typeof loadAuthAndPrivateProfile === 'function'){ loadAuthAndPrivateProfile(); }
-  });
-} else {
-  render();
-  if(typeof loadAuthAndPrivateProfile === 'function'){ loadAuthAndPrivateProfile(); }
-}
+(function runUnifiedInitialBoot(){
+  const revealApp = function(){
+    try {
+      if(window.__bootRevealFallback){
+        clearTimeout(window.__bootRevealFallback);
+        window.__bootRevealFallback = null;
+      }
+      const rootEl = document.documentElement;
+      if(rootEl){
+        rootEl.classList.remove('is-booting');
+        rootEl.removeAttribute('data-boot-sprint');
+      }
+    } catch(_e){}
+  };
+
+  // 1. Синхронно применяем закэшированный приватный профиль ДО первого кадра
+  if(typeof hydrateCachedPrivateProfileSync === 'function'){
+    hydrateCachedPrivateProfileSync();
+  }
+
+  // 2. Сразу параллельно запрашиваем актуальный auth/profile с сервера
+  if(typeof loadAuthAndPrivateProfile === 'function'){
+    loadAuthAndPrivateProfile();
+  }
+
+  let initialRendered = false;
+  let renderedBeforeTasksReady = false;
+  const doFirstRender = function(){
+    if(initialRendered) return;
+    initialRendered = true;
+    window.__initialBootRenderedOnce = true;
+    if(!window.__IDE_TASKS_READY__) renderedBeforeTasksReady = true;
+    window.__isInitialBootRender = true;
+    try {
+      render();
+    } finally {
+      window.__isInitialBootRender = false;
+    }
+    if(typeof requestAnimationFrame === 'function'){
+      requestAnimationFrame(function(){ requestAnimationFrame(revealApp); });
+    } else {
+      revealApp();
+    }
+  };
+
+  if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
+    const tasksPromise = ensureIdeTasksLoaded();
+    const bootWaitTimeout = new Promise(function(resolve){ setTimeout(resolve, 450); });
+    Promise.race([tasksPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
+    tasksPromise.then(function(){
+      if(renderedBeforeTasksReady && typeof runSilentUiRerender === 'function'){
+        renderedBeforeTasksReady = false;
+        const curH = (typeof location !== 'undefined' && location.hash) ? location.hash : '';
+        if(!document.getElementById('ti-ide-editor') && !document.getElementById('py-skill-editor')){
+          if(curH.indexOf('/practice') === 0 || curH.indexOf('#/practice') === 0 || curH.indexOf('/mock') === 0 || curH.indexOf('#/mock') === 0){
+            runSilentUiRerender();
+          } else if(typeof renderNav === 'function'){
+            renderNav();
+          }
+        }
+      }
+    }).catch(function(){});
+  } else {
+    doFirstRender();
+  }
+})();
 
 
 
