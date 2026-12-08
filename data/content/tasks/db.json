@@ -356,11 +356,11 @@
   },
   {
     "id": 59,
-    "title": "Используйте оконную функцию ROW_NUMBER() с PARTITION BY",
+    "title": "Пронумеруйте заказы внутри каждого пользователя",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите SQL-запрос в переменной <code>sql</code>, вычисляющий порядковый номер каждого заказа внутри пользователя. Из таблицы <code>orders</code> выберите <code>user_id</code>, <code>id</code> и порядковый номер с помощью оконной функции <code>ROW_NUMBER()</code> с партиционированием по пользователю и сортировкой по дате создания (алиас <code>order_rank</code>).</p>",
+    "desc": "<p><strong>Задание:</strong> Напишите SQL-запрос в переменной <code>sql</code> для таблицы <code>orders(id, user_id, created_at)</code>.</p><p class='meta'>Для каждой строки выведите <code>user_id</code>, <code>id</code> и порядковый номер заказа внутри данного пользователя (алиас <code>order_rank</code>), отсортированный по возрастанию даты создания <code>created_at</code> (нумерация начинается с <code>1</code> для каждого нового пользователя).</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at) AS order_rank FROM orders\"\"\"\n",
     "hint": "Шаг 1: Какая оконная функция формирует последовательную нумерацию строк внутри окна?\n\nШаг 2: Как в секции OVER задать группировку по пользователю и упорядочивание по дате создания?\n\nШаг 3: Как присвоить полученному рангу псевдоним order_rank?\n\nШаг 4: Выберите столбцы user_id, id и сохраните запрос в переменную sql.",
@@ -372,9 +372,10 @@
     "aspects": [],
     "explanation": "ROW_NUMBER нумерует строки независимо внутри каждой группы, используя заданный порядок дат. Это удобно для ранжирования заказов пользователя; ошибка — забыть PARTITION BY и получить общий рейтинг.",
     "socraticSteps": [
-      "Где начинается нумерация заново?",
-      "Как определить первый заказ?",
-      "Какая часть окна задаёт порядок?"
+      "Чем оконная функция отличается от `GROUP BY`: сохраняет ли она все исходные строки таблицы?",
+      "Какая оконная функция присваивает строгий порядковый номер `1, 2, 3...` каждой строке окна?",
+      "Какая клауза внутри `OVER (...)` сбрасывает счётчик для каждого `user_id`, а какая задаёт порядок по `created_at`?",
+      "Используйте `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at) AS order_rank` в `SELECT user_id, id, ... FROM orders`."
     ],
     "examples": [
       {
@@ -631,7 +632,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Создайте частичный B-Tree индекс <code>idx_active_users_premium</code> на таблице <code>users</code> по столбцу <code>email</code>. Индекс должен включать только активных пользователей с премиум-подпиской: <code>WHERE is_active = true AND is_premium = true;</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Задайте в переменной <code>sql</code> DDL-команду создания частичного B-Tree индекса <code>idx_active_users_premium</code> на таблице <code>users(id, email, is_active, is_premium)</code> по столбцу <code>email</code>.</p><p class='meta'>Индекс должен покрывать только строки активных пользователей с премиум-подпиской (обе колонки <code>is_active</code> и <code>is_premium</code> истинны), не раздуваясь на остальных строках.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nCREATE INDEX idx_active_users_premium\nON users (email)\nWHERE is_active = true AND is_premium = true;\n'''\n",
     "hint": "Шаг 1: Какая команда начинает создание индекса в PostgreSQL (CREATE INDEX)?\n\nШаг 2: Укажите имя индекса idx_active_users_premium и целевую таблицу users(email).\n\nШаг 3: Как добавить предикат фильтрации `WHERE` для включения только записей с is_active = true AND is_premium = true?\n\nШаг 4: Сохраните SQL в строковую переменную sql.",
@@ -651,18 +652,19 @@
       }
     ],
     "socraticSteps": [
-      "Зачем индексировать всю таблицу `users`, если приложение регулярно ищет только активных премиум-пользователей?",
-      "Как в `CREATE INDEX` задать предикат, ограничивающий набор строк, попадающих в индекс?",
-      "При каком условии планировщик PostgreSQL откажется использовать частичный индекс и уйдёт в `Seq Scan`?"
+      "Зачем ограничивать индекс частью строк, если поиск по `email` в приложении выполняется только среди активных премиум-пользователей?",
+      "Какая клауза в конце `CREATE INDEX ... ON table(col)` превращает обычный B-Tree индекс в частичный (partial index)?",
+      "Какие условия нужно указать в предикате, чтобы индекс включал только активных премиум-пользователей?",
+      "Напишите `CREATE INDEX idx_active_users_premium ON users (email) WHERE is_active = true AND is_premium = true;`."
     ]
   },
   {
     "id": 116,
-    "title": "Реализуйте SqlAlchemyUserRepository с реальной БД",
+    "title": "Реализуйте SQLAlchemy-репозиторий пользователей",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте репозиторий <code>SqlAlchemyUserRepository(IUserRepository)</code> в стиле <strong>SQLAlchemy 2.0</strong>.</p><p class='meta'>Контракт: <code>__init__(self, session)</code> сохраняет сессию; <code>get_by_id(self, user_id: int)</code> строит запрос <code>select(UserModel).where(UserModel.id == user_id)</code> и выполняет его через <code>self.session.scalars(stmt).first()</code> (или <code>scalar(stmt)</code> / <code>execute(stmt).scalar_one_or_none()</code> / <code>get(...)</code>); <code>save(self, user)</code> добавляет объект через <code>self.session.add(user)</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>SqlAlchemyUserRepository(IUserRepository)</code> в стиле <strong>SQLAlchemy 2.0</strong> (без устаревшего <code>session.query()</code>; классы <code>IUserRepository</code> и <code>UserModel</code> уже доступны в области видимости):</p><ul><li><code>__init__(self, session)</code> — сохраняет переданную сессию в <code>self.session</code>;</li><li><code>get_by_id(self, user_id: int)</code> — возвращает найденный объект <code>UserModel</code> или <code>None</code>;</li><li><code>save(self, user)</code> — регистрирует объект в текущей сессии (без вызова <code>commit()</code> — транзакцией управляет внешний слой).</li></ul>",
     "initialCode": "from sqlalchemy import select\n\nclass SqlAlchemyUserRepository(IUserRepository):\n\n    def __init__(self, session):\n        pass\n\n    def get_by_id(self, user_id: int):\n        pass\n\n    def save(self, user):\n        pass",
     "solution": "# Реализуйте SqlAlchemyUserRepository в стиле SQLAlchemy 2.0\nfrom sqlalchemy import select\n\nclass SqlAlchemyUserRepository(IUserRepository):\n    def __init__(self, session):\n        self.session = session\n\n    def get_by_id(self, user_id: int):\n        stmt = select(UserModel).where(UserModel.id == user_id)\n        return self.session.scalars(stmt).first()\n\n    def save(self, user):\n        self.session.add(user)",
     "hint": "Шаг 1: В __init__(self, session) сохрани переданную сессию в self.session = session.\n\nШаг 2: Импортируй select из sqlalchemy и сформируй выражение select(UserModel).where(UserModel.id == user_id).\n\nШаг 3: В get_by_id выполни запрос через self.session.scalars(stmt).first() (или self.session.scalar(stmt)) и верни пользователя или None.\n\nШаг 4: В методе save(self, user) добавь объект в сессию через self.session.add(user).",
@@ -682,9 +684,10 @@
       }
     ],
     "socraticSteps": [
-      "Чем построение запроса через `select(UserModel).where(...)` в SQLAlchemy 2.0 отличается от устаревшего `session.query(UserModel)`?",
-      "Как в `get_by_id` вернуть объект `UserModel` или `None` без лишней распаковки кортежей (`scalars(stmt).first()` vs `execute(stmt)`)?",
-      "Почему метод `save(self, user)` вызывает только `self.session.add(user)` и не делает `commit()` сам — кто отвечает за границы транзакции?"
+      "Чем построение запроса через `select(UserModel).where(...)` отличается от устаревшего `session.query(UserModel)` из 1.x?",
+      "Как извлечь один объект `UserModel` (или `None`) из сессии SQLAlchemy 2.0 без ручной распаковки кортежа строки?",
+      "Почему метод `save(self, user)` должен вызывать только `self.session.add(user)` и не делать `commit()` сам?",
+      "Сохраните `self.session = session`; в `get_by_id` выполните `select(UserModel).where(UserModel.id == user_id)` через `self.session.scalars(stmt).first()` (или `scalar(...)`), а в `save` — `self.session.add(user)`."
     ]
   },
   {
@@ -746,11 +749,11 @@
   },
   {
     "id": 129,
-    "title": "Отфильтруйте группы через HAVING COUNT(orders) > 5",
+    "title": "Отфильтруйте постоянных клиентов по числу заказов",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Сгруппируйте заказы по клиентам (<code>user_id</code>) из таблицы <code>orders</code>. Подсчитайте число заказов с алиасом <code>AS order_count</code>, отфильтруйте группы с более чем 5 заказами через <code>HAVING COUNT(*) &gt; 5</code> и отсортируйте результат по убыванию числа заказов.</p>",
+    "desc": "<p><strong>Задание:</strong> Напишите SQL-запрос в переменной <code>sql</code> для таблицы <code>orders(id, user_id)</code>.</p><p class='meta'>Посчитайте число заказов каждого клиента (столбцы <code>user_id</code> и <code>order_count</code>), оставьте только клиентов, у которых строго больше <code>5</code> заказов, и отсортируйте результат по убыванию числа заказов.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id HAVING COUNT(*) > 5 ORDER BY order_count DESC\"\"\"\n",
     "hint": "Шаг 1: Какая секция группирует строки таблицы по клиенту?\n\nШаг 2: В чём принципиальное различие между `WHERE` (фильтрация строк до агрегации) и `HAVING` (фильтрация агрегированных групп)?\n\nШаг 3: Как отфильтровать только группы, у которых вычисленный счётчик строго больше пяти?\n\nШаг 4: Добавьте сортировку по убыванию количества заказов и сохраните запрос в переменную sql.",
@@ -762,9 +765,10 @@
     "aspects": [],
     "explanation": "HAVING фильтрует уже сформированные группы по их агрегатам. Он оставляет клиентов с числом заказов выше порога; типичная ошибка — поместить условие COUNT в WHERE.",
     "socraticSteps": [
-      "На каком этапе логического выполнения SQL вычисляется `COUNT(*)` — до `WHERE` или после `GROUP BY`?",
-      "Почему условие `COUNT(*) > 5` нельзя поместить в `WHERE` и какая секция SQL фильтрует готовые группы?",
-      "Доступен ли алиас `order_count` из `SELECT` внутри `ORDER BY` и внутри `HAVING` в PostgreSQL?"
+      "На каком этапе выполнения SQL вычисляется число строк в группе — до `WHERE` или после `GROUP BY`?",
+      "Какая секция SQL фильтрует уже сгруппированные агрегаты, когда `WHERE` использовать нельзя?",
+      "Какой алиас нужен второму столбцу в `SELECT` и по какому направлению нужно отсортировать результат?",
+      "Сгруппируйте `orders` по `user_id`, посчитайте `COUNT(*) AS order_count`, отфильтруйте `HAVING COUNT(*) > 5` и добавьте `ORDER BY order_count DESC`."
     ],
     "examples": [
       {
@@ -834,11 +838,11 @@
   },
   {
     "id": 152,
-    "title": "Реализуйте фильтрацию, сортировку и пагинацию в SQLAlchemy 2.0",
+    "title": "Реализуйте пагинацию активных пользователей в SQLAlchemy 2.0",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию пагинации активных пользователей <code>get_active_users_page(session, page: int = 1, page_size: int = 10)</code> в стиле <strong>SQLAlchemy 2.0</strong>.</p><p class='meta'>Постройте запрос <code>select(UserModel).where(UserModel.is_active == True).order_by(UserModel.id).limit(page_size).offset((page - 1) * page_size)</code> и верните <code>list(session.scalars(stmt).all())</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>get_active_users_page(session, page: int = 1, page_size: int = 10)</code> в стиле <strong>SQLAlchemy 2.0</strong> (без устаревшего <code>session.query()</code>).</p><p class='meta'>Функция должна отбирать только активных пользователей (<code>UserModel.is_active == True</code>), сортировать их по возрастанию <code>UserModel.id</code> и возвращать список объектов <code>UserModel</code> для запрошенной страницы (нумерация страниц начинается с <code>1</code>).</p>",
     "initialCode": "from sqlalchemy import select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass UserModel(Base):\n    __tablename__ = \"users\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column()\n    is_active: Mapped[bool] = mapped_column(default=True)\n\ndef get_active_users_page(session, page: int = 1, page_size: int = 10):\n    pass",
     "solution": "# Фильтрация, сортировка и пагинация в SQLAlchemy 2.0\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass UserModel(Base):\n    __tablename__ = \"users\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column()\n    is_active: Mapped[bool] = mapped_column(default=True)\n\ndef get_active_users_page(session, page: int = 1, page_size: int = 10):\n    stmt = (\n        select(UserModel)\n        .where(UserModel.is_active == True)\n        .order_by(UserModel.id)\n        .limit(page_size)\n        .offset((page - 1) * page_size)\n    )\n    return list(session.scalars(stmt).all())",
     "hint": "Шаг 1: Начните с select(UserModel) и отфильтруйте активных пользователей через .where(UserModel.is_active == True).\n\nШаг 2: Задайте детерминированный порядок выборки для пагинации через .order_by(UserModel.id).\n\nШаг 3: Примените .limit(page_size) и .offset((page - 1) * page_size).\n\nШаг 4: Выполните запрос через session.scalars(stmt).all() и верните список.",
@@ -864,9 +868,10 @@
       }
     ],
     "socraticSteps": [
-      "Как построить запрос в стиле SQLAlchemy 2.0 через select().where().order_by().offset().limit()?",
-      "Как вычислить offset по параметрам page и page_size (начиная с page=1)?",
-      "Почему перед offset/limit обязательно нужен детерминированный order_by()?"
+      "Почему перед постраничной выборкой (`limit`/`offset`) обязательно задавать детерминированный `order_by`?",
+      "По какой формуле вычисляется смещение `offset`, если нумерация страниц начинается с `page = 1`?",
+      "Как выполнить `select(UserModel)` через `session` в SQLAlchemy 2.0 и получить плоский список моделей?",
+      "Постройте `stmt = select(UserModel).where(UserModel.is_active == True).order_by(UserModel.id).limit(page_size).offset((page - 1) * page_size)` и верните `list(session.scalars(stmt).all())`."
     ]
   },
   {
@@ -1133,11 +1138,11 @@
   },
   {
     "id": 196,
-    "title": "Профилирование запроса с помощью EXPLAIN ANALYZE",
+    "title": "Профилирование SQL-запроса: фактическое время и буферы",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите команду <code>EXPLAIN</code> с параметрами <code>ANALYZE, BUFFERS, VERBOSE</code> для профилирования запроса <code>SELECT * FROM users WHERE email = 'test@example.com';</code>. Сохраните запрос в строковую переменную <code>sql</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Сохраните в строковую переменную <code>sql</code> команду PostgreSQL для детального профилирования запроса <code>SELECT * FROM users WHERE email = 'test@example.com';</code>.</p><p class='meta'>Команда должна не только показать оценочный план, но и фактически выполнить запрос, вывести статистику попаданий в кэш буферов/ввода-вывода и подробный список выводимых колонок (подробный режим).</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nEXPLAIN (ANALYZE, BUFFERS, VERBOSE)\nSELECT * FROM users\nWHERE email = 'test@example.com';\n'''\n",
     "hint": "Шаг 1: В чём различие между оценочным планом `EXPLAIN` и фактическим выполнением запроса `EXPLAIN` `ANALYZE`?\n\nШаг 2: Какой параметр `EXPLAIN` выводит статистику работы с буферами Shared Buffers (BUFFERS)?\n\nШаг 3: Добавьте флаг VERBOSE для отображения полного списка выводимых столбцов.\n\nШаг 4: Сформируйте команду `EXPLAIN` (ANALYZE, `BUFFERS`, VERBOSE) для целевого запроса.",
@@ -1151,21 +1156,16 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "",
+        "setup": "Профилирование запроса SELECT * FROM users WHERE email = 'test@example.com';",
         "input": "sql",
-        "output": "содержит 'explain'"
-      },
-      {
-        "kind": "var",
-        "setup": "",
-        "input": "sql",
-        "output": "содержит 'analyze'"
+        "output": "Команда EXPLAIN с фактическим выполнением, метриками буферов и подробным выводом"
       }
     ],
     "socraticSteps": [
-      "Чем оценочный `EXPLAIN` отличается от `EXPLAIN ANALYZE`, и почему `UPDATE`/`DELETE` с `ANALYZE` оборачивают в `ROLLBACK`?",
-      "Какие три опции в скобках показывают реальное время, попадания в кэш буферов (`shared hit/read`) и подробный список колонок?",
-      "На какой сигнал в выводе `EXPLAIN ANALYZE` смотреть, если планировщик ошибся с оценкой числа строк на порядок?"
+      "Чем обычный `EXPLAIN` отличается от `EXPLAIN ANALYZE`, и какую опцию нужно добавить, чтобы запрос реально выполнился?",
+      "Какие ещё две опции PostgreSQL выводят статистику кэша/диска (`shared hit/read`) и подробное описание узлов плана?",
+      "Как в PostgreSQL перечислить сразу несколько опций после `EXPLAIN` (в круглых скобках через запятую)?",
+      "Напишите `EXPLAIN (ANALYZE, BUFFERS, VERBOSE) SELECT * FROM users WHERE email = 'test@example.com';`."
     ]
   },
   {
@@ -1436,11 +1436,11 @@
   },
   {
     "id": 230,
-    "title": "Реализуйте контекстный менеджер транзакций с rollback при ошибке",
+    "title": "Реализуйте контекстный менеджер транзакций для DB-API соединения",
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте контекстный менеджер транзакций <code>Transaction(conn)</code>. При штатном выходе из блока <code>with</code> транзакция должна фиксироваться через <code>conn.commit()</code>, а при возникновении любого необработанного исключения — откатываться через <code>conn.rollback()</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте контекстный менеджер <code>Transaction(conn)</code> для соединения БД (например, <code>sqlite3.Connection</code>).</p><p class='meta'>При входе в блок <code>with</code> менеджер возвращает соединение <code>conn</code>; при штатном выходе фиксирует изменения, а при любом исключении откатывает транзакцию, пробрасывая исключение наружу.</p>",
     "initialCode": "class Transaction:\n    def __init__(self, conn):\n        pass\n    def __enter__(self):\n        pass\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        pass\n",
     "solution": "class Transaction:\n    def __init__(self, conn):\n        self.conn = conn\n\n    def __enter__(self):\n        return self.conn\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            self.conn.rollback()\n        else:\n            self.conn.commit()\n",
     "hint": "Шаг 1: Какую сигнатуру имеют специальные методы контекстного менеджера `__enter__(self)` и `__exit__(self, exc_type, exc_val, exc_tb)`?\n\nШаг 2: Что должен делать метод __enter__: начинать транзакцию (например, `self.conn.execute('BEGIN TRANSACTION')` или возвращать само соединение)?\n\nШаг 3: Какое условие в `__exit__` свидетельствует об ошибке (exc_type is not None) и требует вызова `self.conn.rollback()`?\n\nШаг 4: Как в методе `__exit__` зафиксировать изменения `self.conn.commit()` при безаварийном выполнении блока `with`?",
@@ -1452,9 +1452,10 @@
     "aspects": [],
     "explanation": "Контекстный менеджер фиксирует транзакцию при нормальном выходе и откатывает её при исключении. Это единая граница целостности для кода приложения; ошибка — выполнить commit после сбоя или подавить исключение.",
     "socraticSteps": [
-      "Что означает нормальный выход из блока?",
-      "Когда нужен `rollback`?",
-      "Почему исключение должно продолжить распространение?"
+      "Что должен вернуть `__enter__(self)`, чтобы конструкция `with Transaction(conn) as c:` передавала соединение в `c`?",
+      "По какому параметру `__exit__(self, exc_type, exc_val, exc_tb)` определяют, что внутри блока `with` возникла ошибка?",
+      "Почему `__exit__` должен вернуть `None` / `False`, чтобы исключение не потерялось?",
+      "В `__init__` сохраните `self.conn = conn`, в `__enter__` верните `self.conn`, в `__exit__` вызывайте `self.conn.rollback()` при `exc_type is not None`, иначе `self.conn.commit()`."
     ],
     "examples": [
       {
@@ -1473,12 +1474,12 @@
   },
   {
     "id": 324,
-    "title": "Устраните проблему N+1 в SQLAlchemy 2.0 через selectinload",
+    "title": "Устраните проблему N+1 при загрузке авторов и их книг",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>get_authors_with_books(session, min_id: int = 1)</code>, устраняющую проблему N+1 в <strong>SQLAlchemy 2.0</strong>.</p><p class='meta'>Постройте запрос <code>select(Author).where(Author.id >= min_id).options(selectinload(Author.books))</code> и верните список результатов через <code>list(session.scalars(stmt).all())</code> (без устаревшего <code>.query()</code>).</p>",
-    "initialCode": "from sqlalchemy import ForeignKey, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, selectinload\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Author(Base):\n    __tablename__ = \"authors\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column()\n    books: Mapped[list[\"Book\"]] = relationship(back_populates=\"author\")\n\nclass Book(Base):\n    __tablename__ = \"books\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column()\n    author_id: Mapped[int] = mapped_column(ForeignKey(\"authors.id\"))\n    author: Mapped[\"Author\"] = relationship(back_populates=\"books\")\n\ndef get_authors_with_books(session, min_id: int = 1):\n    pass",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>get_authors_with_books(session, min_id: int = 1)</code> в стиле <strong>SQLAlchemy 2.0</strong> (без устаревшего <code>session.query()</code>).</p><p class='meta'>Загрузите всех авторов с <code>Author.id &gt;= min_id</code> вместе с их коллекциями книг <code>Author.books</code> так, чтобы избежать проблемы N+1 при последующем обходе <code>author.books</code> и не раздувать выборку дублированием родительских строк через JOIN (жадная подгрузка коллекции отдельным IN-запросом). Верните список объектов <code>Author</code>.</p>",
+    "initialCode": "from sqlalchemy import ForeignKey, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, selectinload\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Author(Base):\n    __tablename__ = 'authors'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column()\n    books: Mapped[list['Book']] = relationship(back_populates='author')\n\nclass Book(Base):\n    __tablename__ = 'books'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column()\n    author_id: Mapped[int] = mapped_column(ForeignKey('authors.id'))\n    author: Mapped['Author'] = relationship(back_populates='books')\n\ndef get_authors_with_books(session, min_id: int = 1):\n    pass\n",
     "solution": "# Устранение N+1 в SQLAlchemy 2.0 через selectinload\nfrom sqlalchemy import ForeignKey, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, selectinload\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Author(Base):\n    __tablename__ = \"authors\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column()\n    books: Mapped[list[\"Book\"]] = relationship(back_populates=\"author\")\n\nclass Book(Base):\n    __tablename__ = \"books\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column()\n    author_id: Mapped[int] = mapped_column(ForeignKey(\"authors.id\"))\n    author: Mapped[\"Author\"] = relationship(back_populates=\"books\")\n\ndef get_authors_with_books(session, min_id: int = 1):\n    stmt = (\n        select(Author)\n        .where(Author.id >= min_id)\n        .options(selectinload(Author.books))\n    )\n    return list(session.scalars(stmt).all())",
     "hint": "Шаг 1: Сформируйте запрос через `select(Author)` и добавьте фильтр .where(Author.id >= min_id).\n\nШаг 2: Чтобы избежать N+1 при обращении к `author.books`, подключите жадную загрузку через .options(selectinload(Author.books)).\n\nШаг 3: Выполните запрос через session.scalars(stmt).all() и верните результат как list(...).",
     "tests": "import ast as _ast\n_tree_324 = _ast.parse(__USER_CODE__)\nassert \"get_authors_with_books\" in globals() and callable(get_authors_with_books), \"Функция get_authors_with_books() должна быть определена\"\n_fn_324 = [n for n in _ast.walk(_tree_324) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"get_authors_with_books\"]\nassert _fn_324 and not (len(_fn_324[0].body) == 1 and isinstance(_fn_324[0].body[0], _ast.Pass)), \"Реализуйте тело функции get_authors_with_books()\"\nassert not any(isinstance(n, _ast.Attribute) and n.attr == \"query\" for n in _ast.walk(_tree_324)), \"Используйте select() вместо устаревшего .query()\"\nassert any(isinstance(n, _ast.Name) and n.id == \"selectinload\" for n in _ast.walk(_fn_324[0])), \"В функции должен использоваться selectinload\"\nclass _SpyScalarRes324:\n    def __init__(self, items): self._items = items\n    def all(self): return list(self._items)\nclass _SpySession324:\n    def __init__(self, authors): self._authors = authors; self.stmts = []\n    def scalars(self, stmt, *a, **kw):\n        self.stmts.append(stmt)\n        if hasattr(stmt, \"_where\"):\n            rows = [r for r in self._authors if all(p(r) for p in stmt._where)]\n        else:\n            params = stmt.compile().params\n            _min_v = next(iter(params.values()), 1)\n            rows = [r for r in self._authors if r.id >= _min_v]\n        return _SpyScalarRes324(rows)\n    def execute(self, stmt, *a, **kw):\n        return self.scalars(stmt, *a, **kw)\n_a1 = Author(id=1, name=\"Alice\"); _a2 = Author(id=2, name=\"Bob\")\n_spy324 = _SpySession324([_a1, _a2])\n_res = get_authors_with_books(_spy324, min_id=2)\nassert len(_spy324.stmts) == 1, \"Функция должна выполнить запрос через session.scalars(stmt)\"\n_st = _spy324.stmts[0]\nif hasattr(_st, \"_options\"):\n    assert any(isinstance(opt, tuple) and opt[0] == \"selectinload\" for opt in _st._options), \"В .options() должен быть передан selectinload(Author.books)\"\nelse:\n    assert len(getattr(_st, \"_with_options\", ())) >= 1, \"В .options() должен быть передан selectinload(Author.books)\"\nassert [x.id for x in _res] == [2], f\"Ожидался автор с id=2, получено {[x.id for x in _res]}\"\n",
@@ -1503,18 +1504,19 @@
       }
     ],
     "socraticSteps": [
-      "Почему чтение `author.books` в цикле порождает `N+1` запросов, и чем `selectinload` лучше `joinedload` для связи `one-to-many`?",
-      "Чем `session.scalars(stmt)` удобнее `session.execute(stmt)` при выборке одной ORM-модели?",
-      "Какая ошибка возникнет в `AsyncSession`, если не загрузить связь явно и обратиться к `author.books` в коде?"
+      "Почему обращение к `author.books` в цикле без опций загрузки порождает N+1 SQL-запросов (а в `AsyncSession` вообще падает)?",
+      "Какая стратегия жадной загрузки (`selectinload` vs `joinedload`) предпочтительна для связи `one-to-many` (`Author.books`)?",
+      "Какой метод объекта `select(Author)` принимает опцию жадной загрузки, и чем `session.scalars(stmt)` удобнее `session.execute(stmt)`?",
+      "Соберите `stmt = select(Author).where(Author.id >= min_id).options(selectinload(Author.books))` и верните `list(session.scalars(stmt).all())`."
     ]
   },
   {
     "id": 328,
-    "title": "Напишите миграцию Alembic: upgrade() и симметричный downgrade()",
+    "title": "Напишите обратимую миграцию Alembic (upgrade и downgrade)",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функции миграции <code>upgrade()</code> и <code>downgrade()</code> в <strong>Alembic</strong>.</p><p class='meta'>В <code>upgrade()</code> добавьте в таблицу <code>\"users\"</code> колонку <code>is_verified</code> (<code>sa.Boolean()</code>, <code>server_default=\"false\"</code>, <code>nullable=False</code>) через <code>op.add_column(...)</code> и создайте индекс <code>\"idx_users_is_verified\"</code> через <code>op.create_index(...)</code>. В <code>downgrade()</code> выполните откат в строго обратном порядке: <code>op.drop_index(...)</code> ➔ <code>op.drop_column(...)</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функции миграции <code>upgrade()</code> и <code>downgrade()</code> в <strong>Alembic</strong> (модули <code>op</code> и <code>sa</code> уже импортированы):</p><ul><li>в <code>upgrade()</code> добавьте в существующую таблицу <code>'users'</code> обязательную (<code>nullable=False</code>) булеву колонку <code>'is_verified'</code> со значением по умолчанию на стороне БД <code>'false'</code> и создайте по ней индекс <code>'idx_users_is_verified'</code>;</li><li>в <code>downgrade()</code> полностью и безопасно откатите изменения этой миграции.</li></ul>",
     "initialCode": "from alembic import op\nimport sqlalchemy as sa\n\ndef upgrade() -> None:\n    pass\n\ndef downgrade() -> None:\n    pass",
     "solution": "# Миграция Alembic: upgrade() и симметричный downgrade()\nfrom alembic import op\nimport sqlalchemy as sa\n\ndef upgrade() -> None:\n    op.add_column(\n        \"users\",\n        sa.Column(\"is_verified\", sa.Boolean(), server_default=\"false\", nullable=False),\n    )\n    op.create_index(\"idx_users_is_verified\", \"users\", [\"is_verified\"])\n\ndef downgrade() -> None:\n    op.drop_index(\"idx_users_is_verified\", table_name=\"users\")\n    op.drop_column(\"users\", \"is_verified\")",
     "hint": "Шаг 1: В `upgrade()` сначала добавьте колонку через op.add_column(\"users\", sa.Column(\"is_verified\", `sa.Boolean()`, server_default=\"false\", nullable=False)).\n\nШаг 2: Затем в `upgrade()` создайте индекс на новую колонку вызовом op.create_index(\"idx_users_is_verified\", \"users\", [\"is_verified\"]).\n\nШаг 3: В `downgrade()` откатывайте изменения в строго обратном порядке: сначала `op.drop_index(\"idx_users_is_verified\", table_name=\"users\")`, затем op.drop_column(\"users\", \"is_verified\").",
@@ -1528,24 +1530,25 @@
     "examples": [
       {
         "kind": "legacy",
-        "setup": "",
-        "input": "upgrade() / downgrade()",
-        "output": "add_column → create_index | drop_index → drop_column"
+        "setup": "Таблица users",
+        "input": "upgrade() -> downgrade()",
+        "output": "Колонка is_verified и индекс idx_users_is_verified созданы и корректно откатываются"
       }
     ],
     "socraticSteps": [
-      "В каком порядке нужно выполнять операции в `downgrade()`, если `upgrade()` сначала добавил колонку, а затем создал индекс по ней?",
-      "Зачем при добавлении `NOT NULL`-колонки в существующую таблицу обязательно указывать `server_default`?",
-      "Почему в `op.drop_index` полезно явно указывать `table_name`?"
+      "Зачем при добавлении `NOT NULL`-колонки в существующую таблицу нужно задавать `server_default` (а не только Python-дефолт в модели)?",
+      "Какие методы модуля `alembic.op` добавляют/удаляют колонку и создают/удаляют индекс?",
+      "В каком порядке должны выполняться операции в `downgrade()`, если `upgrade()` сначала создал колонку, а затем индекс по ней?",
+      "В `upgrade` вызовите `op.add_column('users', sa.Column('is_verified', sa.Boolean(), server_default='false', nullable=False))` и `op.create_index('idx_users_is_verified', 'users', ['is_verified'])`; в `downgrade` — сначала `op.drop_index(...)`, затем `op.drop_column(...)`."
     ]
   },
   {
     "id": 342,
-    "title": "Опишите связанные модели Author и Book в стиле SQLAlchemy 2.0",
+    "title": "Опишите связанные ORM-модели Author и Book в стиле SQLAlchemy 2.0",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Опишите связанные модели <code>Author</code> и <code>Book</code> в декларативном стиле <strong>SQLAlchemy 2.0</strong>.</p><p class='meta'>Унаследуйте <code>Base</code> от <code>DeclarativeBase</code>. В <code>Author</code> (таблица <code>\"authors\"</code>) объявите <code>id: Mapped[int]</code> (PK), <code>name: Mapped[str]</code> и связь <code>books: Mapped[list[\"Book\"]] = relationship(back_populates=\"author\")</code>. В <code>Book</code> (таблица <code>\"books\"</code>) объявите <code>id: Mapped[int]</code> (PK), <code>title: Mapped[str]</code>, <code>author_id: Mapped[int] = mapped_column(ForeignKey(\"authors.id\"))</code> и <code>author: Mapped[\"Author\"] = relationship(back_populates=\"books\")</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Опишите модели <code>Author</code> (таблица <code>'authors'</code>) и <code>Book</code> (таблица <code>'books'</code>) со связью «один автор — много книг» в современном декларативном стиле <strong>SQLAlchemy 2.0</strong> (без устаревших <code>Column</code> и <code>declarative_base</code>):</p><ul><li><code>Author</code>: первичный ключ <code>id</code> (<code>int</code>), <code>name</code> (<code>str</code>) и коллекция связанных книг <code>books</code>;</li><li><code>Book</code>: первичный ключ <code>id</code> (<code>int</code>), <code>title</code> (<code>str</code>), внешний ключ <code>author_id</code> (<code>int</code>) на <code>authors.id</code> и ссылка на автора <code>author</code>.</li></ul><p class='meta'>Связь между <code>Author.books</code> и <code>Book.author</code> должна быть двусторонней.</p>",
     "initialCode": "from sqlalchemy import ForeignKey, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Author(Base):\n    __tablename__ = \"authors\"\n    pass\n\nclass Book(Base):\n    __tablename__ = \"books\"\n    pass",
     "solution": "# Опишите связанные модели Author и Book в стиле SQLAlchemy 2.0\nfrom sqlalchemy import ForeignKey, String\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Author(Base):\n    __tablename__ = \"authors\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(100))\n    books: Mapped[list[\"Book\"]] = relationship(back_populates=\"author\")\n\nclass Book(Base):\n    __tablename__ = \"books\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(200))\n    author_id: Mapped[int] = mapped_column(ForeignKey(\"authors.id\"))\n    author: Mapped[\"Author\"] = relationship(back_populates=\"books\")",
     "hint": "Шаг 1: Класс Base уже унаследован от DeclarativeBase — используйте его как базовый класс для Author и Book, без устаревшего declarative_base().\n\nШаг 2: Для каждой колонки задайте аннотацию `Mapped`[...] и присвойте `mapped_column(...)`, указав `primary_key=True` для id и `String(...)` для строковых полей.\n\nШаг 3: В модели Book свяжите author_id с таблицей авторов через mapped_column(ForeignKey(\"`authors.id`\")).\n\nШаг 4: Объявите двустороннюю связь `relationship(back_populates=...)` в обоих классах: books у Author и author у Book.",
@@ -1571,9 +1574,10 @@
       }
     ],
     "socraticSteps": [
-      "Как в SQLAlchemy 2.0 описываются колонки и первичный ключ через `Mapped[...]` и `mapped_column(...)` вместо `Column(...)`?",
-      "На какой из двух таблиц (`authors` или `books`) должен стоять `ForeignKey` при связи «один автор — много книг»?",
-      "Зачем в обеих моделях указывать симметричный `back_populates` внутри `relationship(...)`?"
+      "Как в SQLAlchemy 2.0 описывают типизированные колонки с помощью аннотаций `Mapped[...]` и `mapped_column(...)`?",
+      "На какой из двух таблиц (`authors` или `books`) ставится `ForeignKey('authors.id')` при связи один-ко-многим?",
+      "Какой параметр `relationship(...)` связывает `Author.books` и `Book.author` в двустороннюю связь?",
+      "Объявите `id: Mapped[int] = mapped_column(primary_key=True)`, `books: Mapped[list['Book']] = relationship(back_populates='author')` в `Author`, а в `Book` — `author_id` с `ForeignKey('authors.id')` и `author: Mapped['Author'] = relationship(back_populates='books')`."
     ]
   },
   {
@@ -1669,11 +1673,11 @@
   },
   {
     "id": 503,
-    "title": "Исправьте перепутанные условия в WHERE и HAVING для отчёта по продажам",
+    "title": "Почините фильтрацию в отчёте выручки по категориям",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> В переменной <code>sql</code> приведён сломанный запрос отчёта по категориям товаров: разработчик поставил агрегатную функцию <code>SUM(amount)</code> внутрь <code>WHERE</code>, а построчный фильтр по статусу заказа <code>status = 'paid'</code> — в <code>HAVING</code>.</p><p class=\"meta\">Почините запрос: отберите только оплаченные заказы (<code>status = 'paid'</code>) за 2026 год (<code>order_date &gt;= '2026-01-01'</code>), сгруппируйте по <code>category</code>, оставьте категории с общей выручкой <code>SUM(amount) &gt;= 1000</code> и отсортируйте по <code>total_amount DESC, category ASC</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Запрос в переменной <code>sql</code> падает с ошибкой при выполнении.</p><p class='meta'>Почините запрос так, чтобы он отбирал только оплаченные заказы (<code>status = 'paid'</code>) за 2026 год (<code>order_date &gt;= '2026-01-01'</code>), группировал их по <code>category</code>, оставлял только категории с суммарной выручкой не менее <code>1000</code> и возвращал столбцы <code>category, total_amount</code> с сортировкой <code>total_amount DESC, category ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\nSELECT category, SUM(amount) AS total_amount\nFROM sales\nWHERE SUM(amount) >= 1000\nGROUP BY category\nHAVING status = 'paid' AND order_date >= '2026-01-01'\nORDER BY total_amount DESC, category ASC;\n\"\"\"",
     "solution": "sql = \"\"\"\nSELECT category, SUM(amount) AS total_amount\nFROM sales\nWHERE status = 'paid' AND order_date >= '2026-01-01'\nGROUP BY category\nHAVING SUM(amount) >= 1000\nORDER BY total_amount DESC, category ASC;\n\"\"\"",
     "hint": "Шаг 1: Почему СУБД запрещает вызывать SUM(amount) внутри WHERE?\n\nШаг 2: Перенесите построчные условия по status и order_date в WHERE, чтобы они отработали до группировки.\n\nШаг 3: Условие на агрегат SUM(amount) >= 1000 перенесите в HAVING после GROUP BY category.",
@@ -1697,18 +1701,19 @@
       }
     ],
     "socraticSteps": [
-      "На каком этапе выполнения запроса работает WHERE, а на каком — HAVING?",
-      "Почему агрегатную функцию SUM() нельзя использовать внутри WHERE?",
-      "Какие условия должны остаться в WHERE, чтобы отсечь лишние строки до группировки?"
+      "На каком этапе логического выполнения SQL применяется `WHERE`, а на каком — `HAVING`?",
+      "Почему агрегатную функцию `SUM(amount)` нельзя использовать внутри `WHERE`?",
+      "Какие условия относятся к отдельным строкам таблицы `sales` и должны сработать ДО группировки?",
+      "Перенесите построчный фильтр `status = 'paid' AND order_date >= '2026-01-01'` в `WHERE`, а условие по агрегату `SUM(amount) >= 1000` — в `HAVING`."
     ]
   },
   {
     "id": 504,
-    "title": "Сохраните пользователей без оплаченных заказов в LEFT JOIN",
+    "title": "Почините потерю пользователей без оплаченных заказов",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Запрос в <code>initialCode</code> должен выводить <strong>всех пользователей</strong> и сумму их оплаченных заказов (<code>status = 'paid'</code>), включая тех, у кого оплаченных заказов нет (для них сумма должна быть <code>0</code>). Однако из-за фильтра в <code>WHERE</code> такие пользователи пропадают.</p><p class=\"meta\">Исправьте запрос, перенеся условие по правой таблице в корректное место, и верните <code>u.id, u.name, COALESCE(SUM(o.amount), 0) AS paid_total</code>, отсортировав по <code>u.id ASC</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Запрос в редакторе должен выводить <strong>всех пользователей</strong> таблицы <code>users(id, name)</code> и сумму их оплаченных заказов (<code>status = 'paid'</code>) из <code>orders(id, user_id, amount, status)</code> — для пользователей без оплаченных заказов сумма должна быть <code>0</code>.</p><p class='meta'>Сейчас пользователи без оплаченных заказов пропадают из выборки. Найдите причину и почините запрос, сохранив столбцы <code>id, name, paid_total</code> и сортировку <code>u.id ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\nSELECT u.id, u.name, COALESCE(SUM(o.amount), 0) AS paid_total\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nWHERE o.status = 'paid'\nGROUP BY u.id, u.name\nORDER BY u.id ASC;\n\"\"\"",
     "solution": "sql = \"\"\"\nSELECT u.id, u.name, COALESCE(SUM(o.amount), 0) AS paid_total\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'\nGROUP BY u.id, u.name\nORDER BY u.id ASC;\n\"\"\"",
     "hint": "Шаг 1: Что подставляется в столбцы таблицы orders для пользователя, у которого нет заказов при `LEFT JOIN`?\n\nШаг 2: Условие `WHERE` `o.status` = 'paid' отбрасывает строки, где `o.status` равен `NULL`, превращая `LEFT JOIN` в INNER JOIN.\n\nШаг 3: Перенесите фильтр `o.status` = 'paid' внутрь секции ON, чтобы отсечь неоплаченные заказы до соединения, сохранив всех пользователей.",
@@ -1732,9 +1737,10 @@
       }
     ],
     "socraticSteps": [
-      "Какое значение оказывается в колонке `o.status` после `LEFT JOIN` для пользователя, у которого нет оплаченных заказов?",
-      "Почему фильтр `WHERE o.status = 'paid'` незаметно превращает `LEFT JOIN` в `INNER JOIN`?",
-      "Куда нужно перенести фильтр правой таблицы, чтобы сохранить всех пользователей слева и превратить `NULL` суммы в `0`?"
+      "Какое значение оказывается в колонке `o.status` после `LEFT JOIN` для пользователя, у которого нет заказов?",
+      "Почему условие `WHERE o.status = 'paid'` отбрасывает `NULL`-строки и фактически превращает `LEFT JOIN` в `INNER JOIN`?",
+      "Куда нужно перенести фильтр правой таблицы, чтобы строки левой таблицы `users` сохранялись даже при отсутствии совпадений?",
+      "Уберите `WHERE o.status = 'paid'` и добавьте `AND o.status = 'paid'` прямо в условие `ON` блока `LEFT JOIN`."
     ]
   },
   {
@@ -1829,11 +1835,11 @@
   },
   {
     "id": 508,
-    "title": "Найдите товары без продаж за период через Anti-Join",
+    "title": "Найдите активные товары без продаж в 2026 году",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите SQL-запрос в переменной <code>sql</code>, который находит все активные товары (<code>is_active = 1</code>) из таблицы <code>products(id INT, sku TEXT, is_active INT)</code>, которые <strong>не продавались в 2026 году</strong> (в таблице <code>order_items(id INT, product_id INT, sold_at TEXT)</code> нет записей с <code>sold_at &gt;= '2026-01-01'</code>).</p><p class=\"meta\">Используйте паттерн <code>LEFT JOIN ... WHERE ... IS NULL</code> (обратите внимание: фильтр по дате <code>sold_at</code> должен стоять в <code>ON</code>, чтобы товары с продажами только в 2025 году тоже попали в результат). Верните <code>p.id, p.sku</code>, отсортировав по <code>p.id ASC</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Напишите SQL-запрос в переменной <code>sql</code> для таблиц <code>products(id INT, sku TEXT, is_active INT)</code> и <code>order_items(id INT, product_id INT, sold_at TEXT)</code>.</p><p class='meta'>Найдите все активные товары (<code>is_active = 1</code>), которые <strong>не продавались начиная с 2026-01-01</strong> (товары с продажами только в 2025 году должны попасть в результат). Решите задачу через <code>LEFT JOIN</code> (без подзапросов), верните <code>id, sku</code> с сортировкой по <code>id ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"\nSELECT p.id, p.sku\nFROM products p\nLEFT JOIN order_items oi\n    ON oi.product_id = p.id AND oi.sold_at >= '2026-01-01'\nWHERE p.is_active = 1\n  AND oi.id IS NULL\nORDER BY p.id ASC;\n\"\"\"",
     "hint": "Шаг 1: Если просто сделать LEFT JOIN по product_id и фильтровать дату в WHERE, вы потеряете товары, которые продавались только в 2025 году.\n\nШаг 2: Условие oi.sold_at >= '2026-01-01' поместите внутрь ON, а p.is_active = 1 оставьте в WHERE.\n\nШаг 3: Добавьте в WHERE проверку oi.id IS NULL, чтобы оставить только товары без совпадений за 2026 год.",
@@ -1857,9 +1863,10 @@
       }
     ],
     "socraticSteps": [
-      "Как через LEFT JOIN оставить только товары без совпадений в таблице продаж?",
-      "Почему фильтр по периоду продаж нужно ставить в условие ON, а не в WHERE?",
-      "Как условие WHERE sales.id IS NULL отбирает непроданные товары?"
+      "Какой паттерн с `LEFT JOIN` позволяет оставить только те строки левой таблицы, для которых не нашлось пары справа?",
+      "Что случится с товарами, продававшимися только в 2025 году, если поставить фильтр по дате `sold_at >= '2026-01-01'` в секцию `WHERE`?",
+      "Куда нужно поместить условие по дате правой таблицы, чтобы к товару подклеивались только продажи за 2026 год?",
+      "Соедините `products p` с `order_items oi` по `oi.product_id = p.id AND oi.sold_at >= '2026-01-01'`, а в `WHERE` проверьте `p.is_active = 1 AND oi.id IS NULL`."
     ]
   },
   {
@@ -1954,11 +1961,11 @@
   },
   {
     "id": 512,
-    "title": "Выполните миграцию таблицы заказов через ALTER TABLE без потери данных",
+    "title": "Мигрируйте таблицу заказов без потери накопленных данных",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> В базе данных уже существует таблица <code>orders(id INT PRIMARY KEY, user_id INT, title TEXT, amount INT)</code> с накопленными строками.</p><p class=\"meta\">Напишите скрипт миграции в переменной <code>sql</code> (без пересоздания таблицы!), который:</p><ol><li>Переименовывает столбец <code>title</code> в <code>description</code>;</li><li>Добавляет обязательный столбец <code>currency TEXT NOT NULL DEFAULT 'USD'</code>;</li><li>Создаёт индекс <code>idx_orders_user_id</code> по столбцу <code>user_id</code>.</li></ol>",
+    "desc": "<p><strong>Задание:</strong> В базе данных уже существует таблица <code>orders(id INT PRIMARY KEY, user_id INT, title TEXT, amount INT)</code> с реальными строками.</p><p class='meta'>Напишите SQL-миграцию в переменной <code>sql</code> (без пересоздания таблицы и без потери существующих строк), которая:</p><ol><li>переименовывает столбец <code>title</code> в <code>description</code>;</li><li>добавляет обязательный (<code>NOT NULL</code>) текстовый столбец <code>currency</code> со значением по умолчанию <code>'USD'</code> для существующих и новых строк;</li><li>создаёт индекс <code>idx_orders_user_id</code> по столбцу <code>user_id</code>.</li></ol>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"\nALTER TABLE orders RENAME COLUMN title TO description;\nALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD';\nCREATE INDEX idx_orders_user_id ON orders(user_id);\n\"\"\"",
     "hint": "Шаг 1: Используйте ALTER TABLE orders RENAME COLUMN ... TO ..., чтобы переименовать столбец без копирования таблицы.\n\nШаг 2: Чтобы добавить NOT `NULL` столбец в непустую таблицу, обязательно укажите константный DEFAULT.\n\nШаг 3: Создайте индекс командой CREATE INDEX idx_orders_user_id ON orders(user_id).",
@@ -1982,9 +1989,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему в продакшене нельзя переименовать колонку через `DROP TABLE` + `CREATE TABLE`, и какая DDL-команда делает это без потери данных?",
-      "Почему добавление `NOT NULL`-колонки без `DEFAULT` упадёт на непустой таблице?",
-      "Как провести переименование колонки вообще без даунтайма, если старые инстансы сервиса ещё читают прежнее имя?"
+      "Какая DDL-команда позволяет изменить структуру существующей таблицы без `DROP TABLE` и потери данных?",
+      "Почему добавление `NOT NULL`-столбца `currency` без `DEFAULT 'USD'` упадёт на таблице, где уже есть строки?",
+      "Каким синтаксисом `ALTER TABLE` переименовать колонку и добавить новую колонку?",
+      "Выполните три команды: `ALTER TABLE orders RENAME COLUMN title TO description;`, `ALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD';` и `CREATE INDEX idx_orders_user_id ON orders(user_id);`."
     ]
   },
   {
@@ -2019,11 +2027,11 @@
   },
   {
     "id": 514,
-    "title": "Реализуйте условный UPSERT остатков товара по версии времени",
+    "title": "Идемпотентный UPSERT остатков товара с защитой от устаревших событий",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> При синхронизации склада события могут приходить не по порядку. Напишите SQL-запрос в переменной <code>sql</code> с позиционными параметрами <code>(?, ?, ?)</code> для таблицы <code>inventory(sku TEXT PRIMARY KEY, qty INT NOT NULL, updated_at TEXT NOT NULL)</code>.</p><p class=\"meta\">Запрос должен вставлять новую строку или при конфликте по <code>sku</code> обновлять <code>qty</code> и <code>updated_at</code> <strong>только если</strong> входящее значение <code>excluded.updated_at &gt; inventory.updated_at</code> (устаревшие события игнорируются).</p>",
+    "desc": "<p><strong>Задание:</strong> При синхронизации склада события могут приходить не по порядку. Напишите SQL-запрос в переменной <code>sql</code> с позиционными параметрами <code>(?, ?, ?)</code> для таблицы <code>inventory(sku TEXT PRIMARY KEY, qty INT NOT NULL, updated_at TEXT NOT NULL)</code>.</p><p class='meta'>Запрос должен вставлять новую запись, а если товар с таким <code>sku</code> уже есть — обновлять <code>qty</code> и <code>updated_at</code> <strong>только если</strong> входящая метка времени строго новее сохранённой в таблице (более старые события должны игнорироваться).</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"\nINSERT INTO inventory (sku, qty, updated_at)\nVALUES (?, ?, ?)\nON CONFLICT(sku) DO UPDATE SET\n    qty = excluded.qty,\n    updated_at = excluded.updated_at\nWHERE excluded.updated_at > inventory.updated_at;\n\"\"\"",
     "hint": "Шаг 1: Используйте INSERT INTO inventory (sku, qty, updated_at) VALUES (?, ?, ?) ON CONFLICT(sku) DO UPDATE SET ...\n\nШаг 2: Новые значения из вставляемой строки доступны через специальную таблицу excluded.\n\nШаг 3: Добавьте секцию WHERE excluded.updated_at > inventory.updated_at в конце DO UPDATE, чтобы отсечь запоздавшие события.",
@@ -2047,9 +2055,10 @@
       }
     ],
     "socraticSteps": [
-      "Какая конструкция SQL обновляет строку при конфликте уникального ключа?",
-      "Как сослаться на входящие значения в блоке DO UPDATE SET (excluded)?",
-      "Какое условие WHERE в DO UPDATE не даст старому событию перезаписать более новую версию?"
+      "Какая конструкция SQL (PostgreSQL/SQLite) позволяет вставить строку или обновить существующую при конфликте первичного ключа?",
+      "Как внутри ветки `DO UPDATE SET` обратиться к значениям, которые не удалось вставить из-за конфликта?",
+      "Куда в `ON CONFLICT ... DO UPDATE` добавить условие сравнения новой и старой даты, чтобы устаревшее событие не затёрло свежие данные?",
+      "Напишите `INSERT INTO inventory (sku, qty, updated_at) VALUES (?, ?, ?) ON CONFLICT(sku) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at WHERE excluded.updated_at > inventory.updated_at;`."
     ]
   },
   {
@@ -2114,11 +2123,11 @@
   },
   {
     "id": 517,
-    "title": "Исправьте ловушку NOT IN с NULL при поиске свободных сотрудников",
+    "title": "Почините поиск свободных сотрудников без задач",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Запрос в <code>initialCode</code> должен находить всех сотрудников из <code>employees(id INT, name TEXT)</code>, которые <strong>не назначены</strong> ни на одну задачу в таблице <code>tasks(id INT, assignee_id INT)</code>. Однако в таблице <code>tasks</code> есть нераспределённые задачи с <code>assignee_id = NULL</code>, из-за чего запрос возвращает <code>0</code> строк!</p><p class=\"meta\">Перепишите запрос на безопасный <code>NOT EXISTS</code> и верните <code>e.id, e.name</code> с сортировкой по <code>e.id ASC</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Запрос в редакторе должен находить сотрудников из <code>employees(id INT, name TEXT)</code>, на которых не назначена ни одна задача в <code>tasks(id INT, assignee_id INT)</code>.</p><p class='meta'>В реальной базе запрос неожиданно возвращает <code>0</code> строк, хотя свободные сотрудники точно есть. Найдите причину и перепишите запрос через безопасный <code>EXISTS</code>-подзапрос (без <code>NOT IN</code>), вернув <code>id, name</code> с сортировкой <code>id ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\nSELECT id, name\nFROM employees\nWHERE id NOT IN (SELECT assignee_id FROM tasks)\nORDER BY id ASC;\n\"\"\"",
     "solution": "sql = \"\"\"\nSELECT e.id, e.name\nFROM employees e\nWHERE NOT EXISTS (\n    SELECT 1 FROM tasks t WHERE t.assignee_id = e.id\n)\nORDER BY e.id ASC;\n\"\"\"",
     "hint": "Шаг 1: Выражение id `NOT IN` (1, NULL) эквивалентно id != 1 AND id != `NULL`, что всегда даёт UNKNOWN и обнуляет выборку.\n\nШаг 2: Замените `NOT IN` на коррелированный подзапрос `NOT EXISTS` (SELECT 1 `FROM` tasks t `WHERE` `t.assignee_id` = e.id).\n\nШаг 3: `NOT EXISTS` проверяет только факт существования совпавшей строки, поэтому `NULL` в соседних строках ему не мешает.",
@@ -2142,9 +2151,10 @@
       }
     ],
     "socraticSteps": [
-      "Что вернёт сравнение `id != NULL` в трёхзначной логике SQL (`TRUE`, `FALSE` или `UNKNOWN`)?",
-      "Почему наличие хотя бы одного `NULL` в подзапросе заставляет `WHERE id NOT IN (...)` вернуть 0 строк?",
-      "Почему коррелированный `NOT EXISTS` не ломается от `NULL` в соседних строках таблицы `tasks`?"
+      "Какое значение в трёхзначной логике SQL возвращает сравнение `id != NULL` — `TRUE`, `FALSE` или `UNKNOWN`?",
+      "Почему единственная нераспределённая задача с `assignee_id IS NULL` заставляет весь предикат `WHERE id NOT IN (...)` отфильтровать всех сотрудников?",
+      "Как коррелированный `NOT EXISTS` ведёт себя, когда в таблице `tasks` встречаются строки с `assignee_id IS NULL`?",
+      "Замените `WHERE id NOT IN (...)` на `WHERE NOT EXISTS (SELECT 1 FROM tasks t WHERE t.assignee_id = e.id)`."
     ]
   },
   {
@@ -2179,11 +2189,11 @@
   },
   {
     "id": 519,
-    "title": "Рассчитайте воронку заказов по каналам через многошаговый CTE и NULLIF",
+    "title": "Рассчитайте воронку конверсии заказов по каналам трафика",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите многошаговый CTE-запрос в переменной <code>sql</code> для расчёта конверсии визитов в оплаченные заказы по каждому каналу трафика из таблиц <code>visits(id INT, user_id INT, channel TEXT)</code> и <code>orders(id INT, user_id INT, status TEXT)</code>.</p><p class=\"meta\">Шаги пайплайна:</p><ol><li>В первом CTE посчитайте по каждому <code>channel</code> число уникальных посетителей <code>visitors_cnt = COUNT(DISTINCT user_id)</code>;</li><li>Во втором CTE посчитайте по каждому <code>channel</code> число уникальных пользователей, у которых есть хотя бы один оплаченный заказ (<code>status = 'paid'</code>) — <code>buyers_cnt</code>;</li><li>В финальном SELECT верните <code>channel, visitors_cnt, buyers_cnt, ROUND(COALESCE(buyers_cnt * 100.0 / NULLIF(visitors_cnt, 0), 0.0), 2) AS conv_pct</code>, отсортировав по <code>conv_pct DESC, channel ASC</code>.</li></ol>",
+    "desc": "<p><strong>Задание:</strong> Напишите многошаговый SQL-запрос с использованием CTE (<code>WITH</code>) в переменной <code>sql</code> по таблицам <code>visits(id INT, user_id INT, channel TEXT)</code> и <code>orders(id INT, user_id INT, status TEXT)</code>.</p><p class='meta'>Для каждого канала трафика рассчитайте:</p><ul><li><code>channel</code> — название канала;</li><li><code>visitors_cnt</code> — число уникальных посетителей канала;</li><li><code>buyers_cnt</code> — число уникальных пользователей канала, у которых есть хотя бы один оплаченный заказ (<code>status = 'paid'</code>), или <code>0</code> если их нет;</li><li><code>conv_pct</code> — конверсия в процентах (округлённая до 2 знаков, с защитой от деления на ноль через <code>NULLIF</code>).</li></ul><p class='meta'>Отсортируйте результат по <code>conv_pct DESC, channel ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = \"\"\"\nWITH channel_visitors AS (\n    SELECT channel, COUNT(DISTINCT user_id) AS visitors_cnt\n    FROM visits\n    GROUP BY channel\n),\nchannel_buyers AS (\n    SELECT v.channel, COUNT(DISTINCT v.user_id) AS buyers_cnt\n    FROM visits v\n    JOIN orders o ON o.user_id = v.user_id\n    WHERE o.status = 'paid'\n    GROUP BY v.channel\n)\nSELECT\n    cv.channel,\n    cv.visitors_cnt,\n    COALESCE(cb.buyers_cnt, 0) AS buyers_cnt,\n    ROUND(COALESCE(COALESCE(cb.buyers_cnt, 0) * 100.0 / NULLIF(cv.visitors_cnt, 0), 0.0), 2) AS conv_pct\nFROM channel_visitors cv\nLEFT JOIN channel_buyers cb ON cb.channel = cv.channel\nORDER BY conv_pct DESC, cv.channel ASC;\n\"\"\"",
     "hint": "Шаг 1: Вынесите расчёт посетителей и покупателей в два отдельных именованных CTE через запятую после WITH.\n\nШаг 2: Соедините оба CTE через LEFT JOIN, чтобы каналы без покупок не выпали из воронки (buyers_cnt = 0).\n\nШаг 3: Используйте 100.0 (вещественное деление, не целочисленное!) и NULLIF(cv.visitors_cnt, 0) для защиты от деления на ноль.",
@@ -2207,9 +2217,10 @@
       }
     ],
     "socraticSteps": [
-      "Какие промежуточные шаги удобно вынести в отдельные CTE (WITH)?",
-      "Как защитить расчёт конверсии от деления на ноль с помощью NULLIF?",
-      "Что произойдёт с целочисленным делением без приведения к float или numeric?"
+      "Какие два независимых шага удобно вынести в отдельные CTE (`WITH`): уникальных посетителей по каналам и уникальных покупателей по каналам?",
+      "Почему при объединении двух CTE нужен `LEFT JOIN` (а не `INNER JOIN`) и `COALESCE(..., 0)` для `buyers_cnt`?",
+      "Что случится при целочисленном делении `buyers_cnt / visitors_cnt` без умножения на `100.0`, и зачем оборачивать знаменатель в `NULLIF(visitors_cnt, 0)`?",
+      "Посчитайте `COUNT(DISTINCT user_id)` в обоих CTE, соедините их по `channel` через `LEFT JOIN`, а конверсию округлите `ROUND(..., 2)`."
     ]
   },
   {
@@ -2424,11 +2435,11 @@
   },
   {
     "id": 527,
-    "title": "Исправьте фильтрацию оконной функции в WHERE и детерминизм сортировки",
+    "title": "Почините выбор последнего платежа каждого клиента",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> В <code>initialCode</code> разработчик попытался получить самый последний платёж каждого клиента, поставив <code>ROW_NUMBER()</code> прямо в <code>WHERE</code>, из-за чего запрос падает с ошибкой анализа. Кроме того, при одинаковой дате <code>paid_at</code> выбор последнего платежа был недетерминированным.</p><p class=\"meta\">Исправьте запрос: оберните расчёт <code>ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY paid_at DESC, id DESC)</code> в CTE, отфильтруйте <code>rn = 1</code> во внешнем запросе и верните <code>user_id, id AS payment_id, paid_at, amount</code> с сортировкой по <code>user_id ASC</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Запрос в редакторе должен возвращать ровно один — самый последний — платёж каждого клиента из таблицы <code>payments(id, user_id, paid_at, amount)</code>.</p><p class='meta'>Сейчас запрос падает с синтаксической ошибкой, а при совпадении даты <code>paid_at</code> выбор последнего платежа неоднозначен (в этом случае должен побеждать платёж с наибольшим <code>id</code>). Исправьте запрос с использованием CTE (<code>WITH</code>), вернув <code>user_id, payment_id, paid_at, amount</code> с сортировкой <code>user_id ASC</code>.</p>",
     "initialCode": "sql = \"\"\"\nSELECT user_id, id AS payment_id, paid_at, amount\nFROM payments\nWHERE ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY paid_at DESC) = 1\nORDER BY user_id ASC;\n\"\"\"",
     "solution": "sql = \"\"\"\nWITH ranked_payments AS (\n    SELECT\n        user_id,\n        id AS payment_id,\n        paid_at,\n        amount,\n        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY paid_at DESC, id DESC) AS rn\n    FROM payments\n)\nSELECT user_id, payment_id, paid_at, amount\nFROM ranked_payments\nWHERE rn = 1\nORDER BY user_id ASC;\n\"\"\"",
     "hint": "Шаг 1: Оконные функции вычисляются на фазе `SELECT` (после `WHERE` и HAVING), поэтому использовать их внутри `WHERE` нельзя.\n\nШаг 2: Вынесите `SELECT` с `ROW_NUMBER()` в именованный CTE (WITH ranked_payments AS (...)) и фильтруйте `WHERE` `rn = 1` снаружи.\n\nШаг 3: Добавьте id DESC в `ORDER BY` внутри OVER, чтобы при совпадении paid_at всегда побеждал платёж с большим id.",
@@ -2452,9 +2463,10 @@
       }
     ],
     "socraticSteps": [
-      "На какой фазе выполнения SQL вычисляются оконные функции, и почему их нельзя фильтровать напрямую в `WHERE`?",
-      "Как вынести расчёт `ROW_NUMBER()` на внешний уровень, чтобы отфильтровать `rn = 1`?",
-      "Что произойдёт при совпадении `paid_at` у двух платежей одного клиента, если в `ORDER BY` окна не добавить вторичный ключ?"
+      "На какой фазе выполнения SQL вычисляются оконные функции и почему их нельзя фильтровать напрямую в `WHERE`?",
+      "Как вынести расчёт `ROW_NUMBER()` в CTE (`WITH`), чтобы отфильтровать первую строку на внешнем уровне?",
+      "Что добавить в `ORDER BY` оконной функции, чтобы при одинаковой дате `paid_at` детерминированно побеждал больший `id`?",
+      "В CTE посчитайте `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY paid_at DESC, id DESC) AS rn`, а во внешнем `SELECT` оставьте `WHERE rn = 1`."
     ]
   },
   {
@@ -2743,12 +2755,12 @@
   },
   {
     "id": 537,
-    "title": "Настройте три политики удаления (CASCADE, SET NULL, RESTRICT) в одной схеме",
+    "title": "Спроектируйте схему каталога и заказов с политиками удаления FK",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Спроектируйте схему каталога и заказов в переменной <code>schema_sql</code> (включая <code>PRAGMA foreign_keys = ON;</code>) с тремя разными политиками удаления:</p><p class='meta'>1) <code>categories(id INTEGER PRIMARY KEY, name TEXT NOT NULL)</code> и <code>products(id INTEGER PRIMARY KEY, category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT, title TEXT NOT NULL)</code>;<br>2) <code>managers(id INTEGER PRIMARY KEY, name TEXT NOT NULL)</code> и <code>orders(id INTEGER PRIMARY KEY, manager_id INTEGER REFERENCES managers(id) ON DELETE SET NULL, status TEXT NOT NULL)</code>;<br>3) <code>order_items(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_id INTEGER NOT NULL REFERENCES products(id), qty INTEGER NOT NULL)</code>.</p>",
-    "initialCode": "schema_sql = \"\"\"\nPRAGMA foreign_keys = ON;\n-- Опишите таблицы categories, products, managers, orders, order_items\n\"\"\"\n",
+    "desc": "<p><strong>Задание:</strong> Опишите в переменной <code>schema_sql</code> SQL-схему каталога и заказов для SQLite (с включённой проверкой внешних ключей) из 5 таблиц:</p><ul><li><code>categories(id, name)</code> и <code>products(id, category_id, title)</code> — нельзя удалить категорию, пока в ней есть хотя бы один товар;</li><li><code>managers(id, name)</code> и <code>orders(id, manager_id, status)</code> — при удалении менеджера его заказы сохраняются, но поле <code>manager_id</code> очищается в <code>NULL</code>;</li><li><code>order_items(id, order_id, product_id, qty)</code> — при удалении заказа все его позиции удаляются автоматически, но сами товары в <code>products</code> остаются нетронутыми.</li></ul>",
+    "initialCode": "schema_sql = \"\"\"\n-- Опишите таблицы categories, products, managers, orders, order_items\n\"\"\"\n",
     "solution": "schema_sql = \"\"\"\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE categories (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL\n);\n\nCREATE TABLE products (\n    id INTEGER PRIMARY KEY,\n    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,\n    title TEXT NOT NULL\n);\n\nCREATE TABLE managers (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL\n);\n\nCREATE TABLE orders (\n    id INTEGER PRIMARY KEY,\n    manager_id INTEGER REFERENCES managers(id) ON DELETE SET NULL,\n    status TEXT NOT NULL\n);\n\nCREATE TABLE order_items (\n    id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n    product_id INTEGER NOT NULL REFERENCES products(id),\n    qty INTEGER NOT NULL\n);\n\"\"\"\n",
     "hint": "Шаг 1: Обязательно начните скрипт с PRAGMA foreign_keys = ON;, чтобы каскадные политики сработали в SQLite.\n\nШаг 2: Для `products.category_id` поставьте NOT `NULL` и `ON DELETE` `RESTRICT` — категорию с товарами удалить нельзя.\n\nШаг 3: Для `orders.manager_id` НЕ ставьте NOT `NULL`, иначе `ON DELETE` `SET NULL` при удалении менеджера упадёт с ошибкой целостности.\n\nШаг 4: Для `order_items.order_id` задайте `ON DELETE` `CASCADE`, чтобы удаление заказа автоматически чистило его позиции.",
     "tests": "import sqlite3\nassert 'schema_sql' in globals() and isinstance(schema_sql, str) and schema_sql.strip(), 'Переменная schema_sql не должна быть пустой'\nconn = sqlite3.connect(':memory:')\nconn.executescript(schema_sql)\nconn.execute(\"INSERT INTO categories VALUES (1, 'Ноутбуки')\")\nconn.execute(\"INSERT INTO products VALUES (10, 1, 'UltraBook')\")\nconn.execute(\"INSERT INTO managers VALUES (100, 'Сергей')\")\nconn.execute(\"INSERT INTO orders VALUES (1000, 100, 'new')\")\nconn.execute(\"INSERT INTO order_items VALUES (5000, 1000, 10, 1)\")\ntry:\n    conn.execute('DELETE FROM categories WHERE id = 1')\n    assert False, 'Удаление категории с товарами должно запрещаться через ON DELETE RESTRICT'\nexcept sqlite3.IntegrityError:\n    pass\nconn.execute('DELETE FROM managers WHERE id = 100')\nmgr_val = conn.execute('SELECT manager_id FROM orders WHERE id = 1000').fetchone()[0]\nassert mgr_val is None, f'При удалении менеджера manager_id в заказе должен стать NULL, получено {mgr_val}'\nconn.execute('DELETE FROM orders WHERE id = 1000')\nitems_cnt = conn.execute('SELECT COUNT(*) FROM order_items WHERE order_id = 1000').fetchone()[0]\nassert items_cnt == 0, f'Позиции заказа должны удаляться каскадно, осталось {items_cnt}'\nprod_cnt = conn.execute('SELECT COUNT(*) FROM products WHERE id = 10').fetchone()[0]\nassert prod_cnt == 1, 'Удаление заказа не должно удалять товар из каталога'\n",
@@ -2766,21 +2778,22 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "conn = sqlite3.connect(':memory:'); mgr_val = conn.execute('SELECT manager_id FROM orders WHERE id = 1000').fetchone()[0]",
-        "input": "mgr_val",
-        "output": "None"
+        "setup": "Удаление категории с товарами",
+        "input": "DELETE FROM categories WHERE id = 1",
+        "output": "IntegrityError (запрещено)"
       },
       {
         "kind": "var",
-        "setup": "conn = sqlite3.connect(':memory:'); items_cnt = conn.execute('SELECT COUNT(*) FROM order_items WHERE order_id = 1000').fetchone()[0]",
-        "input": "items_cnt",
-        "output": "0"
+        "setup": "Удаление менеджера / удаление заказа",
+        "input": "orders.manager_id / COUNT(order_items)",
+        "output": "None / 0 (товар в products сохранён)"
       }
     ],
     "socraticSteps": [
-      "Чем по бизнес-последствиям отличаются `ON DELETE RESTRICT`, `ON DELETE SET NULL` и `ON DELETE CASCADE`?",
-      "Почему колонка `orders.manager_id` не может быть `NOT NULL`, если на ней стоит `ON DELETE SET NULL`?",
-      "Какая прагма нужна в начале скрипта SQLite, чтобы ограничения внешних ключей реально проверялись?"
+      "Какая прагма обязательна в начале скрипта SQLite, чтобы ограничения `FOREIGN KEY` вообще проверялись?",
+      "Какие три политики `ON DELETE` соответствуют требованиям: «запретить удаление», «обнулить ссылку» и «удалить дочерние строки»?",
+      "Почему на колонке `orders.manager_id` нельзя ставить `NOT NULL`, если при удалении менеджера ссылка должна сбрасываться в `NULL`?",
+      "Включите `PRAGMA foreign_keys = ON;` и задайте `ON DELETE RESTRICT` на `products.category_id`, `ON DELETE SET NULL` на `orders.manager_id` и `ON DELETE CASCADE` на `order_items.order_id`."
     ]
   },
   {
@@ -2952,12 +2965,12 @@
   },
   {
     "id": 543,
-    "title": "Настройте частичный уникальный индекс для Soft Delete аккаунтов",
+    "title": "Обеспечьте уникальность email при мягком удалении (Soft Delete)",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> При мягком удалении (Soft Delete) строка остаётся в таблице с заполненным <code>deleted_at</code>. Если повесить обычный <code>UNIQUE</code> на <code>email</code>, удалённый пользователь не сможет зарегистрироваться повторно с тем же адресом.</p><p class='meta'>Задайте в <code>ddl_sql</code> таблицу <code>users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, deleted_at TEXT)</code> (без глобального <code>UNIQUE</code> на <code>email</code>) и частичный уникальный индекс <code>idx_users_active_email</code> по <code>email</code> только для активных записей (<code>WHERE deleted_at IS NULL</code>).</p>",
-    "initialCode": "ddl_sql = \"\"\"\n-- Создайте таблицу users и частичный уникальный индекс\n\"\"\"\n",
+    "desc": "<p><strong>Задание:</strong> При мягком удалении (Soft Delete) запись остаётся в таблице с заполненным полем <code>deleted_at</code>, поэтому обычный <code>UNIQUE(email)</code> мешает удалённому пользователю зарегистрироваться повторно с тем же адресом.</p><p class='meta'>Задайте в переменной <code>ddl_sql</code> создание таблицы <code>users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, deleted_at TEXT)</code> и индекса <code>idx_users_active_email</code> так, чтобы среди активных аккаунтов (<code>deleted_at</code> пуст) <code>email</code> был строго уникален, а удалённых записей с тем же адресом могло быть сколько угодно.</p>",
+    "initialCode": "ddl_sql = \"\"\"\n-- Создайте таблицу users и индекс idx_users_active_email\n\"\"\"\n",
     "solution": "ddl_sql = \"\"\"\nCREATE TABLE users (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    email TEXT NOT NULL,\n    deleted_at TEXT\n);\n\nCREATE UNIQUE INDEX idx_users_active_email\nON users(email)\nWHERE deleted_at IS NULL;\n\"\"\"\n",
     "hint": "Шаг 1: Уберите UNIQUE из определения колонки email в CREATE TABLE, иначе БД запретит даже архивные дубликаты.\n\nШаг 2: Создайте отдельный индекс командой CREATE UNIQUE INDEX idx_users_active_email ON users(email).\n\nШаг 3: Добавьте фильтр WHERE deleted_at IS NULL в конец команды CREATE UNIQUE INDEX.\n\nШаг 4: Проверьте, что два удалённых аккаунта с одним email вставляются спокойно, а второй активный — падает с IntegrityError.",
     "tests": "import sqlite3\nassert 'ddl_sql' in globals() and isinstance(ddl_sql, str) and ddl_sql.strip(), 'Переменная ddl_sql не должна быть пустой'\nconn = sqlite3.connect(':memory:')\nconn.executescript(ddl_sql)\nconn.execute(\"INSERT INTO users (email, deleted_at) VALUES ('user@shop.io', '2026-01-10')\")\nconn.execute(\"INSERT INTO users (email, deleted_at) VALUES ('user@shop.io', '2026-02-15')\")\nconn.execute(\"INSERT INTO users (email, deleted_at) VALUES ('user@shop.io', NULL)\")\ntry:\n    conn.execute(\"INSERT INTO users (email, deleted_at) VALUES ('user@shop.io', NULL)\")\n    assert False, 'Два активных пользователя с одинаковым email должны быть запрещены'\nexcept sqlite3.IntegrityError:\n    pass\ncnt = conn.execute(\"SELECT COUNT(*) FROM users WHERE email = 'user@shop.io'\").fetchone()[0]\nassert cnt == 3, f'Должно храниться 2 удалённых и 1 активный пользователь (итого 3), получено {cnt}'\nidx_list = [r[1] for r in conn.execute(\"PRAGMA index_list('users')\").fetchall()]\nassert 'idx_users_active_email' in idx_list, f'Ожидался индекс idx_users_active_email, найдены {idx_list}'\nconn.execute(\"UPDATE users SET deleted_at = '2026-03-01' WHERE deleted_at IS NULL\")\nconn.execute(\"INSERT INTO users (email, deleted_at) VALUES ('user@shop.io', NULL)\")\nassert conn.execute(\"SELECT COUNT(*) FROM users WHERE email = 'user@shop.io' AND deleted_at IS NULL\").fetchone()[0] == 1, 'После soft-delete разрешена повторная активная регистрация'\n",
@@ -2981,9 +2994,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему обычный UNIQUE(email) мешает повторной регистрации после мягкого удаления?",
-      "Какое условие WHERE нужно добавить в CREATE UNIQUE INDEX для активных записей?",
-      "Будут ли конфликтовать две удалённые записи с одинаковым email и непустым deleted_at?"
+      "Почему глобальное ограничение `UNIQUE` на колонке `email` сломает повторную регистрацию после мягкого удаления?",
+      "Какой вид индекса позволяет проверять уникальность только на подмножестве строк таблицы?",
+      "Какое условие в `WHERE` выделяет именно активные (неудалённые) строки в модели Soft Delete?",
+      "Создайте таблицу `users` без `UNIQUE` на `email` и добавьте `CREATE UNIQUE INDEX idx_users_active_email ON users(email) WHERE deleted_at IS NULL;`."
     ]
   },
   {
@@ -3192,11 +3206,11 @@
   },
   {
     "id": 550,
-    "title": "Проверьте матрицу аномалий изоляции SQL Standard vs PostgreSQL MVCC",
+    "title": "Матрица аномалий изоляции: SQL Standard vs PostgreSQL MVCC",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте валидатор матрицы уровней изоляции: <code>is_anomaly_possible(engine, level, anomaly) -&gt; bool</code> (возвращает <code>True</code>, если аномалия возможна на данном уровне в указанном движке, и <code>False</code>, если предотвращена) и <code>recommend_isolation(need_no_write_skew, need_repeatable_reads) -&gt; str</code>.</p><p class='meta'>Допустимые значения: <code>engine</code> in <code>{'sql_standard', 'postgres_mvcc'}</code>; <code>level</code> in <code>{'READ UNCOMMITTED', 'READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'}</code>; <code>anomaly</code> in <code>{'dirty_read', 'non_repeatable_read', 'phantom_read', 'write_skew'}</code>. Учтите особенности PostgreSQL MVCC: <code>READ UNCOMMITTED</code> ведёт себя как <code>READ COMMITTED</code> (грязных чтений нет), а на <code>REPEATABLE READ</code> нет фантомов, но возможен <code>write_skew</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте две функции для проверки уровней изоляции транзакций:</p><ul><li><code>is_anomaly_possible(engine: str, level: str, anomaly: str) -&gt; bool</code> — возвращает <code>True</code>, если аномалия возможна на данном уровне в указанном движке, и <code>False</code>, если предотвращена;</li><li><code>recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -&gt; str</code> — подбирает минимально достаточный уровень изоляции в PostgreSQL.</li></ul><p class='meta'>Допустимые значения аргументов: <code>engine</code> — <code>'sql_standard'</code>, <code>'postgres_mvcc'</code>; <code>level</code> — <code>'READ UNCOMMITTED'</code>, <code>'READ COMMITTED'</code>, <code>'REPEATABLE READ'</code>, <code>'SERIALIZABLE'</code>; <code>anomaly</code> — <code>'dirty_read'</code>, <code>'non_repeatable_read'</code>, <code>'phantom_read'</code>, <code>'write_skew'</code>.</p>",
     "initialCode": "def is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    pass\n\ndef recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    pass\n",
     "solution": "_MATRIX = {\n    'sql_standard': {\n        'READ UNCOMMITTED': {'dirty_read': True, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': True, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n    'postgres_mvcc': {\n        'READ UNCOMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n}\n\ndef is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    if engine not in _MATRIX:\n        raise ValueError(f'Неизвестный движок: {engine}')\n    if level not in _MATRIX[engine]:\n        raise ValueError(f'Неизвестный уровень изоляции: {level}')\n    if anomaly not in _MATRIX[engine][level]:\n        raise ValueError(f'Неизвестная аномалия: {anomaly}')\n    return _MATRIX[engine][level][anomaly]\n\ndef recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    if need_no_write_skew:\n        return 'SERIALIZABLE'\n    if need_repeatable_reads:\n        return 'REPEATABLE READ'\n    return 'READ COMMITTED'\n",
     "hint": "Шаг 1: По стандарту SQL-92 на READ UNCOMMITTED возможны все аномалии, на READ COMMITTED запрещён только dirty_read, на REPEATABLE READ остаётся phantom_read.\n\nШаг 2: В PostgreSQL (MVCC / Snapshot Isolation) грязное чтение невозможно даже на READ UNCOMMITTED — оно работает как READ COMMITTED.\n\nШаг 3: В PostgreSQL на REPEATABLE READ снимок фиксируется на всю транзакцию, поэтому phantom_read уже невозможен, но всё ещё возможен write_skew (аномалия перекоса записи).\n\nШаг 4: Для полной защиты от write_skew минимально необходим уровень SERIALIZABLE.",
@@ -3227,9 +3241,10 @@
       }
     ],
     "socraticSteps": [
-      "Какие аномалии допускает стандарт SQL на уровне Read Committed и Repeatable Read?",
-      "Почему в PostgreSQL (MVCC) Dirty Read невозможен даже на Read Uncommitted?",
-      "На каком уровне изоляции в PostgreSQL остаётся возможна только аномалия Write Skew?"
+      "Какие аномалии допускает классический стандарт SQL-92 на каждом из четырёх уровней изоляции?",
+      "Как в PostgreSQL (MVCC) на самом деле ведёт себя `READ UNCOMMITTED` — возможно ли там грязное чтение (`dirty_read`)?",
+      "Защищает ли `REPEATABLE READ` (Snapshot Isolation) в PostgreSQL от фантомных чтений (`phantom_read`), и какая аномалия на нём всё ещё остаётся?",
+      "Задайте матрицу для `sql_standard` и `postgres_mvcc`; в `recommend_isolation` возвращайте `'SERIALIZABLE'` при `need_no_write_skew`, иначе `'REPEATABLE READ'` при `need_repeatable_reads`, иначе `'READ COMMITTED'`."
     ]
   },
   {
@@ -3364,12 +3379,12 @@
   },
   {
     "id": 555,
-    "title": "Спроектируйте составной индекс по правилу левого префикса",
+    "title": "Спроектируйте оптимальный составной индекс под запрос аналитики",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> В таблице <code>orders(id INTEGER PRIMARY KEY, user_id INTEGER, status TEXT, created_at TEXT, total REAL)</code> самый частый запрос аналитики: <code>SELECT id, total FROM orders WHERE status = 'paid' AND created_at &gt;= '2026-01-01'</code>.</p><p class='meta'>Задайте в переменной <code>index_sql</code> команду создания одного оптимального составного индекса <code>idx_orders_status_created</code>, чтобы <code>EXPLAIN QUERY PLAN</code> для этого запроса использовал <code>SEARCH orders USING INDEX idx_orders_status_created</code> без полного сканирования (<code>SCAN</code>).</p>",
-    "initialCode": "index_sql = \"\"\"\n-- Создайте оптимальный составной индекс idx_orders_status_created\n\"\"\"\n",
+    "desc": "<p><strong>Задание:</strong> В таблице <code>orders(id INTEGER PRIMARY KEY, user_id INTEGER, status TEXT, created_at TEXT, total REAL)</code> самый частый запрос: <code>SELECT id, total FROM orders WHERE status = 'paid' AND created_at &gt;= '2026-01-01'</code> (а также выборки только по <code>status = 'paid'</code>).</p><p class='meta'>Задайте в переменной <code>index_sql</code> команду создания одного составного индекса <code>idx_orders_status_created</code> так, чтобы оба запроса работали по индексу без полного сканирования таблицы (<code>SCAN</code>).</p>",
+    "initialCode": "index_sql = \"\"\"\n-- Создайте индекс idx_orders_status_created\n\"\"\"\n",
     "solution": "index_sql = \"\"\"\nCREATE INDEX idx_orders_status_created ON orders(status, created_at);\n\"\"\"\n",
     "hint": "Шаг 1: Вспомните правило левого префикса и порядок колонок «равенство — слева, диапазон — справа».\n\nШаг 2: Условие `status = 'paid'` — это точное равенство, оно сужает дерево до одного сегмента и должно стоять первым в индексе.\n\nШаг 3: Условие created_at >= '2026-01-01' — это диапазон, внутри отфильтрованного статуса ключи уже отсортированы по дате.\n\nШаг 4: Если поставить (created_at, status), диапазон по дате обрежет использование индекса для status.",
     "tests": "import sqlite3\nassert 'index_sql' in globals() and isinstance(index_sql, str) and index_sql.strip(), 'Переменная index_sql не должна быть пустой'\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, status TEXT, created_at TEXT, total REAL)')\nconn.executemany(\n    'INSERT INTO orders VALUES (?, ?, ?, ?, ?)',\n    [(i, i % 10, 'paid' if i % 3 == 0 else 'new', f'2026-01-{(i % 28) + 1:02d}', i * 10.0) for i in range(1, 200)]\n)\nconn.executescript(index_sql)\nplan = [r[3] for r in conn.execute(\"EXPLAIN QUERY PLAN SELECT id, total FROM orders WHERE status = 'paid' AND created_at >= '2026-01-15'\").fetchall()]\nplan_str = ' | '.join(plan)\nassert 'SCAN' not in plan_str.upper(), f'Ожидался поиск по индексу без SCAN, получен план: {plan_str}'\nassert 'SEARCH' in plan_str.upper() and 'idx_orders_status_created' in plan_str, f'Индекс idx_orders_status_created должен использоваться: {plan_str}'\nplan_status_only = ' | '.join(r[3] for r in conn.execute(\"EXPLAIN QUERY PLAN SELECT id FROM orders WHERE status = 'paid'\").fetchall())\nassert 'SEARCH' in plan_status_only.upper(), f'Левый префикс (status) тоже должен работать по индексу: {plan_status_only}'\nrows = conn.execute(\"SELECT COUNT(*) FROM orders WHERE status = 'paid' AND created_at >= '2026-01-15'\").fetchone()[0]\nassert rows > 0, 'Запрос должен возвращать непустой результат'\n",
@@ -3393,9 +3408,10 @@
       }
     ],
     "socraticSteps": [
-      "Какая колонка должна стоять первой в составном B-Tree индексе при запросе с точным равенством (`status = 'paid'`) и диапазоном (`created_at >= ...`)?",
-      "Что произойдёт с использованием индекса по правилу левого префикса, если поменять колонки местами?",
-      "Сможет ли выбранный составной индекс ускорить отдельный запрос только по `WHERE status = 'paid'`?"
+      "Как работает правило левого префикса в составном B-Tree индексе `(a, b)` для запросов по одной и по двум колонкам?",
+      "Какой столбец должен идти первым в индексе: фильтр по точному равенству (`status = ...`) или фильтр по диапазону (`created_at >= ...`)?",
+      "Сможет ли планировщик использовать индекс `(created_at, status)` для отдельного запроса `WHERE status = 'paid'`?",
+      "Создайте индекс `CREATE INDEX idx_orders_status_created ON orders (status, created_at);` — равенство слева, диапазон справа."
     ]
   },
   {
@@ -3950,11 +3966,11 @@
   },
   {
     "id": 572,
-    "title": "Создайте статический аудитор опасных DDL-миграций в продакшене",
+    "title": "Создайте статический аудитор опасных DDL-миграций",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте функцию <code>audit_ddl(sql: str) -&gt; list[dict]</code>, которая анализирует SQL-миграцию (может содержать несколько инструкций через <code>;</code>) и находит опасные операции для живого продакшена.</p><p>Правила аудита (каждая находка — словарь <code>{'rule': str, 'severity': 'HIGH'|'MEDIUM', 'suggestion': str}</code>):</p><ol><li><code>CREATE INDEX</code> (или <code>CREATE UNIQUE INDEX</code>) без слова <code>CONCURRENTLY</code> -&gt; <code>rule: 'INDEX_LOCK', severity: 'HIGH'</code>, в <code>suggestion</code> упомянуть <code>CONCURRENTLY</code>.</li><li><code>ALTER TABLE ... ADD COLUMN ... NOT NULL</code> без <code>DEFAULT</code> -&gt; <code>rule: 'NOT_NULL_NO_DEFAULT', severity: 'HIGH'</code>, в <code>suggestion</code> упомянуть <code>DEFAULT</code> или <code>nullable</code>.</li><li><code>ALTER TABLE ... ALTER COLUMN ... TYPE ...</code> -&gt; <code>rule: 'COLUMN_TYPE_REWRITE', severity: 'HIGH'</code>, в <code>suggestion</code> упомянуть <code>Expand-and-Contract</code>.</li><li><code>ALTER TABLE ... RENAME COLUMN ...</code> -&gt; <code>rule: 'BREAKING_RENAME', severity: 'MEDIUM'</code>, в <code>suggestion</code> упомянуть <code>Expand-and-Contract</code>.</li><li><code>ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY</code> без <code>NOT VALID</code> -&gt; <code>rule: 'FK_FULL_SCAN', severity: 'MEDIUM'</code>, в <code>suggestion</code> упомянуть <code>NOT VALID</code>.</li></ol><p>Анализ должен быть регистронезависимым и игнорировать лишние пробелы/переносы строк.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>audit_ddl(sql: str) -&gt; list[dict]</code>, анализирующую SQL-миграцию (несколько команд через <code>;</code>, регистронезависимо, с учётом переносов строк) на опасные для живого продакшена операции.</p><p class='meta'>Каждая находка — словарь <code>{'rule': str, 'severity': 'HIGH'|'MEDIUM', 'suggestion': str}</code>:</p><ol><li>создание индекса без неблокирующего режима -&gt; <code>rule: 'INDEX_LOCK'</code>, <code>severity: 'HIGH'</code> (в <code>suggestion</code> упомянуть <code>CONCURRENTLY</code>);</li><li>добавление <code>NOT NULL</code> колонки без значения по умолчанию -&gt; <code>rule: 'NOT_NULL_NO_DEFAULT'</code>, <code>severity: 'HIGH'</code> (упомянуть <code>DEFAULT</code>);</li><li>смена типа существующей колонки -&gt; <code>rule: 'COLUMN_TYPE_REWRITE'</code>, <code>severity: 'HIGH'</code> (упомянуть <code>Expand-and-Contract</code>);</li><li>переименование колонки -&gt; <code>rule: 'BREAKING_RENAME'</code>, <code>severity: 'MEDIUM'</code> (упомянуть <code>Expand-and-Contract</code>);</li><li>добавление внешнего ключа без отложенной валидации -&gt; <code>rule: 'FK_FULL_SCAN'</code>, <code>severity: 'MEDIUM'</code> (упомянуть <code>NOT VALID</code>).</li></ol>",
     "initialCode": "import re\n\n\ndef audit_ddl(sql: str) -> list[dict]:\n    pass\n",
     "solution": "import re\n\n\ndef audit_ddl(sql: str) -> list[dict]:\n    findings: list[dict] = []\n    statements = [s.strip() for s in sql.split(';') if s.strip()]\n    for raw_stmt in statements:\n        stmt = re.sub(r'\\s+', ' ', raw_stmt).strip()\n        upper = stmt.upper()\n        if re.search(r'^CREATE\\s+(?:UNIQUE\\s+)?INDEX\\b', upper) and 'CONCURRENTLY' not in upper:\n            findings.append({\n                'rule': 'INDEX_LOCK',\n                'severity': 'HIGH',\n                'suggestion': 'Используйте CREATE INDEX CONCURRENTLY вне транзакции.',\n            })\n        if re.search(r'\\bADD\\s+COLUMN\\b', upper) and 'NOT NULL' in upper and 'DEFAULT' not in upper:\n            findings.append({\n                'rule': 'NOT_NULL_NO_DEFAULT',\n                'severity': 'HIGH',\n                'suggestion': 'Добавьте DEFAULT или создайте колонку nullable с последующим backfill.',\n            })\n        if re.search(r'\\bALTER\\s+COLUMN\\b.*\\bTYPE\\b', upper):\n            findings.append({\n                'rule': 'COLUMN_TYPE_REWRITE',\n                'severity': 'HIGH',\n                'suggestion': 'Смена типа переписывает таблицу под блокировкой; используйте Expand-and-Contract.',\n            })\n        if re.search(r'\\bRENAME\\s+COLUMN\\b', upper):\n            findings.append({\n                'rule': 'BREAKING_RENAME',\n                'severity': 'MEDIUM',\n                'suggestion': 'Переименование ломает старые инстансы; применяйте Expand-and-Contract.',\n            })\n        if re.search(r'\\bADD\\s+CONSTRAINT\\b.*\\bFOREIGN\\s+KEY\\b', upper) and 'NOT VALID' not in upper:\n            findings.append({\n                'rule': 'FK_FULL_SCAN',\n                'severity': 'MEDIUM',\n                'suggestion': 'Создавайте внешний ключ с NOT VALID, а затем выполняйте VALIDATE CONSTRAINT.',\n            })\n    return findings\n",
     "hint": "Шаг 1: Разбейте входной SQL по `;`, нормализуйте пробелы и переносы строк через `re.sub(r\"\\s+\", \" \", stmt)`.\nШаг 2: Проверьте все 5 паттернов в верхнем регистре (`CREATE INDEX` без `CONCURRENTLY`, `ADD COLUMN ... NOT NULL` без `DEFAULT`, `ALTER COLUMN ... TYPE`, `RENAME COLUMN`, `ADD CONSTRAINT ... FOREIGN KEY` без `NOT VALID`).\nШаг 3: Верните список словарей с ключами `rule`, `severity`, `suggestion`.",
@@ -3979,9 +3995,10 @@
       }
     ],
     "socraticSteps": [
-      "Какие блокировки берут `CREATE INDEX` без `CONCURRENTLY` и `ADD CONSTRAINT ... FOREIGN KEY` без `NOT VALID` на живой таблице PostgreSQL?",
-      "Как нормализовать многострочный SQL с разным регистром и лишними пробелами, чтобы регулярные проверки не пропускали нарушения?",
-      "Почему `ALTER COLUMN ... TYPE` и `RENAME COLUMN` требуют паттерна `Expand-and-Contract` вместо прямой правки за один релиз?"
+      "Как очистить входной SQL перед проверкой: разбить по `;`, схлопнуть переносы и лишние пробелы (`re.sub(r'\\s+', ' ', ...)`), привести к верхнему регистру?",
+      "Какие ключевые слова отличают безопасные `CREATE INDEX CONCURRENTLY` и `ADD CONSTRAINT ... FOREIGN KEY ... NOT VALID` от блокирующих вариантов?",
+      "Какие паттерны `ALTER TABLE` соответствуют добавлению `NOT NULL` без `DEFAULT`, смене типа (`ALTER COLUMN ... TYPE`) и переименованию (`RENAME COLUMN`)?",
+      "Для каждой инструкции проверьте все 5 правил регулярками и соберите список словарей с нужными `rule`, `severity` и ключевыми словами в `suggestion`."
     ]
   },
   {
@@ -4058,7 +4075,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Инструмент <code>alembic revision --autogenerate</code> сравнивает <code>target_metadata</code> (Python-модели) со схемой БД, но часто ошибается или пропускает важные детали.</p><p>Реализуйте функцию <code>analyze_autogenerate_diff(model_schema: dict, db_schema: dict) -&gt; list[dict]</code>, где каждая схема — словарь таблиц вида:<br><code>{'orders': {'columns': {'id': {'type': 'INT', 'nullable': False, 'server_default': None}, ...}, 'indexes': {'idx_name': {'expr': '...', 'where': None}}, 'enums': {'status_enum': ['new', 'paid']}}}</code>.</p><p>Анализатор должен выявлять 4 ловушки (каждая запись <code>{'kind': str, 'table': str, 'detail': str}</code>):</p><ol><li><code>'POSSIBLE_RENAME'</code> — если в одной таблице колонка исчезла из <code>model_schema</code> и в той же таблице появилась новая колонка того же <code>type</code>.</li><li><code>'MISSING_SERVER_DEFAULT'</code> — добавлена новая <code>nullable=False</code> колонка (не входящая в пару переименования) с <code>server_default is None</code>.</li><li><code>'PARTIAL_INDEX_IGNORED'</code> — индекс присутствует в обоих словарях, но различается условие <code>where</code>.</li><li><code>'ENUM_CHANGED'</code> — в <code>enums</code> изменился список значений.</li></ol>",
+    "desc": "<p><strong>Задание:</strong> <code>alembic revision --autogenerate</code> сравнивает модели со схемой БД, но часто ошибается на переименованиях, дефолтах, частичных индексах и ENUM. Реализуйте функцию <code>analyze_autogenerate_diff(model_schema: dict, db_schema: dict) -&gt; list[dict]</code>.</p><p class='meta'>Формат схемы таблиц: <code>{'orders': {'columns': {'id': {'type': 'INT', 'nullable': False, 'server_default': None}, ...}, 'indexes': {'idx_name': {'expr': '...', 'where': None}}, 'enums': {'status_enum': ['new', 'paid']}}}</code>. Каждая находка — словарь <code>{'kind': str, 'table': str, 'detail': str}</code> для 4 случаев:</p><ol><li><code>'POSSIBLE_RENAME'</code> — в таблице пропала колонка и появилась новая колонка того же <code>type</code>;</li><li><code>'MISSING_SERVER_DEFAULT'</code> — добавлена новая <code>nullable=False</code> колонка (не попавшая в пару переименования) без <code>server_default</code>;</li><li><code>'PARTIAL_INDEX_IGNORED'</code> — у существующего индекса изменилось условие <code>where</code>;</li><li><code>'ENUM_CHANGED'</code> — изменился список значений существующего <code>enum</code>.</li></ol>",
     "initialCode": "def analyze_autogenerate_diff(model_schema: dict, db_schema: dict) -> list[dict]:\n    pass\n",
     "solution": "def analyze_autogenerate_diff(model_schema: dict, db_schema: dict) -> list[dict]:\n    warnings: list[dict] = []\n    for table, m_tbl in sorted(model_schema.items()):\n        d_tbl = db_schema.get(table)\n        if not d_tbl:\n            continue\n        m_cols = m_tbl.get('columns', {})\n        d_cols = d_tbl.get('columns', {})\n        added = {k: v for k, v in m_cols.items() if k not in d_cols}\n        removed = {k: v for k, v in d_cols.items() if k not in m_cols}\n\n        renamed_new = set()\n        for r_name, r_meta in sorted(removed.items()):\n            for a_name, a_meta in sorted(added.items()):\n                if a_name not in renamed_new and a_meta.get('type') == r_meta.get('type'):\n                    warnings.append({\n                        'kind': 'POSSIBLE_RENAME',\n                        'table': table,\n                        'detail': f'{r_name} -> {a_name} ({r_meta.get(\"type\")})',\n                    })\n                    renamed_new.add(a_name)\n                    break\n\n        for a_name, a_meta in sorted(added.items()):\n            if a_name in renamed_new:\n                continue\n            if a_meta.get('nullable') is False and a_meta.get('server_default') is None:\n                warnings.append({\n                    'kind': 'MISSING_SERVER_DEFAULT',\n                    'table': table,\n                    'detail': a_name,\n                })\n\n        m_idx = m_tbl.get('indexes', {})\n        d_idx = d_tbl.get('indexes', {})\n        for idx_name, m_imeta in sorted(m_idx.items()):\n            if idx_name in d_idx and m_imeta.get('where') != d_idx[idx_name].get('where'):\n                warnings.append({\n                    'kind': 'PARTIAL_INDEX_IGNORED',\n                    'table': table,\n                    'detail': idx_name,\n                })\n\n        m_enums = m_tbl.get('enums', {})\n        d_enums = d_tbl.get('enums', {})\n        for e_name, m_vals in sorted(m_enums.items()):\n            if e_name in d_enums and list(m_vals) != list(d_enums[e_name]):\n                warnings.append({\n                    'kind': 'ENUM_CHANGED',\n                    'table': table,\n                    'detail': e_name,\n                })\n    return warnings\n",
     "hint": "Шаг 1: Для каждой общей таблицы найдите добавленные (`m_cols - d_cols`) и удалённые (`d_cols - m_cols`) колонки.\nШаг 2: Сопоставьте пары с одинаковым `type` как `POSSIBLE_RENAME`; для остальных добавленных `nullable=False` без `server_default` выдайте `MISSING_SERVER_DEFAULT`.\nШаг 3: Сверьте `where` у одноимённых индексов (`PARTIAL_INDEX_IGNORED`) и списки значений в `enums` (`ENUM_CHANGED`).",
@@ -4083,9 +4100,10 @@
       }
     ],
     "socraticSteps": [
-      "По какому признаку анализатор может заподозрить переименование колонки (`POSSIBLE_RENAME`), если `autogenerate` видит только удаление и добавление?",
-      "Если новая `NOT NULL`-колонка без `server_default` уже попала в пару `POSSIBLE_RENAME`, нужно ли дублировать для неё `MISSING_SERVER_DEFAULT`?",
-      "Почему `autogenerate` часто пропускает изменения предиката `WHERE` у частичных индексов и новые значения PostgreSQL `ENUM`?"
+      "Как найти добавленные (`added`) и удалённые (`removed`) колонки для каждой общей таблицы между `model_schema` и `db_schema`?",
+      "Как сопоставить пары `POSSIBLE_RENAME` по совпадению `type`, чтобы одна и та же новая колонка не попала в переименование дважды?",
+      "Почему добавленные колонки, уже попавшие в `POSSIBLE_RENAME`, нужно исключить из проверки `MISSING_SERVER_DEFAULT`?",
+      "После колонок сравните по общим именам `indexes` (различие `where` -> `'PARTIAL_INDEX_IGNORED'`) и `enums` (различие списков значений -> `'ENUM_CHANGED'`)."
     ]
   },
   {

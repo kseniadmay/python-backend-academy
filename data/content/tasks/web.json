@@ -228,12 +228,12 @@
   },
   {
     "id": 144,
-    "title": "Реализуйте middleware обработки CORS-заголовков",
+    "title": "Реализуйте middleware обработки CORS и preflight-запросов",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию формирования CORS-заголовков для входящего HTTP-запроса.</p><p class='meta'>Функция <code>cors_middleware(environ: dict) -&gt; dict</code> принимает словарь параметров запроса (ключи <code>'Origin'</code> и <code>'REQUEST_METHOD'</code>). Если <code>Origin</code> входит в список разрешённых (<code>'https://frontend.com'</code>), возвращает заголовки <code>Access-Control-Allow-Origin: origin</code> и <code>Access-Control-Allow-Credentials: 'true'</code>. Для метода <code>OPTIONS</code> (Preflight) дополнительно устанавливает <code>Access-Control-Allow-Methods: 'GET, POST, OPTIONS'</code> и <code>Access-Control-Allow-Headers: 'Content-Type, Authorization'</code>. Для неразрешённых <code>Origin</code> возвращает пустой словарь.</p>",
-    "initialCode": "# Обработка CORS заголовков\nALLOWED_ORIGINS = {'https://frontend.com'}\n\ndef cors_middleware(environ: dict) -> dict:\n    # Ваш код здесь\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>cors_middleware(environ: dict) -&gt; dict</code>, формирующую CORS-заголовки для входящего HTTP-запроса (в словаре <code>environ</code> передаются ключи <code>'Origin'</code> и <code>'REQUEST_METHOD'</code>).</p><p class='meta'>Если <code>Origin</code> входит в <code>ALLOWED_ORIGINS</code>, верните заголовки доступа для этого домена с поддержкой credentials; для preflight-запроса (<code>OPTIONS</code>) дополнительно разрешите методы <code>GET, POST, OPTIONS</code> и заголовки <code>Content-Type, Authorization</code>. Для недоверенных или пустых <code>Origin</code> верните пустой словарь.</p>",
+    "initialCode": "ALLOWED_ORIGINS = {'https://frontend.com'}\n\ndef cors_middleware(environ: dict) -> dict:\n    pass\n",
     "solution": "# Обработка CORS заголовков\nALLOWED_ORIGINS = {'https://frontend.com'}\n\ndef cors_middleware(environ: dict) -> dict:\n    origin = environ.get('Origin', '')\n    method = environ.get('REQUEST_METHOD', 'GET')\n    headers = {}\n    if origin in ALLOWED_ORIGINS:\n        headers['Access-Control-Allow-Origin'] = origin\n        headers['Access-Control-Allow-Credentials'] = 'true'\n        if method == 'OPTIONS':\n            headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'\n            headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'\n    return headers\n\nh = cors_middleware({'Origin': 'https://frontend.com', 'REQUEST_METHOD': 'GET'})\nprint('CORS headers:', h)\n",
     "hint": "Шаг 1: Получите значения 'Origin' и 'REQUEST_METHOD' из переданного словаря environ.\n\nШаг 2: Проверьте, входит ли origin в множество ALLOWED_ORIGINS.\n\nШаг 3: При совпадении добавьте в словарь заголовков Access-Control-Allow-Origin и Access-Control-Allow-Credentials.\n\nШаг 4: При методе 'OPTIONS' добавьте также Access-Control-Allow-Methods и Access-Control-Allow-Headers.",
     "tests": "import ast as _ast\nassert \"cors_middleware\" in globals() and callable(cors_middleware), \"Функция cors_middleware() должна быть определена\"\n# 1) Запрос с доверенным Origin\nheaders = cors_middleware({\"Origin\": \"https://frontend.com\", \"REQUEST_METHOD\": \"GET\"})\nassert headers.get(\"Access-Control-Allow-Origin\") == \"https://frontend.com\"\n# 2) Preflight OPTIONS запрос\noptions_headers = cors_middleware({\"Origin\": \"https://frontend.com\", \"REQUEST_METHOD\": \"OPTIONS\"})\nassert \"OPTIONS\" in options_headers.get(\"Access-Control-Allow-Methods\", \"\") or \"GET\" in options_headers.get(\"Access-Control-Allow-Methods\", \"\")\n# 3) Недоверенный Origin\nuntrusted = cors_middleware({\"Origin\": \"https://evil.com\", \"REQUEST_METHOD\": \"GET\"})\nassert \"Access-Control-Allow-Origin\" not in untrusted or untrusted.get(\"Access-Control-Allow-Origin\") is None\n",
@@ -252,9 +252,10 @@
       }
     ],
     "socraticSteps": [
-      "Зачем браузер отправляет preflight-запрос `OPTIONS` перед сложным кросс-доменным запросом и какие дополнительные заголовки ждёт в ответ?",
-      "Что должна вернуть функция `cors_middleware`, если `Origin` отсутствует или не входит в белый список `ALLOWED_ORIGINS`?",
-      "Почему небезопасно сочетать `Access-Control-Allow-Origin: *` с `Access-Control-Allow-Credentials: true`?"
+      "Какие два заголовка нужны доверенному `Origin` при включённой передаче кук/токенов (и почему нельзя вернуть `*` вместе с credentials)?",
+      "Какие два дополнительных заголовка ждёт браузер в ответе на preflight-запрос `OPTIONS`?",
+      "Что должна вернуть функция, если `Origin` отсутствует в `environ` или не входит в `ALLOWED_ORIGINS`?",
+      "При `origin in ALLOWED_ORIGINS` задайте `Access-Control-Allow-Origin` и `Access-Control-Allow-Credentials: 'true'`, а при `method == 'OPTIONS'` добавьте `Access-Control-Allow-Methods` и `Access-Control-Allow-Headers`."
     ]
   },
   {
@@ -1693,12 +1694,12 @@
   },
   {
     "id": 438,
-    "title": "Замена Offset-пагинации на Keyset (Cursor) на sqlite3",
+    "title": "Перепишите пагинацию ленты событий на Keyset (Cursor)",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>fetch_keyset_page(conn: sqlite3.Connection, limit: int, cursor: tuple[str, int] | None = None) -> dict</code>.</p><p class='meta'>Таблица <code>events(id INTEGER PRIMARY KEY, created_at TEXT, title TEXT)</code> отсортирована по убыванию <code>(created_at DESC, id DESC)</code>. Если <code>cursor</code> равен <code>(last_created_at, last_id)</code>, выберите строки строго меньше курсора (<code>(created_at &lt; ?) OR (created_at = ? AND id &lt; ?)</code>), запросите <code>limit + 1</code> строк, чтобы точно определить <code>has_more</code>, и верните <code>{'items': list[dict], 'next_cursor': tuple | None, 'has_more': bool}</code>. Вставка новых записей не должна вызывать дублей или пропусков на следующих страницах.</p>",
-    "initialCode": "import sqlite3\n\ndef fetch_keyset_page(conn: sqlite3.Connection, limit: int, cursor: tuple[str, int] | None = None) -> dict:\n    # Баг: использует OFFSET, который даёт дубли при вставках\n    rows = conn.execute('SELECT id, created_at, title FROM events ORDER BY created_at DESC, id DESC LIMIT ?', (limit,)).fetchall()\n    items = [{'id': r[0], 'created_at': r[1], 'title': r[2]} for r in rows]\n    return {'items': items, 'next_cursor': None, 'has_more': False}\n",
+    "desc": "<p><strong>Задание:</strong> Перепишите функцию <code>fetch_keyset_page(conn: sqlite3.Connection, limit: int, cursor: tuple[str, int] | None = None) -&gt; dict</code> для таблицы <code>events(id INTEGER PRIMARY KEY, created_at TEXT, title TEXT)</code>, отсортированной по убыванию <code>(created_at DESC, id DESC)</code>.</p><p class='meta'>Вставка новых записей в начало ленты не должна приводить к дублям или пропускам на следующих страницах. Если передан <code>cursor = (last_created_at, last_id)</code>, выбирайте записи строго после него в порядке сортировки. Верните словарь <code>{'items': list[dict], 'next_cursor': tuple | None, 'has_more': bool}</code> (<code>next_cursor</code> равен <code>None</code>, если следующих страниц нет).</p>",
+    "initialCode": "import sqlite3\n\ndef fetch_keyset_page(conn: sqlite3.Connection, limit: int, cursor: tuple[str, int] | None = None) -> dict:\n    rows = conn.execute(\n        'SELECT id, created_at, title FROM events ORDER BY created_at DESC, id DESC LIMIT ?',\n        (limit,),\n    ).fetchall()\n    items = [{'id': r[0], 'created_at': r[1], 'title': r[2]} for r in rows]\n    return {'items': items, 'next_cursor': None, 'has_more': False}\n",
     "solution": "import sqlite3\n\ndef fetch_keyset_page(conn: sqlite3.Connection, limit: int, cursor: tuple[str, int] | None = None) -> dict:\n    if cursor is None:\n        rows = conn.execute(\n            'SELECT id, created_at, title FROM events ORDER BY created_at DESC, id DESC LIMIT ?',\n            (limit + 1,),\n        ).fetchall()\n    else:\n        c_ts, c_id = cursor\n        rows = conn.execute(\n            'SELECT id, created_at, title FROM events '\n            'WHERE created_at < ? OR (created_at = ? AND id < ?) '\n            'ORDER BY created_at DESC, id DESC LIMIT ?',\n            (c_ts, c_ts, c_id, limit + 1),\n        ).fetchall()\n\n    has_more = len(rows) > limit\n    page_rows = rows[:limit]\n    items = [{'id': r[0], 'created_at': r[1], 'title': r[2]} for r in page_rows]\n    next_cursor = (items[-1]['created_at'], items[-1]['id']) if has_more and items else None\n    return {'items': items, 'next_cursor': next_cursor, 'has_more': has_more}\n",
     "hint": "Шаг 1: Для детерминированного курсора при одинаковых created_at используйте составное условие (created_at < c_ts) OR (created_at = c_ts AND id < c_id).\n\nШаг 2: Запрашивайте limit + 1 строк: если вернулось больше limit, значит `has_more=True`, но в items отдавайте только первые limit элементов.\n\nШаг 3: next_cursor формируйте из (created_at, id) последнего элемента текущей страницы, если has_more истинно.",
     "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE events (id INTEGER PRIMARY KEY, created_at TEXT, title TEXT)')\nconn.executemany('INSERT INTO events VALUES (?, ?, ?)', [\n    (1, '2026-01-01', 'e1'),\n    (2, '2026-01-02', 'e2'),\n    (3, '2026-01-02', 'e3'),\n    (4, '2026-01-03', 'e4'),\n    (5, '2026-01-04', 'e5'),\n])\np1 = fetch_keyset_page(conn, limit=2)\nassert [x['id'] for x in p1['items']] == [5, 4] and p1['has_more'] is True\nassert p1['next_cursor'] == ('2026-01-03', 4)\n# Вставляем новое событие в начало ленты — вторая страница не должна сдвинуться!\nconn.execute(\"INSERT INTO events VALUES (6, '2026-01-05', 'e6')\")\np2 = fetch_keyset_page(conn, limit=2, cursor=p1['next_cursor'])\nassert [x['id'] for x in p2['items']] == [3, 2] and p2['has_more'] is True\np3 = fetch_keyset_page(conn, limit=2, cursor=p2['next_cursor'])\nassert [x['id'] for x in p3['items']] == [1] and p3['has_more'] is False and p3['next_cursor'] is None\np_empty = fetch_keyset_page(conn, limit=2, cursor=('2020-01-01', 1))\nassert p_empty == {'items': [], 'next_cursor': None, 'has_more': False}\n",
@@ -1721,9 +1722,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему `OFFSET` при вставке новых записей в начало ленты вызывает дубли на следующих страницах, а курсор `(created_at, id)` — нет?",
-      "Зачем в Keyset-пагинации запрашивать `limit + 1` строк вместо отдельного `COUNT(*)`?",
-      "Почему в условии `WHERE` нельзя сравнивать только `created_at < ?` без вторичного ключа `id`?"
+      "Почему `OFFSET` даёт дубли при вставке новых событий в начало ленты, а сравнение по курсору `(created_at, id)` — нет?",
+      "Почему нельзя фильтровать только `created_at < last_created_at` (подумайте о двух событиях с одинаковой датой)?",
+      "Как точно узнать `has_more` за один SQL-запрос без отдельного `SELECT COUNT(*)`?",
+      "При `cursor` добавьте `WHERE created_at < ? OR (created_at = ? AND id < ?)`, запросите `LIMIT limit + 1`, установите `has_more = len(rows) > limit`, обрежьте `rows[:limit]` и сформируйте `next_cursor` по последнему элементу при `has_more`."
     ]
   },
   {
