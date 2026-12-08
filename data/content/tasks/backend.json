@@ -91,11 +91,11 @@
   },
   {
     "id": 25,
-    "title": "Опишите интерфейс UserRepository с get_by_id и save",
+    "title": "Опишите абстрактный интерфейс репозитория пользователей",
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Опишите абстрактный интерфейс репозитория пользователей с помощью модуля <code>abc</code>.</p><p class='meta'>Класс <code>UserRepository(ABC)</code> должен содержать абстрактные методы <code>@abstractmethod def get_by_id(self, user_id: int) -> dict</code> и <code>@abstractmethod def save(self, user: dict) -> None</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Опишите абстрактный интерфейс <code>IUserRepository(ABC)</code>, который нельзя инстанцировать напрямую без реализации контракта в подклассах.</p><p class='meta'>Интерфейс обязан объявлять два абстрактных метода:</p><ul><li><code>get_by_id(self, user_id: int) -&gt; Optional[dict]</code> — получение пользователя по ID;</li><li><code>save(self, user: dict) -&gt; None</code> — сохранение пользователя.</li></ul>",
     "initialCode": "from abc import ABC, abstractmethod\nfrom typing import Optional\nclass IUserRepository(ABC):\n    pass",
     "solution": "# Опишите интерфейс UserRepository с get_by_id и save\nfrom abc import ABC, abstractmethod\nfrom typing import Optional\n\nclass IUserRepository(ABC):\n    @abstractmethod\n    def get_by_id(self, user_id: int) -> Optional[dict]: pass\n\n    @abstractmethod\n    def save(self, user: dict) -> None: pass",
     "hint": "Шаг 1: Унаследуйте класс IUserRepository от ABC из модуля abc.\n\nШаг 2: Пометьте оба метода get_by_id(self, user_id: int) -> Optional[dict] и save(self, user: dict) -> None декоратором @abstractmethod.\n\nШаг 3: Оставьте в телах абстрактных методов pass, чтобы любой конкретный репозиторий был обязан их реализовать.",
@@ -115,18 +115,19 @@
       }
     ],
     "socraticSteps": [
-      "Зачем сервисному слою зависеть от абстрактного UserRepository(ABC), а не от конкретной БД?",
-      "Какой декоратор из модуля abc запрещает создать экземпляр без реализации метода?",
-      "Какие сигнатуры методов get_by_id и save задают минимальный контракт репозитория?"
+      "Зачем сервисному слою зависеть от абстрактного интерфейса `IUserRepository(ABC)`, а не от конкретной реализации БД?",
+      "Какой декоратор из модуля `abc` запрещает создавать экземпляр класса, пока подкласс не переопределит метод?",
+      "Что случится при попытке вызвать `IUserRepository()` напрямую, если оба метода помечены корректно?",
+      "Пометьте оба метода (`get_by_id` и `save`) декоратором `@abstractmethod` внутри класса `IUserRepository(ABC)`."
     ]
   },
   {
     "id": 33,
-    "title": "Опишите Pydantic схему создания пользователя с валидацией",
+    "title": "Опишите Pydantic-схему создания пользователя с валидацией",
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте Pydantic-схему валидации данных пользователя <code>UserCreate</code>.</p><p class='meta'>Создайте класс <code>UserCreate(BaseModel)</code> с полями <code>username: str</code>, <code>email: str</code>, <code>password: str</code>. Реализуйте валидатор поля <code>email</code>: <code>email</code> обязан содержать символы <code>@</code> и <code>.</code> (иначе возбуждается <code>ValueError</code>). Реализуйте валидатор пароля <code>validate_password</code>: длина пароля обязана быть не менее 8 символов (иначе <code>ValueError</code>).</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте Pydantic-модель <code>UserCreate(BaseModel)</code> с полями <code>username: str</code>, <code>email: str</code> и <code>password: str</code>.</p><p class='meta'>Добавьте валидацию:</p><ul><li><code>email</code> обязан содержать символы <code>'@'</code> и <code>'.'</code>;</li><li>длина <code>password</code> должна быть не менее <code>8</code> символов.</li></ul><p class='meta'>При нарушении любого правила создание модели должно завершаться ошибкой валидации.</p>",
     "initialCode": "from pydantic import BaseModel, field_validator\n\nclass UserCreate(BaseModel):\n    pass\n",
     "solution": "# Опишите Pydantic схему создания пользователя с валидацией\nfrom pydantic import BaseModel, field_validator\n\nclass UserCreate(BaseModel):\n    username: str\n    email: str\n    password: str\n\n    @field_validator('email')\n    @classmethod\n    def validate_email(cls, v: str) -> str:\n        if '@' not in v or '.' not in v:\n            raise ValueError('Некорректный email адрес')\n        return v\n\n    @field_validator('password')\n    @classmethod\n    def validate_password(cls, v: str) -> str:\n        if len(v) < 8:\n            raise ValueError('Пароль должен содержать минимум 8 символов')\n        return v\n\nuser = UserCreate(username=\"alice\", email=\"alice@example.com\", password=\"secret_password\")\nprint(user.model_dump())\nassert user.username == \"alice\"\n",
     "hint": "Шаг 1: Объявите класс UserCreate с базовым классом BaseModel.\n\nШаг 2: Задайте поля username (str), email (str) и password (str).\n\nШаг 3: Для поля email добавьте валидатор, проверяющий наличие символов '@' и '.' в строке.\n\nШаг 4: Для поля password добавьте валидатор, требующий минимальную длину не менее 8 символов.",
@@ -146,9 +147,10 @@
       }
     ],
     "socraticSteps": [
-      "Чем `@field_validator` в Pydantic v2 отличается от устаревшего `@validator` из v1 и зачем под ним `@classmethod`?",
-      "Какое исключение должен выбрасывать валидатор при нарушении правила, чтобы FastAPI автоматически вернул `422`?",
-      "Что произойдёт с полем модели, если в конце успешного валидатора забыть `return v`?"
+      "Какой декоратор в Pydantic v2 используется для валидации отдельного поля, и почему под ним ставят `@classmethod`?",
+      "Какое исключение принято выбрасывать внутри валидатора, чтобы Pydantic обернул его в `ValidationError` (а FastAPI вернул 422)?",
+      "Что произойдёт с валидируемым значением, если в конце метода-валидатора забыть `return v`?",
+      "Навесьте `@field_validator('email')` и `@field_validator('password')` с `@classmethod`, проверяя условия и возвращая `v` при успехе."
     ]
   },
   {
@@ -379,11 +381,11 @@
   },
   {
     "id": 78,
-    "title": "Создайте зависимость Depends(get_db_session) с yield",
+    "title": "Реализуйте асинхронную зависимость сессии БД с управлением транзакцией",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронную зависимость <code>get_db_session(session_factory=AsyncSessionMock)</code> с <code>yield</code> для FastAPI.</p><ul><li>В <code>AsyncSessionMock</code> храните флаги <code>committed = False</code>, <code>rolled_back = False</code>, <code>closed = False</code> и переключайте их в <code>True</code> в методах <code>commit()</code>, <code>rollback()</code>, <code>close()</code>.</li><li>В <code>get_db_session</code> создайте сессию, отдайте её через <code>yield session</code>, при успехе выполните <code>await session.commit()</code>, при исключении — <code>await session.rollback()</code> и пробросьте ошибку, а в <code>finally</code> — <code>await session.close()</code>.</li><li>В <code>async def main()</code> прогоните генератор до завершения и проверьте <code>s.committed is True and s.closed is True</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронную зависимость <code>get_db_session(session_factory=AsyncSessionMock)</code> для FastAPI и модель сессии <code>AsyncSessionMock</code>:</p><ul><li>в <code>AsyncSessionMock</code> флаги <code>committed</code>, <code>rolled_back</code> и <code>closed</code> изначально равны <code>False</code>; асинхронные методы <code>commit()</code>, <code>rollback()</code> и <code>close()</code> переключают соответствующий флаг в <code>True</code>;</li><li><code>get_db_session</code> создаёт сессию через фабрику, передаёт её вызывающему коду как асинхронный генератор, фиксирует транзакцию при штатном завершении, откатывает и пробрасывает ошибку при исключении, а сессию гарантированно закрывает в любом случае;</li><li>в <code>async def main()</code> прогоните успешный жизненный цикл зависимости до завершения и проверьте, что сессия зафиксирована и закрыта.</li></ul>",
     "initialCode": "import asyncio\nfrom typing import AsyncGenerator\nclass AsyncSessionMock:\n\n    def __init__(self):\n        pass\n\n    async def commit(self):\n        pass\n\n    async def rollback(self):\n        pass\n\n    async def close(self):\n        pass\nasync def get_db_session(session_factory=AsyncSessionMock) -> AsyncGenerator[AsyncSessionMock, None]:\n    pass\nasync def main():\n    pass",
     "solution": "# Создайте зависимость Depends(get_db_session) с yield\nimport asyncio\nfrom typing import AsyncGenerator\n\nclass AsyncSessionMock:\n    def __init__(self):\n        self.committed = False\n        self.rolled_back = False\n        self.closed = False\n    async def commit(self): self.committed = True\n    async def rollback(self): self.rolled_back = True\n    async def close(self): self.closed = True\n\nasync def get_db_session(session_factory=AsyncSessionMock) -> AsyncGenerator[AsyncSessionMock, None]:\n    session = session_factory()\n    try:\n        yield session\n        await session.commit()\n    except Exception:\n        await session.rollback()\n        raise\n    finally:\n        await session.close()\n\nasync def main():\n    gen = get_db_session()\n    s = await gen.__anext__()\n    try:\n        await gen.__anext__()\n    except StopAsyncIteration:\n        pass\n    print(f\"committed={s.committed}, closed={s.closed}\")\n    assert s.committed is True and s.closed is True\n\nasyncio.run(main())\n",
     "hint": "Шаг 1: В AsyncSessionMock задайте флаги committed, rolled_back, closed (изначально False) и переключайте их в True в соответствующих async-методах.\n\nШаг 2: В get_db_session создайте session = session_factory(), в блоке try отдайте её через yield session и сделайте await session.commit().\n\nШаг 3: В except Exception выполните await session.rollback() и пробросьте ошибку (raise), а в finally гарантированно вызовите await session.close().",
@@ -403,9 +405,10 @@
       }
     ],
     "socraticSteps": [
-      "В какой момент жизненного цикла запроса выполняется код до `yield`, код после `yield` при успехе и блок `except` при ошибке в роуте?",
-      "Почему после вызова `await session.rollback()` в `except` исключение обязательно нужно пробросить дальше через `raise`?",
-      "Зачем выносить `await session.close()` именно в `finally`?"
+      "Как асинхронный генератор с `yield` разделяет фазу выдачи ресурса и фазу завершения после обработки запроса в FastAPI?",
+      "Почему при перехвате исключения вокруг `yield` после `await session.rollback()` ошибку нужно обязательно пробросить дальше через `raise`?",
+      "В каком блоке должен стоять `await session.close()`, чтобы соединение никогда не утекло?",
+      "Оберните `yield session` и `await session.commit()` в `try`, в `except Exception:` сделайте `await session.rollback()` и `raise`, а в `finally:` — `await session.close()`."
     ]
   },
   {
@@ -589,11 +592,11 @@
   },
   {
     "id": 106,
-    "title": "Примените пессимистическую блокировку SELECT FOR UPDATE",
+    "title": "Безопасное списание баланса с пессимистической блокировкой",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите SQL-скрипт в переменной <code>sql</code> для безопасного списания баланса: откройте явную транзакцию (<code>BEGIN;</code>), выберите <code>balance</code> из таблицы <code>accounts</code> для <code>id = 1</code> с пессимистической блокировкой строки <code>FOR UPDATE</code>, уменьшите баланс на 100 (<code>UPDATE accounts SET balance = balance - 100 WHERE id = 1;</code>) и зафиксируйте транзакцию (<code>COMMIT;</code>).</p>",
+    "desc": "<p><strong>Задание:</strong> Напишите SQL-скрипт в переменной <code>sql</code> для атомарного списания <code>100</code> со счёта <code>id = 1</code> в таблице <code>accounts(id, balance)</code>.</p><p class='meta'>Скрипт должен открыть явную транзакцию, прочитать текущий <code>balance</code> с пессимистической блокировкой строки (чтобы параллельная транзакция ждала окончания операции и не произошёл lost update), уменьшить баланс на <code>100</code> и зафиксировать транзакцию.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "sql = '''\nBEGIN;\nSELECT balance FROM accounts\nWHERE id = 1 FOR UPDATE;\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1;\nCOMMIT;\n'''\n",
     "hint": "Шаг 1: В каких бизнес-сценариях (списание баланса, бронирование билета) необходима пессимистическая блокировка строки?\n\nШаг 2: Как конструкция `SELECT` ... `FOR UPDATE` блокирует выбранные строки до завершения текущей транзакции (COMMIT или ROLLBACK)?\n\nШаг 3: Что произойдёт со вторым параллельным процессом при попытке прочитать ту же строку с предложением `FOR UPDATE` (ожидание освобождения блокировки)?\n\nШаг 4: Как использовать опции NOWAIT или SKIP LOCKED для предотвращения очередей ожидания?",
@@ -607,30 +610,25 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "",
+        "setup": "Таблица: accounts(id, balance), списание 100 для id = 1",
         "input": "sql",
-        "output": "содержит 'begin'"
-      },
-      {
-        "kind": "var",
-        "setup": "",
-        "input": "sql",
-        "output": "содержит 'for update'"
+        "output": "Транзакция с блокировкой строки на чтении, UPDATE и фиксацией"
       }
     ],
     "socraticSteps": [
-      "Почему два параллельных запроса с обычным `SELECT balance` могут оба прочитать одинаковый остаток и увести счёт в минус?",
-      "Почему строковая блокировка `FOR UPDATE` имеет смысл только внутри явной транзакции (`BEGIN ... COMMIT`)?",
-      "Что произойдёт со второй транзакцией, пытающейся выполнить `SELECT ... FOR UPDATE` на той же строке до `COMMIT` первой?"
+      "Почему два параллельных запроса с обычным `SELECT balance` могут прочитать один и тот же остаток и списать деньги дважды?",
+      "Какая клауза в конце `SELECT ... WHERE id = 1` берёт эксклюзивную строковую блокировку до конца транзакции?",
+      "Почему строковая блокировка бессмысленна в режиме autocommit без явного открытия и закрытия транзакции?",
+      "Оформите блок: `BEGIN;` -> `SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;` -> `UPDATE accounts SET balance = balance - 100 WHERE id = 1;` -> `COMMIT;`."
     ]
   },
   {
     "id": 112,
-    "title": "Реализуйте генерацию и верификацию JWT с проверкой exp",
+    "title": "Реализуйте выпуск и проверку JWT-токена (HS256)",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте генерацию и верификацию JWT (HS256) с проверкой срока действия <code>exp</code> на стандартной библиотеке Python.</p><ul><li><code>_b64url_encode(data: bytes) -> str</code> и <code>_b64url_decode(s: str) -> bytes</code> — URL-safe Base64 без хвостовых <code>=</code> и с восстановлением padding при декодировании.</li><li><code>create_jwt(payload, secret, ttl=3600) -> str</code> — формирует <code>header.payload.signature</code>, добавляя <code>'exp': int(time.time()) + ttl</code> и подпись HMAC-SHA256.</li><li><code>verify_jwt(token, secret) -> dict</code> — проверяет 3 сегмента, валидирует подпись через <code>hmac.compare_digest</code> и проверяет, что <code>exp >= time.time()</code> (при ошибке — <code>ValueError</code>).</li><li>В конце файла вычислите <code>tok = create_jwt({'sub': 'user_42', 'role': 'admin'}, secret='super-secret', ttl=60)</code> и <code>decoded = verify_jwt(tok, secret='super-secret')</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте выпуск и верификацию JWT (алгоритм <code>HS256</code>) на стандартной библиотеке Python:</p><ul><li><code>_b64url_encode(data: bytes) -&gt; str</code> и <code>_b64url_decode(s: str) -&gt; bytes</code> — кодирование и декодирование URL-safe Base64 (без хвостовых <code>'='</code> в токене);</li><li><code>create_jwt(payload: dict, secret: str, ttl: int = 3600) -&gt; str</code> — собирает токен формата <code>header.payload.signature</code>, добавляет в полезную нагрузку метку истечения <code>'exp'</code> (UNIX timestamp) и подписывает первые два сегмента через HMAC-SHA256;</li><li><code>verify_jwt(token: str, secret: str) -&gt; dict</code> — проверяет структуру из 3 сегментов, валидность подписи (с защитой от атак по времени) и срок действия <code>exp</code>; при любой ошибке выбрасывает <code>ValueError</code>, иначе возвращает декодированный словарь payload.</li></ul>",
     "initialCode": "import time\nimport hmac\nimport hashlib\nimport base64\nimport json\ndef _b64url_encode(data: bytes) -> str:\n    pass\ndef _b64url_decode(s: str) -> bytes:\n    pass\ndef create_jwt(payload: dict, secret: str, ttl: int=3600) -> str:\n    pass\ndef verify_jwt(token: str, secret: str) -> dict:\n    pass",
     "solution": "# Реализуйте генерацию и верификацию JWT с проверкой exp (HS256)\nimport time\nimport hmac\nimport hashlib\nimport base64\nimport json\n\ndef _b64url_encode(data: bytes) -> str:\n    return base64.urlsafe_b64encode(data).rstrip(b\"=\").decode(\"ascii\")\n\ndef _b64url_decode(s: str) -> bytes:\n    pad = \"=\" * (-len(s) % 4)\n    return base64.urlsafe_b64decode(s + pad)\n\ndef create_jwt(payload: dict, secret: str, ttl: int = 3600) -> str:\n    header = {\"alg\": \"HS256\", \"typ\": \"JWT\"}\n    body = {**payload, \"exp\": int(time.time()) + ttl}\n    b64_h = _b64url_encode(json.dumps(header, separators=(\",\", \":\")).encode())\n    b64_p = _b64url_encode(json.dumps(body, separators=(\",\", \":\")).encode())\n    signing_input = f\"{b64_h}.{b64_p}\".encode(\"ascii\")\n    sig = hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()\n    return f\"{b64_h}.{b64_p}.{_b64url_encode(sig)}\"\n\ndef verify_jwt(token: str, secret: str) -> dict:\n    parts = token.split(\".\")\n    if len(parts) != 3:\n        raise ValueError(\"Некорректный формат JWT\")\n    b64_h, b64_p, b64_sig = parts\n    signing_input = f\"{b64_h}.{b64_p}\".encode(\"ascii\")\n    expected_sig = _b64url_encode(hmac.new(secret.encode(), signing_input, hashlib.sha256).digest())\n    if not hmac.compare_digest(b64_sig, expected_sig):\n        raise ValueError(\"Подпись токена недействительна\")\n    payload = json.loads(_b64url_decode(b64_p))\n    if payload.get(\"exp\", 0) < time.time():\n        raise ValueError(\"Срок действия токена истёк\")\n    return payload\n\ntok = create_jwt({\"sub\": \"user_42\", \"role\": \"admin\"}, secret=\"super-secret\", ttl=60)\ndecoded = verify_jwt(tok, secret=\"super-secret\")\nprint(\"Декодированный payload:\", decoded)\nassert decoded[\"sub\"] == \"user_42\" and decoded[\"role\"] == \"admin\"\n",
     "hint": "Шаг 1: В _b64url_encode кодируйте через base64.urlsafe_b64encode и убирайте хвостовые '='; в _b64url_decode восстанавливайте padding '=' * (-len(s) % 4).\n\nШаг 2: В create_jwt добавьте 'exp': int(time.time()) + ttl, соберите строку header.payload и подпишите её через hmac.new(secret.encode(), signing_input, hashlib.sha256).digest().\n\nШаг 3: В verify_jwt проверьте 3 сегмента, сверьте подпись через hmac.compare_digest и выбросите ValueError при невалидной подписи или истёкшем exp < time.time().",
@@ -656,18 +654,19 @@
       }
     ],
     "socraticSteps": [
-      "Из каких трёх сегментов состоит JWT, и почему при декодировании `base64url` нужно восстанавливать хвостовой padding `=`?",
-      "Почему подпись HMAC-SHA256 нужно сравнивать через `hmac.compare_digest`, а не обычным оператором `==`?",
-      "В каком порядке безопаснее проверять токен в `verify_jwt`: сначала подпись или сначала содержимое `payload` и `exp`?"
+      "Как в `base64.urlsafe_b64encode` убрать хвостовые `=` и как вычислить нужное число `=` при декодировании (`-len(s) % 4`)?",
+      "Какой функцией из модуля `hmac` нужно сравнивать подписи для защиты от timing-атак вместо обычного `==`?",
+      "В каком порядке безопаснее проверять токен в `verify_jwt`: сначала подпись, а уже потом парсить JSON и проверять `exp`?",
+      "Подпишите строку `f'{b64_h}.{b64_p}'` через `hmac.new(secret.encode(), ..., hashlib.sha256).digest()`, в `verify_jwt` сравните подписи через `hmac.compare_digest` и проверьте `payload.get('exp', 0) >= time.time()`."
     ]
   },
   {
     "id": 122,
-    "title": "Напишите эндпоинт FastAPI с фоновой задачей BackgroundTasks",
+    "title": "Реализуйте эндпоинт FastAPI с отправкой уведомления в фоне",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте эндпоинт <code>POST /users/</code> в FastAPI с фоновой задачей через <code>BackgroundTasks</code>.</p><ul><li><code>send_email_notification(email: str, message: str)</code> — добавляет кортеж <code>(email, message)</code> в список <code>sent_notifications</code>.</li><li><code>create_user(email: str, bg_tasks: BackgroundTasks)</code> — ставит <code>send_email_notification</code> в фон через <code>bg_tasks.add_task(...)</code> и возвращает <code>{\"status\": \"created\", \"email\": email}</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте эндпоинт <code>POST /users/</code> в FastAPI, который не задерживает HTTP-ответ отправкой письма, а ставит уведомление в фоновую задачу:</p><ul><li><code>send_email_notification(email: str, message: str)</code> — добавляет кортеж <code>(email, message)</code> в список <code>sent_notifications</code>;</li><li><code>create_user(email: str, bg_tasks: BackgroundTasks)</code> — планирует фоновый вызов <code>send_email_notification</code> с текстом <code>'Welcome to platform!'</code> и сразу возвращает <code>{'status': 'created', 'email': email}</code>.</li></ul>",
     "initialCode": "from fastapi import FastAPI, BackgroundTasks\nfrom fastapi.testclient import TestClient\napp = FastAPI()\nsent_notifications: list[tuple[str, str]] = []\ndef send_email_notification(email: str, message: str):\n    pass\n@app.post('/users/')\ndef create_user(email: str, bg_tasks: BackgroundTasks):\n    pass",
     "solution": "# Напишите эндпоинт с фоновой задачей BackgroundTasks\nfrom fastapi import FastAPI, BackgroundTasks\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nsent_notifications: list[tuple[str, str]] = []\n\ndef send_email_notification(email: str, message: str):\n    sent_notifications.append((email, message))\n\n@app.post(\"/users/\")\ndef create_user(email: str, bg_tasks: BackgroundTasks):\n    bg_tasks.add_task(send_email_notification, email, \"Welcome to platform!\")\n    return {\"status\": \"created\", \"email\": email}\n\nclient = TestClient(app)\nresp = client.post(\"/users/?email=alice@example.com\")\nprint(\"Ответ:\", resp.json(), \"| Фоновые задачи:\", sent_notifications)\nassert resp.status_code == 200 and sent_notifications == [(\"alice@example.com\", \"Welcome to platform!\")]\n",
     "hint": "Шаг 1: В send_email_notification(email, message) добавьте кортеж (email, message) в список sent_notifications.\n\nШаг 2: В эндпоинте create_user(email, bg_tasks: BackgroundTasks) запланируйте задачу вызовом bg_tasks.add_task(send_email_notification, email, 'Welcome to platform!').\n\nШаг 3: Верните словарь {'status': 'created', 'email': email} и проверьте эндпоинт через TestClient(app).",
@@ -687,9 +686,10 @@
       }
     ],
     "socraticSteps": [
-      "В какой момент жизненного цикла HTTP-запроса FastAPI запускает функции, добавленные через `BackgroundTasks`?",
-      "Почему в `bg_tasks.add_task(...)` передают ссылку на функцию и её аргументы раздельно, а не результат вызова `send_email_notification(...)`?",
-      "В каких сценариях `BackgroundTasks` достаточно, а когда задачу нельзя доверять процессу `Uvicorn` и нужен `Celery`?"
+      "В какой момент обработки HTTP-запроса FastAPI запускает функции, переданные в `BackgroundTasks`?",
+      "Какой метод объекта `bg_tasks` регистрирует фоновую функцию, и почему туда передают ссылку на функцию и аргументы раздельно, а не результат её вызова?",
+      "Какой точный текст сообщения (`'Welcome to platform!'`) ожидается в кортеже `(email, message)` внутри `sent_notifications`?",
+      "В `send_email_notification` сделайте `sent_notifications.append((email, message))`, а в `create_user` вызовите `bg_tasks.add_task(send_email_notification, email, 'Welcome to platform!')` и верните словарь ответа."
     ]
   },
   {
@@ -757,11 +757,11 @@
   },
   {
     "id": 133,
-    "title": "Постройте Unit of Work с контекстным менеджером",
+    "title": "Постройте Unit of Work с управлением жизненным циклом транзакции",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Постройте <code>UnitOfWork</code> с контекстным менеджером для управления транзакцией БД.</p><p class='meta'>Контракт: <code>__init__(self, session_factory)</code> сохраняет фабрику; <code>__enter__(self)</code> создаёт <code>self.session = self.session_factory()</code>, инициализирует <code>self.users = SqlAlchemyUserRepository(self.session)</code> и возвращает <code>self</code>; <code>__exit__(self, exc_type, exc_val, exc_tb)</code> вызывает <code>rollback()</code> при исключении или <code>commit()</code> при успехе, затем закрывает сессию через <code>close()</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте контекстный менеджер <code>UnitOfWork</code>, управляющий границами транзакции БД (класс <code>SqlAlchemyUserRepository</code> уже доступен):</p><ul><li><code>__init__(self, session_factory)</code> — сохраняет фабрику сессий, не открывая соединение заранее;</li><li><code>__enter__(self)</code> — открывает сессию через фабрику (атрибут <code>self.session</code>), создаёт репозиторий пользователей <code>self.users</code> поверх этой сессии и возвращает <code>self</code>;</li><li><code>__exit__(self, exc_type, exc_val, exc_tb)</code> — при успехе фиксирует транзакцию, при исключении откатывает её (не подавляя ошибку) и в любом случае закрывает сессию.</li></ul>",
     "initialCode": "class UnitOfWork:\n\n    def __init__(self, session_factory):\n        pass\n\n    def __enter__(self):\n        pass\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        pass",
     "solution": "# Постройте Unit of Work с контекстным менеджером\nclass UnitOfWork:\n    def __init__(self, session_factory):\n        self.session_factory = session_factory\n\n    def __enter__(self):\n        self.session = self.session_factory()\n        self.users = SqlAlchemyUserRepository(self.session)\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type:\n            self.session.rollback()\n        else:\n            self.session.commit()\n        self.session.close()",
     "hint": "Шаг 1: В `__init__(self, session_factory)` сохрани фабрику в `self.session_factory`, не вызывая её сразу.\n\nШаг 2: В `__enter__(self)` создай `self.session` = `self.session_factory()`, инициализируй `self.users` = `SqlAlchemyUserRepository(self.session)` и верни self.\n\nШаг 3: В `__exit__(self, exc_type, exc_val, exc_tb)` вызови `self.session.rollback()` при наличии exc_type, иначе self.session.commit().\n\nШаг 4: После коммита или отката обязательно вызови `self.session.close()` и не возвращай `True`, чтобы исключения не подавлялись.",
@@ -787,9 +787,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему сессию БД и репозитории создают в `__enter__`, а не в `__init__`?",
-      "Как по аргументам `__exit__(self, exc_type, exc_val, exc_tb)` выбрать между `commit()` и `rollback()`?",
-      "Почему `__exit__` обязан закрыть сессию в обоих случаях и не должен возвращать `True`?"
+      "Почему сессию БД нельзя создавать прямо в `__init__`, а нужно открывать только при входе в блок `with` (`__enter__`)?",
+      "Какой репозиторий нужно положить в атрибут `self.users` после создания `self.session`?",
+      "Как в `__exit__` понять, завершился ли блок `with` штатно или с исключением, и почему метод не должен возвращать `True`?",
+      "В `__enter__` создайте `self.session = self.session_factory()` и `self.users = SqlAlchemyUserRepository(self.session)`; в `__exit__` вызовите `rollback()` при `exc_type` иначе `commit()`, затем `close()`."
     ]
   },
   {
@@ -1419,12 +1420,12 @@
   },
   {
     "id": 382,
-    "title": "Реализуйте кросс-валидацию полей в Pydantic v2 через @field_validator и @model_validator",
+    "title": "Реализуйте нормализацию поля и кросс-валидацию паролей в Pydantic v2",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте кросс-валидацию полей в схеме <code>RegistrationSchema(BaseModel)</code> на Pydantic v2.</p><ul><li><code>@field_validator('username')</code> (<code>normalize_username</code>): обрежьте пробелы по краям, приведите к нижнему регистру и проверьте, что длина не меньше 3 символов и строка состоит только из букв/цифр (<code>isalnum()</code>), иначе <code>ValueError</code>.</li><li><code>@model_validator(mode='after')</code> (<code>check_passwords_match</code>): проверьте совпадение <code>self.password == self.password_confirm</code> (иначе <code>ValueError</code>) и верните <code>self</code>.</li><li>Создайте экземпляр <code>reg = RegistrationSchema(username='  Alice99 ', password='secret123', password_confirm='secret123')</code> и проверьте, что <code>reg.username == 'alice99'</code>.</li></ul>",
-    "initialCode": "from pydantic import BaseModel, field_validator, model_validator\nclass RegistrationSchema(BaseModel):\n    username: str\n    password: str\n    password_confirm: str\n\n    @field_validator('username')\n    @classmethod\n    def normalize_username(cls, v: str) -> str:\n        pass\n\n    @model_validator(mode='after')\n    def check_passwords_match(self) -> 'RegistrationSchema':\n        pass",
+    "desc": "<p><strong>Задание:</strong> Завершите схему регистрации <code>RegistrationSchema(BaseModel)</code> на Pydantic v2 с полями <code>username</code>, <code>password</code>, <code>password_confirm</code>:</p><ul><li>метод <code>normalize_username</code> валидирует поле <code>username</code>: обрезает пробелы по краям, переводит в нижний регистр и проверяет, что длина не меньше 3 символов и имя состоит только из букв и цифр (иначе <code>ValueError</code>);</li><li>метод <code>check_passwords_match</code> выполняет перекрёстную проверку модели целиком: сверяет <code>password</code> и <code>password_confirm</code> (при несовпадении — <code>ValueError</code>);</li><li>в конце модуля создайте экземпляр <code>reg = RegistrationSchema(username='  Alice99 ', password='secret123', password_confirm='secret123')</code>.</li></ul>",
+    "initialCode": "from pydantic import BaseModel, field_validator, model_validator\n\nclass RegistrationSchema(BaseModel):\n    username: str\n    password: str\n    password_confirm: str\n\n    def normalize_username(cls, v: str) -> str:\n        pass\n\n    def check_passwords_match(self) -> 'RegistrationSchema':\n        pass\n",
     "solution": "# Реализуйте кросс-валидацию полей в Pydantic v2 через @field_validator и @model_validator\nfrom pydantic import BaseModel, field_validator, model_validator\n\nclass RegistrationSchema(BaseModel):\n    username: str\n    password: str\n    password_confirm: str\n\n    @field_validator(\"username\")\n    @classmethod\n    def normalize_username(cls, v: str) -> str:\n        v = v.strip().lower()\n        if not v.isalnum() or len(v) < 3:\n            raise ValueError(\"username должен состоять из букв/цифр (минимум 3 символа)\")\n        return v\n\n    @model_validator(mode=\"after\")\n    def check_passwords_match(self) -> \"RegistrationSchema\":\n        if self.password != self.password_confirm:\n            raise ValueError(\"Пароли не совпадают\")\n        return self\n\nreg = RegistrationSchema(username=\"  Alice99 \", password=\"secret123\", password_confirm=\"secret123\")\nprint(reg.model_dump())\nassert reg.username == \"alice99\"\n",
     "hint": "Шаг 1: В normalize_username(cls, v) очистите пробелы и регистр (v.strip().lower()), затем проверьте v.isalnum() и len(v) >= 3 (иначе raise ValueError) и верните v.\n\nШаг 2: В check_passwords_match(self) сравните self.password != self.password_confirm (при несовпадении raise ValueError) и обязательно верните self.\n\nШаг 3: Внизу создайте экземпляр reg = RegistrationSchema(...) и проверьте нормализованный reg.username.",
     "tests": "import ast as _ast\nassert \"RegistrationSchema\" in globals() and isinstance(RegistrationSchema, type), \"Класс RegistrationSchema должен быть определён\"\n_cl_def_RegistrationSchema = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"RegistrationSchema\"]\nassert _cl_def_RegistrationSchema and not (len(_cl_def_RegistrationSchema[0].body) == 1 and isinstance(_cl_def_RegistrationSchema[0].body[0], _ast.Pass)), \"Реализуйте тело класса RegistrationSchema (сейчас там только pass)\"\nassert hasattr(RegistrationSchema, \"normalize_username\"), \"В классе RegistrationSchema должен быть метод/свойство normalize_username\"\n_cl_nodes_RegistrationSchema_normalize_username = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"RegistrationSchema\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"normalize_username\"]\nassert _cl_nodes_RegistrationSchema_normalize_username and not (len(_cl_nodes_RegistrationSchema_normalize_username[0].body) == 1 and isinstance(_cl_nodes_RegistrationSchema_normalize_username[0].body[0], _ast.Pass)), \"Реализуйте метод RegistrationSchema.normalize_username()\"\nassert hasattr(RegistrationSchema, \"check_passwords_match\"), \"В классе RegistrationSchema должен быть метод/свойство check_passwords_match\"\n_cl_nodes_RegistrationSchema_check_passwords_match = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"RegistrationSchema\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"check_passwords_match\"]\nassert _cl_nodes_RegistrationSchema_check_passwords_match and not (len(_cl_nodes_RegistrationSchema_check_passwords_match[0].body) == 1 and isinstance(_cl_nodes_RegistrationSchema_check_passwords_match[0].body[0], _ast.Pass)), \"Реализуйте метод RegistrationSchema.check_passwords_match()\"\nreg = RegistrationSchema(username=\"  Alice99 \", password=\"secret123\", password_confirm=\"secret123\")\nprint(reg.model_dump())\nassert reg.username == \"alice99\"\nassert \"reg\" in globals(), \"Переменная reg должна быть вычислена\"",
@@ -1443,19 +1444,20 @@
       }
     ],
     "socraticSteps": [
-      "Почему нормализацию одного поля делают в `@field_validator`, а сверку двух полей (`password` и `password_confirm`) — в `@model_validator(mode='after')`?",
-      "Что важно сделать с `username` до проверки длины и `isalnum()` (подумай про пробелы по краям и регистр)?",
-      "Что обязан вернуть метод с `@model_validator(mode='after')` при успешной проверке?"
+      "Какой декоратор Pydantic v2 отвечает за валидацию одного поля (`username`), а какой — за проверку нескольких полей модели одновременно?",
+      "Какой режим (`mode='before'` или `mode='after'`) выбрать для `model_validator`, чтобы обращаться к уже провалидированным `self.password` и `self.password_confirm`?",
+      "В каком порядке лучше выполнить очистку `v.strip().lower()` и проверку `len(v) >= 3` / `v.isalnum()`?",
+      "Навесьте `@field_validator('username')` + `@classmethod` на `normalize_username` (верните `v`) и `@model_validator(mode='after')` на `check_passwords_match` (верните `self`), затем создайте переменную `reg`."
     ]
   },
   {
     "id": 383,
-    "title": "Реализуйте частичное обновление ресурса (PATCH)",
+    "title": "Реализуйте частичное обновление профиля (PATCH)",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте частичное обновление профиля пользователя с помощью Pydantic модели <code>ProfilePatch</code>.</p><p class='meta'>Функция <code>apply_patch(db_record: dict, patch_model: ProfilePatch) -&gt; dict</code> должна обновить существующую запись <code>db_record</code> только теми полями, которые были явно переданы клиентом в <code>patch_model</code> (используйте <code>patch_model.model_dump(exclude_unset=True)</code>). Если поле было передано со значением <code>None</code>, оно должно обновиться в <code>None</code>. Непереданные поля не должны затираться.</p>",
-    "initialCode": "# Частичное обновление через model_dump(exclude_unset=True)\nfrom typing import Optional\nfrom pydantic import BaseModel\n\nclass ProfilePatch(BaseModel):\n    bio: Optional[str] = None\n    city: Optional[str] = None\n    is_public: Optional[bool] = None\n\ndef apply_patch(db_record: dict, patch_model: ProfilePatch) -> dict:\n    # Ваш код здесь\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>apply_patch(db_record: dict, patch_model: ProfilePatch) -&gt; dict</code> для частичного обновления профиля пользователя.</p><p class='meta'>Обновите копию записи <code>db_record</code> только теми полями, которые клиент <strong>явно передал</strong> в <code>patch_model</code>. Поле, явно переданное как <code>None</code> или <code>False</code>, должно обновиться в это значение, а непереданные поля не должны затираться дефолтами модели.</p>",
+    "initialCode": "from typing import Optional\nfrom pydantic import BaseModel\n\nclass ProfilePatch(BaseModel):\n    bio: Optional[str] = None\n    city: Optional[str] = None\n    is_public: Optional[bool] = None\n\ndef apply_patch(db_record: dict, patch_model: ProfilePatch) -> dict:\n    pass\n",
     "solution": "# Частичное обновление через model_dump(exclude_unset=True)\nfrom typing import Optional\nfrom pydantic import BaseModel\n\nclass ProfilePatch(BaseModel):\n    bio: Optional[str] = None\n    city: Optional[str] = None\n    is_public: Optional[bool] = None\n\ndef apply_patch(db_record: dict, patch_model: ProfilePatch) -> dict:\n    updates = patch_model.model_dump(exclude_unset=True)\n    return {**db_record, **updates}\n\nrec = {'name': 'Алекс', 'city': 'СПб', 'bio': 'Dev'}\nres = apply_patch(rec, ProfilePatch(city='Москва'))\nprint('Patched:', res)\n",
     "hint": "Шаг 1: Какую сигнатуру и аргументы принимает функция apply_patch(db_record: dict, patch_model: ProfilePatch)?\n\nШаг 2: Какой метод Pydantic v2 с аргументом exclude_unset=True возвращает словарь только явно переданных клиентом полей?\n\nШаг 3: Вспомните, как объединить два словаря в Python (через распаковку ** или метод .copy() + .update()), чтобы новые поля перезаписали старые.\n\nШаг 4: Верните результирующий словарь и проверьте сохранение неизменённых полей.",
     "tests": "from pydantic import BaseModel\nassert 'ProfilePatch' in globals() and isinstance(ProfilePatch, type)\nassert 'apply_patch' in globals() and callable(apply_patch)\nrec1 = {'name': 'Алекс', 'city': 'СПб', 'bio': 'Dev'}\nres1 = apply_patch(rec1, ProfilePatch(city='Москва'))\nassert res1['city'] == 'Москва' and res1['name'] == 'Алекс' and res1['bio'] == 'Dev'\nrec2 = {'name': 'Алекс', 'bio': 'Dev'}\nres2 = apply_patch(rec2, ProfilePatch(bio=None))\nassert res2['bio'] is None and res2['name'] == 'Алекс'\nrec3 = {'name': 'Боб', 'city': 'Казань'}\nres3 = apply_patch(rec3, ProfilePatch())\nassert res3 == {'name': 'Боб', 'city': 'Казань'}\nrec4 = {'name': 'Алекс', 'is_public': True}\nres4 = apply_patch(rec4, ProfilePatch(is_public=False))\nassert res4['is_public'] is False, 'Явно переданное булево значение False не должно отбрасываться'\n",
@@ -1474,18 +1476,19 @@
       }
     ],
     "socraticSteps": [
-      "Чем model_dump(exclude_unset=True) отличается от exclude_none=True в Pydantic v2?",
-      "Почему при PATCH нельзя перезаписывать поля, которые клиент не передал в теле запроса?",
-      "Как отличить непереданное поле от поля, явно переданного как null?"
+      "Почему обычный `patch_model.model_dump()` сломает PATCH-обновление, затерев поля значениями `None` по умолчанию?",
+      "Почему `exclude_none=True` тоже не подходит (подумайте про случай `ProfilePatch(bio=None)`, когда клиент хочет очистить поле)?",
+      "Какой флаг метода `model_dump(...)` в Pydantic v2 оставляет строго те поля, которые клиент передал при создании модели?",
+      "Получите словарь изменений через `patch_model.model_dump(exclude_unset=True)` и верните объединённый словарь `{**db_record, **updates}`."
     ]
   },
   {
     "id": 387,
-    "title": "Реализуйте HTTP-клиент с Exponential Backoff, Full Jitter и фильтром retry-статусов",
+    "title": "Реализуйте асинхронный HTTP-клиент с Exponential Backoff и Full Jitter",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронный HTTP-клиент с Exponential Backoff, Full Jitter и фильтром retry-статусов.</p><p class=\"meta\">Функция <code>async def execute_with_backoff(request_fn, max_attempts=4, base_delay=0.1)</code>: повторяет асинхронный вызов <code>request_fn()</code> при статусах <code>{429, 502, 503, 504}</code>, выдерживая паузу через <code>await asyncio.sleep(...)</code>, и возвращает кортеж <code>(data, delays)</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте корутину <code>execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05)</code>.</p><p class='meta'>Асинхронный вызов <code>await request_fn()</code> возвращает пару <code>(status, data)</code>. При статусе <code>&lt; 400</code> верните <code>(data, delays)</code>, где <code>delays</code> — список фактических пауз между попытками. Повторяйте запрос только при временных ошибках из <code>RETRYABLE_STATUSES</code> с экспоненциальным ростом верхней границы паузы и случайным разбросом Full Jitter. При неповторяемой ошибке или исчерпании попыток выбросите <code>RuntimeError</code>.</p>",
     "initialCode": "import asyncio\nimport random\n\nRETRYABLE_STATUSES = {429, 502, 503, 504}\n\nasync def execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05):\n    pass\n",
     "solution": "# Асинхронный клиент с Exponential Backoff и Full Jitter\nimport asyncio\nimport random\n\nRETRYABLE_STATUSES = {429, 502, 503, 504}\n\nasync def execute_with_backoff(request_fn, max_attempts: int = 4, base_delay: float = 0.05):\n    delays: list[float] = []\n    for attempt in range(1, max_attempts + 1):\n        status, data = await request_fn()\n        if status < 400:\n            return data, delays\n        if status not in RETRYABLE_STATUSES or attempt == max_attempts:\n            raise RuntimeError(f\"HTTP {status}: {data}\")\n        max_sleep = base_delay * (2 ** (attempt - 1))\n        sleep_time = round(random.uniform(0, max_sleep), 4)\n        delays.append(sleep_time)\n        await asyncio.sleep(sleep_time)\n    raise RuntimeError(\"Unreachable\")\n\nasync def main():\n    responses = iter([(503, \"Unavailable\"), (200, {\"ok\": True})])\n    async def mock_call(): return next(responses)\n    result, delays = await execute_with_backoff(mock_call)\n    assert result == {\"ok\": True} and len(delays) == 1\n\nasyncio.run(main())\n",
     "hint": "Шаг 1: Какая формула вычисляет экспоненциально растущую задержку при повторах запросов?\n\nШаг 2: Зачем к экспоненциальной задержке добавляют случайный шум (Full Jitter через random.uniform)?\n\nШаг 3: Какие HTTP-статусы (например, 429, 502, 503, 504) подлежат повтору, а какие клиентские ошибки повторять нельзя?\n\nШаг 4: Как организовать цикл попыток с сохранением фактических пауз в список delays?",
@@ -1497,9 +1500,10 @@
     "aspects": [],
     "explanation": "Клиент повторяет только временные HTTP-ошибки, увеличивает задержку и добавляет случайный jitter. Ограничение числа попыток предотвращает бесконечное ожидание, а успешный ответ возвращается вместе с историей задержек.",
     "socraticSteps": [
-      "Какие HTTP-статусы (`429`, `502`, `503`, `504`) имеет смысл повторять, а при каких (`400`, `401`, `404`) ретрай только навредит?",
-      "Зачем в Exponential Backoff добавлять случайный разброс (Full Jitter) вместо фиксированных пауз?",
-      "Нужно ли ждать `asyncio.sleep` после последней неудачной попытки (`attempt == max_attempts`)?"
+      "Почему ошибки `429/502/503/504` стоит повторять, а при `400/401/404` нужно сразу завершать попытки с исключением?",
+      "Как рассчитывается максимальная пауза в Exponential Backoff на попытке `attempt` (1, 2, 3...) и как к ней применяется Full Jitter через `random.uniform`?",
+      "Нужно ли вызывать `await asyncio.sleep(...)` после последней неудачной попытки (`attempt == max_attempts`)?",
+      "В цикле до `max_attempts`: при `status < 400` верните `(data, delays)`; при статусе вне `RETRYABLE_STATUSES` или последней попытке кидайте `RuntimeError`; иначе посчитайте `random.uniform(0, base_delay * 2 ** (attempt - 1))`, добавьте в `delays` и вызовите `await asyncio.sleep(...)`."
     ],
     "examples": [
       {
@@ -1518,11 +1522,11 @@
   },
   {
     "id": 388,
-    "title": "Протестируйте защищённый эндпоинт FastAPI с подменой зависимости через app.dependency_overrides",
+    "title": "Протестируйте защищённый эндпоинт FastAPI с подменой авторизации",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Протестируйте защищённый эндпоинт <code>/me</code> в FastAPI с подменой зависимости через <code>app.dependency_overrides</code>.</p><ul><li><code>get_current_user()</code> по умолчанию выбрасывает <code>HTTPException(status_code=401, detail='Not authenticated')</code>.</li><li>Эндпоинт <code>@app.get('/me') def read_me(user: dict = Depends(get_current_user))</code> возвращает <code>{'user_id': user['id'], 'role': user['role']}</code>.</li><li>В <code>test_read_me_with_dependency_override()</code> подмените <code>get_current_user</code> через <code>app.dependency_overrides</code> на фейкового пользователя <code>{'id': 7, 'role': 'admin'}</code>, проверьте статус <code>200</code> и JSON через <code>TestClient(app)</code>, а в <code>finally</code> вызовите <code>app.dependency_overrides.clear()</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте и протестируйте защищённый эндпоинт <code>GET /me</code> в FastAPI без реальной авторизации:</p><ul><li><code>get_current_user()</code> по умолчанию отклоняет неавторизованный запрос с HTTP <code>401</code>;</li><li>эндпоинт <code>read_me</code> (через <code>Depends(get_current_user)</code>) возвращает словарь <code>{'user_id': user['id'], 'role': user['role']}</code>;</li><li>тест <code>test_read_me_with_dependency_override()</code> подменяет зависимость <code>get_current_user</code> на фейкового пользователя <code>{'id': 7, 'role': 'admin'}</code>, проверяет статус <code>200</code> и JSON-ответ через <code>TestClient(app)</code> и гарантированно сбрасывает подмену после теста.</li></ul>",
     "initialCode": "from fastapi import FastAPI, Depends, HTTPException\nfrom fastapi.testclient import TestClient\napp = FastAPI()\ndef get_current_user() -> dict:\n    pass\n@app.get('/me')\ndef read_me(user: dict=Depends(get_current_user)):\n    pass\ndef test_read_me_with_dependency_override():\n    pass",
     "solution": "# Протестируйте защищённый эндпоинт FastAPI с подменой зависимости через app.dependency_overrides\nfrom fastapi import FastAPI, Depends, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\ndef get_current_user() -> dict:\n    raise HTTPException(status_code=401, detail=\"Not authenticated\")\n\n@app.get(\"/me\")\ndef read_me(user: dict = Depends(get_current_user)):\n    return {\"user_id\": user[\"id\"], \"role\": user[\"role\"]}\n\ndef test_read_me_with_dependency_override():\n    app.dependency_overrides[get_current_user] = lambda: {\"id\": 7, \"role\": \"admin\"}\n    try:\n        client = TestClient(app)\n        resp = client.get(\"/me\")\n        assert resp.status_code == 200\n        assert resp.json() == {\"user_id\": 7, \"role\": \"admin\"}\n    finally:\n        app.dependency_overrides.clear()\n",
     "hint": "Шаг 1: В get_current_user выбрасывай `HTTPException(status_code=401)`, а в обработчике read_me возвращай словарь {'user_id': user['id'], 'role': user['role']}. Шаг 2: В test_read_me_with_dependency_override создай `TestClient(app)` и подмени зависимость в `app.dependency_overrides`[get_current_user] функцией-заглушкой админа. Шаг 3: Выполни GET-запрос '/me', проверь статус 200 с телом ответа и в блоке try...finally очисти app.dependency_overrides.",
@@ -1536,24 +1540,25 @@
     "examples": [
       {
         "kind": "legacy",
-        "setup": "",
-        "input": "app.dependency_overrides[get_current_user] = mock_admin_user",
-        "output": "Тестирование эндпоинтов с подменой авторизации без реальной БД"
+        "setup": "GET /me с подменённым пользователем {'id': 7, 'role': 'admin'}",
+        "input": "client.get('/me')",
+        "output": "200 OK, {'user_id': 7, 'role': 'admin'} (override очищен после теста)"
       }
     ],
     "socraticSteps": [
-      "Как подменить зависимость `get_current_user` в FastAPI на время теста, не меняя код эндпоинта `/me`?",
-      "Что случится с соседними тестами, если забыть очистить `app.dependency_overrides` после прогона?",
-      "Почему `app.dependency_overrides.clear()` нужно вызывать именно в `finally`?"
+      "Через какой словарь у экземпляра `FastAPI` можно подменить зависимость на время теста, не меняя код эндпоинта?",
+      "Что произойдёт с другими тестами в прогоне, если забыть очистить подмены зависимостей после теста?",
+      "Почему очистку подмен нужно выносить именно в блок `finally`?",
+      "Задайте `app.dependency_overrides[get_current_user] = lambda: {'id': 7, 'role': 'admin'}`, выполните `TestClient(app).get('/me')` внутри `try` с проверками `assert`, а в `finally` вызовите `app.dependency_overrides.clear()`."
     ]
   },
   {
     "id": 389,
-    "title": "Реализуйте параметризованную фабрику зависимостей RBAC require_roles в FastAPI",
+    "title": "Реализуйте параметризованную проверку ролей (RBAC) в FastAPI",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте параметризованную фабрику зависимостей RBAC <code>require_roles(*allowed_roles: str)</code> в FastAPI.</p><ul><li><code>get_current_user()</code> — возвращает словарь пользователя, например <code>{\"username\": \"bob\", \"role\": \"editor\"}</code>.</li><li><code>require_roles(*allowed_roles)</code> — возвращает внутреннюю зависимость <code>role_checker(user: dict = Depends(get_current_user))</code>, которая выбрасывает <code>HTTPException(status_code=403)</code>, если <code>user.get(\"role\")</code> не входит в <code>allowed_roles</code>, иначе возвращает <code>user</code>.</li><li><code>DELETE /articles/{article_id}</code> — защищён через <code>Depends(require_roles(\"admin\", \"moderator\"))</code> и возвращает <code>{\"deleted\": article_id, \"by\": user[\"username\"]}</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте проверку ролей доступа в FastAPI:</p><ul><li><code>get_current_user() -&gt; dict</code> — возвращает словарь текущего пользователя с ролью <code>'editor'</code> (например, <code>{'username': 'bob', 'role': 'editor'}</code>);</li><li><code>require_roles(*allowed_roles: str)</code> — фабрика зависимостей FastAPI, которая проверяет роль текущего пользователя (полученного через <code>Depends(get_current_user)</code>): если роли нет среди разрешённых, возвращает HTTP <code>403</code>, иначе пропускает словарь пользователя;</li><li>эндпоинт <code>DELETE /articles/{article_id}</code> (доступен только ролям <code>'admin'</code> и <code>'moderator'</code>) возвращает <code>{'deleted': article_id, 'by': user['username']}</code>.</li></ul>",
     "initialCode": "from fastapi import FastAPI, Depends, HTTPException\nfrom fastapi.testclient import TestClient\napp = FastAPI()\ndef get_current_user() -> dict:\n    pass\ndef require_roles(*allowed_roles: str):\n    pass\n@app.delete('/articles/{article_id}')\ndef delete_article(article_id: int, user: dict=Depends(require_roles('admin', 'moderator'))):\n    pass",
     "solution": "# Реализуйте параметризованную фабрику зависимостей RBAC require_roles в FastAPI\nfrom fastapi import FastAPI, Depends, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\ndef get_current_user() -> dict:\n    return {\"username\": \"bob\", \"role\": \"editor\"}\n\ndef require_roles(*allowed_roles: str):\n    def role_checker(user: dict = Depends(get_current_user)) -> dict:\n        if user.get(\"role\") not in allowed_roles:\n            raise HTTPException(status_code=403, detail=\"Insufficient permissions\")\n        return user\n    return role_checker\n\n@app.delete(\"/articles/{article_id}\")\ndef delete_article(article_id: int, user: dict = Depends(require_roles(\"admin\", \"moderator\"))):\n    return {\"deleted\": article_id, \"by\": user[\"username\"]}\n\nclient = TestClient(app)\nresp_forbidden = client.delete(\"/articles/10\")\nprint(\"Статус для роли editor:\", resp_forbidden.status_code)\nassert resp_forbidden.status_code == 403\n",
     "hint": "Шаг 1: В get_current_user() верните словарь пользователя (например, {'username': 'bob', 'role': 'editor'}).\n\nШаг 2: В require_roles(*allowed_roles) объявите и верните внутреннюю функцию role_checker(user: dict = Depends(get_current_user)), которая бросает HTTPException(status_code=403), если user.get('role') not in allowed_roles, иначе возвращает user.\n\nШаг 3: В delete_article верните {'deleted': article_id, 'by': user['username']} и проверьте статус 403 через TestClient(app).",
@@ -1573,9 +1578,10 @@
       }
     ],
     "socraticSteps": [
-      "Зачем фабрике require_roles(*roles) возвращать внутреннюю функцию-зависимость?",
-      "Какой HTTP-статус отдавать при отсутствии роли (403 Forbidden), а какой при отсутствии токена (401)?",
-      "Как подключить фабрику через Depends(require_roles('admin')) в сигнатуре эндпоинта?"
+      "Почему в `Depends(require_roles('admin', 'moderator'))` сама `require_roles` должна возвращать другую функцию, а не проверять роль сразу?",
+      "Как внутренняя функция-проверка получает текущего пользователя через механизм DI FastAPI?",
+      "Какой HTTP-статус и какое исключение FastAPI нужно выбросить при нехватке прав (403 Forbidden vs 401 Unauthorized)?",
+      "Внутри `require_roles` определите и верните `def role_checker(user: dict = Depends(get_current_user)):`, выбрасывающую `HTTPException(status_code=403)` при `user.get('role') not in allowed_roles`."
     ]
   },
   {
@@ -1963,7 +1969,7 @@
   },
   {
     "id": 905,
-    "title": "Исправьте конфликт маршрутов /users/me и фильтрацию по response_model",
+    "title": "Почините перехват маршрута /users/me и утечку полей ответа",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -1974,7 +1980,7 @@
       "Приоритет статических маршрутов над параметризованными шаблонами (/users/me vs /users/{user_id})",
       "Фильтрация исходящего словаря по белому списку полей response_model для защиты секретов"
     ],
-    "desc": "<p><strong>Задание:</strong> В мини-приложении <code>MiniApp</code> два бага: маршрут <code>/users/{user_id}</code> зарегистрирован раньше <code>/users/me</code> и перехватывает запрос к <code>/users/me</code>, а ответ эндпоинта отдаёт внутреннее поле <code>password_hash</code>.</p><p>Исправьте порядок маршрутов (или приоритет сопоставления) и добавьте фильтрацию ответа по списку разрешённых полей <code>response_fields</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> В мини-фреймворке <code>MiniApp</code> и приложении <code>build_user_app()</code> обнаружены две проблемы в проде:</p><ul><li>запрос <code>app.dispatch('/users/me')</code> вместо профиля текущего пользователя (<code>{'id': 'me', 'name': 'Current'}</code>) возвращает ответ другого обработчика;</li><li>оба эндпоинта отдают клиенту внутреннее поле <code>password_hash</code>, хотя наружу разрешены только поля <code>('id', 'name')</code>.</li></ul><p class='meta'>Исправьте маршрутизацию и фильтрацию ответа по <code>response_fields</code> (если <code>response_fields</code> не задан, ответ возвращается без изменений).</p>",
     "initialCode": "class MiniApp:\n    def __init__(self):\n        self.routes = []\n\n    def add_route(self, path: str, handler, response_fields=None):\n        self.routes.append((path, handler, response_fields))\n\n    def dispatch(self, path: str):\n        for pattern, handler, _fields in self.routes:\n            if pattern == path:\n                return handler({})\n            if \"{\" in pattern:\n                prefix = pattern.split(\"{\")[0]\n                if path.startswith(prefix):\n                    param_name = pattern.split(\"{\")[1].rstrip(\"}\")\n                    val = path[len(prefix):]\n                    return handler({param_name: val})\n        return None\n\ndef build_user_app():\n    app = MiniApp()\n    app.add_route(\"/users/{user_id}\", lambda p: {\"id\": p[\"user_id\"], \"name\": \"Bob\", \"password_hash\": \"sec\"})\n    app.add_route(\"/users/me\", lambda p: {\"id\": \"me\", \"name\": \"Current\", \"password_hash\": \"sec\"})\n    return app\n",
     "solution": "class MiniApp:\n    def __init__(self):\n        self.routes = []\n\n    def add_route(self, path: str, handler, response_fields=None):\n        self.routes.append((path, handler, response_fields))\n\n    def _filter_response(self, data, fields):\n        if fields is None or not isinstance(data, dict):\n            return data\n        return {k: v for k, v in data.items() if k in fields}\n\n    def dispatch(self, path: str):\n        for pattern, handler, fields in self.routes:\n            if pattern == path:\n                return self._filter_response(handler({}), fields)\n        for pattern, handler, fields in self.routes:\n            if \"{\" in pattern:\n                prefix = pattern.split(\"{\")[0]\n                if path.startswith(prefix) and \"/\" not in path[len(prefix):]:\n                    param_name = pattern.split(\"{\")[1].rstrip(\"}\")\n                    val = path[len(prefix):]\n                    return self._filter_response(handler({param_name: val}), fields)\n        return None\n\ndef build_user_app():\n    app = MiniApp()\n    safe_fields = (\"id\", \"name\")\n    app.add_route(\"/users/me\", lambda p: {\"id\": \"me\", \"name\": \"Current\", \"password_hash\": \"sec\"}, safe_fields)\n    app.add_route(\"/users/{user_id}\", lambda p: {\"id\": p[\"user_id\"], \"name\": \"Bob\", \"password_hash\": \"sec\"}, safe_fields)\n    return app\n",
     "hint": "Шаг 1: Статические маршруты должны проверяться раньше параметризованных, либо регистрироваться до них.\nШаг 2: Укажите response_fields = (\"id\", \"name\") для обоих маршрутов в build_user_app.\nШаг 3: В dispatch пропускайте возвращаемый словарь через фильтр по response_fields, чтобы отсечь password_hash.",
@@ -1996,14 +2002,15 @@
       }
     ],
     "socraticSteps": [
-      "Почему параметрический маршрут `/users/{user_id}` перехватывает запрос `/users/me`, если проверять маршруты в одном проходе по порядку добавления?",
-      "Как гарантировать приоритет статических маршрутов над шаблонами с `{param}` на уровне диспетчера?",
-      "Как отфильтровать исходящий словарь по белому списку полей (`response_fields`), не сломав маршруты без ограничений?"
+      "Почему при линейном обходе списка маршрутов шаблон `/users/{user_id}` перехватывает запрос `/users/me`?",
+      "Как обеспечить приоритет точного совпадения статических маршрутов над шаблонными с `{param}` в `dispatch` (и в `build_user_app`)?",
+      "Как отфильтровать словарь ответа по белому списку `response_fields`, не сломав маршруты, где `response_fields is None`?",
+      "Проверяйте сначала точные маршруты (`pattern == path`), затем параметрические (убедившись, что нет лишних `/`), а результат прогоняйте через фильтр `{k: v for k, v in data.items() if k in fields}` и передайте `('id', 'name')` в `build_user_app()`."
     ]
   },
   {
     "id": 906,
-    "title": "Обработчик контракта REST статус-кодов: 201, 204, 404, 409 и 422",
+    "title": "Реализуйте контракт REST-эндпоинтов и статус-кодов ресурса ItemAPI",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -2014,7 +2021,7 @@
       "Возврат 201 Created с заголовком Location и 204 No Content строго без тела ответа",
       "Разграничение 404 Not Found, 409 Conflict при дубликате и 422 при невалидном payload"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>ItemAPI</code> с хранилищем <code>self.items = {}</code> и методами, возвращающими кортеж <code>(status_code, headers, body)</code>:</p><ul><li><code>create(payload: dict)</code>: если нет непустого строкового <code>\"id\"</code> или <code>\"name\"</code> — вернуть <code>422</code>; если <code>id</code> уже есть — <code>409</code>; иначе сохранить и вернуть <code>(201, {\"Location\": f\"/items/{id}\"}, item)</code>;</li><li><code>get(item_id: str)</code>: <code>200</code> с объектом или <code>404</code>;</li><li><code>delete(item_id: str)</code>: <code>(204, {}, None)</code> при успехе (тело строго <code>None</code>) или <code>404</code>, если объект не найден.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>ItemAPI</code> с хранилищем <code>self.items = {}</code> и тремя методами, возвращающими кортеж <code>(status_code, headers, body)</code>:</p><ul><li><code>create(payload: dict)</code> — валидирует наличие непустых строковых <code>'id'</code> и <code>'name'</code>, проверяет отсутствие дубликата по <code>id</code>, сохраняет элемент и возвращает соответствующий REST-статус создания с заголовком <code>Location: /items/&lt;id&gt;</code> и созданным объектом;</li><li><code>get(item_id: str)</code> — возвращает сохранённый элемент или ошибку отсутствия ресурса;</li><li><code>delete(item_id: str)</code> — удаляет существующий элемент с пустым телом (<code>None</code>) или возвращает ошибку отсутствия ресурса.</li></ul>",
     "initialCode": "class ItemAPI:\n    def __init__(self):\n        self.items = {}\n\n    def create(self, payload: dict) -> tuple:\n        return (500, {}, None)\n\n    def get(self, item_id: str) -> tuple:\n        return (500, {}, None)\n\n    def delete(self, item_id: str) -> tuple:\n        return (500, {}, None)\n",
     "solution": "class ItemAPI:\n    def __init__(self):\n        self.items = {}\n\n    def create(self, payload: dict) -> tuple:\n        if not isinstance(payload, dict):\n            return (422, {}, {\"detail\": \"Invalid payload\"})\n        item_id = payload.get(\"id\")\n        name = payload.get(\"name\")\n        if not isinstance(item_id, str) or not item_id.strip() or not isinstance(name, str) or not name.strip():\n            return (422, {}, {\"detail\": \"id and name must be non-empty strings\"})\n        if item_id in self.items:\n            return (409, {}, {\"detail\": \"Item already exists\"})\n        item = {\"id\": item_id, \"name\": name}\n        self.items[item_id] = item\n        return (201, {\"Location\": f\"/items/{item_id}\"}, item)\n\n    def get(self, item_id: str) -> tuple:\n        if item_id not in self.items:\n            return (404, {}, {\"detail\": \"Not found\"})\n        return (200, {}, self.items[item_id])\n\n    def delete(self, item_id: str) -> tuple:\n        if item_id not in self.items:\n            return (404, {}, {\"detail\": \"Not found\"})\n        del self.items[item_id]\n        return (204, {}, None)\n",
     "hint": "Шаг 1: В create сначала проверьте типы и непустоту id и name (иначе 422), затем наличие id в self.items (иначе 409).\nШаг 2: При успешном создании верните статус 201 и заголовок Location: /items/<id>.\nШаг 3: В delete при успехе удалите запись и верните (204, {}, None) — по стандарту HTTP у 204 не должно быть тела.",
@@ -2036,14 +2043,15 @@
       }
     ],
     "socraticSteps": [
-      "Какой статус-код возвращать при создании (POST), удалении (DELETE) и конфликте дубликата?",
-      "Когда отдавать 404 Not Found, а когда 422 Unprocessable Entity?",
-      "Какой заголовок ожидается при ответе 201 Created?"
+      "Какие HTTP-статусы соответствуют в REST: успешному созданию ресурса, успешному удалению без тела, ошибке валидации полей, конфликту дубликата и отсутствию ресурса?",
+      "Какой HTTP-заголовок принято возвращать вместе со статусом `201 Created`, и какое тело должно быть при `204 No Content`?",
+      "Что делать, если в `create(payload)` передана пустая строка или строка из одних пробелов в `id` или `name`?",
+      "Верните `422` при невалидном `payload`, `409` при дубликате, `(201, {'Location': f'/items/{item_id}'}, item)` при успехе; `200`/`404` в `get`; `(204, {}, None)`/`404` в `delete`."
     ]
   },
   {
     "id": 907,
-    "title": "Реализуйте MiniAPIRouter с prefix, tags и вложенным include_router",
+    "title": "Реализуйте MiniAPIRouter с префиксами, тегами и вложенным подключением",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
@@ -2054,7 +2062,7 @@
       "Нормализация двойных и хвостовых слэшей при склейке prefix и path",
       "Наследование prefix и объединение tags при вложенном include_router"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>MiniAPIRouter</code> с параметрами <code>prefix=\"\"</code> и <code>tags=None</code>:</p><ul><li><code>add_route(method, path, handler, tags=None)</code> регистрирует маршрут;</li><li><code>include_router(child, prefix=\"\", tags=None)</code> переносит маршруты дочернего роутера в текущий, объединяя <code>prefix</code> (свой, переданный в <code>include_router</code>, и путь маршрута) и складывая списки <code>tags</code> без дубликатов с сохранением порядка;</li><li><code>get_routes()</code> возвращает список кортежей <code>(METHOD, normalized_path, tags_tuple, handler)</code> с нормализацией двойных слэшей и удалением хвостового слэша (кроме корневого <code>\"/\"</code>).</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>MiniAPIRouter(prefix='', tags=None)</code>, повторяющий базовую механику маршрутизатора FastAPI:</p><ul><li><code>add_route(method, path, handler, tags=None)</code> — регистрирует маршрут в текущем роутере (HTTP-метод приводится к верхнему регистру);</li><li><code>include_router(child, prefix='', tags=None)</code> — подключает маршруты дочернего роутера к текущему, склеивая префиксы в порядке «свой -> переданный -> дочерний» и объединяя теги без дубликатов с сохранением порядка;</li><li><code>get_routes()</code> — возвращает список кортежей <code>(METHOD, normalized_path, tags_tuple, handler)</code> с удалением дублирующихся и хвостовых слэшей (кроме корневого пути <code>'/'</code>).</li></ul>",
     "initialCode": "class MiniAPIRouter:\n    def __init__(self, prefix=\"\", tags=None):\n        self.prefix = prefix\n        self.tags = list(tags or [])\n        self._routes = []\n\n    def add_route(self, method: str, path: str, handler, tags=None):\n        pass\n\n    def include_router(self, child, prefix=\"\", tags=None):\n        pass\n\n    def get_routes(self) -> list:\n        return []\n",
     "solution": "def _norm_path(*parts) -> str:\n    joined = \"/\".join(p for p in parts if p)\n    segments = [s for s in joined.split(\"/\") if s]\n    return \"/\" + \"/\".join(segments) if segments else \"/\"\n\nclass MiniAPIRouter:\n    def __init__(self, prefix=\"\", tags=None):\n        self.prefix = prefix\n        self.tags = list(tags or [])\n        self._routes = []\n\n    def _merge_tags(self, *tag_lists):\n        seen = set()\n        out = []\n        for tl in tag_lists:\n            for t in (tl or []):\n                if t not in seen:\n                    seen.add(t)\n                    out.append(t)\n        return tuple(out)\n\n    def add_route(self, method: str, path: str, handler, tags=None):\n        full_path = _norm_path(self.prefix, path)\n        merged_tags = self._merge_tags(self.tags, tags)\n        self._routes.append((method.upper(), full_path, merged_tags, handler))\n\n    def include_router(self, child, prefix=\"\", tags=None):\n        for method, c_path, c_tags, handler in child.get_routes():\n            full_path = _norm_path(self.prefix, prefix, c_path)\n            merged_tags = self._merge_tags(self.tags, tags, c_tags)\n            self._routes.append((method, full_path, merged_tags, handler))\n\n    def get_routes(self) -> list:\n        return list(self._routes)\n",
     "hint": "Шаг 1: Напишите вспомогательную функцию нормализации пути через разбиение по \"/\" и фильтрацию пустых сегментов.\nШаг 2: В add_route склеивайте self.prefix и path, а также объединяйте self.tags с tags маршрута.\nШаг 3: В include_router берите готовые маршруты дочернего роутера и добавляйте к ним префикс и теги родителя.",
@@ -2076,9 +2084,10 @@
       }
     ],
     "socraticSteps": [
-      "Как корректно склеить prefix роутера и path маршрута без двойных слэшей?",
-      "Как объединить теги родительского и вложенного роутера при include_router()?",
-      "Нужно ли мутировать исходный список маршрутов дочернего роутера при подключении?"
+      "Как написать вспомогательную нормализацию пути, которая схлопнет любые `//` и хвостовые `/`, но сохранит `'/'` для корня?",
+      "Как объединить несколько списков тегов в кортеж без дубликатов, сохранив порядок первого появления каждого тега?",
+      "Нужно ли мутировать внутренний список маршрутов дочернего роутера `child` при вызове `include_router`?",
+      "Склейте непустые сегменты путей через `split('/')`, а теги дедуплицируйте через вспомогательное множество `seen` (возвращая `tuple`)."
     ]
   },
   {
@@ -2118,7 +2127,7 @@
   },
   {
     "id": 909,
-    "title": "Валидатор дерева маршрутов для обнаружения структурных конфликтов",
+    "title": "Валидатор дерева маршрутов для поиска структурных конфликтов",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
@@ -2129,7 +2138,7 @@
       "Канонизация параметризованных сегментов {id} и {item_id} к единому шаблону",
       "Выявление конфликтующих пар (method, canonical_path) при версионировании API"
     ],
-    "desc": "<p><strong>Задание:</strong> При версионировании API (<code>/api/v1</code>, <code>/api/v2</code>) легко случайно зарегистрировать конфликтующие маршруты вроде <code>GET /api/v1/items/{id}</code> и <code>GET /api/v1/items/{item_id}</code>. Реализуйте функцию <code>find_route_conflicts(routes: list[tuple[str, str]]) -> list[tuple[str, str]]</code>:</p><ul><li>на вход подаётся список пар <code>(method, path)</code>;</li><li>приведите пути к канонической форме (уберите лишние/хвостовые слэши, а любой сегмент вида <code>{...}</code> замените на <code>{}</code>);</li><li>верните отсортированный список уникальных конфликтующих пар <code>(METHOD, canonical_path)</code>, встретившихся более одного раза (разные HTTP-методы на одном пути конфликтом не считаются).</li></ul>",
+    "desc": "<p><strong>Задание:</strong> При версионировании API легко случайно зарегистрировать маршруты с одинаковой структурой (например, <code>GET /api/v1/items/{id}</code> и <code>GET /api/v1/items/{item_id}/</code>). Реализуйте функцию <code>find_route_conflicts(routes: list[tuple[str, str]]) -&gt; list[tuple[str, str]]</code>.</p><p class='meta'>На вход подаётся список пар <code>(method, path)</code>. Нормализуйте метод к верхнему регистру, уберите лишние/хвостовые слэши (кроме <code>'/'</code>), приведите любые параметры пути вида <code>{...}</code> к единому маркеру <code>{}</code> и верните отсортированный список уникальных конфликтующих пар <code>(METHOD, canonical_path)</code>, встретившихся более одного раза. Разные HTTP-методы на одном пути конфликтом не считаются.</p>",
     "initialCode": "def find_route_conflicts(routes: list) -> list:\n    return []\n",
     "solution": "import re\n\n_PARAM_RE = re.compile(r\"^\\{[^/]+\\}$\")\n\ndef find_route_conflicts(routes: list) -> list:\n    counts = {}\n    for method, path in routes:\n        segs = [s for s in path.split(\"/\") if s]\n        canon_segs = [\"{}\" if _PARAM_RE.match(s) else s for s in segs]\n        canon_path = \"/\" + \"/\".join(canon_segs) if canon_segs else \"/\"\n        key = (method.upper(), canon_path)\n        counts[key] = counts.get(key, 0) + 1\n    return sorted(k for k, cnt in counts.items() if cnt > 1)\n",
     "hint": "Шаг 1: Разбейте каждый путь по \"/\" и отбросьте пустые сегменты.\nШаг 2: Любой сегмент, заключённый в фигурные скобки {name}, замените на \"{}\" для сравнения структуры.\nШаг 3: Посчитайте частоты пар (METHOD, canonical_path) и верните отсортированный список тех, что встретились > 1 раза.",
@@ -2145,9 +2154,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему маршруты `GET /api/v1/items/{id}` и `GET /api/v1/items/{item_id}` конфликтуют, а `GET /items/{id}` и `POST /items/{id}` — нет?",
-      "Как привести пути с разными именами параметров и лишними слэшами к единой канонической форме для сравнения?",
-      "Как не потерять корневой маршрут `'/'` при удалении хвостовых слэшей и не продублировать конфликт, если маршрут повторился трижды?"
+      "Почему `GET /api/v1/items/{id}` и `GET /api/v1/items/{item_id}/` конфликтуют, а `GET /items/{id}` и `POST /items/{id}` — нет?",
+      "Как привести путь со множественными слэшами и разными именами параметров `{x}`/`{y}` к единому каноническому ключу?",
+      "Как не сломать корневой путь `'/'` при разбиении по `'/'`, и как не вывести один и тот же конфликт дважды, если маршрут повторился три раза?",
+      "Разбейте путь на непустые сегменты, замените сегменты вида `{...}` на `'{}'`, подсчитайте частоты пар `(method.upper(), canon_path)` и верните `sorted(...)` с частотой `> 1`."
     ]
   },
   {
@@ -2245,7 +2255,7 @@
   },
   {
     "id": 913,
-    "title": "Диспетчер обработчиков FastAPI: Event Loop vs пул потоков",
+    "title": "Реализуйте диспетчер обработчиков: Event Loop vs пул потоков",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -2256,7 +2266,7 @@
       "Разделение корутин (inspect.iscoroutinefunction) и синхронных def-обработчиков",
       "Учёт ограниченной ёмкости пула потоков при маршрутизации синхронных функций"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте детерминированный диспетчер <code>RequestDispatcher(pool_capacity: int)</code> для маршрутизации обработчиков:</p><ul><li><code>inspect.iscoroutinefunction(fn)</code> направляет вызов в <code>\"event_loop\"</code> (не занимает слоты пула);</li><li>обычная функция <code>def</code> направляется в <code>\"thread_pool\"</code> и занимает 1 токен до завершения;</li><li>метод <code>dispatch(fn, *args)</code> возвращает <code>{\"mode\": ..., \"result\": ...}</code>, а если свободных слотов пула нет при запуске синхронной задачи в режиме занятости (<code>active_threads >= pool_capacity</code>), выбрасывает <code>RuntimeError(\"ThreadPool exhausted\")</code>. Предусмотрите ручной <code>release_thread()</code> для проверки лимита.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте детерминированный диспетчер <code>RequestDispatcher(pool_capacity: int = 2)</code>, моделирующий маршрутизацию обработчиков FastAPI между event loop и пулом потоков:</p><ul><li>асинхронные обработчики (<code>async def</code>) выполняются в режиме <code>'event_loop'</code> и не расходуют слоты пула;</li><li>обычные синхронные функции (<code>def</code>) выполняются в режиме <code>'thread_pool'</code> и занимают 1 слот пула (<code>active_threads</code>); при <code>hold=False</code> слот освобождается сразу после завершения (даже при ошибке), а при <code>hold=True</code> остаётся занят до ручного вызова <code>release_thread()</code>;</li><li>метод <code>dispatch(fn, *args, hold=False)</code> возвращает <code>{'mode': ..., 'result': ...}</code>, а если свободных слотов для синхронного обработчика нет, выбрасывает <code>RuntimeError</code>.</li></ul>",
     "initialCode": "import inspect\n\nclass RequestDispatcher:\n    def __init__(self, pool_capacity: int = 2):\n        self.pool_capacity = pool_capacity\n        self.active_threads = 0\n\n    def dispatch(self, fn, *args, hold=False):\n        return {}\n\n    def release_thread(self):\n        pass\n",
     "solution": "import inspect\n\nclass RequestDispatcher:\n    def __init__(self, pool_capacity: int = 2):\n        self.pool_capacity = pool_capacity\n        self.active_threads = 0\n        self.loop_calls = 0\n        self.pool_calls = 0\n\n    def dispatch(self, fn, *args, hold=False):\n        if inspect.iscoroutinefunction(fn):\n            self.loop_calls += 1\n            coro = fn(*args)\n            try:\n                coro.send(None)\n            except StopIteration as stop:\n                return {\"mode\": \"event_loop\", \"result\": stop.value}\n            finally:\n                coro.close()\n        if self.active_threads >= self.pool_capacity:\n            raise RuntimeError(\"ThreadPool exhausted\")\n        self.active_threads += 1\n        self.pool_calls += 1\n        try:\n            res = fn(*args)\n            return {\"mode\": \"thread_pool\", \"result\": res}\n        finally:\n            if not hold:\n                self.active_threads -= 1\n\n    def release_thread(self):\n        if self.active_threads > 0:\n            self.active_threads -= 1\n",
     "hint": "Шаг 1: Проверьте тип обработчика через inspect.iscoroutinefunction(fn).\nШаг 2: Корутину без `await` можно довести до StopIteration через `coro.send(None)` и забрать `stop.value` (закрыв coro в finally).\nШаг 3: Для обычной def-функции проверьте active_threads < pool_capacity, увеличьте счётчик, выполните fn и освободите слот (если не передан `hold=True` для теста нагрузки).",
@@ -2278,9 +2288,10 @@
       }
     ],
     "socraticSteps": [
-      "Как FastAPI решает, выполнить обработчик прямо в `event loop` или отправить его в `thread pool`?",
-      "Почему синхронный `def`-обработчик занимает слот пула потоков, а корутина `async def` — нет?",
-      "Что должно происходить при исчерпании слотов пула и как гарантировать освобождение слота при исключении?"
+      "Как в стандартной библиотеке Python (`inspect`) отличить корутинную функцию `async def` от обычной функции `def`?",
+      "Как синхронно получить результат простой корутины без `await` (вызвать `fn(*args)` и прогнать её через `send(None)` до `StopIteration.value` с закрытием `close()`)?",
+      "В какой момент нужно проверять исчерпание пула `self.active_threads >= self.pool_capacity`, и почему `async def` должен работать даже при занятом пуле?",
+      "Увеличивайте `self.active_threads` перед вызовом синхронной `fn(*args)`, а уменьшайте его в `finally` (если `not hold`); в `release_thread()` уменьшайте счётчик, если он больше `0`."
     ]
   },
   {
@@ -3659,7 +3670,7 @@
   },
   {
     "id": 956,
-    "title": "Реализуйте ротацию пары Access + Refresh с reuse detection по jti и family_id",
+    "title": "Реализуйте ротацию refresh-токенов с обнаружением повторного использования",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
@@ -3670,7 +3681,7 @@
       "Одноразовое использование refresh-токена с выдачей нового jti в рамках одной семьи family_id",
       "Мгновенный отзыв всей семьи токенов при повторном предъявлении уже использованного jti"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>TokenRotationService</code> для безопасной ротации refresh-токенов.</p><ul><li><code>issue_pair(user_id: str) -> dict</code> создаёт новую семью <code>family_id</code>, пару токенов <code>{'access': ..., 'refresh': {'jti': ..., 'family_id': ..., 'user_id': ...}}</code> и сохраняет активный <code>jti</code>.</li><li><code>refresh(refresh_token: dict) -> dict</code>: если семья отозвана или <code>jti</code> неизвестен — выбрасывает <code>PermissionError</code>; если <code>jti</code> уже был использован (<code>used</code>), немедленно отзывает всю семью <code>family_id</code> и выбрасывает <code>PermissionError</code>; иначе помечает текущий <code>jti</code> как использованный и выдаёт новую пару с тем же <code>family_id</code> и новым <code>jti</code>.</li><li><code>is_family_revoked(family_id: str) -> bool</code> возвращает статус отзыва семьи.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>TokenRotationService</code> для безопасной ротации пары Access + Refresh токенов с защитой от кражи (reuse detection):</p><ul><li><code>issue_pair(user_id: str) -&gt; dict</code> — создаёт новую семью токенов <code>family_id</code> и возвращает <code>{'access': ..., 'refresh': {'jti': ..., 'family_id': ..., 'user_id': ...}}</code>;</li><li><code>refresh(refresh_token: dict) -&gt; dict</code> — проверяет токен: если он неизвестен или семья уже отозвана, выбрасывает <code>PermissionError</code>; если этот <code>jti</code> уже использовался ранее, немедленно отзывает <strong>всю семью</strong> и выбрасывает <code>PermissionError</code>; иначе помечает старый <code>jti</code> использованным и выдаёт новую пару с тем же <code>family_id</code> и новым <code>jti</code>;</li><li><code>is_family_revoked(family_id: str) -&gt; bool</code> — возвращает статус отзыва семьи.</li></ul>",
     "initialCode": "import secrets\n\nclass TokenRotationService:\n    def __init__(self):\n        pass\n\n    def issue_pair(self, user_id: str) -> dict:\n        pass\n\n    def refresh(self, refresh_token: dict) -> dict:\n        pass\n\n    def is_family_revoked(self, family_id: str) -> bool:\n        pass\n",
     "solution": "import secrets\n\nclass TokenRotationService:\n    def __init__(self):\n        self._families = {}\n        self._tokens = {}\n\n    def _mint(self, user_id: str, family_id: str) -> dict:\n        jti = secrets.token_hex(16)\n        access = f'acc.{user_id}.{secrets.token_hex(8)}'\n        self._tokens[jti] = {'family_id': family_id, 'user_id': user_id, 'used': False}\n        self._families[family_id]['active_jti'] = jti\n        return {\n            'access': access,\n            'refresh': {'jti': jti, 'family_id': family_id, 'user_id': user_id},\n        }\n\n    def issue_pair(self, user_id: str) -> dict:\n        family_id = secrets.token_hex(12)\n        self._families[family_id] = {'user_id': user_id, 'revoked': False, 'active_jti': None}\n        return self._mint(user_id, family_id)\n\n    def refresh(self, refresh_token: dict) -> dict:\n        jti = refresh_token.get('jti')\n        family_id = refresh_token.get('family_id')\n        fam = self._families.get(family_id)\n        rec = self._tokens.get(jti)\n        if fam is None or rec is None or rec['family_id'] != family_id or fam['revoked']:\n            raise PermissionError('Revoked or unknown token')\n        if rec['used']:\n            fam['revoked'] = True\n            raise PermissionError('Refresh token reuse detected')\n        rec['used'] = True\n        return self._mint(rec['user_id'], family_id)\n\n    def is_family_revoked(self, family_id: str) -> bool:\n        fam = self._families.get(family_id)\n        return True if fam is None else fam['revoked']\n",
     "hint": "Шаг 1: Ведите два реестра: семьи токенов (revoked, user_id, active_jti) и записи по jti (family_id, used).\nШаг 2: В refresh() сначала проверьте существование семьи/jti и флаг fam[\"revoked\"]; если rec[\"used\"] уже True — переведите fam[\"revoked\"] = True и выбросьте PermissionError.\nШаг 3: При штатной ротации помечайте старый jti как used=True и выпускайте новый jti в ту же family_id.",
@@ -3692,9 +3703,10 @@
       }
     ],
     "socraticSteps": [
-      "Зачем хранить jti и family_id для каждой выпущенной пары Access + Refresh токенов?",
-      "Что должно произойти со всей семьёй токенов при повторном предъявлении старого refresh-токена?",
-      "Как гарантировать, что использованный refresh-токен сразу становится недействительным?"
+      "Зачем у каждого refresh-токена два разных идентификатора: уникальный `jti` и общий для всей цепочки обновлений `family_id`?",
+      "Почему при повторном предъявлении уже использованного `jti` нужно отозвать всю семью, включая новый валидный токен?",
+      "Какие две структуры (словари) удобно хранить в `self`: состояние семей (`revoked`) и реестр выпущенных `jti` (`family_id`, `user_id`, `used`)?",
+      "В `refresh` сначала проверьте существование `family_id`/`jti`, их соответствие и флаг `revoked`; затем при `used == True` ставьте `revoked = True` и кидайте `PermissionError`; иначе помечайте `used = True` и выпускайте новый `jti`."
     ]
   },
   {
@@ -4124,7 +4136,7 @@
   },
   {
     "id": 970,
-    "title": "Устраните deadlock при встречных переводах с SELECT FOR UPDATE",
+    "title": "Устраните deadlock при встречных переводах между счетами",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
@@ -4135,7 +4147,7 @@
       "Детерминированное упорядочивание блокировок по возрастанию account_id перед SELECT FOR UPDATE",
       "Гарантированное снятие блокировок и откат при ошибке нехватки средств или некорректной сумме"
     ],
-    "desc": "<p><strong>Задание:</strong> Функция <code>transfer(ledger, from_id: int, to_id: int, amount: int)</code> блокирует сначала <code>from_id</code>, затем <code>to_id</code>, из-за чего встречные переводы <code>(1 -> 2)</code> и <code>(2 -> 1)</code> вызывают взаимную блокировку (deadlock) в симуляторе <code>ledger.lock(account_id)</code>.</p><p class=\"meta\">Исправьте <code>transfer</code>: захватывайте блокировки строго в порядке возрастания <code>account_id</code> (через <code>ledger.lock(...)</code>), проверяйте достаточность средств и гарантированно освобождайте блокировки в <code>finally</code> (вызывая <code>ledger.unlock(...)</code> в обратном порядке) даже при ошибке баланса или <code>from_id == to_id</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Функция <code>transfer(ledger, from_id: int, to_id: int, amount: int)</code> выполняет перевод между двумя счетами через методы <code>ledger.lock(account_id)</code>, <code>ledger.unlock(account_id)</code>, <code>ledger.get_balance(account_id)</code> и <code>ledger.set_balance(account_id, value)</code>.</p><p class='meta'>Сейчас встречные переводы <code>(1 -&gt; 2)</code> и <code>(2 -&gt; 1)</code> приводят к взаимной блокировке (deadlock), перевод самому себе ломает блокировки, а при нехватке средств захваченные блокировки остаются «висеть». Исправьте функцию: гарантируйте единый порядок захвата блокировок, проверку <code>from_id == to_id</code> и <code>amount &lt;= 0</code> (через <code>ValueError</code>), а также обязательное освобождение всех блокировок при любом исходе.</p>",
     "initialCode": "class DeadlockError(RuntimeError):\n    pass\n\ndef transfer(ledger, from_id: int, to_id: int, amount: int) -> None:\n    ledger.lock(from_id)\n    ledger.lock(to_id)\n    if ledger.get_balance(from_id) < amount:\n        raise ValueError('Insufficient funds')\n    ledger.set_balance(from_id, ledger.get_balance(from_id) - amount)\n    ledger.set_balance(to_id, ledger.get_balance(to_id) + amount)\n    ledger.unlock(to_id)\n    ledger.unlock(from_id)\n",
     "solution": "class DeadlockError(RuntimeError):\n    pass\n\ndef transfer(ledger, from_id: int, to_id: int, amount: int) -> None:\n    if amount <= 0:\n        raise ValueError('Amount must be positive')\n    if from_id == to_id:\n        raise ValueError('Self transfer is not allowed')\n    first, second = sorted((from_id, to_id))\n    ledger.lock(first)\n    try:\n        ledger.lock(second)\n        try:\n            bal_from = ledger.get_balance(from_id)\n            bal_to = ledger.get_balance(to_id)\n            if bal_from < amount:\n                raise ValueError('Insufficient funds')\n            ledger.set_balance(from_id, bal_from - amount)\n            ledger.set_balance(to_id, bal_to + amount)\n        finally:\n            ledger.unlock(second)\n    finally:\n        ledger.unlock(first)\n",
     "hint": "Шаг 1: Сразу отклоняйте amount <= 0 и from_id == to_id через `ValueError` до взятия блокировок.\nШаг 2: Определите порядок first, second = sorted((from_id, to_id)) и блокируйте строго first, затем second.\nШаг 3: Оберните работу с балансами во вложенные try/finally, чтобы `unlock(second)` и `unlock(first)` вызывались даже при исключении.",
@@ -4147,7 +4159,7 @@
         "kind": "call",
         "setup": "ledger = Ledger({1: 100, 2: 50}); transfer(ledger, 2, 1, 30)",
         "input": "(ledger.get_balance(1), ledger.get_balance(2))",
-        "output": "(130, 20) (блокировка в порядке id 1 -> 2 исключает deadlock)"
+        "output": "(130, 20)"
       },
       {
         "kind": "call",
@@ -4157,9 +4169,10 @@
       }
     ],
     "socraticSteps": [
-      "Как два одновременных встречных перевода (`1 -> 2` и `2 -> 1`) создают цикл взаимного ожидания (deadlock)?",
-      "Как выбор единого канонического порядка захвата блокировок разрывает этот цикл без потери параллельности?",
-      "Почему освобождение блокировок должно быть в `finally`, и что делать при `from_id == to_id` или нехватке средств?"
+      "Почему два параллельных перевода `1 -> 2` и `2 -> 1` попадают в цикл взаимного ожидания, если каждый сначала блокирует `from_id`?",
+      "Какой единый канонический порядок захвата двух `account_id` гарантированно разрывает цикл deadlock (как и при `SELECT ... FOR UPDATE ORDER BY id`)?",
+      "Что случится с захваченными блокировками, если `ledger.get_balance(from_id) < amount` выбросит `ValueError` без `try ... finally`?",
+      "Сначала проверьте `amount <= 0` и `from_id == to_id`, затем отсортируйте `(from_id, to_id)` по возрастанию, захватите первый и второй счета и освобождайте каждый в своём `finally`."
     ]
   },
   {

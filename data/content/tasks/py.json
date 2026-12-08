@@ -1141,11 +1141,11 @@
   },
   {
     "id": 249,
-    "title": "Реализуйте кооперативный super() в цепочке из трёх классов",
+    "title": "Выстройте кооперативную цепочку инициализации миксинов",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте кооперативный <code>super().__init__(**kwargs)</code> в цепочке из трёх классов: <code>Base</code>, <code>TimestampMixin</code>, <code>LoggingMixin</code> и <code>Order</code>.</p><p class=\"meta\">В конструкторе каждого класса выведите сообщение вида <code>ClassName.__init__</code> и вызовите <code>super().__init__(**kwargs)</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> В иерархии классов <code>Base</code>, <code>TimestampMixin</code>, <code>LoggingMixin</code> и <code>Order(LoggingMixin, TimestampMixin, Base)</code> реализуйте кооперативную инициализацию, чтобы при создании <code>Order()</code> отработал конструктор каждого класса цепочки.</p><p class='meta'>Каждый конструктор должен напечатать имя своего класса в формате <code>ClassName.__init__</code> (например, <code>Order.__init__</code>, <code>Base.__init__</code>) и корректно передать управление следующему классу по MRO.</p>",
     "initialCode": "class Base:\n    def __init__(self, **kwargs):\n        pass\n\nclass TimestampMixin:\n    def __init__(self, **kwargs):\n        pass\n\nclass LoggingMixin:\n    def __init__(self, **kwargs):\n        pass\n\nclass Order(\n    LoggingMixin, TimestampMixin, Base\n):\n    def __init__(self, **kwargs):\n        pass\n",
     "solution": "# Кооперативный super() в цепочке классов\nclass Base:\n    def __init__(self, **kwargs):\n        print(\"Base.__init__\")\n\nclass TimestampMixin:\n    def __init__(self, **kwargs):\n        print(\"TimestampMixin.__init__\")\n        super().__init__(**kwargs)\n\nclass LoggingMixin:\n    def __init__(self, **kwargs):\n        print(\"LoggingMixin.__init__\")\n        super().__init__(**kwargs)\n\nclass Order(\n    LoggingMixin, TimestampMixin, Base\n):\n    def __init__(self, **kwargs):\n        print(\"Order.__init__\")\n        super().__init__(**kwargs)\n\nOrder()\n",
     "hint": "Шаг 1: Почему при кооперативном множественном наследовании конструкторы должны принимать **kwargs?\n\nШаг 2: В каждом классе-миксине (LoggingMixin, TimestampMixin) обязательно вызовите super().__init__(**kwargs).\n\nШаг 3: В классе Order также вызовите super().__init__(**kwargs) перед своей инициализацией.\n\nШаг 4: Убедитесь, что при создании `Order()` по цепочке MRO отрабатывают все три конструктора.",
@@ -1160,20 +1160,15 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "'Order.__init__'",
-        "output": "одно из _buf.getvalue()"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "'Base.__init__'",
-        "output": "одно из _buf.getvalue()"
+        "input": "Order()",
+        "output": "Order.__init__ -> LoggingMixin.__init__ -> TimestampMixin.__init__ -> Base.__init__"
       }
     ],
     "socraticSteps": [
-      "В каком порядке Python строит цепочку `MRO` для `class Order(LoggingMixin, TimestampMixin, Base)`?",
-      "Почему в миксинах вызывают кооперативный `super().__init__(**kwargs)` вместо прямого `Base.__init__(self)`?",
-      "Почему в замыкающем классе `Base.__init__` вызов `super().__init__(**kwargs)` уже не нужен (или требует осторожности с аргументами)?"
+      "В каком порядке Python строит MRO (Method Resolution Order) для `class Order(LoggingMixin, TimestampMixin, Base)`?",
+      "Почему в миксинах нельзя напрямую вызывать `Base.__init__(self)` и какой механизм передаёт вызов следующему классу по MRO?",
+      "Почему в замыкающем классе `Base.__init__` нужно аккуратно обращаться с `super().__init__(**kwargs)` (у `object.__init__` нет параметров)?",
+      "Печатайте `'<ИмяКласса>.__init__'` в каждом `__init__` и вызывайте `super().__init__(**kwargs)` во всех классах, кроме базового `Base`."
     ]
   },
   {
@@ -1420,11 +1415,11 @@
   },
   {
     "id": 258,
-    "title": "Различие списка и кортежа: мутабельность и хешируемость в словаре",
+    "title": "Мутабельность списка и использование координат как ключа кэша",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Дан список <code>point_list = [10, 20]</code> и кортеж <code>point_tuple = (10, 20)</code>. Измените первый элемент списка <code>point_list</code> на <code>99</code>. Затем создайте словарь <code>cache</code>, в котором неизменяемый кортеж <code>point_tuple</code> выступает в качестве ключа со значением <code>'запись в кэше'</code>.</p>",
+    "desc": "<p><strong>Задание:</strong> Даны две координаты: список <code>point_list = [10, 20]</code> и кортеж <code>point_tuple = (10, 20)</code>.</p><p class='meta'>Замените первый элемент списка <code>point_list</code> на <code>99</code> (не изменяя <code>point_tuple</code>), а затем создайте словарь <code>cache</code>, в котором ключ — неизменяемая координата <code>point_tuple</code>, а значение — строка <code>'запись в кэше'</code>.</p>",
     "initialCode": "point_list = [10, 20]\npoint_tuple = (10, 20)\ncache = None",
     "solution": "# Различие списка и кортежа: мутабельность и хешируемость в словаре\npoint_list = [10, 20]\npoint_tuple = (10, 20)\n\n# 1. Список изменяем (mutable):\npoint_list[0] = 99\nprint(\"Изменённый список:\", point_list)\n\n# 2. Кортеж неизменяем (immutable) и хэшируем — подходит для ключей словаря:\ncache = {point_tuple: \"запись в кэше\"}\nprint(\"Кэш с ключом-кортежем:\", cache)\n",
     "hint": "Шаг 1: Списки изменяемы (mutable) — измени первый элемент point_list[0] = 99. Шаг 2: Кортежи неизменяемы (immutable) и хэшируемы, поэтому их можно использовать как ключи словаря. Шаг 3: Создай словарь cache = {point_tuple: 'запись в кэше'}.",
@@ -1445,9 +1440,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему `list` нельзя использовать как ключ словаря `dict`, а кортеж `tuple` из чисел — можно?",
-      "Что произойдёт с поиском в хеш-таблице, если бы ключ мог менять своё содержимое и хеш после вставки?",
-      "Будет ли хешируем кортеж `(10, [20, 30])`, если внутри него лежит список?"
+      "Почему список `list` нельзя использовать как ключ словаря `dict`, а кортеж `tuple` из чисел — можно?",
+      "Что случилось бы с поиском в хеш-таблице, если бы ключ мог менять содержимое и хеш уже после вставки?",
+      "Будет ли хешируем кортеж `(10, [20, 30])`, если внутри него лежит изменяемый список?",
+      "Обновите нулевой индекс у `point_list` на месте и соберите словарь `cache` с ключом `point_tuple` и требуемой строкой."
     ]
   },
   {
@@ -1531,12 +1527,12 @@
   },
   {
     "id": 262,
-    "title": "Исправьте функцию с ловушкой изменяемого аргумента по умолчанию",
+    "title": "Исправьте накопление элементов между вызовами корзины",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>add_item(item, cart=None)</code>, которая добавляет <code>item</code> в список <code>cart</code>. Используйте паттерн <code>cart=None</code> с инициализацией нового списка внутри функции, исключая ловушку разделяемого изменяемого аргумента.</p>",
-    "initialCode": "def add_item(item, cart=None):\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> Функция <code>add_item(item, cart=...)</code> должна добавлять товар <code>item</code> в переданный список <code>cart</code> (мутируя и возвращая его), а если список не передан — создавать новую пустую корзину.</p><p class='meta'>Сейчас повторные вызовы без второго аргумента неожиданно накапливают товары от предыдущих клиентов. Найдите причину бага и исправьте функцию.</p>",
+    "initialCode": "def add_item(item, cart=[]):\n    cart.append(item)\n    return cart\n",
     "solution": "# Безопасное значение по умолчанию\ndef add_item(item, cart=None):\n    if cart is None:\n        cart = []\n    cart.append(item)\n    return cart\n",
     "hint": "Шаг 1: Используй `cart=None` в качестве значения по умолчанию для безопасной инициализации.\n\nШаг 2: В теле функции проверь, равен ли cart значению `None`, и если да — создай новый локальный список.\n\nШаг 3: Добавь элемент item в список cart и верни сформированный список.",
     "tests": "import ast as _ast\nassert \"add_item\" in globals() and callable(add_item), \"Функция add_item() должна быть определена\"\n# Проверка дефолтного значения\nres1 = add_item(\"apple\")\nassert res1 == [\"apple\"], \"При cart=None должен создаваться новый список\"\nres2 = add_item(\"banana\")\nassert res2 == [\"banana\"], \"Повторный вызов без cart не должен накапливать элементы\"\n# Проверка передачи существующего списка\nmy_cart = [\"milk\"]\nres3 = add_item(\"bread\", my_cart)\nassert res3 is my_cart and res3 == [\"milk\", \"bread\"], \"Функция должна мутировать и возвращать переданный список\"\n",
@@ -1551,14 +1547,21 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "add_item('apple')",
-        "output": "['apple']"
+        "input": "add_item('apple'); add_item('banana')",
+        "output": "['apple'] и ['banana'] (независимые списки)"
+      },
+      {
+        "kind": "call",
+        "setup": "my_cart = ['milk']",
+        "input": "add_item('bread', my_cart)",
+        "output": "['milk', 'bread'] (тот же объект my_cart)"
       }
     ],
     "socraticSteps": [
-      "В какой момент Python вычисляет значение по умолчанию `cart=[]` — при каждом вызове функции или один раз при выполнении `def`?",
+      "В какой момент Python вычисляет значение по умолчанию в сигнатуре функции — при каждом вызове или один раз при выполнении `def`?",
+      "Какой неизменяемый маркер-сентинел принято ставить в качестве значения по умолчанию вместо пустого списка?",
       "Почему проверка `if cart is None:` безопаснее, чем `if not cart:`, если вызывающий код передал существующий пустой список `[]`?",
-      "Что должно происходить при передаче внешнего списка `my_cart` — создавать копию или мутировать его на месте?"
+      "Замените дефолт в сигнатуре на `None`, создавайте новый `[]` внутри ветки `is None`, а затем добавляйте `item` и возвращайте `cart`."
     ]
   },
   {
@@ -1781,11 +1784,11 @@
   },
   {
     "id": 273,
-    "title": "Реализуйте асинхронную загрузку данных с помощью asyncio.gather",
+    "title": "Конкурентная загрузка данных из нескольких источников в asyncio",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте асинхронную загрузку данных с помощью <code>asyncio.gather</code>.</p><p class='meta'>Определите асинхронную корутину <code>fetch(name: str, delay: float) -> str</code>, которая ожидает <code>delay</code> секунд через <code>await asyncio.sleep(delay)</code> и возвращает строку вида <code>f'{name}-результат'</code>. В корутине <code>main()</code> запустите конкурентно запросы для 'A' (delay=0.02), 'B' (delay=0.01) и 'C' (delay=0.03) через <code>await asyncio.gather(...)</code> и верните список результатов.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте конкурентную асинхронную загрузку данных:</p><ul><li>корутина <code>fetch(name: str, delay: float) -&gt; str</code> неблокирующе ждёт <code>delay</code> секунд и возвращает строку <code>f'{name}-результат'</code>;</li><li>корутина <code>main() -&gt; list[str]</code> запускает одновременно три запроса — <code>'A'</code> (<code>0.02</code>), <code>'B'</code> (<code>0.01</code>) и <code>'C'</code> (<code>0.03</code>) — и возвращает список их результатов в исходном порядке (<code>['A-результат', 'B-результат', 'C-результат']</code>).</li></ul>",
     "initialCode": "import asyncio\nasync def fetch(name, delay):\n    pass\nasync def main():\n    pass",
     "solution": "import asyncio\n\nasync def fetch(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"{name}-результат\"\n\nasync def main() -> list[str]:\n    results = await asyncio.gather(\n        fetch(\"A\", 0.02),\n        fetch(\"B\", 0.01),\n        fetch(\"C\", 0.03),\n    )\n    return list(results)\n\nif __name__ == \"__main__\":\n    print(asyncio.run(main()))\n",
     "hint": "Шаг 1: Какая функция модуля asyncio позволяет запустить несколько корутин параллельно в одном Event Loop?\n\nШаг 2: Как передать набор корутин fetch() в вызов asyncio.gather?\n\nШаг 3: Как получить результаты работы всех корутин через инструкцию await?\n\nШаг 4: Почему при конкурентном выполнении общее время равно максимальной, а не суммарной задержке?",
@@ -1805,9 +1808,10 @@
       }
     ],
     "socraticSteps": [
-      "Чем asyncio.gather() отличается от последовательного await в цикле?",
-      "В каком порядке asyncio.gather() возвращает результаты корутин?",
-      "Как убедиться, что корутины выполняются конкурентно, а не по очереди?"
+      "Чем неблокирующая пауза `await asyncio.sleep(delay)` отличается от `time.sleep(delay)` внутри корутины?",
+      "Какая функция модуля `asyncio` запускает несколько корутин конкурентно и собирает их результаты в порядке передачи аргументов?",
+      "Почему последовательный `await fetch(...)` в цикле работает медленнее, чем конкурентный запуск всех трёх корутин?",
+      "В `fetch` выполните `await asyncio.sleep(delay)` и верните строку; в `main` вызовите `await asyncio.gather(fetch('A', 0.02), fetch('B', 0.01), fetch('C', 0.03))` и верните `list(...)`."
     ]
   },
   {
@@ -1896,12 +1900,12 @@
   },
   {
     "id": 278,
-    "title": "Изоляция блокирующего I/O: выполнение через asyncio.to_thread",
+    "title": "Вынос блокирующего вычисления из Event Loop в фоновый поток",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Предотвратите зависание Event Loop, вынеся тяжелую синхронную функцию в отдельный системный поток через <code>asyncio.to_thread</code>.</p><p class='meta'>Реализуйте синхронную функцию <code>blocking_hash(data: str) -> str</code>, которая возвращает SHA-256 хэш строки через <code>hashlib.sha256(data.encode('utf-8')).hexdigest()</code>. В асинхронной функции <code>async_process_data(data: str) -> str</code> выполните эту блокирующую функцию в фоновом потоке пула через <code>await asyncio.to_thread(blocking_hash, data)</code> и верните полученный хэш.</p>",
-    "initialCode": "import asyncio\nimport hashlib\n\ndef blocking_hash(data: str) -> str:\n    # Ваш код здесь\n    pass\n\nasync def async_process_data(data: str) -> str:\n    # Ваш код здесь\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> Предотвратите блокировку Event Loop при выполнении тяжёлой синхронной операции:</p><ul><li>синхронная функция <code>blocking_hash(data: str) -&gt; str</code> возвращает hex-строку SHA-256 хэша от UTF-8 байтов строки <code>data</code>;</li><li>асинхронная функция <code>async_process_data(data: str) -&gt; str</code> выполняет <code>blocking_hash</code> в фоновом потоке пула штатным средством <code>asyncio</code> и возвращает полученный хэш.</li></ul>",
+    "initialCode": "import asyncio\nimport hashlib\n\ndef blocking_hash(data: str) -> str:\n    pass\n\nasync def async_process_data(data: str) -> str:\n    pass\n",
     "solution": "import asyncio\nimport hashlib\n\ndef blocking_hash(data: str) -> str:\n    return hashlib.sha256(data.encode('utf-8')).hexdigest()\n\nasync def async_process_data(data: str) -> str:\n    return await asyncio.to_thread(blocking_hash, data)\n",
     "hint": "Шаг 1: Почему синхронные блокирующие вызовы (работа с диском, тяжелая криптография) замораживают весь Event Loop асинхронного сервиса?\n\nШаг 2: Какая функция стандартной библиотеки Python (появившаяся в 3.9+) позволяет вынести функцию в системный пул потоков без ручного создания ThreadPoolExecutor?\n\nШаг 3: Как вызвать `await` `asyncio.to_thread(func, *args, **kwargs)` и получить результат вычисления?\n\nШаг 4: В чём разница между `asyncio.to_thread` (для I/O и коротких задач в потоках) и ProcessPoolExecutor (для длительного CPU-bound)?",
     "tests": "import ast as _ast\nimport asyncio\nimport hashlib\nassert \"blocking_hash\" in globals() and callable(blocking_hash), \"Функция blocking_hash должна быть определена\"\nassert \"async_process_data\" in globals() and callable(async_process_data), \"Функция async_process_data должна быть определена\"\n_tree = _ast.parse(__USER_CODE__)\n_calls = [n.func.attr for n in _ast.walk(_tree) if isinstance(n, _ast.Call) and isinstance(n.func, _ast.Attribute)]\nassert \"to_thread\" in _calls, \"В функции async_process_data должен использоваться вызов asyncio.to_thread\"\nres = asyncio.run(async_process_data(\"hello\"))\nexpected = hashlib.sha256(b\"hello\").hexdigest()\nassert res == expected, f\"Ожидался хэш {expected}, получено {res}\"\n",
@@ -1920,9 +1924,10 @@
       }
     ],
     "socraticSteps": [
-      "Что случится со всеми остальными HTTP-запросами в `event loop`, если вызвать тяжёлую синхронную функцию напрямую внутри `async def`?",
-      "Какая функция модуля `asyncio` выносит синхронный вызов в фоновый поток пула без ручного создания `ThreadPoolExecutor`?",
-      "Почему в `asyncio.to_thread` передают саму функцию и её аргументы раздельно, а не результат её вызова?"
+      "Что случится с остальными запросами в Event Loop, если вызвать тяжёлую синхронную функцию напрямую внутри `async def`?",
+      "Как посчитать SHA-256 hex-дайджест строки через `hashlib.sha256(...)`, не забыв закодировать `str` в UTF-8 байты?",
+      "Какая высокоуровневая функция `asyncio` (начиная с Python 3.9) запускает синхронную функцию в пуле потоков без ручного создания `ThreadPoolExecutor`?",
+      "В `async_process_data` передайте саму функцию и её аргумент раздельно: `return await asyncio.to_thread(blocking_hash, data)`."
     ]
   },
   {
@@ -2926,12 +2931,12 @@
   },
   {
     "id": 320,
-    "title": "Создайте неизменяемый dataclass через frozen=True",
+    "title": "Создайте неизменяемый и хешируемый dataclass Money",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Создайте неизменяемый (и хешируемый) датакласс <code>Money</code> через <code>@dataclass(frozen=True)</code>.</p><ul><li>Объявите поля <code>amount: int</code> и <code>currency: str = 'USD'</code>.</li><li>Убедитесь, что <code>Money(100)</code> создаётся со значением валюты <code>'USD'</code>, запрещает изменение поля (<code>FrozenInstanceError</code>) и корректно дедуплицируется в <code>set</code>.</li></ul>",
-    "initialCode": "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Money:\n    pass",
+    "desc": "<p><strong>Задание:</strong> Опишите датакласс <code>Money</code> с полями <code>amount: int</code> и <code>currency: str</code> (значение по умолчанию — <code>'USD'</code>).</p><p class='meta'>Объекты <code>Money</code> обязаны быть неизменяемыми после создания (попытка изменить атрибут должна вызывать ошибку) и пригодными для хранения в <code>set</code> и ключах словаря с корректной дедупликацией одинаковых сумм.</p>",
+    "initialCode": "from dataclasses import dataclass\n\n@dataclass\nclass Money:\n    pass\n",
     "solution": "# Создайте неизменяемый dataclass через frozen=True\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    amount: int\n    currency: str = \"USD\"   # значение по умолчанию\n\n\nm = Money(100)\nprint(m)              # Money(amount=100, currency='USD')\n\ntry:\n    m.amount = 200      # FrozenInstanceError — frozen запрещает изменение после создания\nexcept Exception as e:\n    print(f\"Ошибка: {type(e).__name__}\")\n\n# frozen=True также делает объект хэшируемым — можно класть в set\nmoney_set = {Money(100), Money(100), Money(200)}\nprint(len(money_set))   # 2 — дубликат Money(100) схлопнулся",
     "hint": "Шаг 1: Внутри класса Money под декоратором @dataclass(frozen=True) объявите поля amount: int и currency: str = 'USD'.\n\nШаг 2: Создайте экземпляр m = Money(100) и убедитесь, что попытка m.amount = 200 вызывает FrozenInstanceError.\n\nШаг 3: Проверьте хешируемость, сложив несколько объектов Money в множество money_set = {Money(100), Money(100), Money(200)}.",
     "tests": "import ast as _ast\nassert \"Money\" in globals() and isinstance(Money, type), \"Класс Money должен быть определён\"\n_cl_def_Money = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"Money\"]\nassert _cl_def_Money and not (len(_cl_def_Money[0].body) == 1 and isinstance(_cl_def_Money[0].body[0], _ast.Pass)), \"Реализуйте тело класса Money (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nm = Money(100)\nprint(m)\ntry:\n    m.amount = 200      # FrozenInstanceError — frozen запрещает изменение после создания\nexcept Exception as e:\n    print(f\"Ошибка: {type(e).__name__}\")\nmoney_set = {Money(100), Money(100), Money(200)}\nprint(len(money_set))\nassert \"m\" in globals(), \"Переменная m должна быть вычислена\"\nassert \"money_set\" in globals(), \"Переменная money_set должна быть вычислена\"",
@@ -2956,9 +2961,10 @@
       }
     ],
     "socraticSteps": [
-      "Что именно запрещает `frozen=True` в `@dataclass`, и почему это одновременно делает объект хешируемым?",
-      "В каком порядке должны идти поля с дефолтными значениями и без них в теле `@dataclass`?",
-      "Когда для хранения данных в FastAPI-проекте лучше выбрать `@dataclass(frozen=True, slots=True)`, а когда — `Pydantic BaseModel`?"
+      "Почему обычный `@dataclass` без параметров нельзя положить в `set` (какой метод у него не генерируется по умолчанию)?",
+      "Какой параметр декоратора `@dataclass(...)` одновременно запрещает мутацию полей после инициализации и автоматически генерирует `__hash__`?",
+      "В каком порядке должны идти обязательные поля и поля со значением по умолчанию в теле датакласса?",
+      "Передайте `frozen=True` в `@dataclass(frozen=True)` и объявите `amount: int` и `currency: str = 'USD'`."
     ]
   },
   {
@@ -3098,11 +3104,11 @@
   },
   {
     "id": 327,
-    "title": "Реализуйте конвейер генераторов данных с трансформацией через yield",
+    "title": "Постройте ленивый конвейер потоковой обработки чисел",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Постройте конвейер из функций-генераторов <code>numbers(n)</code> (числа от <code>0</code> до <code>n - 1</code> через <code>range(n)</code>), <code>double_values(stream)</code> (удвоение значений через <code>yield x * 2</code>) и <code>only_positive(stream)</code> (пропуск только строго положительных значений <code>x > 0</code>).</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте конвейер из трёх ленивых функций-генераторов (без материализации промежуточных списков):</p><ul><li><code>numbers(n)</code> — по одному порождает целые числа от <code>0</code> до <code>n - 1</code>;</li><li><code>double_values(nums)</code> — принимает поток чисел и отдаёт каждое удвоенным;</li><li><code>only_positive(nums)</code> — пропускает дальше только строго положительные значения (<code>&gt; 0</code>).</li></ul>",
     "initialCode": "def numbers(n):\n    pass\ndef double_values(nums):\n    pass\ndef only_positive(nums):\n    pass",
     "solution": "# Реализуйте конвейер генераторов данных с трансформацией через yield\ndef numbers(n):\n    for i in range(n):\n        yield i\n\ndef double_values(nums):\n    for n in nums:\n        yield n * 2\n\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n\n\npipeline = only_positive(double_values(numbers(5)))\nprint(list(pipeline))   # [0, 2, 4, 6, 8] -> без нуля: [2, 4, 6, 8] после фильтра >0",
     "hint": "Шаг 1: Вспомните, как инструкция `yield` позволяет отдавать элементы по одному без создания промежуточного списка. Реализуйте numbers(n).\n\nШаг 2: Реализуйте генератор-трансформер double_values(nums): в цикле for num in nums: умножайте каждое число на 2 и отдавайте через yield.\n\nШаг 3: Реализуйте генератор-фильтр only_positive(nums): проверяйте num > 0 и отдавайте только положительные числа.\n\nШаг 4: Свяжите конвейер вызовом only_positive(double_values(numbers(5))) и сохраните результат в переменную pipeline.",
@@ -3123,9 +3129,10 @@
       }
     ],
     "socraticSteps": [
-      "Чем функция с `yield` отличается от функции, возвращающей список, по расходу памяти на миллионе элементов?",
-      "Как ленивый конвейер из трёх генераторов протаскивает каждый элемент по одному без создания промежуточных списков?",
-      "Что произойдёт, если попытаться пройти по одному и тому же объекту-генератору второй раз?"
+      "Какое ключевое слово превращает обычную функцию в генератор, возвращающий значения по одному без выделения памяти под весь список?",
+      "Как убедиться, что `inspect.isgenerator(...)` вернёт `True` для вызова каждой из трёх функций?",
+      "Почему в связке `only_positive(double_values(numbers(5)))` число `0` должно отсеяться на последнем этапе?",
+      "Используйте цикл `for` и `yield` в каждой функции: `numbers` перебирает `range(n)`, `double_values` отдаёт `n * 2`, а `only_positive` отдаёт элементы при `n > 0`."
     ]
   },
   {
@@ -5004,12 +5011,12 @@
   },
   {
     "id": 723,
-    "title": "Исправьте декоратор: @functools.wraps, стек и return результата",
+    "title": "Почините цепочку декораторов форматирования логов",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> В коде два декоратора — <code>add_prefix</code> и <code>uppercase</code> — сломаны по трём причинам: они теряют метаданные (<code>__name__</code>, <code>__doc__</code>), теряют возвращаемое значение (забыт <code>return</code>) и применены в неверном порядке.</p><p>Исправьте декораторы <code>add_prefix</code> (добавляет <code>'[LOG] '</code> в начало строки) и <code>uppercase</code> (переводит строку в верхний регистр) через <code>@functools.wraps</code>, и сложите их на функции <code>format_msg(text: str) -> str</code> так, чтобы в итоге получалось <code>'[LOG] HELLO'</code> (сначала <code>uppercase</code>, затем <code>add_prefix</code>).</p>",
-    "initialCode": "from functools import wraps\n\ndef add_prefix(fn):\n    def wrapper(*args, **kwargs):\n        res = fn(*args, **kwargs)\n        '[LOG] ' + res\n    return wrapper\n\ndef uppercase(fn):\n    def wrapper(*args, **kwargs):\n        fn(*args, **kwargs).upper()\n    return wrapper\n\n@uppercase\n@add_prefix\ndef format_msg(text: str) -> str:\n    '''Formats a log message.'''\n    return text\n",
+    "desc": "<p><strong>Задание:</strong> В коде определены декораторы <code>add_prefix</code> (должен добавлять <code>'[LOG] '</code> в начало строки) и <code>uppercase</code> (должен переводить строку в верхний регистр), применённые к функции <code>format_msg(text: str) -&gt; str</code>.</p><p class='meta'>Сейчас вызов <code>format_msg('hello')</code> работает некорректно, а интроспекция функции возвращает неверные <code>__name__</code> и <code>__doc__</code>. Найдите и исправьте все ошибки так, чтобы <code>format_msg('hello')</code> возвращала <code>'[LOG] HELLO'</code> и сохраняла метаданные исходной функции (а <code>@uppercase</code> корректно работал и отдельно).</p>",
+    "initialCode": "def add_prefix(fn):\n    def wrapper(*args, **kwargs):\n        res = fn(*args, **kwargs)\n        '[LOG] ' + res\n    return wrapper\n\ndef uppercase(fn):\n    def wrapper(*args, **kwargs):\n        fn(*args, **kwargs).upper()\n    return wrapper\n\n@uppercase\n@add_prefix\ndef format_msg(text: str) -> str:\n    '''Formats a log message.'''\n    return text\n",
     "solution": "from functools import wraps\n\ndef add_prefix(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return '[LOG] ' + fn(*args, **kwargs)\n    return wrapper\n\ndef uppercase(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n\n@add_prefix\n@uppercase\ndef format_msg(text: str) -> str:\n    '''Formats a log message.'''\n    return text\n",
     "hint": "Шаг 1: Добавьте `@wraps(fn)` над каждой внутренней функцией `wrapper`, чтобы сохранить `__name__`, `__doc__` и `__wrapped__`.\n\nШаг 2: Убедитесь, что оба `wrapper` возвращают модифицированный результат через `return`.\n\nШаг 3: Стек декораторов применяется снизу вверх: `@A` над `@B` означает `A(B(fn))`. Какой декоратор должен быть нижним?",
     "tests": "assert format_msg('hello') == '[LOG] HELLO'\nassert format_msg('world') == '[LOG] WORLD'\nassert format_msg.__name__ == 'format_msg'\nassert format_msg.__doc__ == 'Formats a log message.'\n@uppercase\ndef _echo(s):\n    return s\nassert _echo('abc') == 'ABC' and _echo.__name__ == '_echo'\n",
@@ -5032,9 +5039,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему без `@functools.wraps(fn)` декорированная функция теряет `__name__` и `__doc__`, и как это ломает OpenAPI в FastAPI?",
-      "Что вернёт декорированная функция, если внутри `wrapper` забыть `return`?",
-      "В каком порядке применяются два декоратора друг над другом (`@A` над `@B`) — какой из них обработает строку первым?"
+      "Что возвращает функция-обёртка `wrapper`, если внутри неё вычислена строка, но не указан `return`?",
+      "В каком порядке применяются декораторы, стоящие друг над другом (`@A` над `@B`): какой из них сработает на входной строке первым?",
+      "Почему без `@functools.wraps(fn)` декорированная функция получает `__name__ == 'wrapper'` и теряет docstring?",
+      "Импортируйте `wraps` из `functools`, оберните обе функции `wrapper` в `@wraps(fn)`, верните результаты через `return` и поставьте `@add_prefix` над `@uppercase`."
     ]
   },
   {
@@ -5393,11 +5401,11 @@
   },
   {
     "id": 734,
-    "title": "Исправьте __exit__ контекстного менеджера: откат и отказ от подавления",
+    "title": "Почините контекстный менеджер транзакций для словаря",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> В классе <code>SafeTransaction</code> метод <code>__exit__</code> возвращает <code>True</code> безусловно, из-за чего молча подавляются все исключения (включая критические ошибки), а при ошибке состояние словаря <code>store</code> не откатывается.</p><p>Исправьте <code>SafeTransaction(store: dict, ignore_exc=None)</code>:</p><ul><li>При входе (<code>__enter__</code>) сохраняет снимок <code>store</code> и возвращает <code>store</code>;</li><li>Если исключение не возникло (<code>exc_type is None</code>), изменения сохраняются;</li><li>Если возникло исключение: состояние <code>store</code> <strong>откатывается</strong> к снимку;</li><li>Подавлять исключение (вернуть <code>True</code>) можно <strong>только</strong> если <code>ignore_exc</code> задан и <code>issubclass(exc_type, ignore_exc)</code>; во всех остальных случаях вернуть <code>False</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Контекстный менеджер <code>SafeTransaction(store: dict, ignore_exc=None)</code> должен обеспечивать атомарное изменение словаря <code>store</code> внутри блока <code>with</code>.</p><p class='meta'>Сейчас при ошибке внутри блока изменения не откатываются, а любые исключения молча пропадают. Исправьте класс по контракту:</p><ul><li>при входе сохраняется состояние <code>store</code> и возвращается сам словарь <code>store</code>;</li><li>при штатном выходе изменения сохраняются;</li><li>при любом исключении словарь <code>store</code> откатывается к исходному состоянию (на месте, по той же ссылке);</li><li>исключение подавляется <strong>только</strong> если передан <code>ignore_exc</code> и возникшее исключение относится к этому типу (или его подклассу); остальные исключения обязаны пробрасываться наружу.</li></ul>",
     "initialCode": "class SafeTransaction:\n    def __init__(self, store: dict, ignore_exc=None):\n        self.store = store\n        self.ignore_exc = ignore_exc\n\n    def __enter__(self):\n        return self.store\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        return True\n",
     "solution": "class SafeTransaction:\n    def __init__(self, store: dict, ignore_exc=None):\n        self.store = store\n        self.ignore_exc = ignore_exc\n        self._snapshot = None\n\n    def __enter__(self):\n        self._snapshot = dict(self.store)\n        return self.store\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is None:\n            return False\n        self.store.clear()\n        self.store.update(self._snapshot)\n        if self.ignore_exc is not None and issubclass(exc_type, self.ignore_exc):\n            return True\n        return False\n",
     "hint": "Шаг 1: В `__enter__` сохраните копию словаря `self._snapshot = dict(self.store)`.\n\nШаг 2: В `__exit__` при наличии ошибки (`exc_type is not None`) восстановите `self.store` через `clear()` и `update(self._snapshot)`.\n\nШаг 3: Возвращайте `True` только когда `self.ignore_exc` задан и `issubclass(exc_type, self.ignore_exc)` истинно.",
@@ -5415,21 +5423,22 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "db = {'balance': 100}",
+        "setup": "db = {'balance': 100}\nwith SafeTransaction(db) as tx: tx['balance'] = 200",
         "input": "db",
         "output": "{'balance': 200}"
       },
       {
         "kind": "var",
-        "setup": "db = {'balance': 100}",
+        "setup": "db = {'balance': 200}\nwith SafeTransaction(db, ignore_exc=ValueError) as tx: tx['balance'] = 0; raise ValueError()",
         "input": "db",
-        "output": "{'balance': 200}"
+        "output": "{'balance': 200} (откат выполнен, ValueError подавлен)"
       }
     ],
     "socraticSteps": [
-      "Что означает возврат `True` из `__exit__(self, exc_type, exc_val, exc_tb)` и почему безусловный `return True` опасен в проде?",
-      "Почему при откате словаря нужно вызывать `clear()` + `update(snapshot)`, а не переприсваивать `self.store = snapshot`?",
-      "Должен ли выполняться откат словаря, если возникшее исключение совпало с `ignore_exc` и будет подавлено?"
+      "Что означает возврат `True` из `__exit__(self, exc_type, exc_val, exc_tb)` и почему безусловный `return True` скрывает критические баги?",
+      "Почему при откате внешнего словаря нельзя писать `self.store = self._snapshot`, а нужно менять объект на месте?",
+      "Должен ли выполняться откат словаря, если возникшее исключение совпало с `ignore_exc` и будет подавлено?",
+      "В `__enter__` сделайте копию `dict(self.store)`; в `__exit__` при `exc_type is not None` вызовите `clear()` + `update()`, а затем верните `True` только при `self.ignore_exc is not None and issubclass(exc_type, self.ignore_exc)`."
     ]
   },
   {

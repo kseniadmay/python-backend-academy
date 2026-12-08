@@ -1064,11 +1064,11 @@
   },
   {
     "id": 164,
-    "title": "Напишите хэш-таблицу с коллизиями методом цепочек",
+    "title": "Реализуйте хэш-таблицу с разрешением коллизий методом цепочек",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>SimpleHashTable(size=100)</code> с разрешением коллизий методом цепочек (separate chaining).</p><ul><li><code>__init__(self, size=100)</code> — создаёт независимые бакеты <code>self.table = [[] for _ in range(size)]</code>.</li><li><code>_hash(self, key)</code> — возвращает индекс бакета <code>hash(key) % self.size</code>.</li><li><code>put(self, key, value)</code> — обновляет значение существующего ключа в бакете или добавляет пару <code>(key, value)</code>.</li><li><code>get(self, key)</code> — возвращает значение по ключу, а при его отсутствии выбрасывает <code>KeyError(key)</code>.</li></ul>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>SimpleHashTable(size=100)</code> с разрешением коллизий методом цепочек (separate chaining).</p><ul><li><code>__init__(self, size=100)</code> — подготавливает таблицу из <code>size</code> независимых бакетов.</li><li><code>_hash(self, key)</code> — вычисляет индекс бакета в диапазоне <code>0 .. size - 1</code>.</li><li><code>put(self, key, value)</code> — сохраняет пару ключ-значение, перезаписывая значение, если ключ уже есть.</li><li><code>get(self, key)</code> — возвращает значение по ключу или выбрасывает <code>KeyError(key)</code> при отсутствии ключа.</li></ul>",
     "initialCode": "class SimpleHashTable:\n\n    def __init__(self, size=100):\n        pass\n\n    def _hash(self, key):\n        pass\n\n    def put(self, key, value):\n        pass\n\n    def get(self, key):\n        pass",
     "solution": "# Напишите хэш-таблицу с коллизиями методом цепочек\nclass SimpleHashTable:\n    def __init__(self, size=100):\n        self.size = size\n        self.table = [[] for _ in range(size)]\n\n    def _hash(self, key):\n        return hash(key) % self.size\n\n    def put(self, key, value):\n        bucket = self.table[self._hash(key)]\n        for i, (k, v) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n\n    def get(self, key):\n        bucket = self.table[self._hash(key)]\n        for k, v in bucket:\n            if k == key:\n                return v\n        raise KeyError(key)",
     "hint": "Шаг 1: Инициализируй массив table фиксированного размера size, где каждая ячейка содержит пустой список для цепочек коллизий. Шаг 2: В методе `_hash(key)` используй встроенную функцию `hash()` и оператор остатка от деления % self.size. Шаг 3: В `put(key, value)` найди нужный бакет; если ключ уже есть в списке — обнови его значение, иначе добавь кортеж (key, value). Шаг 4: В `get(key)` найди ключ в бакете и верни значение; если ключ не найден после обхода бакета — возбуди KeyError(key).",
@@ -1095,9 +1095,10 @@
       }
     ],
     "socraticSteps": [
-      "Почему массив бакетов нужно создавать через `[[] for _ in range(size)]`, а не через `[[]] * size`?",
-      "Что должно происходить в `put(key, value)`, если переданный ключ уже существует в цепочке коллизий этого бакета?",
-      "Как `get(key)` должен сигнализировать об отсутствии ключа, чтобы вести себя консистентно со встроенным `dict`?"
+      "Почему бакеты нельзя инициализировать выражением `[[]] * size`, и как создать `size` независимых пустых списков?",
+      "Как перевести встроенный `hash(key)` в корректный индекс от `0` до `self.size - 1`?",
+      "Что должно происходить в `put(key, value)`, если переданный ключ уже лежит в цепочке коллизий этого бакета?",
+      "В `put` пройдите по выбранному бакету: при совпадении ключа обновите элемент, иначе добавьте пару `(key, value)`; в `get` при промахе выбросьте `KeyError(key)`."
     ]
   },
   {
@@ -1700,7 +1701,7 @@
   },
   {
     "id": 1101,
-    "title": "Починка многоуровневой сортировки пользователей с разнонаправленным порядком",
+    "title": "Почините многоуровневую сортировку пользователей",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -1711,8 +1712,8 @@
       "Многокритериальная сортировка в Python через составной ключ кортежа",
       "Инвертирование числовых критериев для убывающего порядка"
     ],
-    "desc": "<p><strong>Задание:</strong> Исправьте функцию <code>sort_users_by_rating_and_name(users: list[dict]) -> list[dict]</code>, которая должна упорядочивать список словарей пользователей.</p><p class='meta'>Требования к порядку: сначала по убыванию рейтинга (<code>rating: int</code>), а при равном рейтинге — по возрастанию имени (<code>name: str</code>) в алфавитном порядке. Исходный код ошибочно использует параметр <code>reverse=True</code>, что разворачивает и сортировку по имени в обратную сторону.</p>",
-    "initialCode": "def sort_users_by_rating_and_name(users: list[dict]) -> list[dict]:\n    # Ошибка: reverse=True разворачивает и name в обратный алфавитный порядок\n    return sorted(users, key=lambda u: (u['rating'], u['name']), reverse=True)\n",
+    "desc": "<p><strong>Задание:</strong> Исправьте функцию <code>sort_users_by_rating_and_name(users: list[dict]) -&gt; list[dict]</code>.</p><p class='meta'>Пользователи должны сортироваться сначала по <strong>убыванию</strong> числового рейтинга (<code>'rating'</code>), а при равном рейтинге — по <strong>возрастанию</strong> имени (<code>'name'</code>) в алфавитном порядке. Сейчас для пользователей с одинаковым рейтингом имена выстраиваются в неверном порядке.</p>",
+    "initialCode": "def sort_users_by_rating_and_name(users: list[dict]) -> list[dict]:\n    return sorted(users, key=lambda u: (u['rating'], u['name']), reverse=True)\n",
     "solution": "def sort_users_by_rating_and_name(users: list[dict]) -> list[dict]:\n    return sorted(users, key=lambda u: (-u['rating'], u['name']))\n",
     "hint": "Шаг 1: Параметр reverse=True действует глобально на весь составной ключ и переворачивает оба критерия.\nШаг 2: Чтобы сортировать числовое поле по убыванию, а строковое по возрастанию, инвертируйте знак числа: -u['rating'].\nШаг 3: Оставьте естественный порядок сортировки без параметра reverse, передавая кортеж (-u['rating'], u['name']).",
     "tests": "u1 = [{'name': 'Bob', 'rating': 100}, {'name': 'Alice', 'rating': 100}]\nassert [u['name'] for u in sort_users_by_rating_and_name(u1)] == ['Alice', 'Bob']\nu2 = [{'name': 'Charlie', 'rating': 50}, {'name': 'Dave', 'rating': 90}, {'name': 'Anna', 'rating': 90}]\nassert [u['name'] for u in sort_users_by_rating_and_name(u2)] == ['Anna', 'Dave', 'Charlie']\nassert sort_users_by_rating_and_name([]) == []\nu3 = [{'name': 'Zack', 'rating': 10}]\nassert sort_users_by_rating_and_name(u3) == [{'name': 'Zack', 'rating': 10}]\nu4 = [{'name': 'B', 'rating': 0}, {'name': 'A', 'rating': 0}, {'name': 'C', 'rating': -10}]\nassert [u['name'] for u in sort_users_by_rating_and_name(u4)] == ['A', 'B', 'C']\n",
@@ -1727,9 +1728,10 @@
       }
     ],
     "socraticSteps": [
-      "Как в ключе сортировки задать убывание для числа и возрастание для строки одновременно?",
-      "Почему один вызов sorted() с reverse=True здесь сломает порядок имён?",
-      "Что вернёт функция при равном рейтинге у двух пользователей?"
+      "Почему глобальный флаг `reverse=True` ломает порядок по `name`, когда ключ — кортеж `(u['rating'], u['name'])`?",
+      "Как развернуть направление сортировки только для числового поля `rating`, не трогая алфавитный порядок строк `name`?",
+      "Как ваш способ поведёт себя на нулевых и отрицательных рейтингах (`0`, `-10`)?",
+      "Уберите `reverse=True` и используйте ключ `lambda u: (-u['rating'], u['name'])` (либо двухпроходную устойчивую сортировку)."
     ]
   },
   {
@@ -1769,7 +1771,7 @@
   },
   {
     "id": 1103,
-    "title": "Устойчивая сортировка событий с сохранением порядка поступления",
+    "title": "Устойчивая сортировка событий по приоритету",
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
@@ -1780,8 +1782,8 @@
       "Свойство стабильности (устойчивости) алгоритма Timsort в Python",
       "Сохранение относительного порядка элементов с эквивалентными ключами"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>stable_sort_events(events: list[dict]) -> list[dict]</code>, которая упорядочивает события по приоритету (<code>priority: int</code>, от 1 до 5 по возрастанию).</p><p class='meta'>Критическое требование: события с одинаковым приоритетом должны строго сохранять свой первоначальный порядок поступления. Проверьте поведение на пустом списке, списке из одного события и на последовательностях, где все события имеют равный приоритет.</p>",
-    "initialCode": "def stable_sort_events(events: list[dict]) -> list[dict]:\n    # Не учитывает стабильность или изменяет исходную структуру\n    return []\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>stable_sort_events(events: list[dict]) -&gt; list[dict]</code>, упорядочивающую события по возрастанию целочисленного поля <code>'priority'</code> (от 1 до 5).</p><p class='meta'>События с одинаковым приоритетом обязаны строго сохранять исходный порядок поступления, а исходный список <code>events</code> не должен мутироваться. Учтите пустой список и список из одного элемента.</p>",
+    "initialCode": "def stable_sort_events(events: list[dict]) -> list[dict]:\n    pass\n",
     "solution": "def stable_sort_events(events: list[dict]) -> list[dict]:\n    return sorted(events, key=lambda ev: ev['priority'])\n",
     "hint": "Шаг 1: Алгоритм Timsort, встроенный в функцию sorted() в Python, является строго устойчивым (stable).\nШаг 2: Устойчивость гарантирует, что элементы с равными ключами key=lambda ev: ev['priority'] останутся в исходном относительном порядке.\nШаг 3: Достаточно вернуть результат sorted(events, key=lambda ev: ev['priority']) без добавления искусственных индексов.",
     "tests": "evs = [{'id': 1, 'priority': 2}, {'id': 2, 'priority': 1}, {'id': 3, 'priority': 2}]\nres = stable_sort_events(evs)\nassert [x['id'] for x in res] == [2, 1, 3]\nassert stable_sort_events([]) == []\nassert stable_sort_events([{'id': 10, 'priority': 5}]) == [{'id': 10, 'priority': 5}]\nevs_same = [{'id': 'a', 'priority': 3}, {'id': 'b', 'priority': 3}, {'id': 'c', 'priority': 3}]\nassert [x['id'] for x in stable_sort_events(evs_same)] == ['a', 'b', 'c']\nevs_mixed = [{'id': 1, 'priority': 4}, {'id': 2, 'priority': 2}, {'id': 3, 'priority': 4}, {'id': 4, 'priority': 2}]\nassert [x['id'] for x in stable_sort_events(evs_mixed)] == [2, 4, 1, 3]\n",
@@ -1796,9 +1798,10 @@
       }
     ],
     "socraticSteps": [
-      "Какой алгоритм сортировки в Python гарантирует устойчивость (stability)?",
-      "Что именно нужно передать в аргумент key функции sorted()?",
-      "Нужно ли сравнивать исходные индексы вручную, если сортировка уже устойчива?"
+      "Обладает ли встроенная сортировка Python (Timsort) свойством устойчивости (stability)?",
+      "Чем `sorted(events, ...)` отличается от `events.sort(...)` с точки зрения мутации исходного списка?",
+      "Нужно ли вручную подмешивать исходный индекс элемента в ключ сортировки, если алгоритм устойчив?",
+      "Вызовите `sorted(events, key=lambda ev: ev['priority'])` и верните новый отсортированный список."
     ]
   },
   {
@@ -2267,7 +2270,7 @@
   },
   {
     "id": 1120,
-    "title": "Дедупликация потока данных с сохранением порядка за O(N) времени",
+    "title": "Дедупликация потока данных с сохранением порядка",
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
@@ -2278,7 +2281,7 @@
       "Дедупликация последовательностей с гарантией порядка следования",
       "Свойства словарей в современном Python (инвариант сохранения порядка вставки)"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>deduplicate_preserve_order(items: list[int]) -> list[int]</code>, удаляющую все повторные вхождения элементов с сохранением порядка их первого появления.</p><p class='meta'>Обычный вызов <code>list(set(items))</code> разрушает порядок следования элементов. Решение обязано работать за время $O(N)$ и корректно обрабатывать пустые списки, списки из одинаковых элементов и списки без дубликатов.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>deduplicate_preserve_order(items: list[int]) -&gt; list[int]</code>, удаляющую повторные вхождения элементов с сохранением порядка их первого появления.</p><p class='meta'>Решение должно работать за линейное время <code>O(N)</code> и корректно обрабатывать пустые списки, отрицательные числа, списки из одинаковых элементов и списки без дубликатов.</p>",
     "initialCode": "def deduplicate_preserve_order(items: list[int]) -> list[int]:\n    pass\n",
     "solution": "def deduplicate_preserve_order(items: list[int]) -> list[int]:\n    return list(dict.fromkeys(items))\n",
     "hint": "Шаг 1: Начиная с Python 3.7+ порядок ключей в словаре dict гарантированно соответствует порядку их вставки.\nШаг 2: Метод dict.fromkeys(items) мгновенно отсекает дубликаты за один проход O(N).\nШаг 3: Оберните результат в list(...) для возврата чистого списка.",
@@ -2294,14 +2297,15 @@
       }
     ],
     "socraticSteps": [
-      "Какая структура данных даёт проверку наличия элемента за O(1)?",
-      "Как сохранить исходный порядок, не используя set(items) напрямую?",
-      "Что должно вернуться для пустого списка или списка из одного элемента?"
+      "Почему простой вызов `list(set(items))` не подходит для этой задачи?",
+      "Какая структура данных в Python 3.7+ гарантирует сохранение порядка вставки ключей и проверку наличия за `O(1)`?",
+      "Как решить задачу в одну строку через `dict.fromkeys(...)` или в один проход с вспомогательным множеством `seen`?",
+      "Верните `list(dict.fromkeys(items))` либо пройдите циклом по `items`, добавляя в результат только те элементы, которых ещё нет в `seen`."
     ]
   },
   {
     "id": 1121,
-    "title": "Поиск пары чисел с заданной суммой (Two Sum) за один проход O(N)",
+    "title": "Поиск пары чисел с заданной суммой (Two Sum)",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -2312,8 +2316,8 @@
       "Паттерн One-Pass Hash Table для поиска дополняющих значений",
       "Оптимизация квадратичного вложенного перебора до линейного времени"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>two_sum_indices(nums: list[int], target: int) -> tuple[int, int] | None</code>, находящую индексы двух чисел, сумма которых равна <code>target</code>.</p><p class='meta'>Если такая пара существует — верните кортеж их индексов <code>(i, j)</code>, где <code>i < j</code>. Если пары нет — верните <code>None</code>. Запрещено использовать вложенные циклы <code>O(N^2)</code>. Алгоритм должен выполнять задачу за один проход <code>O(N)</code> с использованием вспомогательного словаря.</p>",
-    "initialCode": "def two_sum_indices(nums: list[int], target: int) -> tuple[int, int] | None:\n    # Запрещено использовать вложенные циклы O(N^2)\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>two_sum_indices(nums: list[int], target: int) -&gt; tuple[int, int] | None</code>, находящую индексы двух разных элементов списка, сумма которых равна <code>target</code>.</p><p class='meta'>Если пара существует, верните кортеж индексов <code>(i, j)</code>, где <code>i &lt; j</code>; если пары нет — верните <code>None</code>. Решение должно работать за линейное время <code>O(N)</code> (без вложенных циклов).</p>",
+    "initialCode": "def two_sum_indices(nums: list[int], target: int) -> tuple[int, int] | None:\n    pass\n",
     "solution": "def two_sum_indices(nums: list[int], target: int) -> tuple[int, int] | None:\n    seen = {}\n    for idx, num in enumerate(nums):\n        comp = target - num\n        if comp in seen:\n            return (seen[comp], idx)\n        seen[num] = idx\n    return None\n",
     "hint": "Шаг 1: Создайте пустой словарь seen = {} для хранения соответствия {значение: индекс}.\nШаг 2: В цикле `enumerate(nums)` для каждого числа вычисляйте дополнение comp = target - num.\nШаг 3: Если comp уже есть в seen, верните (seen[comp], idx). Иначе сохраните текущее число: seen[num] = idx.",
     "tests": "assert two_sum_indices([2, 7, 11, 15], 9) == (0, 1)\nassert two_sum_indices([3, 2, 4], 6) == (1, 2)\nassert two_sum_indices([3, 3], 6) == (0, 1)\nassert two_sum_indices([1, 2, 3], 10) is None\nassert two_sum_indices([], 5) is None\nassert two_sum_indices([-1, -2, -3], -5) == (1, 2)\n",
@@ -2328,14 +2332,15 @@
       }
     ],
     "socraticSteps": [
-      "Какое недостающее число нужно искать для текущего элемента `num`, чтобы их сумма равнялась `target`?",
-      "Почему проверка наличия пары в словаре `seen` снижает сложность с `O(N^2)` до `O(N)` за один проход?",
-      "Почему проверку `target - num in seen` важно делать ДО записи `seen[num] = idx` (подумай про случай `[3, 3], target=6`)?"
+      "Если на текущем шаге мы видим число `num`, какое второе число нам нужно найти среди уже просмотренных, чтобы получить `target`?",
+      "Какая встроенная структура данных позволяет проверить наличие недостающего слагаемого и сразу получить его индекс за `O(1)`?",
+      "Почему проверку наличия пары важно делать ДО записи текущего элемента в структуру (подумайте о случае `[3, 3], target=6`)?",
+      "Идите по `enumerate(nums)`: вычисляйте `target - num`, ищите его в словаре просмотренных значений `seen`, иначе сохраняйте `seen[num] = idx`."
     ]
   },
   {
     "id": 1122,
-    "title": "Оптимизация слияния интервалов с сортировкой за O(N log N)",
+    "title": "Слияние перекрывающихся временных интервалов",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
@@ -2346,7 +2351,7 @@
       "Объединение перекрывающихся числовых диапазонов",
       "Оптимизация сравнений через предварительную сортировку по началу интервала"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>merge_intervals(intervals: list[list[int]]) -> list[list[int]]</code>, которая объединяет все перекрывающиеся интервалы.</p><p class='meta'>Каждый интервал задан парой <code>[start, end]</code>. Наивный попарный перебор требует $O(N^2)$ проверок. Предварительно отсортируйте интервалы по левой границе, чтобы выполнить слияние за $O(N \\log N)$ общего времени и $O(N)$ памяти.</p>",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>merge_intervals(intervals: list[list[int]]) -&gt; list[list[int]]</code>, объединяющую все пересекающиеся и соприкасающиеся интервалы.</p><p class='meta'>Каждый интервал задан парой <code>[start, end]</code> (интервалы могут приходить в произвольном порядке; соприкасающиеся вроде <code>[1, 4]</code> и <code>[4, 5]</code> тоже сливаются). Решение должно работать быстрее квадратичного перебора — за <code>O(N log N)</code> по времени.</p>",
     "initialCode": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    pass\n",
     "solution": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for cur in sorted_intervals[1:]:\n        last = merged[-1]\n        if cur[0] <= last[1]:\n            last[1] = max(last[1], cur[1])\n        else:\n            merged.append(cur)\n    return merged\n",
     "hint": "Шаг 1: Если передан пустой список, верните []. Отсортируйте интервалы по start через sorted(..., key=lambda x: x[0]).\nШаг 2: Добавьте первый интервал в merged.\nШаг 3: Для каждого следующего интервала cur сравнивайте cur[0] с last[1]. Если cur[0] <= last[1] — объединяйте, обновляя last[1] = max(last[1], cur[1]). Иначе добавляйте cur как новый отдельный интервал.",
@@ -2362,9 +2367,10 @@
       }
     ],
     "socraticSteps": [
-      "По какому полю нужно отсортировать интервалы перед одним линейным проходом?",
-      "При каком условии текущий интервал пересекается с последним в результирующем списке?",
-      "Как обновить правую границу при слиянии (max), если второй интервал целиком внутри первого?"
+      "Что нужно сделать с входным списком интервалов до прохода, чтобы все потенциально пересекающиеся пары оказались рядом?",
+      "При каком сравнении левой границы текущего интервала и правой границы последнего сохранённого они пересекаются или соприкасаются?",
+      "Почему при слиянии нельзя просто присвоить `last[1] = cur[1]` (подумайте о вложенном случае `[1, 4]` и `[2, 3]`)?",
+      "Отсортируйте интервалы по `x[0]`, положите первый в `merged`, затем в цикле обновляйте `merged[-1][1] = max(...)` при `cur[0] <= merged[-1][1]`, иначе добавляйте `cur`."
     ]
   },
   {
@@ -3560,7 +3566,7 @@
   },
   {
     "id": 1162,
-    "title": "Группировка анаграмм через канонические хэш-ключи за линейное время",
+    "title": "Группировка анаграмм за линейное время по числу слов",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
@@ -3571,8 +3577,8 @@
       "Построение канонического ключа эквивалентности для строк",
       "Группировка элементов по бакетам хэш-таблицы за O(N * L)"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>group_anagrams(words: list[str]) -> list[list[str]]</code>, группирующую входные слова по семействам анаграмм (слова, составленные из одних и тех же букв с одинаковой частотой).</p><p class='meta'>Каждая группа должна быть отсортирована лексикографически, а сами группы должны быть упорядочены по первому слову группы. Функция должна эффективно обрабатывать слова, содержащие пробелы и пустые строки.</p>",
-    "initialCode": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    # Заглушка\n    return [[w] for w in words]\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>group_anagrams(words: list[str]) -&gt; list[list[str]]</code>, объединяющую слова-анаграммы (состоящие из одинаковых символов с одинаковой частотой) в отдельные группы.</p><p class='meta'>Слова внутри каждой группы отсортируйте лексикографически, а сами группы упорядочите по их первому слову. Учтите пустой входной список, пустые строки и повторяющиеся слова.</p>",
+    "initialCode": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    pass\n",
     "solution": "from collections import defaultdict\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    groups = defaultdict(list)\n    for w in words:\n        key = ''.join(sorted(w))\n        groups[key].append(w)\n    result = [sorted(g) for g in groups.values()]\n    return sorted(result, key=lambda x: x[0] if x else '')\n",
     "hint": "Шаг 1: Для каждого слова постройте канонический ключ: отсортированную строку символов ''.join(sorted(w)).\nШаг 2: Сгруппируйте исходные слова в словарь defaultdict(list) по полученному ключу.\nШаг 3: Отсортируйте слова внутри каждой группы и упорядочьте список групп по их первому слову.",
     "tests": "words = [\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]\nres = group_anagrams(words)\nassert res == [[\"ate\", \"eat\", \"tea\"], [\"bat\"], [\"nat\", \"tan\"]]\nassert group_anagrams([]) == []\nassert group_anagrams([\"\"]) == [[\"\"]]\nassert group_anagrams([\"a\", \"b\", \"a\"]) == [[\"a\", \"a\"], [\"b\"]]\nassert group_anagrams([\"silent\", \"listen\"]) == [[\"listen\", \"silent\"]]\n",
@@ -3587,9 +3593,10 @@
       }
     ],
     "socraticSteps": [
-      "Какой канонический ключ одинаков для всех анаграмм и хешируем в dict?",
-      "Чем defaultdict(list) удобнее обычного словаря при группировке?",
-      "Какова асимптотика по времени при сортировке каждой строки против подсчёта частот 26 букв?"
+      "Какой неизменяемый «отпечаток» (канонический ключ) будет строго одинаковым для всех анаграмм вроде `'eat'`, `'tea'`, `'ate'`?",
+      "Почему для группировки удобно накапливать слова в словаре (например, `defaultdict(list)`) по этому ключу?",
+      "Сравните сложность построения ключа через сортировку букв слова и через кортеж частот символов.",
+      "Соберите группы в словаре, отсортируйте каждый список внутри и верните список групп, отсортированный по нулевому элементу группы."
     ]
   },
   {
