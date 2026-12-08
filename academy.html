@@ -50202,17 +50202,38 @@ html[data-theme="light"] .ti-cheat-float {
     gap: 6px;
     flex-shrink: 0;
   }
+  .code-spot-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    background: rgba(255, 255, 255, 0.014);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .code-spot-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-theme="light"] .code-spot-tabs,
+  html:not([data-theme="dark"]) .code-spot-tabs {
+    border-bottom-color: rgba(15, 23, 42, 0.065);
+    background: rgba(15, 23, 42, 0.018);
+  }
   .code-spot-pill {
     padding: 3px 9px;
     border-radius: 999px;
     font-family: var(--font-b);
-    font-size: 0.71rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: var(--ink-muted, #94a3b8);
     background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
     line-height: 1.3;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
   }
   .code-spot-pill:hover {
@@ -50238,9 +50259,15 @@ html[data-theme="light"] .ti-cheat-float {
 
   .snippet-wrap.is-spotlight pre {
     padding: 12px 0 14px 0 !important;
+    white-space: normal !important;
+  }
+  .snippet-wrap.is-spotlight pre code {
+    white-space: normal !important;
   }
   .snippet-wrap.is-spotlight .code-line {
     display: block;
+    white-space: pre !important;
+    min-height: 1.55em;
     padding: 0 18px;
     border-left: 2px solid transparent;
     transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
@@ -64949,9 +64976,10 @@ function _buildSnippetOrComboHTML(built){
     `<div class="code-combo-panel code-combo-panel--spot is-hidden">` +
       `<div class="snippet-wrap is-spotlight">` +
         `<div class="code-run-bar">` +
-          `<div class="code-combo-bar-left"><span class="${built.tagCls}">${built.langLabel}</span>${pillsHtml}</div>` +
+          `<span class="${built.tagCls}">${built.langLabel}</span>` +
           `<div class="code-combo-bar-right"><button type="button" class="code-spot-pill" data-code-combo-close="1" title="Свернуть к краткому фрагменту">Свернуть ▴</button><button type="button" class="btn-copy-code" data-copy-code="1" title="Скопировать весь код">Копировать</button></div>` +
         `</div>` +
+        `<div class="code-spot-tabs" role="tablist">${pillsHtml}</div>` +
         `<pre data-code-decorated="1"><code>${spotCodeLinesHtml}</code></pre>` +
         `<div class="code-spot-note">` +
           `<span data-spot-note-text="1">${firstNote}</span>` +
