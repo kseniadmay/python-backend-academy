@@ -106,7 +106,10 @@ def main() -> int:
 
     # Защита педагогики Кодди: если менялись стандарты, академия или тесты — валидируем атомарность конспектов
     html_or_notes_changed = any(
-        f.endswith('standards.html') or f.endswith('academy.html') or 'test_notes_atomicity' in f
+        f.endswith('standards.html')
+        or f.endswith('academy.html')
+        or 'test_notes_atomicity' in f
+        or 'test_srs_zero_jitter_invariants' in f
         for f in files
     )
     if html_or_notes_changed and has_node:
