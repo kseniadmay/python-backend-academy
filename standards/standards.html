@@ -72894,7 +72894,8 @@ const HR_NOTES = [
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "FastAPI и выбор бэкенд-фреймворка"
       },
       {
         "ref": "К-090",
@@ -72902,7 +72903,8 @@ const HR_NOTES = [
           0,
           2
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "FastAPI и выбор бэкенд-фреймворка"
       },
       {
         "ref": "К-079",
@@ -72910,14 +72912,16 @@ const HR_NOTES = [
           0,
           2
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Pydantic v2 и Dependency Injection (Depends)"
       },
       {
         "ref": "К-093",
         "steps": [
           2
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Pydantic v2 и Dependency Injection (Depends)"
       },
       {
         "ref": "К-094",
@@ -72925,25 +72929,29 @@ const HR_NOTES = [
           0,
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Асинхронность (async/await), Event Loop и GIL"
       },
       {
         "ref": "К-050",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Асинхронность (async/await), Event Loop и GIL"
       },
       {
         "ref": "К-226",
         "steps": [
           2
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Тестирование API и контракт валидации"
       },
       {
         "title": "Контракт валидации и защита слота: код под задачи скрининга",
-        "html": "<h4>Валидация входных данных и бизнес-ограничений</h4><p>На скрининге часто просят написать проверку входного словаря (как делает Pydantic под капотом) и простую защиту от повторной записи или превышения лимита. Обратите внимание на ловушку Python: <code>isinstance(True, int)</code> возвращает <code>True</code>, потому что <code>bool</code> — наследник <code>int</code>.</p><pre><code class=\"language-python\">def validate_booking(payload: dict) -&gt; dict:\n    if not isinstance(payload, dict):\n        raise ValueError('expected dict')\n\n    for key in ('client_id', 'slot_id'):\n        val = payload.get(key)\n        is_bad = (\n            isinstance(val, bool)\n            or not isinstance(val, int)\n            or val &lt;= 0\n        )\n        if is_bad:\n            raise ValueError(f'bad {key}')\n\n    seats = payload.get('seats', 1)\n    bad_seats = (\n        isinstance(seats, bool)\n        or not isinstance(seats, int)\n        or not (1 &lt;= seats &lt;= 5)\n    )\n    if bad_seats:\n        raise ValueError('seats must be 1..5')\n    return {\n        'client_id': payload['client_id'],\n        'slot_id': payload['slot_id'],\n        'seats': seats,\n    }\n\n\ndef book_slot(\n    slot: dict,\n    client_id: str,\n) -&gt; bool:\n    clients = slot['clients']\n    if client_id in clients:\n        return False\n    if len(clients) &gt;= slot['max_capacity']:\n        return False\n    clients.append(client_id)\n    return True\n\n\nreq = {'client_id': 7, 'slot_id': 3}\nprint(validate_booking(req)['seats'])\n# &gt;&gt;&gt; 1\nslot = {'clients': ['u1'], 'max_capacity': 2}\nok1 = book_slot(slot, 'u2')\nok2 = book_slot(slot, 'u2')\nprint(ok1, ok2)\n# &gt;&gt;&gt; True False</code></pre><p><b>Короткая памятка для блица по FastAPI:</b> ASGI = Starlette (роутинг и WebSocket) + Uvicorn (сервер); Pydantic v2 возвращает <code>422 Unprocessable Entity</code> при ошибке входа и фильтрует ответ через <code>response_model</code>; <code>Depends</code> с <code>yield</code> закрывает сессию в <code>finally</code>; в тестах зависимость БД подменяется через <code>app.dependency_overrides</code>.</p><div class=\"jvs-grid\"><div class=\"jvs-card jvs-junior\"><div class=\"jvs-head\">Как не стоит отвечать</div><p>«FastAPI просто быстрый, везде пишу async def, а Pydantic нужен, чтобы не писать if-ы руками.»</p></div><div class=\"jvs-card jvs-senior\"><div class=\"jvs-head\">Как отвечает сильный кандидат</div><p>«FastAPI поверх ASGI (Starlette + Uvicorn) даёт строгий контракт через Pydantic v2 (422 при ошибке и фильтрацию через response_model), DI с yield для сессии БД, подмену в тестах через dependency_overrides и чёткое правило: async def для неблокирующего await-I/O, обычный def для синхронного кода в threadpool, а CPU-bound задачи выносим в процессы из-за GIL.»</p></div></div>"
+        "html": "<h4>Валидация входных данных и бизнес-ограничений</h4><p>На скрининге часто просят написать проверку входного словаря (как делает Pydantic под капотом) и простую защиту от повторной записи или превышения лимита. Обратите внимание на ловушку Python: <code>isinstance(True, int)</code> возвращает <code>True</code>, потому что <code>bool</code> — наследник <code>int</code>.</p><pre><code class=\"language-python\">def validate_booking(payload: dict) -&gt; dict:\n    if not isinstance(payload, dict):\n        raise ValueError('expected dict')\n\n    for key in ('client_id', 'slot_id'):\n        val = payload.get(key)\n        is_bad = (\n            isinstance(val, bool)\n            or not isinstance(val, int)\n            or val &lt;= 0\n        )\n        if is_bad:\n            raise ValueError(f'bad {key}')\n\n    seats = payload.get('seats', 1)\n    bad_seats = (\n        isinstance(seats, bool)\n        or not isinstance(seats, int)\n        or not (1 &lt;= seats &lt;= 5)\n    )\n    if bad_seats:\n        raise ValueError('seats must be 1..5')\n    return {\n        'client_id': payload['client_id'],\n        'slot_id': payload['slot_id'],\n        'seats': seats,\n    }\n\n\ndef book_slot(\n    slot: dict,\n    client_id: str,\n) -&gt; bool:\n    clients = slot['clients']\n    if client_id in clients:\n        return False\n    if len(clients) &gt;= slot['max_capacity']:\n        return False\n    clients.append(client_id)\n    return True\n\n\nreq = {'client_id': 7, 'slot_id': 3}\nprint(validate_booking(req)['seats'])\n# &gt;&gt;&gt; 1\nslot = {'clients': ['u1'], 'max_capacity': 2}\nok1 = book_slot(slot, 'u2')\nok2 = book_slot(slot, 'u2')\nprint(ok1, ok2)\n# &gt;&gt;&gt; True False</code></pre><p><b>Короткая памятка для блица по FastAPI:</b> ASGI = Starlette (роутинг и WebSocket) + Uvicorn (сервер); Pydantic v2 возвращает <code>422 Unprocessable Entity</code> при ошибке входа и фильтрует ответ через <code>response_model</code>; <code>Depends</code> с <code>yield</code> закрывает сессию в <code>finally</code>; в тестах зависимость БД подменяется через <code>app.dependency_overrides</code>.</p><div class=\"jvs-grid\"><div class=\"jvs-card jvs-junior\"><div class=\"jvs-head\">Как не стоит отвечать</div><p>«FastAPI просто быстрый, везде пишу async def, а Pydantic нужен, чтобы не писать if-ы руками.»</p></div><div class=\"jvs-card jvs-senior\"><div class=\"jvs-head\">Как отвечает сильный кандидат</div><p>«FastAPI поверх ASGI (Starlette + Uvicorn) даёт строгий контракт через Pydantic v2 (422 при ошибке и фильтрацию через response_model), DI с yield для сессии БД, подмену в тестах через dependency_overrides и чёткое правило: async def для неблокирующего await-I/O, обычный def для синхронного кода в threadpool, а CPU-bound задачи выносим в процессы из-за GIL.»</p></div></div>",
+        "beadGroup": "Тестирование API и контракт валидации"
       }
     ]
   },
@@ -72969,63 +72977,72 @@ const HR_NOTES = [
         "steps": [
           6
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Структуры данных: list, dict, set и tuple"
       },
       {
         "ref": "К-002",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Структуры данных: list, dict, set и tuple"
       },
       {
         "ref": "К-018",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Декораторы и генераторы (yield)"
       },
       {
         "ref": "К-023",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Декораторы и генераторы (yield)"
       },
       {
         "ref": "К-020",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Ловушки мутабельности и сравнение == vs is"
       },
       {
         "ref": "К-045",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Ловушки мутабельности и сравнение == vs is"
       },
       {
         "ref": "К-044",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Исключения, контекстные менеджеры (with) и инкапсуляция"
       },
       {
         "ref": "К-024",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Исключения, контекстные менеджеры (with) и инкапсуляция"
       },
       {
         "ref": "К-031",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Исключения, контекстные менеджеры (with) и инкапсуляция"
       },
       {
         "title": "Шесть ловушек скрининга, *args/**kwargs и расчёт дат",
@@ -73051,7 +73068,8 @@ const HR_NOTES = [
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "REST и HTTP-методы"
       },
       {
         "ref": "К-066",
@@ -73059,7 +73077,8 @@ const HR_NOTES = [
           2,
           3
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "REST и HTTP-методы"
       },
       {
         "ref": "К-067",
@@ -73067,7 +73086,8 @@ const HR_NOTES = [
           3,
           4
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "HTTP статус-коды и заголовки"
       },
       {
         "ref": "К-068",
@@ -73075,18 +73095,21 @@ const HR_NOTES = [
           1,
           2
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "HTTP статус-коды и заголовки"
       },
       {
         "ref": "К-104",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "CORS и блиц-шпаргалка по HTTP"
       },
       {
         "title": "Блиц-шпаргалка по HTTP и настройка CORS в FastAPI",
-        "html": "<h4>Четыре пары вопросов, которые рекрутер спрашивает почти всегда</h4><ul><li><b><code>GET</code> vs <code>POST</code>:</b> <code>GET</code> только читает данные (безопасный и идемпотентный, параметры в URL); <code>POST</code> создаёт ресурс и передаёт данные в теле запроса (не идемпотентный).</li><li><b><code>PUT</code> vs <code>PATCH</code>:</b> <code>PUT</code> полностью заменяет ресурс целиком (идемпотентный); <code>PATCH</code> обновляет только переданные поля.</li><li><b><code>401</code> vs <code>403</code>:</b> <code>401 Unauthorized</code> — сервер не знает, кто вы (нет токена или он истёк); <code>403 Forbidden</code> — пользователь опознан, но прав на действие нет.</li><li><b><code>502</code> vs <code>504</code>:</b> <code>502 Bad Gateway</code> — прокси (Nginx) получил битый ответ или упавший upstream; <code>504 Gateway Timeout</code> — бэкенд не успел ответить за отведённый таймаут.</li></ul><p><b>CORS</b> — это защита браузера (Same-Origin Policy), а не бэкенда: <code>curl</code> и серверные клиенты её не проверяют. В FastAPI разрешённые домены фронтенда задают через <code>CORSMiddleware</code>.</p><pre><code class=\"language-python\">from fastapi import FastAPI\nfrom fastapi.middleware.cors import (\n    CORSMiddleware,\n)\n\napp = FastAPI()\n\n# Явный список доменов вместо '*' с cookie\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['https://app.example.com'],\n    allow_credentials=True,\n    allow_methods=['GET', 'POST', 'PATCH'],\n    allow_headers=[\n        'Authorization',\n        'Content-Type',\n    ],\n)\n\nprint(len(app.user_middleware))\n# &gt;&gt;&gt; 1</code></pre><div class=\"jvs-grid\"><div class=\"jvs-card jvs-junior\"><div class=\"jvs-head\">Как не стоит отвечать</div><p>«401 и 403 — оба про запрет доступа, PUT и PATCH оба меняют данные, а CORS защищает API от хакеров.»</p></div><div class=\"jvs-card jvs-senior\"><div class=\"jvs-head\">Как отвечает сильный кандидат</div><p>«401 — нет аутентификации (Bearer-токен отсутствует или протух), 403 — нет прав; PUT заменяет ресурс целиком, PATCH меняет часть полей; 502 — битый ответ от upstream, 504 — таймаут; CORS — ограничение браузера, которое разрешается заголовками сервера.»</p></div></div>"
+        "html": "<h4>Четыре пары вопросов, которые рекрутер спрашивает почти всегда</h4><ul><li><b><code>GET</code> vs <code>POST</code>:</b> <code>GET</code> только читает данные (безопасный и идемпотентный, параметры в URL); <code>POST</code> создаёт ресурс и передаёт данные в теле запроса (не идемпотентный).</li><li><b><code>PUT</code> vs <code>PATCH</code>:</b> <code>PUT</code> полностью заменяет ресурс целиком (идемпотентный); <code>PATCH</code> обновляет только переданные поля.</li><li><b><code>401</code> vs <code>403</code>:</b> <code>401 Unauthorized</code> — сервер не знает, кто вы (нет токена или он истёк); <code>403 Forbidden</code> — пользователь опознан, но прав на действие нет.</li><li><b><code>502</code> vs <code>504</code>:</b> <code>502 Bad Gateway</code> — прокси (Nginx) получил битый ответ или упавший upstream; <code>504 Gateway Timeout</code> — бэкенд не успел ответить за отведённый таймаут.</li></ul><p><b>CORS</b> — это защита браузера (Same-Origin Policy), а не бэкенда: <code>curl</code> и серверные клиенты её не проверяют. В FastAPI разрешённые домены фронтенда задают через <code>CORSMiddleware</code>.</p><pre><code class=\"language-python\">from fastapi import FastAPI\nfrom fastapi.middleware.cors import (\n    CORSMiddleware,\n)\n\napp = FastAPI()\n\n# Явный список доменов вместо '*' с cookie\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['https://app.example.com'],\n    allow_credentials=True,\n    allow_methods=['GET', 'POST', 'PATCH'],\n    allow_headers=[\n        'Authorization',\n        'Content-Type',\n    ],\n)\n\nprint(len(app.user_middleware))\n# &gt;&gt;&gt; 1</code></pre><div class=\"jvs-grid\"><div class=\"jvs-card jvs-junior\"><div class=\"jvs-head\">Как не стоит отвечать</div><p>«401 и 403 — оба про запрет доступа, PUT и PATCH оба меняют данные, а CORS защищает API от хакеров.»</p></div><div class=\"jvs-card jvs-senior\"><div class=\"jvs-head\">Как отвечает сильный кандидат</div><p>«401 — нет аутентификации (Bearer-токен отсутствует или протух), 403 — нет прав; PUT заменяет ресурс целиком, PATCH меняет часть полей; 502 — битый ответ от upstream, 504 — таймаут; CORS — ограничение браузера, которое разрешается заголовками сервера.»</p></div></div>",
+        "beadGroup": "CORS и блиц-шпаргалка по HTTP"
       }
     ]
   },
@@ -73111,42 +73134,48 @@ const HR_NOTES = [
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "SQL-запросы: порядок выполнения, WHERE/HAVING и JOIN"
       },
       {
         "ref": "К-125",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "SQL-запросы: порядок выполнения, WHERE/HAVING и JOIN"
       },
       {
         "ref": "К-126",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "SQL-запросы: порядок выполнения, WHERE/HAVING и JOIN"
       },
       {
         "ref": "К-135",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Ключи, индексы и транзакции ACID"
       },
       {
         "ref": "К-141",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Ключи, индексы и транзакции ACID"
       },
       {
         "ref": "К-138",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Ключи, индексы и транзакции ACID"
       },
       {
         "ref": "К-144",
@@ -73154,14 +73183,16 @@ const HR_NOTES = [
           4,
           6
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "SQLAlchemy 2.0 и миграции Alembic"
       },
       {
         "ref": "К-146",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "SQLAlchemy 2.0 и миграции Alembic"
       },
       {
         "title": "PostgreSQL vs SQLite, цена индексов и рабочий SQL + Alembic",
@@ -73190,42 +73221,48 @@ const HR_NOTES = [
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Docker: образы, Dockerfile и Docker Compose"
       },
       {
         "ref": "К-182",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Docker: образы, Dockerfile и Docker Compose"
       },
       {
         "ref": "К-183",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Docker: образы, Dockerfile и Docker Compose"
       },
       {
         "ref": "К-153",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Redis-кэш и переменные окружения (.env)"
       },
       {
         "ref": "К-195",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Redis-кэш и переменные окружения (.env)"
       },
       {
         "ref": "К-192",
         "steps": [
           0
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "CI/CD, тестирование в pytest и Git"
       },
       {
         "ref": "К-223",
@@ -73233,14 +73270,16 @@ const HR_NOTES = [
           2,
           5
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "CI/CD, тестирование в pytest и Git"
       },
       {
         "ref": "К-171",
         "steps": [
           1
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "CI/CD, тестирование в pytest и Git"
       },
       {
         "title": "Блиц по инфре и пример чистого теста на pytest",
@@ -73326,11 +73365,13 @@ const HR_NOTES = [
           3,
           4
         ],
-        "stripJvs": true
+        "stripJvs": true,
+        "beadGroup": "Зачем задавать вопросы команде и рекрутеру"
       },
       {
         "title": "Почему «у меня нет вопросов» ослабляет позицию",
-        "html": "<h4>Финал звонка — проверка взаимного интереса</h4><p>Ответ «вопросов нет, мне всё понятно» считывается рекрутером как безразличие: кандидату всё равно, в какой проект идти. Два–три коротких предметных вопроса показывают, что вы оцениваете команду осознанно и уже думаете о том, как будете приносить пользу.</p><p>Не засыпайте HR десятью вопросами сразу — выберите 3 самых важных для текущего этапа (процессы, наставничество, следующие шаги отбора), а глубокие архитектурные оставьте на встречу с тимлидом.</p>"
+        "html": "<h4>Финал звонка — проверка взаимного интереса</h4><p>Ответ «вопросов нет, мне всё понятно» считывается рекрутером как безразличие: кандидату всё равно, в какой проект идти. Два–три коротких предметных вопроса показывают, что вы оцениваете команду осознанно и уже думаете о том, как будете приносить пользу.</p><p>Не засыпайте HR десятью вопросами сразу — выберите 3 самых важных для текущего этапа (процессы, наставничество, следующие шаги отбора), а глубокие архитектурные оставьте на встречу с тимлидом.</p>",
+        "beadGroup": "Зачем задавать вопросы команде и рекрутеру"
       },
       {
         "title": "Пять сильных вопросов к HR и команде",
@@ -75181,11 +75222,13 @@ const TECH_INTERVIEW_STAGES = [
             "steps": [
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Перцентили p95, методика замеров и компромиссы кэширования"
           },
           {
             "title": "Методика замеров и компромиссы кэширования на собеседовании",
-            "html": "<h4>Методика замеров и компромиссы кэширования на собеседовании</h4>\n<p>Любая цифра ускорения на интервью имеет вес только вместе с условиями эксперимента: объём строк в таблицах, инструмент профилирования (SQL-лог, middleware, <code>EXPLAIN ANALYZE</code>) и сравнение медианы (<code>p50</code>) с <code>p95</code> на холодном и прогретом кэше.</p><div class=\"snippet-wrap\"><div class=\"code-run-bar\"><span class=\"code-lang-tag\">python</span><button type=\"button\" class=\"btn-copy-code\" data-copy-code=\"1\" title=\"Скопировать код\">Копировать</button></div><pre><code># Устранение N+1 через жадную загрузку\nitems = Item.objects.select_related(\n    'category',\n    'author',\n)\n\n# Инвалидация при записи: TTL + сброс\ncache.delete(f'item:{item.id}')</code></pre></div><p>При внедрении Redis всегда проговаривайте два компромисса: <strong>устаревшие данные</strong> после <code>UPDATE/DELETE</code> (лечится связкой <code>TTL</code> + явный сброс ключа или версионирование префикса) и <strong>Cache Stampede</strong> при одновременном промахе горячего ключа.</p><div class=\"jvs-grid\"><div class=\"jvs-box jvs-box--jr\"><span class=\"jvs-title\">❌ Подход Junior</span>Говорит «ускорил в 10 раз» без объёма выборки, разницы между cold/warm cache и стратегии сброса кэша.</div><div class=\"jvs-box jvs-box--sr\"><span class=\"jvs-title\">✅ Подход Senior</span>Называет объём данных, число SQL до/после, p50 и p95 для cold и warm cache, границы локального стенда и защиту от устаревшего кэша и stampede.</div></div>"
+            "html": "<h4>Методика замеров и компромиссы кэширования на собеседовании</h4>\n<p>Любая цифра ускорения на интервью имеет вес только вместе с условиями эксперимента: объём строк в таблицах, инструмент профилирования (SQL-лог, middleware, <code>EXPLAIN ANALYZE</code>) и сравнение медианы (<code>p50</code>) с <code>p95</code> на холодном и прогретом кэше.</p><div class=\"snippet-wrap\"><div class=\"code-run-bar\"><span class=\"code-lang-tag\">python</span><button type=\"button\" class=\"btn-copy-code\" data-copy-code=\"1\" title=\"Скопировать код\">Копировать</button></div><pre><code># Устранение N+1 через жадную загрузку\nitems = Item.objects.select_related(\n    'category',\n    'author',\n)\n\n# Инвалидация при записи: TTL + сброс\ncache.delete(f'item:{item.id}')</code></pre></div><p>При внедрении Redis всегда проговаривайте два компромисса: <strong>устаревшие данные</strong> после <code>UPDATE/DELETE</code> (лечится связкой <code>TTL</code> + явный сброс ключа или версионирование префикса) и <strong>Cache Stampede</strong> при одновременном промахе горячего ключа.</p><div class=\"jvs-grid\"><div class=\"jvs-box jvs-box--jr\"><span class=\"jvs-title\">❌ Подход Junior</span>Говорит «ускорил в 10 раз» без объёма выборки, разницы между cold/warm cache и стратегии сброса кэша.</div><div class=\"jvs-box jvs-box--sr\"><span class=\"jvs-title\">✅ Подход Senior</span>Называет объём данных, число SQL до/после, p50 и p95 для cold и warm cache, границы локального стенда и защиту от устаревшего кэша и stampede.</div></div>",
+            "beadGroup": "Перцентили p95, методика замеров и компромиссы кэширования"
           }
         ]
       },
@@ -75214,7 +75257,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Защита секретов: .gitignore и 12-Factor"
           },
           {
             "ref": "К-197",
@@ -75222,7 +75266,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Защита секретов: .gitignore и 12-Factor"
           },
           {
             "title": "Чек-лист безопасности кода и Docker Compose перед показом",
@@ -75341,7 +75386,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Мутабельность: list vs tuple и ловушка аргументов"
           },
           {
             "ref": "К-020",
@@ -75349,7 +75395,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Мутабельность: list vs tuple и ловушка аргументов"
           },
           {
             "ref": "К-045",
@@ -75358,7 +75405,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Сравнение (== vs is) и копирование (copy / deepcopy)"
           },
           {
             "ref": "К-046",
@@ -75366,7 +75414,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Сравнение (== vs is) и копирование (copy / deepcopy)"
           },
           {
             "ref": "К-047",
@@ -75401,14 +75450,16 @@ const TECH_INTERVIEW_STAGES = [
               4,
               5
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Коллекции dict, set, frozenset и хэшируемость"
           },
           {
             "ref": "К-004",
             "steps": [
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Коллекции dict, set, frozenset и хэшируемость"
           },
           {
             "ref": "К-008",
@@ -75462,14 +75513,16 @@ const TECH_INTERVIEW_STAGES = [
               2,
               4
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Декораторы и сохранение метаданных (@wraps)"
           },
           {
             "ref": "К-019",
             "steps": [
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Декораторы и сохранение метаданных (@wraps)"
           },
           {
             "title": "Стек декораторов и три классических бага на лайвкодинге",
@@ -75598,7 +75651,8 @@ const TECH_INTERVIEW_STAGES = [
               2,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Наследование: MRO и делегирование super()"
           },
           {
             "ref": "К-037",
@@ -75606,14 +75660,16 @@ const TECH_INTERVIEW_STAGES = [
               2,
               5
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Наследование: MRO и делегирование super()"
           },
           {
             "ref": "К-039",
             "steps": [
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Оптимизация и модели данных: __slots__ и dataclasses"
           },
           {
             "ref": "К-042",
@@ -75621,7 +75677,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Оптимизация и модели данных: __slots__ и dataclasses"
           },
           {
             "title": "Кооперативный super(), @dataclass(frozen=True, slots=True) и Pydantic",
@@ -76029,14 +76086,16 @@ const TECH_INTERVIEW_STAGES = [
               2,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Основы asyncio, to_thread и семафоры"
           },
           {
             "ref": "К-053",
             "steps": [
               5
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Основы asyncio, to_thread и семафоры"
           },
           {
             "title": "Диспетчеризация async def / def, asyncio.gather и asyncio.to_thread",
@@ -76118,7 +76177,8 @@ const TECH_INTERVIEW_STAGES = [
               3,
               5
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "REST API: проектирование ресурсов и статус-коды"
           },
           {
             "ref": "К-076",
@@ -76126,7 +76186,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "REST API: проектирование ресурсов и статус-коды"
           },
           {
             "ref": "К-092",
@@ -76274,7 +76335,8 @@ const TECH_INTERVIEW_STAGES = [
             "steps": [
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Фоновые задачи: BackgroundTasks и очереди (Celery)"
           },
           {
             "ref": "К-204",
@@ -76283,7 +76345,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Фоновые задачи: BackgroundTasks и очереди (Celery)"
           },
           {
             "ref": "К-073",
@@ -76291,7 +76354,8 @@ const TECH_INTERVIEW_STAGES = [
               2,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Продакшен-контур: WSGI/ASGI и Nginx Reverse Proxy"
           },
           {
             "ref": "К-203",
@@ -76300,7 +76364,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Продакшен-контур: WSGI/ASGI и Nginx Reverse Proxy"
           },
           {
             "title": "Эндпоинт с BackgroundTasks и граница перехода на Celery",
@@ -76433,7 +76498,8 @@ const TECH_INTERVIEW_STAGES = [
               3,
               4
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "DDL и эволюция схемы базы данных"
           },
           {
             "ref": "К-145",
@@ -76442,7 +76508,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "DDL и эволюция схемы базы данных"
           },
           {
             "ref": "К-146",
@@ -76631,7 +76698,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Образы, контекст сборки и Multi-stage Dockerfile"
           },
           {
             "ref": "К-186",
@@ -76639,7 +76707,8 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Образы, контекст сборки и Multi-stage Dockerfile"
           },
           {
             "ref": "К-187",
@@ -76648,14 +76717,16 @@ const TECH_INTERVIEW_STAGES = [
               1,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Образы, контекст сборки и Multi-stage Dockerfile"
           },
           {
             "ref": "К-189",
             "steps": [
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Сети контейнеров и хранение данных (Volumes)"
           },
           {
             "ref": "К-190",
@@ -76663,7 +76734,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Сети контейнеров и хранение данных (Volumes)"
           },
           {
             "ref": "К-191",
@@ -76696,7 +76768,8 @@ const TECH_INTERVIEW_STAGES = [
               2,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Git в команде: зоны данных, merge и rebase"
           },
           {
             "ref": "К-176",
@@ -76704,7 +76777,8 @@ const TECH_INTERVIEW_STAGES = [
               2,
               3
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "Git в команде: зоны данных, merge и rebase"
           },
           {
             "ref": "К-192",
@@ -76712,7 +76786,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               2
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "CI/CD и конфиги GitHub Actions"
           },
           {
             "ref": "К-196",
@@ -76720,7 +76795,8 @@ const TECH_INTERVIEW_STAGES = [
               0,
               1
             ],
-            "stripJvs": true
+            "stripJvs": true,
+            "beadGroup": "CI/CD и конфиги GitHub Actions"
           },
           {
             "title": "Стратегии слияния по DAG коммитов и боевой workflow GitHub Actions",
@@ -77550,6 +77626,100 @@ function resolveTechTheorySteps(item){
   }));
 }
 window.resolveTechTheorySteps = resolveTechTheorySteps;
+
+function resolveTechTheoryBeads(item){
+  if(!item) return [{ title: '', html: '' }];
+  const rawSteps = Array.isArray(item.steps) ? item.steps : null;
+  if(!rawSteps || rawSteps.length === 0){
+    const fallbackSteps = resolveTechTheorySteps(item);
+    if(fallbackSteps.length <= 1) return fallbackSteps;
+    return [{
+      title: String(item.title || '').trim(),
+      html: fallbackSteps.map(s => (s && s.html) ? s.html : '').filter(Boolean).join('\n')
+    }];
+  }
+  const notesPool = (typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED) ? ALL_NOTES_COMBINED : {};
+  const cleanTitle = (t) => String(t || '')
+    .replace(/^К-\d+\s*[:·•\-]\s*/i, '')
+    .replace(/^\d+[\.\)\s\-·•]+\s*/, '')
+    .trim();
+  const formatSubHeading = (sub) => (typeof formatRichInlineText === 'function')
+    ? formatRichInlineText(sub)
+    : escapeHtmlStr(sub);
+  const ensureHeading = (htmlStr, subTitle, parentTitle) => {
+    const h = String(htmlStr || '').trim();
+    if(!h) return '';
+    const sub = cleanTitle(subTitle);
+    const par = cleanTitle(parentTitle);
+    if(!sub) return h;
+    if(par && sub.toLowerCase() === par.toLowerCase()) return h;
+    if(/^\s*<h[1-4]\b/i.test(h)) return h;
+    return `<h4>${formatSubHeading(sub)}</h4>\n${h}`;
+  };
+
+  const entryUnits = [];
+  rawSteps.forEach(entry => {
+    if(!entry) return;
+    const subItems = resolveTechTheorySteps({ steps: [entry] }).filter(s => s && String(s.html || '').trim());
+    if(subItems.length === 0) return;
+    let unitTitle = cleanTitle(entry.beadTitle || entry.title || entry.heading || '');
+    if(!unitTitle && typeof entry.ref === 'string' && entry.ref){
+      const kId = (typeof sanitizeAcademyKey === 'function') ? sanitizeAcademyKey(entry.ref, 'К-') : entry.ref.trim();
+      const noteObj = notesPool[kId];
+      if(subItems.length === 1 && cleanTitle(subItems[0].title)){
+        unitTitle = cleanTitle(subItems[0].title);
+      } else if(noteObj && cleanTitle(noteObj.title)){
+        unitTitle = cleanTitle(noteObj.title);
+      } else if(cleanTitle(subItems[0].title)){
+        unitTitle = cleanTitle(subItems[0].title);
+      }
+    }
+    if(!unitTitle) unitTitle = cleanTitle(item.title || '');
+    const groupName = (typeof entry.beadGroup === 'string' && entry.beadGroup.trim()) ? entry.beadGroup.trim() : '';
+    entryUnits.push({
+      group: groupName,
+      title: unitTitle,
+      subItems
+    });
+  });
+
+  if(entryUnits.length === 0){
+    return resolveTechTheorySteps(item);
+  }
+
+  const beads = [];
+  entryUnits.forEach(u => {
+    const prev = beads.length > 0 ? beads[beads.length - 1] : null;
+    if(u.group && prev && prev.group === u.group){
+      prev.parts.push(u);
+    } else {
+      beads.push({
+        group: u.group,
+        title: u.group || u.title,
+        parts: [u]
+      });
+    }
+  });
+
+  return beads.map(b => {
+    const beadTitle = cleanTitle(b.title || item.title || '');
+    const isSingleSub = (b.parts.length === 1 && b.parts[0].subItems.length === 1);
+    const htmlPieces = [];
+    b.parts.forEach(part => {
+      part.subItems.forEach(sub => {
+        const chunkHtml = isSingleSub
+          ? String(sub.html || '').trim()
+          : ensureHeading(sub.html, sub.title || part.title, beadTitle);
+        if(chunkHtml) htmlPieces.push(chunkHtml);
+      });
+    });
+    return {
+      title: beadTitle,
+      html: htmlPieces.join('\n')
+    };
+  });
+}
+window.resolveTechTheoryBeads = resolveTechTheoryBeads;
 
 function getTechTheorySectionChunks(secObj, fallbackTitle){
   const rawTitle = String((secObj && secObj.title) || fallbackTitle || '')
@@ -80852,9 +81022,9 @@ function renderTechInterviewLessonHTML(){
     }
     if(itemTopicIdx !== activeTopicIdx) return;
     if(s.type === 'theory'){
-      const theorySections = (typeof resolveTechTheorySteps === 'function')
-        ? resolveTechTheorySteps(s)
-        : [{ title: s.title, html: s.detail || '' }];
+      const theorySections = (typeof resolveTechTheoryBeads === 'function')
+        ? resolveTechTheoryBeads(s)
+        : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(s) : [{ title: s.title, html: s.detail || '' }]);
       const isWholeTheoryDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
       const secReadMap = (ti && ti.readTheorySections) ? ti.readTheorySections : {};
       const curSecIdx = (idx === stepIdx)
@@ -80986,9 +81156,11 @@ function renderTechInterviewLessonHTML(){
   let fixedDockHTML = '';
 
   if(step.type === 'theory'){
-    const theorySections = (typeof resolveTechTheorySteps === 'function')
-      ? resolveTechTheorySteps(step)
-      : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+    const theorySections = (typeof resolveTechTheoryBeads === 'function')
+      ? resolveTechTheoryBeads(step)
+      : ((typeof resolveTechTheorySteps === 'function')
+        ? resolveTechTheorySteps(step)
+        : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
     const curSecIdx = Math.min(Math.max(0, Number(ti.lessonSectionIdx) || 0), Math.max(0, theorySections.length - 1));
     ti.lessonSectionIdx = curSecIdx;
     const secMeta = (typeof getTechTheorySectionChunks === 'function')
@@ -82193,9 +82365,9 @@ function renderHrNotesTabHTML(){
   const readMap = state.hrReadNotes || {};
   const isCurRead = !!readMap[curNote.id];
 
-  const rawNoteSections = (typeof resolveTechTheorySteps === 'function')
-    ? resolveTechTheorySteps(curNote)
-    : [];
+  const rawNoteSections = (typeof resolveTechTheoryBeads === 'function')
+    ? resolveTechTheoryBeads(curNote)
+    : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
   const noteSections = (Array.isArray(rawNoteSections) && rawNoteSections.length > 0)
     ? rawNoteSections
     : [{ title: curNote.title, html: '' }];
@@ -99165,9 +99337,9 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     const curNote = orderedNotes.find(n => n.id === curId) || orderedNotes[0];
     const curIdx = Math.max(0, orderedNotes.findIndex(n => n.id === curNote.id));
-    const rawNoteSections = (typeof resolveTechTheorySteps === 'function')
-      ? resolveTechTheorySteps(curNote)
-      : [];
+    const rawNoteSections = (typeof resolveTechTheoryBeads === 'function')
+      ? resolveTechTheoryBeads(curNote)
+      : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
     const noteSections = (Array.isArray(rawNoteSections) && rawNoteSections.length > 0)
       ? rawNoteSections
       : [{ title: curNote.title, html: '' }];
@@ -99843,9 +100015,11 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const stepIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
     const curStep = steps[stepIdx];
     if(curStep && curStep.type === 'theory'){
-      const theorySections = (typeof resolveTechTheorySteps === 'function')
-        ? resolveTechTheorySteps(curStep)
-        : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+      const theorySections = (typeof resolveTechTheoryBeads === 'function')
+        ? resolveTechTheoryBeads(curStep)
+        : ((typeof resolveTechTheorySteps === 'function')
+          ? resolveTechTheorySteps(curStep)
+          : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
       const curSecIdx = Math.min(Math.max(0, Number(techInterviewState.lessonSectionIdx) || 0), Math.max(0, theorySections.length - 1));
       const secMeta = (typeof getTechTheorySectionChunks === 'function')
         ? getTechTheorySectionChunks(theorySections[curSecIdx], curStep.title)
