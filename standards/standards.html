@@ -77924,6 +77924,8 @@ function getHrNotesOrderedList(){
 }
 window.getHrNotesOrderedList = getHrNotesOrderedList;
 
+const TECH_INTERVIEW_THEORY_REV = 1;
+
 function getDefaultTechInterviewState(){
   return {
     activeMode: 'hr',
@@ -77936,6 +77938,7 @@ function getDefaultTechInterviewState(){
     lessonStepIdx: 0,
     lessonSectionIdx: 0,
     lessonChunkIdx: 0,
+    theoryRev: TECH_INTERVIEW_THEORY_REV,
     readNotes: {},
     readSteps: {},
     readTheorySections: {},
@@ -77958,7 +77961,8 @@ function getDefaultTechInterviewState(){
 
 function sanitizeTechInterviewState(raw){
   const def = getDefaultTechInterviewState();
-  const s = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? Object.assign({}, def, raw) : def;
+  const hasRaw = !!(raw && typeof raw === 'object' && !Array.isArray(raw));
+  const s = hasRaw ? Object.assign({}, def, raw) : def;
   s.activeMode = (s.activeMode === 'tech') ? 'tech' : 'hr';
   s.subView = (s.subView === 'cards' || s.subView === 'tasks' || s.subView === 'lesson' || s.subView === 'srs') ? s.subView : (s.subView === 'notes' ? 'lesson' : 'path');
   const validStageIds = ['all', 'weak'].concat(TECH_INTERVIEW_STAGES.map(st => st.id));
@@ -77972,6 +77976,8 @@ function sanitizeTechInterviewState(raw){
   s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
   s.lessonSectionIdx = Math.max(0, parseInt(s.lessonSectionIdx, 10) || 0);
   s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
+  const rawHasRev = hasRaw && Object.prototype.hasOwnProperty.call(raw, 'theoryRev');
+  s.theoryRev = rawHasRev ? Math.max(0, parseInt(raw.theoryRev, 10) || 0) : (hasRaw ? 0 : TECH_INTERVIEW_THEORY_REV);
   s.readNotes = (s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes)) ? Object.assign({}, s.readNotes) : {};
   s.readSteps = (s.readSteps && typeof s.readSteps === 'object' && !Array.isArray(s.readSteps)) ? Object.assign({}, s.readSteps) : {};
   s.readTheorySections = (s.readTheorySections && typeof s.readTheorySections === 'object' && !Array.isArray(s.readTheorySections)) ? Object.assign({}, s.readTheorySections) : {};
@@ -77992,12 +77998,52 @@ function sanitizeTechInterviewState(raw){
   return s;
 }
 
+function reconcileTechTheoryRevision(tiState, targetRev, persist){
+  if(!tiState || typeof tiState !== 'object') return false;
+  const minRev = Math.max(TECH_INTERVIEW_THEORY_REV, parseInt(targetRev, 10) || 0);
+  const curRev = Math.max(0, parseInt(tiState.theoryRev, 10) || 0);
+  if(curRev >= minRev) return false;
+
+  // Сбрасываем только отметки прочитанности обновлённых конспектов техсобеса,
+  // сохраняя изученные карточки, задачи IDE, SRS карточек/задач и xpAwardedTheory.
+  tiState.readNotes = {};
+  tiState.readTheorySections = {};
+  tiState.completedStages = {};
+  const nextReadSteps = {};
+  Object.keys(tiState.readSteps || {}).forEach(k => {
+    if(tiState.readSteps[k] && !String(k).includes(':theory:')){
+      nextReadSteps[k] = true;
+    }
+  });
+  tiState.readSteps = nextReadSteps;
+  if(tiState.srs && typeof tiState.srs === 'object'){
+    Object.keys(tiState.srs).forEach(k => {
+      if(String(k).startsWith('theory:')){
+        delete tiState.srs[k];
+      }
+    });
+  }
+  tiState.lessonSectionIdx = 0;
+  tiState.lessonChunkIdx = 0;
+  tiState.theoryRev = minRev;
+  if(persist && typeof saveTechInterviewState === 'function'){
+    saveTechInterviewState(tiState);
+  }
+  return true;
+}
+
 function loadTechInterviewState(){
   try{
     const raw = localStorage.getItem(TECH_INTERVIEW_STORE_KEY);
     if(raw){
       const parsed = JSON.parse(raw);
-      return sanitizeTechInterviewState(parsed);
+      const st = sanitizeTechInterviewState(parsed);
+      if(reconcileTechTheoryRevision(st, TECH_INTERVIEW_THEORY_REV, false)){
+        try{
+          localStorage.setItem(TECH_INTERVIEW_STORE_KEY, JSON.stringify(st));
+        }catch(_e2){}
+      }
+      return st;
     }
   }catch(_e){}
   return getDefaultTechInterviewState();
@@ -78926,23 +78972,62 @@ function mergeTechInterviewStates(baseRaw, incomingRaw){
   const b = sanitizeTechInterviewState(incomingRaw);
   const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
   const merged = Object.assign({}, bNewer ? b : a);
-  merged.completedStages = Object.assign({}, a.completedStages || {});
-  Object.keys(b.completedStages || {}).forEach(k => {
-    if(b.completedStages[k]) merged.completedStages[k] = true;
+  const maxRev = Math.max(a.theoryRev || 0, b.theoryRev || 0, TECH_INTERVIEW_THEORY_REV);
+  const useATheory = (a.theoryRev || 0) === maxRev;
+  const useBTheory = (b.theoryRev || 0) === maxRev;
+  merged.theoryRev = maxRev;
+
+  merged.completedStages = {};
+  if(useATheory){
+    Object.keys(a.completedStages || {}).forEach(k => { if(a.completedStages[k]) merged.completedStages[k] = true; });
+  }
+  if(useBTheory){
+    Object.keys(b.completedStages || {}).forEach(k => { if(b.completedStages[k]) merged.completedStages[k] = true; });
+  }
+
+  merged.readNotes = {};
+  if(useATheory){
+    Object.keys(a.readNotes || {}).forEach(k => { if(a.readNotes[k]) merged.readNotes[k] = true; });
+  }
+  if(useBTheory){
+    Object.keys(b.readNotes || {}).forEach(k => { if(b.readNotes[k]) merged.readNotes[k] = true; });
+  }
+
+  merged.readTheorySections = {};
+  if(useATheory){
+    Object.keys(a.readTheorySections || {}).forEach(k => { if(a.readTheorySections[k]) merged.readTheorySections[k] = true; });
+  }
+  if(useBTheory){
+    Object.keys(b.readTheorySections || {}).forEach(k => { if(b.readTheorySections[k]) merged.readTheorySections[k] = true; });
+  }
+
+  merged.readSteps = {};
+  Object.keys(a.readSteps || {}).forEach(k => {
+    if(!a.readSteps[k]) return;
+    if(String(k).includes(':theory:') && !useATheory) return;
+    merged.readSteps[k] = true;
   });
-  merged.readNotes = Object.assign({}, a.readNotes || {});
-  Object.keys(b.readNotes || {}).forEach(k => {
-    if(b.readNotes[k]) merged.readNotes[k] = true;
-  });
-  merged.readSteps = Object.assign({}, a.readSteps || {});
   Object.keys(b.readSteps || {}).forEach(k => {
-    if(b.readSteps[k]) merged.readSteps[k] = true;
+    if(!b.readSteps[k]) return;
+    if(String(k).includes(':theory:') && !useBTheory) return;
+    merged.readSteps[k] = true;
   });
+
   merged.xpAwardedTheory = Object.assign({}, a.xpAwardedTheory || {});
   Object.keys(b.xpAwardedTheory || {}).forEach(k => {
     if(b.xpAwardedTheory[k]) merged.xpAwardedTheory[k] = true;
   });
-  merged.srs = Object.assign({}, a.srs || {}, b.srs || {});
+
+  merged.srs = {};
+  Object.keys(a.srs || {}).forEach(k => {
+    if(String(k).startsWith('theory:') && !useATheory) return;
+    merged.srs[k] = a.srs[k];
+  });
+  Object.keys(b.srs || {}).forEach(k => {
+    if(String(k).startsWith('theory:') && !useBTheory) return;
+    merged.srs[k] = b.srs[k];
+  });
+
   merged.knownCards = Object.assign({}, a.knownCards || {}, b.knownCards || {});
   Object.keys(a.knownCards || {}).forEach(k => {
     if(a.knownCards[k] === true && !(b.knownCards && b.knownCards[k] === true && bNewer)){
@@ -79305,6 +79390,9 @@ function applyPrivateProfile(profile){
     }
     if(typeof TECH_INTERVIEW_CARDS !== 'undefined' && profile.techInterview.cards){
       mergeById(TECH_INTERVIEW_CARDS, profile.techInterview.cards);
+    }
+    if(profile.techInterview.theoryRev && typeof reconcileTechTheoryRevision === 'function' && typeof techInterviewState !== 'undefined'){
+      reconcileTechTheoryRevision(techInterviewState, profile.techInterview.theoryRev, true);
     }
   }
   if(Array.isArray(profile.curatedTaskIds) && profile.curatedTaskIds.length && typeof MOCK_CURATED_TASK_IDS !== 'undefined' && Array.isArray(MOCK_CURATED_TASK_IDS)){
