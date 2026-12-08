@@ -167,7 +167,99 @@ console.log('✓ [15/16] [Zero-Jitter] Отсутствие подскакива
 // 16. Инвариант стабильного слота кнопки «Назад» (0px Layout Shift при появлении кнопки Назад)
 assert(content.includes('data-chunk-prev="lesson"') && !content.includes('${canGoBack ? \'display:inline-flex;\' : \'display:none;\'}'),
   '❌ ZERO-JITTER VIOLATION: Кнопка «Назад» в уроке обязана иметь стабильный зарезервированный слот (visibility/opacity вместо display:none), предотвращая сдвиг и сжатие соседнего CTA.');
-console.log('✓ [16/16] [Zero-Jitter] Стабильный зарезервированный слот кнопки «Назад» (0px layout shift) аппаратно зафиксирован.');
+console.log('✓ [16/22] [Zero-Jitter] Стабильный зарезервированный слот кнопки «Назад» (0px layout shift) аппаратно зафиксирован.');
 
-console.log('\n>>> ВСЕ 16 ИНВАРИАНТОВ ZERO-JITTER, КВАНТОВОГО МАЯКА И МОНОЛИТНОСТИ SRS УСПЕШНО ПРОЙДЕНЫ (100%) <<<\n');
+// 17. Инвариант Техсобеса: запрет переигрываемых анимаций контейнеров и конфликтующего scale на иконках
+assert(/\.hr-sprint-container\s*\{[^}]*animation:\s*none;/.test(content),
+  '❌ TECH-JITTER VIOLATION: .hr-sprint-container обязан иметь animation: none (повторный fadeIn дёргает весь экран Техсобеса при каждом рендере).');
+assert(/\.hr-path-zen-container\s*\{[^}]*animation:\s*none;/.test(content),
+  '❌ TECH-JITTER VIOLATION: .hr-path-zen-container обязан иметь animation: none (повторный fadeIn дёргает список этапов Техсобеса).');
+assert(/\.pro-chapter-box\.route-stage-card\s+\.pro-lesson-list\s*\{\s*animation:\s*none;/.test(content),
+  '❌ TECH-JITTER VIOLATION: .pro-chapter-box.route-stage-card .pro-lesson-list обязан иметь animation: none (запрещён crystalListReveal translateY(-4px) на каждом рендере).');
+const tiChipHoverMatch = content.match(/\.ti-ide-icon-chip:hover:not\(:disabled\)\s*\{([^}]*)\}/);
+assert(tiChipHoverMatch && !tiChipHoverMatch[1].includes('scale('),
+  '❌ TECH-JITTER VIOLATION: .ti-ide-icon-chip:hover не должен использовать transform: scale() (конфликтует с translateY и вызывает рывок иконок).');
+console.log('✓ [17/22] [Tech Zero-Jitter] Паразитные переигрываемые анимации контейнеров Техсобеса и scale-рывки заблокированы.');
+
+// 18. Инвариант Техсобеса: подавление transition в is-silent-rerender и CSS-изоляция виджетов
+assert(content.includes(':is(html.is-booting, html.is-silent-rerender) #app,') &&
+       content.includes(':is(html.is-booting, html.is-silent-rerender) #app *::after{\n    transition-duration:0s !important;\n    transition-delay:0s !important;\n  }'),
+  '❌ TECH-JITTER VIOLATION: html.is-silent-rerender обязан подавлять transition-duration и transition-delay внутри #app.');
+const tiContainMatch = content.match(/\.ti-ide-split,\s*\.ti-cards-shell,\s*\.ti-bento-srs\s*\{([^}]*)\}/);
+assert(tiContainMatch && /contain:\s*layout\s+style/.test(tiContainMatch[1]) && !tiContainMatch[1].includes('paint'),
+  '❌ TECH-JITTER VIOLATION: .ti-ide-split, .ti-cards-shell и .ti-bento-srs обязаны иметь contain: layout style (без paint, чтобы не резать свечения).');
+console.log('✓ [18/22] [Tech Zero-Jitter] Подавление transition в is-silent-rerender и containment виджетов Техсобеса подтверждены.');
+
+// 19. Инвариант Техсобеса: точечный переворот карточки на месте (без пересоздания #view-root)
+assert(content.includes('function patchTiCardFlipInPlace(isFlipped)'),
+  '❌ TECH-JITTER VIOLATION: Функция patchTiCardFlipInPlace(isFlipped) обязана существовать для переворота карточек Техсобеса на месте.');
+const tiFlipHandlerMatch = content.match(/if\(e\.target\.closest\('\[data-ti-flip\]'\)\)\{([\s\S]*?)return;\s*\}/);
+assert(tiFlipHandlerMatch &&
+       tiFlipHandlerMatch[1].includes('patchTiCardFlipInPlace(') &&
+       !/\brender\(\)/.test(tiFlipHandlerMatch[1]),
+  '❌ TECH-JITTER VIOLATION: Обработчик [data-ti-flip] обязан вызывать patchTiCardFlipInPlace(), а не перестраивать весь экран через render().');
+console.log('✓ [19/22] [Tech Zero-Jitter] Переворот карточки Техсобеса выполняется точечно на месте (patchTiCardFlipInPlace).');
+
+// 20. Инвариант Техсобеса: сохранение скролла и фокуса редактора на локальных действиях
+const preserveHelperMatch = content.match(/function rerenderTiPreservingScroll\(\)\{([\s\S]*?)\n\}/);
+assert(preserveHelperMatch &&
+       preserveHelperMatch[1].includes('runSilentUiRerender()') &&
+       preserveHelperMatch[1].includes('selectionStart') &&
+       preserveHelperMatch[1].includes('preventScroll: true'),
+  '❌ TECH-JITTER VIOLATION: rerenderTiPreservingScroll() обязан сохранять scrollY и состояние активного #ti-ide-editor (фокус с preventScroll, курсор, scrollTop).');
+const tiLocalHandlers = [
+  { name: 'data-ti-toggle-srs-drawer', re: /if\(e\.target\.closest\('\[data-ti-toggle-srs-drawer\]'\)\)\{([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-tasks-toggle-filters', re: /if\(e\.target\.closest\('\[data-ti-tasks-toggle-filters\]'\)\)\{([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-ide-hint', re: /const tiIdeHintBtn = e\.target\.closest\('\[data-ti-ide-hint\]'\);([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-console-toggle', re: /const tiConsoleToggleBtn = e\.target\.closest\('\[data-ti-console-toggle\]'\);([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-drawer-tab', re: /const tiDrawerTabBtn = e\.target\.closest\('\[data-ti-drawer-tab\]'\);([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-ide-reset', re: /const tiIdeResetBtn = e\.target\.closest\('\[data-ti-ide-reset\]'\);([\s\S]*?)return;\s*\}/ },
+  { name: 'data-ti-toggle-filters', re: /if\(e\.target\.closest\('\[data-ti-toggle-filters\]'\)\)\{([\s\S]*?)return;\s*\}/ }
+];
+for (const h of tiLocalHandlers) {
+  const m = content.match(h.re);
+  assert(m && m[1].includes('rerenderTiPreservingScroll()') && !/\brender\(\)/.test(m[1]),
+    `❌ TECH-JITTER VIOLATION: Локальный обработчик [${h.name}] обязан использовать rerenderTiPreservingScroll() вместо голого render().`);
+}
+const tiIdeRunMatch = content.match(/const tiIdeRunBtn = e\.target\.closest\('\[data-ti-ide-run\]'\);([\s\S]*?)const tiIdeResetBtn/);
+assert(tiIdeRunMatch &&
+       (tiIdeRunMatch[1].match(/rerenderTiPreservingScroll\(\)/g) || []).length >= 2 &&
+       !/\brender\(\)/.test(tiIdeRunMatch[1]),
+  '❌ TECH-JITTER VIOLATION: Обработчик [data-ti-ide-run] обязан использовать rerenderTiPreservingScroll() на обеих фазах (running и pass/fail).');
+console.log('✓ [20/22] [Tech Zero-Jitter] Локальные действия в Техсобесе и Zen IDE сохраняют скролл и позицию курсора.');
+
+// 21. Инвариант Техсобеса: запрет догоняющего render() + scrollTo({ top: 0, behavior: 'smooth' })
+assert(content.includes('function renderTiTopInstant()') && content.includes("window.scrollTo({ top: 0, behavior: 'instant' })"),
+  '❌ TECH-JITTER VIOLATION: renderTiTopInstant() обязан мгновенно позиционировать экран сверху (behavior: instant) внутри silent-режима.');
+const tiHandlersSliceStart = content.indexOf("const screeningModeBtn = e.target.closest('[data-screening-mode]');");
+const tiHandlersSliceEnd = content.indexOf("if(e.target.closest('[data-open-events-modal]'))");
+assert(tiHandlersSliceStart !== -1 && tiHandlersSliceEnd > tiHandlersSliceStart,
+  'Не удалось найти блок обработчиков Техсобеса для проверки scrollTo.');
+const tiHandlersSlice = content.slice(tiHandlersSliceStart, tiHandlersSliceEnd);
+assert(!/render\(\);\s*\n\s*window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*'smooth'\s*\}\)/.test(tiHandlersSlice),
+  "❌ TECH-JITTER VIOLATION: В обработчиках Техсобеса запрещена связка render() + window.scrollTo({ top: 0, behavior: 'smooth' }) (вызывает двойной рывок). Используйте renderTiTopInstant().");
+console.log('✓ [21/22] [Tech Zero-Jitter] Догоняющий smooth-скролл после перерисовки DOM в Техсобесе исключён.');
+
+// 22. Инвариант Техсобеса: защита от фоновых и двойных перерисовок при старте и чтении
+assert(content.includes("document.getElementById('ti-ide-editor') || document.getElementById('ti-note-feed') || document.getElementById('ti-active-card')"),
+  '❌ TECH-JITTER VIOLATION: loadAuthAndPrivateProfile обязан защищать открытые #ti-ide-editor, #ti-note-feed и #ti-active-card от фонового перерендера.');
+assert(content.includes("const _needsTasksForBoot = (_bootH.indexOf('/mock') !== -1"),
+  '❌ TECH-JITTER VIOLATION: runUnifiedInitialBoot обязан ждать загрузку tasks_bundle.js для маршрутов Техсобеса до показа первого кадра.');
+const screeningModeMatch = content.match(/const screeningModeBtn = e\.target\.closest\('\[data-screening-mode\]'\);([\s\S]*?)const tiSubviewBtn/);
+assert(screeningModeMatch &&
+       screeningModeMatch[1].includes('if(hashChanged){') &&
+       !/window\.location\.hash = targetHash;[\s\S]{0,160}\brender\(\);/.test(screeningModeMatch[1]),
+  '❌ TECH-JITTER VIOLATION: [data-screening-mode] не должен вызывать повторный render() сразу после смены window.location.hash.');
+console.log('✓ [22/22] [Tech Zero-Jitter] Фоновые и двойные ререндеры при старте, профиле и смене режима Техсобеса заблокированы.');
+
+// 23. Инвариант геометрии кнопки «Повторить» в .ti-bento-srs__foot (0 смещения в центр и 0 раздутия высоты)
+const tiBentoCtaMatch = content.match(/\.ti-bento-srs__foot\s+\.ti-bento-srs__cta\s*\{([^}]*)\}/);
+assert(tiBentoCtaMatch &&
+       /margin:\s*0\s*!important/.test(tiBentoCtaMatch[1]) &&
+       /min-height:\s*36px\s*!important/.test(tiBentoCtaMatch[1]) &&
+       /height:\s*36px\s*!important/.test(tiBentoCtaMatch[1]),
+  '❌ TECH-LAYOUT VIOLATION: .ti-bento-srs__foot .ti-bento-srs__cta обязан сбрасывать margin: 0 !important и min-height: 36px !important (иначе .btn-cta-dominant уводит кнопку в центр и раздувает до 50px).');
+console.log('✓ [23/23] [Tech Layout] Кнопка «Повторить» в .ti-bento-srs прижата влево и имеет компактную высоту 36px.');
+
+console.log('\n>>> ВСЕ 23 ИНВАРИАНТА ZERO-JITTER, КВАНТОВОГО МАЯКА, ТЕХСОБЕСА И МОНОЛИТНОСТИ SRS УСПЕШНО ПРОЙДЕНЫ (100%) <<<\n');
 process.exit(0);
