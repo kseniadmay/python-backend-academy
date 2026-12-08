@@ -66925,12 +66925,24 @@ function viewPythonSkill(sid){
   if(activeCluster){
     const kId = activeCluster.kId;
 
-    // 1. Конспект темы (📖)
-    const n = ALL_NOTES_COMBINED[kId] || { title: kId };
-    const isDone = state.readNotes.includes(kId);
-    const isActive = (pySkillViewState.tab === 'theory' && kId === activeK);
-    const cleanNoteTitle = (n.title || kId).replace(/^К-\d+\s*[:·•\-]\s*/i, '').replace(/`/g, '').trim();
-    topicClusterDots.push(`<span class="dot-jewel ${isDone ? 'done bead-done' : 'future bead-future'}${isActive ? ' active bead-active-leading' : ''}" title="${escapeHtmlStr(cleanNoteTitle)}" data-py-select-k="${kId}" data-py-skill-id="${sk.id}"></span>`);
+    // 1. Разделы конспекта темы (каждый раздел — отдельная бусина)
+    const clusterNote = ALL_NOTES_COMBINED[kId] || { title: kId, steps: [{ title: kId, html: '' }] };
+    const clusterNoteSteps = (Array.isArray(clusterNote.steps) && clusterNote.steps.length > 0)
+      ? clusterNote.steps
+      : [{ title: clusterNote.title || kId, html: '' }];
+    const isWholeNoteDone = state.readNotes.includes(kId);
+    const completedNoteStepsMap = (state && state.completedNoteSteps) ? state.completedNoteSteps : {};
+    clusterNoteSteps.forEach((secObj, secIdx) => {
+      const isSecDone = isWholeNoteDone || Boolean(completedNoteStepsMap[`${kId}:${secIdx}`]);
+      const isSecActive = (pySkillViewState.tab === 'theory' && kId === activeK && secIdx === stepIdx);
+      const rawSecTitle = (secObj && secObj.title) ? secObj.title : (clusterNote.title || ('Раздел ' + (secIdx + 1)));
+      const cleanSecTitle = rawSecTitle
+        .replace(/^К-\d+\s*[:·•\-]\s*/i, '')
+        .replace(/^\d+[\.\)\s\-·•]+\s*/, '')
+        .replace(/`/g, '')
+        .trim() || ('Раздел ' + (secIdx + 1));
+      topicClusterDots.push(`<span class="dot-jewel ${isSecDone ? 'done bead-done' : 'future bead-future'}${isSecActive ? ' active bead-active-leading' : ''}" title="${escapeHtmlStr(cleanSecTitle)}" data-py-select-k="${kId}" data-py-select-step="${secIdx}" data-py-skill-id="${sk.id}"></span>`);
+    });
 
     // 2. Карточки темы (🗂 — строгий порядок микрообучения, без дублей и потерь)
     activeCluster.deckIds.forEach(fid => {
@@ -67086,12 +67098,11 @@ function viewPythonSkill(sid){
       finishBtnText = cta.text;
     }
 
-    const totalSteps = Math.max(1, steps.length);
-    const curStepPos = Math.min(Math.max(0, stepIdx), totalSteps - 1);
-    const theoryBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function')
+    const theoryBeadsRowHTML = (totalChunks > 1 && typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
       ? buildDockQuantaRowHTML({
           id: 'py-quanta-beads',
-          beadsHTML: buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead)
+          ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
+          beadsHTML: buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks)
         })
       : '';
 
@@ -77540,6 +77551,27 @@ function resolveTechTheorySteps(item){
 }
 window.resolveTechTheorySteps = resolveTechTheorySteps;
 
+function getTechTheorySectionChunks(secObj, fallbackTitle){
+  const rawTitle = String((secObj && secObj.title) || fallbackTitle || '')
+    .replace(/^К-\d+\s*[:·•\-]\s*/i, '')
+    .replace(/^\d+[\.\)\s\-·•]+\s*/, '')
+    .trim();
+  const rawHtml = String((secObj && secObj.html) || '').trim();
+  if(!rawHtml){
+    return { title: rawTitle, chunks: [''] };
+  }
+  if(typeof splitStepHtmlIntoChunks === 'function'){
+    const parts = splitStepHtmlIntoChunks(rawHtml, rawTitle)
+      .map(p => String(p || '').trim())
+      .filter(Boolean);
+    if(parts.length > 0){
+      return { title: rawTitle, chunks: parts };
+    }
+  }
+  return { title: rawTitle, chunks: [rawHtml] };
+}
+window.getTechTheorySectionChunks = getTechTheorySectionChunks;
+
 function resolveTechTheoryChunks(item){
   const steps = resolveTechTheorySteps(item);
   if(typeof splitStepHtmlIntoChunks !== 'function') return steps;
@@ -77732,9 +77764,11 @@ function getDefaultTechInterviewState(){
     noteStageId: 'project_defense',
     lessonStageId: 'project_defense',
     lessonStepIdx: 0,
+    lessonSectionIdx: 0,
     lessonChunkIdx: 0,
     readNotes: {},
     readSteps: {},
+    readTheorySections: {},
     xpAwardedTheory: {},
     openStages: { project_defense: true },
     completedStages: {},
@@ -77766,9 +77800,11 @@ function sanitizeTechInterviewState(raw){
   if(!stageOnlyIds.includes(s.noteStageId)) s.noteStageId = stageOnlyIds[0] || 'project_defense';
   if(!stageOnlyIds.includes(s.lessonStageId)) s.lessonStageId = stageOnlyIds[0] || 'project_defense';
   s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
+  s.lessonSectionIdx = Math.max(0, parseInt(s.lessonSectionIdx, 10) || 0);
   s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
   s.readNotes = (s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes)) ? Object.assign({}, s.readNotes) : {};
   s.readSteps = (s.readSteps && typeof s.readSteps === 'object' && !Array.isArray(s.readSteps)) ? Object.assign({}, s.readSteps) : {};
+  s.readTheorySections = (s.readTheorySections && typeof s.readTheorySections === 'object' && !Array.isArray(s.readTheorySections)) ? Object.assign({}, s.readTheorySections) : {};
   s.xpAwardedTheory = (s.xpAwardedTheory && typeof s.xpAwardedTheory === 'object' && !Array.isArray(s.xpAwardedTheory)) ? Object.assign({}, s.xpAwardedTheory) : {};
   s.openStages = (s.openStages && typeof s.openStages === 'object' && !Array.isArray(s.openStages)) ? Object.assign({}, s.openStages) : { project_defense: true };
   s.completedStages = (s.completedStages && typeof s.completedStages === 'object' && !Array.isArray(s.completedStages)) ? Object.assign({}, s.completedStages) : {};
@@ -78308,6 +78344,7 @@ function advanceTechSrsStream(tiState){
     ti._srsStreamTotal = 0;
     ti._srsStreamDone = 0;
     ti.subView = 'path';
+    ti.lessonSectionIdx = 0;
     ti.lessonChunkIdx = 0;
     ti.cardFlipped = false;
     saveTechInterviewState(ti);
@@ -78331,6 +78368,7 @@ function advanceTechSrsStream(tiState){
     ti.subView = 'lesson';
     ti.lessonStageId = nextItem.stageId;
     ti.lessonStepIdx = Math.max(0, targetIdx);
+    ti.lessonSectionIdx = 0;
     ti.lessonChunkIdx = 0;
     ti.cardFlipped = false;
     ti._fromSrsQueue = true;
@@ -80814,13 +80852,29 @@ function renderTechInterviewLessonHTML(){
     }
     if(itemTopicIdx !== activeTopicIdx) return;
     if(s.type === 'theory'){
-      const isAct = (idx === stepIdx);
-      if(isAct) activeBeadIdx = necklaceMeta.length;
-      necklaceMeta.push({
-        isActive: isAct,
-        isDone: !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`],
-        title: `${necklaceMeta.length + 1}. ${s.title}`,
-        attrs: `data-ti-lesson-goto="${idx}"`
+      const theorySections = (typeof resolveTechTheorySteps === 'function')
+        ? resolveTechTheorySteps(s)
+        : [{ title: s.title, html: s.detail || '' }];
+      const isWholeTheoryDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
+      const secReadMap = (ti && ti.readTheorySections) ? ti.readTheorySections : {};
+      const curSecIdx = (idx === stepIdx)
+        ? Math.min(Math.max(0, Number(ti.lessonSectionIdx) || 0), Math.max(0, theorySections.length - 1))
+        : -1;
+      theorySections.forEach((secObj, secIdx) => {
+        const isAct = (idx === stepIdx && secIdx === curSecIdx);
+        if(isAct) activeBeadIdx = necklaceMeta.length;
+        const secDone = isWholeTheoryDone || Boolean(secReadMap[`${stage.id}:${s.theoryIdx}:${secIdx}`]);
+        const cleanSecTitle = String((secObj && secObj.title) || s.title || ('Раздел ' + (secIdx + 1)))
+          .replace(/^К-\d+\s*[:·•\-]\s*/i, '')
+          .replace(/^\d+[\.\)\s\-·•]+\s*/, '')
+          .replace(/`/g, '')
+          .trim() || ('Раздел ' + (secIdx + 1));
+        necklaceMeta.push({
+          isActive: isAct,
+          isDone: secDone,
+          title: `${necklaceMeta.length + 1}. ${cleanSecTitle}`,
+          attrs: `data-ti-lesson-goto="${idx}" data-ti-section-idx="${secIdx}"`
+        });
       });
     } else if(s.type === 'card'){
       const prevStep = idx > 0 ? steps[idx - 1] : null;
@@ -80932,24 +80986,33 @@ function renderTechInterviewLessonHTML(){
   let fixedDockHTML = '';
 
   if(step.type === 'theory'){
-    const resolvedTheorySteps = (typeof resolveTechTheoryChunks === 'function')
-      ? resolveTechTheoryChunks(step)
-      : ((typeof resolveTechTheorySteps === 'function')
-        ? resolveTechTheorySteps(step)
-        : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
-    const totalChunks = Math.max(1, resolvedTheorySteps.length);
+    const theorySections = (typeof resolveTechTheorySteps === 'function')
+      ? resolveTechTheorySteps(step)
+      : splitTechTheoryIntoChunks(step.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+    const curSecIdx = Math.min(Math.max(0, Number(ti.lessonSectionIdx) || 0), Math.max(0, theorySections.length - 1));
+    ti.lessonSectionIdx = curSecIdx;
+    const secMeta = (typeof getTechTheorySectionChunks === 'function')
+      ? getTechTheorySectionChunks(theorySections[curSecIdx], step.title)
+      : { title: (theorySections[curSecIdx] && theorySections[curSecIdx].title) || step.title, chunks: [(theorySections[curSecIdx] && theorySections[curSecIdx].html) || ''] };
+    const sectionChunks = secMeta.chunks;
+    const totalChunks = Math.max(1, sectionChunks.length);
     const curChunkIdx = Math.min(Math.max(0, Number(ti.lessonChunkIdx) || 0), totalChunks - 1);
     ti.lessonChunkIdx = curChunkIdx;
     const hasMoreChunks = (curChunkIdx + 1 < totalChunks);
+    const hasMoreSections = (curSecIdx + 1 < theorySections.length);
     const nextStepObj = steps[stepIdx + 1] || null;
-    const ctaAttr = hasMoreChunks ? 'data-ti-theory-chunk-more="1"' : 'data-ti-lesson-next="true"';
+    const ctaAttr = hasMoreChunks
+      ? 'data-ti-theory-chunk-more="1"'
+      : (hasMoreSections ? `data-ti-theory-next-section="${curSecIdx + 1}"` : 'data-ti-lesson-next="true"');
     const ctaText = hasMoreChunks
       ? 'Дальше'
-      : (nextStepObj && nextStepObj.type === 'theory'
-        ? 'Следующая тема'
-        : (nextStepObj && nextStepObj.type === 'practice' ? 'Завершить этап' : 'Дальше'));
+      : (hasMoreSections
+        ? 'Следующий раздел'
+        : (nextStepObj && nextStepObj.type === 'theory'
+          ? 'Следующая тема'
+          : (nextStepObj && nextStepObj.type === 'practice' ? 'Завершить этап' : 'Дальше')));
 
-    const tiChunkBeadsRowHTML = (typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
+    const tiChunkBeadsRowHTML = (totalChunks > 1 && typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
       ? buildDockQuantaRowHTML({
           id: 'ti-note-quanta-beads',
           ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
@@ -80961,7 +81024,7 @@ function renderTechInterviewLessonHTML(){
     const theoryEntry = (ti && ti.srs && ti.srs[theorySrsKey]) ? ti.srs[theorySrsKey] : null;
     const isTheoryErrorReview = hasTechTheoryErrorTrigger(theoryEntry);
     const isThisTheoryDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${step.theoryIdx}`];
-    const pathBaseSync = (!isThisTheoryDone && typeof isTechTheoryBaseReadOnPath === 'function')
+    const pathBaseSync = (!isThisTheoryDone && curSecIdx === 0 && typeof isTechTheoryBaseReadOnPath === 'function')
       ? isTechTheoryBaseReadOnPath(step)
       : { allRead: false, doneCount: 0, totalCount: 0 };
     const pathBaseBannerHTML = pathBaseSync.allRead
@@ -80970,20 +81033,21 @@ function renderTechInterviewLessonHTML(){
     const errorReviewBannerHTML = isTheoryErrorReview
       ? `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;margin-bottom:10px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.10)' : 'rgba(16,185,129,0.14)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.28)' : 'rgba(16,185,129,0.32)'};color:${isLight ? '#5b21b6' : '#34d399'};font-size:0.74rem;font-weight:700;">${escapeHtmlStr(buildTechTheoryErrorReasonText(theoryEntry))}</div>`
       : '';
+    const displayHeading = secMeta.title || step.title;
 
     bodyHTML = `
       <div class="ti-lesson-clean-body" style="padding:4px 0;">
         ${errorReviewBannerHTML}${pathBaseBannerHTML}
-        <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${escapeHtmlStr(step.title)}</h2>
+        <h2 style="margin:0 0 16px;font-size:1.36rem;font-weight:800;line-height:1.28;color:var(--ink);letter-spacing:-0.015em;">${typeof formatRichInlineText === 'function' ? formatRichInlineText(displayHeading) : escapeHtmlStr(displayHeading)}</h2>
         <div class="scroll-feed feed-container" id="ti-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow:visible;font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">
-          ${resolvedTheorySteps.slice(0, curChunkIdx + 1).map((ch, ci) => `
-            <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${ch && ch.html ? ch.html : ''}</div>
+          ${sectionChunks.slice(0, curChunkIdx + 1).map((chHtml, ci) => `
+            <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${chHtml || ''}</div>
           `).join('')}
         </div>
       </div>
     `;
 
-    const theoryFinalDockHTML = isTheoryErrorReview
+    const theoryFinalDockHTML = (!hasMoreSections && isTheoryErrorReview)
       ? buildTechTheoryReviewDockHTML(theorySrsKey)
       : `<button type="button" id="ti-theory-dock-cta" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${ctaAttr}>
           <span>${ctaText}</span>
@@ -82129,43 +82193,65 @@ function renderHrNotesTabHTML(){
   const readMap = state.hrReadNotes || {};
   const isCurRead = !!readMap[curNote.id];
 
-  const resolvedSteps = (typeof resolveTechTheoryChunks === 'function')
-    ? resolveTechTheoryChunks(curNote)
-    : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
-  const totalChunks = Math.max(1, resolvedSteps.length);
+  const rawNoteSections = (typeof resolveTechTheorySteps === 'function')
+    ? resolveTechTheorySteps(curNote)
+    : [];
+  const noteSections = (Array.isArray(rawNoteSections) && rawNoteSections.length > 0)
+    ? rawNoteSections
+    : [{ title: curNote.title, html: '' }];
+
+  state.hrNoteSectionPos = (state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object') ? state.hrNoteSectionPos : {};
+  state.hrReadNoteSections = (state.hrReadNoteSections && typeof state.hrReadNoteSections === 'object') ? state.hrReadNoteSections : {};
+  const savedSec = Number(state.hrNoteSectionPos[curNote.id]);
+  let curSecIdx = Number.isFinite(savedSec) ? savedSec : 0;
+  curSecIdx = Math.min(Math.max(0, curSecIdx), noteSections.length - 1);
+  state.hrNoteSectionPos[curNote.id] = curSecIdx;
+
+  const secMeta = (typeof getTechTheorySectionChunks === 'function')
+    ? getTechTheorySectionChunks(noteSections[curSecIdx], curNote.title)
+    : { title: (noteSections[curSecIdx] && noteSections[curSecIdx].title) || curNote.title, chunks: [(noteSections[curSecIdx] && noteSections[curSecIdx].html) || ''] };
+  const sectionChunks = secMeta.chunks;
+  const totalChunks = Math.max(1, sectionChunks.length);
   state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
   const savedChunk = Number(state.hrNoteChunkPos[curNote.id]);
-  let curChunkIdx = Number.isFinite(savedChunk) ? savedChunk : (isCurRead ? totalChunks - 1 : 0);
+  let curChunkIdx = Number.isFinite(savedChunk) ? savedChunk : 0;
   curChunkIdx = Math.min(Math.max(0, curChunkIdx), totalChunks - 1);
   state.hrNoteChunkPos[curNote.id] = curChunkIdx;
   const hasMoreChunks = (curChunkIdx + 1 < totalChunks);
+  const hasMoreSections = (curSecIdx + 1 < noteSections.length);
 
   const curStage = (typeof HR_SCREENING_PATH !== 'undefined')
     ? HR_SCREENING_PATH.find(st => Array.isArray(st.noteIds) && st.noteIds.includes(curNote.id))
     : null;
-  const stageNotes = (curStage && Array.isArray(curStage.noteIds) && curStage.noteIds.length)
-    ? curStage.noteIds.map(nid => orderedNotes.find(n => n.id === nid)).filter(Boolean)
-    : orderedNotes;
-  const stageNoteIdx = Math.max(0, stageNotes.findIndex(n => n.id === curNote.id));
+  const isMobHrBeads = (typeof window !== 'undefined' && window.innerWidth <= 640);
 
   const beadsHTML = buildMockBeadsBarHTML(
-    stageNotes.map((n, idx) => ({
-      isDone: !!readMap[n.id],
-      title: `${idx + 1}. ${n.title}`,
-      attrs: `data-hr-path-open-note="${n.id}"`
-    })),
-    stageNoteIdx,
-    0
+    noteSections.map((secObj, secIdx) => {
+      const cleanSecTitle = String((secObj && secObj.title) || curNote.title || ('Раздел ' + (secIdx + 1)))
+        .replace(/^К-\d+\s*[:·•\-]\s*/i, '')
+        .replace(/^\d+[\.\)\s\-·•]+\s*/, '')
+        .replace(/`/g, '')
+        .trim() || ('Раздел ' + (secIdx + 1));
+      return {
+        isDone: isCurRead || Boolean(state.hrReadNoteSections[`${curNote.id}:${secIdx}`]),
+        title: `${secIdx + 1}. ${cleanSecTitle}`,
+        attrs: `data-hr-note-section-idx="${secIdx}"`
+      };
+    }),
+    curSecIdx,
+    isMobHrBeads ? 15 : 0
   );
 
   const finalMeta = getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx);
   const dockCtaAttr = hasMoreChunks
     ? 'data-hr-note-chunk-more="1"'
-    : `${finalMeta.attrName}="${escapeHtmlStr(finalMeta.attrVal)}"`;
-  const dockCtaLabel = hasMoreChunks ? 'Дальше' : finalMeta.label;
+    : (hasMoreSections ? `data-hr-note-next-section="${curSecIdx + 1}"` : `${finalMeta.attrName}="${escapeHtmlStr(finalMeta.attrVal)}"`);
+  const dockCtaLabel = hasMoreChunks
+    ? 'Дальше'
+    : (hasMoreSections ? 'Следующий раздел' : finalMeta.label);
   const nextActionHTML = `<button type="button" id="hr-note-dock-cta" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${dockCtaAttr}><span>${escapeHtmlStr(dockCtaLabel)}</span></button>`;
 
-  const hrQuantaRowHTML = (typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
+  const hrQuantaRowHTML = (totalChunks > 1 && typeof buildDockQuantaRowHTML === 'function' && typeof buildSrsNoteChunkBeadsHTML === 'function')
     ? buildDockQuantaRowHTML({
         id: 'hr-note-quanta-beads',
         ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
@@ -82180,15 +82266,16 @@ function renderHrNotesTabHTML(){
     ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)'
     : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 90%, #a7f3d0 100%)';
 
-  const pathBaseSync = (!isCurRead && typeof isTechTheoryBaseReadOnPath === 'function')
+  const pathBaseSync = (!isCurRead && curSecIdx === 0 && typeof isTechTheoryBaseReadOnPath === 'function')
     ? isTechTheoryBaseReadOnPath(curNote)
     : { allRead: false, doneCount: 0, totalCount: 0 };
   const pathBaseBannerHTML = pathBaseSync.allRead
     ? `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;margin:0 0 10px 0;border-radius:999px;background:${isLightHr ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'};border:1px solid ${isLightHr ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)'};color:var(--ink-soft);font-size:0.74rem;font-weight:600;">✓ База пройдена на Пути · адаптировано под скрининг</div>`
     : '';
 
-  const feedChunksHTML = resolvedSteps.slice(0, curChunkIdx + 1).map((ch, ci) => `
-    <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${ch && ch.html ? ch.html : ''}</div>
+  const displayHeading = secMeta.title || curNote.title;
+  const feedChunksHTML = sectionChunks.slice(0, curChunkIdx + 1).map((chHtml, ci) => `
+    <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${chHtml || ''}</div>
   `).join('');
 
   const hrNoteHeaderHTML = `
@@ -82219,16 +82306,16 @@ function renderHrNotesTabHTML(){
             <nav class="srs-note-breadcrumbs" aria-label="Путь конспекта" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-size:0.78rem;line-height:1.4;margin:0;padding:0;">
               <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;white-space:nowrap;">${hrNoteShieldSvg}<span>${curStage ? `Этап ${curStage.stepNum}` : 'HR-скрининг'}</span></button>
               <span class="srs-breadcrumb-sep">/</span>
-              <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">${stageNotes.length > 1 ? `Конспект ${stageNoteIdx + 1} из ${stageNotes.length}` : 'Конспект этапа'}</span>
+              <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;">${escapeHtmlStr(curNote.title)}</span>
             </nav>
             <div class="srs-top-right-group" style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
               <button type="button" class="btn btn-ghost srs-return-to-card-btn ${isCurRead?'is-read':''}" data-hr-toggle-note-done="${curNote.id}" style="display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:${isCurRead ? (isLightHr ? 'rgba(124,58,237,0.14)' : 'rgba(16,185,129,0.16)') : 'transparent'};border:1px solid ${isCurRead ? (isLightHr ? 'rgba(124,58,237,0.40)' : 'rgba(16,185,129,0.40)') : 'var(--line)'};color:${isCurRead ? 'var(--emerald)' : 'var(--ink-muted)'};font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">${isCurRead ? '✓ Изучено' : 'Отметить'}</button>
             </div>
           </div>
           ${pathBaseBannerHTML}
-          <h2 class="srs-note-step-title" style="margin:6px 0 14px 0;">${escapeHtmlStr(curNote.title)}</h2>
+          <h2 class="srs-note-step-title" style="margin:6px 0 14px 0;">${typeof formatRichInlineText === 'function' ? formatRichInlineText(displayHeading) : escapeHtmlStr(displayHeading)}</h2>
           <div class="note-canvas-body" style="color:var(--ink);font-size:0.96rem;line-height:1.72;">
-            ${curNote.summary ? `<div class="hr-note-lead-card"><p class="hr-note-lead-text">${escapeHtmlStr(curNote.summary)}</p></div>` : ''}
+            ${curSecIdx === 0 && curNote.summary ? `<div class="hr-note-lead-card"><p class="hr-note-lead-text">${escapeHtmlStr(curNote.summary)}</p></div>` : ''}
             <div class="scroll-feed feed-container" id="hr-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;overflow:visible;font-size:0.96rem;line-height:1.68;color:var(--ink-soft);">
               ${feedChunksHTML}
             </div>
@@ -95672,16 +95759,11 @@ const togChap = e.target.closest('[data-toggle-chapter]');
 
         // Квант плавно проявляется in-place без паразитных автоскроллов (Zero-Jitter Invariant)
 
-        // Обновляем круглые жемчужные бусины квантов над кнопкой «Дальше» (без паразитного сброса классов и маяков)
+        // Обновляем круглые жемчужные бусины квантов над кнопкой «Дальше»
         const beadsContainer = document.getElementById('py-quanta-beads');
-        if(beadsContainer && !beadsContainer.querySelector('[data-py-jump-step]')){
-          const beads = beadsContainer.querySelectorAll('.dock-quantum-bead');
-          beads.forEach((b, idx) => {
-            const targetClass = idx < nextCIdx ? 'dock-quantum-bead done' : (idx === nextCIdx ? 'dock-quantum-bead active' : 'dock-quantum-bead future');
-            if(b.className !== targetClass){
-              b.className = targetClass;
-            }
-          });
+        if(beadsContainer && typeof buildSrsNoteChunkBeadsHTML === 'function'){
+          beadsContainer.innerHTML = buildSrsNoteChunkBeadsHTML(nextCIdx, chunks.length);
+          beadsContainer.setAttribute('aria-label', `Часть ${nextCIdx + 1} из ${chunks.length}`);
         }
 
         // Обновляем кнопку действия in-place без пересоздания DOM-узла
@@ -95930,13 +96012,23 @@ const togChap = e.target.closest('[data-toggle-chapter]');
         // Синхронизируем нижние бусины квантов при откате назад
         const beadsContainer = document.getElementById('py-quanta-beads');
         if(beadsContainer && !beadsContainer.querySelector('[data-py-jump-step]')){
-          const beads = beadsContainer.querySelectorAll('.dock-quantum-bead');
-          beads.forEach((b, idx) => {
-            const targetClass = idx < pySkillViewState.chunkIdx ? 'dock-quantum-bead done' : (idx === pySkillViewState.chunkIdx ? 'dock-quantum-bead active' : 'dock-quantum-bead future');
-            if(b.className !== targetClass){
-              b.className = targetClass;
-            }
-          });
+          const curNoteForPrev = (typeof ALL_NOTES_COMBINED !== 'undefined' && pySkillViewState.kId) ? ALL_NOTES_COMBINED[pySkillViewState.kId] : null;
+          const curStepForPrev = (curNoteForPrev && Array.isArray(curNoteForPrev.steps)) ? curNoteForPrev.steps[pySkillViewState.stepIdx || 0] : null;
+          const prevChunks = (curStepForPrev && typeof splitStepHtmlIntoChunks === 'function')
+            ? splitStepHtmlIntoChunks(curStepForPrev.html || '', curStepForPrev.title || '')
+            : [];
+          if(prevChunks.length > 1 && typeof buildSrsNoteChunkBeadsHTML === 'function'){
+            beadsContainer.innerHTML = buildSrsNoteChunkBeadsHTML(pySkillViewState.chunkIdx, prevChunks.length);
+            beadsContainer.setAttribute('aria-label', `Часть ${pySkillViewState.chunkIdx + 1} из ${prevChunks.length}`);
+          } else {
+            const beads = beadsContainer.querySelectorAll('.dock-quantum-bead');
+            beads.forEach((b, idx) => {
+              const targetClass = idx < pySkillViewState.chunkIdx ? 'dock-quantum-bead done' : (idx === pySkillViewState.chunkIdx ? 'dock-quantum-bead active' : 'dock-quantum-bead future');
+              if(b.className !== targetClass){
+                b.className = targetClass;
+              }
+            });
+          }
         }
 
         const cardParent = feedContainer.closest('.interactive-step-card');
@@ -96772,11 +96864,16 @@ const psk = e.target.closest('[data-py-select-k]');
 
   if(psk){
 
+    const nextKId = psk.getAttribute('data-py-select-k');
+    const explicitStepAttr = psk.getAttribute('data-py-select-step');
+    const parsedStepIdx = explicitStepAttr !== null ? parseInt(explicitStepAttr, 10) : 0;
+    const sameNoteTheory = (pySkillViewState.tab === 'theory' && pySkillViewState.kId === nextKId);
+
     pySkillViewState.tab = 'theory';
 
-    pySkillViewState.kId = psk.getAttribute('data-py-select-k');
+    pySkillViewState.kId = nextKId;
 
-    pySkillViewState.stepIdx = 0;
+    pySkillViewState.stepIdx = (!Number.isNaN(parsedStepIdx) && parsedStepIdx >= 0) ? parsedStepIdx : 0;
 
     pySkillViewState.chunkIdx = 0;
 
@@ -96789,6 +96886,8 @@ const psk = e.target.closest('[data-py-select-k]');
     pySkillViewState.sprintCelebration = null;
 
     saveReadingPosition();
+
+    if(sameNoteTheory && typeof patchPySkillTheoryStepInPlace === 'function' && patchPySkillTheoryStepInPlace()) return;
 
     render();
 
@@ -97584,12 +97683,42 @@ function patchPySkillTheoryStepInPlace(){
     `<div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'}" data-chunk-idx="${ci}">${ch}</div>`
   ).join('');
 
-  const beadsContainer = document.getElementById('py-quanta-beads');
-  if(beadsContainer && typeof buildPySkillTheoryBeadsHTML === 'function'){
-    const isRead = (typeof state !== 'undefined' && Array.isArray(state.readNotes)) ? state.readNotes.includes(activeK) : false;
-    const totalSteps = Math.max(1, steps.length);
-    const curStepPos = Math.min(Math.max(0, stepIdx), totalSteps - 1);
-    beadsContainer.innerHTML = buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead);
+  const isRead = (typeof state !== 'undefined' && Array.isArray(state.readNotes)) ? state.readNotes.includes(activeK) : false;
+  const completedStepsMap = (typeof state !== 'undefined' && state && state.completedNoteSteps) ? state.completedNoteSteps : {};
+  const topNecklace = document.getElementById('radar-dots-necklace');
+  if(topNecklace){
+    topNecklace.querySelectorAll('.dot-jewel[data-py-select-step]').forEach(dot => {
+      const dotK = dot.getAttribute('data-py-select-k');
+      const dotSec = parseInt(dot.getAttribute('data-py-select-step'), 10);
+      if(dotK !== activeK || Number.isNaN(dotSec)) return;
+      const isSecDone = isRead || Boolean(completedStepsMap[`${activeK}:${dotSec}`]);
+      const isSecAct = (dotSec === stepIdx);
+      dot.classList.toggle('done', isSecDone);
+      dot.classList.toggle('bead-done', isSecDone);
+      dot.classList.toggle('future', !isSecDone);
+      dot.classList.toggle('bead-future', !isSecDone);
+      dot.classList.toggle('active', isSecAct);
+      dot.classList.toggle('bead-active-leading', isSecAct);
+    });
+  }
+
+  const dockWrap = ctaBtn.closest ? ctaBtn.closest('.srs-dock-action-wrapper') : null;
+  let beadsContainer = document.getElementById('py-quanta-beads');
+  if(totalChunks > 1 && typeof buildSrsNoteChunkBeadsHTML === 'function'){
+    if(!beadsContainer && dockWrap && typeof buildDockQuantaRowHTML === 'function'){
+      dockWrap.insertAdjacentHTML('afterbegin', buildDockQuantaRowHTML({
+        id: 'py-quanta-beads',
+        ariaLabel: `Часть ${curChunkIdx + 1} из ${totalChunks}`,
+        beadsHTML: buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks)
+      }));
+    } else if(beadsContainer){
+      beadsContainer.innerHTML = buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks);
+      beadsContainer.setAttribute('aria-label', `Часть ${curChunkIdx + 1} из ${totalChunks}`);
+    }
+  } else if(beadsContainer){
+    const spacer = beadsContainer.closest ? beadsContainer.closest('.dock-quanta-spacer') : null;
+    if(spacer) spacer.remove();
+    else beadsContainer.remove();
   }
 
   ctaBtn.removeAttribute('data-chunk-more');
@@ -98936,9 +99065,49 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   // HR Sprint Full-Cycle Actions
   const hrPathNote = e.target.closest('[data-hr-path-open-note]');
   if(hrPathNote){
-    mockInterviewState.hrNoteId = hrPathNote.getAttribute('data-hr-path-open-note');
+    const targetNoteId = hrPathNote.getAttribute('data-hr-path-open-note');
+    if(targetNoteId !== mockInterviewState.hrNoteId){
+      state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+      state.hrNoteChunkPos[targetNoteId] = 0;
+    }
+    mockInterviewState.hrNoteId = targetNoteId;
     mockInterviewState.hrSubTab = 'notes';
     render();
+    return;
+  }
+  const hrSecBead = e.target.closest('[data-hr-note-section-idx]');
+  if(hrSecBead){
+    const targetSec = parseInt(hrSecBead.getAttribute('data-hr-note-section-idx'), 10);
+    const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
+    const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
+    if(!Number.isNaN(targetSec) && targetSec >= 0){
+      state.hrNoteSectionPos = (state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object') ? state.hrNoteSectionPos : {};
+      state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+      state.hrNoteSectionPos[curId] = targetSec;
+      state.hrNoteChunkPos[curId] = 0;
+      if(typeof saveState === 'function') saveState(state);
+      if(typeof playSound === 'function') playSound('tick');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+  const hrNextSecBtn = e.target.closest('[data-hr-note-next-section]');
+  if(hrNextSecBtn){
+    const nextSec = parseInt(hrNextSecBtn.getAttribute('data-hr-note-next-section'), 10);
+    const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
+    const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
+    state.hrNoteSectionPos = (state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object') ? state.hrNoteSectionPos : {};
+    state.hrReadNoteSections = (state.hrReadNoteSections && typeof state.hrReadNoteSections === 'object') ? state.hrReadNoteSections : {};
+    state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+    const prevSec = Number(state.hrNoteSectionPos[curId]) || 0;
+    state.hrReadNoteSections[`${curId}:${prevSec}`] = true;
+    state.hrNoteSectionPos[curId] = Number.isNaN(nextSec) ? (prevSec + 1) : nextSec;
+    state.hrNoteChunkPos[curId] = 0;
+    if(typeof saveState === 'function') saveState(state);
+    if(typeof playSound === 'function') playSound('tick');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
   const hrPathCards = e.target.closest('[data-hr-path-open-cards]');
@@ -98996,10 +99165,19 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     const curNote = orderedNotes.find(n => n.id === curId) || orderedNotes[0];
     const curIdx = Math.max(0, orderedNotes.findIndex(n => n.id === curNote.id));
-    const resolvedSteps = (typeof resolveTechTheoryChunks === 'function')
-      ? resolveTechTheoryChunks(curNote)
-      : ((typeof resolveTechTheorySteps === 'function') ? resolveTechTheorySteps(curNote) : []);
-    const totalChunks = Math.max(1, resolvedSteps.length);
+    const rawNoteSections = (typeof resolveTechTheorySteps === 'function')
+      ? resolveTechTheorySteps(curNote)
+      : [];
+    const noteSections = (Array.isArray(rawNoteSections) && rawNoteSections.length > 0)
+      ? rawNoteSections
+      : [{ title: curNote.title, html: '' }];
+    state.hrNoteSectionPos = (state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object') ? state.hrNoteSectionPos : {};
+    const curSecIdx = Math.min(Math.max(0, Number(state.hrNoteSectionPos[curNote.id]) || 0), noteSections.length - 1);
+    const secMeta = (typeof getTechTheorySectionChunks === 'function')
+      ? getTechTheorySectionChunks(noteSections[curSecIdx], curNote.title)
+      : { title: (noteSections[curSecIdx] && noteSections[curSecIdx].title) || curNote.title, chunks: [(noteSections[curSecIdx] && noteSections[curSecIdx].html) || ''] };
+    const sectionChunks = secMeta.chunks;
+    const totalChunks = Math.max(1, sectionChunks.length);
     state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
     const nextChunkIdx = Math.min(totalChunks - 1, (Number(state.hrNoteChunkPos[curNote.id]) || 0) + 1);
     state.hrNoteChunkPos[curNote.id] = nextChunkIdx;
@@ -99017,7 +99195,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       newChunkEl.className = 'feed-chunk feed-chunk-new lesson-theory';
       newChunkEl.setAttribute('data-chunk-idx', String(nextChunkIdx));
       newChunkEl.style.overflow = 'visible';
-      newChunkEl.innerHTML = (resolvedSteps[nextChunkIdx] && resolvedSteps[nextChunkIdx].html) || '';
+      newChunkEl.innerHTML = sectionChunks[nextChunkIdx] || '';
       feedEl.appendChild(newChunkEl);
 
       const beadsEl = document.getElementById('hr-note-quanta-beads');
@@ -99027,12 +99205,19 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       }
 
       if(nextChunkIdx + 1 >= totalChunks){
-        const finalMeta = getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx);
         ctaBtn.removeAttribute('data-hr-note-chunk-more');
-        ctaBtn.setAttribute(finalMeta.attrName, finalMeta.attrVal);
-        const spanEl = ctaBtn.querySelector('span');
-        if(spanEl) spanEl.textContent = finalMeta.label;
-        else ctaBtn.textContent = finalMeta.label;
+        if(curSecIdx + 1 < noteSections.length){
+          ctaBtn.setAttribute('data-hr-note-next-section', String(curSecIdx + 1));
+          const spanEl = ctaBtn.querySelector('span');
+          if(spanEl) spanEl.textContent = 'Следующий раздел';
+          else ctaBtn.textContent = 'Следующий раздел';
+        } else {
+          const finalMeta = getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx);
+          ctaBtn.setAttribute(finalMeta.attrName, finalMeta.attrVal);
+          const spanEl = ctaBtn.querySelector('span');
+          if(spanEl) spanEl.textContent = finalMeta.label;
+          else ctaBtn.textContent = finalMeta.label;
+        }
       }
 
       requestAnimationFrame(() => {
@@ -99052,6 +99237,9 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     const curNote = orderedNotes.find(n => n.id === curId) || orderedNotes[0];
+    state.hrReadNoteSections = (state.hrReadNoteSections && typeof state.hrReadNoteSections === 'object') ? state.hrReadNoteSections : {};
+    const finSecIdx = (state.hrNoteSectionPos && Number.isFinite(Number(state.hrNoteSectionPos[curId]))) ? Number(state.hrNoteSectionPos[curId]) : 0;
+    state.hrReadNoteSections[`${curId}:${finSecIdx}`] = true;
     if(curNote && typeof propagateHrNoteReadToAcademy === 'function'){
       propagateHrNoteReadToAcademy(curNote);
     }
@@ -99071,7 +99259,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const sIdx = parseInt(hrNoteStepBtn.getAttribute('data-hr-note-step-idx'), 10);
     const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
     if(orderedNotes && orderedNotes[sIdx]){
-      mockInterviewState.hrNoteId = orderedNotes[sIdx].id;
+      const nextId = orderedNotes[sIdx].id;
+      if(nextId !== mockInterviewState.hrNoteId){
+        state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+        state.hrNoteChunkPos[nextId] = 0;
+      }
+      mockInterviewState.hrNoteId = nextId;
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -99079,7 +99272,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   }
   const hrNoteBtn = e.target.closest('[data-hr-note-id]');
   if(hrNoteBtn){
-    mockInterviewState.hrNoteId = hrNoteBtn.getAttribute('data-hr-note-id');
+    const nextId = hrNoteBtn.getAttribute('data-hr-note-id');
+    if(nextId !== mockInterviewState.hrNoteId){
+      state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+      state.hrNoteChunkPos[nextId] = 0;
+    }
+    mockInterviewState.hrNoteId = nextId;
     render();
     return;
   }
@@ -99087,7 +99285,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
     const curIdx = orderedNotes.findIndex(n => n.id === (mockInterviewState.hrNoteId || (orderedNotes[0] && orderedNotes[0].id)));
     if(curIdx > 0){
-      mockInterviewState.hrNoteId = orderedNotes[curIdx - 1].id;
+      const prevId = orderedNotes[curIdx - 1].id;
+      state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+      state.hrNoteChunkPos[prevId] = 0;
+      mockInterviewState.hrNoteId = prevId;
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -99097,6 +99298,9 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const orderedNotes = (typeof getHrNotesOrderedList === 'function') ? getHrNotesOrderedList() : HR_NOTES;
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     const curNote = orderedNotes.find(n => n.id === curId) || orderedNotes[0];
+    state.hrReadNoteSections = (state.hrReadNoteSections && typeof state.hrReadNoteSections === 'object') ? state.hrReadNoteSections : {};
+    const curSec = (state.hrNoteSectionPos && Number.isFinite(Number(state.hrNoteSectionPos[curId]))) ? Number(state.hrNoteSectionPos[curId]) : 0;
+    state.hrReadNoteSections[`${curId}:${curSec}`] = true;
     if(curNote && typeof propagateHrNoteReadToAcademy === 'function'){
       propagateHrNoteReadToAcademy(curNote);
     } else {
@@ -99106,7 +99310,12 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     }
     const curIdx = orderedNotes.findIndex(n => n.id === curId);
     if(curIdx < orderedNotes.length - 1){
-      mockInterviewState.hrNoteId = orderedNotes[curIdx + 1].id;
+      const nextId = orderedNotes[curIdx + 1].id;
+      state.hrNoteSectionPos = (state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object') ? state.hrNoteSectionPos : {};
+      state.hrNoteChunkPos = (state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object') ? state.hrNoteChunkPos : {};
+      if(!state.hrReadNotes || !state.hrReadNotes[nextId]) state.hrNoteSectionPos[nextId] = 0;
+      state.hrNoteChunkPos[nextId] = 0;
+      mockInterviewState.hrNoteId = nextId;
       if(typeof playSound === 'function') playSound('success');
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -99544,6 +99753,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState.subView = 'lesson';
       techInterviewState.lessonStageId = stObj.id;
       techInterviewState.lessonStepIdx = Math.max(0, stepIdx);
+      techInterviewState.lessonSectionIdx = 0;
       techInterviewState.lessonChunkIdx = 0;
       techInterviewState.cardFlipped = false;
       techInterviewState._fromSrsQueue = fromSrsQueue;
@@ -99593,10 +99803,33 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
   const tiLessonGotoBtn = e.target.closest('[data-ti-lesson-goto]');
   if(tiLessonGotoBtn){
     const idx = parseInt(tiLessonGotoBtn.getAttribute('data-ti-lesson-goto'), 10);
+    const secAttr = tiLessonGotoBtn.getAttribute('data-ti-section-idx');
+    const secIdx = secAttr !== null ? parseInt(secAttr, 10) : 0;
     if(!isNaN(idx)){
       techInterviewState.lessonStepIdx = Math.max(0, idx);
+      techInterviewState.lessonSectionIdx = (!isNaN(secIdx) && secIdx >= 0) ? secIdx : 0;
       techInterviewState.lessonChunkIdx = 0;
       techInterviewState.cardFlipped = false;
+      saveTechInterviewState(techInterviewState);
+      if(typeof playSound === 'function') playSound('tick');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+  const tiNextSectionBtn = e.target.closest('[data-ti-theory-next-section]');
+  if(tiNextSectionBtn){
+    const nextSec = parseInt(tiNextSectionBtn.getAttribute('data-ti-theory-next-section'), 10);
+    const stObj = TECH_INTERVIEW_STAGES.find(s => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
+    const steps = getTechLessonSteps(stObj);
+    const stepIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+    const curStep = steps[stepIdx];
+    if(curStep && curStep.type === 'theory' && !isNaN(nextSec)){
+      const prevSec = Math.max(0, Number(techInterviewState.lessonSectionIdx) || 0);
+      techInterviewState.readTheorySections = techInterviewState.readTheorySections || {};
+      techInterviewState.readTheorySections[`${stObj.id}:${curStep.theoryIdx}:${prevSec}`] = true;
+      techInterviewState.lessonSectionIdx = Math.max(0, nextSec);
+      techInterviewState.lessonChunkIdx = 0;
       saveTechInterviewState(techInterviewState);
       if(typeof playSound === 'function') playSound('tick');
       render();
@@ -99610,12 +99843,15 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const stepIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
     const curStep = steps[stepIdx];
     if(curStep && curStep.type === 'theory'){
-      const resolvedTheorySteps = (typeof resolveTechTheoryChunks === 'function')
-        ? resolveTechTheoryChunks(curStep)
-        : ((typeof resolveTechTheorySteps === 'function')
-          ? resolveTechTheorySteps(curStep)
-          : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) })));
-      const totalChunks = Math.max(1, resolvedTheorySteps.length);
+      const theorySections = (typeof resolveTechTheorySteps === 'function')
+        ? resolveTechTheorySteps(curStep)
+        : splitTechTheoryIntoChunks(curStep.detail).map(ch => ({ title: '', html: formatTechCardRichHTML(ch) }));
+      const curSecIdx = Math.min(Math.max(0, Number(techInterviewState.lessonSectionIdx) || 0), Math.max(0, theorySections.length - 1));
+      const secMeta = (typeof getTechTheorySectionChunks === 'function')
+        ? getTechTheorySectionChunks(theorySections[curSecIdx], curStep.title)
+        : { title: curStep.title, chunks: [(theorySections[curSecIdx] && theorySections[curSecIdx].html) || ''] };
+      const sectionChunks = secMeta.chunks;
+      const totalChunks = Math.max(1, sectionChunks.length);
       const nextChunkIdx = Math.min(totalChunks - 1, (Number(techInterviewState.lessonChunkIdx) || 0) + 1);
       techInterviewState.lessonChunkIdx = nextChunkIdx;
       saveTechInterviewState(techInterviewState);
@@ -99632,7 +99868,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         newChunkEl.className = 'feed-chunk feed-chunk-new lesson-theory';
         newChunkEl.setAttribute('data-chunk-idx', String(nextChunkIdx));
         newChunkEl.style.overflow = 'visible';
-        newChunkEl.innerHTML = (resolvedTheorySteps[nextChunkIdx] && resolvedTheorySteps[nextChunkIdx].html) || '';
+        newChunkEl.innerHTML = sectionChunks[nextChunkIdx] || '';
         feedEl.appendChild(newChunkEl);
 
         const beadsEl = document.getElementById('ti-note-quanta-beads');
@@ -99642,10 +99878,17 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         }
 
         if(nextChunkIdx + 1 >= totalChunks){
+          const hasMoreSections = (curSecIdx + 1 < theorySections.length);
           const theorySrsKey = `theory:${stObj.id}:${curStep.theoryIdx}`;
           const theoryEntry = (techInterviewState.srs && techInterviewState.srs[theorySrsKey]) ? techInterviewState.srs[theorySrsKey] : null;
-          if(hasTechTheoryErrorTrigger(theoryEntry)){
+          if(!hasMoreSections && hasTechTheoryErrorTrigger(theoryEntry)){
             ctaBtn.outerHTML = buildTechTheoryReviewDockHTML(theorySrsKey);
+          } else if(hasMoreSections){
+            ctaBtn.removeAttribute('data-ti-theory-chunk-more');
+            ctaBtn.setAttribute('data-ti-theory-next-section', String(curSecIdx + 1));
+            const spanEl = ctaBtn.querySelector('span');
+            if(spanEl) spanEl.textContent = 'Следующий раздел';
+            else ctaBtn.textContent = 'Следующий раздел';
           } else {
             const nextStepObj = steps[stepIdx + 1] || null;
             const nextLabel = (nextStepObj && nextStepObj.type === 'theory')
@@ -99681,6 +99924,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       if(alt){
         techInterviewState.lessonStageId = alt.stageId;
         techInterviewState.lessonStepIdx = Math.max(0, alt.stepIdx);
+        techInterviewState.lessonSectionIdx = 0;
         techInterviewState.lessonChunkIdx = 0;
         techInterviewState.cardFlipped = false;
         saveTechInterviewState(techInterviewState);
@@ -99698,6 +99942,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
     const nextIdx = Math.min(steps.length - 1, curIdx + 1);
     syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
     techInterviewState.lessonStepIdx = nextIdx;
+    techInterviewState.lessonSectionIdx = 0;
     techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
@@ -99832,6 +100077,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       techInterviewState.subView = 'lesson';
       techInterviewState.lessonStageId = stId;
       techInterviewState.lessonStepIdx = stepIdx;
+      techInterviewState.lessonSectionIdx = 0;
       techInterviewState.lessonChunkIdx = 0;
       techInterviewState.cardFlipped = false;
       saveTechInterviewState(techInterviewState);
@@ -99864,6 +100110,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       return;
     }
     techInterviewState.lessonStepIdx = nextIdx;
+    techInterviewState.lessonSectionIdx = 0;
     techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
@@ -99947,6 +100194,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       return;
     }
     techInterviewState.lessonStepIdx = nextIdx;
+    techInterviewState.lessonSectionIdx = 0;
     techInterviewState.lessonChunkIdx = 0;
     techInterviewState.cardFlipped = false;
     saveTechInterviewState(techInterviewState);
