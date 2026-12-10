@@ -8,10 +8,10 @@ class ChapterMeta(CompatBaseModel):
     """
     Метаданные главы Тропы обучения.
     """
-    num: int = Field(..., ge=1, le=7, description='Номер главы (1..7)')
+    num: int = Field(..., ge=0, le=7, description='Номер модуля/главы (0..7)')
     title: str = Field(..., description='Полное название главы')
     short_title: str = Field(..., description='Краткое название главы для рельсы навигации')
-    track: str = Field(..., description='Идентификатор трека (python, web, backend, etc.)')
+    track: str = Field(..., description='Идентификатор трека (hr, python, web, backend, etc.)')
     unit_count: int = Field(default=0, description='Количество уроков в главе')
 
 
@@ -22,7 +22,7 @@ class PathUnitNode(CompatBaseModel):
     id: str = Field(..., description='Идентификатор урока')
     title: str = Field(..., description='Название темы урока')
     unit_num: int = Field(..., description='Порядковый номер урока на тропе эшелона')
-    chapter_num: int = Field(..., description='Номер главы (1..7)')
+    chapter_num: int = Field(..., ge=0, le=7, description='Номер модуля/главы (0..7)')
     echelon: int = Field(..., ge=1, le=4, description='Номер эшелона (1..4)')
     status: str = Field(..., description='Статус узла: active | mastered | locked')
     is_gate: bool = Field(default=False, description='Является ли узел рубежными воротами главы')

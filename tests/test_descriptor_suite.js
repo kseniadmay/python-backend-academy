@@ -318,19 +318,18 @@ assert(schemaSql.includes('CREATE TABLE IF NOT EXISTS feedback_reports'), 'Invar
 console.log('✓ Invariant 16: SQLite DDL Test Database Schema (9/9 tables & indices) verified');
 
 // -----------------------------------------------------------------------------
-// 18. Инвариант 17: 6 эшелонов собеседования, 49 юнитов и переключатель воронки
+// 18. Инвариант 17: 4 волны готовности к рынку, 49 юнитов и отсутствие пресетов воронки
 // -----------------------------------------------------------------------------
 assert(
   academyHtml.includes('const ECHELONS_BY_ID =') &&
-  academyHtml.includes('const FUNNEL_PRESETS =') &&
-  academyHtml.includes('function setFunnelPreset('),
-  'Invariant 17: 6-echelon core and funnel preset engine must exist in academy.html'
+  academyHtml.includes("const ECHELON_ORDER = ['start', 'junior', 'junior_plus', 'middle_bigtech'];"),
+  'Invariant 17: 4-echelon market-readiness core must exist in academy.html'
 );
 assert(
-  academyHtml.includes('BigTech (алгоритмы до Backend)') &&
-  academyHtml.includes('Продуктовый рынок (Backend и инфра до алгоритмов)') &&
-  academyHtml.includes('🎯 Порядок воронки'),
-  'Invariant 17: Funnel order presets and settings section must be present in academy.html'
+  !academyHtml.includes('const FUNNEL_PRESETS =') &&
+  !academyHtml.includes('function setFunnelPreset(') &&
+  !academyHtml.includes('🎯 Порядок воронки'),
+  'Invariant 17: Legacy funnel presets and settings switcher must be completely removed'
 );
 assert(
   !academyHtml.includes('function setStackBranch(') &&
@@ -338,12 +337,12 @@ assert(
   'Invariant 17: Legacy stackBranch switcher must be completely removed'
 );
 assert(
-  projectContext.includes('Матрица 6 эшелонов собеседования') &&
+  projectContext.includes('Матрица 4 эшелонов готовности к рынку') &&
   projectContext.includes('49 уникальных юнитов') &&
-  projectContext.includes('BigTech (алгоритмы до Backend)'),
-  'Invariant 17: PROJECT_CONTEXT.md must document 6 echelons, 49 units, and funnel presets'
+  projectContext.includes('Эшелон 4 · Middle и BigTech'),
+  'Invariant 17: PROJECT_CONTEXT.md must document 4 market-readiness echelons and 49 units'
 );
-console.log('✓ Invariant 17: 6 interview echelons, 49 units & funnel preset selector verified');
+console.log('✓ Invariant 17: 4 market-readiness echelons, 49 units & legacy cleanup verified');
 
 console.log('\n================================================================');
 console.log('  ALL STRICT DESCRIPTOR INVARIANTS & AUDITS PASSED (100% PERFECT)');

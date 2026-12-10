@@ -9,62 +9,121 @@ from backend.app.schemas.path import (
 from backend.app.services.content_service import content_service
 from backend.app.services.sync_service import sync_service
 
-ECHELONS_CONFIG = [
+MODULE_META: Dict[int, Dict[str, str]] = {
+    0: {'title': 'Карьера и HR', 'short_title': 'Карьера и HR', 'track': 'hr'},
+    1: {'title': 'Python Core', 'short_title': 'Python Core', 'track': 'python'},
+    2: {'title': 'Web и HTTP', 'short_title': 'Web и HTTP', 'track': 'web'},
+    3: {'title': 'Backend и API', 'short_title': 'Backend', 'track': 'backend'},
+    4: {'title': 'Алгоритмы и структуры данных', 'short_title': 'Алгоритмы', 'track': 'algorithms'},
+    5: {'title': 'Базы данных и SQL', 'short_title': 'Базы данных', 'track': 'databases'},
+    6: {'title': 'Архитектура и System Design', 'short_title': 'Архитектура', 'track': 'architecture'},
+    7: {'title': 'Инфраструктура и DevOps', 'short_title': 'Инфраструктура', 'track': 'infra'},
+}
+
+UNIT_TITLES: Dict[str, str] = {
+    '0.1': 'Резюме, GitHub и отклики',
+    '0.2': 'Самопрезентация и рассказ о проектах',
+    '0.3': 'Поведенческие вопросы STAR и мотивация',
+    '0.4': 'Техвопросы HR по чек-листу, ожидания и торг по офферу',
+    '1.1': 'Базовый синтаксис',
+    '1.2': 'Функции',
+    '1.3': 'Итераторы и генераторы',
+    '1.4': 'ООП базовое',
+    '1.5': 'ООП продвинутое',
+    '1.6': 'Типизация',
+    '1.7': 'Память и исключения',
+    '1.8': 'Конкурентность',
+    '1.9': 'Инструменты',
+    '2.1': 'Сетевой фундамент',
+    '2.2': 'HTTP-протокол и Real-Time',
+    '2.3': 'REST API и веб-контракты',
+    '2.4': 'Веб-безопасность',
+    '3.1': 'Фреймворк FastAPI и Pydantic v2',
+    '3.2': 'Фреймворк Django и ORM',
+    '3.3': 'Фреймворк Django REST Framework (DRF)',
+    '3.4': 'Микрофреймворк Flask',
+    '3.5': 'Аутентификация, авторизация и криптозащита',
+    '3.6': 'Слоистая архитектура, транзакции и кэширование',
+    '3.7': 'Отказоустойчивые интеграции, очереди и Rate Limiting',
+    '3.8': 'Файлы и S3, 12-Factor, Observability и тестирование API',
+    '4.1': 'Сложность алгоритмов',
+    '4.2': 'Массивы и строки',
+    '4.3': 'Списки, стек и очередь',
+    '4.4': 'Деревья, куча и хэш',
+    '4.5': 'Графы',
+    '4.6': 'Поиск, сортировки и DP',
+    '5.1': 'SQL основы',
+    '5.2': 'SQL продвинутый',
+    '5.3': 'Проектирование БД',
+    '5.4': 'Транзакции',
+    '5.5': 'ORM и миграции',
+    '5.6': 'NoSQL и кэш',
+    '6.1': 'Принципы проектирования',
+    '6.2': 'Слои приложения',
+    '6.3': 'Порождающие паттерны',
+    '6.4': 'Поведенческие паттерны',
+    '6.5': 'Структурные паттерны',
+    '6.6': 'Архитектура и System Design',
+    '7.1': 'Git',
+    '7.2': 'Docker основы',
+    '7.3': 'Docker продвинутый',
+    '7.4': 'CI/CD',
+    '7.5': 'Linux и Unix',
+    '7.6': 'Очереди и мониторинг',
+}
+
+ECHELONS_CONFIG: List[Dict[str, Any]] = [
     {
         'id': 1,
-        'title': 'Эшелон 1 · Скрининг и база',
-        'subtitle': 'Синтаксис, структуры данных, базовый HTTP и подготовка к первичному скринингу',
-        'chapters': [
-            {'num': 1, 'title': 'Python Core: структуры, генераторы и ООП', 'short_title': 'Python Core', 'track': 'python', 'units': 5},
-            {'num': 2, 'title': 'Web & HTTP: протоколы, заголовки, REST', 'short_title': 'Web & HTTP', 'track': 'web', 'units': 5},
-            {'num': 3, 'title': 'Backend фундамент: роутинг и обработка данных', 'short_title': 'Backend', 'track': 'backend', 'units': 4},
-        ],
+        'key': 'start',
+        'title': 'Эшелон 1 · Старт',
+        'subtitle': 'Первый сервис, GitHub и отклики: Python база, Git, SQL основы, HTTP/REST, FastAPI, ORM и Docker',
+        'units': ['1.1', '1.2', '1.4', '1.7', '7.1', '5.1', '2.2', '2.3', '3.1', '5.5', '7.2', '0.1', '0.2'],
     },
     {
         'id': 2,
-        'title': 'Эшелон 2 · Тех-ядро и стек',
-        'subtitle': 'FastAPI, асинхронность, PostgreSQL, транзакции и ORM',
-        'chapters': [
-            {'num': 4, 'title': 'Алгоритмическая сложность и базовые структуры', 'short_title': 'Алгоритмы', 'track': 'algorithms', 'units': 4},
-            {'num': 5, 'title': 'Базы данных: индексы, ACID, миграции', 'short_title': 'Базы данных', 'track': 'databases', 'units': 5},
-            {'num': 6, 'title': 'Паттерны архитектуры и чистый код', 'short_title': 'Архитектура', 'track': 'architecture', 'units': 5},
-        ],
+        'key': 'junior',
+        'title': 'Эшелон 2 · Junior',
+        'subtitle': 'Боевой бэкенд, БД и первые офферы: async, pytest, SQL/транзакции, Redis, Auth/JWT, алгоритмы и STAR',
+        'units': ['1.3', '1.8', '1.9', '5.2', '5.4', '5.6', '3.5', '3.6', '4.1', '4.2', '0.3', '0.4'],
     },
     {
         'id': 3,
-        'title': 'Эшелон 3 · Лайвкодинг и алгоритмы',
-        'subtitle': 'Решение алгоритмических секций, оптимизация и concurrency',
-        'chapters': [
-            {'num': 4, 'title': 'Продвинутые структуры данных и графы', 'short_title': 'Алгоритмы Pro', 'track': 'algorithms', 'units': 4},
-            {'num': 7, 'title': 'Инфраструктура: Docker, CI/CD, логирование', 'short_title': 'DevOps', 'track': 'infra', 'units': 4},
-        ],
+        'key': 'junior_plus',
+        'title': 'Эшелон 3 · Junior+',
+        'subtitle': 'Продакшен, сети, CI/CD и глубина: продвинутый Python, OWASP, SOLID, S3, Linux, Docker и деревья',
+        'units': ['1.5', '1.6', '5.3', '2.1', '2.4', '6.1', '3.8', '7.5', '7.3', '7.4', '4.3', '4.4'],
     },
     {
         'id': 4,
-        'title': 'Эшелон 4 · Архитектура и оффер',
-        'subtitle': 'Highload, микросервисы, шардирование и System Design финал',
-        'chapters': [
-            {'num': 6, 'title': 'System Design: распределённые очереди и кэш', 'short_title': 'System Design', 'track': 'architecture', 'units': 5},
-            {'num': 7, 'title': 'Production Readiness и защита оффера', 'short_title': 'Оффер', 'track': 'infra', 'units': 4},
-        ],
+        'key': 'middle_bigtech',
+        'title': 'Эшелон 4 · Middle и BigTech',
+        'subtitle': 'System Design, графы/DP и второй стек: брокеры, Clean/DDD, паттерны GoF, Django/DRF и Flask',
+        'units': ['3.7', '7.6', '6.2', '6.3', '6.4', '6.5', '6.6', '4.5', '4.6', '3.2', '3.3', '3.4'],
     },
 ]
 
 
 class PathService:
     """
-    Сервис расчёта и управления прогрессией интерактивной Тропы обучения.
+    Сервис расчёта и управления прогрессией интерактивной Тропы обучения (4 волны, 49 юнитов).
     """
 
     def _get_mastered_unit_ids(self) -> List[str]:
         sync_record = sync_service.read_sync_record()
         user_state = (sync_record.get('bundle', {}).get('academyState', {})) if sync_record else {}
         mastered = user_state.get('mastered', [])
-        return [str(m) for m in mastered] if isinstance(mastered, list) else []
+        passed_tests = user_state.get('passedUnitTests', [])
+        combined: List[str] = []
+        if isinstance(mastered, list):
+            combined.extend(str(m) for m in mastered)
+        if isinstance(passed_tests, list):
+            combined.extend(str(u) for u in passed_tests)
+        return combined
 
     def get_echelon_progression(self, echelon_id: int) -> EchelonProgression:
         config = next((e for e in ECHELONS_CONFIG if e['id'] == echelon_id), ECHELONS_CONFIG[0])
-        mastered_ids = self._get_mastered_unit_ids()
+        mastered_ids = set(self._get_mastered_unit_ids())
 
         chapters_meta: List[ChapterMeta] = []
         nodes: List[PathUnitNode] = []
@@ -72,22 +131,39 @@ class PathService:
         active_found = False
         active_unit_id: Optional[str] = None
 
-        for ch in config['chapters']:
-            ch_num = ch['num']
-            u_count = ch['units']
+        segments: List[Dict[str, Any]] = []
+        for uid in config['units']:
+            mod_num = int(uid.split('.')[0])
+            if not segments or segments[-1]['num'] != mod_num:
+                meta = MODULE_META[mod_num]
+                segments.append({
+                    'num': mod_num,
+                    'title': meta['title'],
+                    'short_title': meta['short_title'],
+                    'track': meta['track'],
+                    'units': [],
+                })
+            segments[-1]['units'].append(uid)
+
+        for seg in segments:
+            ch_num = seg['num']
+            seg_units = seg['units']
             chapters_meta.append(
                 ChapterMeta(
                     num=ch_num,
-                    title=ch['title'],
-                    short_title=ch['short_title'],
-                    track=ch['track'],
-                    unit_count=u_count,
+                    title=seg['title'],
+                    short_title=seg['short_title'],
+                    track=seg['track'],
+                    unit_count=len(seg_units),
                 )
             )
 
-            for u_idx in range(u_count):
-                uid = f'unit_{echelon_id}_{ch_num}_{u_idx + 1}'
-                is_mastered = uid in mastered_ids or (f'unit_{unit_counter}' in mastered_ids)
+            for u_idx, uid in enumerate(seg_units):
+                is_mastered = (
+                    uid in mastered_ids
+                    or f'unit_{uid}' in mastered_ids
+                    or f'unit_{unit_counter}' in mastered_ids
+                )
 
                 if is_mastered:
                     status = 'mastered'
@@ -98,8 +174,8 @@ class PathService:
                 else:
                     status = 'locked'
 
-                is_gate = (u_idx == u_count - 1)  # Последний урок главы — рубежные ворота
-                title = f'{ch["short_title"]} · Урок {u_idx + 1}'
+                is_gate = (u_idx == len(seg_units) - 1)
+                title = UNIT_TITLES.get(uid, f'{seg["short_title"]} · Урок {u_idx + 1}')
 
                 nodes.append(
                     PathUnitNode(
@@ -110,9 +186,9 @@ class PathService:
                         echelon=echelon_id,
                         status=status,
                         is_gate=is_gate,
-                        notes_count=1,
-                        cards_count=5,
-                        tasks_count=2,
+                        notes_count=2 if ch_num == 0 else 4,
+                        cards_count=24 if ch_num == 0 else 20,
+                        tasks_count=0 if ch_num == 0 else 4,
                     )
                 )
                 unit_counter += 1

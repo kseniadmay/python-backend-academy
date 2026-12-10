@@ -7206,7 +7206,7 @@ function ensureExtendedState(target){
   if(typeof s.soundEnabled !== 'boolean') s.soundEnabled = true;
   if(typeof s.utShowExplanations !== 'boolean') s.utShowExplanations = true; // тумблер «Показывать разбор после ответа»
   if(typeof s.utSkipStartModal !== 'boolean') s.utSkipStartModal = false; // «Всегда открывать тест без этой модалки»
-  if(s.funnelPreset !== 'bigtech' && s.funnelPreset !== 'product') s.funnelPreset = 'bigtech';
+  if(Object.prototype.hasOwnProperty.call(s, 'funnelPreset')) delete s.funnelPreset;
   if(Object.prototype.hasOwnProperty.call(s, 'stackBranch')) delete s.stackBranch;
   if(!s.unitSortMode || !['priority','number'].includes(s.unitSortMode)) s.unitSortMode = 'priority';
   if(!s.pathViewMode || !['game','pro'].includes(s.pathViewMode)) s.pathViewMode = 'game';
@@ -8406,28 +8406,24 @@ window.togglePomodoro = togglePomodoro;
 window.formatPomo = formatPomo;
 
 
-/* ================= INTERVIEW-FIRST PRIORITY ARCHITECTURE (6 ECHELONS + FUNNEL PRESETS) ================= */
+/* ================= MARKET-READINESS WAVES ARCHITECTURE (4 ECHELONS · 49 UNITS) ================= */
 const ECHELONS_BY_ID = {
-  hr: { id: 'hr', title: 'HR-скрининг', shortTitle: 'HR-скрининг', icon: '🗣️', units: ['0.1', '0.2', '0.3', '0.4'] },
-  screening: { id: 'screening', title: 'Техскрининг', shortTitle: 'Техскрининг', icon: '⚡', units: ['1.1', '1.2', '1.7', '1.4', '5.1', '5.2', '2.2', '2.3', '1.8', '1.3', '7.1'] },
-  algo: { id: 'algo', title: 'Алгоритмическая секция', shortTitle: 'Алгоритмы', icon: '🧮', units: ['4.1', '4.2', '4.4', '4.3', '4.6', '4.5'] },
-  backend: { id: 'backend', title: 'Backend и БД', shortTitle: 'Backend и БД', icon: '⚙️', units: ['3.1', '5.5', '5.4', '3.5', '5.6', '3.6', '5.3', '1.9', '6.1', '2.4', '3.2', '3.3', '1.6', '1.5', '3.4'] },
-  infra: { id: 'infra', title: 'Продакшен и инфраструктура', shortTitle: 'Продакшен', icon: '🚀', units: ['7.2', '7.5', '7.4', '2.1', '7.3', '3.8'] },
-  system_design: { id: 'system_design', title: 'Финал · Архитектура и System Design', shortTitle: 'System Design', icon: '🏛️', units: ['6.6', '3.7', '7.6', '6.2', '6.5', '6.4', '6.3'] }
+  start: { id: 'start', title: 'Старт', shortTitle: 'Старт', icon: '🌱', units: ['1.1', '1.2', '1.4', '1.7', '7.1', '5.1', '2.2', '2.3', '3.1', '5.5', '7.2', '0.1', '0.2'] },
+  junior: { id: 'junior', title: 'Junior', shortTitle: 'Junior', icon: '⚡', units: ['1.3', '1.8', '1.9', '5.2', '5.4', '5.6', '3.5', '3.6', '4.1', '4.2', '0.3', '0.4'] },
+  junior_plus: { id: 'junior_plus', title: 'Junior+', shortTitle: 'Junior+', icon: '🚀', units: ['1.5', '1.6', '5.3', '2.1', '2.4', '6.1', '3.8', '7.5', '7.3', '7.4', '4.3', '4.4'] },
+  middle_bigtech: { id: 'middle_bigtech', title: 'Middle и BigTech', shortTitle: 'Middle / BigTech', icon: '🏛️', units: ['3.7', '7.6', '6.2', '6.3', '6.4', '6.5', '6.6', '4.5', '4.6', '3.2', '3.3', '3.4'] }
 };
 const INTERVIEW_ECHELONS = {
-  hr: { id: 'hr', tier: 1, icon: '🗣️', badgeClass: 'echelon-badge--t1', label: '🗣️ Эшелон 1 · HR-скрининг', shortLabel: '🗣️ Эшелон 1 · HR-скрининг', desc: 'Самопрезентация, разбор опыта, поведенческие вопросы и переговоры об оффере.' },
-  screening: { id: 'screening', tier: 2, icon: '⚡', badgeClass: 'echelon-badge--t2', label: '⚡ Эшелон 2 · Техскрининг', shortLabel: '⚡ Эшелон 2 · Техскрининг', desc: 'Самые частые вопросы первичного технического фильтра: Python, базовый SQL, HTTP и Git/Linux.' },
-  algo: { id: 'algo', tier: 3, icon: '🧮', badgeClass: 'echelon-badge--t3', label: '🧮 Эшелон 3 · Алгоритмическая секция', shortLabel: '🧮 Эшелон 3 · Алгоритмы', desc: 'Оценка сложности, хеш-таблицы, два указателя, скользящее окно, деревья, графы и ДП.' },
-  backend: { id: 'backend', tier: 4, icon: '⚙️', badgeClass: 'echelon-badge--t4', label: '⚙️ Эшелон 4 · Backend и БД', shortLabel: '⚙️ Эшелон 4 · Backend и БД', desc: 'Фреймворки, индексы, транзакции и изоляция, асинхронность, ORM, тестирование, очереди и безопасность.' },
-  infra: { id: 'infra', tier: 5, icon: '🚀', badgeClass: 'echelon-badge--t5', label: '🚀 Эшелон 5 · Продакшен и инфраструктура', shortLabel: '🚀 Эшелон 5 · Продакшен', desc: 'Docker, логирование и метрики, эксплуатация в продакшене, сети, CI/CD и деплой.' },
-  system_design: { id: 'system_design', tier: 6, icon: '🏛️', badgeClass: 'echelon-badge--t6', label: '🏛️ Эшелон 6 · Финал · Архитектура и System Design', shortLabel: '🏛️ Эшелон 6 · System Design', desc: 'Высоконагруженные системы, микросервисы, масштабирование БД, консистентность и отказоустойчивость.' }
+  start: { id: 'start', tier: 1, icon: '🌱', badgeClass: 'echelon-badge--t1', label: '🌱 Эшелон 1 · Старт', shortLabel: '🌱 Эшелон 1 · Старт', desc: 'Фундамент Python, Git, базовый SQL, HTTP/REST, FastAPI, ORM и Docker – первый сервис, GitHub и отклики.' },
+  junior: { id: 'junior', tier: 2, icon: '⚡', badgeClass: 'echelon-badge--t2', label: '⚡ Эшелон 2 · Junior', shortLabel: '⚡ Эшелон 2 · Junior', desc: 'Генераторы, асинхронность, pytest, продвинутый SQL, транзакции, Redis, Auth/JWT, слоистый API, базовые алгоритмы, STAR и торг по офферу.' },
+  junior_plus: { id: 'junior_plus', tier: 3, icon: '🚀', badgeClass: 'echelon-badge--t3', label: '🚀 Эшелон 3 · Junior+', shortLabel: '🚀 Эшелон 3 · Junior+', desc: 'Продвинутый Python и типизация, проектирование БД, сети и OWASP, SOLID, S3/Observability, Linux, продвинутый Docker, CI/CD, стеки и деревья.' },
+  middle_bigtech: { id: 'middle_bigtech', tier: 4, icon: '🏛️', badgeClass: 'echelon-badge--t4', label: '🏛️ Эшелон 4 · Middle и BigTech', shortLabel: '🏛️ Эшелон 4 · Middle / BigTech', desc: 'Отказоустойчивые интеграции, очереди и мониторинг, Clean/DDD, паттерны GoF, System Design, графы и DP, плюс второй стек (Django, DRF, Flask).' }
 };
-['hr', 'screening', 'algo', 'backend', 'infra', 'system_design'].forEach((k, idx) => { INTERVIEW_ECHELONS[idx + 1] = INTERVIEW_ECHELONS[k]; });
+['start', 'junior', 'junior_plus', 'middle_bigtech'].forEach((k, idx) => { INTERVIEW_ECHELONS[idx + 1] = INTERVIEW_ECHELONS[k]; });
 window.INTERVIEW_ECHELONS = INTERVIEW_ECHELONS;
 
 const UNIT_INTERVIEW_META = {};
-['hr', 'screening', 'algo', 'backend', 'infra', 'system_design'].forEach((eid, tIdx) => {
+['start', 'junior', 'junior_plus', 'middle_bigtech'].forEach((eid, tIdx) => {
   ECHELONS_BY_ID[eid].units.forEach((uid, rIdx) => {
     UNIT_INTERVIEW_META[uid] = { echelonId: eid, tier: tIdx + 1, rank: rIdx, stackTag: 'core' };
   });
@@ -16468,18 +16464,16 @@ setTimeout(runProgressSync, 1200);
 '''
     html_out = html_out.replace(sync_init_marker, sync_init_marker + '\n' + sync_client_js, 1)
 
-# Canonical SSOT Invariant: preserve validated notes, decks & 8-12q unitTests in standards/standards.html while refreshing 6-echelon metadata and IDE_TASKS
+# Canonical SSOT Invariant: preserve validated notes, decks & 8-12q unitTests in standards/standards.html while refreshing 4-echelon metadata and IDE_TASKS
 if os.path.isfile(CANONICAL_STANDARDS_PATH):
     with open(CANONICAL_STANDARDS_PATH, 'r', encoding='utf-8') as f_canonical:
         canonical_disk_html = f_canonical.read()
     if 'dot-jewel' in canonical_disk_html and 'toggleDashAccordion' in canonical_disk_html:
         _EC_BY_ID_BUILD = {
-            'hr': (1, '🗣️ Эшелон 1 · HR-скрининг', ['0.1', '0.2', '0.3', '0.4']),
-            'screening': (2, '⚡ Эшелон 2 · Техскрининг', ['1.1', '1.2', '1.7', '1.4', '5.1', '5.2', '2.2', '2.3', '1.8', '1.3', '7.1']),
-            'algo': (3, '🧮 Эшелон 3 · Алгоритмическая секция', ['4.1', '4.2', '4.4', '4.3', '4.6', '4.5']),
-            'backend': (4, '⚙️ Эшелон 4 · Backend и БД', ['3.1', '5.5', '5.4', '3.5', '5.6', '3.6', '5.3', '1.9', '6.1', '2.4', '3.2', '3.3', '1.6', '1.5', '3.4']),
-            'infra': (5, '🚀 Эшелон 5 · Продакшен и инфраструктура', ['7.2', '7.5', '7.4', '2.1', '7.3', '3.8']),
-            'system_design': (6, '🏛️ Эшелон 6 · Финал · Архитектура и System Design', ['6.6', '3.7', '7.6', '6.2', '6.5', '6.4', '6.3']),
+            'start': (1, '🌱 Эшелон 1 · Старт', ['1.1', '1.2', '1.4', '1.7', '7.1', '5.1', '2.2', '2.3', '3.1', '5.5', '7.2', '0.1', '0.2']),
+            'junior': (2, '⚡ Эшелон 2 · Junior', ['1.3', '1.8', '1.9', '5.2', '5.4', '5.6', '3.5', '3.6', '4.1', '4.2', '0.3', '0.4']),
+            'junior_plus': (3, '🚀 Эшелон 3 · Junior+', ['1.5', '1.6', '5.3', '2.1', '2.4', '6.1', '3.8', '7.5', '7.3', '7.4', '4.3', '4.4']),
+            'middle_bigtech': (4, '🏛️ Эшелон 4 · Middle и BigTech', ['3.7', '7.6', '6.2', '6.3', '6.4', '6.5', '6.6', '4.5', '4.6', '3.2', '3.3', '3.4']),
         }
         _UNIT_EC_LOOKUP = {}
         for _eid, (_etier, _elabel, _eunits) in _EC_BY_ID_BUILD.items():
@@ -16507,7 +16501,7 @@ if os.path.isfile(CANONICAL_STANDARDS_PATH):
             if isinstance(obj, dict) and isinstance(obj.get('units'), list):
                 for u_item in obj['units']:
                     uid = u_item.get('id')
-                    ec_id, ec_tier, ec_lbl = _UNIT_EC_LOOKUP.get(uid, ('screening', 2, '⚡ Эшелон 2 · Техскрининг'))
+                    ec_id, ec_tier, ec_lbl = _UNIT_EC_LOOKUP.get(uid, ('start', 1, '🌱 Эшелон 1 · Старт'))
                     u_item['echelonId'] = ec_id
                     u_item['tier'] = ec_tier
                     u_item['tierLabel'] = ec_lbl
