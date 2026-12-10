@@ -378,12 +378,42 @@ const mergedState = ctx.mergeProgressStates(
 assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'funnelPreset'), false, 'mergeProgressStates не должен сохранять legacy funnelPreset');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'stackBranch'), false, 'mergeProgressStates не должен сохранять stackBranch');
 
-// 7.6 В настройках SPA отсутствует упразднённая секция Порядок воронки
+// 7.6 В настройках SPA отсутствует упразднённая секция Порядок воронки и есть кнопка обнуления очереди SRS
 ctx.openSettingsModal();
 const settingsModalEl = fakeElementsById['settings-modal'];
 assert(settingsModalEl && !settingsModalEl.innerHTML.includes('🎯 Порядок воронки'), 'Модалка настроек не должна содержать упразднённую секцию Порядок воронки');
+assert(settingsModalEl.innerHTML.includes('settings-reset-srs-queue-btn'), 'Модалка настроек должна содержать кнопку обнуления очереди SRS с сохранением истории');
 
-console.log('  ✓ 4 волны готовности к рынку, 49 уникальных юнитов, дидактический порядок и миграция legacy-состояний подтверждены');
+// 7.7 Обнуление очереди SRS с 100% сохранением истории ответов каждой карточки
+const epochTs = ctx.SRS_QUEUE_RESET_EPOCH_TS;
+assert(typeof epochTs === 'number' && epochTs > 0, 'SRS_QUEUE_RESET_EPOCH_TS обязан быть задан');
+ctx.state.cardSrs['Ф-001:0'] = { reps: 4, interval: 25, ease: 2.6, lapses: 1, lastReview: '2026-11-01', dueDate: '2026-11-26', lastGrade: 3, reviewedAt: epochTs - 10000 };
+ctx.state.cardRatings['Ф-001:0'] = 3;
+ctx.state.cardRatings['Ф-001:1'] = 1;
+ctx.state.reviewedDecks = ['Ф-001'];
+ctx.window.__dueCardsQueueMemo = null;
+ctx.window.__srsStatsMemo = null;
+assert.strictEqual(ctx.collectDueCardsQueue().length, 0, 'Старые просроченные карточки до SRS_QUEUE_RESET_EPOCH_TS не должны попадать в очередь SRS');
+const statsAfterEpoch = ctx.getSpacedRepetitionStats();
+assert.strictEqual(statsAfterEpoch.dueTodayCardsCount, 0, 'Счётчик долгов SRS должен быть равен 0 после обнуления очереди');
+assert.strictEqual(statsAfterEpoch.masteredCardsCount >= 1, true, 'Статистика освоенных карточек из истории должна сохраняться');
+assert.strictEqual(ctx.state.cardSrs['Ф-001:0'].reps, 4, 'История ответов карточки (reps) не должна удаляться');
+assert.strictEqual(ctx.state.cardRatings['Ф-001:1'], 1, 'История оценок карточки (cardRatings) не должна удаляться');
+
+// Свежая просроченная карточка после эпохи попадает в очередь, а resetSrsQueueKeepHistory() снова обнуляет очередь, сохраняя историю
+ctx.state.cardSrs['Ф-001:2'] = { reps: 2, interval: 3, ease: 2.5, lapses: 0, lastReview: '2026-12-01', dueDate: '2026-12-04', lastGrade: 2, reviewedAt: ctx.getEffectiveSrsQueueResetAt() + 5000 };
+ctx.state.cardRatings['Ф-001:2'] = 2;
+ctx.window.__dueCardsQueueMemo = null;
+ctx.window.__srsStatsMemo = null;
+assert(ctx.collectDueCardsQueue().some(item => item.deckId === 'Ф-001' && item.cardIdx === 2), 'Свежая просроченная карточка после resetAt должна попадать в очередь SRS');
+ctx.resetSrsQueueKeepHistory({ silent: true, skipRender: true });
+assert.strictEqual(ctx.collectDueCardsQueue().length, 0, 'После resetSrsQueueKeepHistory() очередь обязана обнулиться');
+assert.strictEqual(ctx.state.cardSrs['Ф-001:2'].reps, 2, 'После resetSrsQueueKeepHistory() история ответов карточки обязана сохраниться');
+assert.strictEqual(ctx.state.cardRatings['Ф-001:2'], 2, 'После resetSrsQueueKeepHistory() оценка карточки обязана сохраниться');
+const mergedSrsReset = ctx.mergeProgressStates({ srsQueueResetAt: epochTs + 100 }, { srsQueueResetAt: epochTs + 9999 });
+assert.strictEqual(mergedSrsReset.srsQueueResetAt, epochTs + 9999, 'mergeProgressStates обязан сохранять максимальный srsQueueResetAt');
+
+console.log('  ✓ 4 волны готовности к рынку, 49 уникальных юнитов, обнуление очереди SRS с сохранением истории и миграция legacy-состояний подтверждены');
 
 console.log('\n================================================================');
 console.log('🏆 ВСЕ 7 УРОВНЕЙ DRY-АРХИТЕКТУРЫ УСПЕШНО ПОДТВЕРЖДЕНЫ (100% DRY)');
