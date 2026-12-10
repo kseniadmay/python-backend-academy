@@ -16,6 +16,7 @@
 | [`test_backend_concurrency.py`](test_backend_concurrency.py) | **Стресс-тесты конкурентности и отказоустойчивости**: многопоточная запись в SQLite (режим WAL, 10 потоков без блокировок), миграция схем v1/v2 ➔ v3, краш-рекавери на диске и лимиты полезной нагрузки. |
 | [`test_backend_api.py`](test_backend_api.py) | **Модульные тесты FastAPI API**: интеграционный запуск тестов REST API, синхронизации и сервисов из корня репозитория (29 тестов). |
 | [`test_bugs_regression.js`](test_bugs_regression.js) | **Главный регрессионный сьют**: комплексный прогон всех 146 багов, канонических бенчмарков и сьюта Строгого Дескриптора со 100% PASS. |
+| [`test_e2e_click_walkthrough.js`](test_e2e_click_walkthrough.js) | **Сквозной E2E клик-тест и построчный обход (Desktop 1440×900 + Mobile 390×844)**: реальный Headless Chrome, 15 интерактивных клик-сценариев (дашборд, шаги конспекта, карточки SRS, Zen IDE + Non-Destructive Peeking, рубежный тест, HR Zero-IDE, Путь Змейка/Pro, 4 эшелона, матрица, 8 треков, практика, мок-собес, Ctrl+K, смена тем, миграция `localStorage`) и режим `--full` с построчным обходом всех 49 юнитов, 134 навыков и 49 тестов. |
 | [`test_mobile_perf_guard.js`](test_mobile_perf_guard.js) | **Страж мобильного отклика (INP Guard) и бюджета стейта**: защита от порчи UTF-8 (`0` `\uFFFD`, `< 250 КБ`), контроль in-place переходов, `renderNav()` на `390px`, CSS `touch-action` / `contain`, запрета `body += chunk` и двойного `render()`. |
 | [`test_pravki_spec.js`](test_pravki_spec.js) | **Спецификация канонических эталонов интерфейса**: теория, флешкарты SRS, практика со сплит-вью, модалка рубежного теста, дашборд и микрообучение. |
 | [`test_dashboard_regression.js`](test_dashboard_regression.js) | Регрессионный тест дашборда: лаконичный вид, кокон фокуса, сегментный прогресс и адаптивность. |
@@ -41,4 +42,9 @@ node tests/test_bugs_regression.js
 
 # 4. Запуск полного конвейера верификации
 python verify_all.py --quick
+
+# 5. Сквозной E2E клик-тест (Desktop + Mobile) и полный построчный обход всех 49 юнитов / 134 навыков
+node tests/test_e2e_click_walkthrough.js
+node tests/test_e2e_click_walkthrough.js --full
+python verify_all.py --quick --e2e-full
 ```
