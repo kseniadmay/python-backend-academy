@@ -2727,7 +2727,7 @@
   },
   {
     "id": 927,
-    "title": "Классификатор и аудитор архитектуры MTV vs MVC в веб-приложении",
+    "title": "Сопоставление компонентов архитектуры MTV и MVC",
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
@@ -2738,27 +2738,36 @@
       "Сопоставление компонентов MTV (Model, Template, View, URLconf) с ролями классического MVC",
       "Выявление нарушений границ слоёв: SQL/мутации состояния в шаблонах и тяжёлая бизнес-логика во View"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте две функции для аудита архитектуры:</p><ul><li><code>map_mtv_to_mvc(component: str) -> str</code> — сопоставляет компонент <code>'Model'</code> -> <code>'Model'</code>, <code>'Template'</code> -> <code>'View'</code>, <code>'View'</code> -> <code>'Controller'</code>, <code>'URLconf'</code> -> <code>'Router'</code> (иначе <code>ValueError</code>).</li><li><code>audit_layer_violations(actions: list) -> list</code> — принимает список кортежей <code>(layer, action)</code> и возвращает список строк с описанием нарушений: для <code>'Template'</code> запрещены действия <code>'sql_query'</code> и <code>'mutate_state'</code> (метка <code>'template_side_effect'</code>), а для <code>'View'</code> запрещены <code>'raw_sql'</code> и <code>'domain_calc'</code> (метка <code>'fat_view'</code>).</li></ul>",
-    "initialCode": "def map_mtv_to_mvc(component: str) -> str:\n    return ''\n\ndef audit_layer_violations(actions: list) -> list:\n    return []\n",
-    "solution": "def map_mtv_to_mvc(component: str) -> str:\n    mapping = {\n        'Model': 'Model',\n        'Template': 'View',\n        'View': 'Controller',\n        'URLconf': 'Router',\n    }\n    if component not in mapping:\n        raise ValueError(f'Unknown component: {component}')\n    return mapping[component]\n\ndef audit_layer_violations(actions: list) -> list:\n    violations = []\n    for layer, action in actions:\n        if layer == 'Template' and action in ('sql_query', 'mutate_state'):\n            violations.append(f'template_side_effect:{action}')\n        elif layer == 'View' and action in ('raw_sql', 'domain_calc'):\n            violations.append(f'fat_view:{action}')\n    return violations\n",
-    "hint": "Шаг 1: В map_mtv_to_mvc создайте словарь соответствий для Model, Template, View и URLconf и выбрасывайте ValueError для неизвестного имени.\nШаг 2: Помните, что Template в MTV отвечает за отображение (View в MVC), а View — за обработку запроса и выбор данных (Controller в MVC).\nШаг 3: В audit_layer_violations обойдите пары (layer, action) и добавьте метки 'template_side_effect:<action>' или 'fat_view:<action>' при нарушении границ.",
-    "tests": "assert map_mtv_to_mvc('Model') == 'Model'\nassert map_mtv_to_mvc('Template') == 'View'\nassert map_mtv_to_mvc('View') == 'Controller'\nassert map_mtv_to_mvc('URLconf') == 'Router'\ntry:\n    map_mtv_to_mvc('Middleware')\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass\nres = audit_layer_violations([\n    ('Template', 'render_html'),\n    ('Template', 'sql_query'),\n    ('Template', 'mutate_state'),\n    ('View', 'raw_sql'),\n    ('View', 'http_response'),\n    ('Model', 'save'),\n])\nassert res == ['template_side_effect:sql_query', 'template_side_effect:mutate_state', 'fat_view:raw_sql']\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>map_mtv_to_mvc(component: str) -> str</code>, которая сопоставляет компоненты Django MTV с классическим MVC: <code>'Model'</code> -&gt; <code>'Model'</code>, <code>'Template'</code> -&gt; <code>'View'</code>, <code>'View'</code> -&gt; <code>'Controller'</code>, <code>'URLconf'</code> -&gt; <code>'Router'</code> (иначе выбрасывает <code>ValueError</code>).</p>",
+    "initialCode": "def map_mtv_to_mvc(component: str) -> str:\n    return ''",
+    "solution": "def map_mtv_to_mvc(component: str) -> str:\n    mapping = {\n        'Model': 'Model',\n        'Template': 'View',\n        'View': 'Controller',\n        'URLconf': 'Router',\n    }\n    if component not in mapping:\n        raise ValueError(f'Unknown component: {component}')\n    return mapping[component]",
+    "hint": "Шаг 1: Используйте словарь соответствий для 4 компонентов.\n\nШаг 2: При отсутствии ключа выбросьте ValueError.",
+    "tests": "assert map_mtv_to_mvc('Model') == 'Model'\nassert map_mtv_to_mvc('Template') == 'View'\nassert map_mtv_to_mvc('View') == 'Controller'\nassert map_mtv_to_mvc('URLconf') == 'Router'\ntry:\n    map_mtv_to_mvc('Middleware')\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass",
     "explanation": "В архитектуре MTV шаблон изолирован от побочных эффектов и запросов к БД, а View выступает контроллером, который делегирует доменную логику моделям и сервисным функциям.",
-    "code": "def map_mtv_to_mvc(component: str) -> str:\n    mapping = {\n        'Model': 'Model',\n        'Template': 'View',\n        'View': 'Controller',\n        'URLconf': 'Router',\n    }\n    if component not in mapping:\n        raise ValueError(f'Unknown component: {component}')\n    return mapping[component]\n\ndef audit_layer_violations(actions: list) -> list:\n    violations = []\n    for layer, action in actions:\n        if layer == 'Template' and action in ('sql_query', 'mutate_state'):\n            violations.append(f'template_side_effect:{action}')\n        elif layer == 'View' and action in ('raw_sql', 'domain_calc'):\n            violations.append(f'fat_view:{action}')\n    return violations\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "map_mtv_to_mvc('Template')",
-        "output": "'View'"
-      },
-      {
-        "kind": "call",
-        "setup": "res = audit_layer_violations([('Template', 'render_html'), ('Template', 'sql_query'), ('Template', 'mutate_state'), ('View', 'raw_sql'), ('View', 'http_response'), ('Model', 'save')])",
-        "input": "res",
-        "output": "['template_side_effect:sql_query', 'template_side_effect:mutate_state', 'fat_view:raw_sql']"
-      }
-    ]
+    "code": "def map_mtv_to_mvc(component: str) -> str:\n    mapping = {\n        'Model': 'Model',\n        'Template': 'View',\n        'View': 'Controller',\n        'URLconf': 'Router',\n    }\n    if component not in mapping:\n        raise ValueError(f'Unknown component: {component}')\n    return mapping[component]",
+    "examples": []
+  },
+  {
+    "id": 2005,
+    "title": "Аудитор нарушений границ слоёв в MTV-приложении",
+    "level": 1,
+    "tier": "🥚 Уровень 1",
+    "topic": "🌐 Backend & SQL",
+    "skillId": "3.2.1",
+    "noteId": "К-083",
+    "taskType": "edge",
+    "aspects": [
+      "Сопоставление компонентов MTV (Model, Template, View, URLconf) с ролями классического MVC",
+      "Выявление нарушений границ слоёв: SQL/мутации состояния в шаблонах и тяжёлая бизнес-логика во View"
+    ],
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>audit_layer_violations(actions: list) -> list</code>: принимает список кортежей <code>(layer, action)</code> и возвращает список нарушений в формате <code>'метка:action'</code>. Для <code>'Template'</code> запрещены <code>'sql_query'</code> и <code>'mutate_state'</code> (метка <code>'template_side_effect'</code>), а для <code>'View'</code> запрещены <code>'raw_sql'</code> и <code>'domain_calc'</code> (метка <code>'fat_view'</code>).</p>",
+    "initialCode": "def audit_layer_violations(actions: list) -> list:\n    return []",
+    "solution": "def audit_layer_violations(actions: list) -> list:\n    violations = []\n    for layer, action in actions:\n        if layer == 'Template' and action in ('sql_query', 'mutate_state'):\n            violations.append(f'template_side_effect:{action}')\n        elif layer == 'View' and action in ('raw_sql', 'domain_calc'):\n            violations.append(f'fat_view:{action}')\n    return violations",
+    "hint": "Шаг 1: Заведите словарь запрещённых действий по слоям.\n\nШаг 2: Пройдите по actions и добавьте в результат f\"{label}:{action}\" при совпадении.",
+    "tests": "res = audit_layer_violations([\n    ('Template', 'render_html'),\n    ('Template', 'sql_query'),\n    ('Template', 'mutate_state'),\n    ('View', 'raw_sql'),\n    ('View', 'http_response'),\n    ('Model', 'save'),\n])\nassert res == ['template_side_effect:sql_query', 'template_side_effect:mutate_state', 'fat_view:raw_sql']",
+    "explanation": "В архитектуре MTV шаблон изолирован от побочных эффектов и запросов к БД, а View выступает контроллером, который делегирует доменную логику моделям и сервисным функциям.",
+    "code": "def audit_layer_violations(actions: list) -> list:\n    violations = []\n    for layer, action in actions:\n        if layer == 'Template' and action in ('sql_query', 'mutate_state'):\n            violations.append(f'template_side_effect:{action}')\n        elif layer == 'View' and action in ('raw_sql', 'domain_calc'):\n            violations.append(f'fat_view:{action}')\n    return violations",
+    "examples": []
   },
   {
     "id": 928,
@@ -2797,7 +2806,7 @@
   },
   {
     "id": 929,
-    "title": "Исправьте утечку состояния в CBV и уязвимость mass assignment в ModelForm",
+    "title": "Устраните утечку разделяемого состояния класса в CBV",
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
@@ -2808,27 +2817,36 @@
       "Изоляция изменяемого состояния на уровне экземпляра запроса вместо атрибутов класса в CBV",
       "Защита формы от массового присваивания через явный белый список fields и валидацию clean()"
     ],
-    "desc": "<p><strong>Задание:</strong> В коде два дефекта: <code>AuditView</code> хранит список <code>audit_log = []</code> на уровне класса, из-за чего логи одного запроса утекают в другой, а <code>UserProfileForm.save()</code> слепо перезаписывает все поля модели из входного словаря (включая <code>is_admin</code> и <code>balance</code>).</p><p>Исправьте оба бага: перенесите <code>audit_log</code> в состояние экземпляра/запроса, ограничьте обновление белым списком <code>fields = ('name', 'bio')</code> и добавьте проверку в <code>clean()</code> (имя не короче 2 символов).</p>",
-    "initialCode": "class AuditView:\n    audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)\n\nclass UserProfileForm:\n    fields = None\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        self.cleaned_data = dict(self.data)\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k, v in cleaned.items():\n            self.instance[k] = v\n        return self.instance\n",
-    "solution": "class AuditView:\n    def __init__(self):\n        self.audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)\n\nclass UserProfileForm:\n    fields = ('name', 'bio')\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        cleaned = {}\n        for field in self.fields:\n            if field in self.data:\n                cleaned[field] = self.data[field]\n        if 'name' in cleaned and len(str(cleaned['name']).strip()) < 2:\n            raise ValueError('name must be at least 2 chars')\n        self.cleaned_data = cleaned\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k in self.fields:\n            if k in cleaned:\n                self.instance[k] = cleaned[k]\n        return self.instance\n",
-    "hint": "Шаг 1: Инициализируйте self.audit_log = [] внутри __init__ класса AuditView, чтобы каждый экземпляр обработчика имел собственный список.\nШаг 2: В UserProfileForm задайте кортеж fields = ('name', 'bio') и копируйте в clean() только ключи из self.fields.\nШаг 3: В clean() проверьте длину очищенного name (>= 2 символов) и выбрасывайте ValueError при невалидных данных.",
-    "tests": "v1 = AuditView()\nv2 = AuditView()\nassert v1.dispatch(1, 'login') == [(1, 'login')]\nassert v2.dispatch(2, 'view') == [(2, 'view')]\nuser = {'name': 'Alice', 'bio': 'Dev', 'is_admin': False, 'balance': 100}\nform = UserProfileForm({'name': 'Bob', 'is_admin': True, 'balance': 99999}, user)\nsaved = form.save()\nassert saved == {'name': 'Bob', 'bio': 'Dev', 'is_admin': False, 'balance': 100}\nassert 'is_admin' not in form.cleaned_data\nbad_form = UserProfileForm({'name': 'A'}, dict(user))\ntry:\n    bad_form.save()\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass\n",
+    "desc": "<p><strong>Задание:</strong> В классе <code>AuditView</code> список <code>audit_log = []</code> объявлен на уровне класса, из-за чего логи одного экземпляра/запроса утекают в другой. Перенесите <code>audit_log</code> в состояние экземпляра.</p>",
+    "initialCode": "class AuditView:\n    audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)",
+    "solution": "class AuditView:\n    def __init__(self):\n        self.audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)",
+    "hint": "Шаг 1: Удалите изменяемый атрибут класса audit_log = [].\n\nШаг 2: Инициализируйте self.audit_log = [] в __init__ каждого экземпляра.",
+    "tests": "v1 = AuditView()\nv2 = AuditView()\nassert v1.dispatch(1, 'login') == [(1, 'login')]\nassert v2.dispatch(2, 'view') == [(2, 'view')]",
     "explanation": "Разделяемые мутабельные атрибуты класса в CBV приводят к утечке данных между запросами, а явный белый список полей в ModelForm предотвращает атаку mass assignment.",
-    "code": "class AuditView:\n    def __init__(self):\n        self.audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)\n\nclass UserProfileForm:\n    fields = ('name', 'bio')\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        cleaned = {}\n        for field in self.fields:\n            if field in self.data:\n                cleaned[field] = self.data[field]\n        if 'name' in cleaned and len(str(cleaned['name']).strip()) < 2:\n            raise ValueError('name must be at least 2 chars')\n        self.cleaned_data = cleaned\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k in self.fields:\n            if k in cleaned:\n                self.instance[k] = cleaned[k]\n        return self.instance\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "v1 = AuditView(); v2 = AuditView()",
-        "input": "v1.dispatch(1, 'login')",
-        "output": "[(1, 'login')]"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "v2.dispatch(2, 'view')",
-        "output": "[(2, 'view')]"
-      }
-    ]
+    "code": "class AuditView:\n    def __init__(self):\n        self.audit_log = []\n\n    def dispatch(self, user_id: int, action: str) -> list:\n        self.audit_log.append((user_id, action))\n        return list(self.audit_log)",
+    "examples": []
+  },
+  {
+    "id": 2006,
+    "title": "Защита ModelForm от уязвимости mass assignment и валидация в clean()",
+    "level": 3,
+    "tier": "🐢 Уровень 3",
+    "topic": "🌐 Backend & SQL",
+    "skillId": "3.2.1",
+    "noteId": "К-082",
+    "taskType": "debug",
+    "aspects": [
+      "Изоляция изменяемого состояния на уровне экземпляра запроса вместо атрибутов класса в CBV",
+      "Защита формы от массового присваивания через явный белый список fields и валидацию clean()"
+    ],
+    "desc": "<p><strong>Задание:</strong> В <code>UserProfileForm.save()</code> перезаписываются все поля из входного словаря (включая <code>is_admin</code> и <code>balance</code>). Ограничьте обновление белым списком <code>fields = ('name', 'bio')</code> и добавьте в <code>clean()</code> проверку, что имя не короче 2 символов (иначе <code>ValueError</code>).</p>",
+    "initialCode": "class UserProfileForm:\n    fields = None\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        self.cleaned_data = dict(self.data)\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k, v in cleaned.items():\n            self.instance[k] = v\n        return self.instance",
+    "solution": "class UserProfileForm:\n    fields = ('name', 'bio')\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        cleaned = {}\n        for field in self.fields:\n            if field in self.data:\n                cleaned[field] = self.data[field]\n        if 'name' in cleaned and len(str(cleaned['name']).strip()) < 2:\n            raise ValueError('name must be at least 2 chars')\n        self.cleaned_data = cleaned\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k in self.fields:\n            if k in cleaned:\n                self.instance[k] = cleaned[k]\n        return self.instance",
+    "hint": "Шаг 1: Задайте fields = ('name', 'bio').\n\nШаг 2: В clean() отфильтруйте только разрешённые ключи и проверьте длину name >= 2.",
+    "tests": "user = {'name': 'Alice', 'bio': 'Dev', 'is_admin': False, 'balance': 100}\nform = UserProfileForm({'name': 'Bob', 'is_admin': True, 'balance': 99999}, user)\nsaved = form.save()\nassert saved == {'name': 'Bob', 'bio': 'Dev', 'is_admin': False, 'balance': 100}\nassert 'is_admin' not in form.cleaned_data\nbad_form = UserProfileForm({'name': 'A'}, dict(user))\ntry:\n    bad_form.save()\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass",
+    "explanation": "Разделяемые мутабельные атрибуты класса в CBV приводят к утечке данных между запросами, а явный белый список полей в ModelForm предотвращает атаку mass assignment.",
+    "code": "class UserProfileForm:\n    fields = ('name', 'bio')\n\n    def __init__(self, data: dict, instance: dict):\n        self.data = dict(data)\n        self.instance = instance\n        self.cleaned_data = {}\n\n    def clean(self) -> dict:\n        cleaned = {}\n        for field in self.fields:\n            if field in self.data:\n                cleaned[field] = self.data[field]\n        if 'name' in cleaned and len(str(cleaned['name']).strip()) < 2:\n            raise ValueError('name must be at least 2 chars')\n        self.cleaned_data = cleaned\n        return self.cleaned_data\n\n    def save(self) -> dict:\n        cleaned = self.clean()\n        for k in self.fields:\n            if k in cleaned:\n                self.instance[k] = cleaned[k]\n        return self.instance",
+    "examples": []
   },
   {
     "id": 930,
@@ -2896,7 +2914,7 @@
   },
   {
     "id": 932,
-    "title": "Устраните lost update через F-выражение и повторную оценку QuerySet в цикле",
+    "title": "Устранение гонки lost update через атомарное обновление баланса",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
@@ -2907,27 +2925,36 @@
       "Замена небезопасного read-modify-write на атомарный F-апдейт при конкурентных списаниях",
       "Исключение многократной материализации QuerySet через кэширование и .exists()/.count()"
     ],
-    "desc": "<p><strong>Задание:</strong> В сервисе <code>process_withdrawals(table, account_id: int, amounts: list) -> dict</code> два бага:</p><ol><li>Списание выполняется по схеме read-modify-write (<code>read -> python sub -> write</code>), что при конкурентном доступе (симулируется хуком <code>table.on_before_write</code>) приводит к lost update; замените на атомарный <code>table.atomic_add(account_id, -amount)</code>, который возвращает <code>True/False</code> при условии <code>balance &gt;= amount</code>.</li><li><code>check_and_summarize(qs)</code> трижды материализует ленивый <code>QuerySet</code> (через <code>len(qs)</code> и два обхода <code>for</code>); исправьте на однократную оценку: используйте <code>qs.exists()</code> / <code>qs.count()</code> или кэширование списка <code>rows = [r for r in qs]</code>.</li></ol>",
-    "initialCode": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        bal = table.read_balance(account_id)\n        if bal >= amount:\n            table.write_balance(account_id, bal - amount)\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}\n\ndef check_and_summarize(qs) -> dict:\n    if len(qs) == 0:\n        return {'count': 0, 'total': 0}\n    total = 0\n    for row in qs:\n        total += row['amount']\n    cnt = 0\n    for _ in qs:\n        cnt += 1\n    return {'count': cnt, 'total': total}\n",
-    "solution": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        if table.atomic_add(account_id, -amount):\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}\n\ndef check_and_summarize(qs) -> dict:\n    if not qs.exists():\n        return {'count': 0, 'total': 0}\n    rows = [r for r in qs]\n    return {'count': len(rows), 'total': sum(r['amount'] for r in rows)}\n",
-    "hint": "Шаг 1: Замените read_balance + write_balance на вызов table.atomic_add(account_id, -amount), который атомарно проверяет остаток и списывает сумму.\nШаг 2: В check_and_summarize замените len(qs) == 0 на not qs.exists() для дешёвой проверки наличия записей.\nШаг 3: При наличии записей материализуйте qs один раз через [r for r in qs] и посчитайте count и total по полученному списку.",
-    "tests": "class ConcurrentTable:\n    def __init__(self, bal):\n        self.balances = {1: bal}\n        self.interfered = False\n    def read_balance(self, aid):\n        return self.balances[aid]\n    def write_balance(self, aid, val):\n        if not self.interfered:\n            self.interfered = True\n            self.balances[aid] -= 50\n        self.balances[aid] = val\n    def atomic_add(self, aid, delta):\n        if self.balances[aid] + delta < 0:\n            return False\n        self.balances[aid] += delta\n        return True\ntbl = ConcurrentTable(100)\nassert process_withdrawals(tbl, 1, [40, 40, 40]) == {'succeeded': 2, 'balance': 20}\nclass LazyQS:\n    def __init__(self, rows):\n        self.rows = rows\n        self.evals = 0\n        self.exists_calls = 0\n    def exists(self):\n        self.exists_calls += 1\n        return bool(self.rows)\n    def __iter__(self):\n        self.evals += 1\n        return iter(self.rows)\n    def __len__(self):\n        self.evals += 1\n        return len(self.rows)\nq1 = LazyQS([{'amount': 10}, {'amount': 25}])\nassert check_and_summarize(q1) == {'count': 2, 'total': 35}\nassert q1.evals == 1\nq2 = LazyQS([])\nassert check_and_summarize(q2) == {'count': 0, 'total': 0}\nassert q2.evals == 0\nassert q2.exists_calls == 1\n",
+    "desc": "<p><strong>Задание:</strong> В <code>process_withdrawals(table, account_id: int, amounts: list) -> dict</code> списание выполняется по схеме read-modify-write, что при конкурентном доступе приводит к lost update. Замените его на атомарный вызов <code>table.atomic_add(account_id, -amount)</code>, возвращающий <code>True/False</code> при условии <code>balance &gt;= amount</code>.</p>",
+    "initialCode": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        bal = table.read_balance(account_id)\n        if bal >= amount:\n            table.write_balance(account_id, bal - amount)\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}",
+    "solution": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        if table.atomic_add(account_id, -amount):\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}",
+    "hint": "Шаг 1: Уберите read_balance + write_balance из цикла.\n\nШаг 2: Вызывайте table.atomic_add(account_id, -amount) и увеличивайте счётчик succeeded при True.",
+    "tests": "class ConcurrentTable:\n    def __init__(self, bal):\n        self.balances = {1: bal}\n        self.interfered = False\n    def read_balance(self, aid):\n        return self.balances[aid]\n    def write_balance(self, aid, val):\n        if not self.interfered:\n            self.interfered = True\n            self.balances[aid] -= 50\n        self.balances[aid] = val\n    def atomic_add(self, aid, delta):\n        if self.balances[aid] + delta < 0:\n            return False\n        self.balances[aid] += delta\n        return True\ntbl = ConcurrentTable(100)\nassert process_withdrawals(tbl, 1, [40, 40, 40]) == {'succeeded': 2, 'balance': 20}",
     "explanation": "Атомарное обновление на уровне БД устраняет гонки между чтением и записью, а проверка через exists() с однократной материализацией избавляет от лишних повторных запросов.",
-    "code": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        if table.atomic_add(account_id, -amount):\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}\n\ndef check_and_summarize(qs) -> dict:\n    if not qs.exists():\n        return {'count': 0, 'total': 0}\n    rows = [r for r in qs]\n    return {'count': len(rows), 'total': sum(r['amount'] for r in rows)}\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "tbl = ConcurrentTable(100)",
-        "input": "process_withdrawals(tbl, 1, [40, 40, 40])",
-        "output": "{'succeeded': 2, 'balance': 20}"
-      },
-      {
-        "kind": "call",
-        "setup": "q2 = LazyQS([])",
-        "input": "check_and_summarize(q2)",
-        "output": "{'count': 0, 'total': 0}"
-      }
-    ]
+    "code": "def process_withdrawals(table, account_id: int, amounts: list) -> dict:\n    succeeded = 0\n    for amount in amounts:\n        if table.atomic_add(account_id, -amount):\n            succeeded += 1\n    return {'succeeded': succeeded, 'balance': table.read_balance(account_id)}",
+    "examples": []
+  },
+  {
+    "id": 2007,
+    "title": "Устранение повторной оценки ленивого QuerySet в цикле",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "skillId": "3.2.2",
+    "noteId": "К-084",
+    "taskType": "debug",
+    "aspects": [
+      "Замена небезопасного read-modify-write на атомарный F-апдейт при конкурентных списаниях",
+      "Исключение многократной материализации QuerySet через кэширование и .exists()/.count()"
+    ],
+    "desc": "<p><strong>Задание:</strong> Функция <code>check_and_summarize(qs) -> dict</code> трижды материализует ленивый <code>QuerySet</code> (через <code>len(qs)</code> и два прохода <code>for</code>). Исправьте её на однократную оценку: используйте <code>qs.exists()</code> для проверки пустоты и один проход по <code>qs</code>.</p>",
+    "initialCode": "def check_and_summarize(qs) -> dict:\n    if len(qs) == 0:\n        return {'count': 0, 'total': 0}\n    total = 0\n    for row in qs:\n        total += row['amount']\n    cnt = 0\n    for _ in qs:\n        cnt += 1\n    return {'count': cnt, 'total': total}",
+    "solution": "def check_and_summarize(qs) -> dict:\n    if not qs.exists():\n        return {'count': 0, 'total': 0}\n    rows = [r for r in qs]\n    return {'count': len(rows), 'total': sum(r['amount'] for r in rows)}",
+    "hint": "Шаг 1: Проверьте пустоту через if not qs.exists():.\n\nШаг 2: Подсчитайте count и total за один цикл for row in qs:.",
+    "tests": "class LazyQS:\n    def __init__(self, rows):\n        self.rows = rows\n        self.evals = 0\n        self.exists_calls = 0\n    def exists(self):\n        self.exists_calls += 1\n        return bool(self.rows)\n    def __iter__(self):\n        self.evals += 1\n        return iter(self.rows)\n    def __len__(self):\n        self.evals += 1\n        return len(self.rows)\nq1 = LazyQS([{'amount': 10}, {'amount': 25}])\nassert check_and_summarize(q1) == {'count': 2, 'total': 35}\nassert q1.evals == 1\nq2 = LazyQS([])\nassert check_and_summarize(q2) == {'count': 0, 'total': 0}\nassert q2.evals == 0\nassert q2.exists_calls == 1",
+    "explanation": "Атомарное обновление на уровне БД устраняет гонки между чтением и записью, а проверка через exists() с однократной материализацией избавляет от лишних повторных запросов.",
+    "code": "def check_and_summarize(qs) -> dict:\n    if not qs.exists():\n        return {'count': 0, 'total': 0}\n    rows = [r for r in qs]\n    return {'count': len(rows), 'total': sum(r['amount'] for r in rows)}",
+    "examples": []
   },
   {
     "id": 933,
@@ -3577,7 +3604,7 @@
   },
   {
     "id": 953,
-    "title": "Реализуйте FilterSet (exact, gte, lte, in, ordering) и CursorPagination vs PageNumberPagination",
+    "title": "Реализация FilterSet (exact, gte, lte, in, ordering)",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
@@ -3588,21 +3615,36 @@
       "Безопасная фильтрация по lookup-операторам и сортировка строго по whitelist полей",
       "Стабильность CursorPagination при вставке новых записей между страницами по сравнению с offset-пагинацией"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте <code>apply_filterset(rows: list, params: dict, allowed_order: set) -> list</code> и <code>paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict</code>:</p><ul><li><code>apply_filterset</code> поддерживает фильтры <code>field</code> (exact), <code>field__gte</code>, <code>field__lte</code>, <code>field__in</code> (список/кортеж) и параметр <code>ordering</code> (например, <code>'-id'</code>); если поле сортировки (без <code>'-'</code>) не входит в <code>allowed_order</code> — игнорируйте сортировку или выбросьте <code>ValueError</code> (примите решение: выбрасывать <code>ValueError</code>);</li><li><code>paginate_cursor</code> работает по отсортированным по возрастанию <code>id</code> строкам: возвращает элементы с <code>id &gt; cursor</code> (или с начала, если <code>cursor is None</code>) длиной <code>limit</code> и <code>next_cursor</code> (последний <code>id</code> страницы или <code>None</code>, если больше нет).</li></ul>",
-    "initialCode": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    return list(rows)\n\ndef paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    return {'results': [], 'next_cursor': None}\n",
-    "solution": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    result = []\n    ordering = params.get('ordering')\n    filters = {k: v for k, v in params.items() if k != 'ordering'}\n    for row in rows:\n        ok = True\n        for key, val in filters.items():\n            if key.endswith('__gte'):\n                f = key[:-5]\n                if row.get(f) < val:\n                    ok = False; break\n            elif key.endswith('__lte'):\n                f = key[:-5]\n                if row.get(f) > val:\n                    ok = False; break\n            elif key.endswith('__in'):\n                f = key[:-4]\n                if row.get(f) not in val:\n                    ok = False; break\n            else:\n                if row.get(key) != val:\n                    ok = False; break\n        if ok:\n            result.append(row)\n    if ordering:\n        rev = ordering.startswith('-')\n        field = ordering.lstrip('-')\n        if field not in allowed_order:\n            raise ValueError(f'Ordering by {field} not allowed')\n        result.sort(key=lambda r: r[field], reverse=rev)\n    return result\n\ndef paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    ordered = sorted(rows, key=lambda r: r['id'])\n    if cursor is not None:\n        ordered = [r for r in ordered if r['id'] > cursor]\n    page = ordered[:limit]\n    has_more = len(ordered) > limit\n    next_c = page[-1]['id'] if (page and has_more) else None\n    return {'results': page, 'next_cursor': next_c}\n",
-    "hint": "Шаг 1: В apply_filterset отделите ordering от фильтров, разберите суффиксы __gte, __lte и __in для каждой строки.\nШаг 2: Проверьте, что имя поля в ordering (без префикса '-') входит в allowed_order, иначе выбросьте ValueError.\nШаг 3: В paginate_cursor отсортируйте строки по id, отберите элементы строго после cursor и верните срез [:limit] с next_cursor только если есть следующая страница.",
-    "tests": "rows = [\n    {'id': 1, 'cat': 'a', 'price': 10},\n    {'id': 2, 'cat': 'b', 'price': 50},\n    {'id': 3, 'cat': 'a', 'price': 30},\n    {'id': 4, 'cat': 'a', 'price': 20},\n]\nflt = apply_filterset(rows, {'cat': 'a', 'price__gte': 20, 'ordering': '-price'}, {'price', 'id'})\nassert [r['id'] for r in flt] == [3, 4]\ntry:\n    apply_filterset(rows, {'ordering': 'secret'}, {'price', 'id'})\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass\np1 = paginate_cursor(rows, cursor=None, limit=2)\nassert [r['id'] for r in p1['results']] == [1, 2]\nassert p1['next_cursor'] == 2\nrows_with_insert = [{'id': 0, 'cat': 'a', 'price': 5}] + rows\np2 = paginate_cursor(rows_with_insert, cursor=p1['next_cursor'], limit=2)\nassert [r['id'] for r in p2['results']] == [3, 4]\nassert p2['next_cursor'] is None\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>apply_filterset(rows: list, params: dict, allowed_order: set) -> list</code> с поддержкой фильтров <code>field</code> (exact), <code>field__gte</code>, <code>field__lte</code>, <code>field__in</code> и сортировки <code>ordering</code> (например, <code>'-price'</code>). Если поле сортировки не входит в <code>allowed_order</code> – выбрасывайте <code>ValueError</code>.</p>",
+    "initialCode": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    return list(rows)",
+    "solution": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    result = []\n    ordering = params.get('ordering')\n    filters = {k: v for k, v in params.items() if k != 'ordering'}\n    for row in rows:\n        ok = True\n        for key, val in filters.items():\n            if key.endswith('__gte'):\n                f = key[:-5]\n                if row.get(f) < val:\n                    ok = False; break\n            elif key.endswith('__lte'):\n                f = key[:-5]\n                if row.get(f) > val:\n                    ok = False; break\n            elif key.endswith('__in'):\n                f = key[:-4]\n                if row.get(f) not in val:\n                    ok = False; break\n            else:\n                if row.get(key) != val:\n                    ok = False; break\n        if ok:\n            result.append(row)\n    if ordering:\n        rev = ordering.startswith('-')\n        field = ordering.lstrip('-')\n        if field not in allowed_order:\n            raise ValueError(f'Ordering by {field} not allowed')\n        result.sort(key=lambda r: r[field], reverse=rev)\n    return result",
+    "hint": "Шаг 1: Отделите параметр ordering от фильтрующих параметров.\n\nШаг 2: Примените фильтрацию по суффиксам __gte, __lte, __in и exact.\n\nШаг 3: Проверьте поле сортировки по allowed_order и отсортируйте результат.",
+    "tests": "rows = [\n    {'id': 1, 'cat': 'a', 'price': 10},\n    {'id': 2, 'cat': 'b', 'price': 50},\n    {'id': 3, 'cat': 'a', 'price': 30},\n    {'id': 4, 'cat': 'a', 'price': 20},\n]\nflt = apply_filterset(rows, {'cat': 'a', 'price__gte': 20, 'ordering': '-price'}, {'price', 'id'})\nassert [r['id'] for r in flt] == [3, 4]\ntry:\n    apply_filterset(rows, {'ordering': 'secret'}, {'price', 'id'})\n    assert False, 'Expected ValueError'\nexcept ValueError:\n    pass",
     "explanation": "CursorPagination опирается на значение ключевого поля (id > cursor), поэтому вставка новых записей в начало ленты не вызывает дублирования элементов на следующей странице, в отличие от OFFSET.",
-    "code": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    result = []\n    ordering = params.get('ordering')\n    filters = {k: v for k, v in params.items() if k != 'ordering'}\n    for row in rows:\n        ok = True\n        for key, val in filters.items():\n            if key.endswith('__gte'):\n                f = key[:-5]\n                if row.get(f) < val:\n                    ok = False; break\n            elif key.endswith('__lte'):\n                f = key[:-5]\n                if row.get(f) > val:\n                    ok = False; break\n            elif key.endswith('__in'):\n                f = key[:-4]\n                if row.get(f) not in val:\n                    ok = False; break\n            else:\n                if row.get(key) != val:\n                    ok = False; break\n        if ok:\n            result.append(row)\n    if ordering:\n        rev = ordering.startswith('-')\n        field = ordering.lstrip('-')\n        if field not in allowed_order:\n            raise ValueError(f'Ordering by {field} not allowed')\n        result.sort(key=lambda r: r[field], reverse=rev)\n    return result\n\ndef paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    ordered = sorted(rows, key=lambda r: r['id'])\n    if cursor is not None:\n        ordered = [r for r in ordered if r['id'] > cursor]\n    page = ordered[:limit]\n    has_more = len(ordered) > limit\n    next_c = page[-1]['id'] if (page and has_more) else None\n    return {'results': page, 'next_cursor': next_c}\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "paginate_cursor(rows, cursor=None, limit=2)['next_cursor']",
-        "output": "2"
-      }
-    ]
+    "code": "def apply_filterset(rows: list, params: dict, allowed_order: set) -> list:\n    result = []\n    ordering = params.get('ordering')\n    filters = {k: v for k, v in params.items() if k != 'ordering'}\n    for row in rows:\n        ok = True\n        for key, val in filters.items():\n            if key.endswith('__gte'):\n                f = key[:-5]\n                if row.get(f) < val:\n                    ok = False; break\n            elif key.endswith('__lte'):\n                f = key[:-5]\n                if row.get(f) > val:\n                    ok = False; break\n            elif key.endswith('__in'):\n                f = key[:-4]\n                if row.get(f) not in val:\n                    ok = False; break\n            else:\n                if row.get(key) != val:\n                    ok = False; break\n        if ok:\n            result.append(row)\n    if ordering:\n        rev = ordering.startswith('-')\n        field = ordering.lstrip('-')\n        if field not in allowed_order:\n            raise ValueError(f'Ordering by {field} not allowed')\n        result.sort(key=lambda r: r[field], reverse=rev)\n    return result",
+    "examples": []
+  },
+  {
+    "id": 2008,
+    "title": "Курсорная пагинация (CursorPagination) поверх отсортированных записей",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "skillId": "3.3.3",
+    "noteId": "К-238",
+    "taskType": "build",
+    "aspects": [
+      "Безопасная фильтрация по lookup-операторам и сортировка строго по whitelist полей",
+      "Стабильность CursorPagination при вставке новых записей между страницами по сравнению с offset-пагинацией"
+    ],
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict</code> по возрастанию <code>id</code>: возвращает элементы с <code>id &gt; cursor</code> (или с начала, если <code>cursor is None</code>) длиной <code>limit</code> и <code>next_cursor</code> (последний <code>id</code> страницы или <code>None</code>, если записей больше нет).</p>",
+    "initialCode": "def paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    return {'results': [], 'next_cursor': None}",
+    "solution": "def paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    ordered = sorted(rows, key=lambda r: r['id'])\n    if cursor is not None:\n        ordered = [r for r in ordered if r['id'] > cursor]\n    page = ordered[:limit]\n    has_more = len(ordered) > limit\n    next_c = page[-1]['id'] if (page and has_more) else None\n    return {'results': page, 'next_cursor': next_c}",
+    "hint": "Шаг 1: Отфильтруйте строки с r['id'] > cursor (если cursor задан) и отсортируйте по id.\n\nШаг 2: Возьмите срез [:limit] и определите next_cursor по наличию следующих элементов.",
+    "tests": "rows = [\n    {'id': 1, 'cat': 'a', 'price': 10},\n    {'id': 2, 'cat': 'b', 'price': 50},\n    {'id': 3, 'cat': 'a', 'price': 30},\n    {'id': 4, 'cat': 'a', 'price': 20},\n]\np1 = paginate_cursor(rows, cursor=None, limit=2)\nassert [r['id'] for r in p1['results']] == [1, 2]\nassert p1['next_cursor'] == 2\nrows_with_insert = [{'id': 0, 'cat': 'a', 'price': 5}] + rows\np2 = paginate_cursor(rows_with_insert, cursor=p1['next_cursor'], limit=2)\nassert [r['id'] for r in p2['results']] == [3, 4]\nassert p2['next_cursor'] is None",
+    "explanation": "CursorPagination опирается на значение ключевого поля (id > cursor), поэтому вставка новых записей в начало ленты не вызывает дублирования элементов на следующей странице, в отличие от OFFSET.",
+    "code": "def paginate_cursor(rows: list, cursor: int = None, limit: int = 2) -> dict:\n    ordered = sorted(rows, key=lambda r: r['id'])\n    if cursor is not None:\n        ordered = [r for r in ordered if r['id'] > cursor]\n    page = ordered[:limit]\n    has_more = len(ordered) > limit\n    next_c = page[-1]['id'] if (page and has_more) else None\n    return {'results': page, 'next_cursor': next_c}",
+    "examples": []
   },
   {
     "id": 954,
@@ -4474,7 +4516,7 @@
   },
   {
     "id": 980,
-    "title": "Сравните Fixed Window и Sliding Window Counter на стыке окон с HTTP-заголовками",
+    "title": "Rate Limiter на базе алгоритма Fixed Window",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
@@ -4485,21 +4527,36 @@
       "Демонстрация 2x burst на границе окон в Fixed Window и его блокировки в Sliding Window Counter",
       "Формирование стандартных заголовков X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset и Retry-After"
     ],
-    "desc": "<p><strong>Задание:</strong> Реализуйте два лимитера с одинаковым методом <code>check(key: str, now: float) -> dict</code> (возвращает <code>{'allowed': bool, 'status': 200|429, 'headers': {...}}</code>):</p><ul><li><code>FixedWindowLimiter(limit: int, window_sec: int)</code> — считает запросы в текущем окне <code>int(now // window_sec)</code>;</li><li><code>SlidingWindowCounterLimiter(limit: int, window_sec: int)</code> — оценивает нагрузку как <code>prev_count * (1 - elapsed_in_cur / window_sec) + cur_count</code>; если <code>estimate + 1 &gt; limit</code>, блокирует запрос с <code>429</code> и заголовком <code>Retry-After</code>.</li></ul><p class=\"meta\">Оба лимитера формируют заголовки <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code> (строковые значения), а при <code>429</code> добавляют <code>Retry-After</code> (целое число секунд <code>&gt;= 1</code>).</p>",
-    "initialCode": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n\n    def check(self, key: str, now: float) -> dict:\n        pass\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n\n    def check(self, key: str, now: float) -> dict:\n        pass\n",
-    "solution": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        reset = (win + 1) * self.window_sec\n        cur = self._counts.get((key, win), 0)\n        if cur >= self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur += 1\n        self._counts[(key, win)] = cur\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(self.limit - cur),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        win_start = win * self.window_sec\n        reset = win_start + self.window_sec\n        weight_prev = 1.0 - (now - win_start) / self.window_sec\n        prev_cnt = self._counts.get((key, win - 1), 0)\n        cur_cnt = self._counts.get((key, win), 0)\n        est = prev_cnt * weight_prev + cur_cnt\n        if est + 1 > self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur_cnt += 1\n        self._counts[(key, win)] = cur_cnt\n        remaining = max(0, int(self.limit - (prev_cnt * weight_prev + cur_cnt)))\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(remaining),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }\n",
-    "hint": "Шаг 1: Для FixedWindowLimiter используйте ключ (key, int(now // window_sec)) и сравнивайте счётчик с self.limit.\nШаг 2: В SlidingWindowCounterLimiter вычислите вес предыдущего окна weight_prev = 1.0 - (now - win_start) / self.window_sec и взвешенную сумму prev_cnt * weight_prev + cur_cnt.\nШаг 3: В обоих классах формируйте стандартные заголовки X-RateLimit-*, а при 429 добавляйте Retry-After = max(1, math.ceil(reset - now)).",
-    "tests": "fw = FixedWindowLimiter(limit=3, window_sec=10)\nsw = SlidingWindowCounterLimiter(limit=3, window_sec=10)\nfw_ok = sum(fw.check('u1', t)['allowed'] for t in (9.0, 9.2, 9.5, 10.1, 10.2, 10.3))\nsw_ok = sum(sw.check('u1', t)['allowed'] for t in (9.0, 9.2, 9.5, 10.1, 10.2, 10.3))\nassert fw_ok == 6\nassert sw_ok < 6 and sw_ok == 3\nblk = sw.check('u1', 10.4)\nassert blk['status'] == 429 and int(blk['headers']['Retry-After']) >= 1\nassert blk['headers']['X-RateLimit-Limit'] == '3' and blk['headers']['X-RateLimit-Remaining'] == '0'\nok_res = fw.check('u2', 1.0)\nassert ok_res['status'] == 200 and ok_res['headers']['X-RateLimit-Remaining'] == '2'\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>FixedWindowLimiter(limit: int, window_sec: int)</code> с методом <code>check(key: str, now: float) -> dict</code>, который считает запросы в окне <code>int(now // window_sec)</code> и возвращает <code>{'allowed': bool, 'status': 200|429, 'headers': {...}}</code> с заголовками <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code> (и <code>Retry-After</code> при <code>429</code>).</p>",
+    "initialCode": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n\n    def check(self, key: str, now: float) -> dict:\n        pass",
+    "solution": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        reset = (win + 1) * self.window_sec\n        cur = self._counts.get((key, win), 0)\n        if cur >= self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur += 1\n        self._counts[(key, win)] = cur\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(self.limit - cur),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }",
+    "hint": "Шаг 1: Вычисляйте номер окна win = int(now // self.window_sec) и сбрасывайте счётчик при смене окна.\n\nШаг 2: Если счётчик >= limit, возвращайте status=429 и Retry-After.",
+    "tests": "fw = FixedWindowLimiter(limit=3, window_sec=10)\nfw_ok = sum(fw.check('u1', t)['allowed'] for t in (9.0, 9.2, 9.5, 10.1, 10.2, 10.3))\nassert fw_ok == 6\nok_res = fw.check('u2', 1.0)\nassert ok_res['status'] == 200 and ok_res['headers']['X-RateLimit-Remaining'] == '2'",
     "explanation": "Fixed Window допускает двойной всплеск нагрузки на границе смены окон, тогда как Sliding Window Counter сглаживает переход за счёт взвешенного учёта предыдущего окна с O(1) расходом памяти.",
-    "code": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        reset = (win + 1) * self.window_sec\n        cur = self._counts.get((key, win), 0)\n        if cur >= self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur += 1\n        self._counts[(key, win)] = cur\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(self.limit - cur),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        win_start = win * self.window_sec\n        reset = win_start + self.window_sec\n        weight_prev = 1.0 - (now - win_start) / self.window_sec\n        prev_cnt = self._counts.get((key, win - 1), 0)\n        cur_cnt = self._counts.get((key, win), 0)\n        est = prev_cnt * weight_prev + cur_cnt\n        if est + 1 > self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur_cnt += 1\n        self._counts[(key, win)] = cur_cnt\n        remaining = max(0, int(self.limit - (prev_cnt * weight_prev + cur_cnt)))\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(remaining),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }\n",
-    "examples": [
-      {
-        "kind": "var",
-        "setup": "fw = FixedWindowLimiter(limit=3, window_sec=10); fw_ok = sum((fw.check('u1', t)['allowed'] for t in (9.0, 9.2, 9.5, 10.1, 10.2, 10.3)))",
-        "input": "fw_ok",
-        "output": "6"
-      }
-    ]
+    "code": "import math\n\nclass FixedWindowLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        reset = (win + 1) * self.window_sec\n        cur = self._counts.get((key, win), 0)\n        if cur >= self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur += 1\n        self._counts[(key, win)] = cur\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(self.limit - cur),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }",
+    "examples": []
+  },
+  {
+    "id": 2009,
+    "title": "Rate Limiter на базе алгоритма Sliding Window Counter",
+    "level": 5,
+    "tier": "🦅 Уровень 5",
+    "topic": "🌐 Backend & SQL",
+    "skillId": "3.7.3",
+    "noteId": "К-109",
+    "taskType": "edge",
+    "aspects": [
+      "Демонстрация 2x burst на границе окон в Fixed Window и его блокировки в Sliding Window Counter",
+      "Формирование стандартных заголовков X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset и Retry-After"
+    ],
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>SlidingWindowCounterLimiter(limit: int, window_sec: int)</code> с методом <code>check(key: str, now: float) -> dict</code>. Оценивайте нагрузку как <code>prev_count * (1 - elapsed_in_cur / window_sec) + cur_count</code>; если <code>estimate + 1 &gt; limit</code>, блокируйте запрос со статусом <code>429</code> и заголовком <code>Retry-After</code> (&gt;= 1).</p>",
+    "initialCode": "import math\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n\n    def check(self, key: str, now: float) -> dict:\n        pass",
+    "solution": "import math\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        win_start = win * self.window_sec\n        reset = win_start + self.window_sec\n        weight_prev = 1.0 - (now - win_start) / self.window_sec\n        prev_cnt = self._counts.get((key, win - 1), 0)\n        cur_cnt = self._counts.get((key, win), 0)\n        est = prev_cnt * weight_prev + cur_cnt\n        if est + 1 > self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur_cnt += 1\n        self._counts[(key, win)] = cur_cnt\n        remaining = max(0, int(self.limit - (prev_cnt * weight_prev + cur_cnt)))\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(remaining),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }",
+    "hint": "Шаг 1: Храните счётчики текущего и предыдущего окна для каждого ключа.\n\nШаг 2: Вычислите взвешенную оценку estimate и сравните estimate + 1 > self.limit.",
+    "tests": "sw = SlidingWindowCounterLimiter(limit=3, window_sec=10)\nsw_ok = sum(sw.check('u1', t)['allowed'] for t in (9.0, 9.2, 9.5, 10.1, 10.2, 10.3))\nassert sw_ok < 6 and sw_ok == 3\nblk = sw.check('u1', 10.4)\nassert blk['status'] == 429 and int(blk['headers']['Retry-After']) >= 1\nassert blk['headers']['X-RateLimit-Limit'] == '3' and blk['headers']['X-RateLimit-Remaining'] == '0'",
+    "explanation": "Fixed Window допускает двойной всплеск нагрузки на границе смены окон, тогда как Sliding Window Counter сглаживает переход за счёт взвешенного учёта предыдущего окна с O(1) расходом памяти.",
+    "code": "import math\n\nclass SlidingWindowCounterLimiter:\n    def __init__(self, limit: int, window_sec: int):\n        self.limit = limit\n        self.window_sec = window_sec\n        self._counts = {}\n\n    def check(self, key: str, now: float) -> dict:\n        win = int(now // self.window_sec)\n        win_start = win * self.window_sec\n        reset = win_start + self.window_sec\n        weight_prev = 1.0 - (now - win_start) / self.window_sec\n        prev_cnt = self._counts.get((key, win - 1), 0)\n        cur_cnt = self._counts.get((key, win), 0)\n        est = prev_cnt * weight_prev + cur_cnt\n        if est + 1 > self.limit:\n            retry = max(1, math.ceil(reset - now))\n            return {\n                'allowed': False,\n                'status': 429,\n                'headers': {\n                    'X-RateLimit-Limit': str(self.limit),\n                    'X-RateLimit-Remaining': '0',\n                    'X-RateLimit-Reset': str(reset),\n                    'Retry-After': str(retry),\n                },\n            }\n        cur_cnt += 1\n        self._counts[(key, win)] = cur_cnt\n        remaining = max(0, int(self.limit - (prev_cnt * weight_prev + cur_cnt)))\n        return {\n            'allowed': True,\n            'status': 200,\n            'headers': {\n                'X-RateLimit-Limit': str(self.limit),\n                'X-RateLimit-Remaining': str(remaining),\n                'X-RateLimit-Reset': str(reset),\n            },\n        }",
+    "examples": []
   },
   {
     "id": 981,

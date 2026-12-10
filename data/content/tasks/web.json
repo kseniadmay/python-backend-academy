@@ -931,16 +931,16 @@
   },
   {
     "id": 414,
-    "title": "Content Negotiation (q-веса) и защита от CRLF-инъекции",
+    "title": "Content Negotiation по q-весам заголовка Accept",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте две функции: <code>negotiate_media_type(accept_header: str, available: list[str]) -> str | None</code> (выбор лучшего MIME-типа с учётом <code>q</code>-весов от <code>0.0</code> до <code>1.0</code>, <code>*/*</code> и <code>type/*</code>) и <code>build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]</code>, которая нормализует ключи в lower-case и выбрасывает <code>ValueError</code> при обнаружении символов <code>\\r</code> или <code>\\n</code> (CRLF-инъекция).</p>",
-    "initialCode": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    pass\n\ndef build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    pass\n",
-    "solution": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    if not accept_header.strip():\n        return available[0] if available else None\n    parsed = []\n    excluded = set()\n    for item in accept_header.split(','):\n        parts = [p.strip() for p in item.split(';') if p.strip()]\n        if not parts:\n            continue\n        mime = parts[0].lower()\n        q = 1.0\n        for p in parts[1:]:\n            if p.lower().startswith('q='):\n                q = float(p.split('=', 1)[1])\n        if q == 0:\n            excluded.add(mime)\n        elif q > 0:\n            parsed.append((mime, q))\n\n    best = None\n    best_score = (-1.0, -1)\n    for cand in available:\n        c_low = cand.lower()\n        if c_low in excluded:\n            continue\n        c_type = c_low.split('/')[0]\n        for mime, q in parsed:\n            if mime == c_low:\n                spec = 3\n            elif mime == f'{c_type}/*':\n                spec = 2\n            elif mime == '*/*':\n                spec = 1\n            else:\n                continue\n            score = (q, spec)\n            if score > best_score:\n                best_score = score\n                best = cand\n    return best\n\ndef build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    safe = {}\n    for k, v in raw_headers.items():\n        if '\\r' in k or '\\n' in k or '\\r' in v or '\\n' in v:\n            raise ValueError('CRLF injection detected in HTTP header')\n        safe[k.strip().lower()] = v.strip()\n    return safe\n",
-    "hint": "Шаг 1: В заголовке Accept разберите каждый элемент по \";\": первый токен — MIME-тип, а параметр q=... задаёт вес (по умолчанию 1.0; при q=0 формат исключается).\n\nШаг 2: Учитывайте специфичность совпадения: точное совпадение (3) > маска type/* (2) > маска */* (1).\n\nШаг 3: В build_safe_headers проверяйте как имена, так и значения заголовков на наличие \\r и \\n, сразу прерывая выполнение исключением ValueError.",
-    "tests": "assert negotiate_media_type('text/html;q=0.8, application/json;q=0.9', ['text/html', 'application/json']) == 'application/json'\nassert negotiate_media_type('application/*;q=0.8, application/xml;q=0.8', ['application/json', 'application/xml']) == 'application/xml'\nassert negotiate_media_type('application/json;q=0, */*;q=0.5', ['application/json', 'text/plain']) == 'text/plain'\nassert negotiate_media_type('image/png', ['application/json']) is None\nassert build_safe_headers({'Content-Type': 'application/json'}) == {'content-type': 'application/json'}\ntry:\n    build_safe_headers({'X-User': 'bob\\r\\nSet-Cookie: admin=1'})\n    assert False\nexcept ValueError:\n    pass\n",
-    "code": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    if not accept_header.strip():\n        return available[0] if available else None\n    parsed = []\n    excluded = set()\n    for item in accept_header.split(','):\n        parts = [p.strip() for p in item.split(';') if p.strip()]\n        if not parts:\n            continue\n        mime = parts[0].lower()\n        q = 1.0\n        for p in parts[1:]:\n            if p.lower().startswith('q='):\n                q = float(p.split('=', 1)[1])\n        if q == 0:\n            excluded.add(mime)\n        elif q > 0:\n            parsed.append((mime, q))\n\n    best = None\n    best_score = (-1.0, -1)\n    for cand in available:\n        c_low = cand.lower()\n        if c_low in excluded:\n            continue\n        c_type = c_low.split('/')[0]\n        for mime, q in parsed:\n            if mime == c_low:\n                spec = 3\n            elif mime == f'{c_type}/*':\n                spec = 2\n            elif mime == '*/*':\n                spec = 1\n            else:\n                continue\n            score = (q, spec)\n            if score > best_score:\n                best_score = score\n                best = cand\n    return best\n\ndef build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    safe = {}\n    for k, v in raw_headers.items():\n        if '\\r' in k or '\\n' in k or '\\r' in v or '\\n' in v:\n            raise ValueError('CRLF injection detected in HTTP header')\n        safe[k.strip().lower()] = v.strip()\n    return safe\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>negotiate_media_type(accept_header: str, available: list[str]) -> str | None</code> для выбора лучшего MIME-типа с учётом <code>q</code>-весов от <code>0.0</code> до <code>1.0</code>, масок <code>*/*</code> и <code>type/*</code>.</p>",
+    "initialCode": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    pass",
+    "solution": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    if not accept_header.strip():\n        return available[0] if available else None\n    parsed = []\n    excluded = set()\n    for item in accept_header.split(','):\n        parts = [p.strip() for p in item.split(';') if p.strip()]\n        if not parts:\n            continue\n        mime = parts[0].lower()\n        q = 1.0\n        for p in parts[1:]:\n            if p.lower().startswith('q='):\n                q = float(p.split('=', 1)[1])\n        if q == 0:\n            excluded.add(mime)\n        elif q > 0:\n            parsed.append((mime, q))\n\n    best = None\n    best_score = (-1.0, -1)\n    for cand in available:\n        c_low = cand.lower()\n        if c_low in excluded:\n            continue\n        c_type = c_low.split('/')[0]\n        for mime, q in parsed:\n            if mime == c_low:\n                spec = 3\n            elif mime == f'{c_type}/*':\n                spec = 2\n            elif mime == '*/*':\n                spec = 1\n            else:\n                continue\n            score = (q, spec)\n            if score > best_score:\n                best_score = score\n                best = cand\n    return best",
+    "hint": "Шаг 1: Разбейте accept_header по запятым и выделите MIME-маску и q-вес (по умолчанию 1.0).\n\nШаг 2: Для каждого типа из available найдите наиболее специфичное совпадение (точное > type/* > */*).\n\nШаг 3: Отбросьте варианты с q == 0 и верните тип с максимальным q-весом или None.",
+    "tests": "assert negotiate_media_type('text/html;q=0.8, application/json;q=0.9', ['text/html', 'application/json']) == 'application/json'\nassert negotiate_media_type('application/*;q=0.8, application/xml;q=0.8', ['application/json', 'application/xml']) == 'application/xml'\nassert negotiate_media_type('application/json;q=0, */*;q=0.5', ['application/json', 'text/plain']) == 'text/plain'\nassert negotiate_media_type('image/png', ['application/json']) is None",
+    "code": "def negotiate_media_type(accept_header: str, available: list[str]) -> str | None:\n    if not accept_header.strip():\n        return available[0] if available else None\n    parsed = []\n    excluded = set()\n    for item in accept_header.split(','):\n        parts = [p.strip() for p in item.split(';') if p.strip()]\n        if not parts:\n            continue\n        mime = parts[0].lower()\n        q = 1.0\n        for p in parts[1:]:\n            if p.lower().startswith('q='):\n                q = float(p.split('=', 1)[1])\n        if q == 0:\n            excluded.add(mime)\n        elif q > 0:\n            parsed.append((mime, q))\n\n    best = None\n    best_score = (-1.0, -1)\n    for cand in available:\n        c_low = cand.lower()\n        if c_low in excluded:\n            continue\n        c_type = c_low.split('/')[0]\n        for mime, q in parsed:\n            if mime == c_low:\n                spec = 3\n            elif mime == f'{c_type}/*':\n                spec = 2\n            elif mime == '*/*':\n                spec = 1\n            else:\n                continue\n            score = (q, spec)\n            if score > best_score:\n                best_score = score\n                best = cand\n    return best",
     "skillId": "2.2.1",
     "noteId": "К-068",
     "taskType": "edge",
@@ -950,20 +950,30 @@
       "crlf_injection"
     ],
     "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "negotiate_media_type('application/json;q=0, */*;q=0.5', ['application/json', 'text/plain'])",
-        "output": "'text/plain'"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "build_safe_headers({'Content-Type': 'application/json'})",
-        "output": "{'content-type': 'application/json'}"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2027,
+    "title": "Нормализация HTTP-заголовков и защита от CRLF-инъекции",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]</code>, которая нормализует имена заголовков в нижний регистр и выбрасывает <code>ValueError</code> при обнаружении символов <code>\\r</code> или <code>\\n</code> (CRLF-инъекция) в ключе или значении.</p>",
+    "initialCode": "def build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    pass",
+    "solution": "def build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    safe = {}\n    for k, v in raw_headers.items():\n        if '\\r' in k or '\\n' in k or '\\r' in v or '\\n' in v:\n            raise ValueError('CRLF injection detected in HTTP header')\n        safe[k.strip().lower()] = v.strip()\n    return safe",
+    "hint": "Шаг 1: Проверьте каждый ключ и значение на наличие символов \\r и \\n.\n\nШаг 2: При обнаружении перевода строки выбросьте ValueError.\n\nШаг 3: Верните новый словарь с ключами в lower-case.",
+    "tests": "assert build_safe_headers({'Content-Type': 'application/json'}) == {'content-type': 'application/json'}\ntry:\n    build_safe_headers({'X-User': 'bob\\r\\nSet-Cookie: admin=1'})\n    assert False\nexcept ValueError:\n    pass",
+    "code": "def build_safe_headers(raw_headers: dict[str, str]) -> dict[str, str]:\n    safe = {}\n    for k, v in raw_headers.items():\n        if '\\r' in k or '\\n' in k or '\\r' in v or '\\n' in v:\n            raise ValueError('CRLF injection detected in HTTP header')\n        safe[k.strip().lower()] = v.strip()\n    return safe",
+    "skillId": "2.2.1",
+    "noteId": "К-068",
+    "taskType": "edge",
+    "aspects": [
+      "content_negotiation",
+      "q_weights",
+      "crlf_injection"
+    ],
+    "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
+    "examples": []
   },
   {
     "id": 415,
@@ -1850,16 +1860,16 @@
   },
   {
     "id": 443,
-    "title": "Контекстное экранирование против XSS (HTML, URL, script-JSON)",
+    "title": "Экранирование HTML-спецсимволов против XSS",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Исправьте функции защиты от XSS: <code>escape_html(text: str) -> str</code>, <code>sanitize_url(url: str) -> str</code> и <code>safe_json_for_script(data: dict) -> str</code>.</p><p class='meta'>Сейчас <code>sanitize_url</code> пропускает <code>javascript:alert(1)</code> и <code>data:text/html,...</code> (разрешены только <code>http</code>, <code>https</code> и относительные пути <code>/...</code>, иначе вернуть <code>'#'</code>), а <code>safe_json_for_script</code> не экранирует <code>&lt;/script&gt;</code> (<code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> нужно заменять на <code>\\u003c</code>, <code>\\u003e</code>, <code>\\u0026</code>), позволяя закрыть тег <code>&lt;script&gt;</code>.</p>",
-    "initialCode": "import html\nimport json\n\ndef escape_html(text: str) -> str:\n    return text.replace('<', '&lt;').replace('>', '&gt;')\n\ndef sanitize_url(url: str) -> str:\n    return url.strip()\n\ndef safe_json_for_script(data: dict) -> str:\n    return json.dumps(data)\n",
-    "solution": "import html\nimport json\nfrom urllib.parse import urlparse\n\ndef escape_html(text: str) -> str:\n    return html.escape(text, quote=True)\n\ndef sanitize_url(url: str) -> str:\n    cleaned = url.strip()\n    if not cleaned:\n        return '#'\n    if cleaned.startswith('/') and not cleaned.startswith('//'):\n        return cleaned\n    parsed = urlparse(cleaned)\n    if parsed.scheme.lower() in ('http', 'https') and parsed.netloc:\n        return cleaned\n    return '#'\n\ndef safe_json_for_script(data: dict) -> str:\n    raw = json.dumps(data, ensure_ascii=False)\n    return raw.replace('&', '\\\\u0026').replace('<', '\\\\u003c').replace('>', '\\\\u003e')\n",
-    "hint": "Шаг 1: В escape_html используйте html.escape(text, quote=True), чтобы экранировать и амперсанды, и оба вида кавычек.\n\nШаг 2: В sanitize_url проверяйте схему через urlparse: разрешайте только http/https с netloc или безопасный относительный путь (начинающийся с одного /).\n\nШаг 3: В safe_json_for_script замените <, > и & на \\u003c, \\u003e и \\u0026 — внутри <script> это валидный JSON, который не сможет закрыть HTML-тег.",
-    "tests": "assert escape_html('\"<script>&') == '&quot;&lt;script&gt;&amp;'\nassert sanitize_url('  javascript:alert(1)  ') == '#'\nassert sanitize_url('DATA:text/html,<script>') == '#'\nassert sanitize_url('https://example.com/a?x=1') == 'https://example.com/a?x=1'\nassert sanitize_url('/profile') == '/profile'\nsj = safe_json_for_script({'bio': '</script><script>alert(1)</script>'})\nassert '</script>' not in sj and '\\\\u003c/script\\\\u003e' in sj\n",
-    "code": "import html\nimport json\nfrom urllib.parse import urlparse\n\ndef escape_html(text: str) -> str:\n    return html.escape(text, quote=True)\n\ndef sanitize_url(url: str) -> str:\n    cleaned = url.strip()\n    if not cleaned:\n        return '#'\n    if cleaned.startswith('/') and not cleaned.startswith('//'):\n        return cleaned\n    parsed = urlparse(cleaned)\n    if parsed.scheme.lower() in ('http', 'https') and parsed.netloc:\n        return cleaned\n    return '#'\n\ndef safe_json_for_script(data: dict) -> str:\n    raw = json.dumps(data, ensure_ascii=False)\n    return raw.replace('&', '\\\\u0026').replace('<', '\\\\u003c').replace('>', '\\\\u003e')\n",
+    "desc": "<p><strong>Задание:</strong> Исправьте функцию <code>escape_html(text: str) -> str</code> так, чтобы она безопасно экранировала все опасные HTML-символы, включая амперсанд и кавычки.</p>",
+    "initialCode": "import html\n\n\ndef escape_html(text: str) -> str:\n    return text.replace('<', '&lt;').replace('>', '&gt;')",
+    "solution": "import html\n\n\n\ndef escape_html(text: str) -> str:\n    return html.escape(text, quote=True)",
+    "hint": "Шаг 1: В стандартном модуле html есть функция escape(text, quote=True).\n\nШаг 2: Убедитесь, что амперсанды и кавычки тоже экранируются.",
+    "tests": "assert escape_html('\"<script>&') == '&quot;&lt;script&gt;&amp;'",
+    "code": "import html\n\n\n\ndef escape_html(text: str) -> str:\n    return html.escape(text, quote=True)",
     "skillId": "2.4.2",
     "noteId": "К-106",
     "taskType": "debug",
@@ -1869,33 +1879,66 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "escape_html('\"<script>&')",
-        "output": "'&quot;&lt;script&gt;&amp;'"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "sanitize_url('  javascript:alert(1)  ')",
-        "output": "'#'"
-      }
-    ]
+    "examples": []
   },
   {
-    "id": 444,
-    "title": "Генератор и аудитор Content-Security-Policy (CSP)",
+    "id": 2028,
+    "title": "Санитизация URL от схем javascript: и data:",
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функции <code>build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str</code> и <code>audit_csp(policy: str) -> list[str]</code>.</p><p class='meta'><code>build_strict_csp</code> формирует директиву <code>default-src 'self'; script-src 'self' 'nonce-{nonce}' ...; object-src 'none'; base-uri 'self'</code>. <code>audit_csp</code> находит опасные практики и возвращает отсортированный список проблем: <code>'unsafe_inline'</code>, <code>'unsafe_eval'</code>, <code>'wildcard_source'</code> (источник <code>*</code>), <code>'missing_object_src_none'</code>.</p>",
-    "initialCode": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    pass\n\ndef audit_csp(policy: str) -> list[str]:\n    pass\n",
-    "solution": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    scripts = [\"'self'\", f\"'nonce-{nonce}'\"]\n    if cdn_hosts:\n        scripts.extend(cdn_hosts)\n    return f\"default-src 'self'; script-src {' '.join(scripts)}; object-src 'none'; base-uri 'self'\"\n\ndef audit_csp(policy: str) -> list[str]:\n    directives = {}\n    for part in policy.split(';'):\n        tokens = part.strip().split()\n        if tokens:\n            directives[tokens[0].lower()] = tokens[1:]\n    issues = []\n    all_vals = [v for vals in directives.values() for v in vals]\n    if \"'unsafe-inline'\" in all_vals:\n        issues.append('unsafe_inline')\n    if \"'unsafe-eval'\" in all_vals:\n        issues.append('unsafe_eval')\n    if '*' in all_vals:\n        issues.append('wildcard_source')\n    if directives.get('object-src') != [\"'none'\"]:\n        issues.append('missing_object_src_none')\n    return sorted(issues)\n",
-    "hint": "Шаг 1: Строгий CSP строится на одноразовом nonce для скриптов и полном запрете плагинов (object-src 'none') и подмены базы (base-uri 'self').\n\nШаг 2: В audit_csp разберите строку политики по \";\" на словарь {директива: [источники]}.\n\nШаг 3: Проверьте наличие 'unsafe-inline', 'unsafe-eval', '*' и отсутствие object-src 'none'.",
-    "tests": "csp = build_strict_csp('rnd123', ['https://cdn.test'])\nassert \"'nonce-rnd123'\" in csp and \"object-src 'none'\" in csp and 'https://cdn.test' in csp\nassert audit_csp(csp) == []\nbad_csp = \"default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval'\"\nassert audit_csp(bad_csp) == ['missing_object_src_none', 'unsafe_eval', 'unsafe_inline', 'wildcard_source']\nassert audit_csp(\"default-src 'self'; object-src 'none'\") == []\nassert 'unsafe_inline' not in audit_csp(csp)\nassert 'wildcard_source' in audit_csp(\"default-src *; object-src 'none'\")\n",
-    "code": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    scripts = [\"'self'\", f\"'nonce-{nonce}'\"]\n    if cdn_hosts:\n        scripts.extend(cdn_hosts)\n    return f\"default-src 'self'; script-src {' '.join(scripts)}; object-src 'none'; base-uri 'self'\"\n\ndef audit_csp(policy: str) -> list[str]:\n    directives = {}\n    for part in policy.split(';'):\n        tokens = part.strip().split()\n        if tokens:\n            directives[tokens[0].lower()] = tokens[1:]\n    issues = []\n    all_vals = [v for vals in directives.values() for v in vals]\n    if \"'unsafe-inline'\" in all_vals:\n        issues.append('unsafe_inline')\n    if \"'unsafe-eval'\" in all_vals:\n        issues.append('unsafe_eval')\n    if '*' in all_vals:\n        issues.append('wildcard_source')\n    if directives.get('object-src') != [\"'none'\"]:\n        issues.append('missing_object_src_none')\n    return sorted(issues)\n",
+    "desc": "<p><strong>Задание:</strong> Исправьте функцию <code>sanitize_url(url: str) -> str</code>: разрешены только схемы <code>http://</code>, <code>https://</code> и относительные пути, начинающиеся с <code>/</code> (иначе верните <code>'#'</code>). Сейчас функция пропускает <code>javascript:alert(1)</code> и <code>data:text/html,...</code>.</p>",
+    "initialCode": "import html\n\nimport json\n\ndef sanitize_url(url: str) -> str:\n    return url.strip()",
+    "solution": "import html\n\nimport json\n\nfrom urllib.parse import urlparse\n\ndef sanitize_url(url: str) -> str:\n    cleaned = url.strip()\n    if not cleaned:\n        return '#'\n    if cleaned.startswith('/') and not cleaned.startswith('//'):\n        return cleaned\n    parsed = urlparse(cleaned)\n    if parsed.scheme.lower() in ('http', 'https') and parsed.netloc:\n        return cleaned\n    return '#'",
+    "hint": "Шаг 1: Обрежьте пробелы по краям через strip().\n\nШаг 2: Проверьте префикс в нижнем регистре: разрешены только http://, https:// и / (но не //).\n\nШаг 3: Для всех остальных URL верните '#'.",
+    "tests": "assert sanitize_url('  javascript:alert(1)  ') == '#'\nassert sanitize_url('DATA:text/html,<script>') == '#'\nassert sanitize_url('https://example.com/a?x=1') == 'https://example.com/a?x=1'\nassert sanitize_url('/profile') == '/profile'",
+    "code": "import html\n\nimport json\n\nfrom urllib.parse import urlparse\n\ndef sanitize_url(url: str) -> str:\n    cleaned = url.strip()\n    if not cleaned:\n        return '#'\n    if cleaned.startswith('/') and not cleaned.startswith('//'):\n        return cleaned\n    parsed = urlparse(cleaned)\n    if parsed.scheme.lower() in ('http', 'https') and parsed.netloc:\n        return cleaned\n    return '#'",
+    "skillId": "2.4.2",
+    "noteId": "К-106",
+    "taskType": "debug",
+    "aspects": [
+      "xss_prevention",
+      "context_escaping",
+      "url_sanitization"
+    ],
+    "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
+    "examples": []
+  },
+  {
+    "id": 2029,
+    "title": "Безопасная сериализация JSON для вставки в тег <script>",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Исправьте функцию <code>safe_json_for_script(data: dict) -> str</code>, чтобы она экранировала символы <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> как <code>\\u003c</code>, <code>\\u003e</code>, <code>\\u0026</code> и не позволяла закрыть тег <code>&lt;/script&gt;</code>.</p>",
+    "initialCode": "import json\n\ndef safe_json_for_script(data: dict) -> str:\n    return json.dumps(data)",
+    "solution": "import json\n\n\ndef safe_json_for_script(data: dict) -> str:\n    raw = json.dumps(data, ensure_ascii=False)\n    return raw.replace('&', '\\\\u0026').replace('<', '\\\\u003c').replace('>', '\\\\u003e')",
+    "hint": "Шаг 1: Сериализуйте словарь через json.dumps(data).\n\nШаг 2: Замените <, > и & на их unicode-escape последовательности \\u003c, \\u003e, \\u0026.",
+    "tests": "sj = safe_json_for_script({'bio': '</script><script>alert(1)</script>'})\nassert '</script>' not in sj and '\\\\u003c/script\\\\u003e' in sj",
+    "code": "import json\n\n\ndef safe_json_for_script(data: dict) -> str:\n    raw = json.dumps(data, ensure_ascii=False)\n    return raw.replace('&', '\\\\u0026').replace('<', '\\\\u003c').replace('>', '\\\\u003e')",
+    "skillId": "2.4.2",
+    "noteId": "К-106",
+    "taskType": "debug",
+    "aspects": [
+      "xss_prevention",
+      "context_escaping",
+      "url_sanitization"
+    ],
+    "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
+    "examples": []
+  },
+  {
+    "id": 444,
+    "title": "Генератор строгого заголовка Content-Security-Policy",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str</code>, которая формирует политику <code>default-src 'self'; script-src 'self' 'nonce-{nonce}' ...; object-src 'none'; base-uri 'self'</code>.</p>",
+    "initialCode": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    pass",
+    "solution": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    scripts = [\"'self'\", f\"'nonce-{nonce}'\"]\n    if cdn_hosts:\n        scripts.extend(cdn_hosts)\n    return f\"default-src 'self'; script-src {' '.join(scripts)}; object-src 'none'; base-uri 'self'\"",
+    "hint": "Шаг 1: Сформируйте список источников для script-src: 'self', 'nonce-{nonce}' и переданные cdn_hosts.\n\nШаг 2: Соберите директивы default-src, script-src, object-src 'none' и base-uri 'self' через '; '.",
+    "tests": "csp = build_strict_csp('rnd123', ['https://cdn.test'])\nassert \"'nonce-rnd123'\" in csp and \"object-src 'none'\" in csp and 'https://cdn.test' in csp",
+    "code": "def build_strict_csp(nonce: str, cdn_hosts: list[str] | None = None) -> str:\n    scripts = [\"'self'\", f\"'nonce-{nonce}'\"]\n    if cdn_hosts:\n        scripts.extend(cdn_hosts)\n    return f\"default-src 'self'; script-src {' '.join(scripts)}; object-src 'none'; base-uri 'self'\"",
     "skillId": "2.4.2",
     "noteId": "К-106",
     "taskType": "optimize",
@@ -1905,14 +1948,30 @@
       "nonce"
     ],
     "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "bad_csp = \"default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval'\"",
-        "input": "audit_csp(bad_csp)",
-        "output": "['missing_object_src_none', 'unsafe_eval', 'unsafe_inline', 'wildcard_source']"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2030,
+    "title": "Аудитор небезопасных директив Content-Security-Policy",
+    "level": 4,
+    "tier": "🦊 Уровень 4",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>audit_csp(policy: str) -> list[str]</code>, которая находит опасные практики в политике CSP и возвращает отсортированный список проблем: <code>'unsafe_inline'</code>, <code>'unsafe_eval'</code>, <code>'wildcard_source'</code> (источник <code>*</code>), <code>'missing_object_src_none'</code>.</p>",
+    "initialCode": "def audit_csp(policy: str) -> list[str]:\n    pass",
+    "solution": "def audit_csp(policy: str) -> list[str]:\n    directives = {}\n    for part in policy.split(';'):\n        tokens = part.strip().split()\n        if tokens:\n            directives[tokens[0].lower()] = tokens[1:]\n    issues = []\n    all_vals = [v for vals in directives.values() for v in vals]\n    if \"'unsafe-inline'\" in all_vals:\n        issues.append('unsafe_inline')\n    if \"'unsafe-eval'\" in all_vals:\n        issues.append('unsafe_eval')\n    if '*' in all_vals:\n        issues.append('wildcard_source')\n    if directives.get('object-src') != [\"'none'\"]:\n        issues.append('missing_object_src_none')\n    return sorted(issues)",
+    "hint": "Шаг 1: Проверьте наличие 'unsafe-inline', 'unsafe-eval' и отдельного токена *.\n\nШаг 2: Проверьте, что в политике явно задано object-src 'none'.\n\nШаг 3: Верните отсортированный список найденных нарушений.",
+    "tests": "bad_csp = \"default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval'\"\nassert audit_csp(bad_csp) == ['missing_object_src_none', 'unsafe_eval', 'unsafe_inline', 'wildcard_source']\nassert audit_csp(\"default-src 'self'; object-src 'none'\") == []",
+    "code": "def audit_csp(policy: str) -> list[str]:\n    directives = {}\n    for part in policy.split(';'):\n        tokens = part.strip().split()\n        if tokens:\n            directives[tokens[0].lower()] = tokens[1:]\n    issues = []\n    all_vals = [v for vals in directives.values() for v in vals]\n    if \"'unsafe-inline'\" in all_vals:\n        issues.append('unsafe_inline')\n    if \"'unsafe-eval'\" in all_vals:\n        issues.append('unsafe_eval')\n    if '*' in all_vals:\n        issues.append('wildcard_source')\n    if directives.get('object-src') != [\"'none'\"]:\n        issues.append('missing_object_src_none')\n    return sorted(issues)",
+    "skillId": "2.4.2",
+    "noteId": "К-106",
+    "taskType": "optimize",
+    "aspects": [
+      "csp",
+      "xss_defense_in_depth",
+      "nonce"
+    ],
+    "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
+    "examples": []
   },
   {
     "id": 445,
@@ -1947,16 +2006,16 @@
   },
   {
     "id": 446,
-    "title": "Защита от Second-Order SQLi и инъекций в LIKE / IN на sqlite3",
+    "title": "Экранирование спецсимволов в SQL LIKE на sqlite3",
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте безопасные функции на <code>sqlite3</code>: <code>search_by_prefix(conn, prefix: str) -> list[str]</code> (экранирование спецсимволов <code>%</code>, <code>_</code> и <code>\\</code> в <code>LIKE ... ESCAPE '\\'</code>), <code>find_by_ids(conn, ids: list[int]) -> list[str]</code> (безопасный <code>IN (?, ...)</code> с возвратом <code>[]</code> при пустом списке) и <code>clone_user_note_safe(conn, username: str) -> int</code>, устраняющую Second-Order SQL-инъекцию при чтении сохранённого в БД имени пользователя.</p>",
-    "initialCode": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    pass\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    pass\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    pass\n",
-    "solution": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    escaped = prefix.replace('\\\\', '\\\\\\\\').replace('%', '\\\\%').replace('_', '\\\\_')\n    rows = conn.execute(\n        \"SELECT username FROM users WHERE username LIKE ? ESCAPE '\\\\' ORDER BY id\",\n        (escaped + '%',),\n    ).fetchall()\n    return [r[0] for r in rows]\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    if not ids:\n        return []\n    placeholders = ','.join('?' for _ in ids)\n    rows = conn.execute(\n        f'SELECT username FROM users WHERE id IN ({placeholders}) ORDER BY id',\n        tuple(ids),\n    ).fetchall()\n    return [r[0] for r in rows]\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    row = conn.execute('SELECT username FROM users WHERE id = ?', (user_id,)).fetchone()\n    if not row:\n        return 0\n    stored_name = row[0]\n    cur = conn.execute('INSERT INTO audit_log (username) VALUES (?)', (stored_name,))\n    return cur.rowcount\n",
-    "hint": "Шаг 1: В операторе LIKE символы % и _ являются масками — экранируйте их (и сам символ \\) и укажите ESCAPE '\\' в запросе.\n\nШаг 2: Для IN (...) динамически генерируйте ровно len(ids) знаков ?, а сами значения передавайте кортежем; пустой список обрабатывайте сразу без запроса.\n\nШаг 3: При Second-Order SQLi данные, ранее попавшие в БД, всё равно считаются недоверенными и должны передаваться в последующие SQL-запросы только через параметры ?.",
-    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.execute('CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [\n    (1, '100%_admin'),\n    (2, '1000_user'),\n    (3, \"evil'); DROP TABLE audit_log;--\"),\n])\nassert search_by_prefix(conn, '100%_') == ['100%_admin']\nassert find_by_ids(conn, []) == []\nassert find_by_ids(conn, [3, 1]) == ['100%_admin', \"evil'); DROP TABLE audit_log;--\"]\nassert clone_user_note_safe(conn, 3) == 1\nassert conn.execute('SELECT username FROM audit_log').fetchone()[0] == \"evil'); DROP TABLE audit_log;--\"\n",
-    "code": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    escaped = prefix.replace('\\\\', '\\\\\\\\').replace('%', '\\\\%').replace('_', '\\\\_')\n    rows = conn.execute(\n        \"SELECT username FROM users WHERE username LIKE ? ESCAPE '\\\\' ORDER BY id\",\n        (escaped + '%',),\n    ).fetchall()\n    return [r[0] for r in rows]\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    if not ids:\n        return []\n    placeholders = ','.join('?' for _ in ids)\n    rows = conn.execute(\n        f'SELECT username FROM users WHERE id IN ({placeholders}) ORDER BY id',\n        tuple(ids),\n    ).fetchall()\n    return [r[0] for r in rows]\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    row = conn.execute('SELECT username FROM users WHERE id = ?', (user_id,)).fetchone()\n    if not row:\n        return 0\n    stored_name = row[0]\n    cur = conn.execute('INSERT INTO audit_log (username) VALUES (?)', (stored_name,))\n    return cur.rowcount\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>search_by_prefix(conn, prefix: str) -> list[str]</code>, которая ищет пользователей по префиксу имени в таблице <code>users(id, username)</code> с корректным экранированием спецсимволов <code>%</code>, <code>_</code> и <code>\\</code> в выражении <code>LIKE ? ESCAPE '\\'</code>.</p>",
+    "initialCode": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    pass",
+    "solution": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    escaped = prefix.replace('\\\\', '\\\\\\\\').replace('%', '\\\\%').replace('_', '\\\\_')\n    rows = conn.execute(\n        \"SELECT username FROM users WHERE username LIKE ? ESCAPE '\\\\' ORDER BY id\",\n        (escaped + '%',),\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "hint": "Шаг 1: Заэкранируйте в prefix сначала \\, затем % и _.\n\nШаг 2: Выполните параметризованный запрос с LIKE ? ESCAPE '\\' и шаблоном escaped + '%'.",
+    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, '100%_admin'), (2, '1000_user')])\nassert search_by_prefix(conn, '100%_') == ['100%_admin']",
+    "code": "import sqlite3\n\ndef search_by_prefix(conn: sqlite3.Connection, prefix: str) -> list[str]:\n    escaped = prefix.replace('\\\\', '\\\\\\\\').replace('%', '\\\\%').replace('_', '\\\\_')\n    rows = conn.execute(\n        \"SELECT username FROM users WHERE username LIKE ? ESCAPE '\\\\' ORDER BY id\",\n        (escaped + '%',),\n    ).fetchall()\n    return [r[0] for r in rows]",
     "skillId": "2.4.2",
     "noteId": "К-107",
     "taskType": "edge",
@@ -1967,26 +2026,55 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "search_by_prefix(conn, '100%_')",
-        "output": "['100%_admin']"
-      },
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "find_by_ids(conn, [3, 1])",
-        "output": "['100%_admin', \"evil'); DROP TABLE audit_log;--\"]"
-      },
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "clone_user_note_safe(conn, 3)",
-        "output": "1"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2031,
+    "title": "Безопасная параметризация списка для SQL IN на sqlite3",
+    "level": 5,
+    "tier": "🦅 Уровень 5",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>find_by_ids(conn, ids: list[int]) -> list[str]</code>, которая возвращает имена пользователей из <code>users(id, username)</code> (отсортированные по <code>id</code>) через безопасные плейсхолдеры <code>IN (?, ...)</code> и возвращает <code>[]</code> при пустом списке.</p>",
+    "initialCode": "import sqlite3\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    pass",
+    "solution": "import sqlite3\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    if not ids:\n        return []\n    placeholders = ','.join('?' for _ in ids)\n    rows = conn.execute(\n        f'SELECT username FROM users WHERE id IN ({placeholders}) ORDER BY id',\n        tuple(ids),\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "hint": "Шаг 1: Если список ids пуст, сразу верните [].\n\nШаг 2: Сгенерируйте строку плейсхолдеров ', '.join('?' for _ in ids) и передайте tuple(ids) параметром.",
+    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, '100%_admin'), (2, '1000_user'), (3, 'bob')])\nassert find_by_ids(conn, []) == []\nassert find_by_ids(conn, [3, 1]) == ['100%_admin', 'bob']",
+    "code": "import sqlite3\n\ndef find_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[str]:\n    if not ids:\n        return []\n    placeholders = ','.join('?' for _ in ids)\n    rows = conn.execute(\n        f'SELECT username FROM users WHERE id IN ({placeholders}) ORDER BY id',\n        tuple(ids),\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "skillId": "2.4.2",
+    "noteId": "К-107",
+    "taskType": "edge",
+    "aspects": [
+      "second_order_sqli",
+      "like_escaping",
+      "in_clause",
+      "sqlite3"
+    ],
+    "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
+    "examples": []
+  },
+  {
+    "id": 2032,
+    "title": "Защита от Second-Order SQL-инъекции в sqlite3",
+    "level": 5,
+    "tier": "🦅 Уровень 5",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>clone_user_note_safe(conn, user_id: int) -> int</code>, которая читает <code>username</code> из таблицы <code>users</code> и безопасно записывает его в <code>audit_log(username)</code> без уязвимости Second-Order SQLi, возвращая число вставленных строк.</p>",
+    "initialCode": "import sqlite3\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    pass",
+    "solution": "import sqlite3\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    row = conn.execute('SELECT username FROM users WHERE id = ?', (user_id,)).fetchone()\n    if not row:\n        return 0\n    stored_name = row[0]\n    cur = conn.execute('INSERT INTO audit_log (username) VALUES (?)', (stored_name,))\n    return cur.rowcount",
+    "hint": "Шаг 1: Прочитайте username параметризованным SELECT.\n\nШаг 2: Вставьте полученную строку в audit_log тоже через плейсхолдер ?, а не f-строкой.",
+    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.execute('CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT)')\nconn.execute('INSERT INTO users VALUES (?, ?)', (3, \"evil'); DROP TABLE audit_log;--\"))\nassert clone_user_note_safe(conn, 3) == 1\nassert conn.execute('SELECT username FROM audit_log').fetchone()[0] == \"evil'); DROP TABLE audit_log;--\"",
+    "code": "import sqlite3\n\ndef clone_user_note_safe(conn: sqlite3.Connection, user_id: int) -> int:\n    row = conn.execute('SELECT username FROM users WHERE id = ?', (user_id,)).fetchone()\n    if not row:\n        return 0\n    stored_name = row[0]\n    cur = conn.execute('INSERT INTO audit_log (username) VALUES (?)', (stored_name,))\n    return cur.rowcount",
+    "skillId": "2.4.2",
+    "noteId": "К-107",
+    "taskType": "edge",
+    "aspects": [
+      "second_order_sqli",
+      "like_escaping",
+      "in_clause",
+      "sqlite3"
+    ],
+    "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
+    "examples": []
   },
   {
     "id": 447,

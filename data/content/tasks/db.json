@@ -3210,12 +3210,12 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте две функции для проверки уровней изоляции транзакций:</p><ul><li><code>is_anomaly_possible(engine: str, level: str, anomaly: str) -&gt; bool</code> — возвращает <code>True</code>, если аномалия возможна на данном уровне в указанном движке, и <code>False</code>, если предотвращена;</li><li><code>recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -&gt; str</code> — подбирает минимально достаточный уровень изоляции в PostgreSQL.</li></ul><p class='meta'>Допустимые значения аргументов: <code>engine</code> — <code>'sql_standard'</code>, <code>'postgres_mvcc'</code>; <code>level</code> — <code>'READ UNCOMMITTED'</code>, <code>'READ COMMITTED'</code>, <code>'REPEATABLE READ'</code>, <code>'SERIALIZABLE'</code>; <code>anomaly</code> — <code>'dirty_read'</code>, <code>'non_repeatable_read'</code>, <code>'phantom_read'</code>, <code>'write_skew'</code>.</p>",
-    "initialCode": "def is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    pass\n\ndef recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    pass\n",
-    "solution": "_MATRIX = {\n    'sql_standard': {\n        'READ UNCOMMITTED': {'dirty_read': True, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': True, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n    'postgres_mvcc': {\n        'READ UNCOMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n}\n\ndef is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    if engine not in _MATRIX:\n        raise ValueError(f'Неизвестный движок: {engine}')\n    if level not in _MATRIX[engine]:\n        raise ValueError(f'Неизвестный уровень изоляции: {level}')\n    if anomaly not in _MATRIX[engine][level]:\n        raise ValueError(f'Неизвестная аномалия: {anomaly}')\n    return _MATRIX[engine][level][anomaly]\n\ndef recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    if need_no_write_skew:\n        return 'SERIALIZABLE'\n    if need_repeatable_reads:\n        return 'REPEATABLE READ'\n    return 'READ COMMITTED'\n",
-    "hint": "Шаг 1: По стандарту SQL-92 на READ UNCOMMITTED возможны все аномалии, на READ COMMITTED запрещён только dirty_read, на REPEATABLE READ остаётся phantom_read.\n\nШаг 2: В PostgreSQL (MVCC / Snapshot Isolation) грязное чтение невозможно даже на READ UNCOMMITTED — оно работает как READ COMMITTED.\n\nШаг 3: В PostgreSQL на REPEATABLE READ снимок фиксируется на всю транзакцию, поэтому phantom_read уже невозможен, но всё ещё возможен write_skew (аномалия перекоса записи).\n\nШаг 4: Для полной защиты от write_skew минимально необходим уровень SERIALIZABLE.",
-    "tests": "assert is_anomaly_possible('sql_standard', 'READ UNCOMMITTED', 'dirty_read') is True, 'В стандарте SQL на Read Uncommitted возможно грязное чтение'\nassert is_anomaly_possible('postgres_mvcc', 'READ UNCOMMITTED', 'dirty_read') is False, 'В PostgreSQL MVCC грязное чтение невозможно ни на одном уровне'\nassert is_anomaly_possible('sql_standard', 'REPEATABLE READ', 'phantom_read') is True, 'В стандарте SQL на Repeatable Read возможны фантомы'\nassert is_anomaly_possible('postgres_mvcc', 'REPEATABLE READ', 'phantom_read') is False, 'В PostgreSQL Snapshot Isolation защищает от фантомов уже на Repeatable Read'\nassert is_anomaly_possible('postgres_mvcc', 'REPEATABLE READ', 'write_skew') is True, 'На Repeatable Read в PostgreSQL возможен Write Skew'\nassert is_anomaly_possible('postgres_mvcc', 'SERIALIZABLE', 'write_skew') is False, 'Только Serializable (SSI) предотвращает Write Skew'\nassert recommend_isolation(False, False) == 'READ COMMITTED', 'Базовый уровень по умолчанию — READ COMMITTED'\nassert recommend_isolation(False, True) == 'REPEATABLE READ', 'Для повторяемого чтения достаточно REPEATABLE READ'\nassert recommend_isolation(True, True) == 'SERIALIZABLE', 'От Write Skew спасает только SERIALIZABLE'\n",
-    "code": "_MATRIX = {\n    'sql_standard': {\n        'READ UNCOMMITTED': {'dirty_read': True, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': True, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n    'postgres_mvcc': {\n        'READ UNCOMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n}\n\ndef is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    if engine not in _MATRIX:\n        raise ValueError(f'Неизвестный движок: {engine}')\n    if level not in _MATRIX[engine]:\n        raise ValueError(f'Неизвестный уровень изоляции: {level}')\n    if anomaly not in _MATRIX[engine][level]:\n        raise ValueError(f'Неизвестная аномалия: {anomaly}')\n    return _MATRIX[engine][level][anomaly]\n\ndef recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    if need_no_write_skew:\n        return 'SERIALIZABLE'\n    if need_repeatable_reads:\n        return 'REPEATABLE READ'\n    return 'READ COMMITTED'\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>is_anomaly_possible(engine: str, level: str, anomaly: str) -&gt; bool</code>, которая возвращает <code>True</code>, если аномалия возможна на данном уровне изоляции в указанном движке, и <code>False</code>, если предотвращена.</p><p class='meta'>Допустимые значения: <code>engine</code> – <code>'sql_standard'</code>, <code>'postgres_mvcc'</code>; <code>level</code> – <code>'READ UNCOMMITTED'</code>, <code>'READ COMMITTED'</code>, <code>'REPEATABLE READ'</code>, <code>'SERIALIZABLE'</code>; <code>anomaly</code> – <code>'dirty_read'</code>, <code>'non_repeatable_read'</code>, <code>'phantom_read'</code>, <code>'write_skew'</code>.</p>",
+    "initialCode": "def is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    pass",
+    "solution": "_MATRIX = {\n    'sql_standard': {\n        'READ UNCOMMITTED': {'dirty_read': True, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': True, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n    'postgres_mvcc': {\n        'READ UNCOMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n}\n\ndef is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    if engine not in _MATRIX:\n        raise ValueError(f'Неизвестный движок: {engine}')\n    if level not in _MATRIX[engine]:\n        raise ValueError(f'Неизвестный уровень изоляции: {level}')\n    if anomaly not in _MATRIX[engine][level]:\n        raise ValueError(f'Неизвестная аномалия: {anomaly}')\n    return _MATRIX[engine][level][anomaly]",
+    "hint": "Шаг 1: Задайте таблицу допустимости аномалий для sql_standard и postgres_mvcc.\n\nШаг 2: Проверьте входные параметры и верните булево значение из матрицы.",
+    "tests": "assert is_anomaly_possible('sql_standard', 'READ UNCOMMITTED', 'dirty_read') is True, 'В стандарте SQL на Read Uncommitted возможно грязное чтение'\nassert is_anomaly_possible('postgres_mvcc', 'READ UNCOMMITTED', 'dirty_read') is False, 'В PostgreSQL MVCC грязное чтение невозможно ни на одном уровне'\nassert is_anomaly_possible('sql_standard', 'REPEATABLE READ', 'phantom_read') is True, 'В стандарте SQL на Repeatable Read возможны фантомы'\nassert is_anomaly_possible('postgres_mvcc', 'REPEATABLE READ', 'phantom_read') is False, 'В PostgreSQL Snapshot Isolation защищает от фантомов уже на Repeatable Read'\nassert is_anomaly_possible('postgres_mvcc', 'REPEATABLE READ', 'write_skew') is True, 'На Repeatable Read в PostgreSQL возможен Write Skew'\nassert is_anomaly_possible('postgres_mvcc', 'SERIALIZABLE', 'write_skew') is False, 'Только Serializable (SSI) предотвращает Write Skew'",
+    "code": "_MATRIX = {\n    'sql_standard': {\n        'READ UNCOMMITTED': {'dirty_read': True, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': True, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n    'postgres_mvcc': {\n        'READ UNCOMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'READ COMMITTED': {'dirty_read': False, 'non_repeatable_read': True, 'phantom_read': True, 'write_skew': True},\n        'REPEATABLE READ': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': True},\n        'SERIALIZABLE': {'dirty_read': False, 'non_repeatable_read': False, 'phantom_read': False, 'write_skew': False},\n    },\n}\n\ndef is_anomaly_possible(engine: str, level: str, anomaly: str) -> bool:\n    if engine not in _MATRIX:\n        raise ValueError(f'Неизвестный движок: {engine}')\n    if level not in _MATRIX[engine]:\n        raise ValueError(f'Неизвестный уровень изоляции: {level}')\n    if anomaly not in _MATRIX[engine][level]:\n        raise ValueError(f'Неизвестная аномалия: {anomaly}')\n    return _MATRIX[engine][level][anomaly]",
     "skillId": "5.4.1",
     "noteId": "К-139",
     "taskType": "edge",
@@ -3226,20 +3226,37 @@
       "Выбор минимально достаточного уровня изоляции"
     ],
     "explanation": "Частая ловушка на собеседованиях — цитировать таблицу стандарта SQL-92, забывая, что в реальной СУБД (PostgreSQL) реализация на базе MVCC ведёт себя иначе: на Read Uncommitted нет грязного чтения, а на Repeatable Read уже нет фантомов, но остаётся тонкая аномалия Write Skew (когда две транзакции читают пересекающиеся данные и меняют непересекающиеся строки, нарушая общий инвариант). На собеседовании могут спросить: как работает Serializable Snapshot Isolation (SSI) в PostgreSQL и почему при ошибке 40001 транзакцию нужно повторять.",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "is_anomaly_possible('sql_standard', 'READ UNCOMMITTED', 'dirty_read')",
-        "output": "True"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "recommend_isolation(False, False)",
-        "output": "'READ COMMITTED'"
-      }
+    "examples": [],
+    "socraticSteps": [
+      "Какие аномалии допускает классический стандарт SQL-92 на каждом из четырёх уровней изоляции?",
+      "Как в PostgreSQL (MVCC) на самом деле ведёт себя `READ UNCOMMITTED` — возможно ли там грязное чтение (`dirty_read`)?",
+      "Защищает ли `REPEATABLE READ` (Snapshot Isolation) в PostgreSQL от фантомных чтений (`phantom_read`), и какая аномалия на нём всё ещё остаётся?",
+      "Задайте матрицу для `sql_standard` и `postgres_mvcc`; в `recommend_isolation` возвращайте `'SERIALIZABLE'` при `need_no_write_skew`, иначе `'REPEATABLE READ'` при `need_repeatable_reads`, иначе `'READ COMMITTED'`."
+    ]
+  },
+  {
+    "id": 2010,
+    "title": "Подбор минимального уровня изоляции транзакций в PostgreSQL",
+    "level": 5,
+    "tier": "🦅 Уровень 5",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -&gt; str</code>, которая подбирает минимально достаточный уровень изоляции в PostgreSQL (<code>'READ COMMITTED'</code>, <code>'REPEATABLE READ'</code> или <code>'SERIALIZABLE'</code>).</p>",
+    "initialCode": "def recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    pass",
+    "solution": "def recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    if need_no_write_skew:\n        return 'SERIALIZABLE'\n    if need_repeatable_reads:\n        return 'REPEATABLE READ'\n    return 'READ COMMITTED'",
+    "hint": "Шаг 1: Если требуется защита от Write Skew – нужен SERIALIZABLE.\n\nШаг 2: Иначе если нужно повторяемое чтение – достаточно REPEATABLE READ, иначе READ COMMITTED.",
+    "tests": "assert recommend_isolation(False, False) == 'READ COMMITTED', 'Базовый уровень по умолчанию — READ COMMITTED'\nassert recommend_isolation(False, True) == 'REPEATABLE READ', 'Для повторяемого чтения достаточно REPEATABLE READ'\nassert recommend_isolation(True, True) == 'SERIALIZABLE', 'От Write Skew спасает только SERIALIZABLE'",
+    "code": "def recommend_isolation(need_no_write_skew: bool, need_repeatable_reads: bool) -> str:\n    if need_no_write_skew:\n        return 'SERIALIZABLE'\n    if need_repeatable_reads:\n        return 'REPEATABLE READ'\n    return 'READ COMMITTED'",
+    "skillId": "5.4.1",
+    "noteId": "К-139",
+    "taskType": "edge",
+    "aspects": [
+      "Отличие матрицы стандарта SQL-92 от PostgreSQL MVCC",
+      "Феномен Write Skew на уровне Snapshot Isolation (Repeatable Read)",
+      "Отсутствие Dirty Read и Phantom Read в PostgreSQL Repeatable Read",
+      "Выбор минимально достаточного уровня изоляции"
     ],
+    "explanation": "Частая ловушка на собеседованиях — цитировать таблицу стандарта SQL-92, забывая, что в реальной СУБД (PostgreSQL) реализация на базе MVCC ведёт себя иначе: на Read Uncommitted нет грязного чтения, а на Repeatable Read уже нет фантомов, но остаётся тонкая аномалия Write Skew (когда две транзакции читают пересекающиеся данные и меняют непересекающиеся строки, нарушая общий инвариант). На собеседовании могут спросить: как работает Serializable Snapshot Isolation (SSI) в PostgreSQL и почему при ошибке 40001 транзакцию нужно повторять.",
+    "examples": [],
     "socraticSteps": [
       "Какие аномалии допускает классический стандарт SQL-92 на каждом из четырёх уровней изоляции?",
       "Как в PostgreSQL (MVCC) на самом деле ведёт себя `READ UNCOMMITTED` — возможно ли там грязное чтение (`dirty_read`)?",
@@ -4207,16 +4224,16 @@
   },
   {
     "id": 579,
-    "title": "Выполните фильтрацию и разворачивание JSON-массивов в sqlite3",
+    "title": "Фильтрация по вложенному полю JSON через json_extract в sqlite3",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>В таблице <code>catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)</code> колонка <code>attrs</code> хранит JSON вида <code>{\"brand\": \"Acme\", \"tags\": [\"ssd\", \"sale\"], \"specs\": {\"ram\": 16}}</code>.</p><p>Реализуйте 3 функции поверх <code>sqlite3.Connection</code>:</p><ol><li><code>find_by_min_ram(conn, min_ram: int) -&gt; list[str]</code> — возвращает отсортированные <code>title</code> товаров, у которых <code>specs.ram &gt;= min_ram</code> (через <code>json_extract</code>).</li><li><code>revenue_by_tag(conn) -&gt; dict[str, float]</code> — разворачивает массив <code>$.tags</code> через <code>json_each(attrs, '$.tags')</code> и суммирует <code>price</code> по каждому тегу.</li><li><code>apply_discount_flag(conn, item_id: int, discounted: bool)</code> — обновляет JSON-поле <code>$.discounted</code> через <code>json_set(attrs, '$.discounted', json(?))</code> (передавая <code>'true'</code> или <code>'false'</code>).</li></ol>",
-    "initialCode": "import json\nimport sqlite3\n\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    pass\n\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    pass\n\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    pass\n",
-    "solution": "import json\nimport sqlite3\n\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    rows = conn.execute(\n        \"SELECT title FROM catalog_items \"\n        \"WHERE CAST(json_extract(attrs, '$.specs.ram') AS INTEGER) >= ? \"\n        \"ORDER BY title\",\n        (min_ram,),\n    ).fetchall()\n    return [r[0] for r in rows]\n\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    rows = conn.execute(\n        \"SELECT j.value, SUM(c.price) \"\n        \"FROM catalog_items c, json_each(c.attrs, '$.tags') j \"\n        \"GROUP BY j.value\"\n    ).fetchall()\n    return {tag: float(total) for tag, total in rows}\n\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    flag_json = 'true' if discounted else 'false'\n    conn.execute(\n        \"UPDATE catalog_items SET attrs = json_set(attrs, '$.discounted', json(?)) WHERE id = ?\",\n        (flag_json, item_id),\n    )\n    conn.commit()\n",
-    "hint": "Шаг 1: В `find_by_min_ram` используйте `json_extract(attrs, '$.specs.ram')` в `WHERE` и сортируйте по `title`.\nШаг 2: В `revenue_by_tag` соедините таблицу с `json_each(c.attrs, '$.tags') j` и сгруппируйте по `j.value`.\nШаг 3: В `apply_discount_flag` используйте `json_set(attrs, '$.discounted', json(?))`, передавая `'true'` или `'false'`, чтобы в JSON записался boolean, а не строка.",
-    "tests": "conn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)')\nconn.executemany(\n    'INSERT INTO catalog_items VALUES (?, ?, ?, ?)',\n    [\n        (1, 'UltraBook', 1000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'sale'], 'specs': {'ram': 16}})),\n        (2, 'MiniPC', 500.0, json.dumps({'brand': 'B', 'tags': ['desktop', 'sale'], 'specs': {'ram': 8}})),\n        (3, 'WorkStation', 2000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'pro'], 'specs': {'ram': 32}})),\n    ],\n)\n\nassert find_by_min_ram(conn, 16) == ['UltraBook', 'WorkStation']\nassert find_by_min_ram(conn, 64) == []\n\nrev = revenue_by_tag(conn)\nassert rev == {'laptop': 3000.0, 'sale': 1500.0, 'desktop': 500.0, 'pro': 2000.0}, f'Неверная агрегация по тегам: {rev}'\n\napply_discount_flag(conn, 1, True)\nraw_attrs = conn.execute('SELECT attrs FROM catalog_items WHERE id = 1').fetchone()[0]\nparsed = json.loads(raw_attrs)\nassert parsed['discounted'] is True, f'Ожидался boolean True в JSON, получено {parsed}'\napply_discount_flag(conn, 1, False)\nassert json.loads(conn.execute('SELECT attrs FROM catalog_items WHERE id = 1').fetchone()[0])['discounted'] is False\n",
-    "code": "import json\nimport sqlite3\n\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    rows = conn.execute(\n        \"SELECT title FROM catalog_items \"\n        \"WHERE CAST(json_extract(attrs, '$.specs.ram') AS INTEGER) >= ? \"\n        \"ORDER BY title\",\n        (min_ram,),\n    ).fetchall()\n    return [r[0] for r in rows]\n\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    rows = conn.execute(\n        \"SELECT j.value, SUM(c.price) \"\n        \"FROM catalog_items c, json_each(c.attrs, '$.tags') j \"\n        \"GROUP BY j.value\"\n    ).fetchall()\n    return {tag: float(total) for tag, total in rows}\n\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    flag_json = 'true' if discounted else 'false'\n    conn.execute(\n        \"UPDATE catalog_items SET attrs = json_set(attrs, '$.discounted', json(?)) WHERE id = ?\",\n        (flag_json, item_id),\n    )\n    conn.commit()\n",
+    "desc": "<p>В таблице <code>catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)</code> колонка <code>attrs</code> хранит JSON вида <code>{\"brand\": \"Acme\", \"tags\": [\"ssd\", \"sale\"], \"specs\": {\"ram\": 16}}</code>.</p><p><strong>Задание:</strong> Реализуйте <code>find_by_min_ram(conn, min_ram: int) -&gt; list[str]</code> – возвращает отсортированные <code>title</code> товаров, у которых <code>specs.ram &gt;= min_ram</code> (через <code>json_extract</code>).</p>",
+    "initialCode": "import sqlite3\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    pass",
+    "solution": "import sqlite3\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    rows = conn.execute(\n        \"SELECT title FROM catalog_items \"\n        \"WHERE CAST(json_extract(attrs, '$.specs.ram') AS INTEGER) >= ? \"\n        \"ORDER BY title\",\n        (min_ram,),\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "hint": "Шаг 1: Используйте json_extract(attrs, '$.specs.ram') >= ? в WHERE.\n\nШаг 2: Отсортируйте выборку по title.",
+    "tests": "import json, sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)')\nconn.executemany('INSERT INTO catalog_items VALUES (?, ?, ?, ?)', [\n    (1, 'UltraBook', 1000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'sale'], 'specs': {'ram': 16}})),\n    (2, 'MiniPC', 500.0, json.dumps({'brand': 'B', 'tags': ['desktop', 'sale'], 'specs': {'ram': 8}})),\n    (3, 'WorkStation', 2000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'pro'], 'specs': {'ram': 32}})),\n])\nassert find_by_min_ram(conn, 16) == ['UltraBook', 'WorkStation']\nassert find_by_min_ram(conn, 64) == []",
+    "code": "import sqlite3\n\ndef find_by_min_ram(conn: sqlite3.Connection, min_ram: int) -> list[str]:\n    rows = conn.execute(\n        \"SELECT title FROM catalog_items \"\n        \"WHERE CAST(json_extract(attrs, '$.specs.ram') AS INTEGER) >= ? \"\n        \"ORDER BY title\",\n        (min_ram,),\n    ).fetchall()\n    return [r[0] for r in rows]",
     "skillId": "5.5.3",
     "noteId": "К-148",
     "taskType": "build",
@@ -4227,33 +4244,68 @@
       "Сохранение корректного JSON-типа boolean при обновлении"
     ],
     "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "find_by_min_ram(conn, 16)",
-        "output": "['UltraBook', 'WorkStation']"
-      },
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "revenue_by_tag(conn)",
-        "output": "{'laptop': 3000.0, 'sale': 1500.0, 'desktop': 500.0, 'pro': 2000.0}"
-      }
-    ]
+    "examples": []
   },
   {
-    "id": 580,
-    "title": "Исправьте обработку JSON null, отсутствующих ключей и строковых чисел",
+    "id": 2011,
+    "title": "Разворачивание JSON-массивов через json_each в sqlite3",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>В таблице <code>user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)</code> хранятся JSON-настройки. В <code>initialCode</code> функции ломаются на трёх краевых случаях:</p><ol><li>В некоторых строках <code>payload</code> равен SQL <code>NULL</code>, а в других ключ <code>\"quota\"</code> имеет значение JSON <code>null</code> (<code>{\"quota\": null}</code>).</li><li>У части записей <code>\"quota\"</code> записан как строка <code>\"42\"</code> вместо числа <code>42</code> — нужно приводить числовые строки к <code>int</code>, отсекая мусор вроде <code>\"unlimited\"</code>.</li><li><code>get_users_with_missing_or_null_quota(conn)</code> должен вернуть отсортированный список <code>user_id</code> тех, у кого <code>payload IS NULL</code>, ключ <code>$.quota</code> отсутствует ИЛИ <code>json_type(payload, '$.quota') = 'null'</code>.</li></ol><p>Почините <code>sum_valid_quotas(conn) -&gt; int</code> и <code>get_users_with_missing_or_null_quota(conn) -&gt; list[int]</code>.</p>",
-    "initialCode": "import sqlite3\n\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_extract(payload, '$.quota') FROM user_settings\"\n    ).fetchall()\n    return sum(r[0] for r in rows if r[0] is not None)\n\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings WHERE json_extract(payload, '$.quota') IS NULL\"\n    ).fetchall()\n    return [r[0] for r in rows]\n",
-    "solution": "import sqlite3\n\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_type(payload, '$.quota'), json_extract(payload, '$.quota') \"\n        \"FROM user_settings WHERE payload IS NOT NULL\"\n    ).fetchall()\n    total = 0\n    for jtype, val in rows:\n        if jtype in ('integer', 'real'):\n            total += int(val)\n        elif jtype == 'text' and isinstance(val, str) and val.lstrip('-').isdigit():\n            total += int(val)\n    return total\n\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]\n",
-    "hint": "Шаг 1: Используйте `json_type(payload, '$.quota')`: для отсутствующего ключа она возвращает SQL `NULL`, а для `{\"quota\": null}` — строку `'null'`.\nШаг 2: В `sum_valid_quotas` суммируйте значения с типом `'integer'`/`'real'`, а строки `'text'` проверяйте на целое число перед `int(val)`.\nШаг 3: В `get_users_with_missing_or_null_quota` объедините три условия (`payload IS NULL`, `json_type IS NULL`, `json_type = 'null'`) и отсортируйте по `user_id`.",
-    "tests": "conn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')\nconn.executemany(\n    'INSERT INTO user_settings VALUES (?, ?)',\n    [\n        (1, '{\"quota\": 10}'),\n        (2, '{\"quota\": \"42\"}'),\n        (3, '{\"quota\": null}'),\n        (4, '{\"theme\": \"dark\"}'),\n        (5, None),\n        (6, '{\"quota\": \"unlimited\"}'),\n        (7, '{\"quota\": 0}'),\n    ],\n)\n\nassert sum_valid_quotas(conn) == 52, f'Ожидалась сумма 10+42+0=52, получено {sum_valid_quotas(conn)}'\nmissing = get_users_with_missing_or_null_quota(conn)\nassert missing == [3, 4, 5], f'Ожидались [3, 4, 5], получено {missing}'\nassert 7 not in missing, 'Нулевая квота (0) не считается отсутствующей'\nassert 6 not in missing, 'Строковая квота присутствует как ключ'\n\nconn.execute('INSERT INTO user_settings VALUES (?, ?)', (8, '{\"quota\": \"8\"}'))\nassert sum_valid_quotas(conn) == 60, 'Строковая квота \"8\" должна добавиться к сумме'\n",
-    "code": "import sqlite3\n\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_type(payload, '$.quota'), json_extract(payload, '$.quota') \"\n        \"FROM user_settings WHERE payload IS NOT NULL\"\n    ).fetchall()\n    total = 0\n    for jtype, val in rows:\n        if jtype in ('integer', 'real'):\n            total += int(val)\n        elif jtype == 'text' and isinstance(val, str) and val.lstrip('-').isdigit():\n            total += int(val)\n    return total\n\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]\n",
+    "desc": "<p>В таблице <code>catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)</code> колонка <code>attrs</code> хранит JSON с массивом <code>\"tags\"</code>.</p><p><strong>Задание:</strong> Реализуйте <code>revenue_by_tag(conn) -&gt; dict[str, float]</code> – разворачивает массив <code>$.tags</code> через <code>json_each(attrs, '$.tags')</code> и суммирует <code>price</code> по каждому тегу.</p>",
+    "initialCode": "import sqlite3\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    pass",
+    "solution": "import sqlite3\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    rows = conn.execute(\n        \"SELECT j.value, SUM(c.price) \"\n        \"FROM catalog_items c, json_each(c.attrs, '$.tags') j \"\n        \"GROUP BY j.value\"\n    ).fetchall()\n    return {tag: float(total) for tag, total in rows}",
+    "hint": "Шаг 1: Сделайте JOIN с json_each(attrs, '$.tags').\n\nШаг 2: Сгруппируйте по значению тега (value) и просуммируйте price.",
+    "tests": "import json, sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)')\nconn.executemany('INSERT INTO catalog_items VALUES (?, ?, ?, ?)', [\n    (1, 'UltraBook', 1000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'sale'], 'specs': {'ram': 16}})),\n    (2, 'MiniPC', 500.0, json.dumps({'brand': 'B', 'tags': ['desktop', 'sale'], 'specs': {'ram': 8}})),\n    (3, 'WorkStation', 2000.0, json.dumps({'brand': 'A', 'tags': ['laptop', 'pro'], 'specs': {'ram': 32}})),\n])\nrev = revenue_by_tag(conn)\nassert rev == {'laptop': 3000.0, 'sale': 1500.0, 'desktop': 500.0, 'pro': 2000.0}",
+    "code": "import sqlite3\n\ndef revenue_by_tag(conn: sqlite3.Connection) -> dict[str, float]:\n    rows = conn.execute(\n        \"SELECT j.value, SUM(c.price) \"\n        \"FROM catalog_items c, json_each(c.attrs, '$.tags') j \"\n        \"GROUP BY j.value\"\n    ).fetchall()\n    return {tag: float(total) for tag, total in rows}",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "build",
+    "aspects": [
+      "Извлечение вложенных путей через json_extract (аналог -> / ->>)",
+      "Разворачивание JSON-массивов через табличную функцию json_each",
+      "Точечная модификация JSON-документа через json_set",
+      "Сохранение корректного JSON-типа boolean при обновлении"
+    ],
+    "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
+    "examples": []
+  },
+  {
+    "id": 2012,
+    "title": "Точечное обновление JSON-поля через json_set в sqlite3",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>В таблице <code>catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)</code> колонка <code>attrs</code> хранит JSON.</p><p><strong>Задание:</strong> Реализуйте <code>apply_discount_flag(conn, item_id: int, discounted: bool)</code> – обновляет JSON-поле <code>$.discounted</code> через <code>json_set(attrs, '$.discounted', json(?))</code>, передавая <code>'true'</code> или <code>'false'</code>.</p>",
+    "initialCode": "import json\n\nimport sqlite3\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    pass",
+    "solution": "import json\n\nimport sqlite3\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    flag_json = 'true' if discounted else 'false'\n    conn.execute(\n        \"UPDATE catalog_items SET attrs = json_set(attrs, '$.discounted', json(?)) WHERE id = ?\",\n        (flag_json, item_id),\n    )\n    conn.commit()",
+    "hint": "Шаг 1: Используйте json_set(attrs, '$.discounted', json(?)) в UPDATE.\n\nШаг 2: Передайте 'true' или 'false' в зависимости от флага discounted.",
+    "tests": "import json, sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE catalog_items (id INTEGER PRIMARY KEY, title TEXT, price REAL, attrs TEXT)')\nconn.execute('INSERT INTO catalog_items VALUES (?, ?, ?, ?)', (1, 'UltraBook', 1000.0, json.dumps({'brand': 'A'})))\napply_discount_flag(conn, 1, True)\nassert json.loads(conn.execute('SELECT attrs FROM catalog_items WHERE id = 1').fetchone()[0])['discounted'] is True\napply_discount_flag(conn, 1, False)\nassert json.loads(conn.execute('SELECT attrs FROM catalog_items WHERE id = 1').fetchone()[0])['discounted'] is False",
+    "code": "import json\n\nimport sqlite3\n\ndef apply_discount_flag(conn: sqlite3.Connection, item_id: int, discounted: bool):\n    flag_json = 'true' if discounted else 'false'\n    conn.execute(\n        \"UPDATE catalog_items SET attrs = json_set(attrs, '$.discounted', json(?)) WHERE id = ?\",\n        (flag_json, item_id),\n    )\n    conn.commit()",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "build",
+    "aspects": [
+      "Извлечение вложенных путей через json_extract (аналог -> / ->>)",
+      "Разворачивание JSON-массивов через табличную функцию json_each",
+      "Точечная модификация JSON-документа через json_set",
+      "Сохранение корректного JSON-типа boolean при обновлении"
+    ],
+    "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
+    "examples": []
+  },
+  {
+    "id": 580,
+    "title": "Суммирование числовых и строковых значений JSON с фильтрацией мусора в sqlite3",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>В таблице <code>user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)</code> хранятся JSON-настройки. В части записей ключ <code>\"quota\"</code> записан строкой <code>\"42\"</code> или мусором вроде <code>\"unlimited\"</code>, либо равен <code>null</code>.</p><p><strong>Задание:</strong> Почините <code>sum_valid_quotas(conn) -&gt; int</code> так, чтобы числовые строки приводились к <code>int</code>, а нечисловые строки и <code>NULL</code> корректно отбрасывались.</p>",
+    "initialCode": "import sqlite3\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_extract(payload, '$.quota') FROM user_settings\"\n    ).fetchall()\n    return sum(r[0] for r in rows if r[0] is not None)",
+    "solution": "import sqlite3\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_type(payload, '$.quota'), json_extract(payload, '$.quota') \"\n        \"FROM user_settings WHERE payload IS NOT NULL\"\n    ).fetchall()\n    total = 0\n    for jtype, val in rows:\n        if jtype in ('integer', 'real'):\n            total += int(val)\n        elif jtype == 'text' and isinstance(val, str) and val.lstrip('-').isdigit():\n            total += int(val)\n    return total",
+    "hint": "Шаг 1: Проверьте тип извлечённого значения (int, bool исключаем, str парсим аккуратно).\n\nШаг 2: Просуммируйте только валидные целые значения.",
+    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')\nconn.executemany('INSERT INTO user_settings VALUES (?, ?)', [\n    (1, '{\"quota\": 10}'), (2, '{\"quota\": \"42\"}'), (3, '{\"quota\": null}'),\n    (4, '{\"theme\": \"dark\"}'), (5, None), (6, '{\"quota\": \"unlimited\"}'), (7, '{\"quota\": 0}'),\n])\nassert sum_valid_quotas(conn) == 52\nconn.execute('INSERT INTO user_settings VALUES (?, ?)', (8, '{\"quota\": \"8\"}'))\nassert sum_valid_quotas(conn) == 60",
+    "code": "import sqlite3\n\ndef sum_valid_quotas(conn: sqlite3.Connection) -> int:\n    rows = conn.execute(\n        \"SELECT json_type(payload, '$.quota'), json_extract(payload, '$.quota') \"\n        \"FROM user_settings WHERE payload IS NOT NULL\"\n    ).fetchall()\n    total = 0\n    for jtype, val in rows:\n        if jtype in ('integer', 'real'):\n            total += int(val)\n        elif jtype == 'text' and isinstance(val, str) and val.lstrip('-').isdigit():\n            total += int(val)\n    return total",
     "skillId": "5.5.3",
     "noteId": "К-148",
     "taskType": "debug",
@@ -4264,20 +4316,31 @@
       "Детерминированная сортировка результатов выборки"
     ],
     "explanation": "Смешение SQL `NULL` и JSON `null` — одна из самых частых ловушек при работе с JSON/JSONB. В PostgreSQL `'{\"a\": null}'::jsonb -> 'a' IS NULL` вернёт `FALSE` (это JSONB-значение `null`, а не SQL `NULL`), тогда как `->> 'a' IS NULL` вернёт `TRUE` в обоих случаях. Для точной диагностики используют `jsonb_typeof()`. Вопросы вдогонку: 1) Как в PostgreSQL отличить отсутствующий ключ от ключа со значением `null`? 2) Что вернёт `(payload->>'quota')::int`, если там строка `\"abc\"`? 3) Зачем нужна JSON Schema валидация при записи?",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "sum_valid_quotas(conn)",
-        "output": "52"
-      },
-      {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "get_users_with_missing_or_null_quota(conn)",
-        "output": "[3, 4, 5]"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2013,
+    "title": "Различение SQL NULL, JSON null и отсутствующего ключа в sqlite3",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>В таблице <code>user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)</code> хранятся JSON-настройки.</p><p><strong>Задание:</strong> Почините <code>get_users_with_missing_or_null_quota(conn) -&gt; list[int]</code> так, чтобы она возвращала отсортированный список <code>user_id</code> тех, у кого <code>payload IS NULL</code>, ключ <code>$.quota</code> отсутствует ИЛИ <code>json_type(payload, '$.quota') = 'null'</code>.</p>",
+    "initialCode": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings WHERE json_extract(payload, '$.quota') IS NULL\"\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "solution": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "hint": "Шаг 1: Используйте json_type(payload, '$.quota') IS NULL OR json_type(payload, '$.quota') = 'null'.\n\nШаг 2: Отсортируйте user_id по возрастанию.",
+    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')\nconn.executemany('INSERT INTO user_settings VALUES (?, ?)', [\n    (1, '{\"quota\": 10}'), (2, '{\"quota\": \"42\"}'), (3, '{\"quota\": null}'),\n    (4, '{\"theme\": \"dark\"}'), (5, None), (6, '{\"quota\": \"unlimited\"}'), (7, '{\"quota\": 0}'),\n])\nmissing = get_users_with_missing_or_null_quota(conn)\nassert missing == [3, 4, 5]\nassert 7 not in missing and 6 not in missing",
+    "code": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "debug",
+    "aspects": [
+      "Различение SQL NULL, отсутствующего ключа и JSON null через json_type",
+      "Безопасная нормализация строковых чисел в JSON-полях",
+      "Защита агрегаций от невалидных типов внутри полуструктурированных данных",
+      "Детерминированная сортировка результатов выборки"
+    ],
+    "explanation": "Смешение SQL `NULL` и JSON `null` — одна из самых частых ловушек при работе с JSON/JSONB. В PostgreSQL `'{\"a\": null}'::jsonb -> 'a' IS NULL` вернёт `FALSE` (это JSONB-значение `null`, а не SQL `NULL`), тогда как `->> 'a' IS NULL` вернёт `TRUE` в обоих случаях. Для точной диагностики используют `jsonb_typeof()`. Вопросы вдогонку: 1) Как в PostgreSQL отличить отсутствующий ключ от ключа со значением `null`? 2) Что вернёт `(payload->>'quota')::int`, если там строка `\"abc\"`? 3) Зачем нужна JSON Schema валидация при записи?",
+    "examples": []
   },
   {
     "id": 581,
@@ -4312,16 +4375,16 @@
   },
   {
     "id": 582,
-    "title": "Реализуйте эмулятор операторов PostgreSQL JSONB (@>, ?, ?|, ?&, ||, -)",
+    "title": "Эмулятор оператора PostgreSQL JSONB @> (вхождение поддокумента)",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте набор чистых функций на Python, эмулирующих ключевые операторы PostgreSQL <code>JSONB</code>:</p><ul><li><code>jsonb_contains(doc, sub) -&gt; bool</code> (оператор <code>@&gt;</code>): рекурсивная проверка вхождения: для словарей каждый ключ из <code>sub</code> присутствует в <code>doc</code> и его значение рекурсивно удовлетворяет <code>jsonb_contains</code>; для списков каждый элемент из <code>sub</code> содержится хотя бы в одном элементе <code>doc</code> (через <code>jsonb_contains</code>); для примитивов — точное равенство с учётом типа (<code>True != 1</code>).</li><li><code>jsonb_has_key(doc: dict, key: str) -&gt; bool</code> (оператор <code>?</code>).</li><li><code>jsonb_has_any(doc: dict, keys: list[str]) -&gt; bool</code> (оператор <code>?|</code>).</li><li><code>jsonb_has_all(doc: dict, keys: list[str]) -&gt; bool</code> (оператор <code>?&amp;</code>).</li><li><code>jsonb_concat(left: dict, right: dict) -&gt; dict</code> (оператор <code>||</code>): поверхностное слияние (ключи <code>right</code> перезаписывают <code>left</code>, без мутации аргументов).</li><li><code>jsonb_delete(doc: dict, key: str) -&gt; dict</code> (оператор <code>-</code>): возвращает новый словарь без <code>key</code>.</li></ul>",
-    "initialCode": "def jsonb_contains(doc, sub) -> bool:\n    pass\n\n\ndef jsonb_has_key(doc: dict, key: str) -> bool:\n    pass\n\n\ndef jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    pass\n\n\ndef jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    pass\n\n\ndef jsonb_concat(left: dict, right: dict) -> dict:\n    pass\n\n\ndef jsonb_delete(doc: dict, key: str) -> dict:\n    pass\n",
-    "solution": "def jsonb_contains(doc, sub) -> bool:\n    if isinstance(sub, dict):\n        if not isinstance(doc, dict):\n            return False\n        for k, v in sub.items():\n            if k not in doc or not jsonb_contains(doc[k], v):\n                return False\n        return True\n    if isinstance(sub, list):\n        if not isinstance(doc, list):\n            return False\n        return all(any(jsonb_contains(d_item, s_item) for d_item in doc) for s_item in sub)\n    if type(doc) is not type(sub):\n        if isinstance(doc, (int, float)) and isinstance(sub, (int, float)) and not isinstance(doc, bool) and not isinstance(sub, bool):\n            return doc == sub\n        return False\n    return doc == sub\n\n\ndef jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc\n\n\ndef jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and any(k in doc for k in keys)\n\n\ndef jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and all(k in doc for k in keys)\n\n\ndef jsonb_concat(left: dict, right: dict) -> dict:\n    res = dict(left)\n    res.update(right)\n    return res\n\n\ndef jsonb_delete(doc: dict, key: str) -> dict:\n    return {k: v for k, v in doc.items() if k != key}\n",
-    "hint": "Шаг 1: В `jsonb_contains` обработайте 3 ветки: `dict` (все пары ключ-значение из `sub` рекурсивно входят в `doc`), `list` (каждый элемент `sub` рекурсивно содержится в некотором элементе `doc`) и скаляры.\nШаг 2: Учтите ловушку Python: `True == 1` и `False == 0`, поэтому при сравнении скаляров исключите равенство `bool` и `int`.\nШаг 3: Операторы `?`, `?|`, `?&` проверяют наличие ключей верхнего уровня, а `||` и `-` возвращают новые словари без мутации входных.",
-    "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}\nassert jsonb_contains(doc, {'brand': 'Acme', 'meta': {'warranty': 2}}) is True\nassert jsonb_contains(doc, {'tags': ['nvme']}) is True\nassert jsonb_contains(doc, {'meta': {'active': 1}}) is False, 'В JSONB True не должен совпадать с числом 1'\nassert jsonb_contains(doc, {'brand': 'Acme', 'ram': 32}) is False\n\nassert jsonb_has_key(doc, 'tags') is True\nassert jsonb_has_any(doc, ['cpu', 'ram']) is True\nassert jsonb_has_all(doc, ['brand', 'ram']) is True and jsonb_has_all(doc, ['brand', 'cpu']) is False\n\nmerged = jsonb_concat({'a': 1, 'b': 2}, {'b': 20, 'c': 3})\nassert merged == {'a': 1, 'b': 20, 'c': 3}\ndeleted = jsonb_delete(merged, 'b')\nassert deleted == {'a': 1, 'c': 3} and 'b' in merged\n",
-    "code": "def jsonb_contains(doc, sub) -> bool:\n    if isinstance(sub, dict):\n        if not isinstance(doc, dict):\n            return False\n        for k, v in sub.items():\n            if k not in doc or not jsonb_contains(doc[k], v):\n                return False\n        return True\n    if isinstance(sub, list):\n        if not isinstance(doc, list):\n            return False\n        return all(any(jsonb_contains(d_item, s_item) for d_item in doc) for s_item in sub)\n    if type(doc) is not type(sub):\n        if isinstance(doc, (int, float)) and isinstance(sub, (int, float)) and not isinstance(doc, bool) and not isinstance(sub, bool):\n            return doc == sub\n        return False\n    return doc == sub\n\n\ndef jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc\n\n\ndef jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and any(k in doc for k in keys)\n\n\ndef jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and all(k in doc for k in keys)\n\n\ndef jsonb_concat(left: dict, right: dict) -> dict:\n    res = dict(left)\n    res.update(right)\n    return res\n\n\ndef jsonb_delete(doc: dict, key: str) -> dict:\n    return {k: v for k, v in doc.items() if k != key}\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_contains(doc, sub) -&gt; bool</code>, эмулирующую оператор <code>@&gt;</code>: для словарей каждый ключ <code>sub</code> присутствует в <code>doc</code> и рекурсивно удовлетворяет <code>jsonb_contains</code>; для списков каждый элемент <code>sub</code> содержится хотя бы в одном элементе <code>doc</code>; для примитивов – точное равенство с учётом типа (<code>True != 1</code>).</p>",
+    "initialCode": "def jsonb_contains(doc, sub) -> bool:\n    pass",
+    "solution": "def jsonb_contains(doc, sub) -> bool:\n    if isinstance(sub, dict):\n        if not isinstance(doc, dict):\n            return False\n        for k, v in sub.items():\n            if k not in doc or not jsonb_contains(doc[k], v):\n                return False\n        return True\n    if isinstance(sub, list):\n        if not isinstance(doc, list):\n            return False\n        return all(any(jsonb_contains(d_item, s_item) for d_item in doc) for s_item in sub)\n    if type(doc) is not type(sub):\n        if isinstance(doc, (int, float)) and isinstance(sub, (int, float)) and not isinstance(doc, bool) and not isinstance(sub, bool):\n            return doc == sub\n        return False\n    return doc == sub",
+    "hint": "Шаг 1: Разделите ветки для dict, list и примитивов.\n\nШаг 2: Для примитивов проверяйте type(doc) is type(sub) and doc == sub.",
+    "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}\nassert jsonb_contains(doc, {'brand': 'Acme', 'meta': {'warranty': 2}}) is True\nassert jsonb_contains(doc, {'tags': ['nvme']}) is True\nassert jsonb_contains(doc, {'meta': {'active': 1}}) is False\nassert jsonb_contains(doc, {'brand': 'Acme', 'ram': 32}) is False",
+    "code": "def jsonb_contains(doc, sub) -> bool:\n    if isinstance(sub, dict):\n        if not isinstance(doc, dict):\n            return False\n        for k, v in sub.items():\n            if k not in doc or not jsonb_contains(doc[k], v):\n                return False\n        return True\n    if isinstance(sub, list):\n        if not isinstance(doc, list):\n            return False\n        return all(any(jsonb_contains(d_item, s_item) for d_item in doc) for s_item in sub)\n    if type(doc) is not type(sub):\n        if isinstance(doc, (int, float)) and isinstance(sub, (int, float)) and not isinstance(doc, bool) and not isinstance(sub, bool):\n            return doc == sub\n        return False\n    return doc == sub",
     "skillId": "5.5.3",
     "noteId": "К-148",
     "taskType": "edge",
@@ -4332,32 +4395,127 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
-        "input": "jsonb_contains(doc, {'tags': ['nvme']})",
-        "output": "True"
-      },
-      {
-        "kind": "call",
-        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
-        "input": "jsonb_has_key(doc, 'tags')",
-        "output": "True"
-      },
-      {
-        "kind": "call",
-        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
-        "input": "jsonb_has_any(doc, ['cpu', 'ram'])",
-        "output": "True"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "jsonb_concat({'a': 1, 'b': 2}, {'b': 20, 'c': 3})",
-        "output": "{'a': 1, 'b': 20, 'c': 3}"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2014,
+    "title": "Эмулятор оператора PostgreSQL JSONB ? (наличие ключа)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_has_key(doc: dict, key: str) -&gt; bool</code>, эмулирующую оператор <code>?</code> – проверку наличия ключа верхнего уровня в JSONB-документе.</p>",
+    "initialCode": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    pass",
+    "solution": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc",
+    "hint": "Шаг 1: Проверьте вхождение key в doc.",
+    "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}\nassert jsonb_has_key(doc, 'tags') is True\nassert jsonb_has_key(doc, 'cpu') is False",
+    "code": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "edge",
+    "aspects": [
+      "Семантика оператора вхождения @> для вложенных объектов и массивов",
+      "Различение типов bool и int при сопоставлении JSONB-значений",
+      "Проверка существования ключей верхнего уровня (?, ?|, ?&)",
+      "Иммутабельное слияние (||) и удаление ключей (-)"
+    ],
+    "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
+    "examples": []
+  },
+  {
+    "id": 2015,
+    "title": "Эмулятор оператора PostgreSQL JSONB ?| (наличие хотя бы одного ключа)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_has_any(doc: dict, keys: list[str]) -&gt; bool</code>, эмулирующую оператор <code>?|</code> – проверку, что хотя бы один ключ из списка присутствует в документе.</p>",
+    "initialCode": "def jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    pass",
+    "solution": "def jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and any(k in doc for k in keys)",
+    "hint": "Шаг 1: Используйте any(k in doc for k in keys).",
+    "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}\nassert jsonb_has_any(doc, ['cpu', 'ram']) is True\nassert jsonb_has_any(doc, ['cpu', 'gpu']) is False",
+    "code": "def jsonb_has_any(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and any(k in doc for k in keys)",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "edge",
+    "aspects": [
+      "Семантика оператора вхождения @> для вложенных объектов и массивов",
+      "Различение типов bool и int при сопоставлении JSONB-значений",
+      "Проверка существования ключей верхнего уровня (?, ?|, ?&)",
+      "Иммутабельное слияние (||) и удаление ключей (-)"
+    ],
+    "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
+    "examples": []
+  },
+  {
+    "id": 2016,
+    "title": "Эмулятор оператора PostgreSQL JSONB ?& (наличие всех ключей)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_has_all(doc: dict, keys: list[str]) -&gt; bool</code>, эмулирующую оператор <code>?&amp;</code> – проверку, что все перечисленные ключи присутствуют в документе.</p>",
+    "initialCode": "def jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    pass",
+    "solution": "def jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and all(k in doc for k in keys)",
+    "hint": "Шаг 1: Используйте all(k in doc for k in keys).",
+    "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}\nassert jsonb_has_all(doc, ['brand', 'ram']) is True\nassert jsonb_has_all(doc, ['brand', 'cpu']) is False",
+    "code": "def jsonb_has_all(doc: dict, keys: list[str]) -> bool:\n    return isinstance(doc, dict) and all(k in doc for k in keys)",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "edge",
+    "aspects": [
+      "Семантика оператора вхождения @> для вложенных объектов и массивов",
+      "Различение типов bool и int при сопоставлении JSONB-значений",
+      "Проверка существования ключей верхнего уровня (?, ?|, ?&)",
+      "Иммутабельное слияние (||) и удаление ключей (-)"
+    ],
+    "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
+    "examples": []
+  },
+  {
+    "id": 2017,
+    "title": "Эмулятор оператора PostgreSQL JSONB || (слияние документов)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_concat(left: dict, right: dict) -&gt; dict</code>, эмулирующую оператор <code>||</code> – поверхностное слияние словарей без мутации аргументов (ключи <code>right</code> перезаписывают <code>left</code>).</p>",
+    "initialCode": "def jsonb_concat(left: dict, right: dict) -> dict:\n    pass",
+    "solution": "def jsonb_concat(left: dict, right: dict) -> dict:\n    res = dict(left)\n    res.update(right)\n    return res",
+    "hint": "Шаг 1: Верните новый объединённый словарь {**left, **right}.",
+    "tests": "left = {'a': 1, 'b': 2}\nright = {'b': 20, 'c': 3}\nmerged = jsonb_concat(left, right)\nassert merged == {'a': 1, 'b': 20, 'c': 3}\nassert left == {'a': 1, 'b': 2}",
+    "code": "def jsonb_concat(left: dict, right: dict) -> dict:\n    res = dict(left)\n    res.update(right)\n    return res",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "edge",
+    "aspects": [
+      "Семантика оператора вхождения @> для вложенных объектов и массивов",
+      "Различение типов bool и int при сопоставлении JSONB-значений",
+      "Проверка существования ключей верхнего уровня (?, ?|, ?&)",
+      "Иммутабельное слияние (||) и удаление ключей (-)"
+    ],
+    "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
+    "examples": []
+  },
+  {
+    "id": 2018,
+    "title": "Эмулятор оператора PostgreSQL JSONB - (удаление ключа)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_delete(doc: dict, key: str) -&gt; dict</code>, эмулирующую оператор <code>-</code> – возврат нового словаря без указанного ключа (без мутации исходного).</p>",
+    "initialCode": "def jsonb_delete(doc: dict, key: str) -> dict:\n    pass",
+    "solution": "def jsonb_delete(doc: dict, key: str) -> dict:\n    return {k: v for k, v in doc.items() if k != key}",
+    "hint": "Шаг 1: Соберите новый словарь без key через dict comprehension.",
+    "tests": "src = {'a': 1, 'b': 20, 'c': 3}\ndeleted = jsonb_delete(src, 'b')\nassert deleted == {'a': 1, 'c': 3} and 'b' in src",
+    "code": "def jsonb_delete(doc: dict, key: str) -> dict:\n    return {k: v for k, v in doc.items() if k != key}",
+    "skillId": "5.5.3",
+    "noteId": "К-148",
+    "taskType": "edge",
+    "aspects": [
+      "Семантика оператора вхождения @> для вложенных объектов и массивов",
+      "Различение типов bool и int при сопоставлении JSONB-значений",
+      "Проверка существования ключей верхнего уровня (?, ?|, ?&)",
+      "Иммутабельное слияние (||) и удаление ключей (-)"
+    ],
+    "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
+    "examples": []
   },
   {
     "id": 583,
@@ -4565,16 +4723,16 @@
   },
   {
     "id": 589,
-    "title": "Реализуйте оптимизатор Pipeline и проверку составного индекса по правилу ESR",
+    "title": "Оптимизация MongoDB Aggregation Pipeline (ранний $match)",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте две функции оптимизации запросов MongoDB:</p><ol><li><code>optimize_pipeline(stages: list[dict]) -&gt; list[dict]</code> — переносит стадии <code>$match</code> (фильтрующие по корневым полям, не зависящим от <code>$unwind</code>-поля) как можно ближе к началу конвейера (до <code>$unwind</code> и <code>$sort</code>, если <code>$match</code> не использует поле, которое создаётся в <code>$group</code> или разворачивается в <code>$unwind</code>), чтобы максимально рано отфильтровать документы.</li><li><code>validate_esr_index(index_fields: list[str], equality_fields: set[str], sort_fields: list[str], range_fields: set[str]) -&gt; tuple[bool, str]</code> — проверяет, соблюдено ли в составном индексе <code>index_fields</code> правило <strong>ESR (Equality -&gt; Sort -&gt; Range)</strong>:<ul><li>сначала идут все поля из <code>equality_fields</code>,</li><li>затем поля из <code>sort_fields</code> в том же порядке,</li><li>затем поля из <code>range_fields</code>.</li></ul> Возвращает <code>(True, 'OK')</code> или <code>(False, причина)</code>.</li></ol>",
-    "initialCode": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    pass\n\n\ndef validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    pass\n",
-    "solution": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    result = list(stages)\n    changed = True\n    while changed:\n        changed = False\n        for i in range(1, len(result)):\n            cur = result[i]\n            prev = result[i - 1]\n            if '$match' not in cur:\n                continue\n            match_keys = set(cur['$match'].keys())\n            if '$unwind' in prev:\n                unwound = prev['$unwind'].lstrip('$')\n                if any(k == unwound or k.startswith(unwound + '.') for k in match_keys):\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$sort' in prev:\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$group' in prev:\n                group_out = set(prev['$group'].keys())\n                if match_keys & group_out:\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n    return result\n\n\ndef validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    phase = 0\n    seen_sort = []\n    for f in index_fields:\n        if f in equality_fields:\n            if phase > 0:\n                return False, f'Equality field {f} must come before Sort/Range'\n        elif f in sort_fields:\n            if phase > 1:\n                return False, f'Sort field {f} must come before Range'\n            phase = 1\n            seen_sort.append(f)\n        elif f in range_fields:\n            phase = 2\n        else:\n            return False, f'Unused field {f} in index'\n    if seen_sort != list(sort_fields):\n        return False, 'Sort fields order or completeness mismatch'\n    if not equality_fields.issubset(index_fields):\n        return False, 'Missing equality fields in index'\n    if not range_fields.issubset(index_fields):\n        return False, 'Missing range fields in index'\n    return True, 'OK'\n",
-    "hint": "Шаг 1: В `optimize_pipeline` проталкивайте `$match` влево через `$sort`, `$unwind` и `$group`, если поля фильтра не зависят от разворачиваемого массива или агрегированных полей.\nШаг 2: В `validate_esr_index` отслеживайте текущую фазу (`0=Equality`, `1=Sort`, `2=Range`): фаза может только расти, но не откатываться назад.\nШаг 3: Дополнительно проверьте, что все поля `equality_fields`, `sort_fields` (в точном порядке) и `range_fields` присутствуют в индексе.",
-    "tests": "pipe = [\n    {'$unwind': '$items'},\n    {'$sort': {'created_at': -1}},\n    {'$match': {'status': 'paid'}},\n    {'$match': {'items.sku': 'A1'}},\n]\nopt = optimize_pipeline(pipe)\nassert opt[0] == {'$match': {'status': 'paid'}}, f'$match по status должен подняться в самое начало: {opt}'\nassert opt.index({'$match': {'items.sku': 'A1'}}) > opt.index({'$unwind': '$items'}), '$match по items.sku нельзя поднимать выше $unwind $items'\n\nok, msg = validate_esr_index(['tenant_id', 'created_at', 'price'], {'tenant_id'}, ['created_at'], {'price'})\nassert ok is True and msg == 'OK'\n\nbad1, _ = validate_esr_index(['tenant_id', 'price', 'created_at'], {'tenant_id'}, ['created_at'], {'price'})\nassert bad1 is False, 'Range (price) перед Sort (created_at) нарушает правило ESR'\n\nbad2, _ = validate_esr_index(['created_at', 'tenant_id', 'price'], {'tenant_id'}, ['created_at'], {'price'})\nassert bad2 is False, 'Sort перед Equality нарушает правило ESR'\n",
-    "code": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    result = list(stages)\n    changed = True\n    while changed:\n        changed = False\n        for i in range(1, len(result)):\n            cur = result[i]\n            prev = result[i - 1]\n            if '$match' not in cur:\n                continue\n            match_keys = set(cur['$match'].keys())\n            if '$unwind' in prev:\n                unwound = prev['$unwind'].lstrip('$')\n                if any(k == unwound or k.startswith(unwound + '.') for k in match_keys):\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$sort' in prev:\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$group' in prev:\n                group_out = set(prev['$group'].keys())\n                if match_keys & group_out:\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n    return result\n\n\ndef validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    phase = 0\n    seen_sort = []\n    for f in index_fields:\n        if f in equality_fields:\n            if phase > 0:\n                return False, f'Equality field {f} must come before Sort/Range'\n        elif f in sort_fields:\n            if phase > 1:\n                return False, f'Sort field {f} must come before Range'\n            phase = 1\n            seen_sort.append(f)\n        elif f in range_fields:\n            phase = 2\n        else:\n            return False, f'Unused field {f} in index'\n    if seen_sort != list(sort_fields):\n        return False, 'Sort fields order or completeness mismatch'\n    if not equality_fields.issubset(index_fields):\n        return False, 'Missing equality fields in index'\n    if not range_fields.issubset(index_fields):\n        return False, 'Missing range fields in index'\n    return True, 'OK'\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>optimize_pipeline(stages: list[dict]) -&gt; list[dict]</code>, которая переносит стадии <code>$match</code> (не зависящие от полей <code>$unwind</code> или <code>$group</code>) как можно ближе к началу конвейера – до <code>$unwind</code> и <code>$sort</code>.</p>",
+    "initialCode": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    pass",
+    "solution": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    result = list(stages)\n    changed = True\n    while changed:\n        changed = False\n        for i in range(1, len(result)):\n            cur = result[i]\n            prev = result[i - 1]\n            if '$match' not in cur:\n                continue\n            match_keys = set(cur['$match'].keys())\n            if '$unwind' in prev:\n                unwound = prev['$unwind'].lstrip('$')\n                if any(k == unwound or k.startswith(unwound + '.') for k in match_keys):\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$sort' in prev:\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$group' in prev:\n                group_out = set(prev['$group'].keys())\n                if match_keys & group_out:\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n    return result",
+    "hint": "Шаг 1: Определите поля, которые создаются или разворачиваются в $unwind и $group.\n\nШаг 2: Поднимите независимые $match до стадий $unwind и $sort.",
+    "tests": "pipe = [\n    {'$unwind': '$items'},\n    {'$sort': {'created_at': -1}},\n    {'$match': {'status': 'paid'}},\n    {'$match': {'items.sku': 'A1'}},\n]\nopt = optimize_pipeline(pipe)\nassert opt[0] == {'$match': {'status': 'paid'}}\nassert opt.index({'$match': {'items.sku': 'A1'}}) > opt.index({'$unwind': '$items'})",
+    "code": "def optimize_pipeline(stages: list[dict]) -> list[dict]:\n    result = list(stages)\n    changed = True\n    while changed:\n        changed = False\n        for i in range(1, len(result)):\n            cur = result[i]\n            prev = result[i - 1]\n            if '$match' not in cur:\n                continue\n            match_keys = set(cur['$match'].keys())\n            if '$unwind' in prev:\n                unwound = prev['$unwind'].lstrip('$')\n                if any(k == unwound or k.startswith(unwound + '.') for k in match_keys):\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$sort' in prev:\n                result[i - 1], result[i] = cur, prev\n                changed = True\n            elif '$group' in prev:\n                group_out = set(prev['$group'].keys())\n                if match_keys & group_out:\n                    continue\n                result[i - 1], result[i] = cur, prev\n                changed = True\n    return result",
     "skillId": "5.6.1",
     "noteId": "К-150",
     "taskType": "optimize",
@@ -4585,14 +4743,31 @@
       "Учёт зависимостей полей при перестановке стадий конвейера"
     ],
     "explanation": "Правило ESR (Equality -> Sort -> Range) — золотой стандарт проектирования составных B-Tree индексов как в MongoDB, так и в PostgreSQL. Если поставить Range-поле перед Sort, индекс не сможет отдать уже отсортированные данные, и база упадёт в тяжёлую сортировку в памяти (в MongoDB лимит 100 МБ). Вопросы вдогонку: 1) Почему `Equality` всегда идёт первым? 2) Что делать, если запрос сортирует по `created_at DESC, id DESC`? 3) Как работает `explain(\"executionStats\")`?",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "pipe = [{'$unwind': '$items'}, {'$sort': {'created_at': -1}}, {'$match': {'status': 'paid'}}, {'$match': {'items.sku': 'A1'}}]",
-        "input": "optimize_pipeline(pipe)[0]",
-        "output": "{'$match': {'status': 'paid'}}"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2019,
+    "title": "Проверка составного индекса по правилу ESR (Equality -> Sort -> Range)",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>validate_esr_index(index_fields: list[str], equality_fields: set[str], sort_fields: list[str], range_fields: set[str]) -&gt; tuple[bool, str]</code>, проверяющую порядок полей в индексе по правилу <strong>ESR</strong>: сначала <code>equality_fields</code>, затем <code>sort_fields</code> в том же порядке, затем <code>range_fields</code>. Возвращает <code>(True, 'OK')</code> или <code>(False, причина)</code>.</p>",
+    "initialCode": "def validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    pass",
+    "solution": "def validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    phase = 0\n    seen_sort = []\n    for f in index_fields:\n        if f in equality_fields:\n            if phase > 0:\n                return False, f'Equality field {f} must come before Sort/Range'\n        elif f in sort_fields:\n            if phase > 1:\n                return False, f'Sort field {f} must come before Range'\n            phase = 1\n            seen_sort.append(f)\n        elif f in range_fields:\n            phase = 2\n        else:\n            return False, f'Unused field {f} in index'\n    if seen_sort != list(sort_fields):\n        return False, 'Sort fields order or completeness mismatch'\n    if not equality_fields.issubset(index_fields):\n        return False, 'Missing equality fields in index'\n    if not range_fields.issubset(index_fields):\n        return False, 'Missing range fields in index'\n    return True, 'OK'",
+    "hint": "Шаг 1: Проверьте, что первые len(equality_fields) полей индекса совпадают с equality_fields.\n\nШаг 2: Далее идут sort_fields в точном порядке, затем range_fields.",
+    "tests": "ok, msg = validate_esr_index(['tenant_id', 'created_at', 'price'], {'tenant_id'}, ['created_at'], {'price'})\nassert ok is True and msg == 'OK'\nbad1, _ = validate_esr_index(['tenant_id', 'price', 'created_at'], {'tenant_id'}, ['created_at'], {'price'})\nassert bad1 is False\nbad2, _ = validate_esr_index(['created_at', 'tenant_id', 'price'], {'tenant_id'}, ['created_at'], {'price'})\nassert bad2 is False",
+    "code": "def validate_esr_index(\n    index_fields: list[str],\n    equality_fields: set[str],\n    sort_fields: list[str],\n    range_fields: set[str],\n) -> tuple[bool, str]:\n    phase = 0\n    seen_sort = []\n    for f in index_fields:\n        if f in equality_fields:\n            if phase > 0:\n                return False, f'Equality field {f} must come before Sort/Range'\n        elif f in sort_fields:\n            if phase > 1:\n                return False, f'Sort field {f} must come before Range'\n            phase = 1\n            seen_sort.append(f)\n        elif f in range_fields:\n            phase = 2\n        else:\n            return False, f'Unused field {f} in index'\n    if seen_sort != list(sort_fields):\n        return False, 'Sort fields order or completeness mismatch'\n    if not equality_fields.issubset(index_fields):\n        return False, 'Missing equality fields in index'\n    if not range_fields.issubset(index_fields):\n        return False, 'Missing range fields in index'\n    return True, 'OK'",
+    "skillId": "5.6.1",
+    "noteId": "К-150",
+    "taskType": "optimize",
+    "aspects": [
+      "Проталкивание предикатов ($match pushdown) до $unwind и $sort",
+      "Правило составления составных индексов ESR (Equality -> Sort -> Range)",
+      "Предотвращение блокирующей сортировки в памяти (in-memory sort)",
+      "Учёт зависимостей полей при перестановке стадий конвейера"
+    ],
+    "explanation": "Правило ESR (Equality -> Sort -> Range) — золотой стандарт проектирования составных B-Tree индексов как в MongoDB, так и в PostgreSQL. Если поставить Range-поле перед Sort, индекс не сможет отдать уже отсортированные данные, и база упадёт в тяжёлую сортировку в памяти (в MongoDB лимит 100 МБ). Вопросы вдогонку: 1) Почему `Equality` всегда идёт первым? 2) Что делать, если запрос сортирует по `created_at DESC, id DESC`? 3) Как работает `explain(\"executionStats\")`?",
+    "examples": []
   },
   {
     "id": 590,
@@ -4991,16 +5166,16 @@
   },
   {
     "id": 601,
-    "title": "Реализуйте Write-Through и Write-Behind (Write-Back) с коалесцингом",
+    "title": "Кэширование по паттерну Write-Through",
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте два сервиса записи:</p><ol><li><code>WriteThroughStore(cache: dict, db: dict)</code>:<ul><li><code>write(key: str, value)</code> — синхронно пишет в <code>db</code> и в <code>cache</code>.</li><li><code>read(key: str)</code> — читает из <code>cache</code> (при промахе из <code>db</code>).</li></ul></li><li><code>WriteBehindStore(cache: dict, db_writer)</code>:<ul><li><code>write(key: str, value)</code> — мгновенно пишет в <code>cache</code> и добавляет ключ в буфер грязных ключей (<code>_dirty</code>, коалесцинг: если ключ обновлялся 5 раз до сброса, в БД при <code>flush()</code> уйдёт только 1 финальное значение!).</li><li><code>flush(batch_size: int | None = None) -&gt; int</code> — сбрасывает пачку <code>(key, cache[key])</code> через <code>db_writer(batch_list)</code>. При исключении внутри <code>db_writer</code> грязные ключи <strong>не теряются</strong> и остаются в буфере для повторной попытки!</li></ul></li></ol>",
-    "initialCode": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        pass\n\n    def write(self, key: str, value):\n        pass\n\n    def read(self, key: str):\n        pass\n\n\nclass WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        pass\n\n    def write(self, key: str, value):\n        pass\n\n    def pending_count(self) -> int:\n        pass\n\n    def flush(self, batch_size: int | None = None) -> int:\n        pass\n",
-    "solution": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        self.cache = cache\n        self.db = db\n\n    def write(self, key: str, value):\n        self.db[key] = value\n        self.cache[key] = value\n\n    def read(self, key: str):\n        if key in self.cache:\n            return self.cache[key]\n        return self.db.get(key)\n\n\nclass WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        self.cache = cache\n        self.db_writer = db_writer\n        self._dirty: list[str] = []\n        self._dirty_set: set[str] = set()\n\n    def write(self, key: str, value):\n        self.cache[key] = value\n        if key not in self._dirty_set:\n            self._dirty_set.add(key)\n            self._dirty.append(key)\n\n    def pending_count(self) -> int:\n        return len(self._dirty)\n\n    def flush(self, batch_size: int | None = None) -> int:\n        if not self._dirty:\n            return 0\n        limit = len(self._dirty) if batch_size is None else min(batch_size, len(self._dirty))\n        batch_keys = self._dirty[:limit]\n        payload = [(k, self.cache[k]) for k in batch_keys]\n        self.db_writer(payload)\n        self._dirty = self._dirty[limit:]\n        for k in batch_keys:\n            self._dirty_set.discard(k)\n        return len(batch_keys)\n",
-    "hint": "Шаг 1: В `WriteThroughStore.write` обновляйте оба словаря (`self.db` и `self.cache`) синхронно.\nШаг 2: В `WriteBehindStore.write` сохраняйте значение в `self.cache` и добавляйте ключ в очередь `_dirty` только если его ещё нет в `_dirty_set` (write coalescing).\nШаг 3: В `flush()` сначала вызовите `self.db_writer(payload)`, и только после успешного завершения удаляйте сброшенные ключи из `_dirty` и `_dirty_set`.",
-    "tests": "wt_cache, wt_db = {}, {}\nwt = WriteThroughStore(wt_cache, wt_db)\nwt.write('cfg:1', {'tax': 0.2})\nassert wt_db['cfg:1'] == {'tax': 0.2} and wt.read('cfg:1') == {'tax': 0.2}\n\nwb_cache = {}\nwritten_batches = []\nfail_next = [False]\n\ndef writer(batch):\n    if fail_next[0]:\n        raise IOError('DB unavailable')\n    written_batches.append(list(batch))\n\nwb = WriteBehindStore(wb_cache, writer)\nfor i in range(1, 6):\n    wb.write('likes:post:1', i)\nwb.write('likes:post:2', 10)\nassert wb.pending_count() == 2, 'Коалесцинг должен объединить 5 записей одного ключа в 1'\n\nfail_next[0] = True\ntry:\n    wb.flush()\nexcept IOError:\n    pass\nassert wb.pending_count() == 2, 'При ошибке сброса данные не должны теряться из буфера'\n\nfail_next[0] = False\nflushed = wb.flush()\nassert flushed == 2 and wb.pending_count() == 0\nassert written_batches == [[('likes:post:1', 5), ('likes:post:2', 10)]]\n",
-    "code": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        self.cache = cache\n        self.db = db\n\n    def write(self, key: str, value):\n        self.db[key] = value\n        self.cache[key] = value\n\n    def read(self, key: str):\n        if key in self.cache:\n            return self.cache[key]\n        return self.db.get(key)\n\n\nclass WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        self.cache = cache\n        self.db_writer = db_writer\n        self._dirty: list[str] = []\n        self._dirty_set: set[str] = set()\n\n    def write(self, key: str, value):\n        self.cache[key] = value\n        if key not in self._dirty_set:\n            self._dirty_set.add(key)\n            self._dirty.append(key)\n\n    def pending_count(self) -> int:\n        return len(self._dirty)\n\n    def flush(self, batch_size: int | None = None) -> int:\n        if not self._dirty:\n            return 0\n        limit = len(self._dirty) if batch_size is None else min(batch_size, len(self._dirty))\n        batch_keys = self._dirty[:limit]\n        payload = [(k, self.cache[k]) for k in batch_keys]\n        self.db_writer(payload)\n        self._dirty = self._dirty[limit:]\n        for k in batch_keys:\n            self._dirty_set.discard(k)\n        return len(batch_keys)\n",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>WriteThroughStore(cache: dict, db: dict)</code>: метод <code>write(key: str, value)</code> синхронно записывает в <code>db</code> и <code>cache</code>, а <code>read(key: str)</code> читает из <code>cache</code> (при промахе – из <code>db</code> с прогревом кэша).</p>",
+    "initialCode": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        pass\n\n    def write(self, key: str, value):\n        pass\n\n    def read(self, key: str):\n        pass",
+    "solution": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        self.cache = cache\n        self.db = db\n\n    def write(self, key: str, value):\n        self.db[key] = value\n        self.cache[key] = value\n\n    def read(self, key: str):\n        if key in self.cache:\n            return self.cache[key]\n        return self.db.get(key)",
+    "hint": "Шаг 1: В write сохраняйте пару ключ-значение и в db, и в cache.\n\nШаг 2: В read берите значение из cache, а при промахе – из db.",
+    "tests": "wt_cache, wt_db = {}, {}\nwt = WriteThroughStore(wt_cache, wt_db)\nwt.write('cfg:1', {'tax': 0.2})\nassert wt_db['cfg:1'] == {'tax': 0.2} and wt.read('cfg:1') == {'tax': 0.2}",
+    "code": "class WriteThroughStore:\n    def __init__(self, cache: dict, db: dict):\n        self.cache = cache\n        self.db = db\n\n    def write(self, key: str, value):\n        self.db[key] = value\n        self.cache[key] = value\n\n    def read(self, key: str):\n        if key in self.cache:\n            return self.cache[key]\n        return self.db.get(key)",
     "skillId": "5.6.2",
     "noteId": "К-154",
     "taskType": "build",
@@ -5011,20 +5186,31 @@
       "Отказоустойчивый сброс батча без потери буфера при сбое БД"
     ],
     "explanation": "Write-Behind незаменим для счётчиков лайков, просмотров и координат курьеров: 10 000 обновлений одного ключа в секунду схлопываются (coalescing) в один батчевый `UPDATE` раз в секунду. Но для финансовых транзакций Write-Behind недопустим из-за риска потери RAM при падении узла кэша. Вопросы вдогонку: 1) В чём главный минус Write-Through при массовой записи редких данных (Cache Pollution)? 2) Как снизить риск потери данных в Write-Behind? 3) Зачем делать `flush` батчами фиксированного размера?",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "wt = WriteThroughStore(wt_cache, wt_db); wt.write('cfg:1', {'tax': 0.2}); wb = WriteBehindStore(wb_cache, writer)",
-        "input": "wb.pending_count()",
-        "output": "2"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "wb.pending_count()",
-        "output": "2"
-      }
-    ]
+    "examples": []
+  },
+  {
+    "id": 2020,
+    "title": "Кэширование по паттерну Write-Behind (Write-Back) с коалесцингом",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте класс <code>WriteBehindStore(cache: dict, db_writer)</code>: <code>write(key, value)</code> пишет в <code>cache</code> и добавляет ключ в буфер грязных ключей (коалесцинг повторных записей); <code>pending_count()</code> возвращает число ожидающих ключей; <code>flush(batch_size=None)</code> сбрасывает пачку <code>(key, cache[key])</code> через <code>db_writer(batch_list)</code>, не теряя буфер при исключении.</p>",
+    "initialCode": "class WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        pass\n\n    def write(self, key: str, value):\n        pass\n\n    def pending_count(self) -> int:\n        pass\n\n    def flush(self, batch_size: int | None = None) -> int:\n        pass",
+    "solution": "class WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        self.cache = cache\n        self.db_writer = db_writer\n        self._dirty: list[str] = []\n        self._dirty_set: set[str] = set()\n\n    def write(self, key: str, value):\n        self.cache[key] = value\n        if key not in self._dirty_set:\n            self._dirty_set.add(key)\n            self._dirty.append(key)\n\n    def pending_count(self) -> int:\n        return len(self._dirty)\n\n    def flush(self, batch_size: int | None = None) -> int:\n        if not self._dirty:\n            return 0\n        limit = len(self._dirty) if batch_size is None else min(batch_size, len(self._dirty))\n        batch_keys = self._dirty[:limit]\n        payload = [(k, self.cache[k]) for k in batch_keys]\n        self.db_writer(payload)\n        self._dirty = self._dirty[limit:]\n        for k in batch_keys:\n            self._dirty_set.discard(k)\n        return len(batch_keys)",
+    "hint": "Шаг 1: Храните грязные ключи в упорядоченной структуре без дубликатов (например, dict или list + set).\n\nШаг 2: В flush сначала вызовите db_writer(batch), и только после успеха удаляйте сброшенные ключи из буфера.",
+    "tests": "wb_cache = {}\nwritten_batches = []\nfail_next = [False]\ndef writer(batch):\n    if fail_next[0]:\n        raise IOError('DB unavailable')\n    written_batches.append(list(batch))\nwb = WriteBehindStore(wb_cache, writer)\nfor i in range(1, 6):\n    wb.write('likes:post:1', i)\nwb.write('likes:post:2', 10)\nassert wb.pending_count() == 2\nfail_next[0] = True\ntry:\n    wb.flush()\nexcept IOError:\n    pass\nassert wb.pending_count() == 2\nfail_next[0] = False\nflushed = wb.flush()\nassert flushed == 2 and wb.pending_count() == 0\nassert written_batches == [[('likes:post:1', 5), ('likes:post:2', 10)]]",
+    "code": "class WriteBehindStore:\n    def __init__(self, cache: dict, db_writer):\n        self.cache = cache\n        self.db_writer = db_writer\n        self._dirty: list[str] = []\n        self._dirty_set: set[str] = set()\n\n    def write(self, key: str, value):\n        self.cache[key] = value\n        if key not in self._dirty_set:\n            self._dirty_set.add(key)\n            self._dirty.append(key)\n\n    def pending_count(self) -> int:\n        return len(self._dirty)\n\n    def flush(self, batch_size: int | None = None) -> int:\n        if not self._dirty:\n            return 0\n        limit = len(self._dirty) if batch_size is None else min(batch_size, len(self._dirty))\n        batch_keys = self._dirty[:limit]\n        payload = [(k, self.cache[k]) for k in batch_keys]\n        self.db_writer(payload)\n        self._dirty = self._dirty[limit:]\n        for k in batch_keys:\n            self._dirty_set.discard(k)\n        return len(batch_keys)",
+    "skillId": "5.6.2",
+    "noteId": "К-154",
+    "taskType": "build",
+    "aspects": [
+      "Синхронная сквозная запись (Write-Through) и её гарантии консистентности",
+      "Асинхронная буферизованная запись (Write-Behind / Write-Back)",
+      "Коалесцинг (write coalescing) повторных обновлений одного ключа",
+      "Отказоустойчивый сброс батча без потери буфера при сбое БД"
+    ],
+    "explanation": "Write-Behind незаменим для счётчиков лайков, просмотров и координат курьеров: 10 000 обновлений одного ключа в секунду схлопываются (coalescing) в один батчевый `UPDATE` раз в секунду. Но для финансовых транзакций Write-Behind недопустим из-за риска потери RAM при падении узла кэша. Вопросы вдогонку: 1) В чём главный минус Write-Through при массовой записи редких данных (Cache Pollution)? 2) Как снизить риск потери данных в Write-Behind? 3) Зачем делать `flush` батчами фиксированного размера?",
+    "examples": []
   },
   {
     "id": 602,
