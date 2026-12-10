@@ -199,17 +199,15 @@ assert(htmlContent.includes(':root[data-theme="dark"]'), '[DRY ERROR] Тема �
 console.log('  ✓ Дизайн-токены определены централизованно в :root, тема «Вечерний Обсидиан» зафиксирована');
 
 // -----------------------------------------------------------------------------
-// 7. СЛОЙ 6 ЭШЕЛОНОВ И ВОРОНКИ: Строковые ID, 49 юнитов, явный порядок, BigTech/Product
+// 7. СЛОЙ 4 ВОЛН ГОТОВНОСТИ К РЫНКУ: Строковые ID, 49 юнитов, дидактический порядок
 // -----------------------------------------------------------------------------
-console.log('\n▶ [7/7] Проверка архитектуры 6 эшелонов, 49 юнитов и пресетов воронки...');
+console.log('\n▶ [7/7] Проверка архитектуры 4 волн готовности к рынку и 49 юнитов...');
 const vm = require('vm');
 const expectedEchelons = {
-  hr: ['0.1', '0.2', '0.3', '0.4'],
-  screening: ['1.1', '1.2', '1.7', '1.4', '5.1', '5.2', '2.2', '2.3', '1.8', '1.3', '7.1'],
-  algo: ['4.1', '4.2', '4.4', '4.3', '4.6', '4.5'],
-  backend: ['3.1', '5.5', '5.4', '3.5', '5.6', '3.6', '5.3', '1.9', '6.1', '2.4', '3.2', '3.3', '1.6', '1.5', '3.4'],
-  infra: ['7.2', '7.5', '7.4', '2.1', '7.3', '3.8'],
-  system_design: ['6.6', '3.7', '7.6', '6.2', '6.5', '6.4', '6.3']
+  start: ['1.1', '1.2', '1.4', '1.7', '7.1', '5.1', '2.2', '2.3', '3.1', '5.5', '7.2', '0.1', '0.2'],
+  junior: ['1.3', '1.8', '1.9', '5.2', '5.4', '5.6', '3.5', '3.6', '4.1', '4.2', '0.3', '0.4'],
+  junior_plus: ['1.5', '1.6', '5.3', '2.1', '2.4', '6.1', '3.8', '7.5', '7.3', '7.4', '4.3', '4.4'],
+  middle_bigtech: ['3.7', '7.6', '6.2', '6.3', '6.4', '6.5', '6.6', '4.5', '4.6', '3.2', '3.3', '3.4']
 };
 
 function makeFakeEl(id = '', tag = 'div'){
@@ -303,8 +301,8 @@ while((scM = scRx.exec(htmlContent)) !== null){
 const ctx = vm.createContext(fakeWinCtx);
 vm.runInContext(vmScriptSrc, ctx, { timeout: 4000 });
 
-// 7.1 Точный состав 6 эшелонов и ровно 49 уникальных юнитов
-assert.deepStrictEqual(Object.keys(ctx.ECHELONS_BY_ID), Object.keys(expectedEchelons), 'Ключи ECHELONS_BY_ID должны точно соответствовать 6 эшелонам');
+// 7.1 Точный состав 4 эшелонов и ровно 49 уникальных юнитов
+assert.deepStrictEqual(Object.keys(ctx.ECHELONS_BY_ID), Object.keys(expectedEchelons), 'Ключи ECHELONS_BY_ID должны точно соответствовать 4 эшелонам');
 const collectedIds = [];
 Object.keys(expectedEchelons).forEach(eid => {
   const actualUnits = Array.from(ctx.ECHELONS_BY_ID[eid].units);
@@ -317,41 +315,35 @@ assert.strictEqual(uniqueSet.size, 49, `Обнаружены дубликаты 
 ['0.1', '0.2', '0.3', '0.4'].forEach(id => assert(uniqueSet.has(id), `Отсутствует юнит ${id}`));
 ctx.ALL_UNITS_COMBINED.forEach(u => assert(uniqueSet.has(u.id), `Действующий юнит ${u.id} не распределён по эшелонам`));
 
-// 7.2 Явный порядок внутри эшелона (не 1->7)
+// 7.2 Явный дидактический порядок внутри эшелона
 assert.deepStrictEqual(
-  Array.from(ctx.getEchelonUnits('screening').map(u => u.id)),
-  ['1.1', '1.2', '1.7', '1.4', '5.1', '5.2', '2.2', '2.3', '1.8', '1.3', '7.1'],
-  'getEchelonUnits("screening") обязан возвращать юниты в частотном порядке эшелона, а не по номерам модулей'
+  Array.from(ctx.getEchelonUnits('start').map(u => u.id)),
+  expectedEchelons.start,
+  'getEchelonUnits("start") обязан возвращать юниты в дидактическом порядке эшелона'
 );
 assert.deepStrictEqual(
-  Array.from(ctx.getEchelonUnits('backend').map(u => u.id)),
-  ['3.1', '5.5', '5.4', '3.5', '5.6', '3.6', '5.3', '1.9', '6.1', '2.4', '3.2', '3.3', '1.6', '1.5', '3.4'],
-  'getEchelonUnits("backend") обязан сохранять точный порядок массива backend.units'
+  Array.from(ctx.getEchelonUnits('middle_bigtech').map(u => u.id)),
+  expectedEchelons.middle_bigtech,
+  'getEchelonUnits("middle_bigtech") обязан сохранять точный порядок массива middle_bigtech.units'
 );
 
-// 7.3 Проверка подключённых 0.1–0.4 в HR-скрининге, отсутствия фейковых Python-задач и fallback-режима «В разработке»
-const hrProg = ctx.getEchelonProgress('hr');
-assert.strictEqual(hrProg.unitsCount, 4, 'В HR-скрининге обязаны быть загружены все 4 юнита 0.1–0.4');
-assert.strictEqual(hrProg.plannedUnitsCount, 4, 'HR-скрининг должен знать о 4 юнитах');
-assert.strictEqual(hrProg.isInDevelopment, false, 'После Шага 2 HR-скрининг больше не должен помечаться как isInDevelopment');
-assert.deepStrictEqual(
-  Array.from(ctx.getEchelonUnits('hr').map(u => u.id)),
-  ['0.1', '0.2', '0.3', '0.4'],
-  'getEchelonUnits("hr") обязан возвращать юниты 0.1–0.4 в строгом порядке'
-);
-const hrSnakeHtml = ctx.viewPathSerpentine({ echelon: 'hr' });
-const hrSnakeVisibleText = hrSnakeHtml.replace(/\sstyle="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
-assert(!hrSnakeHtml.includes('Эшелон в разработке') && !/\b0\.[1-4]\b/.test(hrSnakeVisibleText), 'Тропа HR должна отображать 4 реальных урока без плашки «В разработке» и без утечки техкода 0.1–0.4');
-const hrProHtml = ctx.viewProPath({ echelon: 'hr' });
-const hrProVisibleText = hrProHtml.replace(/\sstyle="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
-assert(!hrProHtml.includes('Эшелон в разработке') && !/\b0\.[1-4]\b/.test(hrProVisibleText), 'Pro-режим HR должен отображать 4 реальных урока без плашки «В разработке» и без утечки техкода 0.1–0.4');
+// 7.3 Проверка прогресса 4 эшелонов, отсутствия утечки техкодов и fallback-режима
+const startProg = ctx.getEchelonProgress('start');
+assert.strictEqual(startProg.unitsCount, 13, 'В Эшелоне 1 (Старт) обязаны быть загружены все 13 юнитов');
+assert.strictEqual(startProg.isInDevelopment, false, 'Эшелон 1 не должен помечаться как isInDevelopment');
+const startSnakeHtml = ctx.viewPathSerpentine({ echelon: 'start' });
+const startSnakeVisibleText = startSnakeHtml.replace(/\sstyle="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
+assert(!startSnakeHtml.includes('Эшелон в разработке') && !/\b0\.[1-4]\b/.test(startSnakeVisibleText), 'Тропа Эшелона 1 должна отображать реальные уроки без утечки техкода 0.1–0.4');
+const startProHtml = ctx.viewProPath({ echelon: 'start' });
+const startProVisibleText = startProHtml.replace(/\sstyle="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
+assert(!startProHtml.includes('Эшелон в разработке') && !/\b0\.[1-4]\b/.test(startProVisibleText), 'Pro-режим Эшелона 1 должен отображать реальные уроки без утечки техкода 0.1–0.4');
 
 // Fallback-проверка: при пустом списке юнитов getEchelonUnits / getEchelonUnitsAndChapters безопасно возвращают []
-assert.deepStrictEqual(Array.from(ctx.getEchelonUnits('hr', [])), [], 'На пустом массиве источников getEchelonUnits возвращает []');
-const emptyChapRes = ctx.getEchelonUnitsAndChapters('hr', []);
+assert.deepStrictEqual(Array.from(ctx.getEchelonUnits('start', [])), [], 'На пустом массиве источников getEchelonUnits возвращает []');
+const emptyChapRes = ctx.getEchelonUnitsAndChapters('start', []);
 assert.deepStrictEqual(Array.from(emptyChapRes.units), [], 'На пустом массиве источников getEchelonUnitsAndChapters возвращает пустой список юнитов');
 
-// Zero-IDE режим для HR (0.1.1): 0 задач Zen IDE, 3 этапа на дашборде, корректные экраны навыка и теста
+// Zero-IDE режим для HR (0.1.1): 0 задач Zen IDE, корректные экраны навыка и теста
 const sk011 = ctx.PY_SKILLS_BY_ID['0.1.1'];
 assert(sk011 && Array.isArray(sk011.taskIds) && sk011.taskIds.length === 0, 'У HR-навыка 0.1.1 должно быть 0 фейковых задач IDE');
 assert.strictEqual(ctx.skillHasIdeTasks(sk011), false, 'skillHasIdeTasks(0.1.1) обязан возвращать false');
@@ -361,48 +353,37 @@ ctx.location.hash = '#/hr/unittest/0.1';
 ctx.render();
 const hrUtHtml = String(fakeElementsById['view-root'].innerHTML || '');
 assert(hrUtHtml.length > 100 && !hrUtHtml.includes('Юнит 0.1'), 'Маршрут #/hr/unittest/0.1 и рубежный тест 0.1 должны рендериться без утечки техкода');
-ctx.location.hash = '#/';
-const dashHtml = ctx.viewDashboard();
-assert(dashHtml.includes('01 ТЕОРИЯ') && dashHtml.includes('03 ЗАЧЁТ') && !dashHtml.includes('03 ПРАКТИКА'), 'Дашборд при фокусе на HR-скрининге показывает 3 макро-этапа без блока Zen IDE');
 
-// 7.4 Пресеты воронки: порядок, номера 1..6 и сохранение прогресса
-assert.strictEqual(ctx.FUNNEL_PRESETS.bigtech.label, 'BigTech (алгоритмы до Backend)');
-assert.strictEqual(ctx.FUNNEL_PRESETS.product.label, 'Продуктовый рынок (Backend и инфра до алгоритмов)');
-assert.strictEqual(ctx.getFunnelPreset(), 'bigtech');
-assert.strictEqual(ctx.getEchelonDisplayNum('algo'), 3);
-assert.strictEqual(ctx.getEchelonDisplayNum('backend'), 4);
-assert.strictEqual(ctx.getEchelonDisplayNum('infra'), 5);
+// 7.4 Фиксированный порядок 4 эшелонов и резолв legacy ID
+assert.deepStrictEqual(Array.from(ctx.getOrderedEchelonIds()), ['start', 'junior', 'junior_plus', 'middle_bigtech']);
+assert.strictEqual(ctx.getEchelonDisplayNum('start'), 1);
+assert.strictEqual(ctx.getEchelonDisplayNum('junior'), 2);
+assert.strictEqual(ctx.getEchelonDisplayNum('junior_plus'), 3);
+assert.strictEqual(ctx.getEchelonDisplayNum('middle_bigtech'), 4);
+assert.strictEqual(ctx.resolveEchelonId('screening'), 'start');
+assert.strictEqual(ctx.resolveEchelonId('backend'), 'junior');
+assert.strictEqual(ctx.resolveEchelonId('infra'), 'junior_plus');
+assert.strictEqual(ctx.resolveEchelonId('system_design'), 'middle_bigtech');
 
-ctx.setFunnelPreset('product');
-assert.strictEqual(ctx.getFunnelPreset(), 'product');
-assert.deepStrictEqual(Array.from(ctx.getOrderedEchelonIds()), ['hr', 'screening', 'backend', 'infra', 'algo', 'system_design']);
-assert.strictEqual(ctx.getEchelonDisplayNum('backend'), 3);
-assert.strictEqual(ctx.getEchelonDisplayNum('infra'), 4);
-assert.strictEqual(ctx.getEchelonDisplayNum('algo'), 5);
-
-ctx.setFunnelPreset('bigtech');
-assert.deepStrictEqual(Array.from(ctx.getOrderedEchelonIds()), ['hr', 'screening', 'algo', 'backend', 'infra', 'system_design']);
-
-// 7.5 Санитизация и слияние legacy state (stackBranch удаляется, funnelPreset и selectedEchelon сохраняются)
-const cleanedLegacy = ctx.sanitizeAcademyState({ stackBranch: 'django', selectedEchelon: 2, funnelPreset: 'product', xp: 120 });
+// 7.5 Санитизация и слияние legacy state (stackBranch и funnelPreset удаляются, selectedEchelon мигрирует)
+const cleanedLegacy = ctx.sanitizeAcademyState({ stackBranch: 'django', selectedEchelon: 'backend', funnelPreset: 'product', xp: 120 });
 assert.strictEqual(Object.prototype.hasOwnProperty.call(cleanedLegacy, 'stackBranch'), false, 'Legacy stackBranch должен удаляться при санитизации');
-assert.strictEqual(cleanedLegacy.funnelPreset, 'product', 'funnelPreset должен сохраняться при санитизации');
-assert.strictEqual(cleanedLegacy.selectedEchelon, 'backend', 'Числовой legacy selectedEchelon должен безопасно мигрировать на строковый id');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(cleanedLegacy, 'funnelPreset'), false, 'Legacy funnelPreset должен удаляться при санитизации');
+assert.strictEqual(cleanedLegacy.selectedEchelon, 'junior', 'Legacy selectedEchelon "backend" должен безопасно мигрировать на "junior"');
 
 const mergedState = ctx.mergeProgressStates(
   { updatedAt: 100, funnelPreset: 'bigtech', stackBranch: 'fastapi', xp: 50 },
   { updatedAt: 200, funnelPreset: 'product', xp: 75 }
 );
-assert.strictEqual(mergedState.funnelPreset, 'product', 'mergeProgressStates должен переносить более новый funnelPreset');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'funnelPreset'), false, 'mergeProgressStates не должен сохранять legacy funnelPreset');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'stackBranch'), false, 'mergeProgressStates не должен сохранять stackBranch');
 
-// 7.6 Переключатель в настройках SPA
+// 7.6 В настройках SPA отсутствует упразднённая секция Порядок воронки
 ctx.openSettingsModal();
 const settingsModalEl = fakeElementsById['settings-modal'];
-assert(settingsModalEl && settingsModalEl.innerHTML.includes('🎯 Порядок воронки'), 'Модалка настроек обязана содержать секцию Порядок воронки');
-assert(settingsModalEl.innerHTML.includes('BigTech (алгоритмы до Backend)') && settingsModalEl.innerHTML.includes('Продуктовый рынок (Backend и инфра до алгоритмов)'), 'Модалка настроек должна содержать точные подписи обоих пресетов');
+assert(settingsModalEl && !settingsModalEl.innerHTML.includes('🎯 Порядок воронки'), 'Модалка настроек не должна содержать упразднённую секцию Порядок воронки');
 
-console.log('  ✓ 6 эшелонов, 49 уникальных юнитов, порядок внутри эшелона и переключение воронки (BigTech/Product) подтверждены');
+console.log('  ✓ 4 волны готовности к рынку, 49 уникальных юнитов, дидактический порядок и миграция legacy-состояний подтверждены');
 
 console.log('\n================================================================');
 console.log('🏆 ВСЕ 7 УРОВНЕЙ DRY-АРХИТЕКТУРЫ УСПЕШНО ПОДТВЕРЖДЕНЫ (100% DRY)');

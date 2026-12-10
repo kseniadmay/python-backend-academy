@@ -73,7 +73,7 @@ def strip_html(raw: str) -> str:
 
 
 def extract_unit_meta(html_text: str) -> dict[str, dict]:
-    """Извлекает карту эшелонов юнитов (6 эшелонов / legacy fallback) из standards/standards.html."""
+    """Извлекает карту 4 эшелонов готовности юнитов из standards/standards.html."""
     result: dict[str, dict] = {}
     ech_marker = 'const ECHELONS_BY_ID ='
     ech_start = html_text.find(ech_marker)
@@ -83,7 +83,7 @@ def extract_unit_meta(html_text: str) -> dict[str, dict]:
         if ech_end == -1:
             ech_end = html_text.find('};', ech_brace)
         ech_block = html_text[ech_brace:ech_end + 1]
-        order = ['hr', 'screening', 'algo', 'backend', 'infra', 'system_design']
+        order = ['start', 'junior', 'junior_plus', 'middle_bigtech']
         for tier_num, ech_id in enumerate(order, start=1):
             m_units = re.search(rf'\b{ech_id}\s*:\s*\{{[\s\S]*?\bunits\s*:\s*\[([^\]]*)\]', ech_block)
             if m_units:
