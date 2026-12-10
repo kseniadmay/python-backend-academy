@@ -44,6 +44,11 @@ jobs:
       - name: Run Verification Pipeline (RemNote + Syntax & Canonical Benchmark)
         run: python verify_all.py --quick
 
+      - name: Run Full Line-by-Line E2E Click Walkthrough (Desktop + Mobile)
+        run: |
+          npm install --no-save playwright-core@1.49.0
+          node tests/test_e2e_click_walkthrough.js --full
+
   deploy:
     name: Auto Deploy to zetalink VPS
     needs: verify

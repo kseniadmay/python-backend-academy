@@ -14,6 +14,8 @@ verify_all.py
 Опции:
   --full: дополнительно запустить аудит всех Python-скриптов конвейера (audit_pipeline.py)
   --quick: быстрый прогон без этапа 3 (401 задача IDE)
+  --e2e: дополнительно прогнать сквозной E2E клик-тест Desktop + Mobile (tests/test_e2e_click_walkthrough.js)
+  --e2e-full: прогнать E2E клик-тест + полный построчный обход всех 49 юнитов, 134 навыков и 49 тестов
 """
 
 import os
@@ -65,9 +67,11 @@ def run_stage(stage):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Мастер-конвейер верификации Python Backend Academy (без UI-тестов)')
+    parser = argparse.ArgumentParser(description='Мастер-конвейер верификации Python Backend Academy')
     parser.add_argument('--full', '-f', action='store_true', help='Запустить полный аудит Python-скриптов конвейера')
     parser.add_argument('--quick', '-q', action='store_true', help='Быстрый прогон без этапа 3 (401 задача IDE)')
+    parser.add_argument('--e2e', action='store_true', help='Запустить сквозной E2E клик-тест Desktop + Mobile')
+    parser.add_argument('--e2e-full', action='store_true', help='Запустить E2E клик-тест + построчный обход всех 49 юнитов, 134 навыков и 49 тестов')
     args = parser.parse_args()
 
     print('========================================================', flush=True)
@@ -98,6 +102,21 @@ def main():
             print(f"\n[FAIL] Full pipeline audit FAILED ({b_elapsed:.2f}s)!")
             sys.exit(1)
         timings.append(('BONUS', 'All Pipeline Python Scripts Audit', b_elapsed))
+
+    if args.e2e or args.e2e_full:
+        e2e_cmd = ['node', os.path.join(_ROOT, 'tests', 'test_e2e_click_walkthrough.js')]
+        if args.e2e_full:
+            e2e_cmd.append('--full')
+        e2e_title = 'Full Line-by-Line E2E Click Walkthrough (Desktop + Mobile)' if args.e2e_full else 'E2E Click Walkthrough (Desktop + Mobile)'
+        print(f'\n[E2E] Running {e2e_title}...', flush=True)
+        e_start = time.time()
+        res = subprocess.run(e2e_cmd, cwd=_ROOT)
+        e_elapsed = time.time() - e_start
+        if res.returncode != 0:
+            print(f'\n[FAIL] {e2e_title} FAILED ({e_elapsed:.2f}s)!', flush=True)
+            sys.exit(1)
+        print(f'[OK] {e2e_title} PASSED in {e_elapsed:.2f}s', flush=True)
+        timings.append(('E2E', e2e_title, e_elapsed))
 
     total_elapsed = time.time() - total_start
     print('\n========================================================')
