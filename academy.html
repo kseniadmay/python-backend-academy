@@ -54243,6 +54243,10 @@ function sanitizeCardKey(k){
 }
 window.sanitizeCardKey = sanitizeCardKey;
 
+// Глобальный водораздел очереди SRS (обнуляет накопленную очередь без удаления истории cardSrs/cardRatings/noteSrs/taskSrs)
+const SRS_QUEUE_RESET_EPOCH_TS = 1796922700000;
+window.SRS_QUEUE_RESET_EPOCH_TS = SRS_QUEUE_RESET_EPOCH_TS;
+
 function sanitizeAcademyState(s){
   if(!s || typeof s !== 'object') return s;
   if(s.dayCutoffHour !== undefined){
@@ -69870,10 +69874,6 @@ const _todayKey = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date()
 const _isSameDay = (_initCardsPos.savedDate === _todayKey);
 
 
-
-// Глобальный водораздел очереди SRS (обнуляет накопленную очередь без удаления истории cardSrs/cardRatings/noteSrs/taskSrs)
-const SRS_QUEUE_RESET_EPOCH_TS = 1796922700000;
-window.SRS_QUEUE_RESET_EPOCH_TS = SRS_QUEUE_RESET_EPOCH_TS;
 
 function getEffectiveSrsQueueResetAt(){
   const stTs = (typeof state !== 'undefined' && state && Number(state.srsQueueResetAt) > 0) ? Number(state.srsQueueResetAt) : 0;
