@@ -661,6 +661,11 @@ const server = http.createServer((req, res) => {
                     if (sa.cardSrs !== undefined || sb.cardSrs !== undefined) {
                         mergedState.cardSrs = mergeSrsMaps(sa.cardSrs, sb.cardSrs, 'reps');
                     }
+                    mergedState.srsQueueResetAt = Math.max(
+                        Number(sa.srsQueueResetAt) || 0,
+                        Number(sb.srsQueueResetAt) || 0,
+                        1796922700000
+                    );
                     if (sa.readingPositions !== undefined || sb.readingPositions !== undefined) {
                         mergedState.readingPositions = Object.assign({}, sa.readingPositions || {}, sb.readingPositions || {});
                     }

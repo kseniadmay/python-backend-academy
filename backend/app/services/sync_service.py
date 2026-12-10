@@ -146,6 +146,12 @@ def merge_academy_states(stored_state: Optional[Dict[str, Any]], incoming_state:
         pos_b = b.get('readingPositions') if isinstance(b.get('readingPositions'), dict) else {}
         merged['readingPositions'] = {**pos_a, **pos_b}
 
+    merged['srsQueueResetAt'] = max(
+        int(a.get('srsQueueResetAt') or 0),
+        int(b.get('srsQueueResetAt') or 0),
+        1796922700000,
+    )
+
     return sanitize_academy_state(merged)
 
 

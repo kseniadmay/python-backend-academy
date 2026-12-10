@@ -54441,6 +54441,8 @@ function sanitizeAcademyState(s){
     } else {
       s.celebratedEchelons = {};
     }
+    var _srsEpochFloor = (typeof SRS_QUEUE_RESET_EPOCH_TS === 'number') ? SRS_QUEUE_RESET_EPOCH_TS : 1796922700000;
+    s.srsQueueResetAt = Math.max(Number(s.srsQueueResetAt) || 0, _srsEpochFloor);
     s.updatedAt = Date.now();
   }catch(e){}
   return s;
@@ -58300,6 +58302,9 @@ function mergeProgressStates(baseRaw, incomingRaw){
   merged.unitSortMode = bNewer ? (b.unitSortMode || a.unitSortMode) : (a.unitSortMode || b.unitSortMode);
 
   merged.celebratedEchelons = Object.assign({}, a.celebratedEchelons || {}, b.celebratedEchelons || {});
+
+  const _mergeSrsFloor = (typeof SRS_QUEUE_RESET_EPOCH_TS === 'number') ? SRS_QUEUE_RESET_EPOCH_TS : 1796922700000;
+  merged.srsQueueResetAt = Math.max(Number(a.srsQueueResetAt) || 0, Number(b.srsQueueResetAt) || 0, _mergeSrsFloor);
 
   // Предпочтения рубежных тестов: явное булево сильнее дефолта, более свежий источник сильнее старого
 
@@ -66638,6 +66643,11 @@ function addDaysToIsoKey(isoKey, days){
 }
 
 function isTaskAllowedInSrsQueue(task, entry){
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+  if(resetAt > 0){
+    const taskTs = Number(entry && entry.reviewedAt) || 0;
+    if(taskTs < resetAt) return false;
+  }
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
   if(!p) return true;
   const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
@@ -66769,6 +66779,7 @@ function recordTaskSrsReview(taskId, opts){
     lapses: lapses,
     due: due,
     lastReviewed: today,
+    reviewedAt: Date.now(),
     lastOutcome: outcome,
     neededHelp: neededHelp,
     skillId: o.skillId || tObj.skillId || (prev && prev.skillId) || ''
@@ -69860,6 +69871,51 @@ const _isSameDay = (_initCardsPos.savedDate === _todayKey);
 
 
 
+// Глобальный водораздел очереди SRS (обнуляет накопленную очередь без удаления истории cardSrs/cardRatings/noteSrs/taskSrs)
+const SRS_QUEUE_RESET_EPOCH_TS = 1796922700000;
+window.SRS_QUEUE_RESET_EPOCH_TS = SRS_QUEUE_RESET_EPOCH_TS;
+
+function getEffectiveSrsQueueResetAt(){
+  const stTs = (typeof state !== 'undefined' && state && Number(state.srsQueueResetAt) > 0) ? Number(state.srsQueueResetAt) : 0;
+  return Math.max(stTs, SRS_QUEUE_RESET_EPOCH_TS);
+}
+window.getEffectiveSrsQueueResetAt = getEffectiveSrsQueueResetAt;
+
+function resetSrsQueueKeepHistory(opts){
+  const o = opts || {};
+  ensureExtendedState();
+  const nowTs = Date.now();
+  state.srsQueueResetAt = Math.max(nowTs, (Number(state.srsQueueResetAt) || 0) + 1);
+  if(state.readingPositions && typeof state.readingPositions === 'object' && state.readingPositions.cards_hub){
+    delete state.readingPositions.cards_hub;
+  }
+  if(typeof cardsHubState !== 'undefined' && cardsHubState){
+    cardsHubState.dueQueue = [];
+    cardsHubState.duePos = 0;
+    cardsHubState.flipped = false;
+    cardsHubState.sprintFinished = false;
+    cardsHubState.sprintReviewedCount = 0;
+    cardsHubState.reviewedDueMap = {};
+  }
+  if(typeof window !== 'undefined'){
+    window.__dueCardsQueueMemo = null;
+    window.__srsStatsMemo = null;
+    window.__noteSrsStatsMemo = null;
+    window.__srsDailyMemo = null;
+    window.__stateRevision = (Number(window.__stateRevision) || 1) + 1;
+  }
+  saveState(state);
+  if(typeof performFullProgressSave === 'function' && !o.silent){
+    try{ performFullProgressSave({ silent: true }); }catch(e){}
+  }
+  if(!o.skipRender && typeof render === 'function') render();
+  if(!o.silent && typeof showTactileToast === 'function'){
+    showTactileToast('✓ Очередь SRS обнулена. История ответов всех карточек сохранена.');
+  }
+  return state.srsQueueResetAt;
+}
+window.resetSrsQueueKeepHistory = resetSrsQueueKeepHistory;
+
 // Фильтр очереди SRS из приватного профиля (например, эшелоны 1 и 2 всегда, остальные — только после прохождения/оценки с srsCutoffTimestamp)
 function isDeckAllowedInSrsQueue(deckId, cardKey){
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
@@ -69890,6 +69946,11 @@ function isDeckAllowedInSrsQueue(deckId, cardKey){
 
 function isNoteAllowedInSrsQueue(noteId){
   const _errEntry = (typeof state !== 'undefined' && state.noteSrs) ? state.noteSrs[noteId] : null;
+  const _resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+  if(_resetAt > 0){
+    const _noteTs = _errEntry ? Math.max(Number(_errEntry.reviewedAt) || 0, Number(_errEntry.lastSignalAt) || 0) : 0;
+    if(_noteTs < _resetAt) return false;
+  }
   if(typeof hasNoteErrorTrigger === 'function' && hasNoteErrorTrigger(_errEntry)) return true;
   if(_errEntry && _errEntry.skipNotesReview === true) return false;
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
@@ -69928,7 +69989,8 @@ function isNoteAllowedInSrsQueue(noteId){
   return cutoffTs > 0 && Boolean(entry && Number(entry.reviewedAt) >= cutoffTs);
 }
 
-const _rawDueQueue = (_isSameDay && Array.isArray(_initCardsPos.dueQueue) && _initCardsPos.dueQueue.length > 0 && !_initCardsPos.completed)
+const _initCardsResetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+const _rawDueQueue = (_isSameDay && Array.isArray(_initCardsPos.dueQueue) && _initCardsPos.dueQueue.length > 0 && !_initCardsPos.completed && (Number(_initCardsPos.updatedAt) || 0) >= _initCardsResetAt)
 
   ? (function(){
 
@@ -70124,7 +70186,9 @@ function collectDueCardsQueue(){
 
   const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
 
-  const memoKey = (window.__stateRevision || 1) + ':' + today + ':v4:' + cutoffTs;
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+
+  const memoKey = (window.__stateRevision || 1) + ':' + today + ':v4:' + cutoffTs + ':' + resetAt;
 
   if(window.__dueCardsQueueMemo && window.__dueCardsQueueMemo.key === memoKey){
 
@@ -70149,6 +70213,8 @@ function collectDueCardsQueue(){
     const item = srsMap[k];
 
     if(item && item.dueDate && item.dueDate <= today){
+
+      if(resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt) return;
 
       // Карточки, уже повторённые сегодня, пропускаются до следующей даты
       if(item.lastReview === today) return;
@@ -70183,6 +70249,8 @@ function collectDueCardsQueue(){
 
       const srsEntry = srsMap[k];
 
+      if(resetAt > 0 && (!srsEntry || (Number(srsEntry.reviewedAt) || 0) < resetAt)) return;
+
       if(srsEntry && srsEntry.dueDate) return;
 
       if(srsEntry && srsEntry.lastReview === today) return;
@@ -70210,6 +70278,12 @@ function collectDueCardsQueue(){
   (state.reviewedDecks || []).forEach(did => {
 
     if(typeof did !== 'string' || !isDeckAllowedInSrsQueue(did) || !ALL_DECKS_COMBINED[did] || !Array.isArray(ALL_DECKS_COMBINED[did].cards)) return;
+
+    if(resetAt > 0){
+      const deckPrefix = did + ':';
+      const hasFreshReview = Object.keys(srsMap).some(k => k.startsWith(deckPrefix) && (Number(srsMap[k] && srsMap[k].reviewedAt) || 0) >= resetAt);
+      if(!hasFreshReview) return;
+    }
 
     ALL_DECKS_COMBINED[did].cards.forEach((cardObj, cIdx) => {
 
@@ -70256,6 +70330,8 @@ function collectDueCardsQueue(){
   return queue.slice();
 
 }
+
+window.collectDueCardsQueue = collectDueCardsQueue;
 
 
 
@@ -92845,7 +92921,8 @@ function getNoteSpacedRepetitionStats(){
   ensureExtendedState();
 
   const todayMemo = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
-  const memoKey = (window.__stateRevision || 1) + ':' + todayMemo;
+  const resetAtNoteMemo = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+  const memoKey = (window.__stateRevision || 1) + ':' + todayMemo + ':' + resetAtNoteMemo;
   if(window.__noteSrsStatsMemo && window.__noteSrsStatsMemo.key === memoKey){
     return window.__noteSrsStatsMemo.val;
   }
@@ -93051,7 +93128,9 @@ function getSpacedRepetitionStats(){
 
   const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0,10);
 
-  const memoKey = (window.__stateRevision || 1) + ':' + today;
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+
+  const memoKey = (window.__stateRevision || 1) + ':' + today + ':' + resetAt;
   if(window.__srsStatsMemo && window.__srsStatsMemo.key === memoKey){
     return window.__srsStatsMemo.val;
   }
@@ -93080,7 +93159,11 @@ function getSpacedRepetitionStats(){
 
     if(item && item.dueDate){
 
+      if(item.interval >= 21) masteredCardsCount++;
+
       if(item.dueDate <= today){
+
+        if(resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt) return;
 
         if(item.lastReview === today) return;
 
@@ -93102,8 +93185,6 @@ function getSpacedRepetitionStats(){
 
       }
 
-      if(item.interval >= 21) masteredCardsCount++;
-
     }
 
   });
@@ -93123,6 +93204,8 @@ function getSpacedRepetitionStats(){
       const srsEntry = srsMap[k];
 
       if(!countedDueKeys.has(k) && (!srsEntry || !srsEntry.dueDate)){
+
+        if(resetAt > 0 && (!srsEntry || (Number(srsEntry.reviewedAt) || 0) < resetAt)) return;
 
         if(srsEntry && srsEntry.lastReview === today) return;
 
@@ -93185,6 +93268,8 @@ function getSpacedRepetitionStats(){
   return srsStatsRes;
 
 }
+
+window.getSpacedRepetitionStats = getSpacedRepetitionStats;
 
 
 
@@ -95156,6 +95241,12 @@ function openSettingsModal(){
 
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
 
+          <button type="button" class="btn btn-ghost" id="settings-reset-srs-queue-btn" style="font-size:0.85rem;color:#fbbf24;border-color:rgba(245,158,11,0.34);background:rgba(245,158,11,0.08);">
+
+            🔄 Обнулить очередь SRS (сохранить историю)
+
+          </button>
+
           <button type="button" class="btn btn-ghost" id="settings-reset-btn" style="font-size:0.85rem;color:#f87171;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.06);">
 
             ⚠️ Сбросить прогресс
@@ -95171,6 +95262,16 @@ function openSettingsModal(){
 
 
   document.body.appendChild(modal);
+
+  const resetSrsQueueBtn = modal.querySelector('#settings-reset-srs-queue-btn');
+  if(resetSrsQueueBtn){
+    resetSrsQueueBtn.addEventListener('click', () => {
+      if(typeof resetSrsQueueKeepHistory === 'function'){
+        resetSrsQueueKeepHistory();
+        if(typeof playSound === 'function') playSound('click');
+      }
+    });
+  }
 
   const cutoffSlider = modal.querySelector('#settings-cutoff-slider');
   if(cutoffSlider){
