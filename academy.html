@@ -4588,6 +4588,40 @@
   .zen-editor-frame textarea.code-editor {
     resize: none !important;
   }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar-track,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar-thumb,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.24);
+    border-radius: 999px;
+  }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar-thumb:hover,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-thumb:hover {
+    background: rgba(52, 211, 153, 0.45);
+  }
+  html:not([data-theme="dark"]) .zen-editor-frame textarea.code-editor::-webkit-scrollbar-thumb:hover,
+  html[data-theme="light"] .zen-editor-frame textarea.code-editor::-webkit-scrollbar-thumb:hover,
+  html:not([data-theme="dark"]) #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-thumb:hover,
+  html[data-theme="light"] #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-thumb:hover {
+    background: rgba(124, 58, 237, 0.36);
+  }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar-corner,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .zen-editor-frame textarea.code-editor::-webkit-scrollbar-button,
+  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 
   /* Встроенный статус-бар / консоль внутри окна редактора */
   .vscode-mini-drawer {
@@ -5606,6 +5640,42 @@
     border:none !important;border-radius:0 !important;flex:1;min-width:0;margin:0 !important;padding:14px 14px !important;line-height:1.5 !important;
 
     white-space:pre !important;overflow-x:auto !important;word-wrap:normal !important;overflow-wrap:normal !important;
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar, .editor-with-gutter textarea.code-editor::-webkit-scrollbar{
+
+    width:6px;height:6px;
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar-track, .editor-with-gutter textarea.code-editor::-webkit-scrollbar-track{
+
+    background:transparent;
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar-thumb, .editor-with-gutter textarea.code-editor::-webkit-scrollbar-thumb{
+
+    background:rgba(148,163,184,0.24);border-radius:999px;
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar-thumb:hover, .editor-with-gutter textarea.code-editor::-webkit-scrollbar-thumb:hover{
+
+    background:rgba(52,211,153,0.45);
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar-corner, .editor-with-gutter textarea.code-editor::-webkit-scrollbar-corner{
+
+    background:transparent;
+
+  }
+
+  .code-editor-shell textarea.code-editor::-webkit-scrollbar-button, .editor-with-gutter textarea.code-editor::-webkit-scrollbar-button{
+
+    display:none;width:0;height:0;
 
   }
 
@@ -46762,19 +46832,6 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
       max-width: 1140px !important;
     }
   }
-  .ti-ide-split {
-    display: grid;
-    grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.22fr);
-    gap: 20px;
-    align-items: stretch;
-    width: 100%;
-  }
-  @media (max-width: 959px) {
-    .ti-ide-split {
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-  }
   .ti-ide-col-left,
   .ti-ide-col-right {
     min-width: 0;
@@ -47406,63 +47463,65 @@ html[data-theme="light"] .ti-cheat-float {
     border-color: var(--line);
     color: var(--ink);
   }
-  .ti-ide-editor-body {
+  .ti-ide-editor-frame .py-editor-shell,
+  .ti-ide-editor-frame .editor-with-gutter,
+  .ti-ide-editor-frame .code-editor-shell {
     display: flex;
     flex: 1;
-    background: #0a0f18;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
   }
-  html:not([data-theme="dark"]) .ti-ide-editor-body,
-  html[data-theme="light"] .ti-ide-editor-body {
-    background: #f1f5f9;
-  }
-  .ti-ide-gutter {
-    padding: 14px 10px 14px 12px;
+  .ti-ide-editor-frame .line-numbers-gutter {
+    padding: 14px 10px 14px 12px !important;
     font-family: var(--font-m, monospace);
-    font-size: 0.84rem;
-    line-height: 1.64;
-    color: #64748b;
+    font-size: 0.84rem !important;
+    line-height: 1.64 !important;
+    color: #64748b !important;
+    background: transparent !important;
     text-align: right;
     user-select: none;
-    border-right: 1px solid var(--line);
-    min-width: 38px;
+    border-right: 1px solid var(--line) !important;
+    min-width: 38px !important;
     box-sizing: border-box;
     overflow: hidden;
+    white-space: pre;
   }
-  html:not([data-theme="dark"]) .ti-ide-gutter,
-  html[data-theme="light"] .ti-ide-gutter {
-    color: #64748b;
+  html:not([data-theme="dark"]) .ti-ide-editor-frame .line-numbers-gutter,
+  html[data-theme="light"] .ti-ide-editor-frame .line-numbers-gutter {
+    color: #64748b !important;
   }
-  #ti-ide-editor.ti-ide-textarea {
+  #ti-ide-editor.ti-ide-textarea,
+  .ti-ide-editor-frame textarea.code-editor {
     width: 100%;
     min-height: 260px;
-    white-space: pre;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding: 14px;
-    border: none;
-    border-radius: 0;
+    white-space: pre !important;
+    overflow-x: auto !important;
+    padding: 14px !important;
+    border: none !important;
+    border-radius: 0 !important;
     outline: none !important;
     box-shadow: none !important;
     resize: vertical;
     font-family: var(--font-m, monospace);
-    font-size: 0.85rem;
-    line-height: 1.64;
-    background: transparent;
+    font-size: 0.85rem !important;
+    line-height: 1.64 !important;
+    background: transparent !important;
     color: #e2e8f0;
     box-sizing: border-box;
     flex: 1;
   }
-  #ti-ide-editor.ti-ide-textarea::-webkit-scrollbar {
-    display: none;
-  }
   #ti-ide-editor.ti-ide-textarea:focus,
-  #ti-ide-editor.ti-ide-textarea:focus-visible {
+  #ti-ide-editor.ti-ide-textarea:focus-visible,
+  .ti-ide-editor-frame textarea.code-editor:focus,
+  .ti-ide-editor-frame textarea.code-editor:focus-visible {
     outline: none !important;
     box-shadow: none !important;
   }
   html:not([data-theme="dark"]) #ti-ide-editor.ti-ide-textarea,
-  html[data-theme="light"] #ti-ide-editor.ti-ide-textarea {
+  html[data-theme="light"] #ti-ide-editor.ti-ide-textarea,
+  html:not([data-theme="dark"]) .ti-ide-editor-frame textarea.code-editor,
+  html[data-theme="light"] .ti-ide-editor-frame textarea.code-editor {
     color: #0f172a;
   }
   .ti-ide-console {
@@ -47547,8 +47606,10 @@ html[data-theme="light"] .ti-cheat-float {
   }
   @media (max-width: 640px) {
     .ti-ide-gutter,
-    #ti-ide-editor.ti-ide-textarea {
-      font-size: 16px;
+    .ti-ide-editor-frame .line-numbers-gutter,
+    #ti-ide-editor.ti-ide-textarea,
+    .ti-ide-editor-frame textarea.code-editor {
+      font-size: 16px !important;
     }
     .ti-ide-kbd-hint {
       display: none;
@@ -49202,7 +49263,8 @@ html[data-theme="light"] .ti-cheat-float {
   .ti-room-shell #ti-note-feed code:not(pre code),
   .ti-room-shell .ti-lesson-clean-body code:not(pre code),
   .ti-room-shell .ti-card-rich code:not(pre code),
-  .ti-room-shell .ti-ide-spec-desc code:not(pre code),
+  .ti-ide-split .ti-ide-spec-desc code:not(pre code),
+  .ti-ide-split .ti-socratic-hint code:not(pre code),
   .ti-room-shell .ti-socratic-hint code:not(pre code),
   .ti-room-shell .ti-trap-callout code:not(pre code) {
     font-family: var(--font-m, monospace) !important;
@@ -49224,8 +49286,10 @@ html[data-theme="light"] .ti-cheat-float {
   html[data-theme="light"] .ti-room-shell .ti-lesson-clean-body code:not(pre code),
   html:not([data-theme="dark"]) .ti-room-shell .ti-card-rich code:not(pre code),
   html[data-theme="light"] .ti-room-shell .ti-card-rich code:not(pre code),
-  html:not([data-theme="dark"]) .ti-room-shell .ti-ide-spec-desc code:not(pre code),
-  html[data-theme="light"] .ti-room-shell .ti-ide-spec-desc code:not(pre code),
+  html:not([data-theme="dark"]) .ti-ide-split .ti-ide-spec-desc code:not(pre code),
+  html[data-theme="light"] .ti-ide-split .ti-ide-spec-desc code:not(pre code),
+  html:not([data-theme="dark"]) .ti-ide-split .ti-socratic-hint code:not(pre code),
+  html[data-theme="light"] .ti-ide-split .ti-socratic-hint code:not(pre code),
   html:not([data-theme="dark"]) .ti-room-shell .ti-socratic-hint code:not(pre code),
   html[data-theme="light"] .ti-room-shell .ti-socratic-hint code:not(pre code),
   html:not([data-theme="dark"]) .ti-room-shell .ti-trap-callout code:not(pre code),
@@ -49335,10 +49399,12 @@ html[data-theme="light"] .ti-cheat-float {
       display: flex;
       flex-direction: column;
     }
-    .ti-ide-col-right .ti-ide-editor-body {
+    .ti-ide-col-right .ti-ide-editor-frame .editor-with-gutter,
+    .ti-ide-col-right .ti-ide-editor-frame .code-editor-shell {
       flex: 1 1 auto;
     }
-    .ti-ide-col-right #ti-ide-editor.ti-ide-textarea {
+    .ti-ide-col-right #ti-ide-editor.ti-ide-textarea,
+    .ti-ide-col-right .ti-ide-editor-frame textarea.code-editor {
       min-height: 300px;
       height: 100%;
     }
@@ -67628,6 +67694,212 @@ function buildZenTerminalDrawerHTML(opts){
   `;
 }
 
+function buildSocraticHintsListHTML(hints, hintLevel, opts){
+  const list = Array.isArray(hints) ? hints : [];
+  const lvl = Math.max(0, Math.min(Number(hintLevel) || 0, list.length));
+  if(lvl === 0) return '';
+  const cfg = opts || {};
+  const fmt = (typeof cfg.formatFn === 'function') ? cfg.formatFn : (v => v);
+  return list.slice(0, lvl).map((h, i) => `
+    <div class="socratic-hint ti-socratic-hint">
+      <div class="ti-socratic-hint__head">Подсказка ${i + 1} / ${list.length}</div>
+      <div>${fmt(h)}</div>
+    </div>`).join('');
+}
+
+function buildCanonicalExamplesHTML(task, descHTML){
+  if(!task || !Array.isArray(task.examples) || task.examples.length === 0) return '';
+  if(/io-flow-block/i.test(String(descHTML || ''))) return '';
+  const rowsHTML = task.examples.slice(0, 2).map(ex => {
+    const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
+    const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
+    if(!inp && !out) return '';
+    const fmtIo = v => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
+    return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
+  }).join('');
+  return rowsHTML ? `<div class="ti-ide-io-block">${rowsHTML}</div>` : '';
+}
+
+function buildZenEditorTopbarHTML(opts){
+  const cfg = opts || {};
+  const barClass = cfg.barClass || 'zen-editor-topbar';
+  const filename = cfg.filename || 'solution.py';
+  const dotClass = cfg.dotClass || 'zen-editor-file-dot';
+  const toolsClass = cfg.toolsClass || 'zen-editor-top-tools';
+  const kbdClass = cfg.kbdClass || 'zen-editor-kbd-hint hide-on-mobile';
+  const resetBtnClass = cfg.resetBtnClass || 'zen-editor-reset-btn btn-reset-code';
+  const resetAttr = cfg.resetAttr || '';
+  const resetTitle = cfg.resetTitle || 'Сбросить код к исходному шаблону';
+  const resetAria = cfg.resetAriaLabel ? ` aria-label="${escapeHtmlStr(cfg.resetAriaLabel)}"` : '';
+  const resetText = (cfg.resetLabel !== undefined) ? cfg.resetLabel : ' <span>Сбросить</span>';
+  const toolsExtra = cfg.toolsExtraHTML || '';
+  const nameHTML = cfg.customFileHTML || `
+    <div class="zen-editor-filename">
+      <span class="${dotClass}"></span>
+      <span>${escapeHtmlStr(filename)}</span>
+    </div>`;
+  return `
+    <div class="${barClass}">
+      ${nameHTML}
+      <div class="${toolsClass}">
+        ${toolsExtra}
+        <span class="${kbdClass}">Ctrl+Enter</span>
+        <button type="button" class="${resetBtnClass}" ${resetAttr} title="${escapeHtmlStr(resetTitle)}"${resetAria}>↺${resetText}</button>
+      </div>
+    </div>`;
+}
+
+function buildZenEditorFrameHTML(opts){
+  const cfg = opts || {};
+  const tag = cfg.tag || 'div';
+  const frameClass = cfg.frameClass || 'zen-editor-frame';
+  const topbarHTML = buildZenEditorTopbarHTML(cfg);
+  const editorBodyHTML = buildCodeEditorWithGutterHTML(
+    cfg.editorId || 'py-skill-editor',
+    cfg.codeDraft || '',
+    cfg.minHeight || 270,
+    null,
+    true
+  );
+  const drawerHTML = cfg.drawerHTML || '';
+  const afterDrawerHTML = cfg.afterDrawerHTML || '';
+  return `
+    <${tag} class="${frameClass}">
+      ${topbarHTML}
+      ${editorBodyHTML}
+      ${drawerHTML}
+      ${afterDrawerHTML}
+    </${tag}>`;
+}
+
+function buildCanonicalIdeDockHTML(opts){
+  const cfg = opts || {};
+  if(cfg.customDockHTML) return cfg.customDockHTML;
+  const isPassed = !!cfg.isPassed;
+  const runAttr = cfg.runAttr || '';
+  const runStatus = cfg.runStatus || null;
+  const isRunning = (runStatus === 'running');
+  const nextAttr = cfg.nextAttr || '';
+  const nextLabel = cfg.nextLabel || 'Далее';
+  const nextDisabled = cfg.nextDisabled ? ' disabled' : '';
+  const nextBtnHTML = nextAttr
+    ? `<button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${nextAttr}${nextDisabled}><span>${escapeHtmlStr(nextLabel)}</span></button>`
+    : '';
+  const passedTopHTML = cfg.passedTopHTML || '';
+
+  if(isPassed){
+    return `
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        ${passedTopHTML}
+        <div class="ti-ide-dock" ${!nextBtnHTML ? 'style="grid-template-columns:1fr;"' : ''}>
+          <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${runAttr} style="flex:1;">
+            <span>${isRunning ? 'Проверяю...' : 'Проверить снова'}</span>
+          </button>
+          ${nextBtnHTML}
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="ti-ide-dock" ${!nextBtnHTML ? 'style="grid-template-columns:1fr;"' : ''}>
+      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" ${runAttr} style="width:100%;display:flex;align-items:center;justify-content:center;">
+        <span>${isRunning ? 'Проверяю...' : 'Проверить решение'}</span>
+      </button>
+      ${nextBtnHTML}
+    </div>`;
+}
+
+function buildCanonicalIdeSplitHTML(opts){
+  const cfg = opts || {};
+  const socraticHints = Array.isArray(cfg.socraticHints) ? cfg.socraticHints : [];
+  const hintLevel = Number(cfg.hintLevel) || 0;
+  const hintAttr = cfg.hintAttr || '';
+  const noteBtnAttr = cfg.noteBtnAttr || '';
+  const noteBtnTitle = cfg.noteBtnTitle || 'Открыть конспект темы';
+  const stageBadgeHTML = cfg.stageBadgeHTML || '';
+  const isSolved = !!cfg.isSolved;
+  const topRightExtraHTML = cfg.topRightExtraHTML || '';
+  const topRowHTML = (isSolved || stageBadgeHTML || topRightExtraHTML)
+    ? `<div class="ti-ide-spec-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">${stageBadgeHTML}</div>
+         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+           ${isSolved ? '<span class="ti-ide-spec-badge">✓ Решена</span>' : ''}
+           ${topRightExtraHTML}
+         </div>
+       </div>`
+    : '';
+
+  const hasHintChip = (socraticHints.length > 0 && hintAttr);
+  const hasNoteChip = Boolean(noteBtnAttr);
+  const iconClusterHTML = (hasHintChip || hasNoteChip)
+    ? `<div class="ti-ide-icon-cluster">
+         ${hasHintChip ? `
+           <button type="button" class="ti-ide-icon-chip ${hintLevel > 0 ? 'is-active' : ''}" ${hintAttr} title="Наставник Сократ (${hintLevel}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLevel} из ${socraticHints.length})" ${hintLevel >= socraticHints.length ? 'disabled' : ''}>
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+           </button>
+         ` : ''}
+         ${hasNoteChip ? `
+           <button type="button" class="ti-ide-icon-chip" ${noteBtnAttr} title="${escapeHtmlStr(noteBtnTitle)}" aria-label="${escapeHtmlStr(noteBtnTitle)}">
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+           </button>
+         ` : ''}
+       </div>`
+    : '';
+
+  const editorFrameHTML = buildZenEditorFrameHTML({
+    tag: 'section',
+    frameClass: 'zen-editor-frame ti-ide-editor-frame',
+    barClass: 'ti-ide-editor-bar',
+    customFileHTML: `<span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);"><span class="srs-live-status-dot"></span>solution.py</span>`,
+    toolsClass: 'ti-ide-editor-tools',
+    toolsExtraHTML: cfg.toolsExtraHTML || '',
+    kbdClass: 'ti-ide-kbd-hint hide-on-mobile',
+    resetBtnClass: 'ti-ide-reset-icon',
+    resetAttr: cfg.resetAttr || '',
+    resetTitle: 'Сбросить код',
+    resetAriaLabel: 'Сбросить код',
+    resetLabel: '',
+    editorId: cfg.editorId || 'py-skill-editor',
+    codeDraft: cfg.codeDraft || '',
+    minHeight: cfg.minHeight || 270,
+    drawerHTML: cfg.drawerHTML || '',
+    afterDrawerHTML: cfg.afterDrawerHTML || ''
+  });
+
+  const dockHTML = buildCanonicalIdeDockHTML({
+    customDockHTML: cfg.customDockHTML,
+    isPassed: cfg.isPassed,
+    runAttr: cfg.runAttr,
+    runStatus: cfg.runStatus,
+    nextAttr: cfg.nextAttr,
+    nextLabel: cfg.nextLabel,
+    nextDisabled: cfg.nextDisabled,
+    passedTopHTML: cfg.passedTopHTML
+  });
+
+  return `
+    ${cfg.mobileSheetHTML || ''}
+    <div class="ti-ide-split">
+      <div class="ti-ide-col-left">
+        <section class="ti-ide-spec-card">
+          ${cfg.breadcrumbsHTML || ''}
+          ${topRowHTML}
+          <div class="ti-ide-head-row">
+            <h2 class="ti-ide-spec-title">${escapeHtmlStr(cfg.title || 'Задача')}</h2>
+            ${iconClusterHTML}
+          </div>
+          <div class="ti-ide-spec-desc">${cfg.descHTML || ''}</div>
+          ${cfg.examplesHTML || ''}
+          ${cfg.leftExtraHTML || ''}
+          ${cfg.hintsHTML ? `<div class="ti-ide-socrat-wrap">${cfg.hintsHTML}</div>` : ''}
+        </section>
+      </div>
+      <div class="ti-ide-col-right">
+        ${editorFrameHTML}
+        ${dockHTML}
+      </div>
+    </div>`;
+}
+
 function buildUnifiedZenIdeHTML(params){
   const tObj = params.task || {};
   const tid = tObj.id;
@@ -67683,9 +67955,7 @@ function buildUnifiedZenIdeHTML(params){
     ? 'Далее'
     : String(nextBtnLabel || '').replace(/\s*[➔→]+$/u, '');
 
-  const shownHints = socraticHints.slice(0, hintLevel).map((h, i) =>
-    `<div class="socratic-hint socratic-bubble"><strong>💡 Наводка ${i+1}:</strong> ${h}</div>`
-  ).join('');
+  const shownHints = buildSocraticHintsListHTML(socraticHints, hintLevel, { mode: 'count' });
 
   const sigSourceLine = String(codeDraft || tObj.initialCode || '').split('\n').find(l => /^\s*(?:async\s+)?def\s+/.test(l)) || '';
   const stickySigLabel = sigSourceLine.trim().replace(/:$/, '') || String(tObj.title || 'Задача');
@@ -67748,27 +68018,12 @@ function buildUnifiedZenIdeHTML(params){
     }
   }
 
-  // Вариант A · Дзен-лист: 1 тонкая мета-строка без визуального шума
-  const metaHeaderHTML = `
-    <div class="zen-meta-bar">
-      <div class="zen-meta-left">
-        ${backBtnHTML}
-        <span class="zen-meta-level">${escapeHtmlStr(cleanTierLabel)}</span>
-        ${isSolved ? `<span class="zen-meta-dot">·</span><span class="zen-meta-solved" style="display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>` : ''}
-      </div>
-      <div class="zen-meta-actions">
-        ${taskNoteId ? `<button type="button" class="zen-cheatsheet-link btn-cheatsheet-pill" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" title="Открыть конспект темы без потери кода"><span>📖</span><span>Конспект</span></button>` : (params.ownerKid ? `<button type="button" class="zen-cheatsheet-link btn-cheatsheet-pill" data-zen-open-cheatsheet="${escapeHtmlStr(params.ownerKid)}" title="Открыть конспект текущей темы в шторке"><span>💡</span><span>Шпаргалка</span></button>` : '')}
-        ${swiperHTML}
-      </div>
-    </div>
-  `;
-
   const conditionHTML = `
     <div class="lesson-theory zen-task-desc">
       <h3 class="zen-task-title">${escapeHtmlStr(tObj.title || 'Задание')}</h3>
       ${cleanDesc ? `<div>${cleanDesc}</div>` : ''}
     </div>
-    ${ioCardHtml}
+    ${ioCardHtml || buildCanonicalExamplesHTML(tObj, cleanDesc)}
   `;
 
   let sliceAccordionHTML = '';
@@ -67785,23 +68040,6 @@ function buildUnifiedZenIdeHTML(params){
       </div>
     `;
   }
-
-  const socratesAccordionHTML = `
-    <div class="zen-accordion zen-accordion--socrates ${accSocratesOpen ? 'is-open' : ''}" data-zen-accordion="socrates">
-      <div class="zen-accordion-header" data-zen-toggle-acc="socrates">
-        <span>💡 Наставник Сократ</span>
-        <span class="acc-meta-right"><strong>${hintLevel} / ${socraticHints.length}</strong><span class="acc-icon">${accSocratesOpen ? '▲' : '▾'}</span></span>
-      </div>
-      <div class="zen-accordion-content" style="${accSocratesOpen ? 'display:block;' : 'display:none;'}">
-        <button type="button" class="btn btn-ghost zen-socratic-ask-btn" ${hintBtnAttr} ${hintLevel >= socraticHints.length ? 'disabled' : ''}>
-          ${hintLevel >= socraticHints.length ? '✓ Все наводки раскрыты' : 'Получить наводку без готового кода'}
-        </button>
-        <div class="socrates-hints-stack" style="margin-top:8px;">
-          ${shownHints}
-        </div>
-      </div>
-    </div>
-  `;
 
   const miniDrawerHTML = buildZenTerminalDrawerHTML({
     runStatus: runStatus,
@@ -67856,17 +68094,6 @@ function buildUnifiedZenIdeHTML(params){
     </div>
   `;
 
-  const actionButtonRowHTML = `
-    <div class="action-button-row zen-action-row" style="${runStatus === 'pass' ? 'display:none !important;' : ''}">
-      <button type="button" class="btn-check-solution" ${runBtnAttr} title="Запустить проверку (Ctrl+Enter)">
-        <span>${ICONS.play || '▷'} Проверить решение</span>
-      </button>
-      <button type="button" class="zen-skip-btn btn-skip-task" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">
-        <span>${escapeHtmlStr(shortNextLabel)}</span>
-      </button>
-    </div>
-  `;
-
   const mobileProblemSheetHTML = `
     <div class="zen-problem-sheet-backdrop" id="zen-problem-sheet" data-close-zen-problem-sheet role="dialog" aria-modal="true" aria-label="Условие задачи">
       <div class="zen-problem-sheet" onclick="event.stopPropagation();">
@@ -67878,47 +68105,42 @@ function buildUnifiedZenIdeHTML(params){
       </div>
     </div>`;
 
-  return `
-    ${mobileProblemSheetHTML}
-    <div class="zen-ide-stage">
-      ${mobileStickyAnchorHTML}
-      <div class="practice-layout practice-atomic-split zen-vertical-ribbon">
-        <div class="practice-left-pane practice-spec-pane">
-          <div>
-            ${taskBreadcrumbsHTML}
-            ${metaHeaderHTML}
-            ${conditionHTML}
-          </div>
-          <div class="zen-spoilers-group">
-            ${sliceAccordionHTML}
-            ${socratesAccordionHTML}
-          </div>
-        </div>
-        <div class="practice-right-pane" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div class="zen-editor-frame">
-            <div class="zen-editor-topbar">
-              <div class="zen-editor-filename">
-                <span class="zen-editor-file-dot"></span>
-                <span>solution.py</span>
-              </div>
-              <div class="zen-editor-top-tools">
-                <span class="zen-editor-kbd-hint hide-on-mobile">Ctrl+Enter</span>
-                <button type="button" class="zen-editor-reset-btn btn-reset-code" ${resetBtnAttr} title="Сбросить код к исходному шаблону">↺ <span>Сбросить</span></button>
-              </div>
-            </div>
-            ${buildCodeEditorWithGutterHTML(editorId, codeDraft, 270, null, true)}
-            ${miniDrawerHTML}
-            ${twoFailBannerHTML}
-            ${taskSrsBannerHTML}
-            ${explanationHTML}
-          </div>
-          <div>
-            ${triumphBannerHTML}
-            ${actionButtonRowHTML}
-          </div>
-        </div>
-      </div>
-    </div>`;
+  const noteBtnAttr = taskNoteId
+    ? `data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}"`
+    : (params.ownerKid ? `data-zen-open-cheatsheet="${escapeHtmlStr(params.ownerKid)}"` : '');
+  const noteBtnTitle = taskNoteId
+    ? 'Открыть конспект темы без потери кода'
+    : 'Открыть конспект текущей темы в шпаргалке';
+
+  return buildCanonicalIdeSplitHTML({
+    mobileSheetHTML: mobileProblemSheetHTML,
+    breadcrumbsHTML: taskBreadcrumbsHTML,
+    stageBadgeHTML: `${backBtnHTML}<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(cleanTierLabel)}</span>`,
+    isSolved: isSolved,
+    topRightExtraHTML: swiperHTML,
+    title: tObj.title || 'Задание',
+    socraticHints: socraticHints,
+    hintLevel: hintLevel,
+    hintAttr: hintBtnAttr,
+    noteBtnAttr: noteBtnAttr,
+    noteBtnTitle: noteBtnTitle,
+    descHTML: cleanDesc,
+    examplesHTML: ioCardHtml || buildCanonicalExamplesHTML(tObj, cleanDesc),
+    leftExtraHTML: sliceAccordionHTML,
+    hintsHTML: shownHints,
+    editorId: editorId,
+    codeDraft: codeDraft,
+    minHeight: 270,
+    resetAttr: resetBtnAttr,
+    drawerHTML: miniDrawerHTML,
+    afterDrawerHTML: `${twoFailBannerHTML}${taskSrsBannerHTML}${explanationHTML}`,
+    isPassed: (runStatus === 'pass'),
+    passedTopHTML: triumphBannerHTML,
+    runAttr: runBtnAttr,
+    runStatus: runStatus,
+    nextAttr: nextBtnAttr,
+    nextLabel: shortNextLabel
+  });
 }
 
 function getNoteCompletionCta(activeK, sk){
@@ -84871,121 +85093,59 @@ function buildTechIdeTaskSplitHTML(opts){
     passExtraHTML: runOutput ? `<pre style="margin:6px 0 0;font-family:var(--font-m, monospace);font-size:0.76rem;white-space:pre-wrap;color:var(--ink-soft);">${escapeHtmlStr(runOutput)}</pre>` : ''
   });
 
-  const hintsHTML = socraticHints.slice(0, hintLvl).map((h, i) => `
-    <div class="socratic-hint ti-socratic-hint">
-      <div class="ti-socratic-hint__head">Подсказка ${i + 1} / ${socraticHints.length}</div>
-      <div>${(typeof formatRichInlineText === 'function') ? formatRichInlineText(h) : h}</div>
-    </div>
-  `).join('');
+  const hintsHTML = buildSocraticHintsListHTML(socraticHints, hintLvl, {
+    mode: 'count',
+    formatFn: h => (typeof formatRichInlineText === 'function') ? formatRichInlineText(h) : h
+  });
 
   const nextBtnAttr = opts.nextBtnAttr || 'data-ti-lesson-next="true"';
   const nextBtnLabel = opts.nextBtnLabel || (isPassedNow ? 'Следующая задача' : 'Пропустить');
   const rawCleanDesc = String(task.desc || '').replace(/(<p[^>]*>\s*)?<strong>\s*Задание\s*:\s*<\/strong>\s*/i, '$1');
   const cleanDescHTML = (typeof formatRichInlineText === 'function') ? formatRichInlineText(rawCleanDesc) : rawCleanDesc;
-  const examplesHTML = (Array.isArray(task.examples) && task.examples.length > 0 && !/io-flow-block/i.test(cleanDescHTML))
-    ? `<div class="ti-ide-io-block">
-        ${task.examples.slice(0, 2).map(ex => {
-          const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
-          const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
-          if(!inp && !out) return '';
-          const fmtIo = (v) => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
-          return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
-        }).join('')}
-      </div>`
-    : '';
-  const lineCount = Math.max(7, String(draftCode || '').split('\n').length);
-  const gutterHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+  const examplesHTML = buildCanonicalExamplesHTML(task, cleanDescHTML);
   const ideSrsHTML = buildTechTurboSrsGridHTML({
     itemKey: `task:${task.id}`,
     itemType: 'task',
     taskId: task.id,
     extraClass: 'ti-srs-rate-grid--ide'
   });
-  const dockHTML = isPassedNow
-    ? `<div style="display:flex;flex-direction:column;gap:8px;width:100%;">
-         ${ideSrsHTML}
-         <div class="ti-ide-dock">
-           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" data-ti-ide-run="${task.id}" style="flex:1;">
-             <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить снова'}</span>
-           </button>
-           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${nextBtnAttr}>
-             <span>${nextBtnLabel}</span>
-           </button>
-         </div>
-       </div>`
-    : `<div class="ti-ide-dock">
-         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" data-ti-ide-run="${task.id}" style="width:100%;display:flex;align-items:center;justify-content:center;">
-           <span>${runStatus === 'running' ? 'Проверяю...' : 'Проверить решение'}</span>
-         </button>
-         <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${nextBtnAttr}>
-           <span>${nextBtnLabel}</span>
-         </button>
-       </div>`;
-
   const stageTagHTML = opts.stageBadgeText
     ? `<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(opts.stageBadgeText)}</span>`
     : '';
-  const topRowHTML = (isSolved || stageTagHTML)
-    ? `<div class="ti-ide-spec-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">${stageTagHTML}${isSolved ? '<span class="ti-ide-spec-badge">✓ Решена</span>' : ''}</div>`
-    : '';
+  const tiTimerToolsHTML = `
+    <button type="button" class="ti-ide-timer${timerCls}" id="ti-ide-timer-btn" data-ti-timer-toggle="${task.id}" data-ti-timer-budget="${timerRec.budgetSec}" title="${escapeHtmlStr(timerTitle)}" aria-label="Таймер бюджета задачи">
+      <span class="ti-ide-timer__ico" id="ti-ide-timer-ico" aria-hidden="true">${timerIco}</span>
+      <span id="ti-ide-timer-elapsed">${formatTiTimerClock(timerRec.elapsedSec)}</span>
+      <span class="ti-ide-timer__sep">/</span>
+      <span class="ti-ide-timer__budget">${budgetMin} мин</span>
+    </button>`;
 
-  return `
-    <div class="ti-ide-split">
-      <div class="ti-ide-col-left">
-        <section class="ti-ide-spec-card">
-          ${topRowHTML}
-          <div class="ti-ide-head-row">
-            <h2 class="ti-ide-spec-title">${escapeHtmlStr(task.title)}</h2>
-            ${(socraticHints.length > 0 || hasTiCheat) ? `
-              <div class="ti-ide-icon-cluster">
-                ${socraticHints.length > 0 ? `
-                  <button type="button" class="ti-ide-icon-chip ${hintLvl > 0 ? 'is-active' : ''}" data-ti-ide-hint="${task.id}" title="Наставник Сократ (${hintLvl}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLvl} из ${socraticHints.length})" ${hintLvl >= socraticHints.length ? 'disabled' : ''}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-                  </button>
-                ` : ''}
-                ${hasTiCheat ? `
-                  <button type="button" class="ti-ide-icon-chip" data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" data-ti-cheat-task-id="${task.id}" title="Открыть нужный абзац конспекта (можно двигать и закреплять)" aria-label="Открыть нужный абзац конспекта">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                  </button>
-                ` : ''}
-              </div>
-            ` : ''}
-          </div>
-          <div class="ti-ide-spec-desc">${cleanDescHTML}</div>
-          ${examplesHTML}
-          <div id="ti-ide-budget-nudge-slot">${budgetNudgeHTML}</div>
-          ${hintsHTML ? `<div class="ti-ide-socrat-wrap">${hintsHTML}</div>` : ''}
-        </section>
-      </div>
-
-      <div class="ti-ide-col-right">
-        <section class="zen-editor-frame ti-ide-editor-frame">
-          <div class="ti-ide-editor-bar">
-            <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);">
-              <span class="srs-live-status-dot"></span>solution.py
-            </span>
-            <div class="ti-ide-editor-tools">
-              <button type="button" class="ti-ide-timer${timerCls}" id="ti-ide-timer-btn" data-ti-timer-toggle="${task.id}" data-ti-timer-budget="${timerRec.budgetSec}" title="${escapeHtmlStr(timerTitle)}" aria-label="Таймер бюджета задачи">
-                <span class="ti-ide-timer__ico" id="ti-ide-timer-ico" aria-hidden="true">${timerIco}</span>
-                <span id="ti-ide-timer-elapsed">${formatTiTimerClock(timerRec.elapsedSec)}</span>
-                <span class="ti-ide-timer__sep">/</span>
-                <span class="ti-ide-timer__budget">${budgetMin} мин</span>
-              </button>
-              <span class="ti-ide-kbd-hint hide-on-mobile">Ctrl+Enter</span>
-              <button type="button" class="ti-ide-reset-icon" data-ti-ide-reset="${task.id}" title="Сбросить код" aria-label="Сбросить код">↺</button>
-            </div>
-          </div>
-          <div class="ti-ide-editor-body">
-            <div class="ti-ide-gutter" id="ti-ide-gutter" aria-hidden="true">${gutterHTML}</div>
-            <textarea id="ti-ide-editor" class="code-editor ti-ide-textarea" data-ti-ide-task="${task.id}" spellcheck="false" autocomplete="off">${escapeHtmlStr(draftCode)}</textarea>
-          </div>
-          ${tiMiniDrawerHTML}
-        </section>
-
-        ${dockHTML}
-      </div>
-    </div>
-  `;
+  return buildCanonicalIdeSplitHTML({
+    stageBadgeHTML: stageTagHTML,
+    isSolved: isSolved,
+    title: task.title,
+    socraticHints: socraticHints,
+    hintLevel: hintLvl,
+    hintAttr: `data-ti-ide-hint="${task.id}"`,
+    noteBtnAttr: hasTiCheat ? `data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" data-ti-cheat-task-id="${task.id}"` : '',
+    noteBtnTitle: 'Открыть нужный абзац конспекта (можно двигать и закреплять)',
+    descHTML: cleanDescHTML,
+    examplesHTML: examplesHTML,
+    leftExtraHTML: `<div id="ti-ide-budget-nudge-slot">${budgetNudgeHTML}</div>`,
+    hintsHTML: hintsHTML,
+    toolsExtraHTML: tiTimerToolsHTML,
+    resetAttr: `data-ti-ide-reset="${task.id}"`,
+    editorId: 'ti-ide-editor',
+    codeDraft: draftCode,
+    minHeight: 260,
+    drawerHTML: tiMiniDrawerHTML,
+    isPassed: isPassedNow,
+    passedTopHTML: ideSrsHTML,
+    runAttr: `data-ti-ide-run="${task.id}"`,
+    runStatus: runStatus,
+    nextAttr: nextBtnAttr,
+    nextLabel: nextBtnLabel
+  });
 }
 
 function getAllTechInterviewTasksMeta(){
@@ -85724,19 +85884,10 @@ function renderHrTasksTabHTML(){
     : [curTask.hint || 'Внимательно проверьте входные данные и ожидаемый результат.'];
   const hintLevel = Math.min(mockInterviewState.hrTaskHintLevel || 0, taskHints.length);
 
-  const socraticLabels = [
-    'Уровень 0 · Граничные условия',
-    'Уровень 1 · Концепция',
-    'Уровень 2 · Декомпозиция',
-    'Уровень 3 · Сигнатура и контракт'
-  ];
-
-  const hintsHTML = taskHints.slice(0, hintLevel).map((hText, hIdx) => `
-    <div class="socratic-hint ti-socratic-hint">
-      <div class="ti-socratic-hint__head">${socraticLabels[hIdx] || ('Опора ' + hIdx)}</div>
-      <div>${formatTaskRichHTML(hText, { inline: true })}</div>
-    </div>
-  `).join('');
+  const hintsHTML = buildSocraticHintsListHTML(taskHints, hintLevel, {
+    mode: 'count',
+    formatFn: hText => formatTaskRichHTML(hText, { inline: true })
+  });
 
   const isFreeAllTasksMode = !!mockInterviewState.hrTasksAllMode;
   const curTaskStage = (!isFreeAllTasksMode && typeof HR_SCREENING_PATH !== 'undefined')
@@ -85760,81 +85911,62 @@ function renderHrTasksTabHTML(){
     0
   );
 
+  const hrBreadcrumbsHTML = `
+    <nav class="srs-note-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:0.78rem;line-height:1.4;margin:0 0 10px 0;padding:0;">
+      <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="color:var(--ink);font-weight:700;white-space:nowrap;">${curTaskStage ? `Этап ${curTaskStage.stepNum}` : 'HR-скрининг'}</button>
+      <span class="srs-breadcrumb-sep">/</span>
+      <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">Задача ${curTaskIdx + 1} из ${stageTasks.length}</span>
+      <span class="srs-breadcrumb-sep">/</span>
+      <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;white-space:nowrap;">${escapeHtmlStr(curTask.topic)}</span>
+    </nav>
+  `;
+
+  const hrLeftExtraHTML = `
+    ${curTask.vocalPlan ? `
+      <details style="border:1px solid var(--velvet-border);border-radius:10px;padding:9px 12px;margin-top:12px;background:var(--velvet-tray);">
+        <summary style="cursor:pointer;font-size:0.80rem;font-weight:600;color:var(--ink-soft);list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          <span>Что проговорить вслух интервьюеру</span>
+          <span style="font-size:0.72rem;color:var(--ink-muted);">Раскрыть ▾</span>
+        </summary>
+        <div style="font-size:0.84rem;color:var(--ink);margin-top:8px;line-height:1.5;">${escapeHtmlStr(curTask.vocalPlan)}</div>
+      </details>
+    ` : ''}
+    ${hintLevel > 0 ? `
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-ghost" data-hr-task-reset-hints="true" style="padding:5px 11px;font-size:0.76rem;border:1px solid var(--line);color:var(--ink-muted);border-radius:8px;">
+          ↺ Скрыть подсказки
+        </button>
+      </div>
+    ` : ''}
+  `;
+
+  const hasNextHrTask = (curTaskIdx < stageTasks.length - 1);
+
   return `
     <div style="width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box;">
       ${taskBeadsHTML}
-      <div class="zen-ide-stage">
-        <div class="practice-layout practice-atomic-split zen-vertical-ribbon">
-          <div class="practice-left-pane practice-spec-pane">
-            <div>
-              <nav class="srs-note-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:0.78rem;line-height:1.4;margin:0 0 10px 0;padding:0;">
-                <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="color:var(--ink);font-weight:700;white-space:nowrap;">${curTaskStage ? `Этап ${curTaskStage.stepNum}` : 'HR-скрининг'}</button>
-                <span class="srs-breadcrumb-sep">/</span>
-                <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;white-space:nowrap;">Задача ${curTaskIdx + 1} из ${stageTasks.length}</span>
-                <span class="srs-breadcrumb-sep">/</span>
-                <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;white-space:nowrap;">${isCurSolved ? '✓ Решено' : escapeHtmlStr(curTask.topic)}</span>
-              </nav>
-              <h3 style="margin:0 0 10px 0;font-size:1.18rem;font-weight:800;color:var(--ink);letter-spacing:-0.015em;line-height:1.3;">${escapeHtmlStr(curTask.title)}</h3>
-              <div class="lesson-theory" style="font-size:0.88rem;line-height:1.6;color:var(--ink-soft);margin-bottom:14px;">
-                ${formatTaskRichHTML(curTask.desc)}
-              </div>
-            </div>
-            <div class="zen-spoilers-group">
-              ${curTask.vocalPlan ? `
-                <details style="border:1px solid var(--velvet-border);border-radius:10px;padding:9px 12px;margin-bottom:10px;background:var(--velvet-tray);">
-                  <summary style="cursor:pointer;font-size:0.80rem;font-weight:600;color:var(--ink-soft);list-style:none;display:flex;justify-content:space-between;align-items:center;">
-                    <span>Что проговорить вслух интервьюеру</span>
-                    <span style="font-size:0.72rem;color:var(--ink-muted);">Раскрыть ▾</span>
-                  </summary>
-                  <div style="font-size:0.84rem;color:var(--ink);margin-top:8px;line-height:1.5;">${escapeHtmlStr(curTask.vocalPlan)}</div>
-                </details>
-              ` : ''}
-              ${hintsHTML}
-              <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                ${hintLevel < taskHints.length ? `
-                  <button type="button" class="btn btn-ghost" data-hr-task-next-hint="true" style="padding:6px 14px;font-size:0.80rem;border:1px solid rgba(245,158,11,0.40);color:var(--amber);border-radius:10px;">
-                    💡 Подсказка Сократа (${hintLevel}/${taskHints.length})
-                  </button>
-                ` : `
-                  <span style="font-size:0.78rem;color:var(--amber);font-weight:700;">✓ Все ${taskHints.length} подсказки раскрыты</span>
-                `}
-                ${hintLevel > 0 ? `
-                  <button type="button" class="btn btn-ghost" data-hr-task-reset-hints="true" style="padding:6px 12px;font-size:0.78rem;border:1px solid var(--line);color:var(--ink-muted);border-radius:10px;">
-                    ↺ Скрыть
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-          <div class="practice-right-pane" style="display:flex;flex-direction:column;justify-content:space-between;">
-            <div class="zen-editor-frame">
-              <div class="zen-editor-topbar">
-                <div class="zen-editor-filename">
-                  <span class="zen-editor-file-dot"></span>
-                  <span>solution.py</span>
-                </div>
-                <div class="zen-editor-top-tools">
-                  <span class="zen-editor-kbd-hint hide-on-mobile">Ctrl+Enter</span>
-                  <button type="button" class="zen-editor-reset-btn btn-reset-code" data-hr-task-reset="${curTask.id}" title="Сбросить код к исходному шаблону">↺ <span>Сбросить</span></button>
-                </div>
-              </div>
-              ${buildCodeEditorWithGutterHTML('hr-task-editor', draftCode, 270, null, true)}
-              ${hrDrawerHTML}
-            </div>
-            <div class="hr-note-action-dock" style="margin-top:14px;">
-              <div class="hr-dock-left">
-                <button type="button" class="btn btn-ghost hr-dock-back-btn" data-hr-task-select="${prevTask.id}" ${curTaskIdx===0?'disabled':''}>← Назад</button>
-              </div>
-              <div class="hr-dock-center">
-                <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass ti-touch-btn" data-hr-task-run="${curTask.id}" style="height:46px;padding:0 22px;font-weight:700;border-radius:10px;">Проверить решение</button>
-              </div>
-              <div class="hr-dock-right">
-                <button type="button" class="btn btn-ghost hr-dock-back-btn" data-hr-task-select="${nextTask.id}" ${curTaskIdx>=stageTasks.length-1?'disabled':''}>Далее</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      ${buildCanonicalIdeSplitHTML({
+        breadcrumbsHTML: hrBreadcrumbsHTML,
+        isSolved: isCurSolved,
+        title: curTask.title,
+        socraticHints: taskHints,
+        hintLevel: hintLevel,
+        hintAttr: 'data-hr-task-next-hint="true"',
+        descHTML: formatTaskRichHTML(curTask.desc),
+        examplesHTML: buildCanonicalExamplesHTML(curTask, curTask.desc),
+        leftExtraHTML: hrLeftExtraHTML,
+        hintsHTML: hintsHTML,
+        editorId: 'hr-task-editor',
+        codeDraft: draftCode,
+        minHeight: 270,
+        resetAttr: `data-hr-task-reset="${curTask.id}"`,
+        drawerHTML: hrDrawerHTML,
+        isPassed: (mockInterviewState.hrTaskRunStatus === 'pass' || isCurSolved),
+        runAttr: `data-hr-task-run="${curTask.id}"`,
+        runStatus: mockInterviewState.hrTaskRunStatus,
+        nextAttr: hasNextHrTask ? `data-hr-task-select="${nextTask.id}"` : '',
+        nextLabel: hasNextHrTask ? 'Следующая задача' : ''
+      })}
     </div>
   `;
 }
@@ -86741,18 +86873,7 @@ function viewMockInterview(){
       mockInterviewState.codeDraft = getIdeDraft(curTask.id, curTask.initialCode);
     }
     const socraticHints = buildSocraticHintsForTask(curTask);
-    const socraticLabels = [
-      'Уровень 0 · Граничные условия',
-      'Уровень 1 · Концепция',
-      'Уровень 2 · Декомпозиция',
-      'Уровень 3 · Сигнатура и контракт'
-    ];
-    const shownHints = socraticHints.slice(0, mockInterviewState.hintLevel).map((h, idx) =>
-      `<div class="socratic-hint ti-socratic-hint">
-        <div class="ti-socratic-hint__head">${socraticLabels[idx] || ('Уровень опоры ' + idx)}</div>
-        <div>${h}</div>
-      </div>`
-    ).join('');
+    const shownHints = buildSocraticHintsListHTML(socraticHints, mockInterviewState.hintLevel, { mode: 'count' });
 
     const mockDrawerHTML = buildZenTerminalDrawerHTML({
       runStatus: mockInterviewState.runStatus,
@@ -86798,6 +86919,17 @@ function viewMockInterview(){
       ? mockInterviewState.echelonFilter
       : resolveEchelonId(mockInterviewState.echelonFilter);
 
+    const mockStageBadgeHTML = `
+      <span class="topic-badge" style="margin:0;">Live-Coding #${curTask.id} · ${curTask.tier} · ${curTask.topic}</span>
+      <span class="echelon-badge ${curEchMeta.badgeClass}">${curEchMeta.shortLabel}</span>
+    `;
+    const mockInterviewerBubbleHTML = `
+      <div class="chat-bubble chat-bubble--interviewer" style="margin-top:12px;">
+        <div class="chat-bubble__author">🎙️ Tech Lead · Сократический интервьюер</div>
+        <div>Оцени контракт функции, граничные случаи и асимптотику <span class="math-formula">O(n)</span> до написания кода.</div>
+      </div>
+    `;
+
     bodyHTML = `
       <div class="mock-live-ide-wrap">
         <div class="mock-live-toolbar" style="padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -86828,63 +86960,27 @@ function viewMockInterview(){
           <select id="mock-task-select" class="code-editor" style="min-height:auto;padding:8px 12px;font-weight:600;font-size:0.84rem;border-radius:10px;">${taskOpts}</select>
         </div>
 
-        <div class="practice-layout practice-atomic-split zen-vertical-ribbon">
-          <div class="practice-left-pane practice-spec-pane">
-            <div>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-                <span class="topic-badge" style="margin:0;">Live-Coding #${curTask.id} · ${curTask.tier} · ${curTask.topic}</span>
-                <span class="echelon-badge ${curEchMeta.badgeClass}">${curEchMeta.shortLabel}</span>
-              </div>
-
-              <h2 style="margin:0 0 10px 0;font-size:1.22rem;font-weight:800;">${curTask.title}</h2>
-
-              ${!mockDescRedundant ? `<div class="lesson-theory" style="margin-bottom:14px;">${formatTaskRichHTML(curTask.desc)}</div>` : ''}
-
-              <div class="socratic-chat-stream" style="margin-top:12px;">
-                <div class="socratic-chat-header">
-                  <span>💬 Сократический диалог</span>
-                  <span class="meta" style="font-size:0.73rem;">Опор: ${mockInterviewState.hintLevel}/${socraticHints.length}</span>
-                </div>
-
-                <div class="chat-bubble chat-bubble--interviewer">
-                  <div class="chat-bubble__author">🎙️ Tech Lead · Сократический интервьюер</div>
-                  <div>Оцени контракт функции, граничные случаи и асимптотику <span class="math-formula">O(n)</span> до написания кода.</div>
-                </div>
-
-                ${shownHints}
-              </div>
-            </div>
-
-            <div style="margin-top:14px;">
-              <button type="button" class="btn btn-ghost" data-mock-hint ${mockInterviewState.hintLevel>=socraticHints.length?'disabled':''} style="padding:7px 14px;font-size:0.80rem;border:1px solid rgba(245,158,11,0.40);color:var(--amber);border-radius:10px;">
-                💡 Наводка (${mockInterviewState.hintLevel}/${socraticHints.length})
-              </button>
-            </div>
-          </div>
-
-          <div class="practice-right-pane" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-            <div class="zen-editor-frame">
-              <div class="zen-editor-topbar">
-                <div class="zen-editor-filename">
-                  <span class="zen-editor-file-dot"></span>
-                  <span>solution.py</span>
-                </div>
-                <div class="zen-editor-top-tools">
-                  <span class="zen-editor-kbd-hint hide-on-mobile">Ctrl+Enter</span>
-                  <button type="button" class="zen-editor-reset-btn btn-reset-code" data-mock-reset="${curTask.id}" title="Сбросить код к исходному шаблону">↺ <span>Сбросить</span></button>
-                </div>
-              </div>
-              ${buildCodeEditorWithGutterHTML('mock-code-editor', mockInterviewState.codeDraft, 260, null, true)}
-              ${mockDrawerHTML}
-            </div>
-
-            <div class="action-button-row zen-action-row" style="margin-top:0;">
-              <button type="button" class="btn-check-solution" data-mock-run="${curTask.id}" title="Запустить проверку (Ctrl+Enter)">
-                <span>${ICONS.play || '▷'} Проверить решение</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        ${buildCanonicalIdeSplitHTML({
+          stageBadgeHTML: mockStageBadgeHTML,
+          title: curTask.title,
+          socraticHints: socraticHints,
+          hintLevel: mockInterviewState.hintLevel,
+          hintAttr: 'data-mock-hint',
+          descHTML: !mockDescRedundant ? formatTaskRichHTML(curTask.desc) : '',
+          examplesHTML: buildCanonicalExamplesHTML(curTask, curTask.desc),
+          leftExtraHTML: mockInterviewerBubbleHTML,
+          hintsHTML: shownHints,
+          editorId: 'mock-code-editor',
+          codeDraft: mockInterviewState.codeDraft,
+          minHeight: 260,
+          resetAttr: `data-mock-reset="${curTask.id}"`,
+          drawerHTML: mockDrawerHTML,
+          isPassed: (mockInterviewState.runStatus === 'pass'),
+          runAttr: `data-mock-run="${curTask.id}"`,
+          runStatus: mockInterviewState.runStatus,
+          nextAttr: 'data-mock-random-task',
+          nextLabel: 'Другая задача'
+        })}
       </div>
     `;
   } else {
@@ -106231,6 +106327,12 @@ document.addEventListener('input', function(e){
 
     if(boss) saveIdeDraft(boss.id, e.target.value);
 
+  } else if(e.target.id === 'ti-ide-editor'){
+
+    const tid = parseInt(e.target.getAttribute('data-ti-ide-task') || (techInterviewState && techInterviewState.activeTaskId), 10);
+
+    if(!isNaN(tid) && typeof saveIdeDraft === 'function') saveIdeDraft(tid, e.target.value);
+
   } else if(e.target.id === 'mock-code-editor'){
 
     mockInterviewState.codeDraft = e.target.value;
@@ -106298,44 +106400,27 @@ document.addEventListener('scroll', function(e){
 document.addEventListener('keydown', function(e){
 
   if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
-
-    const lv = document.querySelector('[data-lesson-verify]');
-
-    if(lv){ e.preventDefault(); lv.click(); return; }
-
-    const lvc = document.querySelector('[data-lesson-verify-cmd]');
-
-    if(lvc){ e.preventDefault(); lvc.click(); return; }
-
-    const pr = document.querySelector('[data-py-run-task]');
-
-    if(pr){ e.preventDefault(); pr.click(); return; }
-
-    const pcr = document.querySelector('[data-prac-run]');
-
-    if(pcr){ e.preventDefault(); pcr.click(); return; }
-
-    const br = document.querySelector('[data-boss-run]');
-
-    if(br){ e.preventDefault(); br.click(); return; }
-
-    const mr = document.querySelector('[data-mock-run]');
-
-    if(mr){ e.preventDefault(); mr.click(); return; }
-
-    const sb = document.getElementById('run-btn');
-
-    if(sb){ e.preventDefault(); sb.click(); return; }
-
-    const slr = document.querySelector('[data-run-lab-scratchpad]');
-
-    if(slr){ e.preventDefault(); slr.click(); return; }
-
+    const runSelectors = [
+      '[data-lesson-verify]',
+      '[data-lesson-verify-cmd]',
+      '[data-py-run-task]',
+      '[data-prac-run]',
+      '[data-boss-run]',
+      '[data-hr-task-run]',
+      '[data-mock-run]',
+      '[data-ti-ide-run]',
+      '#run-btn',
+      '[data-run-lab-scratchpad]'
+    ];
+    for(const sel of runSelectors){
+      const btn = document.querySelector(sel);
+      if(btn){ e.preventDefault(); btn.click(); return; }
+    }
   }
 
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
 
-  if(e.key === 'Tab' && e.target && e.target.id === 'skill-lab-scratchpad'){
+  if(e.key === 'Tab' && e.target && (e.target.id === 'skill-lab-scratchpad' || (e.target.classList && e.target.classList.contains('code-editor')))){
 
     e.preventDefault();
 
@@ -107989,34 +108074,6 @@ if (!window._zenBeaconBound) {
   window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && window.closeSilkSheet) {
       window.closeSilkSheet();
-    }
-    const tiEd = e.target && e.target.id === 'ti-ide-editor' ? e.target : null;
-    if (tiEd) {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const start = tiEd.selectionStart;
-        const end = tiEd.selectionEnd;
-        tiEd.value = tiEd.value.substring(0, start) + '    ' + tiEd.value.substring(end);
-        tiEd.selectionStart = tiEd.selectionEnd = start + 4;
-        const tid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
-        if (!isNaN(tid) && typeof saveIdeDraft === 'function') saveIdeDraft(tid, tiEd.value);
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        const runBtn = document.querySelector('[data-ti-ide-run]');
-        if (runBtn) runBtn.click();
-      }
-    }
-  });
-  document.addEventListener('input', function(e) {
-    const tiEd = e.target && e.target.id === 'ti-ide-editor' ? e.target : null;
-    if (tiEd) {
-      const tid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
-      if (!isNaN(tid) && typeof saveIdeDraft === 'function') saveIdeDraft(tid, tiEd.value);
-      const gutter = document.getElementById('ti-ide-gutter');
-      if (gutter) {
-        const n = Math.max(7, String(tiEd.value || '').split('\n').length);
-        gutter.innerHTML = Array.from({ length: n }, function(_, i){ return i + 1; }).join('<br>');
-      }
     }
   });
 }
