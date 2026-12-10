@@ -2663,19 +2663,19 @@
   },
   {
     "id": 1494,
-    "title": "Конвертер прав chmod, umask и проверка доступа в Linux",
+    "title": "Конвертер прав доступа POSIX из восьмеричного формата в символьный",
     "level": 3,
     "tier": 2,
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте набор утилит для работы с правами доступа POSIX:</p><ol><li><code>octal_to_symbolic(mode: int) -&gt; str</code>: преобразует права <code>0..0o777</code> в 9-символьную строку (например, <code>0o755</code> -&gt; <code>'rwxr-xr-x'</code>). При выходе за диапазон бросает <code>ValueError</code>.</li><li><code>symbolic_to_octal(perm: str) -&gt; int</code>: обратное преобразование (<code>'rw-r-----'</code> -&gt; <code>0o640</code>). При неверной длине или недопустимом символе на позиции бросает <code>ValueError</code>.</li><li><code>apply_umask(base_mode: int, umask: int) -&gt; int</code>: вычисляет итоговые права при создании файла/каталога через побитовую маску (<code>base_mode &amp; ~umask &amp; 0o777</code>), а не арифметическое вычитание.</li><li><code>check_access(file_meta: dict, user: dict, action: str) -&gt; bool</code>:<ul><li><code>file_meta = {'uid': int, 'gid': int, 'mode': int}</code>;</li><li><code>user = {'uid': int, 'gid': int, 'groups': set[int] | list[int]}</code>;</li><li><code>action</code> — <code>'r'</code>, <code>'w'</code> или <code>'x'</code>.</li><li>Правила POSIX:<ul><li><code>root</code> (<code>uid == 0</code>): чтение и запись всегда разрешены; выполнение (<code>'x'</code>) разрешено, только если установлен хотя бы один бит <code>x</code> (<code>mode &amp; 0o111</code>).</li><li>Если <code>user['uid'] == file_meta['uid']</code>: проверяются <strong>только</strong> биты владельца (отката к group/other нет!).</li><li>Иначе если <code>file_meta['gid'] == user['gid']</code> или входит в <code>user['groups']</code>: проверяются <strong>только</strong> биты группы.</li><li>Иначе проверяются биты <code>other</code>.</li></ul></li></ul></li></ol>",
-    "hint": "Шаг 1: Как разбить 9-битную маску прав на триады owner, group и other с помощью битовых сдвигов?\nШаг 2: Почему apply_umask(0o666, 0o111) должна вернуть 0o666, а не 0o555?\nШаг 3: Почему владелец файла с правами 0o077 получает отказ в доступе, даже если у group и other права открыты?",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>octal_to_symbolic(mode: int) -> str</code>, которая преобразует права <code>0..0o777</code> в 9-символьную строку (например, <code>0o755</code> -&gt; <code>'rwxr-xr-x'</code>). При выходе за диапазон выбрасывайте <code>ValueError</code>.</p>",
+    "hint": "Шаг 1: Проверьте диапазон 0 <= mode <= 0o777.\n\nШаг 2: Разберите биты для user, group, other и сформируйте символы r, w, x или -.",
     "socraticSteps": [
       "Как разбить 9-битную маску прав на триады owner, group и other с помощью битовых сдвигов?",
       "Почему apply_umask(0o666, 0o111) должна вернуть 0o666, а не 0o555?",
       "Почему владелец файла с правами 0o077 получает отказ в доступе, даже если у group и other права открыты?"
     ],
-    "initialCode": "def octal_to_symbolic(mode: int) -> str:\n    return '---------'\n\ndef symbolic_to_octal(perm: str) -> int:\n    return 0\n\ndef apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode - umask\n\ndef check_access(file_meta: dict, user: dict, action: str) -> bool:\n    return False\n",
-    "tests": "assert octal_to_symbolic(0o755) == 'rwxr-xr-x'\nassert octal_to_symbolic(0o600) == 'rw-------'\nassert symbolic_to_octal('rw-r-----') == 0o640\n\nassert apply_umask(0o666, 0o022) == 0o644\nassert apply_umask(0o666, 0o111) == 0o666\nassert apply_umask(0o777, 0o027) == 0o750\n\nlocked_owner = {'uid': 1000, 'gid': 100, 'mode': 0o077}\nowner = {'uid': 1000, 'gid': 100, 'groups': {100}}\nassert check_access(locked_owner, owner, 'r') is False\n\ncolleague = {'uid': 1001, 'gid': 200, 'groups': {100, 300}}\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o640}, colleague, 'r') is True\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o640}, colleague, 'w') is False\n\nroot = {'uid': 0, 'gid': 0, 'groups': {0}}\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o000}, root, 'w') is True\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o644}, root, 'x') is False\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o645}, root, 'x') is True\n\nraised = False\ntry:\n    symbolic_to_octal('rwxrwxrwa')\nexcept ValueError:\n    raised = True\nassert raised is True\n",
+    "initialCode": "def octal_to_symbolic(mode: int) -> str:\n    return '---------'",
+    "tests": "assert octal_to_symbolic(0o755) == 'rwxr-xr-x'\nassert octal_to_symbolic(0o600) == 'rw-------'",
     "skillId": "7.5.1",
     "noteId": "К-198",
     "taskType": "build",
@@ -2684,34 +2684,90 @@
       "Алгоритм проверки доступа ядром Linux (owner -> group -> other, root)"
     ],
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
-    "code": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)\n\n\ndef symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode\n\n\ndef apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777\n\n\ndef check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])\n",
-    "solution": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)\n\n\ndef symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode\n\n\ndef apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777\n\n\ndef check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "octal_to_symbolic(493)",
-        "output": "'rwxr-xr-x'"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "symbolic_to_octal('rw-r-----')",
-        "output": "416"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "apply_umask(438, 18)",
-        "output": "420"
-      },
-      {
-        "kind": "call",
-        "setup": "root = {'uid': 0, 'gid': 0, 'groups': {0}}",
-        "input": "check_access({'uid': 1000, 'gid': 100, 'mode': 0}, root, 'w')",
-        "output": "True"
-      }
-    ]
+    "code": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
+    "solution": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
+    "examples": []
+  },
+  {
+    "id": 2021,
+    "title": "Конвертер прав доступа POSIX из символьного формата в восьмеричный",
+    "level": 3,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>symbolic_to_octal(perm: str) -> int</code>: обратное преобразование 9-символьной строки прав (<code>'rw-r-----'</code> -&gt; <code>0o640</code>). При неверной длине или недопустимом символе на позиции выбрасывайте <code>ValueError</code>.</p>",
+    "hint": "Шаг 1: Проверьте, что длина строки равна 9.\n\nШаг 2: Проверьте каждую тройку символов на допустимость (r/-, w/-, x/-) и сложите соответствующие биты.",
+    "socraticSteps": [
+      "Как разбить 9-битную маску прав на триады owner, group и other с помощью битовых сдвигов?",
+      "Почему apply_umask(0o666, 0o111) должна вернуть 0o666, а не 0o555?",
+      "Почему владелец файла с правами 0o077 получает отказ в доступе, даже если у group и other права открыты?"
+    ],
+    "initialCode": "def symbolic_to_octal(perm: str) -> int:\n    return 0",
+    "tests": "assert symbolic_to_octal('rw-r-----') == 0o640\nraised = False\ntry:\n    symbolic_to_octal('rwxrwxrwa')\nexcept ValueError:\n    raised = True\nassert raised is True",
+    "skillId": "7.5.1",
+    "noteId": "К-198",
+    "taskType": "build",
+    "aspects": [
+      "Битовая модель прав POSIX (chmod и umask)",
+      "Алгоритм проверки доступа ядром Linux (owner -> group -> other, root)"
+    ],
+    "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
+    "code": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
+    "solution": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
+    "examples": []
+  },
+  {
+    "id": 2022,
+    "title": "Применение маски umask через побитовые операции",
+    "level": 3,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>apply_umask(base_mode: int, umask: int) -> int</code>, вычисляющую итоговые права при создании файла через побитовую маску <code>base_mode &amp; ~umask &amp; 0o777</code>, а не арифметическое вычитание.</p>",
+    "hint": "Шаг 1: Используйте побитовое И с инвертированной маской: base_mode & ~umask & 0o777.",
+    "socraticSteps": [
+      "Как разбить 9-битную маску прав на триады owner, group и other с помощью битовых сдвигов?",
+      "Почему apply_umask(0o666, 0o111) должна вернуть 0o666, а не 0o555?",
+      "Почему владелец файла с правами 0o077 получает отказ в доступе, даже если у group и other права открыты?"
+    ],
+    "initialCode": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode - umask",
+    "tests": "assert apply_umask(0o666, 0o022) == 0o644\nassert apply_umask(0o666, 0o111) == 0o666\nassert apply_umask(0o777, 0o027) == 0o750",
+    "skillId": "7.5.1",
+    "noteId": "К-198",
+    "taskType": "build",
+    "aspects": [
+      "Битовая модель прав POSIX (chmod и umask)",
+      "Алгоритм проверки доступа ядром Linux (owner -> group -> other, root)"
+    ],
+    "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
+    "code": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
+    "solution": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
+    "examples": []
+  },
+  {
+    "id": 2023,
+    "title": "Проверка прав доступа к файлу по правилам POSIX (uid, gid, root)",
+    "level": 3,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>check_access(file_meta: dict, user: dict, action: str) -> bool</code>:</p><ul><li><code>file_meta = {'uid': int, 'gid': int, 'mode': int}</code>, <code>user = {'uid': int, 'gid': int, 'groups': set|list}</code>, <code>action</code> – <code>'r'</code>, <code>'w'</code> или <code>'x'</code>.</li><li><code>root</code> (<code>uid == 0</code>): чтение и запись всегда разрешены; <code>'x'</code> разрешено, если установлен хотя бы один бит <code>x</code> (<code>mode &amp; 0o111</code>).</li><li>Если <code>user['uid'] == file_meta['uid']</code>: проверяются <strong>только</strong> биты владельца (без отката к group/other).</li><li>Иначе если <code>file_meta['gid']</code> совпадает с группой пользователя: проверяются <strong>только</strong> биты группы, иначе биты <code>other</code>.</li></ul>",
+    "hint": "Шаг 1: Обработайте случай uid == 0 для root.\n\nШаг 2: Выберите сдвиг битов (6 для владельца, 3 для группы, 0 для остальных) без каскадного отката.",
+    "socraticSteps": [
+      "Как разбить 9-битную маску прав на триады owner, group и other с помощью битовых сдвигов?",
+      "Почему apply_umask(0o666, 0o111) должна вернуть 0o666, а не 0o555?",
+      "Почему владелец файла с правами 0o077 получает отказ в доступе, даже если у group и other права открыты?"
+    ],
+    "initialCode": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    return False",
+    "tests": "locked_owner = {'uid': 1000, 'gid': 100, 'mode': 0o077}\nowner = {'uid': 1000, 'gid': 100, 'groups': {100}}\nassert check_access(locked_owner, owner, 'r') is False\ncolleague = {'uid': 1001, 'gid': 200, 'groups': {100, 300}}\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o640}, colleague, 'r') is True\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o640}, colleague, 'w') is False\nroot = {'uid': 0, 'gid': 0, 'groups': {0}}\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o000}, root, 'w') is True\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o644}, root, 'x') is False\nassert check_access({'uid': 1000, 'gid': 100, 'mode': 0o645}, root, 'x') is True",
+    "skillId": "7.5.1",
+    "noteId": "К-198",
+    "taskType": "build",
+    "aspects": [
+      "Битовая модель прав POSIX (chmod и umask)",
+      "Алгоритм проверки доступа ядром Linux (owner -> group -> other, root)"
+    ],
+    "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
+    "code": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
+    "solution": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
+    "examples": []
   },
   {
     "id": 1495,
@@ -2953,19 +3009,19 @@
   },
   {
     "id": 1502,
-    "title": "Валидатор прав приватных ключей SSH и правил проброса портов",
+    "title": "Валидатор прав доступа приватного ключа SSH",
     "level": 4,
     "tier": 2,
     "topic": "🌐 Backend & SQL",
-    "desc": "<p>Реализуйте валидатор параметров безопасности SSH-клиента:</p><ol><li><code>validate_ssh_key_permissions(octal_mode: int) -&gt; bool</code>:<ul><li>В соответствии со спецификацией OpenSSH приватный ключ обязан быть защищен от чтения/записи другими пользователями.</li><li>Любые установленные биты группы или остальных пользователей (<code>group</code> или <code>other</code>, маска <code>0o077</code>) делают ключ небезопасным (возвращает <code>False</code>).</li><li>Владелец обязан иметь доступ на чтение (<code>0o400</code>). Допустимые режимы: <code>0o400</code>, <code>0o600</code> (возвращает <code>True</code>). Если чтение владельцу закрыто, возвращает <code>False</code>.</li></ul></li><li><code>validate_port_forward(rule: str, is_root: bool) -&gt; dict</code>:<ul><li>Формат правила: <code>'[bind_address:]port:host:hostport'</code> (например, <code>'8080:localhost:80'</code> или <code>'127.0.0.1:443:db:5432'</code>).</li><li>Проверяет корректность номеров портов (<code>1..65535</code>). При неверном синтаксисе или выходе портов за границы возбуждает <code>ValueError</code>.</li><li><strong>Привилегированные порты</strong>: локальный порт <code>&lt; 1024</code> разрешено открывать только суперпользователю (<code>is_root=True</code>). Если <code>is_root=False</code> и порт <code>&lt; 1024</code>, возбуждает <code>PermissionError</code>.</li><li>Возвращает словарь <code>{'bind_address': str, 'local_port': int, 'remote_host': str, 'remote_port': int}</code>.</li></ul></li></ol>",
-    "hint": "Шаг 1: Проверьте отсутствие битов group/other через побитовое И с маской 0o077.\nШаг 2: Разберите правило форвардинга на 3 или 4 компонента по двоеточию.\nШаг 3: Проверьте диапазоны портов 1..65535 и ограничение root для портов меньше 1024.",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>validate_ssh_key_permissions(octal_mode: int) -> bool</code>, которая возвращает <code>True</code> только если права приватного ключа безопасны (доступ на чтение/запись только у владельца, без прав для group/others и без бита исполнения, т.е. <code>0o600</code> или <code>0o400</code>).</p>",
+    "hint": "Шаг 1: Убедитесь, что биты group и others равны нулю (octal_mode & 0o077 == 0).\n\nШаг 2: Проверьте отсутствие бита исполнения и наличие хотя бы права чтения у владельца.",
     "socraticSteps": [
       "Почему OpenSSH аварийно завершает работу с сообщением Permissions are too open при правах 0644 на ключ?",
       "Какую угрозу несет привязка непривилегированного процесса к портам ниже 1024 в ОС Linux?",
       "Чем отличаются директивы локального (-L) и удаленного (-R) проброса портов в SSH?"
     ],
-    "initialCode": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    return True\n\ndef validate_port_forward(rule: str, is_root: bool) -> dict:\n    assert rule, 'rule must be non-empty'\n    return {}\n",
-    "tests": "# Key permissions validation\nassert validate_ssh_key_permissions(0o600) is True\nassert validate_ssh_key_permissions(0o400) is True\nassert validate_ssh_key_permissions(0o644) is False  # readable by group/others\nassert validate_ssh_key_permissions(0o700) is False  # execute bit on key\nassert validate_ssh_key_permissions(0o000) is False  # no read permission\n\n# Valid port forwarding\nres1 = validate_port_forward('8080:localhost:80', is_root=False)\nassert res1 == {'bind_address': '127.0.0.1', 'local_port': 8080, 'remote_host': 'localhost', 'remote_port': 80}\n\nres2 = validate_port_forward('0.0.0.0:443:internal-service:443', is_root=True)\nassert res2 == {'bind_address': '0.0.0.0', 'local_port': 443, 'remote_host': 'internal-service', 'remote_port': 443}\n\n# Non-root privileged port rejection\nraised_perm = False\ntry:\n    validate_port_forward('80:localhost:8080', is_root=False)\nexcept PermissionError:\n    raised_perm = True\nassert raised_perm is True\n\n# Invalid syntax or port ranges\nraised_val = False\ntry:\n    validate_port_forward('invalid_rule', is_root=True)\nexcept ValueError:\n    raised_val = True\nassert raised_val is True\n",
+    "initialCode": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    return True",
+    "tests": "assert validate_ssh_key_permissions(0o600) is True\nassert validate_ssh_key_permissions(0o400) is True\nassert validate_ssh_key_permissions(0o644) is False\nassert validate_ssh_key_permissions(0o700) is False\nassert validate_ssh_key_permissions(0o000) is False",
     "skillId": "7.5.3",
     "noteId": "К-202",
     "taskType": "edge",
@@ -2974,22 +3030,36 @@
       "Валидация правил проброса портов (SSH Port Forwarding) и привилегированных портов Linux"
     ],
     "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
-    "code": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True\n\ndef validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }\n",
-    "solution": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True\n\ndef validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "validate_ssh_key_permissions(384)",
-        "output": "True"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "validate_port_forward('8080:localhost:80', is_root=False)",
-        "output": "{'bind_address': '127.0.0.1', 'local_port': 8080, 'remote_host': 'localhost', 'remote_port': 80}"
-      }
-    ]
+    "code": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
+    "solution": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
+    "examples": []
+  },
+  {
+    "id": 2024,
+    "title": "Валидатор правил проброса портов SSH",
+    "level": 4,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>validate_port_forward(rule: str, is_root: bool) -> dict</code> для разбора правил вида <code>'8080:localhost:80'</code> или <code>'0.0.0.0:443:internal:443'</code>. Локальный порт <code>&lt; 1024</code> разрешён только при <code>is_root=True</code> (иначе <code>PermissionError</code>), при некорректном синтаксисе или диапазоне портов выбрасывается <code>ValueError</code>.</p>",
+    "hint": "Шаг 1: Разберите строку на 3 или 4 части (bind_address по умолчанию 127.0.0.1).\n\nШаг 2: Проверьте корректность портов (1..65535) и привилегированный порт < 1024 для non-root.",
+    "socraticSteps": [
+      "Почему OpenSSH аварийно завершает работу с сообщением Permissions are too open при правах 0644 на ключ?",
+      "Какую угрозу несет привязка непривилегированного процесса к портам ниже 1024 в ОС Linux?",
+      "Чем отличаются директивы локального (-L) и удаленного (-R) проброса портов в SSH?"
+    ],
+    "initialCode": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    assert rule, 'rule must be non-empty'\n    return {}",
+    "tests": "res1 = validate_port_forward('8080:localhost:80', is_root=False)\nassert res1 == {'bind_address': '127.0.0.1', 'local_port': 8080, 'remote_host': 'localhost', 'remote_port': 80}\nres2 = validate_port_forward('0.0.0.0:443:internal-service:443', is_root=True)\nassert res2 == {'bind_address': '0.0.0.0', 'local_port': 443, 'remote_host': 'internal-service', 'remote_port': 443}\nraised_perm = False\ntry:\n    validate_port_forward('80:localhost:8080', is_root=False)\nexcept PermissionError:\n    raised_perm = True\nassert raised_perm is True\nraised_val = False\ntry:\n    validate_port_forward('invalid_rule', is_root=True)\nexcept ValueError:\n    raised_val = True\nassert raised_val is True",
+    "skillId": "7.5.3",
+    "noteId": "К-202",
+    "taskType": "edge",
+    "aspects": [
+      "Безопасность приватных ключей SSH и маски прав POSIX",
+      "Валидация правил проброса портов (SSH Port Forwarding) и привилегированных портов Linux"
+    ],
+    "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
+    "code": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
+    "solution": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
+    "examples": []
   },
   {
     "id": 1503,
@@ -3169,19 +3239,19 @@
   },
   {
     "id": 1508,
-    "title": "Распределение ключей по партициям и расчёт отставания группы",
+    "title": "Детерминированное распределение ключей по партициям",
     "level": 5,
     "tier": 2,
     "topic": "🌐 Backend & SQL",
-    "desc": "Реализуйте partition_for(key, partition_count) и consumer_lag(end_offsets, committed_offsets, group). Для стабильного распределения верните сумму байтов UTF-8 ключа по модулю числа партиций. Lag партиции равен max(0, end_offset - committed_offset); отсутствующий offset группы считайте нулём. Верните словарь lag по партициям и общий lag.",
-    "hint": "Шаг 1: Проверьте положительность числа партиций.\nШаг 2: Используйте сумму UTF-8 байтов для воспроизводимого выбора партиции.\nШаг 3: Рассчитайте разницу offset каждой партиции, ограничив её снизу нулём.",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>partition_for(key: str, partition_count: int) -> int</code>: для стабильного распределения верните сумму байтов UTF-8 ключа по модулю числа партиций.</p>",
+    "hint": "Шаг 1: Закодируйте строку в UTF-8 через key.encode().\n\nШаг 2: Просуммируйте байты и возьмите остаток от деления на partition_count.",
     "socraticSteps": [
       "Почему встроенный хэш строки может различаться между запусками Python?",
       "Что показывает подтверждённая позиция группы в партиции?",
       "Почему отрицательное отставание следует ограничить нулём?"
     ],
-    "initialCode": "def partition_for(key: str, partition_count: int) -> int:\n    assert partition_count > 0\n    return 0\ndef consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    assert group\n    return {'partitions': {}, 'total': 0}\n",
-    "tests": "assert partition_for('orders', 3) == sum('orders'.encode()) % 3\nassert partition_for('', 4) == 0\nassert partition_for('заказ', 7) == sum('заказ'.encode()) % 7\nends = {0: 10, 1: 8, 2: 4}\ncommitted = {'workers': {0: 7, 1: 10}}\nassert consumer_lag(ends, committed, 'workers') == {'partitions': {0: 3, 1: 0, 2: 4}, 'total': 7}\nassert consumer_lag({}, {}, 'new') == {'partitions': {}, 'total': 0}\nassert consumer_lag({0: 5}, {'g': {0: 5}}, 'g')['total'] == 0\n",
+    "initialCode": "def partition_for(key: str, partition_count: int) -> int:\n    assert partition_count > 0\n    return 0",
+    "tests": "assert partition_for('orders', 3) == sum('orders'.encode()) % 3\nassert partition_for('', 4) == 0\nassert partition_for('заказ', 7) == sum('заказ'.encode()) % 7",
     "skillId": "7.6.1",
     "noteId": "К-205",
     "taskType": "build",
@@ -3190,22 +3260,36 @@
       "Расчёт consumer lag по партициям"
     ],
     "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
-    "code": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count\ndef consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}\n",
-    "solution": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count\ndef consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "partition_for('orders', 3)",
-        "output": "sum('orders'.encode()) % 3"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "consumer_lag({}, {}, 'new')",
-        "output": "{'partitions': {}, 'total': 0}"
-      }
-    ]
+    "code": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
+    "solution": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
+    "examples": []
+  },
+  {
+    "id": 2025,
+    "title": "Расчёт отставания (lag) консьюмер-группы по партициям",
+    "level": 5,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict</code>. Lag партиции равен <code>max(0, end_offset - committed_offset)</code>; отсутствующий offset группы считайте нулём. Верните словарь <code>{'partitions': {...}, 'total': int}</code>.</p>",
+    "hint": "Шаг 1: Извлеките словарь смещений для заданной группы через committed_offsets.get(group, {}).\n\nШаг 2: Для каждой партиции из end_offsets вычислите max(0, end - committed) и суммарный total.",
+    "socraticSteps": [
+      "Почему встроенный хэш строки может различаться между запусками Python?",
+      "Что показывает подтверждённая позиция группы в партиции?",
+      "Почему отрицательное отставание следует ограничить нулём?"
+    ],
+    "initialCode": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    assert group\n    return {'partitions': {}, 'total': 0}",
+    "tests": "ends = {0: 10, 1: 8, 2: 4}\ncommitted = {'workers': {0: 7, 1: 10}}\nassert consumer_lag(ends, committed, 'workers') == {'partitions': {0: 3, 1: 0, 2: 4}, 'total': 7}\nassert consumer_lag({}, {}, 'new') == {'partitions': {}, 'total': 0}\nassert consumer_lag({0: 5}, {'g': {0: 5}}, 'g')['total'] == 0",
+    "skillId": "7.6.1",
+    "noteId": "К-205",
+    "taskType": "build",
+    "aspects": [
+      "Детерминированное распределение ключей",
+      "Расчёт consumer lag по партициям"
+    ],
+    "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
+    "code": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
+    "solution": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
+    "examples": []
   },
   {
     "id": 1509,
@@ -3391,19 +3475,19 @@
   },
   {
     "id": 1514,
-    "title": "Наследование уровня логирования и распространение событий",
+    "title": "Наследование эффективного уровня логирования в иерархии логгеров",
     "level": 2,
     "tier": 2,
     "topic": "🌐 Backend & SQL",
-    "desc": "Реализуйте effective_level(logger_name, loggers) и dispatch_targets(logger_name, loggers). Конфигурация содержит level, propagate, handlers. Уровень 0 наследуется от ближайшего родителя, затем root; если уровень не задан, используйте 30. Событие передаётся обработчикам текущего и родительских логгеров до propagate=False. Верните имена обработчиков без дублей в порядке подъёма.",
-    "hint": "Шаг 1: Найдите первый ненулевой уровень у логгера или его предков.\nШаг 2: Поднимайтесь к родителю через разделители в имени логгера.\nШаг 3: Собирайте обработчики и остановитесь на propagate=False.",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>effective_level(logger_name: str, loggers: dict) -> int</code>. Уровень <code>0</code> наследуется от ближайшего родителя (по разделителю <code>'.'</code>), затем от <code>root</code>; если уровень не задан, используйте <code>30</code>.</p>",
+    "hint": "Шаг 1: Поднимайтесь по иерархии имени логгера (от app.api к app, затем к root).\n\nШаг 2: Верните первый ненулевой уровень или 30 по умолчанию.",
     "socraticSteps": [
       "Что означает уровень 0 для дочернего логгера?",
       "Как propagate=False прекращает передачу записи вверх?",
       "Почему один обработчик может получить событие дважды?"
     ],
-    "initialCode": "def effective_level(logger_name: str, loggers: dict) -> int:\n    assert logger_name\n    return 0\ndef dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    return loggers.get(logger_name, {}).get('handlers', [])\n",
-    "tests": "cfg = {'root': {'level': 30, 'handlers': ['console']}, 'app': {'level': 20, 'handlers': ['app-file']}, 'app.api': {'level': 0, 'propagate': True, 'handlers': ['api-file']}}\nassert effective_level('app.api', cfg) == 20\nassert effective_level('app.worker', cfg) == 20\nassert effective_level('other', {'root': {'level': 0}}) == 30\nassert dispatch_targets('app.api', cfg) == ['api-file', 'app-file', 'console']\nassert dispatch_targets('app.api', {'root': {'handlers': ['r']}, 'app': {'propagate': False, 'handlers': ['a']}, 'app.api': {'handlers': ['x']}}) == ['x', 'a']\nassert dispatch_targets('root', {'root': {'handlers': ['r']}}) == ['r']\nassert dispatch_targets('missing', {'root': {'handlers': ['r']}}) == ['r']\n",
+    "initialCode": "def effective_level(logger_name: str, loggers: dict) -> int:\n    assert logger_name\n    return 0",
+    "tests": "cfg = {'root': {'level': 30, 'handlers': ['console']}, 'app': {'level': 20, 'handlers': ['app-file']}, 'app.api': {'level': 0, 'propagate': True, 'handlers': ['api-file']}}\nassert effective_level('app.api', cfg) == 20\nassert effective_level('app.worker', cfg) == 20\nassert effective_level('other', {'root': {'level': 0}}) == 30",
     "skillId": "7.6.3",
     "noteId": "К-211",
     "taskType": "debug",
@@ -3412,22 +3496,36 @@
       "Распространение событий и устранение дублей"
     ],
     "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
-    "code": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30\ndef dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result\n",
-    "solution": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30\ndef dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result\n",
-    "examples": [
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "effective_level('other', {'root': {'level': 0}})",
-        "output": "30"
-      },
-      {
-        "kind": "call",
-        "setup": "",
-        "input": "dispatch_targets('root', {'root': {'handlers': ['r']}})",
-        "output": "['r']"
-      }
-    ]
+    "code": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
+    "solution": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
+    "examples": []
+  },
+  {
+    "id": 2026,
+    "title": "Распространение событий по цепочке обработчиков логгера (propagate)",
+    "level": 2,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>dispatch_targets(logger_name: str, loggers: dict) -> list[str]</code>. Событие передаётся обработчикам текущего и родительских логгеров (вплоть до <code>root</code>), пока не встретится <code>propagate=False</code>. Верните имена обработчиков без дублей в порядке подъёма.</p>",
+    "hint": "Шаг 1: Идите от logger_name к родителям и к root, собирая handlers без повторений.\n\nШаг 2: Остановите подъём, если у текущего узла propagate is False.",
+    "socraticSteps": [
+      "Что означает уровень 0 для дочернего логгера?",
+      "Как propagate=False прекращает передачу записи вверх?",
+      "Почему один обработчик может получить событие дважды?"
+    ],
+    "initialCode": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    return loggers.get(logger_name, {}).get('handlers', [])",
+    "tests": "cfg = {'root': {'level': 30, 'handlers': ['console']}, 'app': {'level': 20, 'handlers': ['app-file']}, 'app.api': {'level': 0, 'propagate': True, 'handlers': ['api-file']}}\nassert dispatch_targets('app.api', cfg) == ['api-file', 'app-file', 'console']\nassert dispatch_targets('app.api', {'root': {'handlers': ['r']}, 'app': {'propagate': False, 'handlers': ['a']}, 'app.api': {'handlers': ['x']}}) == ['x', 'a']\nassert dispatch_targets('root', {'root': {'handlers': ['r']}}) == ['r']\nassert dispatch_targets('missing', {'root': {'handlers': ['r']}}) == ['r']",
+    "skillId": "7.6.3",
+    "noteId": "К-211",
+    "taskType": "debug",
+    "aspects": [
+      "Наследование уровня логирования при NOTSET",
+      "Распространение событий и устранение дублей"
+    ],
+    "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
+    "code": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
+    "solution": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
+    "examples": []
   },
   {
     "id": 1515,
