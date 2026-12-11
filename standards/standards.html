@@ -66803,6 +66803,24 @@ function getTaskCanonicalNoteId(task, fallbackKid){
   }
   if(task && task.skillId && typeof PY_SKILLS_BY_ID !== 'undefined' && PY_SKILLS_BY_ID[task.skillId]){
     const sk = PY_SKILLS_BY_ID[task.skillId];
+    const candidates = Array.from(new Set([...(sk.notes || []), ...(sk.kIds || [])])).filter(
+      k => typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[k]
+    );
+    if(candidates.length === 1) return candidates[0];
+    if(candidates.length > 1 && typeof extractBestParagraphForTask === 'function'){
+      let bestKid = candidates[0];
+      let bestScore = -1;
+      candidates.forEach(k => {
+        const note = ALL_NOTES_COMBINED[k];
+        const htmls = Array.isArray(note.steps) ? note.steps.map(s => s.html || '') : [];
+        const res = extractBestParagraphForTask(htmls, task);
+        if(res && res.bestScore > bestScore){
+          bestScore = res.bestScore;
+          bestKid = k;
+        }
+      });
+      return bestKid;
+    }
     const firstK = (sk.notes && sk.notes[0]) || (sk.kIds && sk.kIds[0]);
     if(firstK) return firstK;
   }
@@ -67105,7 +67123,8 @@ function closeTechCheatModal(){
 
 function _extractTaskMatchTokens(taskObj){
   if(!taskObj) return { strong: [], mid: [], weak: [] };
-  const stop = new Set(['чтобы','через','если','когда','который','которая','которые','нужно','должен','должна','должны','вернуть','возвращает','принимает','реализуйте','напишите','создайте','метод','методы','функция','функцию','класс','класса','задача','задание','пример','результат','данные','список','словарь','значение','значения','элемент','элементы']);
+  const stop = new Set(['чтобы','через','если','когда','который','которая','которые','нужно','должен','должна','должны','вернуть','возвращает','принимает','реализуйте','напишите','создайте','метод','методы','функция','функцию','класс','класса','задача','задание','пример','результат','данные','список','словарь','значение','значения','элемент','элементы','проверьте','убедитесь','граничные','условия','концепция','декомпозиция','контракт','шаг']);
+  const codeStop = new Set(['self','cls','true','false','none','int','str','bool','float','list','dict','tuple','set','args','kwargs','def','class','return','import','from','pass','for','while','if','elif','else','try','except','finally','with','as','in','is','not','and','or','lambda','print','len','range','main','solve','result','items','data','value','key','item','res']);
   const strong = new Set();
   const mid = new Set();
   const weak = new Set();
@@ -67113,7 +67132,25 @@ function _extractTaskMatchTokens(taskObj){
   const initCode = String(taskObj.initialCode || '');
   (initCode.match(/(?:class|def)\s+([A-Za-z_]\w{2,})/g) || []).forEach(m => {
     const nm = m.replace(/^(?:class|def)\s+/, '').toLowerCase();
-    if(nm && nm !== '__init__' && nm !== 'main' && nm !== 'solve') strong.add(nm);
+    if(nm && nm !== '__init__' && !codeStop.has(nm)) strong.add(nm);
+  });
+
+  // Ключевые конструкции из эталонного решения (импорты, декораторы, SQL-ключевые слова, методы)
+  const solCode = String(taskObj.solution || '');
+  (solCode.match(/(?:import|from)\s+([A-Za-z_][A-Za-z0-9_.]*)/g) || []).forEach(m => {
+    const mod = m.replace(/^(?:import|from)\s+/, '').toLowerCase();
+    mod.split('.').forEach(p => { if(p.length >= 2 && !codeStop.has(p)) strong.add(p); });
+  });
+  (solCode.match(/@([A-Za-z_][A-Za-z0-9_.]*)/g) || []).forEach(m => {
+    const dec = m.slice(1).toLowerCase();
+    dec.split('.').forEach(p => { if(p.length >= 2 && !codeStop.has(p)) strong.add(p); });
+  });
+  (solCode.match(/\b(INNER JOIN|LEFT JOIN|RIGHT JOIN|GROUP BY|ORDER BY|HAVING|DENSE_RANK|ROW_NUMBER|RANK|PARTITION BY|OVER|CTE|WITH|COALESCE|UNIQUE|INDEX|PRIMARY KEY|FOREIGN KEY|SELECT|INSERT|UPDATE|DELETE|UNION|DISTINCT|LIMIT|OFFSET|BEGIN|COMMIT|ROLLBACK|ASYNC|AWAIT|YIELD|RAISE|EXCEPT|FINALLY|SUPER|PROPERTY|STATICMETHOD|CLASSMETHOD|DATACLASS|DEQUE|COUNTER|DEFAULTDICT|HEAPQ|BISECT|LRU_CACHE|WRAPS|CONTEXTMANAGER|LOCK|PATCH|MAGICMOCK|AUTOSPEC)\b/gi) || []).forEach(kw => {
+    strong.add(kw.toLowerCase());
+  });
+  (solCode.match(/\.([A-Za-z_][A-Za-z0-9_]{2,})\s*\(/g) || []).forEach(m => {
+    const meth = m.slice(1, -1).trim().toLowerCase();
+    if(!codeStop.has(meth)) mid.add(meth);
   });
 
   const rawDesc = String(taskObj.desc || taskObj.prompt || '');
@@ -67121,21 +67158,33 @@ function _extractTaskMatchTokens(taskObj){
     const inner = tag.replace(/<[^>]+>/g, '').trim();
     (inner.match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []).forEach(tok => {
       const low = tok.toLowerCase();
-      if(!['self','true','false','none','int','str','bool','list','dict','args','kwargs'].includes(low)){
-        strong.add(low);
-      }
+      if(!codeStop.has(low)) strong.add(low);
+    });
+  });
+
+  const hintText = [
+    taskObj.hint || '',
+    Array.isArray(taskObj.socraticSteps) ? taskObj.socraticSteps.join(' ') : '',
+    Array.isArray(taskObj.hints) ? taskObj.hints.join(' ') : ''
+  ].join(' ');
+  (hintText.match(/`([^`]+)`/g) || []).forEach(bt => {
+    const inner = bt.slice(1, -1).trim();
+    (inner.match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []).forEach(tok => {
+      const low = tok.toLowerCase();
+      if(!codeStop.has(low)) strong.add(low);
     });
   });
 
   const bagText = [
     taskObj.title || taskObj.name || '',
     rawDesc.replace(/<[^>]+>/g, ' '),
+    hintText.replace(/`[^`]+`/g, ' '),
     Array.isArray(taskObj.aspects) ? taskObj.aspects.join(' ') : ''
   ].join(' ');
 
   (bagText.match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []).forEach(tok => {
     const low = tok.toLowerCase();
-    if(!strong.has(low) && !['self','true','false','none','int','str','bool','args','kwargs'].includes(low)){
+    if(!strong.has(low) && !codeStop.has(low)){
       mid.add(low);
     }
   });
@@ -67151,15 +67200,22 @@ function _extractTaskMatchTokens(taskObj){
   };
 }
 
+function _hasTokenMatch(plainLower, tok, isAsciiWord){
+  if(!tok) return false;
+  if(!isAsciiWord) return plainLower.includes(tok);
+  const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|[^a-z0-9_])${esc}(?:$|[^a-z0-9_])`, 'i').test(plainLower);
+}
+
 function extractBestParagraphForTask(htmlList, taskObj){
   const list = Array.isArray(htmlList) ? htmlList.filter(Boolean) : [];
   const decorateFn = (typeof decorateCodeBlocksWithRunBtn === 'function') ? decorateCodeBlocksWithRunBtn : (h => h);
   const fullDecorated = list.map(h => decorateFn(String(h || ''))).join('<hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">');
-  if(!list.length) return { excerptHtml: '', fullHtml: '', hasMore: false };
+  if(!list.length) return { excerptHtml: '', fullHtml: '', hasMore: false, bestScore: 0, bestStepIndex: 0 };
 
   // Разбиваем каждый шаг на смысловые фрагменты (абзац + его заголовок / ближайший мини-пример)
   const units = [];
-  list.forEach(rawStepHtml => {
+  list.forEach((rawStepHtml, stepIdx) => {
     const chunks = (typeof splitStepHtmlIntoChunks === 'function')
       ? splitStepHtmlIntoChunks(String(rawStepHtml || ''))
       : [decorateFn(String(rawStepHtml || ''))];
@@ -67179,45 +67235,57 @@ function extractBestParagraphForTask(htmlList, taskObj){
           i++;
         }
       }
-      units.push(cur);
+      units.push({ html: cur, stepIdx });
     }
   });
 
   if(units.length <= 1){
-    return { excerptHtml: units[0] || fullDecorated, fullHtml: fullDecorated, hasMore: false };
+    return {
+      excerptHtml: (units[0] && units[0].html) || fullDecorated,
+      fullHtml: fullDecorated,
+      hasMore: false,
+      bestScore: 0,
+      bestStepIndex: (units[0] && units[0].stepIdx) || 0
+    };
   }
 
   const tokens = _extractTaskMatchTokens(taskObj);
   let bestIdx = 0;
   let bestScore = -1;
-  units.forEach((uHtml, idx) => {
-    // Не выбираем голый блок Junior/Senior как единственный абзац, если есть предметный текст
+  units.forEach((uObj, idx) => {
+    const uHtml = uObj.html;
     const isJvsOnly = /^\s*<div\s+class=["']jvs-grid["']/i.test(uHtml);
+    const hasCode = /<(?:pre|code)\b/i.test(uHtml);
     const plain = uHtml.replace(/<[^>]+>/g, ' ').toLowerCase().replace(/ё/g, 'е');
+    const isIntroHeading = /^\s*<h[2-5][^>]*>[^<]*(?:постановка проблемы|зачем это нужно|введение|что такое)/i.test(uHtml);
     let score = 0;
-    tokens.strong.forEach(t => { if(plain.includes(t)) score += 4.5; });
-    tokens.mid.forEach(t => { if(plain.includes(t)) score += 2.5; });
+    tokens.strong.forEach(t => { if(_hasTokenMatch(plain, t, /^[a-z0-9_ ]+$/.test(t))) score += 5.0; });
+    tokens.mid.forEach(t => { if(_hasTokenMatch(plain, t, /^[a-z0-9_ ]+$/.test(t))) score += 2.5; });
     tokens.weak.forEach(t => { if(plain.includes(t)) score += 1.2; });
-    if(isJvsOnly) score *= 0.45;
+    if(hasCode && score > 0) score += 1.5;
+    if(isIntroHeading && !hasCode) score *= 0.65;
+    if(isJvsOnly) score *= 0.4;
     if(score > bestScore){
       bestScore = score;
       bestIdx = idx;
     }
   });
 
-  // Если лучший юнит — чистый блок кода без подводки, добавим предыдущий короткий абзац
-  let chosen = units[bestIdx];
-  if(/^\s*<div\s+class=["'](?:snippet-wrap|code-combo-wrap)/i.test(chosen) && bestIdx > 0){
-    const prevPlain = units[bestIdx - 1].replace(/<[^>]+>/g, '').trim();
+  // Если лучший юнит — чистый блок кода без подводки, добавим предыдущий короткий абзац того же шага
+  let chosen = units[bestIdx].html;
+  if(/^\s*<div\s+class=["'](?:snippet-wrap|code-combo-wrap)/i.test(chosen) && bestIdx > 0 && units[bestIdx - 1].stepIdx === units[bestIdx].stepIdx){
+    const prevPlain = units[bestIdx - 1].html.replace(/<[^>]+>/g, '').trim();
     if(prevPlain.length > 0 && prevPlain.length < 320){
-      chosen = units[bestIdx - 1] + '\n' + chosen;
+      chosen = units[bestIdx - 1].html + '\n' + chosen;
     }
   }
 
   return {
     excerptHtml: chosen,
     fullHtml: fullDecorated,
-    hasMore: units.length > 1
+    hasMore: units.length > 1,
+    bestScore: bestScore,
+    bestStepIndex: units[bestIdx].stepIdx
   };
 }
 
@@ -67226,24 +67294,47 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
     ? TECH_INTERVIEW_STAGES.find(s => s && s.id === stageId)
     : null;
   if(!st || !Array.isArray(st.cheatsheet) || !st.cheatsheet[theoryIdx]) return;
-  const item = st.cheatsheet[theoryIdx];
+
+  const tObj = (taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID)
+    ? (IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null)
+    : null;
+
+  const getRawHtmlList = (cItem) => {
+    const resolvedSteps = (typeof resolveTechTheorySteps === 'function')
+      ? resolveTechTheorySteps(cItem)
+      : null;
+    return (Array.isArray(resolvedSteps) && resolvedSteps.length > 0)
+      ? resolvedSteps.map(s => s.html || '').filter(Boolean)
+      : [(typeof formatTechCardRichHTML === 'function')
+        ? formatTechCardRichHTML(cItem.detail || '')
+        : escapeHtmlStr(cItem.detail || '')];
+  };
+
+  let chosenIdx = theoryIdx;
+  let item = st.cheatsheet[chosenIdx];
+  let parsed = extractBestParagraphForTask(getRawHtmlList(item), tObj);
+
+  if(tObj && parsed.bestScore <= 0 && st.cheatsheet.length > 1){
+    let bestAltIdx = chosenIdx;
+    let bestAltParsed = parsed;
+    st.cheatsheet.forEach((candItem, idx) => {
+      if(idx === theoryIdx || !candItem) return;
+      const candParsed = extractBestParagraphForTask(getRawHtmlList(candItem), tObj);
+      if(candParsed.bestScore > bestAltParsed.bestScore){
+        bestAltIdx = idx;
+        bestAltParsed = candParsed;
+      }
+    });
+    if(bestAltParsed.bestScore > 0){
+      chosenIdx = bestAltIdx;
+      item = st.cheatsheet[chosenIdx];
+      parsed = bestAltParsed;
+    }
+  }
 
   closeTechCheatModal();
 
   const mem = window._tiCheatFloatState || (window._tiCheatFloatState = { pinned: false, left: null, top: null });
-  const resolvedSteps = (typeof resolveTechTheorySteps === 'function')
-    ? resolveTechTheorySteps(item)
-    : null;
-  const rawHtmlList = (Array.isArray(resolvedSteps) && resolvedSteps.length > 0)
-    ? resolvedSteps.map(s => s.html || '').filter(Boolean)
-    : [(typeof formatTechCardRichHTML === 'function')
-      ? formatTechCardRichHTML(item.detail || '')
-      : escapeHtmlStr(item.detail || '')];
-
-  const tObj = (taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID)
-    ? IDE_TASKS_BY_ID[Number(taskId)]
-    : null;
-  const parsed = extractBestParagraphForTask(rawHtmlList, tObj);
   const showExcerptFirst = Boolean(parsed.hasMore && parsed.excerptHtml);
 
   const backdrop = document.createElement('div');
@@ -67265,7 +67356,7 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
   panel.innerHTML = `
     <div class="ti-cheat-float__header" title="Потяните, чтобы переместить окно">
       <div class="ti-cheat-float__title-wrap">
-        <div class="ti-cheat-float__kicker">${escapeHtmlStr(st.shortTitle || st.title || 'Техсобес')} · параграф ${theoryIdx + 1}</div>
+        <div class="ti-cheat-float__kicker">${escapeHtmlStr(st.shortTitle || st.title || 'Техсобес')} · параграф ${chosenIdx + 1}</div>
         <div class="ti-cheat-float__title">${escapeHtmlStr(item.title || '')}</div>
       </div>
       <div class="ti-cheat-float__actions">
@@ -67399,19 +67490,28 @@ function openIdeNoteModal(noteId, taskId){
   if(existing) existing.remove();
 
   let focusStepIdx = 0;
-  const tObj = (taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[Number(taskId)])
-    ? IDE_TASKS_BY_ID[Number(taskId)]
-    : null;
-  if(tObj){
-    const aspectsStr = Array.isArray(tObj.aspects) ? tObj.aspects.join(' ') : '';
-    const taskBag = [tObj.title || tObj.name || '', tObj.desc || tObj.prompt || '', aspectsStr].join(' ');
-    const matched = findMatchingNoteStepIndices(noteObj, [taskBag], 1);
-    if(matched.length > 0) focusStepIdx = matched[0];
+  let tObj = null;
+  if(taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID){
+    tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;
+  }
+  if(!tObj && taskId && typeof HR_PRACTICE_TASKS !== 'undefined' && Array.isArray(HR_PRACTICE_TASKS)){
+    tObj = HR_PRACTICE_TASKS.find(t => String(t.id) === String(taskId)) || null;
+  }
+  if(!tObj && taskId && typeof MODULE_BOSS_TASKS !== 'undefined' && MODULE_BOSS_TASKS){
+    tObj = Object.values(MODULE_BOSS_TASKS).find(t => t && String(t.id) === String(taskId)) || null;
   }
 
   const allSteps = Array.isArray(noteObj.steps) ? noteObj.steps : [];
-  const focusStep = allSteps[focusStepIdx] || allSteps[0] || { html: '' };
-  const parsedExcerpt = extractBestParagraphForTask([focusStep.html || ''], tObj);
+  const allStepHtmls = allSteps.map(s => (s && s.html) || '');
+  const parsedExcerpt = extractBestParagraphForTask(allStepHtmls, tObj);
+  if(tObj && parsedExcerpt.bestScore > 0){
+    focusStepIdx = parsedExcerpt.bestStepIndex || 0;
+  } else if(tObj){
+    const aspectsStr = Array.isArray(tObj.aspects) ? tObj.aspects.join(' ') : '';
+    const taskBag = [tObj.title || tObj.name || '', tObj.desc || tObj.prompt || '', tObj.hint || '', aspectsStr].join(' ');
+    const matched = findMatchingNoteStepIndices(noteObj, [taskBag], 1);
+    if(matched.length > 0) focusStepIdx = matched[0];
+  }
   const decorateFn = (typeof decorateCodeBlocksWithRunBtn === 'function') ? decorateCodeBlocksWithRunBtn : (h => h);
 
   const stepsHTML = allSteps.map((st, idx) => {
