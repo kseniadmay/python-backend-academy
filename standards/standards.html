@@ -66641,17 +66641,19 @@ function viewPythonSkill(sid){
     });
   });
 
-  // 4. Рубежный зачёт урока (янтарная бусина .milestone всегда в конце цепи)
-  const examDone = (state.passedUnitTests || []).includes(sk.unitId);
-  const examActive = (pySkillViewState.tab === 'exam');
-  if(examActive) activeBeadIdx = necklaceMeta.length;
-  necklaceMeta.push({
-    isActive: examActive,
-    isDone: examDone,
-    extraCls: 'milestone',
-    title: `Рубежный зачёт: ${cleanUnitTitleVal}`,
-    attrs: `data-py-select-exam="${sk.unitId}"`
-  });
+  // 4. Рубежный зачёт юнита вынесен отдельной бусиной-ромбом в силлабус пути,
+  // поэтому в ожерелье подтемы его не примешиваем (показываем только если открыт сам экран зачёта)
+  if(pySkillViewState.tab === 'exam'){
+    const examDone = (state.passedUnitTests || []).includes(sk.unitId);
+    activeBeadIdx = necklaceMeta.length;
+    necklaceMeta.push({
+      isActive: true,
+      isDone: examDone,
+      extraCls: 'milestone',
+      title: `Рубежный зачёт: ${cleanUnitTitleVal}`,
+      attrs: `data-py-select-exam="${sk.unitId}"`
+    });
+  }
 
   // Ожерелье бусин: канонический ряд Техсобеса (скользящее окно 15 бусин на мобилке <=640px)
   const pyBeadsMaxWindow = (typeof getRouteBeadsMaxWindow === 'function') ? getRouteBeadsMaxWindow() : ((typeof window !== 'undefined' && window.innerWidth <= 640) ? 15 : 0);
@@ -66719,8 +66721,12 @@ function viewPythonSkill(sid){
   // Ожерелье бусин (сверху по центру) и хлебные крошки (под бусинами, 1:1 стиль .srs-notes-container)
   const lessonShieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const lessonEchelonLabel = `Эшелон ${curEchTier || 1}`;
+  const rawSkillTitle = String(sk.title || sk.name || '').replace(/^[\d.]+\s*[:·•\-]?\s*/, '').trim();
+  const mSkillParen = rawSkillTitle.match(/^(.*?)\s*\((.*?)\)$/);
+  const cleanSkillTitleVal = (mSkillParen && mSkillParen[1].trim()) ? mSkillParen[1].trim() : rawSkillTitle;
+  const breadcrumbParentTitle = (pySkillViewState.tab === 'exam') ? cleanUnitTitleVal : (cleanSkillTitleVal || cleanUnitTitleVal);
   const cleanItemBreadcrumb = (activeItemTitle.split(/\s*[·•–—]\s*|:\s+/)[0] || activeItemTitle).trim();
-  const showUnitInBreadcrumb = Boolean(cleanUnitTitleVal && cleanUnitTitleVal !== activeItemTitle && cleanUnitTitleVal !== cleanItemBreadcrumb);
+  const showUnitInBreadcrumb = Boolean(breadcrumbParentTitle && breadcrumbParentTitle !== activeItemTitle && breadcrumbParentTitle !== cleanItemBreadcrumb);
   const eyebrowDotsHTML = `
     <div class="topic-eyebrow-track" style="max-width:100%;margin:14px 0 8px;padding:0;">
       <div style="display:flex;flex-direction:column;gap:16px;width:100%;">
@@ -66731,7 +66737,7 @@ function viewPythonSkill(sid){
           <a href="#/path" class="srs-breadcrumb-track" title="На Путь обучения" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
           <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
           ${showUnitInBreadcrumb ? `
-            <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="На Путь обучения: ${escapeHtmlStr(cleanUnitTitleVal)}">${escapeHtmlStr(cleanUnitTitleVal)}</a>
+            <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
             <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
           ` : ''}
           <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
@@ -80967,7 +80973,9 @@ function renderScreeningModeSwitcherHTML(){
 }
 
 function getRouteBeadsMaxWindow(){
-  return (typeof window !== 'undefined' && window.innerWidth <= 640) ? 15 : 0;
+  if(typeof window === 'undefined') return 0;
+  const availW = Math.max(240, Math.min(window.innerWidth - 36, 720));
+  return Math.max(10, Math.floor((availW + 8) / 18) - 1);
 }
 
 function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount){
