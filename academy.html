@@ -68920,14 +68920,20 @@ function formatTaskRichHTML(rawStr, opts){
 
 function buildSocraticHintsForTask(tObj){
 
-  const customSteps = (tObj && Array.isArray(tObj.socraticSteps))
+  const customSteps = (tObj && Array.isArray(tObj.socraticSteps) && tObj.socraticSteps.length)
     ? tObj.socraticSteps.map(s => String(s || '').trim()).filter(Boolean)
-    : [];
+    : ((tObj && Array.isArray(tObj.hints) && tObj.hints.length)
+      ? tObj.hints.map(s => String(s || '').trim()).filter(Boolean)
+      : []);
   if(customSteps.length >= 4){
     return customSteps.slice(0, 4).map(s => formatTaskRichHTML(s, { inline: true }));
   }
 
-  const rawHint = String((tObj && tObj.hint) || '').replace(/\?/g, '.').trim();
+  const rawHint = String((tObj && tObj.hint) || '').trim();
+  const parsedHintSteps = rawHint
+    ? rawHint.split(/(?:^|\s+)Шаг\s+\d+\s*:\s*/).map(s => s.trim()).filter(Boolean)
+    : [];
+  const taskTitle = String((tObj && tObj.title) || 'задачу').trim();
 
   const codeLines = String((tObj && tObj.initialCode) || '').split('\n');
 
@@ -69007,19 +69013,21 @@ function buildSocraticHintsForTask(tObj){
 
     const targetVars = varNames.slice(-3).join(', ') || 'result';
 
-    h3 = `Тактический ориентир — проверь целевые переменные (${escapeHtmlStr(targetVars)}) и убедись, что присваиваешь им вычисленное значение нужного типа вместо заглушки None. Какой тип и формат данных ожидает проверка в итоговой переменной?`;
+    h3 = `Контракт: проверьте целевые переменные (${escapeHtmlStr(targetVars)}) и убедитесь, что им присвоено вычисленное значение нужного типа вместо заглушки None.`;
 
   }
 
-  const h0 = 'Внимательно изучи условие и типы входных данных задачи. Какой граничный случай (пустой ввод, 0 или None) может нарушить базовую логику?';
+  const h0 = `Граничные условия: проверьте поведение для «${escapeHtmlStr(taskTitle)}» на пустых коллекциях, нулевых значениях и граничных входах.`;
 
-  const h1 = rawHint
+  const h1 = parsedHintSteps[0]
+    ? `Концепция: ${formatTaskRichHTML(parsedHintSteps[0], { inline: true })}`
+    : (rawHint
+      ? `Концепция: ${formatTaskRichHTML(rawHint, { inline: true })}`
+      : `Концепция: определите оптимальную структуру данных и ключевой инвариант для «${escapeHtmlStr(taskTitle)}».`);
 
-    ? `Опорная идея: ${formatTaskRichHTML(rawHint, { inline: true })} Какая структура данных или инвариант обеспечат здесь оптимальную сложность?`
-
-    : 'Подумай о выборе структуры данных (хеш-таблица, множество, генератор) и избегай лишних вложенных проходов. Какой инвариант должен сохраняться на каждом шаге?';
-
-  const h2 = 'Алгоритмический план: 1) Проверь базовый или пустой случай на входе; 2) Выполни основное преобразование без побочных мутаций аргументов; 3) Сформируй итоговое значение. Какой из этих шагов сейчас вызывает затруднение?';
+  const h2 = parsedHintSteps.length >= 2
+    ? `Декомпозиция: ${parsedHintSteps.slice(1, 3).map((st, idx) => `${idx + 1}) ${formatTaskRichHTML(st, { inline: true })}`).join(' ')}`
+    : `Декомпозиция: разбейте «${escapeHtmlStr(taskTitle)}» на проверку входных ограничений, основную обработку и формирование итогового результата.`;
 
   const fallback = [h0, h1, h2, h3];
   if(customSteps.length > 0){
@@ -73050,6 +73058,13 @@ const MODULE_BOSS_TASKS = {
 
     hint: 'Используй копирование словаря при входе в контекстный менеджер и восстанавливай состояние в __exit__, если exc_type не равен None.',
 
+    socraticSteps: [
+      'Проверьте случай нехватки остатка (`new_qty < 0`): `adjust()` обязан выбросить `ValueError("insufficient stock")`, не меняя `self.stock` и не добавляя запись в `self.audit_log`. При исключении внутри `with vault:` состояние откатывается к снимку, а само исключение не подавляется.',
+      'Снимок состояния в `__enter__` должен делать независимую копию словаря (`dict(self.stock)`) и сохранять исходную длину `self.audit_log`, чтобы вложенные мутации не затронули точку отката.',
+      '1) В `adjust` сначала посчитайте новый остаток и проверьте `>= 0`, затем обновите словарь и журнал; 2) В `__enter__` сохраните снимок и верните `self`; 3) В `__exit__` при `exc_type is not None` восстановите `self.stock` и обрежьте `self.audit_log`; 4) В `iter_low_stock` отфильтруйте и отсортируйте `sku` по алфавиту.',
+      'Метод `adjust(sku, delta) -> int` возвращает новый остаток, `__exit__` возвращает `False` (или `None`) для проброса ошибки, а `iter_low_stock(threshold)` лениво отдаёт кортежи `(sku, qty)` через `yield`.'
+    ],
+
     initialCode: `class InventoryVault:
 
     def __init__(self, initial=None):
@@ -73160,6 +73175,13 @@ assert list(gen) == [("apple", 3), ("banana", 2)], "Генератор долж�
 
     hint: 'Храни маршруты в вложенном словаре path -> {method: handler}, а строку запроса отделяй через split("?", 1).',
 
+    socraticSteps: [
+      'Проверьте три граничных сценария: `OPTIONS`-запрос (CORS preflight), путь без query-строки и путь, который зарегистрирован только для другого HTTP-метода (должен вернуть `405 Method Not Allowed`, а не `404`).',
+      'Храните маршруты как `routes[path][METHOD]` (приводя метод к `.upper()`). Это позволяет мгновенно отличать неизвестный путь (`404`) от неподдерживаемого метода на существующем пути (`405`).',
+      '1) Разбейте `raw_url` через `split("?", 1)` и распарсите query-параметры в словарь `{k: v}`; 2) Если `origin` непустой, добавьте заголовок `Access-Control-Allow-Origin`; 3) Для `OPTIONS` верните `204`, иначе проверьте наличие пути и метода.',
+      '`dispatch(method, raw_url, origin="") -> dict` обязан возвращать словарь с ключами `status`, `headers`, `body`, передавая в `handler(params)` плоский словарь параметров.'
+    ],
+
     initialCode: `class MiniWebRouter:
 
     def __init__(self):
@@ -73239,6 +73261,13 @@ assert res_404 and res_404.get("status") == 404, f"Ожидался статус
 </ul>`,
 
     hint: 'Проверяй ключ идемпотентности до списания остатков, а изменения вноси внутри блока with uow и завершай вызовом uow.commit().',
+
+    socraticSteps: [
+      'Проверьте повторный вызов с тем же `idem_key` (не должен списывать остаток и создавать новый заказ), нулевой/отрицательный `qty` и случай нехватки товара на складе (должен выбрасывать `ValueError` без вызова `uow.commit()`).',
+      'Паттерн Unit of Work гарантирует атомарность бизнес-операции: все изменения `uow.stock`, `uow.orders` и `uow.idem_cache` фиксируются только при успешном `uow.commit()` внутри `with uow:`.',
+      '1) До или в начале транзакции проверьте `idem_key in uow.idem_cache` и верните сохранённый заказ; 2) Проверьте `qty > 0` и достаточность `uow.stock.get(sku, 0)`; 3) Спишите остаток, сформируйте словарь заказа с `order_id = len(uow.orders) + 1`, запишите в `idem_cache` и вызовите `uow.commit()`.',
+      'Функция `process_checkout(uow, user_id, sku, qty, idem_key) -> dict` возвращает словарь вида `{"order_id": ..., "user_id": ..., "sku": ..., "qty": ...}`.'
+    ],
 
     initialCode: `class FakeUoW:
 
@@ -73346,6 +73375,13 @@ assert uow.stock["book"] == 3 and len(uow.orders) == 1, "При ошибке т�
 
     hint: 'Используй алгоритм Кана с кучей heapq для лексикографического порядка и массив динамического программирования earliest_finish[v] = max(earliest_finish[u]) + duration[v].',
 
+    socraticSteps: [
+      'Проверьте граф с циклом (должен выбрасывать `ValueError("cycle")`), граф из независимых задач без рёбер `deps` (порядок строго лексикографический) и пустой словарь `durations`.',
+      'Чтобы топологическая сортировка всегда была лексикографически минимальной, вместо обычной очереди в алгоритме Кана используйте min-heap (`heapq`) для вершин с нулевой входящей степенью.',
+      '1) Постройте список смежности, словарь входящих степеней `indegree` и начальные времена `earliest_finish[v] = durations[v]`; 2) Поместите все узлы с `indegree == 0` в кучу `heapq`; 3) Извлекайте узел, обновляйте `earliest_finish[nxt] = max(earliest_finish[nxt], earliest_finish[cur] + durations[nxt])` и уменьшайте `indegree`; 4) Если обошли меньше `len(durations)` узлов – цикл.',
+      '`schedule_pipeline(durations, deps) -> tuple` возвращает кортеж `(topo_order, total_critical_time)`, где `total_critical_time` – максимум по `earliest_finish` (или `0` для пустого графа).'
+    ],
+
     initialCode: `import heapq
 
 
@@ -73414,6 +73450,13 @@ except ValueError:
 
     hint: 'Сначала агрегируй SUM(amount) GROUP BY region, user_name в CTE, а во внешнем запросе примени DENSE_RANK() OVER (PARTITION BY region ORDER BY total_amount DESC).',
 
+    socraticSteps: [
+      'Проверьте случай ничьей (два пользователя в одном регионе с одинаковой суммой должны оба получить ранг `1` через `DENSE_RANK`) и пустой входной список `movements`.',
+      'Обычный `GROUP BY` не позволяет одновременно агрегировать платежи и отбирать топ-1 по региону с учётом ничьих. Разделите задачу на два этапа через CTE `WITH totals AS (...)` и оконную функцию `DENSE_RANK()`.',
+      '1) Создайте таблицу `payments` в `sqlite3.connect(":memory:")` и вставьте `movements` через `executemany`; 2) В CTE `totals` посчитайте `SUM(amount) AS total_amount` по `(region, user_name)`; 3) Во внешнем запросе вычислите `DENSE_RANK() OVER (PARTITION BY region ORDER BY total_amount DESC)` и отфильтруйте `rnk = 1`.',
+      '`run_billing_analytics(movements) -> list` возвращает отсортированный по `(region, user_name)` список кортежей `(region, user_name, total_amount, rnk)`.'
+    ],
+
     initialCode: `import sqlite3
 
 
@@ -73481,6 +73524,13 @@ assert res == [("EU", "Alice", 150, 1), ("US", "Cara", 200, 1), ("US", "Dan", 20
 </ul>`,
 
     hint: 'Перед вызовом функции проверь переход из OPEN в HALF_OPEN по таймеру, а в блоке except обновляй счётчик сбоев и метку времени opened_at.',
+
+    socraticSteps: [
+      'Проверьте три критических перехода: вызов в `OPEN` до истечения `recovery_timeout` (должен сразу бросать `RuntimeError("circuit open")`, не вызывая `func`), сбой в `HALF_OPEN` (мгновенно возвращает в `OPEN`) и успех в `HALF_OPEN` (возвращает в `CLOSED` и обнуляет `failures`).',
+      'Circuit Breaker защищает систему от каскадного отказа: конечный автомат из состояний `CLOSED`, `OPEN` и `HALF_OPEN` отсекает запросы к деградирующему внешнему сервису и даёт пробный шанс после таймаута.',
+      '1) При `self.state == "OPEN"` сравните `now_ts - self.opened_at >= self.recovery_timeout` (переведите в `"HALF_OPEN"` или поднимите `RuntimeError`); 2) В `try` вызовите `func()` и сбросьте `state = "CLOSED"`, `failures = 0`; 3) В `except` увеличьте `failures`, а при `state == "HALF_OPEN"` или `failures >= failure_threshold` перейдите в `"OPEN"` с `opened_at = now_ts` и пробросьте исходное исключение.',
+      'Класс `CircuitBreakerGateway` должен поддерживать атрибуты `state`, `failures`, `opened_at`, а метод `call(func, now_ts)` возвращает результат `func()` или пробрасывает её исключение.'
+    ],
 
     initialCode: `class CircuitBreakerGateway:
 
@@ -73579,6 +73629,13 @@ assert cb.state == "CLOSED" and cb.failures == 0, "После успешного
 </ul>`,
 
     hint: 'Разбей dockerfile_text по строкам, отфильтруй комментарии с #, проверь FROM/USER/ENV и отдельно проверь все элементы словаря probes.values().',
+
+    socraticSteps: [
+      'Проверьте пустые строки и комментарии `#` в `dockerfile_text` (не должны влиять на разбор `FROM`), тег `:latest` или отсутствие двоеточия в `FROM`, а также наличие подстрок `PASSWORD`, `SECRET`, `TOKEN`, `KEY` в `ENV` и пробы с `ok == False` или `latency_ms > 500`.',
+      'Quality Gate релиза проверяет два контура одновременно: статическую безопасность контейнера (фиксированный базовый образ, non-root `USER`, отсутствие секретов в `ENV`) и готовность зависимостей (`probes`).',
+      '1) Отфильтруйте непустые строки Dockerfile без `#`; 2) Проверьте первую `FROM`, наличие `USER` (не `root`) и секретные ключи в `ENV`, собирая коды проблем в `issues`; 3) Проверьте `all(p.get("ok") and p.get("latency_ms", 0) <= 500 for p in probes.values())`.',
+      '`audit_release_gate(dockerfile_text, probes) -> dict` возвращает словарь `{"issues": [...], "probes_healthy": bool, "ready": bool}`, где `ready` истинно только при пустом `issues` и `probes_healthy == True`.'
+    ],
 
     initialCode: `def audit_release_gate(dockerfile_text: str, probes: dict) -> dict:
 
