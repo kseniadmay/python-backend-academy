@@ -67332,10 +67332,21 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
     }
   }
 
+  openFloatingTheoryModal({
+    kicker: `${st.shortTitle || st.title || 'Техсобес'} · параграф ${chosenIdx + 1}`,
+    title: item.title || 'Конспект параграфа',
+    excerptHtml: parsed.excerptHtml,
+    fullHtml: parsed.fullHtml,
+    hasMore: Boolean(parsed.hasMore && parsed.excerptHtml)
+  });
+}
+
+function openFloatingTheoryModal(opts){
+  const cfg = opts || {};
   closeTechCheatModal();
 
   const mem = window._tiCheatFloatState || (window._tiCheatFloatState = { pinned: false, left: null, top: null });
-  const showExcerptFirst = Boolean(parsed.hasMore && parsed.excerptHtml);
+  const showExcerptFirst = Boolean(cfg.hasMore && cfg.excerptHtml);
 
   const backdrop = document.createElement('div');
   backdrop.id = 'ti-cheat-backdrop';
@@ -67344,20 +67355,20 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
   const panel = document.createElement('div');
   panel.className = 'ti-cheat-float' + (mem.pinned ? ' is-pinned' : '');
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', item.title || 'Конспект параграфа');
+  panel.setAttribute('aria-label', cfg.title || 'Конспект параграфа');
 
   const bodyInitialHtml = showExcerptFirst
     ? `<div class="ide-note-excerpt-pill">Нужный абзац по задаче</div>` +
-      `<div data-ti-cheat-view="excerpt">${parsed.excerptHtml}</div>` +
-      `<div data-ti-cheat-view="full" style="display:none;">${parsed.fullHtml}</div>` +
+      `<div data-ti-cheat-view="excerpt">${cfg.excerptHtml}</div>` +
+      `<div data-ti-cheat-view="full" style="display:none;">${cfg.fullHtml}</div>` +
       `<button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>Показать весь параграф</span><span>▾</span></button>`
-    : parsed.fullHtml;
+    : (cfg.fullHtml || '');
 
   panel.innerHTML = `
     <div class="ti-cheat-float__header" title="Потяните, чтобы переместить окно">
       <div class="ti-cheat-float__title-wrap">
-        <div class="ti-cheat-float__kicker">${escapeHtmlStr(st.shortTitle || st.title || 'Техсобес')} · параграф ${chosenIdx + 1}</div>
-        <div class="ti-cheat-float__title">${escapeHtmlStr(item.title || '')}</div>
+        <div class="ti-cheat-float__kicker">${escapeHtmlStr(cfg.kicker || 'Конспект')}</div>
+        <div class="ti-cheat-float__title">${escapeHtmlStr(cfg.title || '')}</div>
       </div>
       <div class="ti-cheat-float__actions">
         <button type="button" class="ti-ide-icon-chip ${mem.pinned ? 'is-active' : ''}" data-ti-cheat-pin="1" title="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}" aria-label="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}" aria-pressed="${mem.pinned ? 'true' : 'false'}">
@@ -67368,7 +67379,7 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
         </button>
       </div>
     </div>
-    <div class="ti-cheat-float__body lesson-theory">${bodyInitialHtml}</div>
+    <div class="ti-cheat-float__body lesson-theory">${cfg.headerExtraHtml || ''}${bodyInitialHtml}</div>
   `;
 
   backdrop.appendChild(panel);
@@ -67389,6 +67400,12 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
       toggleFullBtn.innerHTML = expanded
         ? '<span>Свернуть до нужного абзаца</span><span>▴</span>'
         : '<span>Показать весь параграф</span><span>▾</span>';
+      if(expanded && cfg.focusStepSelector){
+        const el = panel.querySelector(cfg.focusStepSelector);
+        if(el && typeof el.scrollIntoView === 'function'){
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(_e){}
+        }
+      }
     });
   }
 
@@ -67486,9 +67503,6 @@ function openIdeNoteModal(noteId, taskId){
     }
   }
 
-  const existing = document.getElementById('ide-note-modal');
-  if(existing) existing.remove();
-
   let focusStepIdx = 0;
   let tObj = null;
   if(taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID){
@@ -67524,64 +67538,27 @@ function openIdeNoteModal(noteId, taskId){
     `;
   }).join('');
 
-  const hasMoreContent = Boolean(parsedExcerpt.hasMore || allSteps.length > 1);
-  const bodyHtml = hasMoreContent
-    ? `<div data-ide-note-view="excerpt">` +
-        `<div class="ide-note-excerpt-pill">Нужный абзац по задаче</div>` +
-        `<div class="lesson-theory">${parsedExcerpt.excerptHtml}</div>` +
-      `</div>` +
-      `<div data-ide-note-view="full" style="display:none;">${stepsHTML}</div>` +
-      `<button type="button" class="ide-note-expand-btn" data-ide-note-toggle-full="1"><span>Показать весь параграф</span><span>▾</span></button>`
-    : `<div>${stepsHTML}</div>`;
-
-  const modal = document.createElement('div');
-  modal.id = 'ide-note-modal';
-  modal.className = 'modal-backdrop';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', noteObj.title || 'Конспект темы');
-  modal.innerHTML = `
-    <div class="modal-card ide-note-modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
-        <div>
-          <div style="font-size:0.76rem;color:var(--ink-muted);font-weight:700;">Конспект темы</div>
-          <h2 style="margin:4px 0 0;font-size:1.2rem;">${escapeHtmlStr(noteObj.title || 'Конспект')}</h2>
-        </div>
-        <button type="button" class="btn btn-ghost" data-close-ide-note-modal style="min-height:44px;padding:6px 14px;" aria-label="Закрыть конспект">✕ Закрыть</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);margin-bottom:14px;">
-        <span style="font-size:0.82rem;color:var(--ink-soft);">Хотите закрепить теорию перед следующей попыткой?</span>
-        <button type="button" class="btn btn-ghost" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${taskId || ''}" style="min-height:44px;font-size:0.82rem;font-weight:700;">🃏 Поднять 3 карточки этой темы в очередь SRS</button>
-      </div>
-      ${bodyHtml}
+  const srsBoostBannerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);margin-bottom:12px;">
+      <span style="font-size:0.78rem;color:var(--ink-soft);">Закрепить теорию перед попыткой?</span>
+      <button type="button" class="btn btn-ghost" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${taskId || ''}" style="min-height:36px;padding:4px 10px;font-size:0.78rem;font-weight:700;">🃏 Поднять 3 карточки в SRS</button>
     </div>
   `;
-  document.body.appendChild(modal);
 
-  const expandBtn = modal.querySelector('[data-ide-note-toggle-full]');
-  if(expandBtn){
-    let expanded = false;
-    expandBtn.addEventListener('click', () => {
-      expanded = !expanded;
-      const exEl = modal.querySelector('[data-ide-note-view="excerpt"]');
-      const fullEl = modal.querySelector('[data-ide-note-view="full"]');
-      if(exEl) exEl.style.display = expanded ? 'none' : '';
-      if(fullEl) fullEl.style.display = expanded ? '' : 'none';
-      expandBtn.innerHTML = expanded
-        ? '<span>Свернуть до нужного абзаца</span><span>▴</span>'
-        : '<span>Показать весь параграф</span><span>▾</span>';
-      if(expanded){
-        const el = document.getElementById('ide-note-modal-focus-step');
-        if(el && typeof el.scrollIntoView === 'function'){
-          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(_e){}
-        }
-      }
-    });
-  }
+  openFloatingTheoryModal({
+    kicker: allSteps.length > 1 ? `Конспект темы · Шаг ${focusStepIdx + 1} из ${allSteps.length}` : 'Конспект темы',
+    title: noteObj.title || 'Конспект',
+    excerptHtml: parsedExcerpt.excerptHtml,
+    fullHtml: stepsHTML,
+    hasMore: Boolean(parsedExcerpt.hasMore || allSteps.length > 1),
+    headerExtraHtml: srsBoostBannerHTML,
+    focusStepSelector: '#ide-note-modal-focus-step'
+  });
 }
 window.openIdeNoteModal = openIdeNoteModal;
 
 function closeIdeNoteModal(){
+  closeTechCheatModal();
   const m = document.getElementById('ide-note-modal');
   if(m) m.remove();
 }
