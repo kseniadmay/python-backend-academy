@@ -23,6 +23,12 @@
         "input": "parse_form_urlencoded(b'tag=python&tag=asyncio')",
         "output": "{'tag': ['python', 'asyncio']}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `parse_form_urlencoded` на граничных входах: пустой словарь `{}`, пустые байты `b\"\"`.",
+      "Концепция: Вспомните стандартный метод байтовой строки, преобразующий сырые байты в строковый тип str при кодировке UTF-8.",
+      "Декомпозиция: 1) Какой модуль стандартной библиотеки (urllib.parse) содержит готовую функцию для разбора query и form-строк вида a=1&b=2? 2) Функция parse_qs возвращает значения параметров в виде списков – как обойти словарь и распаковать списки длиной 1 в простые строки?",
+      "Контракт: соблюдайте сигнатуру `parse_form_urlencoded(body_bytes) -> dict`; Обработайте краевой случай: если передана пустая байтовая строка b'', функция должна вернуть пустой словарь {}."
     ]
   },
   {
@@ -50,6 +56,12 @@
         "input": "sanitize_input('clean text')",
         "output": "'clean text'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `sanitize_input` на граничных входах: пустая строка `\"\"`.",
+      "Концепция: Используй метод text.strip() для удаления краевых пробелов.",
+      "Декомпозиция: 1) Импортируй модуль html. 2) Вызови html.escape(trimmed, quote=True) для экранирования кавычек и спецсимволов.",
+      "Контракт: соблюдайте сигнатуру `sanitize_input(text) -> str`; Верни экранированную строку."
     ]
   },
   {
@@ -76,6 +88,12 @@
         "input": "verify_tls_cert(valid_cert, 'api.example.com')",
         "output": "True"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Извлеките список DNS-имён из subjectAltName генератором: [name for typ, name in cert.get('subjectAltName', ()) if typ == 'DNS'].",
+      "Декомпозиция: 1) Проверьте совпадение hostname с commonName или наличием в списке SAN; при несовпадении возбудите ValueError. 2) Распарсите дату окончания notAfter через datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y GMT').replace(tzinfo=timezone.utc).",
+      "Контракт: соблюдайте сигнатуру `verify_tls_cert(cert, hostname) -> bool`; Сравните с текущим моментом datetime.now(timezone.utc); если сертификат истёк, возбудите ValueError, иначе верните True."
     ]
   },
   {
@@ -102,6 +120,12 @@
         "input": "generate_session_token(32)",
         "output": "Криптостойкая URL-safe строка secrets.token_urlsafe(32)"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `generate_session_token` на крайних значениях параметров `nbytes` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Импортируйте стандартный модуль secrets, предназначенный для генерации криптостойких случайных значений.",
+      "Декомпозиция: 1) В функции generate_session_token вызовите метод token_urlsafe(nbytes) для получения безопасной строки. 2) Убедитесь, что каждый вызов функции возвращает уникальное случайное значение.",
+      "Контракт: соблюдайте сигнатуру `generate_session_token(nbytes) -> str`."
     ]
   },
   {
@@ -128,6 +152,12 @@
         "input": "asyncio.run(fetch_user(1, client=client))",
         "output": "{'id': 1, 'name': 'Alex'}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `RuntimeError`, `ValueError`.",
+      "Концепция: Как использовать переданный client или открыть новую асинхронную сессию через async with httpx.AsyncClient(timeout=5.0)?",
+      "Декомпозиция: 1) Как отправить асинхронный GET-запрос через инструкцию await client.get(url)? 2) Как проверить HTTP-статус ответа на равенство 404 и возбудить ValueError с информативным сообщением?",
+      "Контракт: соблюдайте сигнатуру `async def fetch_user(user_id, client) -> dict`; Какой стандартный метод ответа HTTP-клиента поднимает исключение при ошибках со статусами 4xx и 5xx?."
     ]
   },
   {
@@ -160,6 +190,12 @@
         "input": "make_secure_cookie('session_id', 'token_xyz')",
         "output": "содержит 'HttpOnly'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `make_secure_cookie` на крайних значениях параметров `name`, `value` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Примите имя куки name и её значение value.",
+      "Декомпозиция: 1) Сформируйте строку Set-Cookie, объединив имя и значение через знак равенства. 2) Добавьте директивы безопасности Path=/, HttpOnly, Secure и SameSite=Strict через точку с запятой.",
+      "Контракт: соблюдайте сигнатуру `make_secure_cookie(name, value) -> str`; Верните полученную строку."
     ]
   },
   {
@@ -192,6 +228,12 @@
         "input": "head1",
         "output": "содержит 'Content-Type: application/json; charset=utf-8'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `build_http_json_response` на крайних значениях параметров `data`, `status` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сериализуйте переданный словарь data в байты JSON с помощью json.dumps(data).encode('utf-8').",
+      "Декомпозиция: 1) Вычислите точный размер тела ответа через len(body_bytes) для заголовка Content-Length. 2) Соберите строковые HTTP-заголовки со статусной строкой (HTTP/1.1 {status}) и разделителями \\r\\n.",
+      "Контракт: соблюдайте сигнатуру `build_http_json_response(data, status) -> bytes`; Соедините закодированные заголовки с байтовым телом и верните полученную байтовую строку."
     ]
   },
   {
@@ -224,6 +266,12 @@
         "input": "h1.get('Sunset')",
         "output": "'Wed, 11 Nov 2026 00:00:00 GMT'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `build_deprecation_headers` на крайних значениях параметров `sunset_date`, `doc_url` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Инициализируйте словарь заголовков с обязательными полями 'Deprecation': 'true' и 'Sunset': sunset_date.",
+      "Декомпозиция: 1) Проверьте наличие переданного параметра doc_url. 2) Если doc_url задан, сформируйте заголовок Link со значением f'<{doc_url}>; rel=\"deprecation\"'.",
+      "Контракт: соблюдайте сигнатуру `build_deprecation_headers(sunset_date, doc_url) -> dict[str, str]`; Верните сформированный словарь заголовков."
     ]
   },
   {
@@ -282,6 +330,12 @@
         "input": "parse_raw_http(req1)['body']",
         "output": "b'{\"name\": \"Alex\"}'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `parse_raw_http` на граничных входах: пустые байты `b\"\"`.",
+      "Концепция: Используйте метод raw_bytes.partition(b'\\r\\n\\r\\n') для разделения заголовков и тела ответа.",
+      "Декомпозиция: 1) Декодируйте заголовки и разбейте на строки по \\r\\n; первую строку разбейте через .split(' ', 2) на method, path, version. 2) Для каждой последующей строки заголовка разделите имя и значение по первому двоеточию line.split(':', 1) и приведите ключ к .lower().",
+      "Контракт: соблюдайте сигнатуру `parse_raw_http(raw_bytes) -> dict`; проверьте точные имена ключей/полей: `method`, `path`, `version`, `headers`, `host`; Соберите итоговый словарь с полями method, path, version, headers и исходным телом body в байтах."
     ]
   },
   {
@@ -308,6 +362,12 @@
         "input": "paginate_offset(data, page=3, page_size=10)['items']",
         "output": "list(range(20, 25))"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `paginate_offset` на крайних значениях параметров `items`, `page`, `page_size` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Рассчитайте общее количество страниц через total_pages = max(1, math.ceil(len(items) / page_size)).",
+      "Декомпозиция: 1) Определите начальный индекс среза start = (page - 1) * page_size и конечный end = start + page_size. 2) Сформируйте словарь ответа с ключами items, total, page, page_size и total_pages.",
+      "Контракт: соблюдайте сигнатуру `paginate_offset(items, page, page_size) -> dict`; проверьте точные имена ключей/полей: `items`, `total`, `total_pages`, `page`."
     ]
   },
   {
@@ -340,6 +400,12 @@
         "input": "mw.validate_request({'X-CSRF-Token': 'bad_token'}, {'csrf_token': 'secret_tok_123'})",
         "output": "False"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `CSRFMiddleware` на граничных входах: пустой словарь `{}`.",
+      "Концепция: Извлеките токен из headers по ключу 'X-CSRF-Token' (или в нижнем регистре 'x-csrf-token').",
+      "Декомпозиция: 1) Извлеките токен из cookies по ключу 'csrf_token'. 2) Если один из токенов пуст или отсутствует, верните False.",
+      "Контракт: реализуйте класс `CSRFMiddleware` с методами `__init__`, `validate_request`; Сравните токены за константное время с помощью функции hmac.compare_digest(hdr, cookie)."
     ]
   },
   {
@@ -366,6 +432,12 @@
         "input": "echo_roundtrip(b'Hello, TCP server!')",
         "output": "b'Hello, TCP server!'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `echo_roundtrip` на граничных входах: пустые байты `b\"\"`, нулевое значение `0`.",
+      "Концепция: Какой тип данных (bytearray) позволяет эффективно накапливать сырые байты в памяти?",
+      "Декомпозиция: 1) Как в методе sendall(data) добавить байты в конец буфера без лишнего копирования? 2) Как получить первые bufsize байт из bytearray в виде неизменяемых bytes и какая инструкция Python (del) позволяет удалить прочитанный срез из начала буфера?",
+      "Контракт: соблюдайте сигнатуру `echo_roundtrip(message) -> bytes`; В echo_roundtrip отправьте message через sendall, считайте в received, повторно отправьте sendall(received) и верните финальный recv."
     ]
   },
   {
@@ -392,6 +464,12 @@
         "input": "ch.sendto(b'data', ('127.0.0.1', 8080))",
         "output": "ch.recvfrom() -&gt; (b'data', ('127.0.0.1', 8080))"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте состояние экземпляра `UDPChannel` сразу после инициализации и при вызове методов `sendto`, `recvfrom` на пустых или граничных данных.",
+      "Концепция: Какая встроенная коллекция Python подходит для организации очереди FIFO датаграмм?",
+      "Декомпозиция: 1) Как метод sendto(data, addr) сохраняет переданный кортеж в конец внутренней очереди сообщений? 2) Как метод recvfrom(bufsize) извлекает первый элемент из очереди и возвращает срез полезной нагрузки вместе с адресом?",
+      "Контракт: реализуйте класс `UDPChannel` с методами `__init__`, `sendto`, `recvfrom`; Обратите внимание на отличие UDP: здесь нет постоянного соединения и каждое сообщение обрабатывается автономно."
     ]
   },
   {
@@ -418,6 +496,12 @@
         "input": "r3.get('status')",
         "output": "'error'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: В IdempotentPaymentService инициализируйте словарь storage: key -> (payload_hash, response).",
+      "Декомпозиция: 1) Вычислите SHA-256 хеш от json.dumps(payload, sort_keys=True). 2) При наличии ключа проверьте совпадение хеша: при совпадении верните сохранённый dict, при несовпадении – dict со статусом 'error'.",
+      "Контракт: реализуйте класс `IdempotentPaymentService` с методами `__init__`, `process_payment`; проверьте точные имена ключей/полей: `tx_id`; Для нового ключа сгенерируйте ответ со статусом 'success', сохраните в память и верните."
     ]
   },
   {
@@ -444,6 +528,12 @@
         "input": "items, limit=5, cursor=None",
         "output": "{'items': [...], 'next_cursor': 5, 'has_more': True}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `paginate_keyset` на граничных входах: пустой список `[]`, значение `None`.",
+      "Концепция: Отсортируйте список items по ключу id: sorted(items, key=lambda x: x['id']).",
+      "Декомпозиция: 1) Если cursor передан (не None), оставьте только записи с x['id'] > cursor. 2) Возьмите срез длиной limit + 1: если элементов больше limit, то has_more равен True.",
+      "Контракт: соблюдайте сигнатуру `paginate_keyset(items, limit, cursor) -> dict`; проверьте точные имена ключей/полей: `items`, `next_cursor`, `has_more`; Выберите первые limit записей. Если has_more равен True, next_cursor равен id последнего элемента выборки, иначе None."
     ]
   },
   {
@@ -470,6 +560,12 @@
         "input": "create_problem_details(404, 'Not Found', 'User 99 not found', '/users/99')['type']",
         "output": "'about:blank'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `create_problem_details` на крайних значениях параметров `status`, `title`, `detail` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Изучите стандарт RFC 7807 Problem Details: он заменяет хаотичные форматы ошибок на единую структуру с полями type, title, status, detail, instance.",
+      "Декомпозиция: 1) Поле type по умолчанию равно 'about:blank', если не передан специфичный error_code. 2) Соберите и верните словарь с полями type, title, status, detail, instance.",
+      "Контракт: соблюдайте сигнатуру `create_problem_details(status, title, detail, instance, error_code) -> dict`; проверьте точные имена ключей/полей: `status`, `title`, `detail`, `instance`, `type`."
     ]
   },
   {
@@ -497,6 +593,12 @@
         "input": "find_user_safe(\"admin' OR '1'='1\")",
         "output": "[]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `find_user_safe` на граничных входах: пустой список `[]`.",
+      "Концепция: Как получить объект курсора из активного соединения с базой данных?",
+      "Декомпозиция: 1) Почему для защиты от SQL Injection необходимо использовать плейсхолдеры вместо конкатенации строк? 2) Как передать кортеж параметров фильтрации вторым аргументом метода execute?",
+      "Контракт: соблюдайте сигнатуру `find_user_safe(username) -> list`; Какой метод курсора извлекает все найденные записи в виде списка кортежей?."
     ]
   },
   {
@@ -529,6 +631,12 @@
         "input": "captured.get('headers', {})",
         "output": "содержит 'X-Process-Time'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `TimingMiddleware` на граничных входах: пустой словарь `{}`.",
+      "Концепция: Зафиксируйте стартовую временную отметку start = time.perf_counter().",
+      "Декомпозиция: 1) Определите внутреннюю функцию custom_start_response(status, headers, exc_info=None), которая вычисляет duration = time.perf_counter() - start, формирует новый список заголовков с добавлением ('X-Process-Time', f'{duration:.4f}s') и вызывает start_response(status, new_headers, exc_info). 2) Передайте custom_start_response в вызов self.app(environ, custom_start_response) и верните его результат.",
+      "Контракт: соблюдайте сигнатуру `mock_start_response(status, headers, exc_info)`, `simple_app(environ, start_response)`; проверьте точные имена ключей/полей: `status`, `headers`."
     ]
   },
   {
@@ -559,6 +667,12 @@
         "input": "diagnose_osi_layer({'symptom': 'Link down on eth0'})",
         "output": "{'layer': 'L1', 'protocol': 'UNKNOWN', 'action': 'check_cable'}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `diagnose_osi_layer` на крайних значениях параметров `event` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сопоставьте ключевые сущности с уровнями OSI: MAC/ARP/VLAN относятся к канальному уровню (L2), а IP/ICMP/маршрутизация – к сетевому (L3).",
+      "Декомпозиция: 1) Порты, флаги SYN/RST и протоколы TCP/UDP живут на транспортном уровне (L4). 2) Шифрование TLS/SSL и сертификаты обычно относят к уровню представления (L6), а HTTP/DNS – к прикладному (L7).",
+      "Контракт: соблюдайте сигнатуру `diagnose_osi_layer(event) -> dict`."
     ]
   },
   {
@@ -596,6 +710,12 @@
         "input": "conn.state",
         "output": "'ESTABLISHED'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: В 3-way handshake клиент шлёт SYN с seq=client_isn и ack=0; сервер отвечает SYN-ACK с seq=server_isn и ack=client_isn + 1.",
+      "Декомпозиция: 1) Третий пакет – ACK от клиента с seq=client_isn + 1 и ack=server_isn + 1, после чего state становится ESTABLISHED. 2) При разрыве (teardown) оба флага FIN также потребляют 1 порядковый номер (ack увеличивается на +1 после каждого FIN), а итоговое состояние клиента – TIME_WAIT.",
+      "Контракт: реализуйте класс `TCPConnection` с методами `__init__`, `handshake`, `teardown`; проверьте точные имена ключей/полей: `ack`."
     ]
   },
   {
@@ -626,6 +746,12 @@
         "input": "reassemble_tcp_stream([(0, b'abc'), (6, b'ghi')])",
         "output": "{'data': b'abc', 'next_ack': 3, 'has_gaps': True}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `reassemble_tcp_stream` на граничных входах: пустой список `[]`, пустые байты `b\"\"`, нулевое значение `0`.",
+      "Концепция: Простая склейка отсортированных сегментов дублирует байты при ретрансмитах и пропускает дыры между seq.",
+      "Декомпозиция: 1) Разместите каждый байт сегмента по его точному смещению seq + i в словаре или массиве, игнорируя уже записанные позиции. 2) Прочитайте непрерывную цепочку байтов от 0 до первого отсутствующего индекса – это и будет data и next_ack. Если в буфере есть байты правее next_ack, установите has_gaps=True.",
+      "Контракт: соблюдайте сигнатуру `reassemble_tcp_stream(segments) -> dict`."
     ]
   },
   {
@@ -656,6 +782,12 @@
         "input": "analyze_transport_metrics(ev1)",
         "output": "{'mss': 1460, 'segments_needed': 3, 'hol_blocked': 2, 'syn_flood_alert': False}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `analyze_transport_metrics` на граничных входах: пустой список `[]`; убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Максимальный размер полезной нагрузки TCP-сегмента (MSS) равен MTU минус заголовки IP и TCP. Число сегментов: (total_payload + mss - 1) // mss.",
+      "Декомпозиция: 1) При Head-of-Line blocking в одном TCP-соединении потеря одного пакета блокирует доставку приложению всех последующих пакетов. 2) Для детекции SYN flood отслеживайте множество conn_id, получивших SYN, но ещё не получивших завершающий ACK.",
+      "Контракт: соблюдайте сигнатуру `analyze_transport_metrics(events, mtu, ip_hdr, tcp_hdr, syn_threshold) -> dict`; проверьте точные имена ключей/полей: `syn_flood_alert`, `segments_needed`."
     ]
   },
   {
@@ -692,6 +824,12 @@
         "input": "res.resolve('www.shop.io', now=120)",
         "output": "['1.2.3.4', '1.2.3.5']"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Сначала проверьте self.cache[domain]: если запись есть и now < expires_at, сразу верните копию списка IP.",
+      "Декомпозиция: 1) При обходе цепочки CNAME ведите множество visited, чтобы вовремя обнаружить цикл и выбросить ValueError. 2) Сохраните итоговые A-записи в кэш с минимальным TTL из пройденной цепочки.",
+      "Контракт: реализуйте класс `DNSResolver` с методами `__init__`, `resolve`; проверьте точные имена ключей/полей: `value`."
     ]
   },
   {
@@ -728,6 +866,12 @@
         "input": "c.get('api.test', now=106)",
         "output": "{'status': 'OK', 'ips': ['10.0.0.2', '10.0.0.1']}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `BuggyDNSCache` на граничных входах: значение `None`.",
+      "Концепция: Если now >= entry[\"expires_at\"], удалите запись из _store и верните None.",
+      "Декомпозиция: 1) Проверьте entry[\"status\"] == \"NXDOMAIN\" – для него нужно вернуть {\"status\": \"NXDOMAIN\"} без списка ips. 2) Для положительной записи с несколькими IP верните текущий порядок копией, а внутри entry[\"ips\"] сдвиньте первый элемент в конец (Round-Robin).",
+      "Контракт: реализуйте класс `BuggyDNSCache` с методами `__init__`, `put_a`, `put_nxdomain`, `get`."
     ]
   },
   {
@@ -764,6 +908,12 @@
         "input": "fb.feed(combined[2:7])",
         "output": "[]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `FrameBuffer` на граничных входах: пустой список `[]`, пустые байты `b\"\"`.",
+      "Концепция: Новые байты chunk нужно дописывать в конец self._buf (extend), а не перезаписывать буфер.",
+      "Декомпозиция: 1) Разбирайте фреймы в цикле while len(self._buf) >= 4, так как в одном chunk может прийти сразу несколько сообщений. 2) Если в буфере меньше 4 + length байт, прервите цикл (break) и дождитесь следующего вызова feed().",
+      "Контракт: реализуйте класс `FrameBuffer` с методами `__init__`, `encode_frame`, `feed`."
     ]
   },
   {
@@ -800,6 +950,12 @@
         "input": "dispatch_http_method('DELETE', ['GET', 'POST'])",
         "output": "{'status': 405, 'headers': {'Allow': 'GET, POST'}, 'props': {'safe': False, 'idempotent': True, 'cacheable': False}}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `dispatch_http_method` на крайних значениях параметров `method`, `allowed_methods` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Определите словарь свойств для каждого HTTP-метода: GET/HEAD/OPTIONS безопасны и идемпотентны, PUT/DELETE идемпотентны, POST/PATCH – нет.",
+      "Декомпозиция: 1) Для OPTIONS верните статус 204 и заголовок Allow со списком разрешённых методов (включая OPTIONS). 2) Если метод не входит в allowed_methods, верните 405 Method Not Allowed и заголовок Allow с разрешёнными методами.",
+      "Контракт: соблюдайте сигнатуру `dispatch_http_method(method, allowed_methods) -> dict`; проверьте точные имена ключей/полей: `status`, `props`, `safe`, `idempotent`, `headers`."
     ]
   },
   {
@@ -830,6 +986,12 @@
         "input": "apply_resource_update(base, 'POST', {})[0]",
         "output": "405"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `apply_resource_update` на крайних значениях параметров `resource`, `method`, `payload` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: В начале проверьте заголовок If-Match: если он передан и не совпадает с resource[\"etag\"], верните (412, копия_ресурса).",
+      "Декомпозиция: 1) Для PUT соберите ресурс заново только из системных полей (id, новый etag) и ключей payload (непереданные поля удаляются). 2) Для PATCH (RFC 7396) обновите переданные ключи, а ключи со значением None удалите через pop().",
+      "Контракт: соблюдайте сигнатуру `apply_resource_update(resource, method, payload, if_match) -> tuple[int, dict]`; проверьте точные имена ключей/полей: `role`, `etag`."
     ]
   },
   {
@@ -860,6 +1022,12 @@
         "input": "map_api_outcome({'kind': 'validation_error'})",
         "output": "(422, {})"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `map_api_outcome` на крайних значениях параметров `outcome` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: 401 Unauthorized означает отсутствие аутентификации (плюс заголовок WWW-Authenticate), а 403 Forbidden – нехватку прав у уже аутентифицированного пользователя.",
+      "Декомпозиция: 1) Синтаксически битый JSON – это 400 Bad Request, а валидный JSON, не прошедший бизнес/схемную валидацию – 422 Unprocessable Content. 2) Конфликт уникальности – 409, превышение квоты – 429 с Retry-After, постоянный редирект с сохранением POST-метода – 308.",
+      "Контракт: соблюдайте сигнатуру `map_api_outcome(outcome) -> tuple[int, dict]`."
     ]
   },
   {
@@ -896,6 +1064,12 @@
         "input": "follow_redirects('https://a.test/keep', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
         "output": "{'status': 200, ...} (метод остался POST, Authorization удалён)"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Ведите множество visited для обнаружения циклов и счётчик переходов, не превышающий max_hops.",
+      "Декомпозиция: 1) При 303 (всегда для небезопасных методов) и 301/302 (для POST) переключайте метод на GET, а при 307/308 сохраняйте исходный метод. 2) Сравнивайте urlparse(loc).netloc и urlparse(url).netloc – при смене хоста удаляйте заголовок Authorization во избежание утечки токена.",
+      "Контракт: соблюдайте сигнатуру `follow_redirects(start_url, method, headers, fetcher, max_hops) -> dict`; проверьте точные имена ключей/полей: `status`."
     ]
   },
   {
@@ -927,6 +1101,12 @@
         "input": "evaluate_http_cache({'If-None-Match': '*'}, '\"v9\"', 'data', 'private')['status']",
         "output": "304"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `evaluate_http_cache` на граничных входах: пустая строка `\"\"`.",
+      "Концепция: Приведите ключи req_headers к нижнему регистру для регистронезависимого поиска If-None-Match.",
+      "Декомпозиция: 1) Разберите Cache-Control: no-store запрещает любое кэширование (включая 304), а no-cache разрешает хранить, но требует ревалидации перед выдачей. 2) При совпадении ETag и отсутствии no-store верните статус 304 и пустое тело.",
+      "Контракт: соблюдайте сигнатуру `evaluate_http_cache(req_headers, resource_etag, resource_body, cache_control, vary_headers) -> dict`; проверьте точные имена ключей/полей: `status`, `max_age`, `cacheable`, `must_revalidate`, `headers`."
     ]
   },
   {
@@ -950,7 +1130,13 @@
       "crlf_injection"
     ],
     "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `negotiate_media_type` на граничных входах: значение `None`.",
+      "Концепция: Разбейте accept_header по запятым и выделите MIME-маску и q-вес (по умолчанию 1.0).",
+      "Декомпозиция: 1) Для каждого типа из available найдите наиболее специфичное совпадение (точное > type/* > */*). 2) Отбросьте варианты с q == 0 и верните тип с максимальным q-весом или None.",
+      "Контракт: соблюдайте сигнатуру `negotiate_media_type(accept_header, available) -> str | None`."
+    ]
   },
   {
     "id": 2027,
@@ -973,7 +1159,13 @@
       "crlf_injection"
     ],
     "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Проверьте каждый ключ и значение на наличие символов \\r и \\n.",
+      "Декомпозиция: 1) При обнаружении перевода строки выбросьте ValueError. 2) Верните новый словарь с ключами в lower-case.",
+      "Контракт: соблюдайте сигнатуру `build_safe_headers(raw_headers) -> dict[str, str]`."
+    ]
   },
   {
     "id": 415,
@@ -1003,6 +1195,12 @@
         "input": "validate_cert_chain(chain_ok, {'OtherCA'}, 'v1.api.test', 200)",
         "output": "{'valid': False, 'reason': 'untrusted_root'}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `validate_cert_chain` на крайних значениях параметров `chain`, `trusted_cas`, `hostname` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Проверьте сроки действия (not_before <= now_ts <= not_after) для каждого сертификата в цепочке.",
+      "Декомпозиция: 1) Убедитесь, что issuer каждого сертификата совпадает с subject следующего, а последний сертификат (или его issuer) входит в trusted_cas. 2) Для wildcard SAN (*.example.com) проверьте, что поддомен ровно один (a.example.com – да, a.b.example.com – нет).",
+      "Контракт: соблюдайте сигнатуру `_match_san(pattern, hostname) -> bool`, `validate_cert_chain(chain, trusted_cas, hostname, now_ts) -> dict`."
     ]
   },
   {
@@ -1033,6 +1231,12 @@
         "input": "simulate_tls_handshake('1.2', resumed=True)['rtt']",
         "output": "1"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: В TLS 1.2 полный handshake требует 2 RTT (обмен ключами после Hello), а сокращённый (resumed) – 1 RTT.",
+      "Декомпозиция: 1) В TLS 1.3 клиент шлёт key_share уже в ClientHello, поэтому полный handshake занимает 1 RTT. 2) Режим 0-RTT в TLS 1.3 уязвим к replay-атакам, поэтому неидемпотентные методы (POST, PATCH) в early data должны отклоняться.",
+      "Контракт: соблюдайте сигнатуру `simulate_tls_handshake(version, resumed, early_data_method) -> dict`; проверьте точные имена ключей/полей: `rtt`."
     ]
   },
   {
@@ -1063,6 +1267,12 @@
         "input": "simulate_http_transfer([], 'HTTP/2')",
         "output": "{'total_ms': 0, 'connections': 0, 'completion_order': []}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `simulate_http_transfer` на граничных входах: пустой список `[]`, нулевое значение `0`; убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Для HTTP/1.1 смоделируйте массив времён занятости max_h1_conns соединений и назначайте каждый следующий запрос на соединение с минимальным текущим временем.",
+      "Декомпозиция: 1) Для HTTP/2 используется ровно 1 TCP-соединение, и все потоки идут параллельно. 2) Верните общее время, число открытых соединений и порядок завершения запросов.",
+      "Контракт: соблюдайте сигнатуру `simulate_http_transfer(requests, protocol, max_h1_conns) -> dict`; проверьте точные имена ключей/полей: `connections`, `total_ms`, `completion_order`."
     ]
   },
   {
@@ -1093,6 +1303,12 @@
         "input": "len(tbl.STATIC)",
         "output": "3"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `HPACKTable` на граничных входах: пустой список `[]`.",
+      "Концепция: Проверьте наличие пары (k, v) сначала в STATIC, затем в dynamic. Индексы 1-based, причём dynamic следует сразу за STATIC.",
+      "Декомпозиция: 1) Если пары нет нигде, выдайте ('literal', k, v) и вставьте её в начало self.dynamic. 2) Поддерживайте суммарный размер dynamic <= self.max_bytes, удаляя старые элементы с конца списка (pop()).",
+      "Контракт: реализуйте класс `HPACKTable` с методами `__init__`, `encode`."
     ]
   },
   {
@@ -1123,6 +1339,12 @@
         "input": "login_user(sess, 'old_attacker_sid', 42, lambda: 'fresh_secure_id')",
         "output": "'fresh_secure_id'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `build_auth_cookie` на крайних значениях параметров `sid` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Префикс __Host- требует одновременного наличия Secure, Path=/ и отсутствия атрибута Domain – это защищает от подмены cookie с поддоменов.",
+      "Декомпозиция: 1) Добавьте HttpOnly (защита от чтения из document.cookie при XSS) и SameSite=Lax. 2) При успешной аутентификации обязательно удалите старый current_sid и создайте новый ID сессии.",
+      "Контракт: соблюдайте сигнатуру `build_auth_cookie(sid) -> str`, `login_user(sessions, current_sid, user_id, token_gen) -> str`; проверьте точные имена ключей/полей: `fresh_secure_id`."
     ]
   },
   {
@@ -1153,6 +1375,12 @@
         "input": "handle_ws_upgrade(ok_hdrs)['status']",
         "output": "101"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `handle_ws_upgrade` на крайних значениях параметров `headers` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Приведите ключи словаря headers к нижнему регистру и проверьте Upgrade=websocket, наличие upgrade в Connection и версию 13.",
+      "Декомпозиция: 1) Конкатенируйте Sec-WebSocket-Key с магическим GUID 258EAFA5-E914-47DA-95CA-C5AB0DC85B11. 2) Посчитайте hashlib.sha1(...).digest() и закодируйте результат в base64.b64encode(...).decode(\"ascii\").",
+      "Контракт: соблюдайте сигнатуру `handle_ws_upgrade(headers) -> dict`; проверьте точные имена ключей/полей: `status`, `headers`, `Upgrade`."
     ]
   },
   {
@@ -1183,6 +1411,12 @@
         "input": "decode_ws_frame(f_big)",
         "output": "{'fin': True, 'opcode': 9, 'masked': True, 'payload': big}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
+      "Концепция: Первый байт фрейма: 0x80 (FIN=1) | opcode. Второй байт: 0x80 (если есть маска) | 7-битная длина (или 126 + 2 байта >H).",
+      "Декомпозиция: 1) Если передан mask_key (4 байта), каждый байт payload ксорится с mask_key[i % 4]. 2) Декодер повторяет разбор заголовка в обратном порядке и при masked=True снимает ту же XOR-маску.",
+      "Контракт: соблюдайте сигнатуру `encode_ws_frame(payload, opcode, mask_key) -> bytes`, `decode_ws_frame(raw) -> dict`."
     ]
   },
   {
@@ -1219,6 +1453,12 @@
         "input": "b.broadcast('m2', now=12)",
         "output": "{'delivered': 1, 'dropped': [('c2', 'heartbeat_timeout')]}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `WSBroker` на граничных входах: пустой словарь `{}`.",
+      "Концепция: Реализуйте disconnect() через pop(cid, None), чтобы очищать ресурсы без KeyError.",
+      "Декомпозиция: 1) В sweep_stale(now) отключайте клиентов, не приславших pong дольше heartbeat_timeout. 2) В broadcast(msg, now) сначала очистите протухших клиентов, затем для оставшихся проверяйте len(queue) >= max_queue – медленных клиентов отключайте с причиной slow_consumer.",
+      "Контракт: реализуйте класс `WSBroker` с методами `__init__`, `connect`, `pong`, `disconnect`, `sweep_stale`."
     ]
   },
   {
@@ -1255,6 +1495,12 @@
         "input": "sent[0]['status']",
         "output": "200"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `asgi_app` на граничных входах: нулевое значение `0`.",
+      "Концепция: Протокол ASGI строится вокруг трёх аргументов: словаря scope и двух корутин receive() / send().",
+      "Декомпозиция: 1) В http-ветке читайте чанки через await receive() в цикле, пока more_body истинно. 2) В middleware подмените функцию send на wrapped_send, чтобы перехватить событие http.response.start и дописать заголовок с разницей clock().",
+      "Контракт: соблюдайте сигнатуру `async def asgi_app(scope, receive, send)`, `timing_middleware(app, clock)`; проверьте точные имена ключей/полей: `status`, `headers`."
     ]
   },
   {
@@ -1291,6 +1537,12 @@
         "input": "sent_meta['headers']['Content-Length']",
         "output": "str(len('Привет!'.encode('utf-8')))"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `Utf8LengthMiddleware` на граничных входах: пустой словарь `{}`, пустые байты `b\"\"`.",
+      "Концепция: Перехватите вызов start_response, сохранив status, headers и exc_info, чтобы можно было модифицировать Content-Length до отправки клиенту.",
+      "Декомпозиция: 1) Посчитайте суммарную длину байтовых чанков (sum(len(c) for c in chunks)) и замените старый Content-Length. 2) Верните итерируемую обёртку, у которой метод close() проксирует вызов в orig_iter.close() – этого строго требует PEP 3333.",
+      "Контракт: реализуйте класс `Utf8LengthMiddleware` с методами `__init__`, `__call__`; проверьте точные имена ключей/полей: `called`, `status`, `headers`."
     ]
   },
   {
@@ -1327,6 +1579,12 @@
         "input": "audit_rest_maturity({'single_rpc_endpoint': False, 'uses_resource_uris': True, 'uses_http_verbs': False, 'has_hypermedia_links': False, 'stores_session_state': False})['level']",
         "output": "1"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `audit_rest_maturity` на граничных входах: нулевое значение `0`.",
+      "Концепция: Уровень 0 (Swamp of POX) – один URL и один метод для всех операций.",
+      "Декомпозиция: 1) Уровень 1 – отдельные URI ресурсов; уровень 2 – семантические HTTP-методы и статус-коды; уровень 3 – гипермедиа-ссылки (HATEOAS). 2) Серверное хранение сессии запроса нарушает базовое ограничение Stateless в REST.",
+      "Контракт: соблюдайте сигнатуру `audit_rest_maturity(spec) -> dict`; проверьте точные имена ключей/полей: `rpc_tunneling`, `level`, `stateful_server`."
     ]
   },
   {
@@ -1357,6 +1615,12 @@
         "input": "build_order_hateoas({'id': 10, 'status': 'paid'}, 'admin')['_links']['ship']",
         "output": "{'href': '/orders/10/ship', 'method': 'POST'}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `build_order_hateoas` на крайних значениях параметров `order`, `role` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сформируйте базовую ссылку self для чтения текущего ресурса.",
+      "Декомпозиция: 1) В зависимости от order[\"status\"] добавьте разрешённые действия в словарь _links. 2) Учтите роль пользователя: действие ship доступно только при status == \"paid\" и role == \"admin\".",
+      "Контракт: соблюдайте сигнатуру `build_order_hateoas(order, role) -> dict`; проверьте точные имена ключей/полей: `_links`, `ship`, `self`."
     ]
   },
   {
@@ -1387,6 +1651,12 @@
         "input": "resolve_graphql({'user': {'name': True}}, {'user': None})",
         "output": "{'user': None}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `resolve_graphql` на граничных входах: пустой словарь `{}`.",
+      "Концепция: Напишите рекурсивную функцию проекции: если sub == True, копируйте значение node[key] как есть.",
+      "Декомпозиция: 1) Если sub – словарь, рекурсивно примените проекцию к вложенному объекту. 2) Если node является списком (например, posts у пользователя), примените проекцию к каждому элементу списка.",
+      "Контракт: соблюдайте сигнатуру `_project(selection, node)`, `resolve_graphql(query, data) -> dict`; проверьте точные имена ключей/полей: `user`."
     ]
   },
   {
@@ -1417,6 +1687,12 @@
         "input": "dl.load_many([])",
         "output": "[]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `DataLoader` на граничных входах: пустой список `[]`.",
+      "Концепция: Соберите список уникальных ключей из keys, которых ещё нет в self.cache.",
+      "Декомпозиция: 1) Если список missing не пуст, вызовите self.batch_fn(missing) ровно один раз и сохраните результаты в self.cache. 2) Верните список значений [self.cache[k] for k in keys], сохраняя исходный порядок и дубликаты из keys.",
+      "Контракт: реализуйте класс `DataLoader` с методами `__init__`, `load_many`."
     ]
   },
   {
@@ -1447,6 +1723,12 @@
         "input": "validate_graphql_limits({}, 3, 5)['allowed']",
         "output": "True"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `validate_graphql_limits` на граничных входах: пустой словарь `{}`.",
+      "Концепция: Рекурсивно обойдите словарь query, передавая текущую глубину depth (начиная с 1).",
+      "Декомпозиция: 1) На каждом ключе прибавляйте его стоимость из field_costs (по умолчанию 1) и рекурсивно суммируйте стоимость вложенных словарей. 2) Сравните итоговые depth и cost с лимитами и соберите причины отказа.",
+      "Контракт: соблюдайте сигнатуру `validate_graphql_limits(query, max_depth, max_cost, field_costs) -> dict`; проверьте точные имена ключей/полей: `max_depth_exceeded`, `allowed`, `cost`, `reasons`."
     ]
   },
   {
@@ -1477,6 +1759,12 @@
         "input": "translate_rpc_to_rest('update_order_status', 7)",
         "output": "{'method': 'PATCH', 'path': '/orders/7', 'status': 200}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `translate_rpc_to_rest` на крайних значениях параметров `action`, `resource_id` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: В RESTful API в пути указываются существительные во множественном числе (/orders), а действие выражается HTTP-методом.",
+      "Декомпозиция: 1) Создание ресурса (POST /orders) возвращает 201 Created и ссылку на созданный объект в location. 2) Удаление (DELETE /orders/{id}) возвращает 204 No Content, а частичное обновление – PATCH.",
+      "Контракт: соблюдайте сигнатуру `translate_rpc_to_rest(action, resource_id) -> dict`."
     ]
   },
   {
@@ -1507,6 +1795,12 @@
         "input": "query_collection(data, {'cat': 'pen'})",
         "output": "[{'id': 2, 'cat': 'pen', 'price': 20}]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `query_collection` на граничных входах: пустой список `[]`.",
+      "Концепция: Разделите параметры на зарезервированные (sort, fields) и фильтрующие (с суффиксами __gte, __lte, __in или точным совпадением).",
+      "Декомпозиция: 1) Для мульти-сортировки в Python (Timsort устойчив) применяйте sort() по ключам в обратном порядке (от второстепенного к главному). 2) В конце примените проекцию fields, если параметр задан.",
+      "Контракт: соблюдайте сигнатуру `_coerce(val, sample)`, `query_collection(items, params) -> list[dict]`."
     ]
   },
   {
@@ -1537,6 +1831,12 @@
         "input": "execute_batch([], mock_handler)",
         "output": "{'status': 200, 'results': []}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `execute_batch` на граничных входах: пустой список `[]`; убедитесь, что в некорректных сценариях выбрасывается `RuntimeError`, `ValueError`.",
+      "Концепция: Сначала проверьте ограничение max_batch_size – при превышении сразу верните 413.",
+      "Декомпозиция: 1) Выполняйте операции в цикле, оборачивая вызов handler(op) в try/except для изоляции сбоев. 2) Если хотя бы одна операция завершилась с ошибкой, общий статус ответа – 207 (Multi-Status), иначе 200.",
+      "Контракт: соблюдайте сигнатуру `execute_batch(operations, handler, max_batch_size) -> dict`; проверьте точные имена ключей/полей: `val`, `status`, `results`."
     ]
   },
   {
@@ -1567,6 +1867,12 @@
         "input": "route_api_version('/v1/users', {}, cfg, 100)['status']",
         "output": "410"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `route_api_version` на крайних значениях параметров `path`, `headers`, `versions_cfg` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Извлеките версию из первого сегмента path (если он вида v1, v2) или из заголовка Accept-Version.",
+      "Декомпозиция: 1) Если версии нет в конфиге – 404; если статус retired – 410 Gone. 2) Для deprecated добавьте стандартные заголовки RFC 8594/9745: Deprecation, Sunset и Link с rel=\"successor-version\".",
+      "Контракт: соблюдайте сигнатуру `route_api_version(path, headers, versions_cfg, now_ts) -> dict`; проверьте точные имена ключей/полей: `status`, `headers`, `Deprecation`, `Sunset`, `Link`."
     ]
   },
   {
@@ -1597,6 +1903,12 @@
         "input": "generate_openapi_spec('Shop', '1.0', eps, {'User': {'type': 'object'}})['openapi']",
         "output": "'3.1.0'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `generate_openapi_spec` на крайних значениях параметров `title`, `version`, `endpoints` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сформируйте корень спецификации: openapi=\"3.1.0\", info={\"title\": title, \"version\": version}, paths и components.",
+      "Декомпозиция: 1) Группируйте операции в paths[path][method.lower()], чтобы несколько методов на одном пути не затирали друг друга. 2) В ответе 200 используйте JSON Reference вида #/components/schemas/<Name>.",
+      "Контракт: соблюдайте сигнатуру `generate_openapi_spec(title, version, endpoints, schemas) -> dict`; проверьте точные имена ключей/полей: `openapi`, `info`, `paths`, `get`, `parameters`."
     ]
   },
   {
@@ -1627,6 +1939,12 @@
         "input": "detect_breaking_changes(old, old)",
         "output": "[]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `detect_breaking_changes` на граничных входах: пустой список `[]`.",
+      "Концепция: Сравните пути и методы: если что-то из old_spec исчезло в new_spec – это removed_endpoint.",
+      "Декомпозиция: 1) Добавление нового обязательного поля запроса (new_req - old_req) ломает старых клиентов, в отличие от добавления опционального поля. 2) Проверьте смену типа существующих полей и сужение множеств enum (set(old_vals) - set(new_vals)).",
+      "Контракт: соблюдайте сигнатуру `detect_breaking_changes(old_spec, new_spec) -> list[str]`; проверьте точные имена ключей/полей: `amount`, `USD`."
     ]
   },
   {
@@ -1663,6 +1981,12 @@
         "input": "store.process('k1', 'h_other', 105, pay)[0]",
         "output": "422"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте состояние экземпляра `IdempotencyStore` сразу после инициализации и при вызове методов `mark_in_progress`, `process` на пустых или граничных данных.",
+      "Концепция: В начале проверьте expires_at: если now >= expires_at, удалите устаревшую запись.",
+      "Декомпозиция: 1) Если запись активна, сравните rec[\"hash\"] с payload_hash (при несовпадении – 422) и проверьте state == \"in_progress\" (верните 409). 2) При новом ключе переведите запись в in_progress, выполните executor() (при исключении откатите запись) и сохраните итог.",
+      "Контракт: реализуйте класс `IdempotencyStore` с методами `__init__`, `mark_in_progress`, `process`."
     ]
   },
   {
@@ -1700,6 +2024,12 @@
         "input": "rx.receive('ev1', 1000, body, sig, 1020)",
         "output": "{'status': 200, 'reason': 'ok', 'duplicate': True}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте состояние экземпляра `WebhookReceiver` сразу после инициализации и при вызове методов `receive` на пустых или граничных данных.",
+      "Концепция: Сначала отсейте устаревшие запросы по разнице abs(now_ts - ts) > max_skew_sec для защиты от replay-атак.",
+      "Декомпозиция: 1) Вычислите HMAC-SHA256 от f\"{ts}.\".encode() + body и сравните подписи через hmac.compare_digest (защита от timing attack). 2) Проверьте event_id в self.processed для обеспечения идемпотентности доставки (at-least-once).",
+      "Контракт: реализуйте класс `WebhookReceiver` с методами `__init__`, `receive`."
     ]
   },
   {
@@ -1732,7 +2062,7 @@
       }
     ],
     "socraticSteps": [
-      "Почему `OFFSET` даёт дубли при вставке новых событий в начало ленты, а сравнение по курсору `(created_at, id)` — нет?",
+      "Почему `OFFSET` даёт дубли при вставке новых событий в начало ленты, а сравнение по курсору `(created_at, id)` – нет?",
       "Почему нельзя фильтровать только `created_at < last_created_at` (подумайте о двух событиях с одинаковой датой)?",
       "Как точно узнать `has_more` за один SQL-запрос без отдельного `SELECT COUNT(*)`?",
       "При `cursor` добавьте `WHERE created_at < ? OR (created_at = ? AND id < ?)`, запросите `LIMIT limit + 1`, установите `has_more = len(rows) > limit`, обрежьте `rows[:limit]` и сформируйте `next_cursor` по последнему элементу при `has_more`."
@@ -1766,6 +2096,12 @@
         "input": "build_cors_headers('https://app.example.com', allowed, False)",
         "output": "{'Access-Control-Allow-Origin': 'https://app.example.com', 'Vary': 'Origin'}"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `build_cors_headers` на граничных входах: пустой словарь `{}`, значение `None`.",
+      "Концепция: Никогда не отражайте произвольный заголовок Origin – проверяйте его строго по белому списку allowed_origins (без подстрок!).",
+      "Декомпозиция: 1) При наличии credentials нельзя отдавать wildcard * – нужно отдавать конкретный валидный origin. 2) Всегда добавляйте заголовок Vary: Origin, чтобы CDN и браузер не закэшировали CORS-разрешение одного домена для другого.",
+      "Контракт: соблюдайте сигнатуру `build_cors_headers(origin, allowed_origins, allow_credentials) -> dict`."
     ]
   },
   {
@@ -1796,6 +2132,12 @@
         "input": "handle_cors_preflight('GET', {'Origin': 'https://web.test'}, pol)['status']",
         "output": "200"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `handle_cors_preflight` на крайних значениях параметров `method`, `headers`, `policy` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Проверьте, что Origin входит в policy[\"allowed_origins\"].",
+      "Декомпозиция: 1) Для preflight-запроса (OPTIONS + Access-Control-Request-Method) проверьте допустимость запрошенного метода и каждого заголовка из Access-Control-Request-Headers (в нижнем регистре). 2) При успехе верните 204 No Content и все четыре заголовка разрешения + Access-Control-Max-Age для кэширования preflight.",
+      "Контракт: соблюдайте сигнатуру `handle_cors_preflight(method, headers, policy) -> dict`; проверьте точные имена ключей/полей: `status`, `headers`."
     ]
   },
   {
@@ -1826,6 +2168,12 @@
         "input": "verify_csrf('GET', {}, {}, 'https://app.test')",
         "output": "True"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `verify_csrf` на крайних значениях параметров `method`, `headers`, `cookies` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Безопасные методы (GET, HEAD, OPTIONS) не должны менять состояние, поэтому для них сразу возвращайте True.",
+      "Декомпозиция: 1) Проверьте совпадение Origin (или схему+хост из Referer) с allowed_origin. 2) Убедитесь, что оба токена (X-CSRF-Token и cookie csrf_token) непустые, и сравните их через hmac.compare_digest.",
+      "Контракт: соблюдайте сигнатуру `verify_csrf(method, headers, cookies, allowed_origin) -> bool`."
     ]
   },
   {
@@ -1856,6 +2204,12 @@
         "input": "assess_csrf_risk({'method': 'GET', 'auth_via': 'cookie', 'samesite': 'Lax', 'mutates_state': True})['risk']",
         "output": "'high'"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `assess_csrf_risk` на крайних значениях параметров `endpoint` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Авторизация через заголовок Authorization: Bearer не подвержена CSRF, так как браузер не прикрепляет этот заголовок автоматически.",
+      "Декомпозиция: 1) Если GET-запрос меняет состояние (mutates_state=True), даже SameSite=Lax не спасёт при переходе по ссылке – это высокий риск. 2) При cookie-авторизации на POST с SameSite=None без кастомного заголовка риск высокий; при Lax/Strict – низкий.",
+      "Контракт: соблюдайте сигнатуру `assess_csrf_risk(endpoint) -> dict`; проверьте точные имена ключей/полей: `risk`."
     ]
   },
   {
@@ -1879,7 +2233,13 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `escape_html` на крайних значениях параметров `text` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: В стандартном модуле html есть функция escape(text, quote=True).",
+      "Декомпозиция: 1) Убедитесь, что амперсанды и кавычки тоже экранируются.",
+      "Контракт: соблюдайте сигнатуру `escape_html(text) -> str`."
+    ]
   },
   {
     "id": 2028,
@@ -1902,7 +2262,13 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `sanitize_url` на крайних значениях параметров `url` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Обрежьте пробелы по краям через strip().",
+      "Декомпозиция: 1) Проверьте префикс в нижнем регистре: разрешены только http://, https:// и / (но не //). 2) Для всех остальных URL верните '#'.",
+      "Контракт: соблюдайте сигнатуру `sanitize_url(url) -> str`."
+    ]
   },
   {
     "id": 2029,
@@ -1925,7 +2291,13 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `safe_json_for_script` на крайних значениях параметров `data` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сериализуйте словарь через json.dumps(data).",
+      "Декомпозиция: 1) Замените <, > и & на их unicode-escape последовательности \\u003c, \\u003e, \\u0026.",
+      "Контракт: соблюдайте сигнатуру `safe_json_for_script(data) -> str`."
+    ]
   },
   {
     "id": 444,
@@ -1948,7 +2320,13 @@
       "nonce"
     ],
     "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте функцию `build_strict_csp` на крайних значениях параметров `nonce`, `cdn_hosts` (пустые коллекции, нулевые значения или отсутствие совпадений).",
+      "Концепция: Сформируйте список источников для script-src: 'self', 'nonce-{nonce}' и переданные cdn_hosts.",
+      "Декомпозиция: 1) Соберите директивы default-src, script-src, object-src 'none' и base-uri 'self' через '; '.",
+      "Контракт: соблюдайте сигнатуру `build_strict_csp(nonce, cdn_hosts) -> str`."
+    ]
   },
   {
     "id": 2030,
@@ -1971,7 +2349,13 @@
       "nonce"
     ],
     "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `audit_csp` на граничных входах: пустой список `[]`.",
+      "Концепция: Проверьте наличие 'unsafe-inline', 'unsafe-eval' и отдельного токена *.",
+      "Декомпозиция: 1) Проверьте, что в политике явно задано object-src 'none'. 2) Верните отсортированный список найденных нарушений.",
+      "Контракт: соблюдайте сигнатуру `audit_csp(policy) -> list[str]`."
+    ]
   },
   {
     "id": 445,
@@ -2002,6 +2386,12 @@
         "input": "search_products(conn, 'books', 'price', 'ASC')",
         "output": "[(2, 'SQL', 30), (1, 'Python', 50)]"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `search_products` на граничных входах: пустой список `[]`; убедитесь, что в некорректных сценариях выбрасывается `ValueError`; учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `products`.",
+      "Концепция: Значение фильтра category передавайте строго через плейсхолдер ? вторым аргументом conn.execute(sql, (category,)).",
+      "Декомпозиция: 1) Имена колонок и направление сортировки нельзя параметризовать через ? в SQL – их нужно проверять по белому списку. 2) При попытке передать инъекцию в sort_by или sort_dir немедленно выбрасывайте ValueError.",
+      "Контракт: соблюдайте сигнатуру `search_products(conn, category, sort_by, sort_dir) -> list[tuple]`."
     ]
   },
   {
@@ -2026,7 +2416,13 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`.",
+      "Концепция: Заэкранируйте в prefix сначала \\, затем % и _.",
+      "Декомпозиция: 1) Выполните параметризованный запрос с LIKE ? ESCAPE '\\' и шаблоном escaped + '%'.",
+      "Контракт: соблюдайте сигнатуру `search_by_prefix(conn, prefix) -> list[str]`."
+    ]
   },
   {
     "id": 2031,
@@ -2050,7 +2446,13 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: проверьте работу `find_by_ids` на граничных входах: пустой список `[]`; учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`.",
+      "Концепция: Если список ids пуст, сразу верните [].",
+      "Декомпозиция: 1) Сгенерируйте строку плейсхолдеров ', '.join('?' for _ in ids) и передайте tuple(ids) параметром.",
+      "Контракт: соблюдайте сигнатуру `find_by_ids(conn, ids) -> list[str]`."
+    ]
   },
   {
     "id": 2032,
@@ -2074,7 +2476,13 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": []
+    "examples": [],
+    "socraticSteps": [
+      "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`, `audit_log`.",
+      "Концепция: Прочитайте username параметризованным SELECT.",
+      "Декомпозиция: 1) Вставьте полученную строку в audit_log тоже через плейсхолдер ?, а не f-строкой.",
+      "Контракт: соблюдайте сигнатуру `clone_user_note_safe(conn, user_id) -> int`."
+    ]
   },
   {
     "id": 447,
@@ -2111,6 +2519,12 @@
         "input": "len(qb.select(conn, 'users', ['id'], {}))",
         "output": "3"
       }
+    ],
+    "socraticSteps": [
+      "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`; учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`.",
+      "Концепция: Проверьте table в self.allowed_tables, а все элементы columns и filters.keys() – в множестве разрешённых колонок этой таблицы.",
+      "Декомпозиция: 1) Ключ кэша зависит от структуры запроса (table, tuple(columns), tuple(sorted(filters.keys()))), но не от значений фильтров. 2) Постройте SQL-шаблон с плейсхолдерами ? (при отсутствии в кэше) и выполните запрос с кортежем параметров в том же отсортированном порядке.",
+      "Контракт: реализуйте класс `SafeQueryBuilder` с методами `__init__`, `select`."
     ]
   }
 ]
