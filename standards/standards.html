@@ -129,6 +129,23 @@
   }
   html[data-boot-sprint="1"] .topbar,
   html[data-boot-sprint="1"] .tabbar{display:none !important;}
+  :is(html.is-booting, html.is-silent-rerender) :is(
+    .pro-chapter-box.route-stage-card .pro-lesson-list,
+    .route-sub-tree,
+    .hr-sprint-container,
+    .hr-path-zen-container,
+    .hr-stage-content-body,
+    .hr-notes-zen-split,
+    .hr-theses-card,
+    .stage-info-bar,
+    .practice-left-pane,
+    .practice-right-pane,
+    .zen-accordion-content,
+    .sprint-finish-card,
+    .scroll-feed .feed-chunk.feed-chunk-new
+  ){
+    animation:none !important;
+  }
   
 
   body{
@@ -49241,6 +49258,167 @@ html[data-theme="light"] .ti-cheat-float {
     opacity: 1;
   }
 
+  /* ==========================================================================
+     v208: Единая ширина внешней подложки на всех экранах + полный ряд бусин в уроках
+     ========================================================================== */
+  /* 1. Бусины в уроках не обрезаются и аккуратно переносятся без наезда на соседние блоки */
+  .srs-deck-beads-bar,
+  .srs-beads-pure-floating,
+  .srs-beads-necklace,
+  .fc-beads-necklace,
+  #radar-dots-necklace {
+    height: auto !important;
+    min-height: 28px !important;
+    max-height: none !important;
+    line-height: normal !important;
+  }
+  .srs-beads-necklace,
+  .fc-beads-necklace,
+  #radar-dots-necklace {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    column-gap: 8px !important;
+    max-width: 100% !important;
+    padding: 4px 2px !important;
+  }
+
+  /* 2. Единая ширина подложки на десктопе (820px — канон Дашборда и Пути; IDE остаётся широким 1180px) */
+  @media (min-width: 641px) {
+    .dashboard-container,
+    .path-pro-wrap,
+    .mx-page,
+    .container.cards-hub-container:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    .cards-hub-container:not(.mock-monolith-shell):not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    .cards-hub-theory:not(.mock-monolith-shell):not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)),
+    .container.srs-notes-container:not(.mock-monolith-shell .srs-notes-container),
+    .srs-notes-container:not(.mock-monolith-shell .srs-notes-container),
+    .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html[data-theme="dark"] .dashboard-container,
+    html[data-theme="dark"] .path-pro-wrap,
+    html[data-theme="dark"] .mx-page,
+    html[data-theme="dark"] .container.cards-hub-container:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html[data-theme="dark"] .cards-hub-theory:not(.mock-monolith-shell):not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)),
+    html[data-theme="dark"] .container.srs-notes-container:not(.mock-monolith-shell .srs-notes-container),
+    html[data-theme="dark"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html:not([data-theme="dark"]) .dashboard-container,
+    html[data-theme="light"] .dashboard-container,
+    html:not([data-theme="dark"]) .path-pro-wrap,
+    html[data-theme="light"] .path-pro-wrap,
+    html:not([data-theme="dark"]) .mx-page,
+    html[data-theme="light"] .mx-page,
+    html:not([data-theme="dark"]) .container.cards-hub-container:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html[data-theme="light"] .container.cards-hub-container:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html:not([data-theme="dark"]) .container.srs-notes-container:not(.mock-monolith-shell .srs-notes-container),
+    html[data-theme="light"] .container.srs-notes-container:not(.mock-monolith-shell .srs-notes-container),
+    html:not([data-theme="dark"]) .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)),
+    html[data-theme="light"] .container.cards-hub-container.lesson-monolith-shell.mock-monolith-shell.mock-monolith-shell--canvas:not(.lesson-monolith-shell--wide):not(:has(.zen-ide-stage)):not(:has(.mock-live-ide-wrap)) {
+      width: 100% !important;
+      max-width: 820px !important;
+    }
+    .mock-monolith-shell--canvas .srs-notes-container,
+    .mock-monolith-shell--canvas .cards-hub-container.cards-hub-theory:not(.ti-ide-lesson-wide) {
+      max-width: 100% !important;
+    }
+  }
+
+  /* 3. Единая ширина и геометрия подложки-ауры на мобильных (<= 640px) на ВСЕХ экранах */
+  @media (max-width: 640px) {
+    html body main#view-root,
+    html[data-theme="dark"] body main#view-root,
+    html:not([data-theme="dark"]) body main#view-root,
+    html[data-theme="light"] body main#view-root,
+    html body #view-root:has(.cards-hub-content),
+    html body #view-root:has(.srs-notes-container),
+    html body #view-root:has(.cards-hub-theory),
+    html body #view-root:has(.path-pro-wrap),
+    html body #view-root:has(.mock-monolith-shell--canvas) {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      padding-top: 6px !important;
+      background: transparent !important;
+      background-image: none !important;
+      box-sizing: border-box !important;
+    }
+    html body #view-root > .path-screen-layout,
+    html body #view-root > .path-screen-layout.pro-path-screen-layout {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    html body #view-root > .dashboard-container,
+    html body #view-root .path-pro-wrap,
+    html body #view-root > .mx-page,
+    html body #view-root > .container.cards-hub-container,
+    html body #view-root > .srs-notes-container,
+    html body #view-root > .sandbox-aura-shell,
+    html[data-theme="dark"] body #view-root > .dashboard-container,
+    html[data-theme="dark"] body #view-root .path-pro-wrap,
+    html[data-theme="dark"] body #view-root > .mx-page,
+    html[data-theme="dark"] body #view-root > .container.cards-hub-container,
+    html[data-theme="dark"] body #view-root > .srs-notes-container,
+    html[data-theme="dark"] body #view-root > .sandbox-aura-shell {
+      width: calc(100% - 20px) !important;
+      max-width: calc(100% - 20px) !important;
+      min-width: 0 !important;
+      margin: 6px 10px 0 !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      padding-top: 14px !important;
+      border-radius: 24px !important;
+      border: none !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(16, 185, 129, 0.08), transparent 60%) !important;
+      background-color: transparent !important;
+    }
+    html:not([data-theme="dark"]) body #view-root > .dashboard-container,
+    html[data-theme="light"] body #view-root > .dashboard-container,
+    html:not([data-theme="dark"]) body #view-root .path-pro-wrap,
+    html[data-theme="light"] body #view-root .path-pro-wrap,
+    html:not([data-theme="dark"]) body #view-root > .mx-page,
+    html[data-theme="light"] body #view-root > .mx-page,
+    html:not([data-theme="dark"]) body #view-root > .container.cards-hub-container,
+    html[data-theme="light"] body #view-root > .container.cards-hub-container,
+    html:not([data-theme="dark"]) body #view-root > .srs-notes-container,
+    html[data-theme="light"] body #view-root > .srs-notes-container,
+    html:not([data-theme="dark"]) body #view-root > .sandbox-aura-shell,
+    html[data-theme="light"] body #view-root > .sandbox-aura-shell {
+      width: calc(100% - 20px) !important;
+      max-width: calc(100% - 20px) !important;
+      min-width: 0 !important;
+      margin: 6px 10px 0 !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      padding-top: 14px !important;
+      border-radius: 24px !important;
+      border: none !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(107, 29, 47, 0.05), transparent 60%),
+        radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.06), transparent 60%) !important;
+      background-color: transparent !important;
+    }
+    /* Вложенные контейнеры внутри внешней подложки не дублируют ауру и не добавляют отступы */
+    html body #view-root .mock-monolith-shell--canvas .cards-hub-container,
+    html body #view-root .mock-monolith-shell--canvas .cards-hub-theory,
+    html body #view-root .mock-monolith-shell--canvas .srs-notes-container,
+    html body #view-root .cards-hub-container .cards-hub-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      background-image: none !important;
+    }
+  }
+
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -66655,8 +66833,8 @@ function viewPythonSkill(sid){
     });
   }
 
-  // Ожерелье бусин: канонический ряд Техсобеса (скользящее окно 15 бусин на мобилке <=640px)
-  const pyBeadsMaxWindow = (typeof getRouteBeadsMaxWindow === 'function') ? getRouteBeadsMaxWindow() : ((typeof window !== 'undefined' && window.innerWidth <= 640) ? 15 : 0);
+  // Ожерелье бусин: все бусины подтемы видны без скрытия в скользящее окно
+  const pyBeadsMaxWindow = (typeof getRouteBeadsMaxWindow === 'function') ? getRouteBeadsMaxWindow() : 0;
   const dotsNecklaceHTML = (typeof buildMockBeadsBarHTML === 'function')
     ? buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, pyBeadsMaxWindow, 'radar-dots-necklace')
     : '';
@@ -80973,9 +81151,7 @@ function renderScreeningModeSwitcherHTML(){
 }
 
 function getRouteBeadsMaxWindow(){
-  if(typeof window === 'undefined') return 0;
-  const availW = Math.max(240, Math.min(window.innerWidth - 36, 720));
-  return Math.max(10, Math.floor((availW + 8) / 18) - 1);
+  return 0;
 }
 
 function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount){
@@ -82387,7 +82563,7 @@ function renderTechInterviewLessonHTML(){
     </header>
   `;
 
-  const tiBeadsMaxWindow = (typeof getRouteBeadsMaxWindow === 'function') ? getRouteBeadsMaxWindow() : ((typeof window !== 'undefined' && window.innerWidth <= 640) ? 15 : 0);
+  const tiBeadsMaxWindow = (typeof getRouteBeadsMaxWindow === 'function') ? getRouteBeadsMaxWindow() : 0;
   const beadsHTML = isSrsStream ? '' : buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, tiBeadsMaxWindow);
 
   const shieldSvg = '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
@@ -83733,8 +83909,6 @@ function renderHrNotesTabHTML(){
   const curStage = (typeof HR_SCREENING_PATH !== 'undefined')
     ? HR_SCREENING_PATH.find(st => Array.isArray(st.noteIds) && st.noteIds.includes(curNote.id))
     : null;
-  const isMobHrBeads = (typeof window !== 'undefined' && window.innerWidth <= 640);
-
   const beadsHTML = buildMockBeadsBarHTML(
     noteSections.map((secObj, secIdx) => {
       const cleanSecTitle = String((secObj && secObj.title) || curNote.title || ('Раздел ' + (secIdx + 1)))
@@ -83749,7 +83923,7 @@ function renderHrNotesTabHTML(){
       };
     }),
     curSecIdx,
-    isMobHrBeads ? 15 : 0
+    0
   );
 
   const finalMeta = getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx);
@@ -84014,7 +84188,8 @@ function renderHrQuestionsTabHTML(){
       title: `${idx + 1}. ${q.title}`,
       attrs: `data-hr-q-select="${idx}"`
     })),
-    curIdx
+    curIdx,
+    0
   );
 
   return `
@@ -105319,17 +105494,27 @@ if (!window._zenBeaconBound) {
     } finally {
       window.__isInitialBootRender = false;
     }
-    if(typeof requestAnimationFrame === 'function'){
-      requestAnimationFrame(function(){ requestAnimationFrame(revealApp); });
+    const scheduleReveal = function(){
+      if(typeof requestAnimationFrame === 'function'){
+        requestAnimationFrame(function(){ requestAnimationFrame(revealApp); });
+      } else {
+        revealApp();
+      }
+    };
+    if(typeof document !== 'undefined' && document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function'){
+      Promise.race([
+        document.fonts.ready,
+        new Promise(function(resolve){ setTimeout(resolve, 180); })
+      ]).then(scheduleReveal, scheduleReveal);
     } else {
-      revealApp();
+      scheduleReveal();
     }
   };
 
   if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
     const tasksPromise = ensureIdeTasksLoaded();
     const _bootH = (typeof location !== 'undefined' && location.hash) ? location.hash : '';
-    const _needsTasksForBoot = (_bootH.indexOf('/mock') !== -1 || _bootH.indexOf('/practice') !== -1 || _bootH.indexOf('/skill/') !== -1 || _bootH.indexOf('/lesson/') !== -1);
+    const _needsTasksForBoot = (_bootH.indexOf('/mock') !== -1 || _bootH.indexOf('/path') !== -1 || _bootH.indexOf('/practice') !== -1 || _bootH.indexOf('/skill/') !== -1 || _bootH.indexOf('/lesson/') !== -1);
     const bootWaitTimeout = new Promise(function(resolve){ setTimeout(resolve, _needsTasksForBoot ? 1100 : 450); });
     Promise.race([tasksPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
     tasksPromise.then(function(){
@@ -105337,7 +105522,7 @@ if (!window._zenBeaconBound) {
         renderedBeforeTasksReady = false;
         const curH = (typeof location !== 'undefined' && location.hash) ? location.hash : '';
         if(!document.getElementById('ti-ide-editor') && !document.getElementById('py-skill-editor')){
-          if(curH.indexOf('/practice') === 0 || curH.indexOf('#/practice') === 0 || curH.indexOf('/mock') === 0 || curH.indexOf('#/mock') === 0){
+          if(curH.indexOf('/path') === 0 || curH.indexOf('#/path') === 0 || curH.indexOf('/practice') === 0 || curH.indexOf('#/practice') === 0 || curH.indexOf('/mock') === 0 || curH.indexOf('#/mock') === 0){
             runSilentUiRerender();
           } else if(typeof renderNav === 'function'){
             renderNav();
