@@ -29,7 +29,8 @@
       "Почему `COPY` файла зависимостей и `pip install` выполняют ДО `COPY . .` (кэширование слоёв Docker)?",
       "Зачем в production-образе создавать `appuser` и указывать `USER appuser`, а в Uvicorn передавать `--host 0.0.0.0 --port 8000`?",
       "Опишите этап `FROM python:3.12-slim-bookworm AS builder`, затем второй `FROM python:3.12-slim-bookworm`, `COPY --from=builder ...`, `USER appuser` и `CMD ['uvicorn', 'main:app', '--host', '0.0.0.0', '--port', '8000']`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 28,
@@ -61,7 +62,8 @@
       "Концепция: Фикстура pytest подготавливает тестовые данные – какой тип структуры данных с полями пользователя требуется вернуть из функции user_payload?",
       "Декомпозиция: 1) Вспомните механизм Dependency Injection в pytest: как передать подготовленные фикстурой данные в тестовую функцию test_create_user? 2) С помощью оператора assert проверьте совпадение значения поля 'username' с ожидаемым тестовым логином.",
       "Контракт: соблюдайте сигнатуру `user_payload()`, `test_create_user(user_payload)`."
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 38,
@@ -99,7 +101,8 @@
       "Концепция: Объяви функцию-декоратор log_call(func), принимающую целевую функцию.",
       "Декомпозиция: 1) Внутри создай обёртку wrapper(*args, **kwargs) с декоратором @wraps(func) для сохранения метаданных. 2) Вызови func(*args, **kwargs), сохрани результат и верни его из обёртки.",
       "Контракт: соблюдайте сигнатуру `log_call(func)`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 68,
@@ -131,7 +134,8 @@
       "Как имена аргументов в первой строке `@pytest.mark.parametrize('...', [...])` связаны с параметрами функции?",
       "Какой строковый метод Python проверяет, что строка состоит только из букв (без цифр, пробелов и спецсимволов)?",
       "Навесьте `@pytest.mark.parametrize('input_val,expected', [('', False), ('admin', True), ('guest', True), ('123', False)])` и напишите `assert (len(input_val) >= 4 and input_val.isalpha()) == expected`."
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 84,
@@ -163,7 +167,8 @@
       "Концепция: Проверь сигнатуру и входные типы данных (🐣 Уровень 2).",
       "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
       "Контракт: итоговое значение должно быть доступно в `compose_service`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 111,
@@ -195,7 +200,8 @@
       "Какой флаг `pip install` позволяет установить пакеты в отдельную директорию (например, `/install`), чтобы потом целиком перенести их во второй образ?",
       "Какой синтаксис `COPY` копирует директорию из предыдущей стадии сборки?",
       "Используйте `FROM python:3.12-slim AS builder` с `pip install --prefix=/install --no-cache-dir -r requirements.txt`, во втором `FROM` – `COPY --from=builder /install /usr/local`, `RUN useradd -m appuser`, `USER appuser` и `CMD`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 113,
@@ -227,7 +233,8 @@
       "Концепция: Начните YAML-строку compose_yaml с указания версии (version: '3.8') и корневого блока services:.",
       "Декомпозиция: 1) Опишите сервис app (с build: ., портами 8000:8000, переменными окружения DATABASE_URL/REDIS_URL и depends_on: [postgres, redis]). 2) Добавьте сервисы postgres (image: postgres:16-alpine, POSTGRES_* переменные и том pg_data:/var/lib/postgresql/data) и redis (image: redis:7-alpine).",
       "Контракт: итоговое значение должно быть доступно в `compose_yaml`; В конце файла объявите корневой блок volumes: с именованным томом pg_data:."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 121,
@@ -259,7 +266,8 @@
         "input": "workflow = chain(...); workflow.apply_async()",
         "output": "Объект цепочки chain с последовательным выполнением download_data -> process_csv -> generate_report"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 131,
@@ -291,7 +299,8 @@
       "Какая встроенная консольная утилита PostgreSQL проверяет готовность сервера принимать подключения?",
       "Какие четыре ключа задаются внутри секции `healthcheck` в Docker Compose?",
       "Опишите `postgres:` с `image: postgres:16-alpine` и секцией `healthcheck:`, включающей `test: ['CMD-SHELL', 'pg_isready -U user -d app_db']`, `interval`, `timeout` и `retries`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 146,
@@ -329,7 +338,8 @@
         "input": "mul.__name__",
         "output": "'mul'"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 175,
@@ -367,7 +377,8 @@
         "input": "add(2, 3)",
         "output": "5"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 192,
@@ -399,7 +410,8 @@
       "Как настроить триггеры `push` и `pull_request` только для ветки `main` и указать раннер `ubuntu-latest`?",
       "Какие два стандартных официальных action нужны в начале `steps` для клонирования кода и установки Python?",
       "Используйте `uses: actions/checkout@v4`, `uses: actions/setup-python@v5` (с `python-version: '3.12'`) и два `run`-шага для `ruff check .` и `pytest`."
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 205,
@@ -431,7 +443,8 @@
         "input": "send_webhook(url, {'event': 'paid'})",
         "output": "requests.post(url, ...); при RequestException возбуждается self.retry(exc=exc)"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 210,
@@ -463,7 +476,8 @@
       "Концепция: Разбейте status_text на строки и отфильтруйте пустые строки.",
       "Декомпозиция: 1) Первые два символа каждой строки определяют индекс (staged) и рабочую директорию (unstaged). 2) Если первые два символа '??', добавьте имя файла в категорию untracked.",
       "Контракт: соблюдайте сигнатуру `parse_git_status(status_text) -> dict[str, list[str]]`; проверьте точные имена ключей/полей: `staged`, `unstaged`, `untracked`; Иначе проверьте первый символ на staged (!= ' ') и второй символ на unstaged (in ('M', 'D'))."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 232,
@@ -495,7 +509,8 @@
       "Концепция: Проверь сигнатуру и входные типы данных (👑 Уровень 7).",
       "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
       "Контракт: итоговое значение должно быть доступно в `volumes_config`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 305,
@@ -527,7 +542,8 @@
       "Концепция: Итерируйтесь по строкам файла, отслеживая состояние: вне конфликта, блок ours или блок theirs.",
       "Декомпозиция: 1) Маркер '<<<<<<< HEAD' открывает блок ours. 2) Маркер '=======' переключает сбор строк на блок theirs.",
       "Контракт: соблюдайте сигнатуру `parse_conflict_blocks(file_content) -> list[dict[str, str]]`; проверьте точные имена ключей/полей: `ours`, `theirs`; Маркер '>>>>>>>' завершает блок, сохраняет результат и сбрасывает состояние."
-    ]
+    ],
+    "noteStepIndex": 6
   },
   {
     "id": 336,
@@ -565,7 +581,8 @@
         "input": "t.is_alive()",
         "output": "False (поток завершён корректно)"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 337,
@@ -597,7 +614,8 @@
         "input": "custom_encoder(__import__('datetime').datetime(2026, 9, 19, 10, 0))",
         "output": "'2026-09-19T10:00:00'"
       }
-    ]
+    ],
+    "noteStepIndex": 5
   },
   {
     "id": 349,
@@ -629,7 +647,8 @@
         "input": "risky(5), risky(-1)",
         "output": "50, перехват ValueError"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 351,
@@ -661,7 +680,8 @@
       "Что произойдёт с тестом, если внутри `with pytest.raises(...)` функция НЕ выбросит исключение?",
       "Какой параметр `pytest.raises` позволяет проверить ещё и текст (регулярное выражение) сообщения ошибки?",
       "В `divide_safe` проверьте `if b == 0: raise ValueError('Деление на ноль запрещено')`, а в тесте используйте `with pytest.raises(ValueError, match='Деление на ноль запрещено'): divide_safe(10, 0)`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 352,
@@ -693,7 +713,8 @@
       "Концепция: В calculate_tax(amount) вычисли и верни сумму amount * 0.1 + amount * 0.2.",
       "Декомпозиция: 1) В тестовой функции учти двоичную погрешность чисел с плавающей точкой (0.1 + 0.2). 2) Сравни фактический результат вызова calculate_tax(1.0) с эталоном 0.3 через assert и pytest.approx(0.3, rel=1e-6).",
       "Контракт: соблюдайте сигнатуру `calculate_tax(amount) -> float`, `test_calculate_tax_float_precision()`."
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 353,
@@ -725,7 +746,8 @@
       "Выполнится ли код очистки после `yield`, если внутри самого теста упадёт `assert`?",
       "Какие два метода `FakeDBConnection` нужно вызвать в teardown-части фикстуры `db_conn`?",
       "Создайте `conn = FakeDBConnection()`, отдайте `yield conn`, после `yield` вызовите `conn.rollback()` и `conn.close()`; в тесте проверьте `db_conn.closed is False` и `db_conn.in_tx is True`."
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 354,
@@ -757,7 +779,8 @@
       "Концепция: В save_user_report построй путь directory / f'{username}.txt', запиши туда строку через write_text с UTF-8 и верни объект Path.",
       "Декомпозиция: 1) В тесте test_save_user_report(tmp_path) используй встроенную фикстуру tmp_path в качестве директории для сохранения отчёта. 2) Проверь через assert существование созданного файла (.exists()) и наличие в нём ожидаемого текста.",
       "Контракт: соблюдайте сигнатуру `save_user_report(directory, username, score) -> Path`, `test_save_user_report(tmp_path)`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 355,
@@ -789,7 +812,8 @@
       "Какой метод стандартного модуля `os` читает переменную окружения с возвратом значения по умолчанию?",
       "Какой метод фикстуры `monkeypatch` временно задаёт переменную окружения и автоматически откатывает её после теста?",
       "В `get_api_dsn` используйте `os.getenv('API_HOST', 'localhost')` и `os.getenv('API_PORT', '8000')`; в тесте подмените их через `monkeypatch.setenv(...)` и проверьте `assert get_api_dsn() == ...`."
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 356,
@@ -821,7 +845,8 @@
       "Концепция: В notify_admin_on_error проверь: если error_code не меньше 500, вызови notifier.send_alert(service=service_name, code=error_code) и верни True, иначе верни False.",
       "Декомпозиция: 1) Создай мок зависимости mock_notifier = MagicMock() и протестируй на нём оба сценария (код 200 и код 503). 2) Проверь точность вызова метода через assert_called_once_with.",
       "Контракт: соблюдайте сигнатуру `notify_admin_on_error(notifier, service_name, error_code) -> bool`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 357,
@@ -853,7 +878,8 @@
       "Почему при мокинге контекстного менеджера `MagicMock` нужно настраивать `mock_response.__enter__.return_value.read.return_value`?",
       "Почему `patch(...)` указывают по пути, где объект используется, и как проверить точные аргументы вызова мока?",
       "Подмените `'urllib.request.urlopen'` через `with patch(..., return_value=mock_response) as mock_get:`, вызовите `fetch_currency_rate('USD')` и проверьте `mock_get.assert_called_once_with(...)`."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 358,
@@ -885,7 +911,8 @@
       "Концепция: В функции fetch_with_retry запустите цикл на retries попыток, оборачивая вызов api_client.get(url) в блок try/except ConnectionError.",
       "Декомпозиция: 1) Если все попытки исчерпаны, пробросьте исключение ConnectionError наружу через raise. 2) Задайте список последовательных эффектов через client.get.side_effect = [ConnectionError(), ConnectionError(), {'status': 200, 'data': 'ok'}].",
       "Контракт: соблюдайте сигнатуру `fetch_with_retry(client, url, retries) -> dict`; Вызовите функцию и убедитесь с помощью assert, что полученный словарь равен ожидаемому и client.get.call_count == 3."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 359,
@@ -917,7 +944,8 @@
       "Концепция: В process_refund при сумме amount строго больше 10_000 запиши предупреждение через logger.warning(...).",
       "Декомпозиция: 1) В тестовую функцию передай встроенную фикстуру caplog и установи уровень захвата caplog.set_level(logging.WARNING). 2) Вызови process_refund с крупной суммой и проверь наличие сообщения в caplog.text через assert.",
       "Контракт: соблюдайте сигнатуру `process_refund(order_id, amount) -> None`, `test_large_refund_logs_warning(caplog)`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 362,
@@ -949,7 +977,8 @@
       "Зачем при создании `AsyncMock` передавать `spec=PaymentGateway`?",
       "Какой метод проверки у `AsyncMock` подтверждает, что корутина была именно `await`-нута ровно один раз с нужными аргументами?",
       "Создайте `mock_gateway = AsyncMock(spec=PaymentGateway)`, задайте `mock_gateway.charge.return_value = {'transaction_id': 'tx_async_777'}`, вызовите `await checkout_order(...)` и проверьте `assert_awaited_once_with(...)`."
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 363,
@@ -981,7 +1010,8 @@
       "Концепция: В классе UserService реализуй метод activate_user(self, user_id, send_email=True), возвращающий True.",
       "Декомпозиция: 1) Создай строгий мок strict_mock в глобальной области через create_autospec(UserService, instance=True). 2) Продемонстрируй корректный вызов метода и поймай TypeError в блоке try...except при передаче несуществующего аргумента.",
       "Контракт: реализуйте класс `UserService` с методами `activate_user`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 365,
@@ -1013,7 +1043,8 @@
       "Концепция: Почему обычный MagicMock не подходит для подмены свойства @property (он возвращает мок вместо вызова геттера)?",
       "Декомпозиция: 1) Как создать мок-объект PropertyMock(return_value=1000) для имитации возвращаемого значения свойства? 2) Как связать PropertyMock с атрибутом класса через patch.object(Wallet, 'balance', new_callable=PropertyMock)?",
       "Контракт: реализуйте класс `Wallet` с методами `balance`, `can_afford`; Проверьте, что обращение wallet.balance возвращает заданное числовое значение 1000."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 366,
@@ -1045,7 +1076,8 @@
       "Концепция: Очистите входную строку head_content от пробельных символов и переводов строк через .strip().",
       "Декомпозиция: 1) Проверьте, начинается ли строка с префикса 'ref: refs/heads/'. 2) Если начинается с префикса, извлеките имя ветки и найдите её хеш в словаре branches (верните (branch_name, commit_hash)).",
       "Контракт: соблюдайте сигнатуру `resolve_git_head(branches, head_content) -> tuple[str, str]`; Иначе зафиксируйте состояние Detached HEAD и верните ('DETACHED', head_content)."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 372,
@@ -1077,7 +1109,8 @@
       "Концепция: В SecretMaskingFilter.filter(self, record) примени PATTERN.sub(r'\\1***', ...) к строковому сообщению записи record.getMessage(), обнови record.msg, сбрось record.args = () и верни True.",
       "Декомпозиция: 1) В глобальной области создай логгер в переменной logger и потоковый обработчик в переменной handler с привязанным SecretMaskingFilter. 2) Залогируй тестовый Bearer-токен и сохрани маскированную строку из StringIO в переменную result.",
       "Контракт: реализуйте класс `SecretMaskingFilter` с методами `filter`."
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 377,
@@ -1110,7 +1143,8 @@
       "Концепция: Возьмите первую строку сообщения через msg.splitlines()[0] и проверьте длину (<= 72 символов).",
       "Декомпозиция: 1) Проверьте, что строка не заканчивается точкой. 2) Проверьте наличие двоеточия ': ' и валидность типа коммита из разрешенного списка.",
       "Контракт: соблюдайте сигнатуру `validate_commit_message(msg) -> tuple[bool, str]`; Верните (True, 'OK') при успехе или (False, 'причина ошибки') при нарушении правил."
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 2001,
@@ -1148,7 +1182,8 @@
       "Концепция: Сформируй байтовый префикс заголовка Git blob: слово 'blob ', пробел, строковая длина data в байтах и нулевой байт b'\\x00'.",
       "Декомпозиция: 1) Соедини сформированный заголовок с исходными байтами data через конкатенацию. 2) Передай итоговую байтовую последовательность в hashlib.sha1(...) и верни 40-символьную hex-строку методом .hexdigest().",
       "Контракт: соблюдайте сигнатуру `hash_git_blob(data) -> str`."
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 2002,
@@ -1186,7 +1221,8 @@
         "input": "git_bisect_find(['a', 'b', 'c', 'd'], lambda x: x != 'c')",
         "output": "'c'"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 2003,
@@ -1224,7 +1260,8 @@
       "Концепция: При каких условиях изменение файла считается безопасным: когда изменение сделано только одной веткой относительно базы?",
       "Декомпозиция: 1) Что происходит, если обе ветки внесли строго одинаковые изменения (ours[f] == theirs[f])? В этом случае конфликта нет. 2) Какое условие определяет конфликт: файл изменен в обеих ветках по-разному относительно базы и относительно друг друга?",
       "Контракт: соблюдайте сигнатуру `detect_merge_conflicts(base, ours, theirs) -> list[str]`; проверьте точные имена ключей/полей: `f1`, `new_diff`, `f_del`; Отберите все имена конфликтующих файлов и верните отсортированный список."
-    ]
+    ],
+    "noteStepIndex": 6
   },
   {
     "id": 1450,
@@ -1259,7 +1296,8 @@
         "input": "classify_merge_strategy(dag, 'c3', 'c4')",
         "output": "'THREE_WAY'"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1451,
@@ -1300,7 +1338,8 @@
         "input": "res_dag['c1_rebased']['parents']",
         "output": "['newb']"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 1452,
@@ -1341,7 +1380,8 @@
         "input": "sm.push(wip1, 'wip 1')",
         "output": "1"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1453,
@@ -1382,7 +1422,8 @@
         "input": "new_snap['a.txt']",
         "output": "'v2'"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1454,
@@ -1417,7 +1458,8 @@
         "input": "advanced_cherry_pick(m_commit, {'a': '1'}, mainline=1)",
         "output": "{'a': '2'}"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1455,
@@ -1452,7 +1494,8 @@
         "input": "resolve_conflict_markers(text, 'ours', is_rebase=True)",
         "output": "'intro\\ncode_b\\noutro'"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1456,
@@ -1487,7 +1530,8 @@
         "input": "len(git_blame(h))",
         "output": "4"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1457,
@@ -1522,7 +1566,8 @@
         "input": "find_merge_bases(dag_criss_cross, 'c2', 'c4')",
         "output": "['c2']"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 1458,
@@ -1557,7 +1602,8 @@
         "input": "compute_status_matrix(head, index, work)['b.py']",
         "output": "'MM'"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1459,
@@ -1598,7 +1644,8 @@
         "input": "i_s",
         "output": "{'main.py': 'v2', 'staged.py': 'new'}"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1460,
@@ -1633,7 +1680,8 @@
         "input": "audit_python_project_structure(files_good, imports_good)['is_valid']",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1461,
@@ -1674,7 +1722,8 @@
         "input": "resolver.resolve_owners_for_path('src/main.py')",
         "output": "['@alice', '@backend-leads']"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1462,
@@ -1709,7 +1758,8 @@
         "input": "validate_pr_merge_gate(pr_ok)['can_merge']",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1463,
@@ -1750,7 +1800,8 @@
         "input": "matcher.is_ignored('important.log')",
         "output": "False"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 1464,
@@ -1785,7 +1836,8 @@
         "input": "len(scan_diff_for_secrets(diff, entropy_threshold=3.5))",
         "output": "2"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 1465,
@@ -1820,7 +1872,8 @@
         "input": "assemble_overlayfs([{'a': '1'}], {})",
         "output": "{'a': '1'}"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1466,
@@ -1861,7 +1914,8 @@
         "input": "c2.read('app/main.py')",
         "output": "'v1'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1467,
@@ -1896,7 +1950,8 @@
         "input": "len(simulate_build_cache(inst, ctx1, store))",
         "output": "5"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1468,
@@ -1931,7 +1986,8 @@
         "input": "optimize_dockerfile_stages(raw_instructions)[0]['cmd']",
         "output": "'FROM'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1469,
@@ -1966,7 +2022,8 @@
         "input": "len(schedule_compose_startup(svc))",
         "output": "3"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1470,
@@ -2001,7 +2058,8 @@
         "input": "interpolate_compose_env('user: $USER', env)",
         "output": "'user: app'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1471,
@@ -2036,7 +2094,8 @@
         "input": "parse_docker_run_args([])",
         "output": "{'memory_bytes': None, 'cpus': None, 'ports': []}"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1472,
@@ -2071,7 +2130,8 @@
         "input": "simulate_cgroups_runtime(procs, memory_limit_mb=500, cpu_quota_us=100000)['killed_pids']",
         "output": "[11]"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1473,
@@ -2106,7 +2166,8 @@
         "input": "len(analyze_build_context(tree, rules, top_k=2)['top_heavy_files'])",
         "output": "2"
       }
-    ]
+    ],
+    "noteStepIndex": 4
   },
   {
     "id": 1474,
@@ -2141,7 +2202,8 @@
         "input": "analyze_multistage_dag(pipeline)['pruned_stages']",
         "output": "[2]"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1475,
@@ -2176,7 +2238,8 @@
         "input": "validate_multistage_dockerfile('')",
         "output": "['NO_STAGES_DEFINED']"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1476,
@@ -2211,7 +2274,8 @@
         "input": "parse_image_reference('bitnami/postgresql')['tag']",
         "output": "'latest'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1477,
@@ -2246,7 +2310,8 @@
         "input": "len(audit_production_images(test_images, allowed)['valid_images'])",
         "output": "2"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1478,
@@ -2281,7 +2346,8 @@
         "input": "resolve_docker_dns('web', 'postgres', topo)",
         "output": "['172.20.0.4']"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1479,
@@ -2322,7 +2388,8 @@
         "input": "alloc.is_overlapping('172.20.1.0/24')",
         "output": "False"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1480,
@@ -2357,7 +2424,8 @@
         "input": "schedule_kube_pod(pod_tol, nodes)",
         "output": "'node-3'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1481,
@@ -2392,7 +2460,8 @@
         "input": "simulate_rolling_update(4, '25%', '25%')[-1]",
         "output": "{'old': 0, 'new': 4}"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1482,
@@ -2427,7 +2496,8 @@
         "input": "len(sync_service_endpoints(svc, cluster_pods)['ready_endpoints'])",
         "output": "1"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1483,
@@ -2462,7 +2532,8 @@
         "input": "run_deploy_pipeline(stages_ok, {'prod_deploy'}, health_ok=True)['status']",
         "output": "'success'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1484,
@@ -2497,7 +2568,8 @@
         "input": "resolve_ci_cache('pip-linux-abc', ['pip-linux-', 'pip-'], entries, now=150)['payload']",
         "output": "'fallback_newer'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1485,
@@ -2538,7 +2610,8 @@
         "input": "mask_ci_logs(log, ['', secret_short, secret_long, pem_key])",
         "output": "содержит 'encoded=***'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1486,
@@ -2573,7 +2646,8 @@
         "input": "schedule_dag_pipeline(dag, max_runners=2)['makespan']",
         "output": "12"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1487,
@@ -2608,7 +2682,8 @@
         "input": "evaluate_needs_graph(diamond, {'a': 'success', 'b': 'failure', 'merge_err': 'success'})['merge_ok']",
         "output": "'skipped'"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1488,
@@ -2643,7 +2718,8 @@
         "input": "parse_dotenv(dotenv_text, os_env={'DB_URL': 'postgres://prod/db'}, override=False)['COLOR']",
         "output": "'#ff00aa'"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1489,
@@ -2678,7 +2754,8 @@
         "input": "cfg['CACHE']",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1490,
@@ -2713,7 +2790,8 @@
         "input": "len(expand_matrix(cfg2))",
         "output": "2"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1491,
@@ -2748,7 +2826,8 @@
         "input": "should_trigger_workflow(['app.py'])",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1492,
@@ -2783,7 +2862,8 @@
         "input": "validate_prod_config(low_entropy)",
         "output": "['WEAK_SECRET_KEY']"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1493,
@@ -2824,7 +2904,8 @@
         "input": "signer.verify('user:99', t1, now=10)",
         "output": "False"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1494,
@@ -2852,7 +2933,8 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
     "solution": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 3
   },
   {
     "id": 2021,
@@ -2880,7 +2962,8 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
     "solution": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 3
   },
   {
     "id": 2022,
@@ -2908,7 +2991,8 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
     "solution": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 3
   },
   {
     "id": 2023,
@@ -2936,7 +3020,8 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
     "solution": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 3
   },
   {
     "id": 1495,
@@ -2971,7 +3056,8 @@
         "input": "resolve_safe_path('/srv/app', 'a/b/../c/')",
         "output": "'/srv/app/a/c'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1496,
@@ -3006,7 +3092,8 @@
         "input": "tail_stream(counting_gen(), 2)",
         "output": "['98', '99']"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1497,
@@ -3041,7 +3128,8 @@
         "input": "aggregate_disk_usage([], max_depth=2)",
         "output": "[{'path': '/', 'size': 0, 'depth': 0}]"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1498,
@@ -3076,7 +3164,8 @@
         "input": "simulate_systemd_restart(policy_on_failure, events_crash)",
         "output": "{'status': 'failed', 'restarts_count': 2, 'failed_at': 7}"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1499,
@@ -3111,7 +3200,8 @@
         "input": "simulate_pipeline(cmds_multi_err)['final_stdout']",
         "output": "['ok2']"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1500,
@@ -3146,7 +3236,8 @@
         "input": "evaluate_pipeline_exit([1, 0], pipefail_enabled=True)",
         "output": "1"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1501,
@@ -3181,7 +3272,8 @@
         "input": "resolve_ssh_config(cfg, 'bastion')['Port']",
         "output": "2222"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1502,
@@ -3209,7 +3301,8 @@
     "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
     "code": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
     "solution": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 3
   },
   {
     "id": 2024,
@@ -3237,7 +3330,8 @@
     "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
     "code": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
     "solution": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 1
   },
   {
     "id": 1503,
@@ -3272,7 +3366,8 @@
         "input": "match_nginx_location(locs, '/api/v1/users')['name']",
         "output": "'root'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1504,
@@ -3313,7 +3408,8 @@
         "input": "b_down.next_upstream(now=15)",
         "output": "None"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1505,
@@ -3348,7 +3444,8 @@
         "input": "extract_real_client_ip('10.0.0.1', '', trusted)",
         "output": "'10.0.0.1'"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1506,
@@ -3383,7 +3480,8 @@
         "input": "schedule_retry(4, 2, 10, [1.0, 1.0, 1.0, 1.5])",
         "output": "(15.0, False)"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1507,
@@ -3418,7 +3516,8 @@
         "input": "topic_matches('#', '')",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1508,
@@ -3446,7 +3545,8 @@
     "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
     "code": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
     "solution": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 0
   },
   {
     "id": 2025,
@@ -3474,7 +3574,8 @@
     "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
     "code": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
     "solution": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 2
   },
   {
     "id": 1509,
@@ -3515,7 +3616,8 @@
         "input": "c.process('a', 1, handler, 9)",
         "output": "(False, 6)"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1510,
@@ -3550,7 +3652,8 @@
         "input": "select_tests(suite, 7)['value']",
         "output": "11"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1511,
@@ -3591,7 +3694,8 @@
         "input": "right.items()",
         "output": "[]"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1512,
@@ -3626,7 +3730,8 @@
         "input": "coverage_stats({3}, {3}, set(), set())['branch_percent']",
         "output": "100.0"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1513,
@@ -3661,7 +3766,8 @@
         "input": "merge_coverage([], {})['passed']",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1514,
@@ -3689,7 +3795,8 @@
     "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
     "code": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
     "solution": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 0
   },
   {
     "id": 2026,
@@ -3717,7 +3824,8 @@
     "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
     "code": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
     "solution": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
-    "examples": []
+    "examples": [],
+    "noteStepIndex": 0
   },
   {
     "id": 1515,
@@ -3758,7 +3866,8 @@
         "input": "limiter.allow('db', 0)",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1516,
@@ -3793,7 +3902,8 @@
         "input": "len(exception_chain(suppressed))",
         "output": "1"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1517,
@@ -3828,7 +3938,8 @@
         "input": "application_frames(frames, ['/srv/app'])",
         "output": "[frames[0]]"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1518,
@@ -3863,7 +3974,8 @@
         "input": "histogram_quantile(1, [(1, 2), (float('inf'), 2)])",
         "output": "float('inf')"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1519,
@@ -3904,7 +4016,8 @@
         "input": "w.metrics(12)['rps']",
         "output": "0.1"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1520,
@@ -3939,7 +4052,8 @@
         "input": "counter_rate([(0, 8), (2, 2), (5, 5)], 5)",
         "output": "1.0"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   },
   {
     "id": 1521,
@@ -3974,7 +4088,8 @@
         "input": "error_fingerprint('x', 'stack', 'custom-A')",
         "output": "'custom-A'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1522,
@@ -4009,7 +4124,8 @@
         "input": "s.used",
         "output": "3"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1523,
@@ -4050,7 +4166,8 @@
         "input": "calls[0]",
         "output": "1"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1524,
@@ -4091,7 +4208,8 @@
         "input": "q.ack('w1', t2)",
         "output": "False"
       }
-    ]
+    ],
+    "noteStepIndex": 1
   },
   {
     "id": 1525,
@@ -4132,7 +4250,8 @@
         "input": "s.pop(10)",
         "output": "'low'"
       }
-    ]
+    ],
+    "noteStepIndex": 3
   },
   {
     "id": 1526,
@@ -4173,7 +4292,8 @@
         "input": "m.report('startup', True)['started']",
         "output": "False"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1527,
@@ -4208,7 +4328,8 @@
         "input": "probe_policy(True, True)['ready']",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 0
   },
   {
     "id": 1528,
@@ -4249,6 +4370,7 @@
         "input": "d.request('c', 0)",
         "output": "True"
       }
-    ]
+    ],
+    "noteStepIndex": 2
   }
 ]

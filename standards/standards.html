@@ -65651,6 +65651,71 @@ function extractBestParagraphForTask(htmlList, taskObj){
   };
 }
 
+function formatWholeStepHtml(stepObj, decorateFn){
+  if(!stepObj) return '';
+  const fn = (typeof decorateFn === 'function') ? decorateFn : (h => h);
+  const bodyHtml = fn(String(stepObj.html || '')).trim();
+  const titleStr = String(stepObj.title || '').trim();
+  if(titleStr && !/^<h[1-5]\b/i.test(bodyHtml)){
+    return `<h3 class="ide-note-step-heading" style="margin:0 0 10px;font-size:1.04rem;font-weight:800;">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
+  }
+  return bodyHtml;
+}
+
+function selectBestNoteStepForTask(steps, taskObj, opts){
+  const list = Array.isArray(steps) ? steps : [];
+  if(list.length <= 1) return { stepIdx: 0, score: list.length ? 1 : 0, exact: true };
+  const cfg = opts || {};
+
+  // 1. Точный маппинг из данных задачи (SSOT: noteStepIndex + noteId)
+  if(taskObj && Number.isInteger(taskObj.noteStepIndex) && taskObj.noteStepIndex >= 0){
+    const targetNoteId = taskObj.noteId || '';
+    const targetIdx = taskObj.noteStepIndex;
+    const hasSourceMeta = list.some(s => s && typeof s.sourceNoteId === 'string' && Number.isInteger(s.sourceStepIndex));
+    if(hasSourceMeta && targetNoteId){
+      const exactPos = list.findIndex(s => s && s.sourceNoteId === targetNoteId && s.sourceStepIndex === targetIdx);
+      if(exactPos >= 0) return { stepIdx: exactPos, score: 999, exact: true };
+    } else if((!cfg.noteId || !targetNoteId || cfg.noteId === targetNoteId) && targetIdx < list.length){
+      return { stepIdx: targetIdx, score: 999, exact: true };
+    }
+  }
+
+  // 2. Fallback-скоринг целого шага (заголовок + код + текст)
+  const tokens = _extractTaskMatchTokens(taskObj);
+  let bestIdx = 0;
+  let bestScore = -1;
+  list.forEach((st, idx) => {
+    const titleLow = String((st && st.title) || '').toLowerCase().replace(/ё/g, 'е');
+    const rawHtml = String((st && st.html) || '');
+    const plain = (titleLow + ' ' + rawHtml.replace(/<[^>]+>/g, ' ')).toLowerCase().replace(/ё/g, 'е');
+    const hasPre = /<pre\b/i.test(rawHtml);
+    const isIntro = /(?:постановка проблемы|зачем это нужно|введение|что такое|обзор|итоги|резюме|чек-лист)/i.test(titleLow || rawHtml.slice(0, 220));
+    let score = 0;
+    tokens.strong.forEach(t => {
+      const isAscii = /^[a-z0-9_ ]+$/.test(t);
+      if(_hasTokenMatch(plain, t, isAscii)){
+        score += 5.0 * (_hasTokenMatch(titleLow, t, isAscii) ? 2.0 : 1.0);
+      }
+    });
+    tokens.mid.forEach(t => {
+      const isAscii = /^[a-z0-9_ ]+$/.test(t);
+      if(_hasTokenMatch(plain, t, isAscii)){
+        score += 2.5 * (_hasTokenMatch(titleLow, t, isAscii) ? 1.8 : 1.0);
+      }
+    });
+    tokens.weak.forEach(t => {
+      if(plain.includes(t)) score += 1.2 * (titleLow.includes(t) ? 1.8 : 1.0);
+    });
+    if(hasPre && score > 0) score += 1.5;
+    if(isIntro && !hasPre) score *= 0.55;
+    if(score > bestScore){
+      bestScore = score;
+      bestIdx = idx;
+    }
+  });
+  return { stepIdx: bestIdx, score: bestScore, exact: false };
+}
+
 function openTechCheatModal(stageId, theoryIdx, taskId){
   const st = (typeof TECH_INTERVIEW_STAGES !== 'undefined' && Array.isArray(TECH_INTERVIEW_STAGES))
     ? TECH_INTERVIEW_STAGES.find(s => s && s.id === stageId)
@@ -65661,45 +65726,73 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
     ? (IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null)
     : null;
 
-  const getRawHtmlList = (cItem) => {
+  const getSteps = (cItem) => {
     const resolvedSteps = (typeof resolveTechTheorySteps === 'function')
       ? resolveTechTheorySteps(cItem)
       : null;
-    return (Array.isArray(resolvedSteps) && resolvedSteps.length > 0)
-      ? resolvedSteps.map(s => s.html || '').filter(Boolean)
-      : [(typeof formatTechCardRichHTML === 'function')
-        ? formatTechCardRichHTML(cItem.detail || '')
-        : escapeHtmlStr(cItem.detail || '')];
+    if(Array.isArray(resolvedSteps) && resolvedSteps.length > 0){
+      return resolvedSteps.filter(s => s && (s.html || s.title));
+    }
+    const fallbackHtml = (typeof formatTechCardRichHTML === 'function')
+      ? formatTechCardRichHTML(cItem.detail || '')
+      : escapeHtmlStr(cItem.detail || '');
+    return [{ title: cItem.title || '', html: fallbackHtml }];
   };
 
   let chosenIdx = theoryIdx;
   let item = st.cheatsheet[chosenIdx];
-  let parsed = extractBestParagraphForTask(getRawHtmlList(item), tObj);
+  let steps = getSteps(item);
+  let pick = selectBestNoteStepForTask(steps, tObj);
 
-  if(tObj && parsed.bestScore <= 0 && st.cheatsheet.length > 1){
+  if(tObj && !pick.exact && st.cheatsheet.length > 1){
     let bestAltIdx = chosenIdx;
-    let bestAltParsed = parsed;
+    let bestAltSteps = steps;
+    let bestAltPick = pick;
     st.cheatsheet.forEach((candItem, idx) => {
       if(idx === theoryIdx || !candItem) return;
-      const candParsed = extractBestParagraphForTask(getRawHtmlList(candItem), tObj);
-      if(candParsed.bestScore > bestAltParsed.bestScore){
+      const candSteps = getSteps(candItem);
+      const candPick = selectBestNoteStepForTask(candSteps, tObj);
+      if((candPick.exact && !bestAltPick.exact) || (candPick.exact === bestAltPick.exact && candPick.score > bestAltPick.score)){
         bestAltIdx = idx;
-        bestAltParsed = candParsed;
+        bestAltSteps = candSteps;
+        bestAltPick = candPick;
       }
     });
-    if(bestAltParsed.bestScore > 0){
+    if(bestAltPick.exact || (pick.score <= 0 && bestAltPick.score > 0)){
       chosenIdx = bestAltIdx;
       item = st.cheatsheet[chosenIdx];
-      parsed = bestAltParsed;
+      steps = bestAltSteps;
+      pick = bestAltPick;
     }
   }
 
+  const decorateFn = (typeof decorateCodeBlocksWithRunBtn === 'function') ? decorateCodeBlocksWithRunBtn : (h => h);
+  const focusStepIdx = Math.max(0, Math.min(steps.length - 1, pick.stepIdx || 0));
+  const focusedStepHtml = formatWholeStepHtml(steps[focusStepIdx], decorateFn);
+  const fullStepsHtml = steps.length > 1
+    ? steps.map((s, idx) => {
+        const isFocus = (idx === focusStepIdx);
+        return `
+          <div ${isFocus ? 'id="ide-note-modal-focus-step" class="ide-note-focus-step"' : ''} style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${steps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
+            <div class="lesson-theory">${formatWholeStepHtml(s, decorateFn)}</div>
+          </div>
+        `;
+      }).join('')
+    : focusedStepHtml;
+
   openFloatingTheoryModal({
-    kicker: `${st.shortTitle || st.title || 'Техсобес'} · параграф ${chosenIdx + 1}`,
+    kicker: steps.length > 1
+      ? `${st.shortTitle || st.title || 'Техсобес'} · параграф ${chosenIdx + 1} · шаг ${focusStepIdx + 1} из ${steps.length}`
+      : `${st.shortTitle || st.title || 'Техсобес'} · параграф ${chosenIdx + 1}`,
     title: item.title || 'Конспект параграфа',
-    excerptHtml: parsed.excerptHtml,
-    fullHtml: parsed.fullHtml,
-    hasMore: Boolean(parsed.hasMore && parsed.excerptHtml)
+    excerptHtml: focusedStepHtml,
+    fullHtml: fullStepsHtml,
+    hasMore: steps.length > 1,
+    excerptPillText: 'Нужный параграф для решения',
+    expandLabel: 'Показать весь конспект',
+    collapseLabel: 'Свернуть до нужного параграфа',
+    focusStepSelector: '#ide-note-modal-focus-step'
   });
 }
 
@@ -65719,11 +65812,15 @@ function openFloatingTheoryModal(opts){
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', cfg.title || 'Конспект параграфа');
 
+  const pillText = cfg.excerptPillText || 'Нужный параграф для решения';
+  const expandLabel = cfg.expandLabel || 'Показать весь конспект';
+  const collapseLabel = cfg.collapseLabel || 'Свернуть до нужного параграфа';
+
   const bodyInitialHtml = showExcerptFirst
-    ? `<div class="ide-note-excerpt-pill">Нужный абзац по задаче</div>` +
+    ? `<div class="ide-note-excerpt-pill">${escapeHtmlStr(pillText)}</div>` +
       `<div data-ti-cheat-view="excerpt">${cfg.excerptHtml}</div>` +
       `<div data-ti-cheat-view="full" style="display:none;">${cfg.fullHtml}</div>` +
-      `<button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>Показать весь параграф</span><span>▾</span></button>`
+      `<button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>${escapeHtmlStr(expandLabel)}</span><span>▾</span></button>`
     : (cfg.fullHtml || '');
 
   panel.innerHTML = `
@@ -65760,8 +65857,8 @@ function openFloatingTheoryModal(opts){
       if(fullEl) fullEl.style.display = expanded ? '' : 'none';
       if(pillEl) pillEl.style.display = expanded ? 'none' : '';
       toggleFullBtn.innerHTML = expanded
-        ? '<span>Свернуть до нужного абзаца</span><span>▴</span>'
-        : '<span>Показать весь параграф</span><span>▾</span>';
+        ? `<span>${escapeHtmlStr(collapseLabel)}</span><span>▴</span>`
+        : `<span>${escapeHtmlStr(expandLabel)}</span><span>▾</span>`;
       if(expanded && cfg.focusStepSelector){
         const el = panel.querySelector(cfg.focusStepSelector);
         if(el && typeof el.scrollIntoView === 'function'){
@@ -65878,24 +65975,25 @@ function openIdeNoteModal(noteId, taskId){
   }
 
   const allSteps = Array.isArray(noteObj.steps) ? noteObj.steps : [];
-  const allStepHtmls = allSteps.map(s => (s && s.html) || '');
-  const parsedExcerpt = extractBestParagraphForTask(allStepHtmls, tObj);
-  if(tObj && parsedExcerpt.bestScore > 0){
-    focusStepIdx = parsedExcerpt.bestStepIndex || 0;
+  const stepPick = selectBestNoteStepForTask(allSteps, tObj, { noteId });
+  if(tObj && (stepPick.exact || stepPick.score > 0)){
+    focusStepIdx = stepPick.stepIdx || 0;
   } else if(tObj){
     const aspectsStr = Array.isArray(tObj.aspects) ? tObj.aspects.join(' ') : '';
     const taskBag = [tObj.title || tObj.name || '', tObj.desc || tObj.prompt || '', tObj.hint || '', aspectsStr].join(' ');
     const matched = findMatchingNoteStepIndices(noteObj, [taskBag], 1);
     if(matched.length > 0) focusStepIdx = matched[0];
   }
+  focusStepIdx = Math.max(0, Math.min(Math.max(0, allSteps.length - 1), focusStepIdx));
   const decorateFn = (typeof decorateCodeBlocksWithRunBtn === 'function') ? decorateCodeBlocksWithRunBtn : (h => h);
+  const focusedStepHtml = allSteps[focusStepIdx] ? formatWholeStepHtml(allSteps[focusStepIdx], decorateFn) : '';
 
   const stepsHTML = allSteps.map((st, idx) => {
     const isFocus = (idx === focusStepIdx);
     return `
       <div ${isFocus ? 'id="ide-note-modal-focus-step" class="ide-note-focus-step"' : ''} style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
         <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${allSteps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
-        <div class="lesson-theory">${decorateFn(st.html || '')}</div>
+        <div class="lesson-theory">${formatWholeStepHtml(st, decorateFn)}</div>
       </div>
     `;
   }).join('');
@@ -65908,11 +66006,14 @@ function openIdeNoteModal(noteId, taskId){
   `;
 
   openFloatingTheoryModal({
-    kicker: allSteps.length > 1 ? `Конспект темы · Шаг ${focusStepIdx + 1} из ${allSteps.length}` : 'Конспект темы',
+    kicker: allSteps.length > 1 ? `Конспект темы · Параграф ${focusStepIdx + 1} из ${allSteps.length}` : 'Конспект темы',
     title: noteObj.title || 'Конспект',
-    excerptHtml: parsedExcerpt.excerptHtml,
+    excerptHtml: focusedStepHtml,
     fullHtml: stepsHTML,
-    hasMore: Boolean(parsedExcerpt.hasMore || allSteps.length > 1),
+    hasMore: allSteps.length > 1,
+    excerptPillText: 'Нужный параграф для решения',
+    expandLabel: 'Показать весь конспект',
+    collapseLabel: 'Свернуть до нужного параграфа',
     headerExtraHtml: srsBoostBannerHTML,
     focusStepSelector: '#ide-note-modal-focus-step'
   });
@@ -78896,7 +78997,8 @@ function resolveTechTheorySteps(item){
           out.push({
             title: customTitle,
             html: _decorateTechTheoryStepHtml(html),
-            sourceNoteId: kId
+            sourceNoteId: kId,
+            sourceStepIndex: si
           });
         });
       } else if(typeof entry.html === 'string' && entry.html.trim()){
@@ -83352,7 +83454,7 @@ function buildTechIdeTaskSplitHTML(opts){
     hintLevel: hintLvl,
     hintAttr: `data-ti-ide-hint="${task.id}"`,
     noteBtnAttr: hasTiCheat ? `data-ti-open-cheat-modal="${escapeHtmlStr(tiCheatStageId)}:${tiCheatIdx}" data-ti-cheat-task-id="${task.id}"` : '',
-    noteBtnTitle: 'Открыть нужный абзац конспекта (можно двигать и закреплять)',
+    noteBtnTitle: 'Открыть нужный параграф конспекта (можно двигать и закреплять)',
     descHTML: cleanDescHTML,
     examplesHTML: examplesHTML,
     leftExtraHTML: `<div id="ti-ide-budget-nudge-slot">${budgetNudgeHTML}</div>`,
