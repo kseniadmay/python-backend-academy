@@ -68555,6 +68555,59 @@ function isDeckAllowedInSrsQueue(deckId, cardKey){
   return false;
 }
 
+function syncStage1LessonsToSrs(){
+  if(typeof window !== 'undefined' && window.__stage1SrsSynced) return;
+  if(typeof state === 'undefined' || !state || !Array.isArray(state.completedLessons)) return;
+  if(typeof ALL_DECKS_COMBINED === 'undefined' || !ALL_DECKS_COMBINED) return;
+  if(typeof NODES === 'undefined' || !Array.isArray(NODES)) return;
+  if(typeof window !== 'undefined') window.__stage1SrsSynced = true;
+
+  const stage1Nodes = new Set(NODES.filter(n => n && n.stage === 1).map(n => n.id));
+  const completedStage1Lessons = new Set();
+  NODES.forEach(n => {
+    if(!n || n.stage !== 1 || !Array.isArray(n.outline)) return;
+    n.outline.forEach(item => {
+      const lid = item && item.lessonId;
+      if(lid && state.completedLessons.includes(lid)) completedStage1Lessons.add(lid);
+    });
+  });
+  if(completedStage1Lessons.size === 0) return;
+
+  if(!state.cardSrs) state.cardSrs = {};
+  const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
+  const nowTs = Date.now();
+  let added = false;
+
+  Object.keys(ALL_DECKS_COMBINED).forEach(did => {
+    const deck = ALL_DECKS_COMBINED[did];
+    if(!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
+    const matchLesson = deck.lessonId && completedStage1Lessons.has(deck.lessonId);
+    const matchNode = deck.nodeId && stage1Nodes.has(deck.nodeId) && Array.from(completedStage1Lessons).some(lid => lid.startsWith(deck.nodeId + '-'));
+    if(!matchLesson && !matchNode) return;
+    deck.cards.forEach((_c, idx) => {
+      const ck = did + ':' + idx;
+      if(!state.cardSrs[ck]){
+        state.cardSrs[ck] = {
+          reps: 0,
+          interval: 0,
+          ease: 2.5,
+          lapses: 0,
+          lastReview: null,
+          dueDate: today,
+          lastGrade: 0,
+          reviewedAt: nowTs
+        };
+        added = true;
+      }
+    });
+  });
+
+  if(added && typeof saveState === 'function'){
+    try { saveState(); } catch(_e){}
+  }
+}
+window.syncStage1LessonsToSrs = syncStage1LessonsToSrs;
+
 function isNoteAllowedInSrsQueue(noteId){
   const _errEntry = (typeof state !== 'undefined' && state.noteSrs) ? state.noteSrs[noteId] : null;
   const _resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
@@ -68805,6 +68858,7 @@ function collectDueCardsQueue(){
 
   }
 
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
   const srsMap = state.cardSrs || {};
 
   const ratings = state.cardRatings || {};
@@ -91095,6 +91149,7 @@ function getSpacedRepetitionStats(){
 
   const ratings = state.cardRatings || {};
 
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
   const srsMap = state.cardSrs || {};
 
   const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0,10);
@@ -92093,6 +92148,7 @@ function getThermodynamicCooldownData(){
   if(window.__thermoCooldownMemo && window.__thermoCooldownMemo.key === memoKey){
     return window.__thermoCooldownMemo.val;
   }
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
   const srsMap = state.cardSrs || {};
   const ratings = state.cardRatings || {};
   const decks = (typeof ALL_DECKS_COMBINED !== 'undefined') ? ALL_DECKS_COMBINED : {};
@@ -95075,7 +95131,8 @@ document.addEventListener('click', async function(e){
 
         const todayKey = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
 
-        const srsMap = state.cardSrs || {};
+        if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
+  const srsMap = state.cardSrs || {};
 
         const ratings = state.cardRatings || {};
 
