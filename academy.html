@@ -65108,6 +65108,10 @@ function isTaskAllowedInSrsQueue(task, entry){
     const t = getEffectiveSkillTier(skId);
     if(typeof t === 'number' && !Number.isNaN(t)) tier = t;
   }
+  if(tier === null && task && task.id !== undefined && typeof getTaskInterviewTier === 'function'){
+    const tt = getTaskInterviewTier(task.id);
+    if(typeof tt === 'number' && !Number.isNaN(tt)) tier = tt;
+  }
   if(tier === null && task && task.noteId && typeof isNoteAllowedInSrsQueue === 'function'){
     return isNoteAllowedInSrsQueue(task.noteId);
   }
@@ -65124,6 +65128,7 @@ window.isTaskAllowedInSrsQueue = isTaskAllowedInSrsQueue;
 
 function getPracticeReviewedTodayCount(){
   ensureExtendedState();
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   let cnt = 0;
@@ -65356,6 +65361,7 @@ window.getSkillFreshnessStatus = getSkillFreshnessStatus;
 
 function collectDuePracticeTasksQueue(domainFilter, ignoreLimit){
   ensureExtendedState();
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   const dom = domainFilter || 'all';
@@ -68598,6 +68604,8 @@ function resetSrsQueueKeepHistory(opts){
   ensureExtendedState();
   const nowTs = Date.now();
   state.srsQueueResetAt = Math.max(nowTs, (Number(state.srsQueueResetAt) || 0) + 1);
+  state.stage1Unit11CardsSeeded = true;
+  state.stage1Unit11TasksSeeded = true;
   if(state.readingPositions && typeof state.readingPositions === 'object' && state.readingPositions.cards_hub){
     delete state.readingPositions.cards_hub;
   }
@@ -68657,54 +68665,129 @@ function isDeckAllowedInSrsQueue(deckId, cardKey){
 }
 
 function syncStage1LessonsToSrs(){
-  if(typeof window !== 'undefined' && window.__stage1SrsSynced) return;
-  if(typeof state === 'undefined' || !state || !Array.isArray(state.completedLessons)) return;
-  if(typeof ALL_DECKS_COMBINED === 'undefined' || !ALL_DECKS_COMBINED) return;
-  if(typeof NODES === 'undefined' || !Array.isArray(NODES)) return;
-  if(typeof window !== 'undefined') window.__stage1SrsSynced = true;
+  if(typeof state === 'undefined' || !state) return;
+  if(state.stage1Unit11CardsSeeded && state.stage1Unit11TasksSeeded) return;
+  if(typeof UNITS_BY_ID === 'undefined' || !UNITS_BY_ID || !UNITS_BY_ID['1.1']) return;
 
-  const stage1Nodes = new Set(NODES.filter(n => n && n.stage === 1).map(n => n.id));
-  const completedStage1Lessons = new Set();
-  NODES.forEach(n => {
-    if(!n || n.stage !== 1 || !Array.isArray(n.outline)) return;
-    n.outline.forEach(item => {
-      const lid = item && item.lessonId;
-      if(lid && state.completedLessons.includes(lid)) completedStage1Lessons.add(lid);
-    });
-  });
-  if(completedStage1Lessons.size === 0) return;
+  const u11 = UNITS_BY_ID['1.1'];
+  const skills = Array.isArray(u11.skills) ? u11.skills : [];
+  if(skills.length === 0) return;
 
-  if(!state.cardSrs) state.cardSrs = {};
-  const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
-  const nowTs = Date.now();
-  let added = false;
-
-  Object.keys(ALL_DECKS_COMBINED).forEach(did => {
-    const deck = ALL_DECKS_COMBINED[did];
-    if(!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
-    const matchLesson = deck.lessonId && completedStage1Lessons.has(deck.lessonId);
-    const matchNode = deck.nodeId && stage1Nodes.has(deck.nodeId) && Array.from(completedStage1Lessons).some(lid => lid.startsWith(deck.nodeId + '-'));
-    if(!matchLesson && !matchNode) return;
-    deck.cards.forEach((_c, idx) => {
-      const ck = did + ':' + idx;
-      if(!state.cardSrs[ck]){
-        state.cardSrs[ck] = {
-          reps: 0,
-          interval: 0,
-          ease: 2.5,
-          lapses: 0,
-          lastReview: null,
-          dueDate: today,
-          lastGrade: 0,
-          reviewedAt: nowTs
-        };
-        added = true;
+  const deckIds = new Set();
+  const noteIds = new Set();
+  const taskSkillMap = new Map();
+  skills.forEach(sk => {
+    if(!sk) return;
+    (sk.fIds || []).forEach(fid => { if(fid) deckIds.add(fid); });
+    (sk.kIds || []).forEach(kid => { if(kid) noteIds.add(kid); });
+    (sk.taskIds || []).forEach(tid => {
+      if(tid !== undefined && tid !== null && !taskSkillMap.has(String(tid))){
+        taskSkillMap.set(String(tid), sk.id || '');
       }
     });
   });
 
-  if(added && typeof saveState === 'function'){
-    try { saveState(); } catch(_e){}
+  // Засеваем Юнит 1.1 только если он реально пройден в state (или явно разрешён в профиле)
+  const isUnit11Completed = (() => {
+    if(Array.isArray(state.passedUnitTests) && state.passedUnitTests.includes('1.1')) return true;
+    const mastery = (state.skillMastery && typeof state.skillMastery === 'object') ? state.skillMastery : {};
+    if(skills.every(sk => sk && (Number(mastery[sk.id]) || 0) >= 80)) return true;
+    const readSet = new Set(Array.isArray(state.readNotes) ? state.readNotes : []);
+    if(noteIds.size > 0 && Array.from(noteIds).every(k => readSet.has(k))) return true;
+    const revSet = new Set(Array.isArray(state.reviewedDecks) ? state.reviewedDecks : []);
+    if(deckIds.size > 0 && Array.from(deckIds).every(d => revSet.has(d))) return true;
+    const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
+    const ui = (p && p.ui && typeof p.ui === 'object') ? p.ui : {};
+    const forced = Array.isArray(ui.srsSeedCompletedUnits)
+      ? ui.srsSeedCompletedUnits
+      : (Array.isArray(p && p.srsSeedCompletedUnits) ? p.srsSeedCompletedUnits : null);
+    if(forced && forced.includes('1.1')) return true;
+    return false;
+  })();
+  if(!isUnit11Completed) return;
+
+  if(!state.cardSrs || typeof state.cardSrs !== 'object') state.cardSrs = {};
+  if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
+
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+  const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
+  const freshTs = Math.max(Date.now(), resetAt + 1);
+  let changed = false;
+
+  // 1. Карточки Юнита 1.1 (все колоды первого урока)
+  if(!state.stage1Unit11CardsSeeded && typeof ALL_DECKS_COMBINED !== 'undefined' && ALL_DECKS_COMBINED && Object.keys(ALL_DECKS_COMBINED).length > 0){
+    deckIds.forEach(did => {
+      const deck = ALL_DECKS_COMBINED[did];
+      if(!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
+      deck.cards.forEach((_c, idx) => {
+        const ck = did + ':' + idx;
+        const cur = state.cardSrs[ck];
+        if(!cur){
+          state.cardSrs[ck] = {
+            reps: 0,
+            interval: 0,
+            ease: 2.5,
+            lapses: 0,
+            lastReview: null,
+            dueDate: today,
+            lastGrade: 0,
+            reviewedAt: freshTs
+          };
+          changed = true;
+        } else if((Number(cur.reviewedAt) || 0) < resetAt && cur.lastReview !== today){
+          state.cardSrs[ck] = Object.assign({}, cur, {
+            dueDate: today,
+            reviewedAt: freshTs
+          });
+          changed = true;
+        }
+      });
+    });
+    state.stage1Unit11CardsSeeded = true;
+  }
+
+  // 2. Задачи Юнита 1.1 (все задачи первого урока — не ждём асинхронный tasks_bundle.js)
+  if(!state.stage1Unit11TasksSeeded && taskSkillMap.size > 0){
+    const tasksMap = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID) ? IDE_TASKS_BY_ID : {};
+    taskSkillMap.forEach((skId, tidStr) => {
+      const tObj = tasksMap[Number(tidStr)] || null;
+      const cur = state.taskSrs[tidStr];
+      if(!cur){
+        state.taskSrs[tidStr] = {
+          interval: 1,
+          ease: 2.5,
+          reps: 0,
+          lapses: 0,
+          due: today,
+          lastReviewed: null,
+          reviewedAt: freshTs,
+          lastOutcome: 'good',
+          neededHelp: false,
+          skillId: skId || (tObj && tObj.skillId) || ''
+        };
+        changed = true;
+      } else if((Number(cur.reviewedAt) || 0) < resetAt && cur.lastReviewed !== today){
+        state.taskSrs[tidStr] = Object.assign({}, cur, {
+          due: today,
+          reviewedAt: freshTs,
+          skillId: cur.skillId || skId || (tObj && tObj.skillId) || ''
+        });
+        changed = true;
+      }
+    });
+    state.stage1Unit11TasksSeeded = true;
+  }
+
+  if(changed){
+    if(typeof window !== 'undefined'){
+      window.__dueCardsQueueMemo = null;
+      window.__srsStatsMemo = null;
+      window.__srsDailyMemo = null;
+      window.__thermoCooldownMemo = null;
+    }
+    if(typeof saveState === 'function'){
+      try { saveState(state); } catch(_e){}
+    }
   }
 }
 window.syncStage1LessonsToSrs = syncStage1LessonsToSrs;
