@@ -55997,6 +55997,9 @@ function applyLoadedIdeTasks(merged){
       practiceHubState.taskId = IDE_TASKS_BY_ID[240] ? 240 : (IDE_TASKS[0] ? IDE_TASKS[0].id : 240);
     }
   }
+  if(typeof renderNav === 'function'){
+    try { renderNav(); } catch(_e){}
+  }
   return IDE_TASKS;
 }
 function loadIdeTasksViaScript(baseCandidates){
@@ -57180,9 +57183,15 @@ function mergeProgressStates(baseRaw, incomingRaw){
       if(rb !== ra){
         pickB = rb > ra;
       } else {
-        const repsA = Number(ea.reps) || 0;
-        const repsB = Number(eb.reps) || 0;
-        pickB = (repsA !== repsB) ? (repsB > repsA) : bNewer;
+        const tsA = Number(ea.reviewedAt) || 0;
+        const tsB = Number(eb.reviewedAt) || 0;
+        if(tsA !== tsB){
+          pickB = tsB > tsA;
+        } else {
+          const repsA = Number(ea.reps) || 0;
+          const repsB = Number(eb.reps) || 0;
+          pickB = (repsA !== repsB) ? (repsB > repsA) : bNewer;
+        }
       }
       merged.taskSrs[tk] = Object.assign({}, pickB ? eb : ea);
     } else if(eb){
@@ -65569,10 +65578,9 @@ function addDaysToIsoKey(isoKey, days){
 
 function isTaskAllowedInSrsQueue(task, entry){
   const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
-  if(resetAt > 0){
-    const taskTs = Number(entry && entry.reviewedAt) || 0;
-    if(taskTs < resetAt) return false;
-  }
+  const taskTs = Number(entry && entry.reviewedAt) || 0;
+  if(resetAt > 0 && taskTs < resetAt) return false;
+  if(entry && entry.neededHelp) return true;
   const p = (typeof window !== 'undefined') ? window.PRIVATE_PROFILE_DATA : null;
   if(!p) return true;
   const ui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
@@ -65597,12 +65605,14 @@ function isTaskAllowedInSrsQueue(task, entry){
   if(tier === null && task && task.noteId && typeof isNoteAllowedInSrsQueue === 'function'){
     return isNoteAllowedInSrsQueue(task.noteId);
   }
-  if(tier === null) return false;
+  if(tier === null) return true;
   if(allowed.includes(tier)) return true;
-  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
-  if(cutoffTs > 0 && entry && entry.lastReviewed){
+  if(entry && entry.lastReviewed && !entry.syncedFromSolved){
+    const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+    if(cutoffTs <= 0) return true;
     const revTs = Date.parse(String(entry.lastReviewed) + 'T23:59:59');
     if(!Number.isNaN(revTs) && revTs >= cutoffTs) return true;
+    if(taskTs >= cutoffTs) return true;
   }
   return false;
 }
@@ -65617,7 +65627,7 @@ function getPracticeReviewedTodayCount(){
   Object.keys(srs).forEach(k => {
     const entry = srs[k];
     const task = IDE_TASKS_BY_ID[Number(k)];
-    if(entry && entry.lastReviewed === today && (!task || isTaskAllowedInSrsQueue(task, entry))) cnt++;
+    if(entry && entry.lastPracticeReviewDate === today && (!task || isTaskAllowedInSrsQueue(task, entry))) cnt++;
   });
   return cnt;
 }
@@ -65683,10 +65693,7 @@ function recordTaskSrsReview(taskId, opts){
   const tObj = IDE_TASKS_BY_ID[Number(taskId)] || {};
   const today = dateIsoKey();
   const prev = (state.taskSrs && state.taskSrs[tidStr]) ? state.taskSrs[tidStr] : null;
-  const prevInterval = prev ? (Number(prev.interval) || 0) : 0;
-  let ease = prev ? Math.max(1.3, Number(prev.ease) || 2.5) : 2.5;
-  let reps = prev ? (Number(prev.reps) || 0) : 0;
-  let lapses = prev ? (Number(prev.lapses) || 0) : 0;
+  const isSameDay = !!(prev && prev.lastReviewed === today);
 
   const failedAttempts = Number(o.failedAttempts) || 0;
   const usedHelp = !!o.usedHelp;
@@ -65698,25 +65705,61 @@ function recordTaskSrsReview(taskId, opts){
     else outcome = 'easy';
   }
 
+  // Защита оценивания: повторная сдача задачи в тот же день не накручивает дни поверх уже выставленного интервала
+  if(isSameDay && !o.explicitRating && !(o.fromPracticeReview && prev.neededHelp)){
+    if(o.skillId && !prev.skillId){
+      prev.skillId = o.skillId;
+      state.updatedAt = Date.now();
+      saveState(state);
+    }
+    return prev;
+  }
+
+  // Защита от повторного клика по уже выбранной оценке в тот же день
+  if(isSameDay && o.explicitRating && prev.lastOutcome === outcome){
+    return prev;
+  }
+
+  let baseInterval, baseEase, baseReps, baseLapses;
+  if(isSameDay){
+    const hasBase = (typeof prev.dayBaseInterval === 'number');
+    baseInterval = hasBase
+      ? prev.dayBaseInterval
+      : ((Number(prev.reps) || 0) <= 1 ? 0 : Math.max(0, Math.round((Number(prev.interval) || 0) / 2.5)));
+    baseEase = (typeof prev.dayBaseEase === 'number') ? Math.max(1.3, prev.dayBaseEase) : 2.5;
+    baseReps = (typeof prev.dayBaseReps === 'number') ? prev.dayBaseReps : Math.max(0, (Number(prev.reps) || 0) - 1);
+    baseLapses = (typeof prev.dayBaseLapses === 'number')
+      ? prev.dayBaseLapses
+      : Math.max(0, (Number(prev.lapses) || 0) - (prev.lastOutcome === 'again' ? 1 : 0));
+  } else {
+    baseInterval = prev ? (Number(prev.interval) || 0) : 0;
+    baseEase = prev ? Math.max(1.3, Number(prev.ease) || 2.5) : 2.5;
+    baseReps = prev ? (Number(prev.reps) || 0) : 0;
+    baseLapses = prev ? (Number(prev.lapses) || 0) : 0;
+  }
+
+  let ease = baseEase;
+  let reps = baseReps;
+  let lapses = baseLapses;
   let nextInterval = 1;
   let neededHelp = false;
   if(outcome === 'again'){
     nextInterval = 1;
     neededHelp = true;
-    lapses += 1;
-    ease = Math.max(1.3, Number((ease - 0.2).toFixed(2)));
+    lapses = baseLapses + 1;
+    ease = Math.max(1.3, Number((baseEase - 0.2).toFixed(2)));
   } else if(outcome === 'hard'){
-    nextInterval = prevInterval > 0 ? Math.max(1, Math.round(prevInterval * 1.2)) : 3;
-    reps += 1;
-    ease = Math.max(1.3, Number((ease - 0.15).toFixed(2)));
+    nextInterval = baseInterval > 0 ? Math.max(2, Math.round(baseInterval * 1.2)) : 2;
+    reps = baseReps + 1;
+    ease = Math.max(1.3, Number((baseEase - 0.15).toFixed(2)));
   } else if(outcome === 'good'){
-    nextInterval = prevInterval > 0 ? Math.max(3, Math.round(prevInterval * 2.5)) : 3;
-    reps += 1;
+    nextInterval = baseInterval > 0 ? Math.max(3, Math.round(baseInterval * 2.5)) : 3;
+    reps = baseReps + 1;
   } else {
     outcome = 'easy';
-    nextInterval = prevInterval > 0 ? Math.max(7, Math.round(prevInterval * 3.5)) : 7;
-    reps += 1;
-    ease = Math.min(3.0, Number((ease + 0.1).toFixed(2)));
+    nextInterval = baseInterval > 0 ? Math.max(7, Math.round(baseInterval * 3.5)) : 7;
+    reps = baseReps + 1;
+    ease = Math.min(3.0, Number((baseEase + 0.1).toFixed(2)));
   }
 
   const due = addDaysToIsoKey(today, nextInterval);
@@ -65727,9 +65770,14 @@ function recordTaskSrsReview(taskId, opts){
     lapses: lapses,
     due: due,
     lastReviewed: today,
+    lastPracticeReviewDate: o.fromPracticeReview ? today : ((prev && prev.lastPracticeReviewDate) || null),
     reviewedAt: Date.now(),
     lastOutcome: outcome,
     neededHelp: neededHelp,
+    dayBaseInterval: baseInterval,
+    dayBaseEase: baseEase,
+    dayBaseReps: baseReps,
+    dayBaseLapses: baseLapses,
     skillId: o.skillId || tObj.skillId || (prev && prev.skillId) || ''
   };
   if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
@@ -65746,10 +65794,72 @@ function recordTaskSrsReview(taskId, opts){
     }
   }
   state.updatedAt = Date.now();
-  if(typeof localSaveState === 'function') localSaveState(state); else saveState(state);
+  if(typeof window !== 'undefined'){
+    window.__thermoCooldownMemo = null;
+    window.__stateRevision = (Number(window.__stateRevision) || 1) + 1;
+  }
+  saveState(state);
   return entry;
 }
 window.recordTaskSrsReview = recordTaskSrsReview;
+
+function syncSolvedTasksToSrs(){
+  ensureExtendedState();
+  if(typeof IDE_TASKS_BY_ID === 'undefined' || !IDE_TASKS_BY_ID) return false;
+  if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
+  const solvedMap = (typeof getIdeSolvedMap === 'function') ? getIdeSolvedMap() : {};
+  const solvedIds = new Set();
+  Object.keys(solvedMap).forEach(k => {
+    if(solvedMap[k] === 'solved' || solvedMap[k] === 'mastered') solvedIds.add(String(k));
+  });
+  if(Array.isArray(state.completedTasks)){
+    state.completedTasks.forEach(tid => {
+      if(tid !== null && tid !== undefined) solvedIds.add(String(tid));
+    });
+  }
+  if(solvedIds.size === 0) return false;
+
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+  const manualResetAt = Number(state.srsSolvedResetAt) || 0;
+  if(manualResetAt > 0 && manualResetAt >= resetAt) return false;
+
+  const today = dateIsoKey();
+  const freshTs = Math.max(Date.now(), resetAt + 1);
+  let changed = false;
+  solvedIds.forEach(tidStr => {
+    if(state.taskSrs[tidStr]) return;
+    const tid = Number(tidStr);
+    if(Number.isNaN(tid)) return;
+    const task = IDE_TASKS_BY_ID[tid];
+    if(!task) return;
+    state.taskSrs[tidStr] = {
+      interval: 1,
+      ease: 2.5,
+      reps: 0,
+      lapses: 0,
+      due: today,
+      lastReviewed: null,
+      lastPracticeReviewDate: null,
+      reviewedAt: freshTs,
+      lastOutcome: 'good',
+      neededHelp: false,
+      skillId: task.skillId || '',
+      syncedFromSolved: true
+    };
+    changed = true;
+  });
+
+  if(changed){
+    state.updatedAt = Date.now();
+    if(typeof window !== 'undefined'){
+      window.__thermoCooldownMemo = null;
+      window.__stateRevision = (Number(window.__stateRevision) || 1) + 1;
+    }
+    if(typeof localSaveState === 'function') localSaveState(state); else saveState(state);
+  }
+  return changed;
+}
+window.syncSolvedTasksToSrs = syncSolvedTasksToSrs;
 
 function getSkillFreshnessStatus(skillId){
   ensureExtendedState();
@@ -65850,6 +65960,7 @@ window.getSkillFreshnessStatus = getSkillFreshnessStatus;
 function collectDuePracticeTasksQueue(domainFilter, ignoreLimit){
   ensureExtendedState();
   if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
+  if(typeof syncSolvedTasksToSrs === 'function') syncSolvedTasksToSrs();
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   const dom = domainFilter || 'all';
@@ -65905,18 +66016,37 @@ function collectDuePracticeTasksQueue(domainFilter, ignoreLimit){
 window.collectDuePracticeTasksQueue = collectDuePracticeTasksQueue;
 
 function getPracticeSrsStats(domainFilter){
-  const allDue = collectDuePracticeTasksQueue(domainFilter || 'all', true);
-  const limitedDue = collectDuePracticeTasksQueue(domainFilter || 'all', false);
+  const dom = domainFilter || 'all';
+  const allDue = collectDuePracticeTasksQueue(dom, true);
+  const limitedDue = collectDuePracticeTasksQueue(dom, false);
+  const today = dateIsoKey();
   const srs = state.taskSrs || {};
   let neededHelpCount = 0;
   allDue.forEach(t => {
     const e = srs[String(t.id)];
     if(e && e.neededHelp) neededHelpCount++;
   });
+  let scheduledCount = 0;
+  let nextDueDate = null;
+  Object.keys(srs).forEach(tidStr => {
+    const entry = srs[tidStr];
+    const task = IDE_TASKS_BY_ID[Number(tidStr)];
+    if(!entry || !task) return;
+    if(!isTaskAllowedInSrsQueue(task, entry)) return;
+    if(dom !== 'all' && getTaskDomainKey(task) !== dom) return;
+    const isDue = !entry.due || String(entry.due) <= today || !!entry.neededHelp;
+    if(!isDue){
+      scheduledCount++;
+      const d = String(entry.due || '');
+      if(d && (!nextDueDate || d < nextDueDate)) nextDueDate = d;
+    }
+  });
   return {
     totalDue: allDue.length,
     availableToday: limitedDue.length,
     neededHelpCount: neededHelpCount,
+    scheduledCount: scheduledCount,
+    nextDueDate: nextDueDate,
     reviewedToday: getPracticeReviewedTodayCount(),
     dailyLimit: getPracticeDailyLimit()
   };
@@ -66772,6 +66902,27 @@ window.boostNoteCardsIntoSrsQueue = boostNoteCardsIntoSrsQueue;
 
 function viewPracticeReview(){
   ensureExtendedState();
+  if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
+    if(!practiceReviewState._tasksLoadingTriggered){
+      practiceReviewState._tasksLoadingTriggered = true;
+      ensureIdeTasksLoaded().then(() => {
+        practiceReviewState._tasksLoadingTriggered = false;
+        if(typeof renderNav === 'function') renderNav();
+        if(typeof render === 'function') render();
+      }).catch(() => {
+        practiceReviewState._tasksLoadingTriggered = false;
+      });
+    }
+    return `
+      <div class="prac-review-wrap">
+        <h1 class="prac-review-title">Практика по расписанию</h1>
+        <div class="prac-review-hairline"></div>
+        <div class="prac-review-card">
+          <p class="prac-review-card-p">Загружаем банк задач…</p>
+        </div>
+      </div>
+    `;
+  }
   if(practiceReviewState.active && practiceReviewState.queue.length > 0){
     const curTask = practiceReviewState.queue[practiceReviewState.idx];
     if(curTask){
@@ -66845,6 +66996,7 @@ function viewPracticeReview(){
       <p class="prac-review-card-p">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Оставшиеся задачи перенесены на следующий учебный день. Вы всегда можете выбрать новые задачи в основном банке.' : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию SRS.'}</p>
       <div class="prac-review-pills">
         <span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>
+        ${stats.scheduledCount > 0 ? `<span class="prac-review-pill">📅 В расписании: <b>${stats.scheduledCount}</b></span>` : ''}
         ${limitPill}
       </div>
       <a href="#/practice" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">Перейти к новым задачам</a>
@@ -69791,6 +69943,7 @@ function resetSrsQueueKeepHistory(opts){
   ensureExtendedState();
   const nowTs = Date.now();
   state.srsQueueResetAt = Math.max(nowTs, (Number(state.srsQueueResetAt) || 0) + 1);
+  state.srsSolvedResetAt = state.srsQueueResetAt;
   state.stage1Unit11CardsSeeded = true;
   state.stage1Unit11TasksSeeded = true;
   if(state.readingPositions && typeof state.readingPositions === 'object' && state.readingPositions.cards_hub){
@@ -89566,7 +89719,7 @@ function viewProPath(options){
   if(dueCardsCnt > 0) proSrsParts.push(`${dueCardsCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueCardsCnt, 'карточка', 'карточки', 'карточек') : 'карт.'}`);
   if(dueNotesCnt > 0) proSrsParts.push(`${dueNotesCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueNotesCnt, 'конспект', 'конспекта', 'конспектов') : 'консп.'}`);
   if(dueTasksCnt > 0) proSrsParts.push(`${dueTasksCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueTasksCnt, 'задача', 'задачи', 'задач') : 'зад.'}`);
-  const proSrsHref = dueCardsCnt > 0 ? '#/cards' : (dueNotesCnt > 0 ? '#/notes-review' : '#/practice');
+  const proSrsHref = dueCardsCnt > 0 ? '#/cards' : (dueNotesCnt > 0 ? '#/notes-review' : '#/practice-review');
   const proHybridSrsHTML = totalProSrsDue > 0 ? `
     <section class="ti-bento-srs" style="margin-bottom:14px;" aria-label="Очередь повторения СРС">
       <div>
@@ -97330,9 +97483,7 @@ document.addEventListener('click', async function(e){
         backBtn.removeAttribute('aria-hidden');
       }
 
-      setTimeout(function(){
-        try { newEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(_e){}
-      }, 50);
+      followNoteChunkScroll(newEl);
 
       return;
     }
@@ -98542,6 +98693,8 @@ document.addEventListener('click', async function(e){
 
         }
 
+        followNoteChunkScroll(newEl);
+
         return;
 
       }
@@ -98622,7 +98775,6 @@ document.addEventListener('click', async function(e){
 
         feedContainer.appendChild(newEl);
 
-        // Квант плавно проявляется in-place без паразитных автоскроллов (Zero-Jitter Invariant)
         // Нижние бусины показывают параграфы конспекта, поэтому при раскрытии кусочка не перерисовываются
 
         // Обновляем кнопку действия in-place без пересоздания DOM-узла
@@ -98697,6 +98849,8 @@ document.addEventListener('click', async function(e){
           xpPill.title = `Заработано за сутки: ${dayXpVal} XP`;
 
         }
+
+        followNoteChunkScroll(newEl);
 
         return;
 
@@ -100523,6 +100677,46 @@ function patchPySkillTheoryStepInPlace(){
 }
 window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
+function followNoteChunkScroll(el){
+  if(!el || typeof window === 'undefined' || typeof window.scrollBy !== 'function') return;
+  const runScroll = () => {
+    if(!el || !el.isConnected) return;
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const topPad = (window.innerWidth <= 640) ? 72 : 84;
+    let safeBottom = vh - 28;
+    let targetBottom = rect.bottom + 24;
+
+    const dock = document.querySelector('.srs-note-fixed-dock, .srs-action-dock, .sprint-actions-bar');
+    if(dock){
+      const dockStyle = window.getComputedStyle(dock);
+      const dockRect = dock.getBoundingClientRect();
+      if(dockStyle.position === 'fixed' && dockRect.height > 0){
+        safeBottom = Math.max(topPad + 80, Math.min(vh, dockRect.top) - 16);
+        targetBottom = rect.bottom + 16;
+      } else if(dockRect.height > 0 && dockRect.top >= rect.bottom - 8 && (dockRect.bottom - rect.top) <= (safeBottom - topPad)){
+        targetBottom = dockRect.bottom + 16;
+      }
+    }
+
+    if(targetBottom > safeBottom){
+      const needBottom = targetBottom - safeBottom;
+      const maxToKeepTop = Math.max(0, rect.top - topPad);
+      const delta = Math.min(needBottom, maxToKeepTop);
+      if(delta > 6){
+        const reduced = (typeof window.matchMedia === 'function') && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollBy({ top: Math.round(delta), behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+  };
+  if(typeof requestAnimationFrame === 'function'){
+    requestAnimationFrame(runScroll);
+  } else {
+    setTimeout(runScroll, 16);
+  }
+}
+window.followNoteChunkScroll = followNoteChunkScroll;
+
   if(e.target.closest('[data-py-flip-card]')){
     if(e.isTrusted && Date.now() < (window.__cardRateFlipGuardUntil || 0)){
       return;
@@ -101080,6 +101274,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
     }
 
+    if(typeof renderNav === 'function') renderNav();
     render();
 
     return;
@@ -101930,13 +102125,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         }
       }
 
-      requestAnimationFrame(() => {
-        const rect = newChunkEl.getBoundingClientRect();
-        const safeBottom = window.innerHeight - 132;
-        if(rect.bottom > safeBottom){
-          window.scrollBy({ top: Math.min(rect.bottom - safeBottom + 24, rect.top - 96), behavior: 'smooth' });
-        }
-      });
+      followNoteChunkScroll(newChunkEl);
     } else {
       render();
     }
@@ -102592,13 +102781,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
           }
         }
 
-        requestAnimationFrame(() => {
-          const rect = newChunkEl.getBoundingClientRect();
-          const safeBottom = window.innerHeight - 132;
-          if(rect.bottom > safeBottom){
-            window.scrollBy({ top: Math.min(rect.bottom - safeBottom + 24, rect.top - 96), behavior: 'smooth' });
-          }
-        });
+        followNoteChunkScroll(newChunkEl);
       } else {
         render();
       }
@@ -102676,10 +102859,15 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         fbTheoryIdx = (curStepNow && typeof curStepNow.theoryIdx === 'number') ? curStepNow.theoryIdx : -1;
       }
       if(res.passed){
+        if(typeof recordTaskSrsReview === 'function'){
+          recordTaskSrsReview(tid, { failedAttempts: techInterviewState._ideFailedAttempts || 0, usedHelp: false });
+        }
+        techInterviewState._ideFailedAttempts = 0;
         if(typeof setIdeTaskSolved === 'function') setIdeTaskSolved(tid, code);
         if(typeof awardXp === 'function') awardXp(25);
         if(typeof saveState === 'function') saveState(state);
         if(typeof playSound === 'function') playSound('success');
+        if(typeof renderNav === 'function') renderNav();
       } else {
         techInterviewState._ideFailedAttempts = (techInterviewState._ideFailedAttempts || 0) + 1;
         if(typeof playSound === 'function') playSound('error');
@@ -103370,6 +103558,10 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
       mockInterviewState.hintLevel = 0; // Scaffold Fading
 
+      if(typeof recordTaskSrsReview === 'function'){
+        recordTaskSrsReview(tid, { failedAttempts: 0, usedHelp: false });
+      }
+
       setIdeTaskSolved(tid, code);
 
       state.mockCompletedCount = (state.mockCompletedCount || 0) + 1;
@@ -103377,6 +103569,8 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
       awardXp(40);
 
       saveState(state);
+
+      if(typeof renderNav === 'function') renderNav();
 
     }
 
@@ -104472,6 +104666,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
     savePracticeHubPosState();
 
+    if(typeof renderNav === 'function') renderNav();
     render();
 
     return;
@@ -104560,6 +104755,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
     savePracticeHubPosState();
 
+    if(typeof renderNav === 'function') renderNav();
     render();
 
     return;
@@ -104594,6 +104790,7 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
     savePracticeHubPosState();
 
+    if(typeof renderNav === 'function') renderNav();
     render();
 
     return;
@@ -107127,6 +107324,7 @@ document.addEventListener('click', async function(e){
       } else if(practiceHubState){
         practiceHubState.lastSrsResult = entry;
       }
+      if(typeof renderNav === 'function') renderNav();
       if(typeof render === 'function') render();
     }
     return;
@@ -107152,6 +107350,7 @@ document.addEventListener('click', async function(e){
       practiceReviewState.failedAttempts = 0;
       practiceReviewState.usedHelp = false;
       practiceReviewState.lastSrsResult = null;
+      if(typeof renderNav === 'function') renderNav();
       if(typeof render === 'function') render();
     }
     return;
@@ -107180,7 +107379,8 @@ document.addEventListener('click', async function(e){
       const usedHelpFlag = !!(practiceReviewState.usedHelp || (practiceReviewState.hintLevel || 0) >= 2);
       practiceReviewState.lastSrsResult = recordTaskSrsReview(tid, {
         failedAttempts: practiceReviewState.failedAttempts || 0,
-        usedHelp: usedHelpFlag
+        usedHelp: usedHelpFlag,
+        fromPracticeReview: true
       });
       practiceReviewState.lastReviewedTaskId = tid;
       practiceReviewState.failedAttempts = 0;
@@ -107224,6 +107424,7 @@ document.addEventListener('click', async function(e){
       saveIdeDraft(tid, practiceReviewState.codeDraft);
       practiceReviewState.runStatus = null;
       practiceReviewState.runOutput = '';
+      if(typeof renderNav === 'function') renderNav();
       if(typeof render === 'function') render();
     }
     return;
