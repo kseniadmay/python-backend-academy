@@ -4645,12 +4645,259 @@
     font-family: var(--font-m, monospace);
     font-size: 0.78rem;
     color: #cbd5e1;
-    max-height: 150px;
+    max-height: 290px;
     overflow-y: auto;
     line-height: 1.5;
   }
   [data-theme="light"] .vscode-mini-drawer .drawer-body-panel {
     color: #334155;
+  }
+  .ide-case-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 6px 0 8px;
+  }
+  .ide-case-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    line-height: 1.42;
+    word-break: break-word;
+  }
+  .ide-case-row--pass {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    color: #a7f3d0;
+  }
+  html:not([data-theme="dark"]) .ide-case-row--pass,
+  html[data-theme="light"] .ide-case-row--pass {
+    background: rgba(124, 58, 237, 0.06);
+    border-color: rgba(124, 58, 237, 0.2);
+    color: #4c1d95;
+  }
+  .ide-case-ico {
+    flex: none;
+    font-weight: 800;
+  }
+  .ide-case-expr {
+    color: #e2e8f0;
+    font-weight: 500;
+  }
+  html:not([data-theme="dark"]) .ide-case-expr,
+  html[data-theme="light"] .ide-case-expr {
+    color: #0f172a;
+  }
+  .ide-case-arrow {
+    opacity: 0.55;
+    margin: 0 3px;
+  }
+  .ide-case-val {
+    color: #6ee7b7;
+    font-weight: 600;
+  }
+  html:not([data-theme="dark"]) .ide-case-val,
+  html[data-theme="light"] .ide-case-val {
+    color: #5b21b6;
+  }
+  .ide-fail-card {
+    border-radius: 10px;
+    border: 1px solid rgba(244, 63, 94, 0.34);
+    border-left: 3px solid #f43f5e;
+    background: rgba(136, 19, 55, 0.18);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--font-d, 'Onest', sans-serif);
+  }
+  html:not([data-theme="dark"]) .ide-fail-card,
+  html[data-theme="light"] .ide-fail-card {
+    background: rgba(225, 29, 72, 0.06);
+    border-color: rgba(225, 29, 72, 0.28);
+    border-left-color: #e11d48;
+  }
+  .ide-fail-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    color: #fda4af;
+  }
+  html:not([data-theme="dark"]) .ide-fail-head,
+  html[data-theme="light"] .ide-fail-head {
+    color: #9f1239;
+  }
+  .ide-fail-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: var(--font-m, monospace);
+    font-size: 0.70rem;
+    font-weight: 700;
+    background: rgba(244, 63, 94, 0.2);
+    color: #fecdd3;
+  }
+  html:not([data-theme="dark"]) .ide-fail-badge,
+  html[data-theme="light"] .ide-fail-badge {
+    background: rgba(225, 29, 72, 0.12);
+    color: #9f1239;
+  }
+  .ide-fail-diag {
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--ink, #f8fafc);
+    font-weight: 500;
+  }
+  .ide-fail-ctx {
+    font-family: var(--font-m, monospace);
+    font-size: 0.75rem;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    word-break: break-word;
+  }
+  html:not([data-theme="dark"]) .ide-fail-ctx,
+  html[data-theme="light"] .ide-fail-ctx {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+  }
+  .ide-fail-ctx-label {
+    font-family: var(--font-d, 'Onest', sans-serif);
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--ink-muted, #94a3b8);
+    margin-right: 6px;
+  }
+  .ide-fail-code {
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-m, monospace);
+    font-size: 0.75rem;
+    color: #f8fafc;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  html:not([data-theme="dark"]) .ide-fail-code,
+  html[data-theme="light"] .ide-fail-code {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+  }
+  .ide-fail-raw {
+    font-family: var(--font-m, monospace);
+    font-size: 0.71rem;
+    color: var(--ink-muted, #94a3b8);
+    word-break: break-word;
+  }
+  .ide-diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .ide-diff-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ide-diff-col {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-family: var(--font-m, monospace);
+    font-size: 0.76rem;
+    min-width: 0;
+  }
+  .ide-diff-col--user {
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.34);
+    border-left: 3px solid #f43f5e;
+    color: #fecdd3;
+  }
+  html:not([data-theme="dark"]) .ide-diff-col--user,
+  html[data-theme="light"] .ide-diff-col--user {
+    background: rgba(225, 29, 72, 0.07);
+    border-color: rgba(225, 29, 72, 0.28);
+    border-left-color: #e11d48;
+    color: #881337;
+  }
+  .ide-diff-col--exp {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    border-left: 3px solid #10b981;
+    color: #a7f3d0;
+  }
+  html:not([data-theme="dark"]) .ide-diff-col--exp,
+  html[data-theme="light"] .ide-diff-col--exp {
+    background: rgba(124, 58, 237, 0.08);
+    border-color: rgba(124, 58, 237, 0.28);
+    border-left-color: #7c3aed;
+    color: #4c1d95;
+  }
+  .ide-diff-k {
+    font-family: var(--font-d, 'Onest', sans-serif);
+    font-size: 0.68rem;
+    font-weight: 700;
+    opacity: 0.88;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ide-diff-type {
+    font-family: var(--font-m, monospace);
+    font-size: 0.66rem;
+    opacity: 0.78;
+    font-weight: 600;
+  }
+  .ide-diff-v {
+    display: block;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .ide-stdout-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  html:not([data-theme="dark"]) .ide-stdout-box,
+  html[data-theme="light"] .ide-stdout-box {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.1);
+  }
+  .ide-stdout-k {
+    font-family: var(--font-d, 'Onest', sans-serif);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink-muted, #94a3b8);
+    margin-bottom: 3px;
+  }
+  .ide-stdout-box pre {
+    margin: 0;
+    font-family: var(--font-m, monospace);
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    color: var(--ink-soft, #cbd5e1);
+  }
+  .task-io-note {
+    font-family: var(--font-d, 'Onest', sans-serif);
+    font-size: 0.72rem;
+    color: var(--ink-muted, #94a3b8);
+    margin-bottom: 2px;
   }
   .vscode-mini-drawer.is-collapsed .drawer-body-panel {
     display: none !important;
@@ -61224,7 +61471,7 @@ async function getFastPythonRunner(opts){
 
         window.pba_result_bridge = {};
 
-        const wrapped = BRYTHON_PRELUDE + `\nimport sys, io as _io\nfrom browser import window as _bw\nclass _PBAOut:\n    def write(self, s):\n        if s is not None:\n            _bw.pba_stdout_cb(str(s))\n    def flush(self): pass\nclass _PBAErr:\n    def write(self, s):\n        if s is not None:\n            _bw.pba_stderr_cb(str(s))\n    def flush(self): pass\nsys.stdout = _PBAOut()\nsys.stderr = _PBAErr()\n` + src + `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\nexcept Exception:\n    pass\n`;
+        const wrapped = BRYTHON_PRELUDE + `\nimport sys, io as _io\nfrom browser import window as _bw\nclass _PBAOut:\n    def write(self, s):\n        if s is not None:\n            _bw.pba_stdout_cb(str(s))\n    def flush(self): pass\nclass _PBAErr:\n    def write(self, s):\n        if s is not None:\n            _bw.pba_stderr_cb(str(s))\n    def flush(self): pass\nsys.stdout = _PBAOut()\nsys.stderr = _PBAErr()\n` + src + `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\n    _bw.pba_result_bridge.rep = str(__report_json__) if '__report_json__' in globals() else ''\nexcept Exception:\n    pass\n`;
 
         window.__BRYTHON__.runPythonSource(wrapped, '__main_' + Math.random().toString(36).slice(2));
 
@@ -61232,7 +61479,9 @@ async function getFastPythonRunner(opts){
 
           __result__: window.pba_result_bridge.res,
 
-          __message__: window.pba_result_bridge.msg || ''
+          __message__: window.pba_result_bridge.msg || '',
+
+          __report_json__: window.pba_result_bridge.rep || ''
 
         };
 
@@ -64132,25 +64381,11 @@ function buildTaskSpecDetails(tObj){
 
   if(!tObj) return { ioCard: '', quickTokens: [] };
 
-  if(Array.isArray(tObj.examples) && tObj.examples.length > 0){
-    const exRowsHtml = tObj.examples.map(ex => {
-      const setupStr = String(ex.setup || '').trim();
-      const inStr = String(ex.input || '').trim();
-      const outStr = String(ex.output || '').trim();
-      const inLabel = ex.kind === 'sql' ? 'Запрос' : (ex.kind === 'var' ? 'Проверка' : 'Вызов');
-      return `
-        <div class="task-io-item">
-          ${setupStr ? `<div class="task-io-line task-io-setup"><span class="task-io-tag">Дано</span><code>${escapeHtmlStr(setupStr)}</code></div>` : ''}
-          <div class="task-io-line task-io-in"><span class="task-io-tag">${inLabel}</span><code>${escapeHtmlStr(inStr)}</code></div>
-          <div class="task-io-line task-io-out"><span class="task-io-tag">Ожидание</span><code>${escapeHtmlStr(outStr)}</code></div>
-        </div>`;
-    }).join('');
-    const exCard = `
-      <div class="task-io-examples" role="region" aria-label="Примеры входа и выхода">
-        <div class="task-io-header">Примеры входа и выхода</div>
-        <div class="task-io-list">${exRowsHtml}</div>
-      </div>`;
-    return { ioCard: exCard, quickTokens: [], sliceVisual: '' };
+  const canonicalEx = (typeof buildCanonicalExamplesHTML === 'function')
+    ? buildCanonicalExamplesHTML(tObj, String(tObj.desc || ''))
+    : '';
+  if(canonicalEx){
+    return { ioCard: canonicalEx, quickTokens: [], sliceVisual: '' };
   }
 
 
@@ -65174,6 +65409,85 @@ function findOwnerNoteForTask(tid, sk){
    ========================================================================= */
 
 function buildSocraticDiffHTML(rawOutput){
+  const runReport = arguments.length > 1 ? arguments[1] : null;
+  const rep = runReport || (window.__ideRunReportsByOutput && rawOutput ? window.__ideRunReportsByOutput[String(rawOutput).trim()] : null) || null;
+  if(rep && rep.error){
+    const er = rep.error;
+    const passedCases = Array.isArray(rep.cases) ? rep.cases.filter(c => c && c.status === 'pass') : [];
+    const passedHtml = passedCases.length > 0
+      ? `<div class="ide-case-list">${passedCases.slice(0, 4).map(c => {
+          const valPart = (c.op === 'bool') ? '' : `<span class="ide-case-arrow">→</span><span class="ide-case-val">${escapeHtmlStr(c.actual || c.expected || '')}</span>`;
+          return `<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${escapeHtmlStr(c.expr || 'Проверка')}</span>${valPart}</span></div>`;
+        }).join('')}</div>`
+      : '';
+
+    let cardInner = '';
+    if(er.phase === 'assert'){
+      const isStruct = !!er.structural;
+      const diagText = er.diagnosis || er.rawMsg || 'Результат не совпал с ожидаемым.';
+      const exprRow = (!isStruct && er.expr)
+        ? `<div class="ide-fail-ctx"><span class="ide-fail-ctx-label">Проверка:</span>${escapeHtmlStr(er.expr)}</div>`
+        : '';
+      let diffHtml = '';
+      if(!isStruct && er.op && er.op !== 'bool'){
+        const typeMismatch = (er.actualType && er.expectedType && er.actualType !== er.expectedType && !(er.op === 'in' || er.op === 'not in'));
+        const userLabel = (er.op === 'in' || er.op === 'not in') ? '− Ваш результат' : '− Ваш результат';
+        const expLabel = er.op === 'in' ? '+ Должно содержать' : (er.op === 'not in' ? '+ Не должно содержать' : '+ Ожидалось');
+        const userVal = (er.op === 'in' || er.op === 'not in') ? (er.expected || '') : (er.actual || '');
+        const expVal = (er.op === 'in' || er.op === 'not in') ? (er.actual || '') : (er.expected || '');
+        const uTypeBadge = typeMismatch ? `<span class="ide-diff-type">${escapeHtmlStr(er.actualType)}</span>` : '';
+        const eTypeBadge = typeMismatch ? `<span class="ide-diff-type">${escapeHtmlStr(er.expectedType)}</span>` : '';
+        diffHtml = `
+          <div class="ide-diff-grid">
+            <div class="ide-diff-col ide-diff-col--user">
+              <div class="ide-diff-k"><span>${userLabel}</span>${uTypeBadge}</div>
+              <code class="ide-diff-v">${escapeHtmlStr(userVal)}</code>
+            </div>
+            <div class="ide-diff-col ide-diff-col--exp">
+              <div class="ide-diff-k"><span>${expLabel}</span>${eTypeBadge}</div>
+              <code class="ide-diff-v">${escapeHtmlStr(expVal)}</code>
+            </div>
+          </div>`;
+      }
+      cardInner = `
+        <div class="ide-fail-head">
+          <span class="ide-fail-badge">${isStruct ? 'Структура решения' : 'Тест не пройден'}</span>
+        </div>
+        <div class="ide-fail-diag">${escapeHtmlStr(diagText)}</div>
+        ${exprRow}
+        ${diffHtml}
+      `;
+    } else {
+      const lineBadge = er.lineno ? ` · строка ${er.lineno}` : '';
+      const testRow = er.testLine
+        ? `<div class="ide-fail-ctx"><span class="ide-fail-ctx-label">При проверке:</span>${escapeHtmlStr(er.testLine)}</div>`
+        : '';
+      let codeSnippet = '';
+      if(er.codeLine){
+        const lnPrefix = er.lineno ? `${String(er.lineno).padStart(2, ' ')} | ` : '   | ';
+        let caretLine = '';
+        if(er.col && er.col > 0){
+          caretLine = '\n' + ' '.repeat(lnPrefix.length + Math.max(0, er.col - 1)) + '^';
+        }
+        codeSnippet = `<pre class="ide-fail-code">${escapeHtmlStr(lnPrefix + er.codeLine + caretLine)}</pre>`;
+      }
+      const showRaw = er.rawMsg && er.rawMsg !== er.diagnosis && !String(er.diagnosis || '').includes(er.rawMsg);
+      cardInner = `
+        <div class="ide-fail-head">
+          <span class="ide-fail-badge">${escapeHtmlStr((er.excType || 'Ошибка') + lineBadge)}</span>
+        </div>
+        <div class="ide-fail-diag">${escapeHtmlStr(er.diagnosis || er.rawMsg || 'Ошибка выполнения кода.')}</div>
+        ${testRow}
+        ${codeSnippet}
+        ${showRaw ? `<div class="ide-fail-raw">${escapeHtmlStr(er.excType + ': ' + er.rawMsg)}</div>` : ''}
+      `;
+    }
+    const stdoutHtml = rep.stdout
+      ? `<div class="ide-stdout-box"><div class="ide-stdout-k">Вывод print()</div><pre>${escapeHtmlStr(rep.stdout)}</pre></div>`
+      : '';
+    return `${passedHtml}<div class="ide-fail-card">${cardInner}</div>${stdoutHtml}`;
+  }
+
   if(!rawOutput) return '';
   const str = String(rawOutput);
   const assertMatch = str.match(/assert\s+(.+?)\s*==\s*([^\n,]+)/);
@@ -65181,19 +65495,19 @@ function buildSocraticDiffHTML(rawOutput){
     const userVal = assertMatch[1].trim();
     const expVal = assertMatch[2].trim();
     return `
-      <div class="mini-diff-box" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;font-size:0.78rem;">
-        <div class="m-diff-user" style="background:rgba(244,63,94,0.10);border:1px solid rgba(244,63,94,0.32);padding:8px 10px;border-radius:8px;color:${isLightThemeActive() ? '#9f1239' : '#fca5a5'};">
-          <div style="font-size:0.68rem;opacity:0.85;margin-bottom:2px;font-weight:700;">− ВАШ ВЫВОД:</div>
-          <code style="word-break:break-all;">${escapeHtmlStr(userVal)}</code>
+      <div class="ide-diff-grid" style="margin-top:6px;">
+        <div class="ide-diff-col ide-diff-col--user">
+          <div class="ide-diff-k"><span>− Ваш результат</span></div>
+          <code class="ide-diff-v">${escapeHtmlStr(userVal)}</code>
         </div>
-        <div class="m-diff-expected" style="background:${isLightThemeActive() ? 'rgba(124,58,237,0.10)' : 'rgba(16,185,129,0.12)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.3)'};padding:8px 10px;border-radius:8px;color:${isLightThemeActive() ? '#5b21b6' : '#6ee7b7'};">
-          <div style="font-size:0.68rem;opacity:0.8;margin-bottom:2px;font-weight:700;">+ ОЖИДАЛОСЬ:</div>
-          <code style="word-break:break-all;">${escapeHtmlStr(expVal)}</code>
+        <div class="ide-diff-col ide-diff-col--exp">
+          <div class="ide-diff-k"><span>+ Ожидалось</span></div>
+          <code class="ide-diff-v">${escapeHtmlStr(expVal)}</code>
         </div>
       </div>
     `;
   }
-  return `<pre style="margin-top:6px;font-size:0.78rem;white-space:pre-wrap;color:#fca5a5;background:rgba(244,63,94,0.08);padding:8px 10px;border-radius:8px;">${escapeHtmlStr(str)}</pre>`;
+  return `<div class="ide-fail-card"><div class="ide-fail-diag" style="white-space:pre-wrap;font-family:var(--font-m, monospace);font-size:0.78rem;">${escapeHtmlStr(str)}</div></div>`;
 }
 
 // === Phase 1.2: Practical SRS, 2-Fail Note Loop & Skill Freshness ===
@@ -65420,14 +65734,16 @@ function recordTaskSrsReview(taskId, opts){
   };
   if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
   state.taskSrs[tidStr] = entry;
-  if((outcome === 'again' || outcome === 'hard' || usedHelp || failedAttempts >= 2) && typeof syncNoteSrsFromTaskFailure === 'function'){
-    try {
-      syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
-    } catch(_e){}
-  } else if((outcome === 'good' || outcome === 'easy') && !usedHelp && failedAttempts === 0 && typeof healNoteSrsFromTaskSuccess === 'function'){
-    try {
-      healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
-    } catch(_e){}
+  if(o.explicitRating){
+    if((outcome === 'again' || outcome === 'hard') && typeof syncNoteSrsFromTaskFailure === 'function'){
+      try {
+        syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
+      } catch(_e){}
+    } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
+      try {
+        healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
+      } catch(_e){}
+    }
   }
   state.updatedAt = Date.now();
   if(typeof localSaveState === 'function') localSaveState(state); else saveState(state);
@@ -66572,22 +66888,38 @@ function buildZenTerminalDrawerHTML(opts){
     ? (isLight ? '#5b21b6' : '#34d399')
     : (runStatus === 'fail' ? (isLight ? '#be123c' : '#fb7185') : 'inherit');
 
+  const cachedRep = opts.runReport
+    || (window.__ideRunReportsByOutput && runOutput ? window.__ideRunReportsByOutput[runOutput.trim()] : null)
+    || (runStatus === 'pass' && window.__ideRunReportsByOutput ? window.__ideRunReportsByOutput['__PASS__'] : null)
+    || null;
+
   let drawerBody = '';
   if(drawerTab === 'stdout'){
-    drawerBody = `<pre style="margin:0;font-family:var(--font-m, monospace);font-size:0.78rem;white-space:pre-wrap;color:inherit;">${escapeHtmlStr(runOutput || '[Python 3.12 Sandboxed Session]\n>>> Готов к запуску кода.')}</pre>`;
+    const termText = (cachedRep && cachedRep.stdout)
+      ? cachedRep.stdout
+      : (runOutput || '[Python 3.12 Sandboxed Session]\n>>> Вывод print() появится здесь после запуска.');
+    drawerBody = `<pre style="margin:0;font-family:var(--font-m, monospace);font-size:0.78rem;white-space:pre-wrap;color:inherit;">${escapeHtmlStr(termText)}</pre>`;
   } else if(runStatus === 'running'){
     drawerBody = `<div class="test-running-shimmer" style="color:var(--amber);font-size:0.80rem;">⚡ Выполняю проверки в песочнице…</div>`;
   } else if(runStatus === 'pass'){
+    const passCases = (cachedRep && cachedRep.passed && Array.isArray(cachedRep.cases)) ? cachedRep.cases.filter(c => c && c.status === 'pass') : [];
+    const casesListHtml = passCases.length > 0
+      ? `<div class="ide-case-list">${passCases.slice(0, 5).map(c => {
+          const valPart = (c.op === 'bool') ? '' : `<span class="ide-case-arrow">→</span><span class="ide-case-val">${escapeHtmlStr(c.actual || c.expected || '')}</span>`;
+          return `<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${escapeHtmlStr(c.expr || 'Проверка')}</span>${valPart}</span></div>`;
+        }).join('')}</div>`
+      : '';
+    const countLabel = passCases.length > 0 ? ` (${passCases.length} из ${passCases.length})` : '';
     drawerBody = opts.passHTML || `
-      <div style="color:${isLight ? '#5b21b6' : '#34d399'};font-weight:700;">✓ Все тесты пройдены чисто!</div>
+      <div style="color:${isLight ? '#5b21b6' : '#34d399'};font-weight:700;">✓ Все тесты пройдены${countLabel}</div>
       <div style="font-size:0.74rem;opacity:0.85;margin-top:2px;">${opts.passSubtitle || 'Задание успешно решено и закреплено.'}</div>
+      ${casesListHtml}
       ${opts.passExtraHTML || ''}
     `;
   } else if(runStatus === 'fail'){
     drawerBody = opts.failHTML || `
-      <div style="color:${isLight ? '#be123c' : '#fb7185'};font-weight:700;margin-bottom:4px;">✗ Ошибка выполнения или неверный результат:</div>
-      ${typeof buildSocraticDiffHTML === 'function' ? buildSocraticDiffHTML(runOutput) : `<pre style="margin:0;white-space:pre-wrap;">${escapeHtmlStr(runOutput || 'AssertionError')}</pre>`}
-      ${opts.failExtraHTML !== undefined ? opts.failExtraHTML : `<div style="margin-top:8px;font-size:0.74rem;color:var(--amber);display:flex;align-items:center;gap:6px;"><span>💡</span> <span>Нужна помощь? Раскройте Наставника Сократа слева.</span></div>`}
+      ${typeof buildSocraticDiffHTML === 'function' ? buildSocraticDiffHTML(runOutput, cachedRep) : `<pre style="margin:0;white-space:pre-wrap;">${escapeHtmlStr(runOutput || 'Ошибка проверки')}</pre>`}
+      ${opts.failExtraHTML !== undefined ? opts.failExtraHTML : `<div style="margin-top:8px;font-size:0.74rem;color:var(--amber);display:flex;align-items:center;gap:6px;"><span>💡</span> <span>Нужна подсказка? Нажмите иконку лампочки рядом с условием.</span></div>`}
     `;
   } else {
     drawerBody = `<div style="color:var(--ink-muted);font-size:0.78rem;">Готов к проверке. Нажмите «Проверить решение» или Ctrl+Enter.</div>`;
@@ -66628,14 +66960,28 @@ function buildSocraticHintsListHTML(hints, hintLevel, opts){
 function buildCanonicalExamplesHTML(task, descHTML){
   if(!task || !Array.isArray(task.examples) || task.examples.length === 0) return '';
   if(/io-flow-block/i.test(String(descHTML || ''))) return '';
-  const rowsHTML = task.examples.slice(0, 2).map(ex => {
-    const inp = ex.input !== undefined ? String(ex.input) : (ex.in !== undefined ? String(ex.in) : '');
-    const out = ex.output !== undefined ? String(ex.output) : (ex.out !== undefined ? String(ex.out) : '');
-    if(!inp && !out) return '';
-    const fmtIo = v => escapeHtmlStr(v).replace(/;\s+(?=[A-Za-z_])/g, '\n').replace(/\r?\n/g, '<br>');
-    return `${inp ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Вход:</span><span class="ti-ide-io-v">${fmtIo(inp)}</span></div>` : ''}${out ? `<div class="ti-ide-io-row"><span class="ti-ide-io-k">Ожидается:</span><span class="ti-ide-io-v ti-ide-io-v--out">${fmtIo(out)}</span></div>` : ''}`;
-  }).join('');
-  return rowsHTML ? `<div class="ti-ide-io-block">${rowsHTML}</div>` : '';
+  const items = task.examples.slice(0, 3).map(ex => {
+    const setupStr = String(ex.setup || '').trim();
+    const inStr = String(ex.input !== undefined ? ex.input : (ex.in !== undefined ? ex.in : '')).trim();
+    const outStr = String(ex.output !== undefined ? ex.output : (ex.out !== undefined ? ex.out : '')).trim();
+    const noteStr = String(ex.note || '').trim();
+    if(!inStr && !outStr) return '';
+    const inLabel = ex.kind === 'sql' ? 'Запрос' : (ex.kind === 'var' ? 'Проверка' : 'Вызов');
+    const outLabel = ex.kind === 'error' ? 'Ошибка' : 'Результат';
+    return `
+      <div class="task-io-item">
+        ${noteStr ? `<div class="task-io-note">${escapeHtmlStr(noteStr)}</div>` : ''}
+        ${setupStr ? `<div class="task-io-line task-io-setup"><span class="task-io-tag">Дано</span><code>${escapeHtmlStr(setupStr)}</code></div>` : ''}
+        ${inStr ? `<div class="task-io-line task-io-in"><span class="task-io-tag">${inLabel}</span><code>${escapeHtmlStr(inStr)}</code></div>` : ''}
+        ${outStr ? `<div class="task-io-line task-io-out"><span class="task-io-tag">${outLabel}</span><code>${escapeHtmlStr(outStr)}</code></div>` : ''}
+      </div>`;
+  }).filter(Boolean).join('');
+  if(!items) return '';
+  return `
+    <div class="task-io-examples" role="region" aria-label="Примеры входа и выхода">
+      <div class="task-io-header">Примеры входа и выхода</div>
+      <div class="task-io-list">${items}</div>
+    </div>`;
 }
 
 function buildZenEditorTopbarHTML(opts){
@@ -68574,12 +68920,392 @@ _t_src = _json.loads(${tJsonLit})
 
 __result__ = False
 
-__message__ = ""
+__message__ = ''
+
+__report_json__ = ''
+
+import ast as _ast_mod, re as _re_mod
+
+class _IdeCaseError(AssertionError):
+    pass
+
+def _ide_safe_repr(val, max_len=140):
+    try:
+        r = repr(val)
+    except Exception:
+        r = '<' + type(val).__name__ + '>'
+    if len(r) > max_len:
+        r = r[:max_len - 1] + '…'
+    return r
+
+def _ide_src_segment(lines, node):
+    try:
+        ln = getattr(node, 'lineno', None)
+        col = getattr(node, 'col_offset', None)
+        end_ln = getattr(node, 'end_lineno', ln)
+        end_col = getattr(node, 'end_col_offset', None)
+        if ln is None or ln < 1 or ln > len(lines):
+            return ''
+        if end_ln is None or end_ln < ln or end_ln > len(lines):
+            end_ln = ln
+        if ln == end_ln:
+            line = lines[ln - 1]
+            s = col if col is not None else 0
+            e = end_col if end_col is not None else len(line)
+            return line[s:e].strip()
+        parts = [lines[ln - 1][col or 0:]]
+        for mid in range(ln, end_ln - 1):
+            parts.append(lines[mid])
+        last = lines[end_ln - 1]
+        parts.append(last[:end_col] if end_col is not None else last)
+        return ' '.join(p.strip() for p in parts if p.strip())
+    except Exception:
+        return ''
+
+def _ide_is_structural_expr(src):
+    if not src:
+        return True
+    s = src.strip()
+    markers = (
+        'in globals()', 'callable(', 'isinstance(', 'hasattr(',
+        '_ast.', '__USER_CODE__', '_fn_nodes', '_cl_def_', '_cl_nodes',
+        '_t_list', 'isinstance(n,', 'len([l for l in', 'issubclass('
+    )
+    return any(m in s for m in markers)
+
+def _ide_clean_expr_label(src):
+    if not src:
+        return ''
+    s = src.strip()
+    if s.startswith('assert '):
+        s = s[7:].strip()
+    if len(s) > 120:
+        s = s[:119] + '…'
+    return s
+
+def _ide_diagnose_mismatch(actual, expected, op_sym, custom_msg):
+    if custom_msg:
+        return str(custom_msg)
+    if op_sym in ('==', 'is'):
+        if actual is None and expected is not None:
+            return 'Функция вернула None – проверьте, есть ли return с нужным значением.'
+        if type(actual) is not type(expected):
+            num_pair = (isinstance(actual, (int, float)) and isinstance(expected, (int, float)) and not isinstance(actual, bool) and not isinstance(expected, bool))
+            if not num_pair:
+                return 'Не совпал тип результата: вернулось ' + type(actual).__name__ + ', а ожидалось ' + type(expected).__name__ + '.'
+        if isinstance(actual, str) and isinstance(expected, str):
+            if actual.strip() == expected.strip():
+                return 'Строки отличаются лишними пробелами или переносами по краям.'
+            if actual.lower() == expected.lower():
+                return 'Строки отличаются только регистром букв.'
+        if isinstance(actual, list) and isinstance(expected, list):
+            if len(actual) != len(expected):
+                return 'Длина списка не совпала: получено ' + str(len(actual)) + ' элем., ожидалось ' + str(len(expected)) + '.'
+            try:
+                if sorted(actual) == sorted(expected):
+                    return 'Элементы верные, но нарушен их порядок.'
+            except Exception:
+                pass
+        return 'Результат не совпал с ожидаемым.'
+    if op_sym == 'in':
+        return 'В полученном значении не найден ожидаемый фрагмент ' + _ide_safe_repr(actual, 60) + '.'
+    if op_sym == 'not in':
+        return 'В значении не должно быть элемента ' + _ide_safe_repr(actual, 60) + '.'
+    if op_sym == 'is not':
+        return 'Ожидался новый независимый объект в памяти, а вернулась ссылка на исходный.'
+    if op_sym == '!=':
+        return 'Значения не должны быть равны.'
+    return 'Проверка условия (' + op_sym + ') не прошла.'
+
+def _ide_translate_exception(exc, phase, user_lines, test_lines):
+    et = type(exc).__name__
+    raw = str(exc) or ''
+    u_lineno = None
+    u_col = None
+    u_code_line = ''
+    t_code_line = ''
+    if isinstance(exc, SyntaxError):
+        u_lineno = getattr(exc, 'lineno', None)
+        u_col = getattr(exc, 'offset', None)
+        if u_lineno and 1 <= u_lineno <= len(user_lines):
+            u_code_line = user_lines[u_lineno - 1]
+    else:
+        tb = getattr(exc, '__traceback__', None)
+        while tb is not None:
+            fn = tb.tb_frame.f_code.co_filename
+            ln = tb.tb_lineno
+            if fn == '<solution.py>':
+                u_lineno = ln
+                if 1 <= ln <= len(user_lines):
+                    u_code_line = user_lines[ln - 1]
+            elif fn == '<tests>':
+                if 1 <= ln <= len(test_lines):
+                    t_code_line = test_lines[ln - 1].strip()
+            tb = tb.tb_next
+    diag = raw
+    if et == 'IndentationError':
+        diag = 'Сбит отступ – проверьте пробелы в начале строки (стандарт Python – 4 пробела).'
+    elif et == 'TabError':
+        diag = 'Смешаны табуляция и пробелы в отступах – замените табы на 4 пробела.'
+    elif et == 'SyntaxError':
+        if 'expected' in raw or 'invalid syntax' in raw:
+            diag = 'Синтаксическая ошибка – проверьте двоеточие в конце if/for/def/class, закрытые скобки и кавычки.'
+        else:
+            diag = 'Синтаксическая ошибка: ' + raw
+    elif et == 'NameError':
+        m = _re_mod.search(r"name '([^']+)' is not defined", raw)
+        if m:
+            diag = "Имя '" + m.group(1) + "' не определено – проверьте опечатку, порядок объявления или нужный import."
+        else:
+            diag = 'Использовано необъявленное имя: ' + raw
+    elif et == 'UnboundLocalError':
+        diag = 'Локальная переменная читается до присваивания – проверьте начальное значение или nonlocal/global.'
+    elif et == 'TypeError':
+        if 'NoneType' in raw and 'subscriptable' in raw:
+            diag = 'Попытка взять элемент по индексу или ключу у None – возможно, предыдущий вызов вернул None.'
+        elif 'NoneType' in raw and 'iterable' in raw:
+            diag = 'Попытка пройти циклом по None вместо списка, строки или словаря.'
+        elif 'positional argument' in raw or 'unexpected keyword argument' in raw or 'missing' in raw:
+            diag = 'Не совпали аргументы функции с сигнатурой из условия: ' + raw
+        elif 'unsupported operand' in raw:
+            diag = 'Несовместимые типы в операции (например, число и строка): ' + raw
+        else:
+            diag = 'Ошибка типов: ' + raw
+    elif et == 'IndexError':
+        diag = 'Выход за границы списка или строки – проверьте пустой ввод и индекс последнего элемента (len - 1).'
+    elif et == 'KeyError':
+        diag = 'Ключ ' + raw + ' не найден в словаре – для безопасного чтения используйте .get(key, default).'
+    elif et == 'AttributeError':
+        if 'NoneType' in raw:
+            diag = 'Обращение к методу или атрибуту у None – проверьте, что объект создан и возвращён.'
+        else:
+            diag = 'У объекта нет такого метода или атрибута: ' + raw
+    elif et == 'ValueError':
+        diag = 'Некорректное значение аргумента: ' + raw
+    elif et == 'ZeroDivisionError':
+        diag = 'Деление на ноль – обработайте случай, когда делитель равен 0.'
+    elif et == 'RecursionError':
+        diag = 'Бесконечная рекурсия – проверьте базовый случай выхода из функции.'
+    elif et in ('ImportError', 'ModuleNotFoundError'):
+        diag = 'Не удалось импортировать модуль: ' + raw
+    elif et == 'TimeoutError':
+        diag = 'Код выполнялся слишком долго – проверьте, нет ли бесконечного цикла while.'
+    clean_t_line = _ide_clean_expr_label(t_code_line) if (t_code_line and not _ide_is_structural_expr(t_code_line)) else ''
+    return {
+        'phase': phase,
+        'excType': et,
+        'rawMsg': raw,
+        'diagnosis': diag,
+        'lineno': u_lineno,
+        'col': u_col,
+        'codeLine': u_code_line,
+        'testLine': clean_t_line
+    }
+
+def _ide_ast_col_to_char(line, col, uses_bytes):
+    if col is None:
+        return len(line)
+    if not uses_bytes:
+        return min(len(line), max(0, col))
+    try:
+        return len(line.encode('utf-8')[:col].decode('utf-8', 'ignore'))
+    except Exception:
+        return min(len(line), max(0, col))
+
+def _ide_src_segment_ex(raw_lines, line_starts, node, uses_bytes):
+    try:
+        ln = getattr(node, 'lineno', None)
+        col = getattr(node, 'col_offset', None)
+        end_ln = getattr(node, 'end_lineno', ln)
+        end_col = getattr(node, 'end_col_offset', None)
+        if ln is None or ln < 1 or ln > len(raw_lines):
+            return '', -1, -1
+        if end_ln is None or end_ln < ln or end_ln > len(raw_lines):
+            end_ln = ln
+        c1 = _ide_ast_col_to_char(raw_lines[ln - 1], col if col is not None else 0, uses_bytes)
+        c2 = _ide_ast_col_to_char(raw_lines[end_ln - 1], end_col, uses_bytes)
+        s_off = line_starts[ln - 1] + c1
+        e_off = line_starts[end_ln - 1] + c2
+        if ln == end_ln:
+            seg = raw_lines[ln - 1][c1:c2].strip()
+        else:
+            parts = [raw_lines[ln - 1][c1:]]
+            for mid in range(ln, end_ln - 1):
+                parts.append(raw_lines[mid])
+            parts.append(raw_lines[end_ln - 1][:c2])
+            seg = ''.join(parts).strip()
+        return seg, s_off, e_off
+    except Exception:
+        return '', -1, -1
+
+def _ide_instrument_tests(t_src):
+    tree = _ast_mod.parse(t_src, '<tests>')
+    uses_bytes = (getattr(_ast_mod.parse("x='я'").body[0], 'end_col_offset', 5) == 6)
+    raw_lines = t_src.splitlines(True)
+    line_starts = []
+    pos = 0
+    for rl in raw_lines:
+        line_starts.append(pos)
+        pos += len(rl)
+    op_map = {
+        _ast_mod.Eq: '==',
+        _ast_mod.NotEq: '!=',
+        _ast_mod.Is: 'is',
+        _ast_mod.IsNot: 'is not',
+        _ast_mod.In: 'in',
+        _ast_mod.NotIn: 'not in',
+        _ast_mod.Lt: '<',
+        _ast_mod.LtE: '<=',
+        _ast_mod.Gt: '>',
+        _ast_mod.GtE: '>='
+    }
+    repls = []
+    for node in _ast_mod.walk(tree):
+        if not isinstance(node, _ast_mod.Assert):
+            continue
+        _, a_start, a_end = _ide_src_segment_ex(raw_lines, line_starts, node, uses_bytes)
+        if a_start < 0 or a_end <= a_start:
+            continue
+        full_src, _, _ = _ide_src_segment_ex(raw_lines, line_starts, node.test, uses_bytes)
+        if not full_src:
+            continue
+        msg_src = 'None'
+        if node.msg is not None:
+            ms, _, _ = _ide_src_segment_ex(raw_lines, line_starts, node.msg, uses_bytes)
+            if ms:
+                msg_src = '(' + ms + ')'
+        is_struct = _ide_is_structural_expr(full_src)
+        rep_code = None
+        if isinstance(node.test, _ast_mod.Compare) and len(node.test.ops) == 1 and len(node.test.comparators) == 1:
+            op_sym = op_map.get(type(node.test.ops[0]))
+            if op_sym:
+                left_src, _, _ = _ide_src_segment_ex(raw_lines, line_starts, node.test.left, uses_bytes)
+                right_src, _, _ = _ide_src_segment_ex(raw_lines, line_starts, node.test.comparators[0], uses_bytes)
+                if left_src and right_src:
+                    rep_code = (
+                        '__ide_chk_cmp__((' + left_src + '), (' + right_src + '), '
+                        + repr(op_sym) + ', ' + repr(left_src) + ', ' + repr(right_src)
+                        + ', ' + msg_src + ', ' + ('True' if is_struct else 'False') + ')'
+                    )
+        if rep_code is None:
+            rep_code = (
+                '__ide_chk_bool__((' + full_src + '), ' + repr(full_src)
+                + ', ' + msg_src + ', ' + ('True' if is_struct else 'False') + ')'
+            )
+        repls.append((a_start, a_end, rep_code))
+    repls.sort(key=lambda x: x[0], reverse=True)
+    out_src = t_src
+    for s_off, e_off, rep_code in repls:
+        out_src = out_src[:s_off] + rep_code + out_src[e_off:]
+    return compile(out_src, '<tests>', 'exec')
+
+__ide_report__ = {'passed': False, 'cases': [], 'error': None, 'structuralFail': False}
+_user_lines = __USER_CODE__.splitlines()
+_test_lines = _t_src.splitlines()
+
+def __ide_chk_cmp__(left_val, right_val, op_sym, left_src, right_src, msg_val, is_struct):
+    if op_sym == '==': ok = (left_val == right_val)
+    elif op_sym == '!=': ok = (left_val != right_val)
+    elif op_sym == 'is': ok = (left_val is right_val)
+    elif op_sym == 'is not': ok = (left_val is not right_val)
+    elif op_sym == 'in': ok = (left_val in right_val)
+    elif op_sym == 'not in': ok = (left_val not in right_val)
+    elif op_sym == '<': ok = (left_val < right_val)
+    elif op_sym == '<=': ok = (left_val <= right_val)
+    elif op_sym == '>': ok = (left_val > right_val)
+    elif op_sym == '>=': ok = (left_val >= right_val)
+    else: ok = False
+    if ok:
+        if not is_struct and len(__ide_report__['cases']) < 12:
+            __ide_report__['cases'].append({
+                'status': 'pass',
+                'expr': _ide_clean_expr_label(left_src),
+                'op': op_sym,
+                'actual': _ide_safe_repr(left_val),
+                'expected': _ide_safe_repr(right_val),
+                'label': str(msg_val) if msg_val else ''
+            })
+        return
+    custom_msg = str(msg_val) if msg_val else ''
+    diag = _ide_diagnose_mismatch(left_val, right_val, op_sym, custom_msg)
+    case_obj = {
+        'status': 'fail',
+        'expr': _ide_clean_expr_label(left_src),
+        'op': op_sym,
+        'actual': _ide_safe_repr(left_val),
+        'expected': _ide_safe_repr(right_val),
+        'actualType': type(left_val).__name__,
+        'expectedType': type(right_val).__name__,
+        'label': custom_msg,
+        'diagnosis': diag,
+        'structural': bool(is_struct)
+    }
+    if not is_struct:
+        __ide_report__['cases'].append(case_obj)
+    else:
+        __ide_report__['structuralFail'] = True
+    __ide_report__['error'] = {
+        'phase': 'assert',
+        'excType': 'AssertionError',
+        'rawMsg': custom_msg or (left_src + ' ' + op_sym + ' ' + right_src),
+        'diagnosis': diag,
+        'expr': case_obj['expr'],
+        'op': op_sym,
+        'actual': case_obj['actual'],
+        'expected': case_obj['expected'],
+        'actualType': case_obj['actualType'],
+        'expectedType': case_obj['expectedType'],
+        'structural': bool(is_struct)
+    }
+    raise _IdeCaseError(diag)
+
+def __ide_chk_bool__(cond_val, cond_src, msg_val, is_struct):
+    if bool(cond_val):
+        if not is_struct and len(__ide_report__['cases']) < 12:
+            __ide_report__['cases'].append({
+                'status': 'pass',
+                'expr': _ide_clean_expr_label(cond_src),
+                'op': 'bool',
+                'actual': _ide_safe_repr(cond_val),
+                'expected': 'True',
+                'label': str(msg_val) if msg_val else ''
+            })
+        return
+    custom_msg = str(msg_val) if msg_val else ''
+    diag = custom_msg or (('Условие не выполнено: ' + cond_src) if (cond_src and cond_src != 'False') else 'Проверка не прошла.')
+    case_obj = {
+        'status': 'fail',
+        'expr': _ide_clean_expr_label(cond_src) if cond_src != 'False' else '',
+        'op': 'bool',
+        'actual': _ide_safe_repr(cond_val),
+        'expected': 'True',
+        'label': custom_msg,
+        'diagnosis': diag,
+        'structural': bool(is_struct)
+    }
+    if not is_struct:
+        __ide_report__['cases'].append(case_obj)
+    else:
+        __ide_report__['structuralFail'] = True
+    __ide_report__['error'] = {
+        'phase': 'assert',
+        'excType': 'AssertionError',
+        'rawMsg': custom_msg or cond_src,
+        'diagnosis': diag,
+        'expr': case_obj['expr'],
+        'op': 'bool',
+        'actual': case_obj['actual'],
+        'expected': 'True',
+        'structural': bool(is_struct)
+    }
+    raise _IdeCaseError(diag)
 
 try:
 
     _g = globals()
     _g['ListNode'] = ListNode
+    _g['__ide_chk_cmp__'] = __ide_chk_cmp__
+    _g['__ide_chk_bool__'] = __ide_chk_bool__
     if 'User' not in _g:
         class _FakeObjects:
             def aggregate(self, **kw): return {k: 0 for k in kw}
@@ -68619,34 +69345,76 @@ try:
         return _orig_dumps(obj, *a, **kw)
     _pickle.dumps = _custom_dumps
 
-    exec(__USER_CODE__, _g)
+    _u_code_obj = None
+    try:
+        _u_code_obj = compile(__USER_CODE__, '<solution.py>', 'exec')
+    except SyntaxError as _se:
+        __ide_report__['error'] = _ide_translate_exception(_se, 'syntax', _user_lines, _test_lines)
+        __result__ = False
+        __message__ = __ide_report__['error']['diagnosis']
+        _u_code_obj = None
 
-    _g['__USER_CODE__'] = __USER_CODE__
+    if _u_code_obj is not None:
+        try:
+            exec(_u_code_obj, _g)
+        except Exception as _ue:
+            __ide_report__['error'] = _ide_translate_exception(_ue, 'user_runtime', _user_lines, _test_lines)
+            __result__ = False
+            __message__ = __ide_report__['error']['diagnosis']
+        else:
+            _g['__USER_CODE__'] = __USER_CODE__
+            if 'sys' in sys.modules and '__main__' in sys.modules:
+                _main_d = sys.modules['__main__'].__dict__
+                for _k, _v in list(_g.items()):
+                    if not _k.startswith('_'):
+                        try: _main_d[_k] = _v
+                        except: pass
 
-    if 'sys' in sys.modules and '__main__' in sys.modules:
-        _main_d = sys.modules['__main__'].__dict__
-        for _k, _v in list(_g.items()):
-            if not _k.startswith('_'):
-                try: _main_d[_k] = _v
-                except: pass
-        if 'slow_function' in _g:
-            import builtins
-            # slow_function synced cleanly
-        if 'User' in _g:
-            import builtins
-            # builtins.User synced cleanly
+            try:
+                _t_code_obj = _ide_instrument_tests(_t_src)
+            except Exception:
+                _t_code_obj = compile(_t_src, '<tests>', 'exec')
 
-    exec(_t_src, _g)
-
-    __result__ = True
-
-    __message__ = "OK"
+            try:
+                exec(_t_code_obj, _g)
+                __ide_report__['passed'] = True
+                __result__ = True
+                __message__ = 'OK'
+            except _IdeCaseError as _ce:
+                __result__ = False
+                __message__ = str(_ce)
+            except Exception as _te:
+                __ide_report__['error'] = _ide_translate_exception(_te, 'test_runtime', _user_lines, _test_lines)
+                __result__ = False
+                __message__ = __ide_report__['error']['diagnosis']
 
 except Exception as _e:
 
     __result__ = False
 
-    __message__ = f"{type(_e).__name__}: {_e}"
+    __message__ = type(_e).__name__ + ': ' + str(_e)
+    if __ide_report__['error'] is None:
+        __ide_report__['error'] = _ide_translate_exception(_e, 'runtime', _user_lines, _test_lines)
+
+def _ide_to_json(v):
+    if v is None: return 'null'
+    if isinstance(v, bool): return 'true' if v else 'false'
+    if isinstance(v, (int, float)): return str(v)
+    if isinstance(v, str):
+        bs = chr(92)
+        dq = chr(34)
+        s = v.replace(bs, bs + bs).replace(dq, bs + dq).replace(chr(10), bs + 'n').replace(chr(13), bs + 'r').replace(chr(9), bs + 't')
+        return dq + s + dq
+    if isinstance(v, (list, tuple)):
+        return '[' + ','.join(_ide_to_json(x) for x in v) + ']'
+    if isinstance(v, dict):
+        return '{' + ','.join(_ide_to_json(str(k)) + ':' + _ide_to_json(val) for k, val in v.items()) + '}'
+    return _ide_to_json(str(v))
+
+try:
+    __report_json__ = _ide_to_json(__ide_report__)
+except Exception:
+    __report_json__ = ''
 
 `;
 
@@ -68654,9 +69422,56 @@ except Exception as _e:
 
     passed = !!runner.globals.get('__result__');
 
-    const msg = runner.globals.get('__message__') || '';
+    const msg = String(runner.globals.get('__message__') || '');
+    const repRaw = runner.globals.get('__report_json__') || '';
+    let reportObj = null;
+    if(repRaw){
+      try { reportObj = JSON.parse(String(repRaw)); } catch(_pe){ reportObj = null; }
+    }
+    const rawStdout = buf.trim();
+    if(reportObj){
+      reportObj.stdout = rawStdout;
+    }
 
-    if(!passed && msg) buf = msg + (buf ? '\n' + buf : '');
+    if(!passed){
+      const linesOut = [];
+      if(reportObj && reportObj.error){
+        const er = reportObj.error;
+        if(er.phase === 'assert'){
+          if(er.diagnosis) linesOut.push(er.diagnosis);
+          if(er.expr && !er.structural) linesOut.push('Проверка: ' + er.expr);
+          if(!er.structural && er.op && er.op !== 'bool'){
+            if(er.op === 'in'){
+              linesOut.push('Ваш результат: ' + er.expected);
+              linesOut.push('Должно содержать: ' + er.actual);
+            } else {
+              linesOut.push('Ваш результат: ' + er.actual);
+              linesOut.push('Ожидалось: ' + er.expected);
+            }
+          }
+        } else {
+          const loc = er.lineno ? (' (строка ' + er.lineno + ')') : '';
+          linesOut.push(er.excType + loc + ': ' + (er.diagnosis || er.rawMsg));
+          if(er.codeLine) linesOut.push('  ' + (er.lineno || '') + ' | ' + er.codeLine);
+          if(er.testLine) linesOut.push('При проверке: ' + er.testLine);
+        }
+      } else if(msg){
+        linesOut.push(msg);
+      }
+      if(rawStdout) linesOut.push('--- Вывод print ---\n' + rawStdout);
+      buf = linesOut.join('\n');
+    }
+
+    if(reportObj){
+      window.__ideRunReportsByOutput = window.__ideRunReportsByOutput || {};
+      const cacheKey = buf.trim() || (passed ? '__PASS__' : '__FAIL__');
+      const keys = Object.keys(window.__ideRunReportsByOutput);
+      if(keys.length > 30) delete window.__ideRunReportsByOutput[keys[0]];
+      window.__ideRunReportsByOutput[cacheKey] = reportObj;
+      window.__lastIdeRunReport = reportObj;
+    }
+
+    return { passed: passed, output: buf.trim(), report: reportObj };
 
   }catch(err){
 
@@ -68666,7 +69481,7 @@ except Exception as _e:
 
   }
 
-  return { passed: passed, output: buf.trim() };
+  return { passed: passed, output: buf.trim(), report: null };
 
 }
 
@@ -100262,12 +101077,6 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
       pySkillViewState.failedAttempts = (pySkillViewState.failedAttempts || 0) + 1;
       pySkillViewState.lastSrsResult = null;
-      if(pySkillViewState.failedAttempts >= 2 && typeof syncNoteSrsFromTaskFailure === 'function'){
-        try {
-          syncNoteSrsFromTaskFailure(tid, { skillId: pySkillViewState.sid, noteId: pySkillViewState.kId, failedAttempts: pySkillViewState.failedAttempts });
-          saveState(state);
-        } catch(_e){}
-      }
 
     }
 
@@ -101870,23 +102679,9 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
         if(typeof setIdeTaskSolved === 'function') setIdeTaskSolved(tid, code);
         if(typeof awardXp === 'function') awardXp(25);
         if(typeof saveState === 'function') saveState(state);
-        if((techInterviewState._ideHintLevel || 0) > 0 || (techInterviewState._ideFailedAttempts || 0) >= 2){
-          const syncRes = syncTechTheorySrsFromTaskEvent(techInterviewState, tid, 'fail', fbStageId, fbTheoryIdx);
-          saveTechInterviewState(techInterviewState);
-          if(syncRes && syncRes.newlyTriggered && typeof showToast === 'function'){
-            showToast('Конспект по этой теме добавлен в SRS на разбор ошибок', 'info');
-          }
-        }
         if(typeof playSound === 'function') playSound('success');
       } else {
         techInterviewState._ideFailedAttempts = (techInterviewState._ideFailedAttempts || 0) + 1;
-        if(techInterviewState._ideFailedAttempts >= 2){
-          const syncRes = syncTechTheorySrsFromTaskEvent(techInterviewState, tid, 'fail', fbStageId, fbTheoryIdx);
-          saveTechInterviewState(techInterviewState);
-          if(syncRes && syncRes.newlyTriggered && typeof showToast === 'function'){
-            showToast('Конспект по этой теме добавлен в SRS на разбор ошибок', 'info');
-          }
-        }
         if(typeof playSound === 'function') playSound('error');
       }
       rerenderTiPreservingScroll();
@@ -103760,12 +104555,6 @@ window.patchPySkillTheoryStepInPlace = patchPySkillTheoryStepInPlace;
 
       practiceHubState.failedAttempts = (practiceHubState.failedAttempts || 0) + 1;
       practiceHubState.lastSrsResult = null;
-      if(practiceHubState.failedAttempts >= 2 && typeof syncNoteSrsFromTaskFailure === 'function'){
-        try {
-          syncNoteSrsFromTaskFailure(tid, { failedAttempts: practiceHubState.failedAttempts });
-          saveState(state);
-        } catch(_e){}
-      }
 
     }
 
@@ -106330,7 +107119,7 @@ document.addEventListener('click', async function(e){
     const tid = parseInt(parts[0], 10);
     const outcome = parts[1] || 'good';
     if(!isNaN(tid)){
-      const entry = recordTaskSrsReview(tid, { outcome });
+      const entry = recordTaskSrsReview(tid, { outcome, explicitRating: true });
       if(practiceReviewState && practiceReviewState.active){
         practiceReviewState.lastSrsResult = entry;
       } else if(pySkillViewState && pySkillViewState.tab === 'code'){
@@ -106402,12 +107191,6 @@ document.addEventListener('click', async function(e){
     } else {
       practiceReviewState.failedAttempts = (practiceReviewState.failedAttempts || 0) + 1;
       practiceReviewState.lastSrsResult = null;
-      if(practiceReviewState.failedAttempts >= 2 && typeof syncNoteSrsFromTaskFailure === 'function'){
-        try {
-          syncNoteSrsFromTaskFailure(tid, { failedAttempts: practiceReviewState.failedAttempts });
-          saveState(state);
-        } catch(_e){}
-      }
     }
     if(typeof renderNav === 'function') renderNav();
     if(typeof render === 'function') render();

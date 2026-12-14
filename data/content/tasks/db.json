@@ -57,10 +57,22 @@
     ],
     "examples": [
       {
-        "kind": "sql",
-        "setup": "",
-        "input": "SQL-запрос в переменной sql",
+        "kind": "call",
+        "setup": "conn2 = sqlite3.connect(':memory:'); conn2.executescript(sql)",
+        "input": "conn2.execute(\"PRAGMA table_info('products')\").fetchall()[1][1]",
         "output": "'title'"
+      },
+      {
+        "kind": "call",
+        "setup": "conn2 = sqlite3.connect(':memory:'); conn2.executescript(sql)",
+        "input": "conn2.execute('SELECT COUNT(*) FROM order_items').fetchone()[0]",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "conn2 = sqlite3.connect(':memory:'); conn2.executescript(sql)",
+        "input": "conn2.execute(\"PRAGMA foreign_key_list('order_items')\").fetchone()[2]",
+        "output": "'products'"
       }
     ],
     "noteStepIndex": 3
@@ -124,15 +136,22 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "_fc = _DummyConn()",
-        "input": "_fc.cur.queries[0][1]",
+        "setup": "",
+        "input": "fc.cur.queries[0][1]",
         "output": "(10.0, 1)"
       },
       {
         "kind": "var",
-        "setup": "_fc = _DummyConn()",
-        "input": "_fc.cur.queries[1][1]",
+        "setup": "",
+        "input": "fc.cur.queries[1][1]",
         "output": "(10.0, 2)"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "transfer_funds(fc, 1, 2, 10.0)",
+        "output": "Исключение RuntimeError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 6
@@ -405,10 +424,23 @@
     ],
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: users(id)",
-        "input": "SQL-запрос в переменной sql",
+        "kind": "call",
+        "setup": "conn.execute('CREATE TABLE users (id INT PRIMARY KEY)'); conn.executescript(sql); conn.execute('INSERT INTO users (id) VALUES (1)')",
+        "input": "conn.execute(\"PRAGMA table_info('users')\").fetchall()[-1][1]",
         "output": "'is_active'"
+      },
+      {
+        "kind": "call",
+        "setup": "conn.execute('CREATE TABLE users (id INT PRIMARY KEY)'); conn.executescript(sql); conn.execute('INSERT INTO users (id) VALUES (1)')",
+        "input": "conn.execute(\"PRAGMA table_info('users')\").fetchall()[-1][3]",
+        "output": "1"
+      },
+      {
+        "kind": "error",
+        "setup": "conn.execute('CREATE TABLE users (id INT PRIMARY KEY)'); conn.executescript(sql); conn.execute('INSERT INTO users (id) VALUES (1)')",
+        "input": "conn.execute('INSERT INTO users (id, is_active) VALUES (2, NULL)')",
+        "output": "Исключение sqlite3.IntegrityError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 4
@@ -557,7 +589,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Сохраните профиль пользователя в структуре Redis Hash.</p>",
+    "desc": "<p>Сохраните профиль пользователя в структуре Redis Hash под ключом <code>'user:42'</code> с помощью клиента <code>r</code> и прочитайте его обратно.</p><p class=\"meta\">Запишите через <code>r.hset('user:42', mapping={...})</code> поля <code>'username': 'alex'</code>, <code>'role': 'admin'</code> и <code>'visits': '15'</code>, а затем загрузите весь хеш целиком методом <code>r.hgetall('user:42')</code> в переменную <code>profile</code>.</p>",
     "initialCode": "profile = None",
     "solution": "# Сохраните профиль пользователя в структуре Redis Hash\nr.hset('user:42', mapping={\n    'username': 'alex',\n    'role': 'admin',\n    'visits': '15'\n})\nprofile = r.hgetall('user:42')",
     "hint": "Шаг 1: Для хранения словаря полей под одним ключом в Redis используется структура Hash — вызовите метод r.hset('user:42', mapping={...}).\n\nШаг 2: Передайте в mapping словарь с полями профиля ('username', 'role', 'visits').\n\nШаг 3: Прочитайте весь хеш целиком методом r.hgetall('user:42') и сохраните результат в переменную profile.",
@@ -714,9 +746,9 @@
     ],
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: employees(id, name, department, salary)",
-        "input": "SQL-запрос в переменной sql",
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE employees (id INT, name TEXT, department TEXT, salary REAL)')",
+        "input": "conn.execute(sql).fetchall()",
         "output": "[(2, 'Bob', 120000.0), (4, 'Dave', 95000.0)]"
       }
     ],
@@ -775,9 +807,23 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_repo = SqlAlchemyUserRepository(_spy_s)",
-        "input": "getattr(_repo, 'session', None)",
-        "output": "_SpySession116()"
+        "setup": "spy_s = _SpySession116()",
+        "input": "len(spy_s.added_objs)",
+        "output": "1",
+        "note": "save(user) должен добавлять пользователя через self.session.add(user)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "getattr(found2, 'name', None)",
+        "output": "'Bob'"
+      },
+      {
+        "kind": "var",
+        "setup": "spy_s = _SpySession116()",
+        "input": "spy_s.added_objs[0]",
+        "output": "u1",
+        "note": "save(user) должен добавлять пользователя через self.session.add(user)"
       }
     ],
     "socraticSteps": [
@@ -973,14 +1019,14 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "_p1 = get_active_users_page(_s152, page=1, page_size=2)",
-        "input": "[u.id for u in _p1]",
+        "setup": "p1 = get_active_users_page(s152, page=1, page_size=2)",
+        "input": "[u.id for u in p1]",
         "output": "[1, 3]"
       },
       {
         "kind": "var",
-        "setup": "_p2 = get_active_users_page(_s152, page=2, page_size=2)",
-        "input": "[u.id for u in _p2]",
+        "setup": "p2 = get_active_users_page(s152, page=2, page_size=2)",
+        "input": "[u.id for u in p2]",
         "output": "[4, 5]"
       }
     ],
@@ -1051,9 +1097,9 @@
     "examples": [
       {
         "kind": "var",
-        "setup": "_t_mod.time = lambda: _now[0]",
-        "input": "_compute_val.__name__",
-        "output": "'_compute_val'"
+        "setup": "t_mod.time = lambda: now[0]",
+        "input": "compute_val.__name__",
+        "output": "'compute_val'"
       }
     ],
     "socraticSteps": [
@@ -1086,7 +1132,22 @@
         "kind": "call",
         "setup": "",
         "input": "acquire_lock_order(10, 20)",
-        "output": "(10, 20)"
+        "output": "(10, 20)",
+        "note": "Ожидалось (10, 20) для acquire_lock_order(10, 20)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "acquire_lock_order(20, 10)",
+        "output": "(10, 20)",
+        "note": "Обратный перевод (20, 10) обязан возвращать (10, 20)"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "acquire_lock_order(5, 5)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -1169,7 +1230,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Создайте лидерборд на базе Redis Sorted Set (ZSET).</p>",
+    "desc": "<p>Создайте таблицу лидеров в Redis Sorted Set под ключом <code>'leaderboard'</code> (клиент <code>r</code> уже доступен).</p><p class=\"meta\">Добавьте через <code>r.zadd</code> участников <code>player1</code> (1500), <code>player2</code> (2100) и <code>player3</code> (1800), получите топ-3 по убыванию очков с баллами в <code>top_3</code> (<code>r.zrevrange(..., withscores=True)</code>) и позицию <code>'player1'</code> в <code>rank</code> (<code>r.zrevrank</code>).</p>",
     "initialCode": "top_3 = r.zrevrange('leaderboard', 0, 2, withscores=True)\nrank = None",
     "solution": "# Создайте лидерборд на базе Redis Sorted Set (ZSET)\nr.zadd('leaderboard', {'player1': 1500, 'player2': 2100, 'player3': 1800})\ntop_3 = r.zrevrange('leaderboard', 0, 2, withscores=True)\nrank = r.zrevrank('leaderboard', 'player1')",
     "hint": "Шаг 1: Добавьте участников и их очки в отсортированное множество 'leaderboard' с помощью r.zadd('leaderboard', {...}).\n\nШаг 2: Получите тройку лидеров по убыванию счёта методом r.zrevrange('leaderboard', 0, 2, withscores=True) и сохраните в top_3.\n\nШаг 3: Определите текущую позицию 'player1' в рейтинге (от большего к меньшему) через r.zrevrank('leaderboard', 'player1') и запишите в rank.",
@@ -1208,10 +1269,10 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите запрос к полю JSONB с использованием оператора @&gt;.</p>",
+    "desc": "<p>Запишите в строковую переменную <code>sql</code> два PostgreSQL-выражения для ускорения и выполнения поиска по полю <code>metadata</code> (<code>JSONB</code>) таблицы <code>users</code>.</p><ol><li>Создайте GIN-индекс <code>idx_users_metadata_gin</code> на колонке <code>metadata</code> с классом операторов <code>jsonb_path_ops</code>.</li><li>Выберите <code>id, metadata</code> тех пользователей, у которых в JSONB включены уведомления: <code>metadata @&gt; '{\"settings\": {\"notifications\": true}}'</code>.</li></ol>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Напишите запрос к полю JSONB с использованием оператора @>\nsql = \"\"\"\nCREATE INDEX idx_users_metadata_gin ON users USING gin (metadata jsonb_path_ops);\nSELECT id, metadata \nFROM users \nWHERE metadata @> '{\"settings\": {\"notifications\": true}}';\n\"\"\"",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦅 Уровень 5). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Какой синтаксис в PostgreSQL создаёт индекс типа GIN на JSONB-колонке с опцией jsonb_path_ops?\n\nШаг 2: Проверьте точное имя индекса (idx_users_metadata_gin) и таблицы (users).\n\nШаг 3: Какой оператор JSONB (@>) проверяет, что левый документ содержит правый JSON-фрагмент целиком?\n\nШаг 4: Сформируйте SELECT по таблице users с условием WHERE, проверяющим вложенный путь settings -> notifications: true.",
     "tests": "import ast as _ast\nassert \"sql\" in globals() and sql is not None, \"Переменная sql должна быть определена и не равна None\"\nassert isinstance(sql, str) and \"CREATE\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'CREATE'\"\nassert isinstance(sql, str) and \"INDEX\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'INDEX'\"\nassert isinstance(sql, str) and \"idx_users_metadata_gin\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'idx_users_metadata_gin'\"\nassert isinstance(sql, str) and \"users\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'users'\"\nassert isinstance(sql, str) and \"settings\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'settings'\"\nassert isinstance(sql, str) and \"notifications\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'notifications'\"\nassert isinstance(sql, str) and \"true\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'true'\"",
     "code": "# Напишите запрос к полю JSONB с использованием оператора @>\nsql = \"\"\"\nCREATE INDEX idx_users_metadata_gin ON users USING gin (metadata jsonb_path_ops);\nSELECT id, metadata \nFROM users \nWHERE metadata @> '{\"settings\": {\"notifications\": true}}';\n\"\"\"",
     "skillId": "5.5.3",
@@ -1228,10 +1289,10 @@
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте корректность результата для задачи «Напишите запрос к полю JSONB с использованием оператора @>» на минимальных, пустых и повторных входных данных.",
-      "Концепция: Проверь сигнатуру и входные типы данных (🦅 Уровень 5).",
-      "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
-      "Контракт: итоговое значение должно быть доступно в `sql`."
+      "Какой синтаксис в PostgreSQL создаёт индекс типа GIN на JSONB-колонке с опцией jsonb_path_ops?",
+      "Проверьте точное имя индекса (idx_users_metadata_gin) и таблицы (users).",
+      "Какой оператор JSONB (@>) проверяет, что левый документ содержит правый JSON-фрагмент целиком?",
+      "Сформируйте SELECT по таблице users с условием WHERE, проверяющим вложенный путь settings -> notifications: true."
     ],
     "noteStepIndex": 1
   },
@@ -1254,9 +1315,9 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: users(id, email)",
-        "input": "SQL-запрос в переменной sql",
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE users (id INT PRIMARY KEY, email TEXT)'); conn.executescript(sql)",
+        "input": "[r[1] for r in conn.execute(\"PRAGMA index_xinfo('idx_users_lower_email')\").fetchall() if r[5] == 1]",
         "output": "[-2]"
       }
     ],
@@ -1398,9 +1459,9 @@
     ],
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: users(id, bonus)",
-        "input": "SQL-запрос в переменной sql",
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE users (id INT, bonus REAL)')",
+        "input": "conn.execute(sql).fetchone()[0]",
         "output": "0"
       }
     ],
@@ -1478,10 +1539,10 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите триггер обновления updated_at на PL/pgSQL.</p>",
+    "desc": "<p>Запишите в строковую переменную <code>sql</code> триггерную функцию на PL/pgSQL и триггер для автоматического обновления <code>updated_at</code> в таблице <code>users</code>.</p><ul><li>Функция <code>update_timestamp()</code> (через <code>CREATE OR REPLACE FUNCTION</code>, <code>RETURNS TRIGGER</code>, <code>LANGUAGE plpgsql</code>) присваивает <code>NEW.updated_at = CURRENT_TIMESTAMP</code> и возвращает <code>NEW</code>.</li><li>Триггер <code>BEFORE UPDATE ON users FOR EACH ROW</code> вызывает <code>EXECUTE FUNCTION update_timestamp()</code>.</li></ul>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Напишите триггер обновления updated_at на PL/pgSQL\nsql = \"\"\"\nCREATE OR REPLACE FUNCTION update_timestamp()\nRETURNS TRIGGER AS $$\nBEGIN\n    NEW.updated_at = CURRENT_TIMESTAMP;\n    RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n\nCREATE TRIGGER trigger_update_users_timestamp\nBEFORE UPDATE ON users\nFOR EACH ROW\nEXECUTE FUNCTION update_timestamp();\n\"\"\"",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (👑 Уровень 7). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Как объявить триггерную функцию update_timestamp() на языке plpgsql с возвращаемым типом TRIGGER?\n\nШаг 2: Через какую специальную запись в теле BEGIN ... END меняется поле обновляемой строки и что нужно вернуть из функции?\n\nШаг 3: Почему триггер, изменяющий поля самой строки (NEW), вешается на событие BEFORE UPDATE, а не AFTER UPDATE?\n\nШаг 4: Убедитесь, что в CREATE TRIGGER указаны FOR EACH ROW и EXECUTE FUNCTION update_timestamp().",
     "tests": "import ast as _ast\nassert \"sql\" in globals() and sql is not None, \"Переменная sql должна быть определена и не равна None\"\nassert isinstance(sql, str) and \"CREATE\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'CREATE'\"\nassert isinstance(sql, str) and \"REPLACE\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'REPLACE'\"\nassert isinstance(sql, str) and \"FUNCTION\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'FUNCTION'\"\nassert isinstance(sql, str) and \"update_timestamp\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'update_timestamp'\"\nassert isinstance(sql, str) and \"EACH\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'EACH'\"\nassert isinstance(sql, str) and \"ROW\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'ROW'\"\nassert isinstance(sql, str) and \"EXECUTE\".lower() in sql.lower(), \"Строка sql должна содержать ключевой элемент 'EXECUTE'\"",
     "code": "# Напишите триггер обновления updated_at на PL/pgSQL\nsql = \"\"\"\nCREATE OR REPLACE FUNCTION update_timestamp()\nRETURNS TRIGGER AS $$\nBEGIN\n    NEW.updated_at = CURRENT_TIMESTAMP;\n    RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n\nCREATE TRIGGER trigger_update_users_timestamp\nBEFORE UPDATE ON users\nFOR EACH ROW\nEXECUTE FUNCTION update_timestamp();\n\"\"\"",
     "skillId": "5.5.3",
@@ -1498,10 +1559,10 @@
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте корректность результата для задачи «Напишите триггер обновления updated_at на PL/pgSQL» на минимальных, пустых и повторных входных данных.",
-      "Концепция: Проверь сигнатуру и входные типы данных (👑 Уровень 7).",
-      "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
-      "Контракт: итоговое значение должно быть доступно в `sql`."
+      "Как объявить триггерную функцию update_timestamp() на языке plpgsql с возвращаемым типом TRIGGER?",
+      "Через какую специальную запись в теле BEGIN ... END меняется поле обновляемой строки и что нужно вернуть из функции?",
+      "Почему триггер, изменяющий поля самой строки (NEW), вешается на событие BEFORE UPDATE, а не AFTER UPDATE?",
+      "Убедитесь, что в CREATE TRIGGER указаны FOR EACH ROW и EXECUTE FUNCTION update_timestamp()."
     ],
     "noteStepIndex": 3
   },
@@ -1533,7 +1594,21 @@
         "kind": "call",
         "setup": "conn = MockConn()",
         "input": "execute_with_retry(conn, flaky_func, max_retries=3)",
-        "output": "'success'"
+        "output": "'success'",
+        "note": "Функция должна успешно выполниться на 3 попытке"
+      },
+      {
+        "kind": "var",
+        "setup": "state = {'calls': 0}; state['calls'] = 0; state['calls'] = 0",
+        "input": "state['calls']",
+        "output": "0"
+      },
+      {
+        "kind": "error",
+        "setup": "conn2 = MockConn()",
+        "input": "execute_with_retry(conn2, always_conflict, max_retries=2)",
+        "output": "Исключение FakeDBError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -1583,7 +1658,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Полнотекстовый поиск PostgreSQL с tsvector и GIN-индексом.</p>",
+    "desc": "<p>Настройте полнотекстовый поиск PostgreSQL по таблице <code>articles (title, body)</code> в строковой переменной <code>sql</code>.</p><p class=\"meta\">Последовательно добавьте колонку <code>tsv</code> типа <code>tsvector</code> (<code>ALTER TABLE articles ADD COLUMN ...</code>), заполните её через <code>to_tsvector('russian', title || ' ' || body)</code>, создайте GIN-индекс <code>idx_articles_tsv</code> и выполните <code>SELECT title FROM articles WHERE tsv @@ to_tsquery('russian', ...)</code>.</p>",
     "initialCode": "sql = \"\"\"\n\n\"\"\"",
     "solution": "# Полнотекстовый поиск PostgreSQL с tsvector и GIN-индексом\nsql = \"\"\"\nALTER TABLE articles ADD COLUMN tsv tsvector;\nUPDATE articles SET tsv = to_tsvector('russian', title || ' ' || body);\nCREATE INDEX idx_articles_tsv ON articles USING gin(tsv);\n-- Поиск:\nSELECT title FROM articles WHERE tsv @@ to_tsquery('russian', 'быстрый & бэкенд');\n\"\"\"",
     "hint": "Шаг 1: Добавьте в таблицу articles столбец типа tsvector командой ALTER TABLE articles ADD COLUMN tsv tsvector;.\n\nШаг 2: Заполните его векторными лексемами из заголовка и текста через UPDATE articles SET tsv = to_tsvector('russian', title || ' ' || body);.\n\nШаг 3: Ускорьте полнотекстовый поиск, создав GIN-индекс: CREATE INDEX idx_articles_tsv ON articles USING gin(tsv);.\n\nШаг 4: Выполните поиск с оператором @@ и функцией to_tsquery('russian', '...') в секции WHERE.",
@@ -1631,13 +1706,13 @@
       {
         "kind": "var",
         "setup": "publish_message('notifications', 'hello-event')",
-        "input": "_mock_r.published",
+        "input": "mock_r.published",
         "output": "[('notifications', 'hello-event')]"
       },
       {
         "kind": "var",
         "setup": "start_subscriber()",
-        "input": "'hello-event' in _out",
+        "input": "'hello-event' in out",
         "output": "True"
       }
     ],
@@ -1675,15 +1750,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "",
-        "input": "Transaction(conn).__enter__()",
-        "output": "sqlite3.connect(':memory:')"
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE t (x INT)')",
+        "input": "conn.execute('SELECT COUNT(*) FROM t').fetchone()[0]",
+        "output": "1"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "conn.execute('CREATE TABLE t (x INT)'); conn.execute('INSERT INTO t VALUES (7)'); conn.commit()",
         "input": "Transaction(conn).__exit__(None, None, None)",
         "output": "None"
+      },
+      {
+        "kind": "error",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE t (x INT)')",
+        "input": "with Transaction(conn):\n    conn.execute('INSERT INTO t VALUES (99)')\n    raise ValueError('boom')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 6
@@ -1707,15 +1789,16 @@
     "explanation": "`selectinload` загружает дочерние коллекции одним дополнительным запросом `WHERE fk IN (...)`, устраняя `N+1` без декартова произведения и искажения `LIMIT`. На собеседовании просят сравнить `selectinload` (для `one-to-many`) и `joinedload` (для `many-to-one`).",
     "examples": [
       {
-        "kind": "var",
-        "setup": "_a1 = Author(id=1, name='Alice'); _a2 = Author(id=2, name='Bob'); _spy324 = _SpySession324([_a1, _a2])",
-        "input": "len(_spy324.stmts)",
-        "output": "1"
+        "kind": "call",
+        "setup": "a1 = Author(id=1, name='Alice'); a2 = Author(id=2, name='Bob'); spy324 = _SpySession324([a1, a2])",
+        "input": "len(spy324.stmts)",
+        "output": "1",
+        "note": "Функция должна выполнить запрос через session.scalars(stmt)"
       },
       {
         "kind": "var",
-        "setup": "_a1 = Author(id=1, name='Alice'); _a2 = Author(id=2, name='Bob'); _spy324 = _SpySession324([_a1, _a2]); _res = get_authors_with_books(_spy324, min_id=2)",
-        "input": "[x.id for x in _res]",
+        "setup": "a2 = Author(id=2, name='Bob'); spy324 = _SpySession324([a1, a2]); res = get_authors_with_books(spy324, min_id=2)",
+        "input": "[x.id for x in res]",
         "output": "[2]"
       }
     ],
@@ -1779,16 +1862,23 @@
     "explanation": "Декларативные модели SQLAlchemy 2.0 с `DeclarativeBase`, `Mapped` и `mapped_column` дают полную статическую типизацию и совместимость с `mypy`/IDE, а `back_populates` держит двустороннюю связь синхронизированной в памяти. На собеседовании часто спрашивают, почему в async-коде нельзя полагаться на ленивый доступ к `relationship`.",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "getattr(Author, '__tablename__', None)",
-        "output": "'authors'"
+        "kind": "var",
+        "setup": "a = Author(id=1, name='Tolstoy')",
+        "input": "a.name",
+        "output": "'Tolstoy'"
       },
       {
         "kind": "call",
         "setup": "",
-        "input": "getattr(Book, '__tablename__', None)",
-        "output": "'books'"
+        "input": "getattr(Author, '__tablename__', None)",
+        "output": "'authors'",
+        "note": "Author.__tablename__ должен быть 'authors'"
+      },
+      {
+        "kind": "var",
+        "setup": "b = Book(id=10, title='War and Peace', author_id=1)",
+        "input": "b.title",
+        "output": "'War and Peace'"
       }
     ],
     "socraticSteps": [
@@ -1860,10 +1950,10 @@
     "explanation": "В трёхзначной логике SQL любое сравнение с NULL (=, !=, <, >) возвращает UNKNOWN, а WHERE пропускает только строки, для которых условие истинно (TRUE). Поэтому phone = NULL не находит ни одной строки, а bonus_points < 100 пропускает строки с NULL. Использование IS NULL и COALESCE(bonus_points, 0) решает проблему, а NULLS LAST гарантирует предсказуемое положение NULL-строк в конце при DESC. Вопросы вдогонку на собесе: 1) Почему выражение WHERE col = NULL OR col != NULL не возвращает строки с NULL? 2) В чём разница между COALESCE и NULLIF? 3) Где располагаются NULL по умолчанию при ORDER BY DESC в PostgreSQL и в SQLite?",
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: customers(id, email, phone, bonus_points)",
-        "input": "SQL-запрос в переменной sql",
-        "output": "['id', 'email', 'effective_bonus']"
+        "kind": "call",
+        "setup": "cur = conn.execute(sql); rows = cur.fetchall(); ids = [r[0] for r in rows]",
+        "input": "set(ids)",
+        "output": "{1, 2, 3, 5}"
       }
     ],
     "socraticSteps": [
@@ -2230,10 +2320,18 @@
     "explanation": "Хранение денег в целых копейках/центах (amount_cents INTEGER) и проверка CHECK (amount_cents > 0) на уровне СУБД защищают от ошибок округления float и отрицательных сумм. Составной UNIQUE (account_id, external_ref) обеспечивает идемпотентность заказов для одного клиента, но разрешает одинаковые external_ref разным клиентам. Вопросы вдогонку на собесе: 1) Когда лучше выбрать ON DELETE RESTRICT вместо ON DELETE CASCADE? 2) Почему в PostgreSQL для денег используют NUMERIC(12, 2) или BIGINT, а не REAL/FLOAT? 3) Создаёт ли СУБД автоматически индекс на внешний ключ (FOREIGN KEY) в PostgreSQL и SQLite?",
     "examples": [
       {
-        "kind": "sql",
-        "setup": "",
-        "input": "SQL-запрос в переменной sql",
-        "output": "'active'"
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.executescript(sql)",
+        "input": "conn.execute('PRAGMA foreign_keys').fetchone()[0]",
+        "output": "1",
+        "note": "В скрипте должна быть включена директива PRAGMA foreign_keys = ON"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.executescript(sql); conn.execute(\"INSERT INTO accounts (id, email) VALUES (1, 'a@saas.io')\")",
+        "input": "conn.execute('SELECT status FROM accounts WHERE id = 1').fetchone()[0]",
+        "output": "'active'",
+        "note": "status по умолчанию должен быть active"
       }
     ],
     "socraticSteps": [
@@ -2304,10 +2402,11 @@
     "explanation": "Идемпотентный DDL-скрипт можно безопасно применять повторно при старте воркера или в тестах: IF NOT EXISTS пропускает уже созданные таблицы и индексы, не удаляя данные, а связка DROP VIEW IF EXISTS + CREATE VIEW обновляет определение представления. Вопросы вдогонку на собесе: 1) Почему в продакшене вместо ручных IF NOT EXISTS используют версионируемые миграции (Alembic, Flyway)? 2) В чём разница между обычным VIEW и MATERIALIZED VIEW? 3) Почему нельзя просто сделать DROP TABLE IF EXISTS + CREATE TABLE для рабочей таблицы?",
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: legacy_audit(x)",
-        "input": "SQL-запрос в переменной sql",
-        "output": "[(1, 'login', '2026-05-01')]"
+        "kind": "call",
+        "setup": "conn.executescript(sql); conn.execute(\"INSERT INTO events VALUES (1, 'login', '2026-05-01')\"); conn.executescript(sql)",
+        "input": "conn.execute('SELECT * FROM v_recent_events').fetchall()",
+        "output": "[(1, 'login', '2026-05-01')]",
+        "note": "Данные в events и VIEW должны сохраниться после 2-го запуска"
       }
     ],
     "socraticSteps": [
@@ -2600,10 +2699,11 @@
     "explanation": "Условная агрегация позволяет заменить 3 отдельных запроса с разными WHERE на 1 проход по таблице. В PostgreSQL и SQLite 3.30+ синтаксис COUNT(*) FILTER (WHERE ...) читается чище, чем SUM(CASE WHEN ... THEN 1 ELSE 0 END). Вопросы вдогонку на собесе: 1) В каких СУБД синтаксис FILTER (WHERE ...) не поддерживается и приходится писать CASE? 2) Что вернёт COUNT(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) — почему это частая ошибка? 3) Как добавить в ту же строку процент отмен от общего числа заказов?",
     "examples": [
       {
-        "kind": "sql",
-        "setup": "Таблицы: orders(id, order_date, status, amount)",
-        "input": "SQL-запрос в переменной sql",
-        "output": "['order_date', 'paid_cnt', 'cancelled_cnt', 'paid_amount']"
+        "kind": "call",
+        "setup": "low = sql.lower()",
+        "input": "low.count('from orders')",
+        "output": "1",
+        "note": "Сводка должна строиться за один проход без лишних подзапросов к orders"
       }
     ],
     "socraticSteps": [
@@ -3017,10 +3117,10 @@
     "explanation": "В плоской таблице бюджет отдела 500 000 дублируется для каждого сотрудника: сумма по raw_staff дала бы ошибочные 1 300 000 вместо 800 000, а увольнение последнего сотрудника удалило бы сам отдел. Вынесение departments устраняет транзитивную зависимость emp_id -> dept_id -> dept_budget. На собеседовании могут спросить: в чём разница между 3НФ и нормальной формой Бойса-Кодда (BCNF) и когда 3НФ сознательно нарушают ради скорости чтения.",
     "examples": [
       {
-        "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "normalize_to_3nf(conn)",
-        "output": "{'departments': 2, 'employees': 3, 'total_budget': 800000.0}"
+        "kind": "var",
+        "setup": "",
+        "input": "joined",
+        "output": "[('Иван', 'Backend'), ('Анна', 'Backend'), ('Олег', 'Data')]"
       }
     ],
     "socraticSteps": [
@@ -3252,9 +3352,24 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
+        "setup": "conn = sqlite3.connect(':memory:'); init_subscriptions_schema(conn)",
         "input": "subscribe(conn, 1, 10, '2026-01-01')",
-        "output": "True"
+        "output": "True",
+        "note": "Первая подписка должна создаваться успешно"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); init_subscriptions_schema(conn)",
+        "input": "subscribe(conn, 1, 10, '2026-01-02')",
+        "output": "False",
+        "note": "Повторная подписка на тот же план должна возвращать False"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); init_subscriptions_schema(conn)",
+        "input": "subscribe(conn, 1, 20, '2026-01-02')",
+        "output": "True",
+        "note": "Подписка того же пользователя на другой план разрешена"
       }
     ],
     "socraticSteps": [
@@ -3535,16 +3650,18 @@
     "explanation": "Лишний commit() в середине бизнес-операции — классический баг в ORM и ручном SQL (часто возникает, когда вызываемая подфункция сама делает commit). Это разрывает единую логическую операцию на две независимые транзакции и приводит к потере или дублированию денег. На собеседовании могут спросить: как организовать передачу сессии БД в сервисах (Unit of Work), чтобы нижние репозитории никогда не делали commit самостоятельно.",
     "examples": [
       {
-        "kind": "var",
-        "setup": "conn = sqlite3.connect(':memory:'); b1 = conn.execute('SELECT balance FROM accounts WHERE id = 1').fetchone()[0]",
-        "input": "b1",
-        "output": "500.0"
+        "kind": "call",
+        "setup": "conn.executemany('INSERT INTO accounts VALUES (?, ?)', [(1, 500.0), (2, 100.0)]); conn.commit(); broken_transfer(conn, 1, 2, 150.0)",
+        "input": "dict(conn.execute('SELECT id, balance FROM accounts').fetchall())",
+        "output": "{1: 350.0, 2: 250.0}",
+        "note": "Успешный перевод должен корректно обновлять оба счёта"
       },
       {
-        "kind": "var",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "dict(conn.execute('SELECT id, balance FROM accounts').fetchall())",
-        "output": "{1: 350.0, 2: 250.0}"
+        "kind": "error",
+        "setup": "conn.executemany('INSERT INTO accounts VALUES (?, ?)', [(1, 500.0), (2, 100.0)]); conn.commit(); broken_transfer(conn, 1, 2, 150.0)",
+        "input": "broken_transfer(conn, 1, 2, 1000.0)",
+        "output": "Исключение sqlite3.IntegrityError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -3662,9 +3779,23 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
+        "setup": "conn.commit(); executed_sql = []; conn.set_trace_callback(executed_sql.append)",
         "input": "withdraw_balance(conn, 1, 60.0)",
-        "output": "True"
+        "output": "True",
+        "note": "Первое списание 60 из 100 должно пройти"
+      },
+      {
+        "kind": "call",
+        "setup": "conn.commit(); executed_sql = []; conn.set_trace_callback(executed_sql.append); withdraw_balance(conn, 1, 60.0)",
+        "input": "withdraw_balance(conn, 1, 60.0)",
+        "output": "False",
+        "note": "Второе списание 60 из оставшихся 40 должно быть отклонено"
+      },
+      {
+        "kind": "call",
+        "setup": "executed_sql = []; conn.set_trace_callback(executed_sql.append); conn.set_trace_callback(None)",
+        "input": "conn.execute('SELECT balance FROM accounts WHERE id = 1').fetchone()[0]",
+        "output": "40.0"
       }
     ],
     "socraticSteps": [
@@ -3735,7 +3866,29 @@
       "Выбор минимально достаточного уровня изоляции"
     ],
     "explanation": "Частая ловушка на собеседованиях — цитировать таблицу стандарта SQL-92, забывая, что в реальной СУБД (PostgreSQL) реализация на базе MVCC ведёт себя иначе: на Read Uncommitted нет грязного чтения, а на Repeatable Read уже нет фантомов, но остаётся тонкая аномалия Write Skew (когда две транзакции читают пересекающиеся данные и меняют непересекающиеся строки, нарушая общий инвариант). На собеседовании могут спросить: как работает Serializable Snapshot Isolation (SSI) в PostgreSQL и почему при ошибке 40001 транзакцию нужно повторять.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_anomaly_possible('sql_standard', 'READ UNCOMMITTED', 'dirty_read')",
+        "output": "True",
+        "note": "В стандарте SQL на Read Uncommitted возможно грязное чтение"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_anomaly_possible('postgres_mvcc', 'READ UNCOMMITTED', 'dirty_read')",
+        "output": "False",
+        "note": "В PostgreSQL MVCC грязное чтение невозможно ни на одном уровне"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_anomaly_possible('sql_standard', 'REPEATABLE READ', 'phantom_read')",
+        "output": "True",
+        "note": "В стандарте SQL на Repeatable Read возможны фантомы"
+      }
+    ],
     "socraticSteps": [
       "Какие аномалии допускает классический стандарт SQL-92 на каждом из четырёх уровней изоляции?",
       "Как в PostgreSQL (MVCC) на самом деле ведёт себя `READ UNCOMMITTED` – возможно ли там грязное чтение (`dirty_read`)?",
@@ -3766,7 +3919,22 @@
       "Выбор минимально достаточного уровня изоляции"
     ],
     "explanation": "Частая ловушка на собеседованиях — цитировать таблицу стандарта SQL-92, забывая, что в реальной СУБД (PostgreSQL) реализация на базе MVCC ведёт себя иначе: на Read Uncommitted нет грязного чтения, а на Repeatable Read уже нет фантомов, но остаётся тонкая аномалия Write Skew (когда две транзакции читают пересекающиеся данные и меняют непересекающиеся строки, нарушая общий инвариант). На собеседовании могут спросить: как работает Serializable Snapshot Isolation (SSI) в PostgreSQL и почему при ошибке 40001 транзакцию нужно повторять.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "recommend_isolation(False, False)",
+        "output": "'READ COMMITTED'",
+        "note": "Базовый уровень по умолчанию — READ COMMITTED"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "recommend_isolation(False, True)",
+        "output": "'REPEATABLE READ'",
+        "note": "Для повторяемого чтения достаточно REPEATABLE READ"
+      }
+    ],
     "socraticSteps": [
       "Какие аномалии допускает классический стандарт SQL-92 на каждом из четырёх уровней изоляции?",
       "Как в PostgreSQL (MVCC) на самом деле ведёт себя `READ UNCOMMITTED` – возможно ли там грязное чтение (`dirty_read`)?",
@@ -3882,9 +4050,17 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "wf_cycle = {'T0': ['T1'], 'T1': ['T2'], 'T2': ['T3'], 'T3': ['T1']}",
-        "input": "detect_deadlock_victim(wf_cycle, stats_cycle)",
-        "output": "'T3'"
+        "setup": "",
+        "input": "detect_deadlock_victim({}, {})",
+        "output": "None",
+        "note": "Пустой граф не содержит дедлоков"
+      },
+      {
+        "kind": "call",
+        "setup": "wf_self = {'T5': ['T5']}; stats_self = {'T5': {'rows_changed': 3, 'age_ms': 15}}",
+        "input": "detect_deadlock_victim(wf_self, stats_self)",
+        "output": "'T5'",
+        "note": "Самоблокировка должна детектироваться как цикл"
       }
     ],
     "socraticSteps": [
@@ -3919,10 +4095,24 @@
     "explanation": "Паттерн Retry — стандартный способ пережить дедлок или ошибку сериализации (40001 в PostgreSQL). Главная ошибка при его реализации — забыть conn.rollback() или повторять вообще все Exception (включая IntegrityError, что только нагружает БД бесполезными дублями). На собеседовании могут спросить: зачем в реальном продакшене добавлять экспоненциальную задержку со случайным разбросом (exponential backoff + jitter), чтобы конкурирующие транзакции не сталкивались снова в тот же момент.",
     "examples": [
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "c = _MockConn()",
         "input": "flaky_tx(c, 21)",
-        "output": "42"
+        "output": "42",
+        "note": "На 3-й попытке (2 ретрая) функция должна успешно завершиться"
+      },
+      {
+        "kind": "var",
+        "setup": "c = _MockConn()",
+        "input": "c.rollbacks",
+        "output": "2"
+      },
+      {
+        "kind": "error",
+        "setup": "c2 = _MockConn()",
+        "input": "bad_integrity(c2)",
+        "output": "Исключение sqlite3.IntegrityError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4264,13 +4454,15 @@
         "kind": "call",
         "setup": "router = ReplicationRouter(primary_lsn=100, replica_lsn=100, sticky_window_sec=2.0)",
         "input": "router.route_read('u-other', now=10.0)",
-        "output": "'replica'"
+        "output": "'replica'",
+        "note": "Не писавший пользователь должен читать с реплики"
       },
       {
-        "kind": "call",
-        "setup": "router.record_write('u-1', lsn=105, now=10.0)",
+        "kind": "var",
+        "setup": "router = ReplicationRouter(primary_lsn=100, replica_lsn=100, sticky_window_sec=2.0); router.record_write('u-1', lsn=105, now=10.0)",
         "input": "router.primary_lsn",
-        "output": "105"
+        "output": "105",
+        "note": "primary_lsn должен обновиться до 105"
       }
     ],
     "socraticSteps": [
@@ -4425,16 +4617,23 @@
     "explanation": "`session.flush()` сбрасывает накопленные изменения в открытую транзакцию БД: СУБД присваивает `AUTOINCREMENT`/`SERIAL` ключ, но данные ещё не зафиксированы и откатятся при `rollback()`. `DetachedInstanceError` возникает, когда после закрытия сессии код обращается к ленивой связи, не подгруженной заранее (`expire_on_commit=False` или `selectinload`). Вопросы вдогонку: 1) Зачем вызывать `flush()` внутри транзакции, если в конце всё равно будет `commit()`? 2) Что делает параметр `expire_on_commit=False`? 3) Как откатятся изменения в памяти Python при `session.rollback()`?",
     "examples": [
       {
-        "kind": "call",
-        "setup": "s = Session(conn); o1 = OrderEntity('alice'); s.add(o1)",
+        "kind": "var",
+        "setup": "o1 = OrderEntity('alice')",
         "input": "o1._state",
-        "output": "'pending'"
+        "output": "'transient'"
       },
       {
-        "kind": "call",
-        "setup": "s.flush()",
-        "input": "o1._state",
-        "output": "'persistent'"
+        "kind": "var",
+        "setup": "o1 = OrderEntity('alice')",
+        "input": "o1.id",
+        "output": "None"
+      },
+      {
+        "kind": "error",
+        "setup": "s.add(o1); s.flush(); s.commit()",
+        "input": "with s.begin():\n    o2 = OrderEntity('bob')\n    s.add(o2)\n    s.flush()\n    raise ValueError('payment failed')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4469,16 +4668,24 @@
     "explanation": "Identity Map предотвращает ситуацию, когда два разных участка кода в одном запросе держат два разных объекта для `user_id=1` и затирают изменения друг друга. При этом массовые операции (`batch_upsert` / `UPDATE ...`) обходят ORM-объекты, поэтому сессия обязана синхронизировать уже загруженные сущности или сбрасывать их состояние. Вопросы вдогонку: 1) Почему нельзя хранить объекты в `Identity Map` без слабых ссылок (`WeakValueDictionary`) в долгоживущей сессии? 2) Что такое dirty checking? 3) В чём риск `ON CONFLICT DO UPDATE` при автоинкременте в PostgreSQL?",
     "examples": [
       {
-        "kind": "call",
-        "setup": "sess = IdentitySession(conn)",
-        "input": "sess.get(999)",
-        "output": "None"
+        "kind": "var",
+        "setup": "sess = IdentitySession(conn); u1 = sess.get(1); u1.role = 'admin'",
+        "input": "u1.role",
+        "output": "'user'"
       },
       {
         "kind": "call",
-        "setup": "sess.rollback(); sess.batch_upsert([(1, 'Alice Updated', 'editor'), (2, 'Bob', 'viewer')])",
-        "input": "sess.get(1)",
-        "output": "sess.get(1)"
+        "setup": "conn.execute('INSERT INTO users VALUES (1, \"Alice\", \"user\")'); conn.commit(); sess = IdentitySession(conn)",
+        "input": "sess.get(999)",
+        "output": "None",
+        "note": "Несуществующий PK должен возвращать None"
+      },
+      {
+        "kind": "var",
+        "setup": "sess = IdentitySession(conn); u1 = sess.get(1); u1.role = 'admin'",
+        "input": "u1.name",
+        "output": "'Alice Updated'",
+        "note": "batch_upsert должен обновлять объект в identity_map на месте"
       }
     ],
     "socraticSteps": [
@@ -4557,16 +4764,16 @@
     "explanation": "Добавление `NOT NULL` колонки без `DEFAULT` на непустую таблицу сразу падает в любой реляционной СУБД, потому что существующим строкам нечего подставить. В PostgreSQL 11+ `ADD COLUMN ... NOT NULL DEFAULT ...` выполняется мгновенно без переписывания таблицы (значение хранится в системном каталоге `pg_attribute`), но `server_default` всё равно обязателен. Вопросы вдогонку: 1) Что происходит в PostgreSQL, если `DEFAULT` — это volatile-функция вроде `random()`? 2) Почему всегда нужно тестировать `downgrade()` на CI? 3) В чём разница между `default` в Python-модели и `server_default` в БД?",
     "examples": [
       {
-        "kind": "var",
-        "setup": "",
+        "kind": "call",
+        "setup": "conn.execute('INSERT INTO invoices VALUES (1, 500), (2, 1200)'); upgrade(conn); downgrade(conn)",
         "input": "[r[1] for r in conn.execute('PRAGMA table_info(invoices)').fetchall()]",
-        "output": "содержит 'status'"
+        "output": "['id', 'amount']"
       },
       {
-        "kind": "var",
-        "setup": "conn = sqlite3.connect(':memory:'); rows = conn.execute('SELECT id, amount, status FROM invoices ORDER BY id').fetchall()",
-        "input": "rows",
-        "output": "[(1, 500, 'pending'), (2, 1200, 'pending')]"
+        "kind": "call",
+        "setup": "conn.execute('INSERT INTO invoices VALUES (1, 500), (2, 1200)'); upgrade(conn); downgrade(conn)",
+        "input": "conn.execute('SELECT id, amount FROM invoices ORDER BY id').fetchall()",
+        "output": "[(1, 500), (2, 1200)]"
       }
     ],
     "socraticSteps": [
@@ -4602,15 +4809,23 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "engine = MigrationEngine(conn)",
+        "setup": "conn = sqlite3.connect(':memory:'); engine = MigrationEngine(conn)",
         "input": "engine.apply_pending(migs)",
-        "output": "[]"
+        "output": "['001_users', '002_posts']"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "conn = sqlite3.connect(':memory:'); engine = MigrationEngine(conn); engine.apply_pending(migs)",
         "input": "engine.apply_pending(migs)",
-        "output": "['002_posts']"
+        "output": "[]",
+        "note": "Повторный запуск должен быть идемпотентным"
+      },
+      {
+        "kind": "error",
+        "setup": "conn = sqlite3.connect(':memory:'); engine = MigrationEngine(conn)",
+        "input": "engine.apply_pending(tampered)",
+        "output": "Исключение ChecksumMismatchError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4684,9 +4899,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:'); revs = [Rev002, Rev001]",
-        "input": "run_alembic_cycle(conn, revs, 'head')",
+        "setup": "conn = sqlite3.connect(':memory:')",
+        "input": "run_alembic_cycle(conn, [Rev002, Rev001], 'head')",
         "output": "'002_tier'"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute(\"INSERT INTO accounts (id, email) VALUES (1, 'a@shop.io')\")",
+        "input": "run_alembic_cycle(conn, [Rev002, Rev001], 'base')",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute(\"INSERT INTO accounts (id, email) VALUES (1, 'a@shop.io')\")",
+        "input": "conn.execute('SELECT tier FROM accounts WHERE id = 1').fetchone()[0]",
+        "output": "'free'"
       }
     ],
     "socraticSteps": [
@@ -4805,8 +5032,21 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "diagnose_db_behavior('postgresql', 'mvcc_update')['needs_vacuum']",
+        "input": "diagnose_db_behavior('postgresql', 'ddl_rollback')['can_rollback']",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "diagnose_db_behavior('mysql_innodb', 'ddl_rollback')['can_rollback']",
+        "output": "False"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "diagnose_db_behavior('oracle', 'ddl_rollback')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4921,7 +5161,29 @@
       "Сохранение корректного JSON-типа boolean при обновлении"
     ],
     "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "catalog_items: UltraBook (ram=16), MiniPC (ram=8), WorkStation (ram=32)",
+        "input": "find_by_min_ram(conn, 16)",
+        "output": "['UltraBook', 'WorkStation']",
+        "note": "Отбирает товары с specs.ram >= 16 и сортирует названия по алфавиту"
+      },
+      {
+        "kind": "call",
+        "setup": "catalog_items: UltraBook (ram=16), MiniPC (ram=8), WorkStation (ram=32)",
+        "input": "find_by_min_ram(conn, 32)",
+        "output": "['WorkStation']",
+        "note": "Точное совпадение нижней границы min_ram=32"
+      },
+      {
+        "kind": "call",
+        "setup": "catalog_items: UltraBook (ram=16), MiniPC (ram=8), WorkStation (ram=32)",
+        "input": "find_by_min_ram(conn, 64)",
+        "output": "[]",
+        "note": "Подходящих товаров нет – пустой список"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте работу `find_by_min_ram` на граничных входах: пустой список `[]`; учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `catalog_items`.",
       "Концепция: Используйте json_extract(attrs, '$.specs.ram') >= ? в WHERE.",
@@ -4952,7 +5214,22 @@
       "Сохранение корректного JSON-типа boolean при обновлении"
     ],
     "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "UltraBook (1000.0, ['laptop', 'sale']), MiniPC (500.0, ['desktop', 'sale']), WorkStation (2000.0, ['laptop', 'pro'])",
+        "input": "revenue_by_tag(conn)",
+        "output": "{'laptop': 3000.0, 'sale': 1500.0, 'desktop': 500.0, 'pro': 2000.0}",
+        "note": "Суммирует price по каждому развёрнутому тегу из JSON-массива $.tags"
+      },
+      {
+        "kind": "call",
+        "setup": "Таблица catalog_items пуста",
+        "input": "revenue_by_tag(conn)",
+        "output": "{}",
+        "note": "На пустой таблице возвращается пустой словарь"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `catalog_items`.",
       "Концепция: используйте группировка `GROUP BY` с агрегацией.",
@@ -4983,7 +5260,22 @@
       "Сохранение корректного JSON-типа boolean при обновлении"
     ],
     "explanation": "В PostgreSQL аналогичные задачи решаются операторами `->>`, функцией `jsonb_array_elements_text()` и `jsonb_set()`. Важно помнить, что `json_set` с обычной строкой `\"true\"` запишет строку, а не boolean — для сохранения типа нужно оборачивать значение в `json(?)` (или `to_jsonb` в PostgreSQL). Вопросы вдогонку: 1) Чем `->` отличается от `->>` в PostgreSQL? 2) Как в PostgreSQL развернуть JSONB-массив в строки? 3) В чём разница между `json_set`, `json_insert` и `json_replace`?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "Товар id=1 с attrs='{\"brand\": \"A\"}'",
+        "input": "apply_discount_flag(conn, 1, True)",
+        "output": "attrs обновлён до '{\"brand\":\"A\",\"discounted\":true}'",
+        "note": "Добавляет булево JSON-поле $.discounted = true, не затирая существующие ключи"
+      },
+      {
+        "kind": "call",
+        "setup": "Товар id=1 с attrs='{\"brand\": \"A\", \"discounted\": true}'",
+        "input": "apply_discount_flag(conn, 1, False)",
+        "output": "attrs обновлён до '{\"brand\":\"A\",\"discounted\":false}'",
+        "note": "Перезаписывает $.discounted на булево false (не строку 'false')"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `catalog_items`.",
       "Концепция: Используйте json_set(attrs, '$.discounted', json(?)) в UPDATE.",
@@ -5014,7 +5306,14 @@
       "Детерминированная сортировка результатов выборки"
     ],
     "explanation": "Смешение SQL `NULL` и JSON `null` — одна из самых частых ловушек при работе с JSON/JSONB. В PostgreSQL `'{\"a\": null}'::jsonb -> 'a' IS NULL` вернёт `FALSE` (это JSONB-значение `null`, а не SQL `NULL`), тогда как `->> 'a' IS NULL` вернёт `TRUE` в обоих случаях. Для точной диагностики используют `jsonb_typeof()`. Вопросы вдогонку: 1) Как в PostgreSQL отличить отсутствующий ключ от ключа со значением `null`? 2) Что вернёт `(payload->>'quota')::int`, если там строка `\"abc\"`? 3) Зачем нужна JSON Schema валидация при записи?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')",
+        "input": "sum_valid_quotas(conn)",
+        "output": "52"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `user_settings`.",
       "Концепция: Проверьте тип извлечённого значения (int, bool исключаем, str парсим аккуратно).",
@@ -5045,7 +5344,14 @@
       "Детерминированная сортировка результатов выборки"
     ],
     "explanation": "Смешение SQL `NULL` и JSON `null` — одна из самых частых ловушек при работе с JSON/JSONB. В PostgreSQL `'{\"a\": null}'::jsonb -> 'a' IS NULL` вернёт `FALSE` (это JSONB-значение `null`, а не SQL `NULL`), тогда как `->> 'a' IS NULL` вернёт `TRUE` в обоих случаях. Для точной диагностики используют `jsonb_typeof()`. Вопросы вдогонку: 1) Как в PostgreSQL отличить отсутствующий ключ от ключа со значением `null`? 2) Что вернёт `(payload->>'quota')::int`, если там строка `\"abc\"`? 3) Зачем нужна JSON Schema валидация при записи?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')",
+        "input": "get_users_with_missing_or_null_quota(conn)",
+        "output": "[3, 4, 5]"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `user_settings`.",
       "Концепция: Используйте json_type(payload, '$.quota') IS NULL OR json_type(payload, '$.quota') = 'null'.",
@@ -5079,9 +5385,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
-        "input": "find_event_ids_and_plan(conn, 'unknown')[0]",
-        "output": "[]"
+        "setup": "",
+        "input": "len(ids_after)",
+        "output": "10"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "len(ids_pv)",
+        "output": "190"
       }
     ],
     "socraticSteps": [
@@ -5114,7 +5426,26 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
+        "input": "jsonb_contains(doc, {'brand': 'Acme', 'meta': {'warranty': 2}})",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
+        "input": "jsonb_contains(doc, {'meta': {'active': 1}})",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme'], 'meta': {'warranty': 2, 'active': True}}",
+        "input": "jsonb_contains(doc, {'tags': ['nvme']})",
+        "output": "True"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `jsonb_contains` на крайних значениях параметров `doc`, `sub` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Разделите ветки для dict, list и примитивов.",
@@ -5129,10 +5460,10 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте функцию <code>jsonb_has_key(doc: dict, key: str) -&gt; bool</code>, эмулирующую оператор <code>?</code> – проверку наличия ключа верхнего уровня в JSONB-документе.</p>",
+    "desc": "<p>Реализуйте функцию <code>jsonb_has_key(doc: dict, key: str) -&gt; bool</code>, эмулирующую оператор PostgreSQL JSONB <code>?</code> – проверку наличия ключа верхнего уровня в JSON-документе.</p><p class=\"meta\">Верните <code>True</code>, только если <code>doc</code> является словарём (<code>dict</code>) и содержит указанный ключ <code>key</code>, иначе <code>False</code>.</p>",
     "initialCode": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    pass",
     "solution": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc",
-    "hint": "Шаг 1: Проверьте вхождение key в doc.",
+    "hint": "Шаг 1: Почему оператор ? в PostgreSQL JSONB проверяет ключи только верхнего уровня, а не вложенные подсловари?\n\nШаг 2: Как заранее защититься от случая, когда в функцию передан не словарь (например список или None)?\n\nШаг 3: Какой встроенный оператор Python проверяет наличие ключа в словаре за O(1)?\n\nШаг 4: Убедитесь, что функция возвращает строго булево значение True или False.",
     "tests": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}\nassert jsonb_has_key(doc, 'tags') is True\nassert jsonb_has_key(doc, 'cpu') is False",
     "code": "def jsonb_has_key(doc: dict, key: str) -> bool:\n    return isinstance(doc, dict) and key in doc",
     "skillId": "5.5.3",
@@ -5145,12 +5476,25 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_key(doc, 'tags')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_key(doc, 'cpu')",
+        "output": "False"
+      }
+    ],
     "socraticSteps": [
-      "Граничные условия: проверьте функцию `jsonb_has_key` на крайних значениях параметров `doc`, `key` (пустые коллекции, нулевые значения или отсутствие совпадений).",
-      "Концепция: Проверьте вхождение key в doc.",
-      "Декомпозиция: разбейте «Эмулятор оператора PostgreSQL JSONB ? (наличие ключа)» на подготовку данных, основную обработку и формирование итогового значения.",
-      "Контракт: соблюдайте сигнатуру `jsonb_has_key(doc, key) -> bool`."
+      "Почему оператор ? в PostgreSQL JSONB проверяет ключи только верхнего уровня, а не вложенные подсловари?",
+      "Как заранее защититься от случая, когда в функцию передан не словарь (например список или None)?",
+      "Какой встроенный оператор Python проверяет наличие ключа в словаре за O(1)?",
+      "Убедитесь, что функция возвращает строго булево значение True или False."
     ],
     "noteStepIndex": 1
   },
@@ -5176,7 +5520,20 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_any(doc, ['cpu', 'ram'])",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_any(doc, ['cpu', 'gpu'])",
+        "output": "False"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `jsonb_has_any` на крайних значениях параметров `doc`, `keys` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Используйте any(k in doc for k in keys).",
@@ -5207,7 +5564,20 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_all(doc, ['brand', 'ram'])",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'brand': 'Acme', 'ram': 16, 'tags': ['ssd', 'nvme']}",
+        "input": "jsonb_has_all(doc, ['brand', 'cpu'])",
+        "output": "False"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `jsonb_has_all` на крайних значениях параметров `doc`, `keys` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Используйте all(k in doc for k in keys).",
@@ -5238,7 +5608,14 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "jsonb_concat({'a': 1, 'b': 2}, {'b': 20, 'c': 3})",
+        "output": "{'a': 1, 'b': 20, 'c': 3}"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `jsonb_concat` на крайних значениях параметров `left`, `right` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Верните новый объединённый словарь {**left, **right}.",
@@ -5269,7 +5646,14 @@
       "Иммутабельное слияние (||) и удаление ключей (-)"
     ],
     "explanation": "Оператор `@>` в PostgreSQL — главный инструмент для работы с `JSONB`, потому что именно его ускоряет `GIN`-индекс. В отличие от `->>` (текстового извлечения), `@>` понимает вложенную структуру и массивы, а также различает типы (`1` и `true` не равны). Вопросы вдогонку: 1) Почему запрос `WHERE specs->>'ram' = '16'` не использует обычный `GIN(specs)`? 2) Что делает оператор `#>>`? 3) Как удалить вложенный ключ по пути (оператор `#-`)?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "jsonb_delete({'a': 1, 'b': 20, 'c': 3}, 'b')",
+        "output": "{'a': 1, 'c': 3}"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `jsonb_delete` на крайних значениях параметров `doc`, `key` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Соберите новый словарь без key через dict comprehension.",
@@ -5304,8 +5688,21 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "recommend_storage({'needs_acid_joins': False, 'access_pattern': 'flexible_document'})",
-        "output": "'Document'"
+        "input": "recommend_storage({'needs_acid_joins': True, 'access_pattern': 'flexible_document'})",
+        "output": "'Relational'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "recommend_storage({'needs_acid_joins': False, 'graph_traversal': True, 'access_pattern': 'flexible_document'})",
+        "output": "'Graph'"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "recommend_storage({'needs_acid_joins': False, 'access_pattern': 'unknown'})",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -5346,10 +5743,16 @@
         "output": "True"
       },
       {
-        "kind": "call",
-        "setup": "cp.partition([0], [1, 2])",
-        "input": "cp.write(1, 'balance', 300)['ok']",
-        "output": "True"
+        "kind": "var",
+        "setup": "cp = ClusterSimulator('CP', nodes=3); cp.partition([0], [1, 2]); res_minor = cp.write(0, 'balance', 200)",
+        "input": "res_minor['ok']",
+        "output": "False"
+      },
+      {
+        "kind": "var",
+        "setup": "cp = ClusterSimulator('CP', nodes=3); cp.partition([0], [1, 2]); res_minor = cp.write(0, 'balance', 200)",
+        "input": "res_minor['error']",
+        "output": "'QUORUM_UNAVAILABLE'"
       }
     ],
     "socraticSteps": [
@@ -5422,16 +5825,25 @@
     "explanation": "Язык запросов MongoDB декларативен и работает по структуре BSON-документа. Точечная нотация прозрачно проходит через вложенные объекты и массивы, а `$exists` позволяет отличить отсутствующее поле от поля со значением `None`. Вопросы вдогонку: 1) Чем `{meta: null}` в MongoDB отличается от `{meta: {$exists: false}}`? 2) Зачем нужен оператор `$elemMatch` для массивов объектов? 3) Как работают многоключевые индексы (Multikey Index) по массивам?",
     "examples": [
       {
-        "kind": "var",
-        "setup": "",
+        "kind": "call",
+        "setup": "docs = [{'_id': 1, 'name': 'Laptop', 'price': 1200, 'tags': ['tech', 'pro'], 'meta': {'stock': 5}}, {'_id': 2, 'name': 'Mouse', 'price': 25, 'tags': ['tech'], 'meta': {'stock': 0}}, {'_id': 3, 'name': 'Desk', 'price': 350, 'tags': ['office']}]",
         "input": "[d['_id'] for d in mongo_find(docs, {'price': {'$gte': 100, '$lte': 500}})]",
-        "output": "[3]"
+        "output": "[3]",
+        "note": "Комбинация операторов сравнения $gte и $lte на одном поле"
       },
       {
-        "kind": "var",
-        "setup": "",
-        "input": "[d['_id'] for d in mongo_find(docs, {'tags': 'pro'})]",
-        "output": "[1]"
+        "kind": "call",
+        "setup": "Тот же список docs",
+        "input": "[d['_id'] for d in mongo_find(docs, {'meta.stock': {'$gt': 0}})]",
+        "output": "[1]",
+        "note": "Точечная нотация для доступа к вложенному словарю meta.stock"
+      },
+      {
+        "kind": "call",
+        "setup": "Тот же список docs",
+        "input": "[d['_id'] for d in mongo_find(docs, {'$or': [{'price': {'$lt': 50}}, {'tags': {'$in': ['pro']}}]})]",
+        "output": "[1, 2]",
+        "note": "Логическое $or вместе с $in по полю-массиву tags"
       }
     ],
     "socraticSteps": [
@@ -5467,7 +5879,7 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "res = run_pipeline(orders, [{'$match': {'status': 'paid'}}, {'$unwind': '$items'}, {'$group': {'_id': '$items.sku', 'total_qty': {'$sum': '$items.qty'}, 'avg_qty': {'$avg': '$items.qty'}, 'orders': {'$push': '$_id'}}}, {'$sort': {'total_qty': -1}}, {'$limit': 1}, {'$project': {'_id': 1, 'total_qty': 1, 'avg_qty': 1}}])",
+        "setup": "res = run_pipeline(orders, [{'$match': {'status': 'paid'}}, {'$unwind': '$items'}, {'$group': {'id': '$items.sku', 'total_qty': {'$sum': '$items.qty'}, 'avg_qty': {'$avg': '$items.qty'}, 'orders': {'$push': '$id'}}}, {'$sort': {'total_qty': -1}}, {'$limit': 1}, {'$project': {'id': 1, 'total_qty': 1, 'avg_qty': 1}}])",
         "input": "res[0]['avg_qty']",
         "output": "2.5"
       }
@@ -5511,7 +5923,7 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "store = DeviceTelemetryStore(bucket_size=3); store.record_event('sensor-2', 15, 99.0)",
         "input": "store.query_events('sensor-2', 10, 20)",
         "output": "[{'ts': 15, 'value': 99.0}]"
       }
@@ -5546,7 +5958,22 @@
       "Учёт зависимостей полей при перестановке стадий конвейера"
     ],
     "explanation": "Правило ESR (Equality -> Sort -> Range) — золотой стандарт проектирования составных B-Tree индексов как в MongoDB, так и в PostgreSQL. Если поставить Range-поле перед Sort, индекс не сможет отдать уже отсортированные данные, и база упадёт в тяжёлую сортировку в памяти (в MongoDB лимит 100 МБ). Вопросы вдогонку: 1) Почему `Equality` всегда идёт первым? 2) Что делать, если запрос сортирует по `created_at DESC, id DESC`? 3) Как работает `explain(\"executionStats\")`?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "pipe = [{'$unwind': '$items'}, {'$sort': {'created_at': -1}}, {'$match': {'status': 'paid'}}, {'$match': {'items.sku': 'A1'}}]",
+        "input": "optimize_pipeline(pipe)",
+        "output": "[{'$match': {'status': 'paid'}}, {'$unwind': '$items'}, {'$match': {'items.sku': 'A1'}}, {'$sort': {'created_at': -1}}]",
+        "note": "Независимый $match по status поднимается в начало, а $match по items.sku остаётся после $unwind, обгоняя $sort"
+      },
+      {
+        "kind": "call",
+        "setup": "pipe = [{'$group': {'_id': '$user_id', 'total': {'$sum': '$amount'}}}, {'$match': {'total': {'$gt': 100}}}]",
+        "input": "optimize_pipeline(pipe)",
+        "output": "[{'$group': {'_id': '$user_id', 'total': {'$sum': '$amount'}}}, {'$match': {'total': {'$gt': 100}}}]",
+        "note": "$match по вычисленному в $group полю total переносить выше $group нельзя"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `optimize_pipeline` на крайних значениях параметров `stages` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Определите поля, которые создаются или разворачиваются в $unwind и $group.",
@@ -5577,7 +6004,29 @@
       "Учёт зависимостей полей при перестановке стадий конвейера"
     ],
     "explanation": "Правило ESR (Equality -> Sort -> Range) — золотой стандарт проектирования составных B-Tree индексов как в MongoDB, так и в PostgreSQL. Если поставить Range-поле перед Sort, индекс не сможет отдать уже отсортированные данные, и база упадёт в тяжёлую сортировку в памяти (в MongoDB лимит 100 МБ). Вопросы вдогонку: 1) Почему `Equality` всегда идёт первым? 2) Что делать, если запрос сортирует по `created_at DESC, id DESC`? 3) Как работает `explain(\"executionStats\")`?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_esr_index(['tenant_id', 'created_at', 'price'], {'tenant_id'}, ['created_at'], {'price'})",
+        "output": "(True, 'OK')",
+        "note": "Правильный порядок ESR: Equality (tenant_id) -> Sort (created_at) -> Range (price)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_esr_index(['tenant_id', 'price', 'created_at'], {'tenant_id'}, ['created_at'], {'price'})",
+        "output": "(False, 'Sort field created_at must come before Range')",
+        "note": "Range-поле price оказалось раньше Sort-поля created_at"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_esr_index(['created_at', 'tenant_id', 'price'], {'tenant_id'}, ['created_at'], {'price'})",
+        "output": "(False, 'Equality field tenant_id must come before Sort/Range')",
+        "note": "Equality-поле tenant_id должно идти до Sort и Range"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `validate_esr_index` на крайних значениях параметров `index_fields`, `equality_fields`, `sort_fields` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Проверьте, что первые len(equality_fields) полей индекса совпадают с equality_fields.",
@@ -5611,13 +6060,13 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "r = MiniRedisTTL(clock=lambda: now[0]); r.set('sess:1', 'alice', ex=10)",
+        "setup": "now = [100.0]; r = MiniRedisTTL(clock=lambda: now[0]); r.set('sess:1', 'alice', ex=10)",
         "input": "r.get('sess:1')",
         "output": "'alice'"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "now = [100.0]; r = MiniRedisTTL(clock=lambda: now[0]); r.set('sess:1', 'alice', ex=10)",
         "input": "r.ttl('sess:1')",
         "output": "10"
       }
@@ -5661,9 +6110,9 @@
       },
       {
         "kind": "call",
-        "setup": "keys = [f'product:{i}' for i in range(500)]",
-        "input": "len(warm_cache(keys, base_ttl=3600, jitter_pct=0.1))",
-        "output": "500"
+        "setup": "",
+        "input": "compute_ttl_with_jitter(3600, 0.1, 0.5)",
+        "output": "3600"
       }
     ],
     "socraticSteps": [
@@ -5704,10 +6153,11 @@
         "output": "1"
       },
       {
-        "kind": "call",
-        "setup": "c_lru.set('c', 3)",
-        "input": "c_lru.keys()",
-        "output": "{'a', 'c'}"
+        "kind": "error",
+        "setup": "c_no = EvictingCache(1, 'noeviction'); c_no.set('x', 1)",
+        "input": "c_no.set('y', 2)",
+        "output": "Исключение OutOfMemoryError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -5793,7 +6243,7 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "lim = SlidingWindowLimiter(limit=3, window_sec=10.0)",
         "input": "lim.allow('ip:1', 4.0)",
         "output": "(True, 0.0)"
       }
@@ -5831,9 +6281,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "",
+        "input": "len(b1)",
+        "output": "10"
+      },
+      {
+        "kind": "call",
         "setup": "all_keys = [f'catalog:page:{i}' for i in range(25)] + [f'session:{i}' for i in range(15)]; ks = RedisKeyspace(all_keys)",
-        "input": "len(scan_all(ks, match='session:*', count=5))",
-        "output": "15"
+        "input": "scan_all(ks, match='missing:*', count=10)",
+        "output": "[]"
+      },
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "c1",
+        "output": "10"
       }
     ],
     "socraticSteps": [
@@ -6080,7 +6542,14 @@
       "Отказоустойчивый сброс батча без потери буфера при сбое БД"
     ],
     "explanation": "Write-Behind незаменим для счётчиков лайков, просмотров и координат курьеров: 10 000 обновлений одного ключа в секунду схлопываются (coalescing) в один батчевый `UPDATE` раз в секунду. Но для финансовых транзакций Write-Behind недопустим из-за риска потери RAM при падении узла кэша. Вопросы вдогонку: 1) В чём главный минус Write-Through при массовой записи редких данных (Cache Pollution)? 2) Как снизить риск потери данных в Write-Behind? 3) Зачем делать `flush` батчами фиксированного размера?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "Класс WriteThroughStore",
+        "output": "Реализованы методы: write, read"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте состояние экземпляра `WriteThroughStore` сразу после инициализации и при вызове методов `write`, `read` на пустых или граничных данных.",
       "Концепция: В write сохраняйте пару ключ-значение и в db, и в cache.",
@@ -6111,7 +6580,14 @@
       "Отказоустойчивый сброс батча без потери буфера при сбое БД"
     ],
     "explanation": "Write-Behind незаменим для счётчиков лайков, просмотров и координат курьеров: 10 000 обновлений одного ключа в секунду схлопываются (coalescing) в один батчевый `UPDATE` раз в секунду. Но для финансовых транзакций Write-Behind недопустим из-за риска потери RAM при падении узла кэша. Вопросы вдогонку: 1) В чём главный минус Write-Through при массовой записи редких данных (Cache Pollution)? 2) Как снизить риск потери данных в Write-Behind? 3) Зачем делать `flush` батчами фиксированного размера?",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "var",
+        "setup": "",
+        "input": "Класс WriteBehindStore",
+        "output": "Реализованы методы: write, pending_count, flush"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте работу `WriteBehindStore` на граничных входах: нулевое значение `0`.",
       "Концепция: Храните грязные ключи в упорядоченной структуре без дубликатов (например, dict или list + set).",
@@ -6189,15 +6665,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "svc = CatalogService(); svc.seed(1, 100.0); svc.update_price(1, 200.0, on_between_steps=lambda: stale_reads.append(svc.read_price(1)))",
+        "setup": "svc.seed(1, 100.0); stale_reads = []; svc.update_price(1, 200.0, on_between_steps=lambda: stale_reads.append(svc.read_price(1)))",
         "input": "svc.read_price(1)",
         "output": "200.0"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "svc.seed(1, 100.0); stale_reads = []; svc.update_price(1, 200.0, on_between_steps=lambda: stale_reads.append(svc.read_price(1)))",
         "input": "svc.write_cache_if_newer(1, 100.0, ver=1)",
-        "output": "False"
+        "output": "False",
+        "note": "Старая версия не должна перезаписывать новую"
+      },
+      {
+        "kind": "call",
+        "setup": "svc.seed(1, 100.0); stale_reads = []; svc.update_price(1, 200.0, on_between_steps=lambda: stale_reads.append(svc.read_price(1)))",
+        "input": "svc.write_cache_if_newer(1, 250.0, ver=3)",
+        "output": "True"
       }
     ],
     "socraticSteps": [
@@ -6276,10 +6759,16 @@
     "explanation": "Мониторинг одного лишь `Hit Rate` недостаточен: если `Eviction Rate` резко растёт, значит размер кэша меньше рабочего набора данных (working set) и ключи постоянно вытесняют друг друга (`Cache Thrashing`). В такой ситуации нужно увеличивать `maxmemory` или отсекать одноразовые ключи. Вопросы вдогонку: 1) Почему высокий `Hit Rate` (например, 95%) при `p99 = 500ms` всё равно может сигнализировать о проблеме? 2) Что такое working set size? 3) Как рассчитать экономию соединений БД через закон Литтла?",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "compute_cache_metrics(800, 200, 250, [1.0])['status']",
-        "output": "'thrashing'"
+        "kind": "var",
+        "setup": "empty = compute_cache_metrics(0, 0, 0, [])",
+        "input": "empty['status']",
+        "output": "'cold_start'"
+      },
+      {
+        "kind": "var",
+        "setup": "empty = compute_cache_metrics(0, 0, 0, [])",
+        "input": "empty['hit_rate']",
+        "output": "0.0"
       }
     ],
     "socraticSteps": [
@@ -6315,9 +6804,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "allowed = {'category', 'page', 'sort'}",
-        "input": "canonical_cache_key('/', {}, allowed)",
+        "setup": "",
+        "input": "canonical_cache_key('/Catalog/', {'utm_medium': 'cpc'}, {'category', 'page', 'sort'})",
+        "output": "'page:/catalog'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "canonical_cache_key('/', {}, {'category', 'page', 'sort'})",
         "output": "'page:/'"
+      },
+      {
+        "kind": "call",
+        "setup": "allowed = {'category', 'page', 'sort'}",
+        "input": "canonical_cache_key('/Catalog', {'category': 'books', 'page': '2'}, allowed)",
+        "output": "'page:/catalog?category=books&page=2'"
       }
     ],
     "socraticSteps": [
@@ -6355,6 +6856,18 @@
         "kind": "call",
         "setup": "",
         "input": "should_recompute_xfetch(now=96.0, expire_at=100.0, delta=1.0, beta=1.0, rand_val=0.01)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "should_recompute_xfetch(now=20.0, expire_at=100.0, delta=1.0, beta=1.0, rand_val=0.5)",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "should_recompute_xfetch(now=100.0, expire_at=100.0, delta=0.1, beta=1.0, rand_val=1.0)",
         "output": "True"
       }
     ],

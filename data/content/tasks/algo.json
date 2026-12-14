@@ -25,9 +25,16 @@
       },
       {
         "kind": "call",
-        "setup": "st.push(10); st.push(20)",
+        "setup": "st = Stack(); st.push(10); st.push(20)",
         "input": "st.peek()",
         "output": "20"
+      },
+      {
+        "kind": "error",
+        "setup": "st = Stack(); st.push(10); st.push(20); st.pop(); st.pop()",
+        "input": "st.pop()",
+        "output": "Исключение IndexError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -60,6 +67,18 @@
         "kind": "call",
         "setup": "",
         "input": "is_palindrome('A man, a plan, a canal: Panama')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_palindrome('race a car')",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_palindrome(' ')",
         "output": "True"
       }
     ],
@@ -98,6 +117,18 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "binary_search([5], 2)",
+        "output": "-1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "binary_search([], 4)",
+        "output": "-1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "binary_search([1, 3, 5, 7, 9], 9)",
         "output": "4"
       }
@@ -123,10 +154,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "TreeNode(val=10, left=TreeNode(5), right=TreeNode(15))",
-        "output": "node.val == 10, node.left.val == 5, node.right.val == 15"
+        "kind": "var",
+        "setup": "tn = TreeNode(10)",
+        "input": "tn.val",
+        "output": "10"
+      },
+      {
+        "kind": "var",
+        "setup": "tn = TreeNode(10)",
+        "input": "tn.left",
+        "output": "None"
       }
     ],
     "socraticSteps": [
@@ -160,6 +197,18 @@
         "setup": "",
         "input": "analyze_complexity(4)",
         "output": "36"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "analyze_complexity(1)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "analyze_complexity(5)",
+        "output": "100"
       }
     ],
     "socraticSteps": [
@@ -193,6 +242,18 @@
         "setup": "",
         "input": "get_main_diagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])",
         "output": "[1, 5, 9]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_main_diagonal([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_main_diagonal([[42]])",
+        "output": "[42]"
       }
     ],
     "socraticSteps": [
@@ -209,10 +270,10 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Постройте список смежности из перечня рёбер графа.</p>",
+    "desc": "<p>Реализуйте функцию <code>build_adjacency_list(num_nodes: int, edges: list) -> dict</code>, которая строит список смежности для неориентированного графа по списку рёбер.</p><p class=\"meta\">Используйте <code>defaultdict(list)</code>: для каждого ребра <code>(u, v)</code> добавляйте <code>v</code> в <code>graph[u]</code> и <code>u</code> в <code>graph[v]</code>. При <code>edges == []</code> пустой граф должен давать <code>dict(g) == {}</code>, а обращение к изолированной вершине <code>g[0]</code> – пустой список <code>[]</code>.</p>",
     "initialCode": "from collections import defaultdict\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    pass",
     "solution": "# Постройте список смежности из перечня рёбер графа\nfrom collections import defaultdict\n\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)  # для неориентированного графа\n    return graph",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🥚 Уровень 1). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Почему для списка смежности здесь удобно инициализировать словарь через `defaultdict(list)`?\n\nШаг 2: Как обрабатывать каждую пару `(u, v)` из `edges` для неориентированного графа, чтобы ребро работало в обе стороны?\n\nШаг 3: Что произойдёт при петле `(0, 0)` или кратном ребре, если добавлять оба конца ребра без фильтрации?\n\nШаг 4: Убедитесь, что для `(0, [])` результат приводится к `{}`, а для `(1, [])` доступ `g[0]` возвращает `[]`.",
     "tests": "g = build_adjacency_list(0, [])\nassert dict(g) == {}\ng = build_adjacency_list(1, [])\nassert list(g[0]) == []\ng = build_adjacency_list(3, [(0, 1), (1, 2)])\nassert list(g[0]) == [1]\nassert list(g[1]) == [0, 2]\ng = build_adjacency_list(2, [(0, 0), (0, 1)])\nassert list(g[0]) == [0, 0, 1]",
     "code": "# Постройте список смежности из перечня рёбер графа\nfrom collections import defaultdict\n\ndef build_adjacency_list(num_nodes: int, edges: list) -> dict:\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)  # для неориентированного графа\n    return graph",
     "skillId": "4.5.1",
@@ -221,17 +282,29 @@
     "aspects": [],
     "explanation": "Список смежности создаёт контейнер соседей для каждой вершины и добавляет неориентированное ребро в обоих направлениях. Построение занимает O(V+E) времени и памяти; изолированные вершины остаются пустыми.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `build_adjacency_list` на граничных входах: пустой список `[]`, пустой словарь `{}`, нулевое значение `0`.",
-      "Концепция: Как представить соседей каждой вершины, включая вершины без рёбер?",
-      "Декомпозиция: Почему в неориентированный граф каждое ребро добавляется в оба списка? Как сохранить порядок рёбер и не потерять повторяющиеся связи?",
-      "Контракт: соблюдайте сигнатуру `build_adjacency_list(num_nodes, edges) -> dict`."
+      "Почему для списка смежности здесь удобно инициализировать словарь через `defaultdict(list)`?",
+      "Как обрабатывать каждую пару `(u, v)` из `edges` для неориентированного графа, чтобы ребро работало в обе стороны?",
+      "Что произойдёт при петле `(0, 0)` или кратном ребре, если добавлять оба конца ребра без фильтрации?",
+      "Убедитесь, что для `(0, [])` результат приводится к `{}`, а для `(1, [])` доступ `g[0]` возвращает `[]`."
     ],
     "examples": [
       {
         "kind": "call",
-        "setup": "",
-        "input": "list(build_adjacency_list(3, [(0, 1), (1, 2)])[0])",
-        "output": "[1]"
+        "setup": "g = build_adjacency_list(3, [(0, 1), (1, 2)])",
+        "input": "(list(g[0]), list(g[1]))",
+        "output": "([1], [0, 2])"
+      },
+      {
+        "kind": "call",
+        "setup": "g = build_adjacency_list(0, [])",
+        "input": "dict(g)",
+        "output": "{}"
+      },
+      {
+        "kind": "call",
+        "setup": "g = build_adjacency_list(2, [(0, 0), (0, 1)])",
+        "input": "list(g[0])",
+        "output": "[0, 0, 1]"
       }
     ],
     "noteStepIndex": 2
@@ -242,7 +315,7 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализация базового класса узла ListNode.</p>",
+    "desc": "<p>Реализуйте базовый класс узла односвязного списка <code>ListNode</code> с конструктором <code>__init__(self, val=0, next=None)</code> и методом <code>__repr__(self)</code>.</p><p class=\"meta\">В <code>__init__</code> сохраните переданные значения в атрибуты <code>self.val</code> и <code>self.next</code>. В <code>__repr__</code> верните читаемое строковое представление узла (например, <code>f'{self.val} -> {self.next}'</code>).</p>",
     "initialCode": "class ListNode:\n\n    def __init__(self, val=0, next=None):\n        pass\n\n    def __repr__(self):\n        pass",
     "solution": "# Реализация базового класса узла ListNode\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n    def __repr__(self):\n        return f\"{self.val} -> {self.next}\"",
     "hint": "Шаг 1: Как объявить класс ListNode с полями val и next (по умолчанию None)?\n\nШаг 2: Как создать цепочку из трёх узлов со значениями 1 -> 2 -> 3?\n\nШаг 3: Как организовать обход связного списка с помощью указателя curr = head и цикла while curr:?\n\nШаг 4: Соберите значения всех пройденных узлов в итоговый список.",
@@ -255,9 +328,9 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "call",
-        "setup": "_ln = ListNode(5)",
-        "input": "_ln.val",
+        "kind": "var",
+        "setup": "ln = ListNode(5)",
+        "input": "ln.val",
         "output": "5"
       }
     ],
@@ -290,13 +363,19 @@
       {
         "kind": "call",
         "setup": "cq = CircularQueue(3)",
-        "input": "cq.enqueue(1)",
+        "input": "cq.is_empty()",
         "output": "True"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "cq.enqueue(2)",
+        "setup": "cq = CircularQueue(3)",
+        "input": "cq.is_full()",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "cq = CircularQueue(3)",
+        "input": "cq.enqueue(1)",
         "output": "True"
       }
     ],
@@ -314,7 +393,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите вставку элемента в начало и конец связного списка.</p>",
+    "desc": "<p>Реализуйте класс односвязного списка <code>LinkedList</code> с операциями вставки элемента в начало и в конец списка.</p><p class=\"meta\">В <code>__init__</code> задайте <code>self.head = None</code>. Метод <code>insert_at_head(self, val)</code> создаёт новый <code>ListNode(val, self.head)</code> и делает его головой; <code>insert_at_tail(self, val)</code> добавляет узел в конец (если список пуст, новый узел становится <code>self.head</code>).</p>",
     "initialCode": "class LinkedList:\n\n    def __init__(self):\n        pass\n\n    def insert_at_head(self, val):\n        pass\n\n    def insert_at_tail(self, val):\n        pass",
     "solution": "# Напишите вставку элемента в начало и конец связного списка\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n\n    def insert_at_head(self, val):\n        new_node = ListNode(val, self.head)\n        self.head = new_node\n\n    def insert_at_tail(self, val):\n        new_node = ListNode(val)\n        if not self.head:\n            self.head = new_node\n            return\n        curr = self.head\n        while curr.next:\n            curr = curr.next\n        curr.next = new_node",
     "hint": "Шаг 1: Как создать новый узел newNode = ListNode(val) для вставки в начало списка?\n\nШаг 2: Как привязать newNode.next к текущей голове списка и обновить указатель head?\n\nШаг 3: Как дойти до последнего узла списка (у которого next is None) для вставки в конец?\n\nШаг 4: Как связать последний узел с новым созданным элементом?",
@@ -353,7 +432,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Проверьте, являются ли две строки анаграммами.</p>",
+    "desc": "<p>Реализуйте функцию <code>is_anagram(s: str, t: str) -> bool</code>, проверяющую, являются ли две строки анаграммами друг друга.</p><p class=\"meta\">Две строки являются анаграммами, если содержат одинаковый набор символов с точно совпадающими частотами (удобно через <code>Counter(s) == Counter(t)</code>). Пустые строки <code>('', '')</code> считаются анаграммами, а строки разной длины или с разными повторами букв (<code>'aa'</code> и <code>'a'</code>) возвращают <code>False</code>.</p>",
     "initialCode": "from collections import Counter\ndef is_anagram(s: str, t: str) -> bool:\n    pass",
     "solution": "# Проверьте, являются ли две строки анаграммами\nfrom collections import Counter\n\ndef is_anagram(s: str, t: str) -> bool:\n    return Counter(s) == Counter(t)",
     "hint": "Шаг 1: Если длины строк len(s) != len(t) не равны, строки заведомо не анаграммы (False). Шаг 2: Используй Counter(s) и Counter(t) из модуля collections для подсчёта частоты каждого символа. Шаг 3: Сравни два частотных словаря; если все частоты совпадают, верни True. Шаг 4: Проверь краевые случаи с пустыми строками и повторяющимися буквами.",
@@ -366,6 +445,18 @@
     "aspects": [],
     "explanation": "",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_anagram('listen', 'silent')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_anagram('rat', 'car')",
+        "output": "False"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -387,7 +478,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Удалите N-й узел с конца связного списка.</p>",
+    "desc": "<p>Реализуйте функцию <code>remove_nth_from_end(head: ListNode, n: int) -> ListNode</code>, которая удаляет <code>n</code>-й узел с конца односвязного списка (1-индексация) и возвращает новую голову.</p><p class=\"meta\">Используйте фиктивный узел <code>dummy</code> перед головой и два указателя с шагом <code>n + 1</code> между ними, чтобы за один проход корректно обрабатывать удаление как последнего, так и первого (или единственного, когда результат – <code>None</code>) узла.</p>",
     "initialCode": "def remove_nth_from_end(head: ListNode, n: int) -> ListNode:\n    pass",
     "solution": "# Удалите N-й узел с конца связного списка\ndef remove_nth_from_end(head: ListNode, n: int) -> ListNode:\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n + 1):\n        fast = fast.next\n    while fast:\n        fast = fast.next\n        slow = slow.next\n    slow.next = slow.next.next\n    return dummy.next",
     "hint": "Шаг 1: Почему для удаления N-го узла с конца удобно использовать фиктивный узел dummy перед головой списка?\n\nШаг 2: Как запустить быстрый указатель fast вперёд на N + 1 шагов?\n\nШаг 3: Как двигать указатели slow и fast одновременно до тех пор, пока fast не достигнет конца списка?\n\nШаг 4: Как перебросить ссылку slow.next = slow.next.next для исключения целевого узла из списка?",
@@ -406,10 +497,22 @@
     ],
     "examples": [
       {
-        "kind": "call",
-        "setup": "h = ListNode(1, ListNode(2))",
-        "input": "remove_nth_from_end(h, 1).next",
+        "kind": "var",
+        "setup": "h = ListNode(1, ListNode(2, ListNode(3))); r = remove_nth_from_end(h, 1)",
+        "input": "r.val",
+        "output": "1"
+      },
+      {
+        "kind": "var",
+        "setup": "h = ListNode(1, ListNode(2, ListNode(3))); r = remove_nth_from_end(h, 1)",
+        "input": "r.next.next",
         "output": "None"
+      },
+      {
+        "kind": "var",
+        "setup": "h = ListNode(1, ListNode(2, ListNode(3))); r = remove_nth_from_end(h, 1)",
+        "input": "r.next.val",
+        "output": "2"
       }
     ],
     "noteStepIndex": 5
@@ -420,7 +523,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Удалите дубликаты из отсортированного массива in-place.</p>",
+    "desc": "<p>Реализуйте функцию <code>remove_duplicates(nums: list) -> int</code> для удаления дубликатов из отсортированного по неубыванию списка <code>nums</code> на месте (in-place).</p><p class=\"meta\">Переместите все уникальные элементы в начало списка <code>nums</code> с сохранением порядка и верните их количество <code>k</code> так, чтобы <code>nums[:k]</code> содержал только уникальные значения. Для пустого списка <code>[]</code> верните <code>0</code>.</p>",
     "initialCode": "def remove_duplicates(nums: list) -> int:\n    pass",
     "solution": "# Удалите дубликаты из отсортированного массива in-place\ndef remove_duplicates(nums: list) -> int:\n    if not nums: return 0\n    write = 1\n    for read in range(1, len(nums)):\n        if nums[read] != nums[read - 1]:\n            nums[write] = nums[read]\n            write += 1\n    return write",
     "hint": "Шаг 1: Убедись, что пустой список обрабатывается сразу возвратом 0. Шаг 2: Веди указатель записи write = 1 с позиции второго элемента и иди вторым указателем чтения по массиву. Шаг 3: Если текущий элемент отличается от предыдущего, копируй его в позицию write, сдвигай write вперёд и в конце верни write.",
@@ -434,9 +537,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "a4 = []",
-        "input": "remove_duplicates(a4)",
+        "setup": "",
+        "input": "remove_duplicates([1, 1, 2, 2, 3])",
+        "output": "3"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "remove_duplicates([])",
         "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "remove_duplicates([1, 1, 1])",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -486,7 +601,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте рекурсивный In-order обход дерева.</p>",
+    "desc": "<p>Реализуйте функцию <code>inorder_traversal(root: TreeNode) -> list</code>, выполняющую рекурсивный центрированный (In-order) обход бинарного дерева.</p><p class=\"meta\">Обходите дерево в порядке «левое поддерево – текущий узел <code>val</code> – правое поддерево» и верните список собранных значений. Для пустого дерева (<code>root is None</code>) верните пустой список <code>[]</code>.</p>",
     "initialCode": "def inorder_traversal(root: TreeNode) -> list:\n    pass",
     "solution": "# Реализуйте рекурсивный In-order обход дерева\ndef inorder_traversal(root: TreeNode) -> list:\n    result = []\n    def dfs(node):\n        if not node:\n            return\n        dfs(node.left)\n        result.append(node.val)\n        dfs(node.right)\n    dfs(root)\n    return result",
     "hint": "Шаг 1: Создай список result = [] для накопления посещённых значений. Шаг 2: Напиши рекурсивный хелпер dfs(node): если node is None, выполни return. Шаг 3: Для In-order обхода сначала вызови dfs(node.left), затем добавь node.val в result, затем вызови dfs(node.right). Шаг 4: Запусти dfs(root) и верни заполненный список result.",
@@ -503,6 +618,12 @@
         "setup": "root = TreeNode(2, TreeNode(1), TreeNode(3))",
         "input": "inorder_traversal(root)",
         "output": "[1, 2, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "root_deep = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6, TreeNode(5), TreeNode(7)))",
+        "input": "inorder_traversal(root_deep)",
+        "output": "[1, 2, 3, 4, 5, 6, 7]"
       }
     ],
     "socraticSteps": [
@@ -519,7 +640,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите первое и последнее вхождение элемента через bisect.</p>",
+    "desc": "<p>Реализуйте функцию <code>search_range(nums: list, target: int) -> list</code>, находящую индексы первого и последнего вхождения <code>target</code> в отсортированном списке за <code>O(log n)</code>.</p><p class=\"meta\">Используйте <code>bisect.bisect_left</code> и <code>bisect.bisect_right</code>. Если список пуст или <code>target</code> отсутствует в <code>nums</code>, верните <code>[-1, -1]</code>; если элемент встречается один раз на позиции <code>i</code>, верните <code>[i, i]</code>.</p>",
     "initialCode": "import bisect\n\ndef search_range(\n    nums: list, target: int\n) -> list:\n    pass\n",
     "solution": "# Первое и последнее вхождение через bisect\nimport bisect\n\ndef search_range(\n    nums: list, target: int\n) -> list:\n    left_idx = bisect.bisect_left(\n        nums, target\n    )\n    if (\n        left_idx == len(nums) or\n        nums[left_idx] != target\n    ):\n        return [-1, -1]\n    right_idx = (\n        bisect.bisect_right(nums, target) - 1\n    )\n    return [left_idx, right_idx]\n",
     "hint": "Шаг 1: Используй bisect.bisect_left(nums, target) для нахождения первой позиции target. Шаг 2: Проверь, находится ли найденный индекс в границах списка и равен ли nums[idx] == target; если нет — верни [-1, -1]. Шаг 3: Используй bisect.bisect_right(nums, target) - 1 для нахождения последней позиции target. Шаг 4: Верни список из двух индексов [first_idx, last_idx].",
@@ -537,6 +658,18 @@
         "setup": "",
         "input": "search_range([5, 7, 7, 8, 8, 10], 8)",
         "output": "[3, 4]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "search_range([], 0)",
+        "output": "[-1, -1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "search_range([5, 7, 7, 8, 8, 10], 6)",
+        "output": "[-1, -1]"
       }
     ],
     "socraticSteps": [
@@ -553,10 +686,10 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте обход в ширину (BFS) с множеством visited.</p>",
+    "desc": "<p>Реализуйте функцию <code>bfs(graph: dict, start_node)</code> для обхода графа в ширину с использованием очереди <code>collections.deque</code> и множества посещённых вершин.</p><p class=\"meta\">Параметр <code>graph</code> задан списком смежности (словарь <code>вершина -> список соседей</code>). Верните список вершин в порядке их посещения, начиная со <code>start_node</code>. Учитывайте циклы, петли и случай, когда <code>start_node</code> отсутствует среди ключей <code>graph</code> (вернуть <code>[start_node]</code>).</p>",
     "initialCode": "from collections import deque\ndef bfs(graph: dict, start_node):\n    pass",
     "solution": "# Реализуйте обход в ширину (BFS) с множеством visited\nfrom collections import deque\n\ndef bfs(graph: dict, start_node):\n    visited = {start_node}\n    queue = deque([start_node])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append(neighbor)\n    return order",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: С какого элемента нужно инициализировать и очередь `deque`, и множество `visited` до начала цикла?\n\nШаг 2: Какой метод `deque` извлекает очередную вершину с начала очереди за O(1), чтобы обход шёл строго по слоям?\n\nШаг 3: Как безопасно получить список соседей вершины, если её может не оказаться среди ключей словаря `graph`?\n\nШаг 4: Почему добавлять соседа в `visited` нужно сразу при помещении в очередь, а не позже при извлечении?",
     "tests": "assert bfs({}, 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': [], 'D': []}\nassert bfs(g, 'A') == ['A', 'B', 'C', 'D']\nassert bfs({'A': ['B'], 'B': ['A']}, 'A') == ['A', 'B']\nassert bfs({'A': ['B'], 'B': [], 'X': []}, 'X') == ['X']\nassert bfs({'A': ['A']}, 'A') == ['A']",
     "code": "# Реализуйте обход в ширину (BFS) с множеством visited\nfrom collections import deque\n\ndef bfs(graph: dict, start_node):\n    visited = {start_node}\n    queue = deque([start_node])\n    order = []\n    while queue:\n        node = queue.popleft()\n        order.append(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append(neighbor)\n    return order",
     "skillId": "4.5.2",
@@ -565,17 +698,29 @@
     "aspects": [],
     "explanation": "BFS помещает старт в очередь и отмечает вершины при добавлении, затем обрабатывает их по слоям. Время и память составляют O(V+E) и O(V); множество посещённых разрывает циклы.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `bfs` на граничных входах: пустой словарь `{}`.",
-      "Концепция: Что хранить в очереди, чтобы обрабатывать вершины по слоям?",
-      "Декомпозиция: В какой момент вершину нужно пометить посещённой, чтобы цикл не добавил её снова? Как обработать стартовую вершину без исходящих рёбер?",
-      "Контракт: соблюдайте сигнатуру `bfs(graph, start_node)`; проверьте точные имена ключей/полей: `A`, `D`, `B`, `X`."
+      "С какого элемента нужно инициализировать и очередь `deque`, и множество `visited` до начала цикла?",
+      "Какой метод `deque` извлекает очередную вершину с начала очереди за O(1), чтобы обход шёл строго по слоям?",
+      "Как безопасно получить список соседей вершины, если её может не оказаться среди ключей словаря `graph`?",
+      "Почему добавлять соседа в `visited` нужно сразу при помещении в очередь, а не позже при извлечении?"
     ],
     "examples": [
       {
         "kind": "call",
         "setup": "",
-        "input": "bfs({'A': ['B'], 'B': [], 'X': []}, 'X')",
-        "output": "['X']"
+        "input": "bfs({'A': ['B'], 'B': ['A']}, 'A')",
+        "output": "['A', 'B']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "bfs({}, 'A')",
+        "output": "['A']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "bfs({'A': ['A']}, 'A')",
+        "output": "['A']"
       }
     ],
     "noteStepIndex": 2
@@ -601,8 +746,14 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_p2 = TreeNode(3); _q2 = TreeNode(5); _sub = TreeNode(4, _p2, _q2); _r2 = TreeNode(6, _sub, TreeNode(8))",
-        "input": "lowest_common_ancestor(_r2, _p2, _q2).val",
+        "setup": "p = TreeNode(2); q = TreeNode(8); r = TreeNode(6, p, q)",
+        "input": "lowest_common_ancestor(r, p, q).val",
+        "output": "6"
+      },
+      {
+        "kind": "call",
+        "setup": "q2 = TreeNode(5); sub = TreeNode(4, p2, q2); r2 = TreeNode(6, sub, TreeNode(8))",
+        "input": "lowest_common_ancestor(r2, p2, q2).val",
         "output": "4"
       }
     ],
@@ -620,7 +771,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу валидации скобок ()[]{}.</p>",
+    "desc": "<p>Реализуйте функцию <code>is_valid_brackets(s: str) -> bool</code>, проверяющую корректность скобочной последовательности из символов <code>()[]{}</code>.</p><p class=\"meta\">Каждая открывающая скобка должна закрываться парной ей скобкой того же типа в правильном вложенном порядке. Пустая строка <code>''</code> валидна (<code>True</code>); лишняя закрывающая скобка (<code>']'</code>) или незакрытые скобки в конце (<code>'(['</code>) дают <code>False</code>.</p>",
     "initialCode": "def is_valid_brackets(s: str) -> bool:\n    pass",
     "solution": "# Решите задачу валидации скобок ()[]{}\ndef is_valid_brackets(s: str) -> bool:\n    mapping = {')': '(', '}': '{', ']': '['}\n    stack = []\n    for char in s:\n        if char in mapping:\n            top = stack.pop() if stack else '#'\n            if mapping[char] != top:\n                return False\n        else:\n            stack.append(char)\n    return len(stack) == 0",
     "hint": "Шаг 1: Какую структуру данных (стек на базе списка list) использовать для отслеживания открывающих скобок?\n\nШаг 2: Как составить словарь соответствия закрывающих скобок открывающим: {')': '(', ']': '[', '}': '{'}?\n\nШаг 3: Что делать, если очередная скобка является закрывающей, а вершина стека не совпадает с парой?\n\nШаг 4: Какое итоговое условие (not stack) гарантирует, что все открытые скобки были корректно закрыты?",
@@ -637,6 +788,12 @@
         "setup": "",
         "input": "is_valid_brackets('()[]{}')",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_valid_brackets('(]')",
+        "output": "False"
       }
     ],
     "socraticSteps": [
@@ -653,7 +810,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу Two Sum за O(n) через хэш-таблицу.</p>",
+    "desc": "<p>Реализуйте функцию <code>two_sum(nums: list, target: int) -> list</code>, находящую индексы двух элементов массива, сумма которых равна <code>target</code>, за время <code>O(n)</code>.</p><p class=\"meta\">Используйте хэш-таблицу (словарь <code>значение -> индекс</code>) за один проход. Верните список из двух индексов <code>[i, j]</code> (нельзя использовать один и тот же индекс дважды, но одинаковые числа на разных позициях допустимы); если пара не найдена, верните <code>[]</code>.</p>",
     "initialCode": "def two_sum(nums: list, target: int) -> list:\n    pass",
     "solution": "# Решите задачу Two Sum за O(n) через хэш-таблицу\ndef two_sum(nums: list, target: int) -> list:\n    seen = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in seen:\n            return [seen[complement], i]\n        seen[num] = i\n    return []",
     "hint": "Шаг 1: Создай словарь seen = {} для сохранения соответствия число -> индекс. Шаг 2: В цикле enumerate(nums) вычисли complement = target - num. Шаг 3: Если complement есть в seen, верни [seen[complement], i]. Шаг 4: Иначе сохрани seen[num] = i; если цикл завершился без совпадений, верни [].",
@@ -669,8 +826,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "two_sum([-1, -2, -3, -4, -5], -8)",
-        "output": "[2, 4]"
+        "input": "two_sum([2, 7, 11, 15], 9)",
+        "output": "[0, 1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum([1, 2, 3], 10)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum([3, 2, 4], 6)",
+        "output": "[1, 2]"
       }
     ],
     "socraticSteps": [
@@ -687,7 +856,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите K самых частых элементов через heapq.nlargest.</p>",
+    "desc": "<p>Реализуйте функцию <code>top_k_frequent(nums: list, k: int) -> list</code>, возвращающую <code>k</code> наиболее часто встречающихся элементов списка <code>nums</code>.</p><p class=\"meta\">Подсчитайте частоты через <code>collections.Counter</code> и отберите <code>k</code> лидеров с помощью <code>heapq.nlargest</code> с ключом по частоте. При <code>k == 0</code> или пустом списке верните <code>[]</code>, а если <code>k</code> больше числа уникальных значений – верните все уникальные элементы.</p>",
     "initialCode": "from collections import Counter\nimport heapq\ndef top_k_frequent(nums: list, k: int) -> list:\n    pass",
     "solution": "# Найдите K самых частых элементов через heapq.nlargest\nfrom collections import Counter\nimport heapq\n\ndef top_k_frequent(nums: list, k: int) -> list:\n    count = Counter(nums)\n    return heapq.nlargest(k, count.keys(), key=count.get)",
     "hint": "Шаг 1: Как подсчитать частоту каждого элемента входного списка за линейное время O(N) с помощью collections.Counter?\n\nШаг 2: Какая функция модуля heapq находит k наибольших элементов коллекции по заданному критерию?\n\nШаг 3: Как через аргумент key передать функцию для извлечения частоты каждого уникального числа?\n\nШаг 4: Верните список k самых частых элементов и убедитесь в соблюдении асимптотики O(N + K log U).",
@@ -708,8 +877,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "top_k_frequent([4, 4, 4, 5, 5, 6], 2)[0]",
-        "output": "4"
+        "input": "top_k_frequent([7], 1)",
+        "output": "[7]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "top_k_frequent([], 0)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "top_k_frequent([1, 1, 2, 2, 2, 3], 1)",
+        "output": "[2]"
       }
     ],
     "noteStepIndex": 3
@@ -720,7 +901,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте очередь на базе collections.deque.</p>",
+    "desc": "<p>Реализуйте класс очереди <code>Queue</code> (FIFO) на базе <code>collections.deque</code> с амортизированным временем <code>O(1)</code> для добавления и извлечения.</p><p class=\"meta\">Реализуйте методы: <code>enqueue(val)</code> – добавить в конец очереди; <code>dequeue()</code> – извлечь и вернуть первый элемент (или бросить <code>IndexError</code>, если очередь пуста); <code>is_empty() -> bool</code> и <code>__len__()</code>.</p>",
     "initialCode": "from collections import deque\n\nclass Queue:\n    def __init__(self):\n        pass\n\n    def enqueue(self, val):\n        pass\n\n    def dequeue(self):\n        pass\n\n    def is_empty(self) -> bool:\n        pass\n\n    def __len__(self):\n        pass\n",
     "solution": "# Реализуйте очередь на базе collections.deque\nfrom collections import deque\n\nclass Queue:\n    def __init__(self):\n        self._deque = deque()\n\n    def enqueue(self, val):\n        self._deque.append(val)\n\n    def dequeue(self):\n        if not self._deque:\n            raise IndexError('Очередь пуста')\n        return self._deque.popleft()\n\n    def is_empty(self) -> bool:\n        return len(self._deque) == 0\n\n    def __len__(self):\n        return len(self._deque)\n\nq = Queue()\nq.enqueue(10)\nprint('Извлечено:', q.dequeue())\n",
     "hint": "Шаг 1: В конструкторе создайте экземпляр collections.deque() в self._deque.\n\nШаг 2: В методе enqueue добавляйте элемент в конец через append.\n\nШаг 3: В методе dequeue извлекайте элемент из начала очереди через popleft() за O(1).\n\nШаг 4: В методах is_empty и __len__ проверяйте количество элементов в self._deque.",
@@ -734,15 +915,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "q = Queue(); q.enqueue(10); q.enqueue(20)",
-        "input": "len(q)",
-        "output": "2"
+        "setup": "q = Queue()",
+        "input": "q.is_empty()",
+        "output": "True"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "q.dequeue()",
-        "output": "10"
+        "setup": "q = Queue()",
+        "input": "len(q)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "q = Queue(); q.enqueue(10); q.enqueue(20)",
+        "input": "len(q)",
+        "output": "2"
       }
     ],
     "socraticSteps": [
@@ -759,7 +946,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите максимальную глубину бинарного дерева (maxDepth).</p>",
+    "desc": "<p>Реализуйте функцию <code>max_depth(root: TreeNode) -> int</code>, вычисляющую максимальную глубину (количество узлов на самом длинном пути от корня до листа) бинарного дерева.</p><p class=\"meta\">Для пустого дерева (<code>root is None</code>) глубина равна <code>0</code>, для дерева из одного корневого узла – <code>1</code>. Рекурсивно сравните глубины <code>root.left</code> и <code>root.right</code>.</p>",
     "initialCode": "def max_depth(root: TreeNode) -> int:\n    pass",
     "solution": "# Максимальная глубина бинарного дерева\ndef max_depth(root: TreeNode) -> int:\n    if not root:\n        return 0\n    left_depth = max_depth(root.left)\n    right_depth = max_depth(root.right)\n    return 1 + max(left_depth, right_depth)\n",
     "hint": "Шаг 1: Определи базовый случай: если root is None, глубина равна 0. Шаг 2: Рекурсивно вычисли максимальную глубину левого поддерева max_depth(root.left). Шаг 3: Рекурсивно вычисли максимальную глубину правого поддерева max_depth(root.right). Шаг 4: Верни 1 + max(левая_глубина, правая_глубина).",
@@ -780,7 +967,13 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "max_depth(TreeNode(1, TreeNode(2), TreeNode(3)))",
+        "input": "max_depth(TreeNode(1))",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_depth(TreeNode(1, TreeNode(2)))",
         "output": "2"
       }
     ],
@@ -792,7 +985,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу о лестнице (Climbing Stairs DP).</p>",
+    "desc": "<p>Реализуйте функцию <code>climb_stairs(n: int) -> int</code>, вычисляющую количество различных способов подняться на <code>n</code>-ю ступень лестницы.</p><p class=\"meta\">За один шаг можно подняться на <code>1</code> или на <code>2</code> ступени. Для <code>n = 1</code> существует <code>1</code> способ, для <code>n = 2</code> – <code>2</code>; используйте динамическое программирование с <code>O(1)</code> памяти.</p>",
     "initialCode": "def climb_stairs(n: int) -> int:\n    pass",
     "solution": "# Решите задачу о лестнице (Climbing Stairs DP)\ndef climb_stairs(n: int) -> int:\n    if n <= 2: return n\n    a, b = 1, 2\n    for _ in range(3, n + 1):\n        a, b = b, a + b\n    return b",
     "hint": "Шаг 1: Количество способов добраться до ступени n складывается из способов добраться до (n-1) и (n-2) ступеней. Шаг 2: Базовые случаи: для n=1 способ 1, для n=2 способов 2. Шаг 3: Для решения за O(1) памяти заведи две переменные для двух предшествующих значений. Шаг 4: На каждом шаге цикла обнови пару переменных так, чтобы первое значение перешло во второе, а их сумма сформировала новое текущее число способов.",
@@ -808,8 +1001,16 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "climb_stairs(1)",
-        "output": "1"
+        "input": "climb_stairs(4)",
+        "output": "5",
+        "note": "Для 4 ступеней должно быть 5 способов"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "climb_stairs(5)",
+        "output": "8",
+        "note": "Для 5 ступеней должно быть 8 способов"
       }
     ],
     "socraticSteps": [
@@ -826,7 +1027,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте разворот односвязного списка за O(n) и O(1) памяти.</p>",
+    "desc": "<p>Реализуйте функцию <code>reverse_list(head: ListNode) -> ListNode</code> для итеративного разворота односвязного списка на месте за <code>O(n)</code> времени и <code>O(1)</code> памяти.</p><p class=\"meta\">Перенаправьте ссылки <code>next</code> каждого узла на предыдущий и верните новую голову списка. Для пустого списка (<code>None</code>) верните <code>None</code>, для одного узла – этот же узел с <code>next is None</code>.</p>",
     "initialCode": "def reverse_list(head: ListNode) -> ListNode:\n    pass",
     "solution": "# Реализуйте разворот односвязного списка за O(n) и O(1) памяти\ndef reverse_list(head: ListNode) -> ListNode:\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev = curr\n        curr = nxt\n    return prev",
     "hint": "Шаг 1: Какие три указателя (prev, curr, next_node) требуются для итеративного разворота связного списка за один проход?\n\nШаг 2: Как временно сохранить ссылку на следующий элемент next_node = curr.next перед изменением связи?\n\nШаг 3: Как развернуть связь текущего узла назад: curr.next = prev?\n\nШаг 4: Как сдвинуть указатели prev = curr и curr = next_node до достижения конца списка и вернуть новый head (prev)?",
@@ -845,10 +1046,22 @@
     ],
     "examples": [
       {
+        "kind": "var",
+        "setup": "h = ListNode(1, ListNode(2, ListNode(3))); r = reverse_list(h)",
+        "input": "[r.val, r.next.val, r.next.next.val]",
+        "output": "[3, 2, 1]"
+      },
+      {
         "kind": "call",
         "setup": "",
         "input": "reverse_list(None)",
         "output": "None"
+      },
+      {
+        "kind": "var",
+        "setup": "h = ListNode(1); r = reverse_list(h)",
+        "input": "(r.val, r.next)",
+        "output": "(1, None)"
       }
     ],
     "noteStepIndex": 3
@@ -859,10 +1072,10 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите рекурсивный обход в глубину (DFS) графа.</p>",
+    "desc": "<p>Реализуйте рекурсивную функцию <code>dfs_recursive(graph: dict, start_node, visited=None) -> list</code> для обхода графа в глубину (DFS).</p><p class=\"meta\">Граф передаётся словарём смежности <code>graph</code>. Верните список вершин в порядке их первого посещения, отслеживая уже пройденные вершины в множестве <code>visited</code>, чтобы не зацикливаться на циклах и петлях. Если <code>graph</code> пуст, верните <code>[start_node]</code>.</p>",
     "initialCode": "def dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    pass",
     "solution": "# Напишите рекурсивный обход в глубину (DFS) графа\ndef dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    if visited is None:\n        visited = set()\n    visited.add(start_node)\n    traversal = [start_node]\n    for neighbor in graph.get(start_node, []):\n        if neighbor not in visited:\n            traversal.extend(dfs_recursive(graph, neighbor, visited))\n    return traversal",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐢 Уровень 3). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Почему параметр по умолчанию задан как `visited=None`, а не `visited=set()`, и как инициализировать множество на первом вызове?\n\nШаг 2: В какой момент добавлять `start_node` в `visited` и в итоговый список обхода `traversal`?\n\nШаг 3: Как перебрать соседей через `graph.get(start_node, [])` и рекурсивно обойти только непосещённых?\n\nШаг 4: Как объединить результаты рекурсивных вызовов в общий список `traversal` и вернуть его из функции?",
     "tests": "assert dfs_recursive({}, 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': [], 'D': []}\nassert dfs_recursive(g, 'A') == ['A', 'B', 'D', 'C']\nassert dfs_recursive({'A': ['B'], 'B': ['A']}, 'A') == ['A', 'B']\nassert dfs_recursive({'A': ['B'], 'B': [], 'X': []}, 'X') == ['X']\nassert dfs_recursive({'A': ['A']}, 'A') == ['A']",
     "code": "# Напишите рекурсивный обход в глубину (DFS) графа\ndef dfs_recursive(graph: dict, start_node, visited=None) -> list:\n    if visited is None:\n        visited = set()\n    visited.add(start_node)\n    traversal = [start_node]\n    for neighbor in graph.get(start_node, []):\n        if neighbor not in visited:\n            traversal.extend(dfs_recursive(graph, neighbor, visited))\n    return traversal",
     "skillId": "4.5.2",
@@ -871,17 +1084,29 @@
     "aspects": [],
     "explanation": "DFS рекурсивно помечает вершину до обхода её соседей и объединяет результаты дочерних вызовов. Время O(V+E), память O(V) с учётом множества и стека; отметка до рекурсии предотвращает цикл.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `dfs_recursive` на граничных входах: пустой словарь `{}`.",
-      "Концепция: Когда создаётся множество посещённых вершин при первом рекурсивном вызове?",
-      "Декомпозиция: Почему вершину нужно пометить до обхода соседей? Как рекурсия вернёт порядок посещения после завершения дочерней ветви?",
-      "Контракт: соблюдайте сигнатуру `dfs_recursive(graph, start_node, visited) -> list`; проверьте точные имена ключей/полей: `A`, `D`, `B`, `X`."
+      "Почему параметр по умолчанию задан как `visited=None`, а не `visited=set()`, и как инициализировать множество на первом вызове?",
+      "В какой момент добавлять `start_node` в `visited` и в итоговый список обхода `traversal`?",
+      "Как перебрать соседей через `graph.get(start_node, [])` и рекурсивно обойти только непосещённых?",
+      "Как объединить результаты рекурсивных вызовов в общий список `traversal` и вернуть его из функции?"
     ],
     "examples": [
       {
         "kind": "call",
         "setup": "",
-        "input": "dfs_recursive({'A': ['B'], 'B': [], 'X': []}, 'X')",
-        "output": "['X']"
+        "input": "dfs_recursive({'A': ['B'], 'B': ['A']}, 'A')",
+        "output": "['A', 'B']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "dfs_recursive({}, 'A')",
+        "output": "['A']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "dfs_recursive({'A': ['A']}, 'A')",
+        "output": "['A']"
       }
     ],
     "noteStepIndex": 1
@@ -892,7 +1117,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу 3Sum (сумма трёх чисел до 0).</p>",
+    "desc": "<p>Реализуйте функцию <code>three_sum(nums: list) -> list</code>, находящую все уникальные тройки чисел <code>[a, b, c]</code> из массива <code>nums</code>, сумма которых равна <code>0</code>.</p><p class=\"meta\">Отсортируйте массив и используйте фиксацию первого элемента с двумя встречными указателями, пропуская повторяющиеся значения, чтобы в ответе не было дубликатов троек. Если подходящих троек нет или массив пуст, верните <code>[]</code>.</p>",
     "initialCode": "def three_sum(nums: list) -> list:\n    pass",
     "solution": "# Решите задачу 3Sum (сумма трёх чисел до 0)\ndef three_sum(nums: list) -> list:\n    nums.sort()\n    res = []\n    for i in range(len(nums) - 2):\n        if i > 0 and nums[i] == nums[i - 1]: continue\n        l, r = i + 1, len(nums) - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s < 0: l += 1\n            elif s > 0: r -= 1\n            else:\n                res.append([nums[i], nums[l], nums[r]])\n                while l < r and nums[l] == nums[l + 1]: l += 1\n                while l < r and nums[r] == nums[r - 1]: r -= 1\n                l += 1; r -= 1\n    return res",
     "hint": "Шаг 1: Отсортируй исходный список nums на месте, чтобы использовать два указателя и легко пропускать дубликаты. Шаг 2: Внешним циклом фиксируй первый элемент i (пропуская повторы nums[i] == nums[i - 1] и прерывая цикл при положительном nums[i]). Шаг 3: Для пары оставшихся элементов запусти встречные указатели left = i + 1 и right = len - 1, сдвигая их к нулевой сумме и пропуская дубли.",
@@ -907,7 +1132,19 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "sorted(three_sum([-1, 0, 1, 2, -1, -4]))",
+        "input": "three_sum([0, 0, 0])",
+        "output": "[[0, 0, 0]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "three_sum([0, 1, 1])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "res = three_sum([-1, 0, 1, 2, -1, -4])",
+        "input": "sorted(res)",
         "output": "[[-1, -1, 2], [-1, 0, 1]]"
       }
     ],
@@ -925,7 +1162,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу о размене монет (Coin Change DP).</p>",
+    "desc": "<p>Реализуйте функцию <code>coin_change(coins: list, amount: int) -> int</code>, определяющую минимальное количество монет заданных номиналов для составления точной суммы <code>amount</code>.</p><p class=\"meta\">Каждую монету из <code>coins</code> можно использовать неограниченное число раз. Для <code>amount == 0</code> верните <code>0</code>; если составить сумму невозможно, верните <code>-1</code>.</p>",
     "initialCode": "def coin_change(\n    coins: list, amount: int\n) -> int:\n    pass\n",
     "solution": "# Задача о размене монет (Coin Change DP)\ndef coin_change(\n    coins: list, amount: int\n) -> int:\n    dp = [float('inf')] * (amount + 1)\n    dp[0] = 0\n    for coin in coins:\n        for x in range(coin, amount + 1):\n            dp[x] = min(\n                dp[x], dp[x - coin] + 1\n            )\n    res = dp[amount]\n    return res if res != float('inf') else -1\n",
     "hint": "Шаг 1: Создай массив dp размером amount + 1, где dp[0] = 0, а остальные ячейки равны float('inf'). Шаг 2: В цикле по всем суммам i от 1 до amount перебирай доступные монеты coin из coins. Шаг 3: Как обновить минимальное число монет для суммы i, сравнив текущее значение с dp[i - coin] + 1? Шаг 4: Если dp[amount] остался равным float('inf'), размен невозможен — верни -1, иначе верни dp[amount].",
@@ -941,8 +1178,23 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "coin_change([2, 5, 10, 1], 27)",
-        "output": "4"
+        "input": "coin_change([1, 2, 5], 11)",
+        "output": "3",
+        "note": "Для монет [1, 2, 5] и суммы 11 минимум 3 монеты (5+5+1)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "coin_change([1], 0)",
+        "output": "0",
+        "note": "Для суммы 0 нужно 0 монет"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "coin_change([2], 3)",
+        "output": "-1",
+        "note": "Если сумму нельзя составить, верните -1"
       }
     ],
     "socraticSteps": [
@@ -959,7 +1211,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Объедините <code>k</code> отсортированных списков в один общий отсортированный список с помощью кучи.</p>",
+    "desc": "<p>Реализуйте функцию <code>merge_k_sorted_lists(lists: list) -> list</code>, объединяющую <code>k</code> отсортированных по возрастанию списков в один общий отсортированный список.</p><p class=\"meta\">Используйте min-кучу из модуля <code>heapq</code>, храня в ней кортежи <code>(значение, индекс_списка, индекс_элемента)</code> для сложности <code>O(N log k)</code>. Корректно обрабатывайте пустые входы (<code>[]</code>, <code>[[], []]</code>), дубликаты и отрицательные числа.</p>",
     "initialCode": "import heapq\ndef merge_k_sorted_lists(lists: list) -> list:\n    pass",
     "solution": "# Реализуйте слияние K отсортированных списков через min-heap\nimport heapq\n\ndef merge_k_sorted_lists(lists: list) -> list:\n    heap = []\n    for i, l in enumerate(lists):\n        if l:\n            heapq.heappush(heap, (l[0], i, 0))\n    result = []\n    while heap:\n        val, list_idx, elem_idx = heapq.heappop(heap)\n        result.append(val)\n        if elem_idx + 1 < len(lists[list_idx]):\n            next_val = lists[list_idx][elem_idx + 1]\n            heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))\n    return result",
     "hint": "Шаг 1: Инициализируй min-кучу heap и положи туда первые элементы каждого непустого списка в виде кортежа (значение, индекс_списка, индекс_элемента). Шаг 2: Пока куча не пуста, извлекай наименьший кортеж через heapq.heappop и добавляй значение в итоговый массив. Шаг 3: Если в извлечённом списке есть следующий элемент (elem_idx + 1 меньше len), протолкни его в кучу через heapq.heappush.",
@@ -980,8 +1232,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "merge_k_sorted_lists([[0, 5], [], [-2, 3]])",
-        "output": "[-2, 0, 3, 5]"
+        "input": "merge_k_sorted_lists([[1]])",
+        "output": "[1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_k_sorted_lists([[], []])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_k_sorted_lists([[1, 4], [2, 3]])",
+        "output": "[1, 2, 3, 4]"
       }
     ],
     "noteStepIndex": 3
@@ -992,10 +1256,10 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите количество компонент связности в графе.</p>",
+    "desc": "<p>Реализуйте функцию <code>count_components(n: int, edges: list) -> int</code>, вычисляющую количество компонент связности в неориентированном графе с вершинами от <code>0</code> до <code>n - 1</code>.</p><p class=\"meta\">Постройте список смежности для всех <code>n</code> вершин (включая изолированные без рёбер) и запускайте DFS/BFS от каждой непосещённой вершины. Учтите крайние случаи: <code>n == 0</code> даёт <code>0</code>, <code>n == 1</code> без рёбер даёт <code>1</code>, возможны циклы и повторяющиеся рёбра.</p>",
     "initialCode": "def count_components(n: int, edges: list) -> int:\n    pass",
     "solution": "# Найдите количество компонент связности в графе\ndef count_components(n: int, edges: list) -> int:\n    adj = {i: [] for i in range(n)}\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    visited = set()\n    count = 0\n    for i in range(n):\n        if i not in visited:\n            count += 1\n            stack = [i]\n            visited.add(i)\n            while stack:\n                curr = stack.pop()\n                for neighbor in adj[curr]:\n                    if neighbor not in visited:\n                        visited.add(neighbor)\n                        stack.append(neighbor)\n    return count",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Как заранее подготовить список смежности для всех вершин `0..n-1`, чтобы не потерять изолированные вершины без рёбер?\n\nШаг 2: Как добавить каждое неориентированное ребро `(u, v)` в обе стороны словаря смежности?\n\nШаг 3: Когда при переборе вершин `0..n-1` нужно увеличивать счётчик компонент `count` и запускать обход DFS/BFS?\n\nШаг 4: Проверьте граничные случаи: `n = 0` возвращает `0`, а повторяющееся ребро `(0, 1)` не должно менять число компонент.",
     "tests": "assert count_components(0, []) == 0\nassert count_components(1, []) == 1\nassert count_components(4, [(0, 1), (1, 2)]) == 2\nassert count_components(5, [(0, 1), (2, 3), (3, 4)]) == 2\nassert count_components(3, [(0, 1), (0, 1)]) == 2\nassert count_components(3, [(0, 1), (1, 2), (2, 0)]) == 1",
     "code": "# Найдите количество компонент связности в графе\ndef count_components(n: int, edges: list) -> int:\n    adj = {i: [] for i in range(n)}\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    visited = set()\n    count = 0\n    for i in range(n):\n        if i not in visited:\n            count += 1\n            stack = [i]\n            visited.add(i)\n            while stack:\n                curr = stack.pop()\n                for neighbor in adj[curr]:\n                    if neighbor not in visited:\n                        visited.add(neighbor)\n                        stack.append(neighbor)\n    return count",
     "skillId": "4.5.2",
@@ -1004,12 +1268,24 @@
     "aspects": [],
     "explanation": "Сначала строится неориентированный список смежности, затем отдельный обход запускается из каждой непосещённой вершины. Время O(V+E), память O(V+E); изолированная вершина образует компоненту сама.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `count_components` на граничных входах: нулевое значение `0`.",
-      "Концепция: Как учесть вершины без единого ребра при инициализации?",
-      "Декомпозиция: Когда начинается новый обход и увеличивается число компонент? Почему множество посещённых вершин защищает обход от циклов и дубликатов рёбер?",
-      "Контракт: соблюдайте сигнатуру `count_components(n, edges) -> int`."
+      "Как заранее подготовить список смежности для всех вершин `0..n-1`, чтобы не потерять изолированные вершины без рёбер?",
+      "Как добавить каждое неориентированное ребро `(u, v)` в обе стороны словаря смежности?",
+      "Когда при переборе вершин `0..n-1` нужно увеличивать счётчик компонент `count` и запускать обход DFS/BFS?",
+      "Проверьте граничные случаи: `n = 0` возвращает `0`, а повторяющееся ребро `(0, 1)` не должно менять число компонент."
     ],
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_components(4, [(0, 1), (1, 2)])",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_components(0, [])",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -1025,10 +1301,10 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Проверьте связность двух произвольных вершин в графе.</p>",
+    "desc": "<p>Реализуйте функцию <code>are_connected(graph: dict, src, dst) -> bool</code>, проверяющую, существует ли путь из вершины <code>src</code> в вершину <code>dst</code> в графе смежности <code>graph</code>.</p><p class=\"meta\">Граф может быть ориентированным и содержать циклы или петли. Если <code>src == dst</code>, функция должна вернуть <code>True</code> (даже для пустого словаря <code>graph == {}</code>); если пути нет – вернуть <code>False</code>.</p>",
     "initialCode": "def are_connected(graph: dict, src, dst) -> bool:\n    pass",
     "solution": "# Проверьте связность двух произвольных вершин в графе\ndef are_connected(graph: dict, src, dst) -> bool:\n    visited = set()\n    stack = [src]\n    while stack:\n        node = stack.pop()\n        if node == dst:\n            return True\n        if node not in visited:\n            visited.add(node)\n            stack.extend(graph.get(node, []))\n    return False",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦊 Уровень 4). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Какую структуру (стек или очередь) завести для обхода из `src` и что вернуть, если очередная вершина совпала с `dst`?\n\nШаг 2: Почему проверка `node == dst` в начале итерации автоматически даёт `True`, когда `src == dst`?\n\nШаг 3: Зачем хранить множество `visited` и как оно защищает обход от бесконечного цикла на петлях вроде `{'A': ['A']}`?\n\nШаг 4: Что должна вернуть функция после исчерпания всех достижимых вершин, если `dst` так и не встретилась?",
     "tests": "assert are_connected({}, 'A', 'A') is True\nassert are_connected({}, 'A', 'B') is False\ng = {'A': ['B'], 'B': ['C'], 'C': []}\nassert are_connected(g, 'A', 'C') is True\nassert are_connected(g, 'C', 'A') is False\nassert are_connected({'A': ['B'], 'B': ['A']}, 'A', 'A') is True\nassert are_connected({'A': ['A']}, 'A', 'B') is False",
     "code": "# Проверьте связность двух произвольных вершин в графе\ndef are_connected(graph: dict, src, dst) -> bool:\n    visited = set()\n    stack = [src]\n    while stack:\n        node = stack.pop()\n        if node == dst:\n            return True\n        if node not in visited:\n            visited.add(node)\n            stack.extend(graph.get(node, []))\n    return False",
     "skillId": "4.5.1",
@@ -1037,16 +1313,28 @@
     "aspects": [],
     "explanation": "Итеративный DFS извлекает вершины из стека и возвращает истину при достижении цели. Время O(V+E), память O(V); посещённые вершины предотвращают повторный обход, а отсутствующая цель даёт False.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `are_connected` на граничных входах: пустой словарь `{}`.",
-      "Концепция: Какой результат можно вернуть сразу, если старт совпал с целью?",
-      "Декомпозиция: Какие вершины нужно добавлять в стек для продолжения поиска? Как отметить посещённую вершину до расширения соседей и избежать цикла?",
-      "Контракт: соблюдайте сигнатуру `are_connected(graph, src, dst) -> bool`; проверьте точные имена ключей/полей: `B`, `C`, `A`."
+      "Какую структуру (стек или очередь) завести для обхода из `src` и что вернуть, если очередная вершина совпала с `dst`?",
+      "Почему проверка `node == dst` в начале итерации автоматически даёт `True`, когда `src == dst`?",
+      "Зачем хранить множество `visited` и как оно защищает обход от бесконечного цикла на петлях вроде `{'A': ['A']}`?",
+      "Что должна вернуть функция после исчерпания всех достижимых вершин, если `dst` так и не встретилась?"
     ],
     "examples": [
       {
         "kind": "call",
         "setup": "",
         "input": "are_connected({'A': ['B'], 'B': ['A']}, 'A', 'A')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "are_connected({}, 'A', 'A')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "g = {'A': ['B'], 'B': ['C'], 'C': []}",
+        "input": "are_connected(g, 'A', 'C')",
         "output": "True"
       }
     ],
@@ -1058,7 +1346,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите середину связного списка (алгоритм черепахи и зайца).</p>",
+    "desc": "<p>Реализуйте функцию <code>find_middle(head: ListNode) -> ListNode</code>, возвращающую средний узел односвязного списка за один проход (алгоритм двух указателей).</p><p class=\"meta\">Двигайте <code>slow</code> на 1 шаг и <code>fast</code> на 2 шага, пока <code>fast and fast.next</code>. Для пустого списка (<code>None</code>) верните <code>None</code>; при чётной длине списка верните второй из двух центральных узлов (например, для <code>1 -> 2</code> – узел <code>2</code>).</p>",
     "initialCode": "def find_middle(head: ListNode) -> ListNode:\n    pass",
     "solution": "# Найдите середину связного списка (алгоритм черепахи и зайца)\ndef find_middle(head: ListNode) -> ListNode:\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow",
     "hint": "Шаг 1: Как работает метод двух указателей («черепаха и заяц»): с какой скоростью двигаются slow и fast?\n\nШаг 2: Какое условие продолжения цикла while fast and fast.next: гарантирует безопасность перемещения?\n\nШаг 3: На сколько шагов сдвигается slow (на 1) и fast (на 2) на каждой итерации?\n\nШаг 4: Какой узел будет указывать slow в момент, когда быстрый указатель достигнет конца списка?",
@@ -1078,9 +1366,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "h = ListNode(1)",
+        "setup": "h = ListNode(1, ListNode(2, ListNode(3)))",
         "input": "find_middle(h).val",
-        "output": "1"
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "h = ListNode(1, ListNode(2))",
+        "input": "find_middle(h).val",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_middle(None)",
+        "output": "None"
       }
     ],
     "noteStepIndex": 4
@@ -1091,7 +1391,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Постройте очередь с использованием двух стеков.</p>",
+    "desc": "<p>Реализуйте очередь FIFO в классе <code>MyQueue</code>, используя исключительно два стека (обычные списки Python с операциями <code>append</code> и <code>pop</code>).</p><p class=\"meta\">Реализуйте методы <code>push(x: int)</code>, <code>pop() -> int</code>, <code>peek() -> int</code> и <code>empty() -> bool</code>. Перекладывайте элементы из входного стека в выходной только когда выходной стек пуст, чтобы добиться амортизированного <code>O(1)</code>.</p>",
     "initialCode": "# Очередь на двух стеках\nclass MyQueue:\n    def __init__(self):\n        pass\n\n    def push(self, x: int):\n        pass\n\n    def pop(self) -> int:\n        pass\n\n    def peek(self) -> int:\n        pass\n\n    def empty(self) -> bool:\n        pass\n",
     "solution": "# Очередь на двух стеках\nclass MyQueue:\n    def __init__(self):\n        self.in_stack = []\n        self.out_stack = []\n\n    def push(self, x: int):\n        self.in_stack.append(x)\n\n    def pop(self) -> int:\n        self._shift()\n        return self.out_stack.pop()\n\n    def peek(self) -> int:\n        self._shift()\n        return self.out_stack[-1]\n\n    def empty(self) -> bool:\n        return not self.in_stack and not self.out_stack\n\n    def _shift(self):\n        if not self.out_stack:\n            while self.in_stack:\n                self.out_stack.append(self.in_stack.pop())\n\nmq = MyQueue()\nmq.push(1); mq.push(2)\nprint('Peek:', mq.peek())\n",
     "hint": "Шаг 1: В __init__ класса MyQueue создай два списка-стека: self.in_stack для приёма новых элементов и self.out_stack для выдачи. Шаг 2: В push(x) клади новый элемент в in_stack, а в empty() возвращай одновременную пустоту обоих стеков. Шаг 3: Во вспомогательном _shift(), если out_stack пуст, переложи все элементы из in_stack через pop/append; используй _shift() перед pop() и peek().",
@@ -1111,7 +1411,13 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "mq = MyQueue(); mq.push(1); mq.push(2)",
+        "input": "mq.empty()",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "mq = MyQueue(); mq.push(1); mq.push(2)",
         "input": "mq.pop()",
         "output": "1"
       }
@@ -1147,6 +1453,18 @@
         "setup": "",
         "input": "max_sub_array_of_size_k(3, [2, 1, 5, 1, 3, 2])",
         "output": "9"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_sub_array_of_size_k(4, [1, 2])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_sub_array_of_size_k(2, [2, 3, 4, 1, 5])",
+        "output": "7"
       }
     ],
     "socraticSteps": [
@@ -1177,8 +1495,8 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "",
-        "input": "is_valid_bst(None)",
+        "setup": "valid = TreeNode(2, TreeNode(1), TreeNode(3))",
+        "input": "is_valid_bst(valid)",
         "output": "True"
       }
     ],
@@ -1196,10 +1514,10 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите кратчайший путь в невзвешенном графе через BFS.</p>",
+    "desc": "<p>Реализуйте функцию <code>shortest_path(graph: dict, start, target)</code>, находящую кратчайший путь (минимальное число рёбер) между вершинами <code>start</code> и <code>target</code> в невзвешенном графе через BFS.</p><p class=\"meta\">Верните список вершин маршрута от <code>start</code> до <code>target</code> включительно. Если <code>start == target</code>, верните <code>[start]</code>; если вершина <code>target</code> недостижима, верните <code>None</code>.</p>",
     "initialCode": "from collections import deque\ndef shortest_path(graph: dict, start, target):\n    pass",
     "solution": "# Найдите кратчайший путь в невзвешенном графе через BFS\nfrom collections import deque\n\ndef shortest_path(graph: dict, start, target):\n    queue = deque([(start, [start])])\n    visited = {start}\n    while queue:\n        node, path = queue.popleft()\n        if node == target:\n            return path\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, path + [neighbor]))\n    return None",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦅 Уровень 5). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Почему для поиска пути с минимальным числом рёбер в невзвешенном графе нужен именно обход в ширину (BFS) на `deque`?\n\nШаг 2: Что удобно положить в элементы очереди (например, пару `(node, path)`), чтобы сразу иметь готовый маршрут при достижении цели?\n\nШаг 3: Какое условие немедленно вернёт найденный путь `path`, включая краевой случай `start == target`?\n\nШаг 4: Что вернуть после опустошения очереди, если `target` так и не был достигнут?",
     "tests": "assert shortest_path({}, 'A', 'A') == ['A']\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}\nassert shortest_path(g, 'A', 'D') in ([ 'A', 'B', 'D'], ['A', 'C', 'D'])\nassert shortest_path(g, 'A', 'A') == ['A']\nassert shortest_path(g, 'D', 'A') is None\nassert shortest_path({'A': ['B'], 'B': ['A']}, 'A', 'B') == ['A', 'B']\nassert shortest_path({'A': ['A']}, 'A', 'Z') is None",
     "code": "# Найдите кратчайший путь в невзвешенном графе через BFS\nfrom collections import deque\n\ndef shortest_path(graph: dict, start, target):\n    queue = deque([(start, [start])])\n    visited = {start}\n    while queue:\n        node, path = queue.popleft()\n        if node == target:\n            return path\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, path + [neighbor]))\n    return None",
     "skillId": "4.5.2",
@@ -1208,10 +1526,10 @@
     "aspects": [],
     "explanation": "BFS хранит в очереди вершину и уже построенный до неё маршрут, поэтому первое достижение цели кратчайшее. Время O(V+E), память O(V²) из-за копий путей; недостижимая цель возвращает None.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `shortest_path` на граничных входах: пустой словарь `{}`, значение `None`.",
-      "Концепция: Что нужно хранить в очереди вместе с вершиной, чтобы восстановить маршрут?",
-      "Декомпозиция: Почему отметка посещения при добавлении в очередь сохраняет кратчайший путь? Как отличить отсутствие маршрута от маршрута в стартовую вершину?",
-      "Контракт: соблюдайте сигнатуру `shortest_path(graph, start, target)`; проверьте точные имена ключей/полей: `A`, `D`, `B`."
+      "Почему для поиска пути с минимальным числом рёбер в невзвешенном графе нужен именно обход в ширину (BFS) на `deque`?",
+      "Что удобно положить в элементы очереди (например, пару `(node, path)`), чтобы сразу иметь готовый маршрут при достижении цели?",
+      "Какое условие немедленно вернёт найденный путь `path`, включая краевой случай `start == target`?",
+      "Что вернуть после опустошения очереди, если `target` так и не был достигнут?"
     ],
     "examples": [
       {
@@ -1219,6 +1537,18 @@
         "setup": "",
         "input": "shortest_path({'A': ['B'], 'B': ['A']}, 'A', 'B')",
         "output": "['A', 'B']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "shortest_path({}, 'A', 'A')",
+        "output": "['A']"
+      },
+      {
+        "kind": "call",
+        "setup": "g = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}",
+        "input": "shortest_path(g, 'A', 'A')",
+        "output": "['A']"
       }
     ],
     "noteStepIndex": 2
@@ -1242,10 +1572,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "insert_into_bst(root: TreeNode, val: int)",
-        "output": "Ожидаемый результат (TreeNode)"
+        "kind": "call",
+        "setup": "r = insert_into_bst(insert_into_bst(insert_into_bst(None, 5), 3), 7)",
+        "input": "(r.val, r.left.val, r.right.val)",
+        "output": "(5, 3, 7)"
+      },
+      {
+        "kind": "call",
+        "setup": "r = insert_into_bst(None, 5)",
+        "input": "r.val",
+        "output": "5"
       }
     ],
     "socraticSteps": [
@@ -1277,14 +1613,14 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_ht = SimpleHashTable(size=4); _ht.put('key1', 'val1'); _ht.put('key2', 'val2')",
-        "input": "_ht.get('key1')",
+        "setup": "ht = SimpleHashTable(size=4); ht.put('key1', 'val1'); ht.put('key2', 'val2')",
+        "input": "ht.get('key1')",
         "output": "'val1'"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "_ht.get('key2')",
+        "setup": "ht = SimpleHashTable(size=4); ht.put('key1', 'val1'); ht.put('key2', 'val2')",
+        "input": "ht.get('key2')",
         "output": "'val2'"
       }
     ],
@@ -1302,7 +1638,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите вычисление обратной польской нотации через стек.</p>",
+    "desc": "<p>Реализуйте функцию <code>evaluate_reverse_polish(expr: str) -> float</code> для вычисления арифметического выражения в обратной польской нотации (RPN) через стек.</p><p class=\"meta\">Токены в строке <code>expr</code> разделены пробелами; поддерживаются операторы <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> (обычное вещественное деление). Следите за порядком операндов для вычитания и деления: сначала со стека снимается правый операнд, затем левый.</p>",
     "initialCode": "def evaluate_reverse_polish(expr: str) -> float:\n    pass",
     "solution": "# Напишите вычисление обратной польской нотации через стек\ndef evaluate_reverse_polish(expr: str) -> float:\n    stack = []\n    for token in expr.split():\n        if token in '+-*/':\n            b = stack.pop()\n            a = stack.pop()\n            if token == '+': stack.append(a + b)\n            elif token == '-': stack.append(a - b)\n            elif token == '*': stack.append(a * b)\n            elif token == '/': stack.append(a / b)\n        else:\n            stack.append(float(token))\n    return stack[-1]",
     "hint": "Шаг 1: Заведи пустой стек и разбей строку expr на токены через split(). Шаг 2: Если токен — число (или не входит в набор '+ - * /'), преобразуй его в float и положи в стек. Шаг 3: Встретив бинарный оператор, сними со стека два операнда (учти порядок: сначала правый b = stack.pop(), затем левый a = stack.pop()), вычисли результат и верни его в стек; итогом станет stack[0].",
@@ -1314,6 +1650,12 @@
     "aspects": [],
     "explanation": "",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "evaluate_reverse_polish('2 1 + 3 *')",
+        "output": "9.0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -1335,7 +1677,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите самую длинную подстроку без повторений.</p>",
+    "desc": "<p>Реализуйте функцию <code>length_of_longest_substring(s: str) -> int</code>, находящую длину самой длинной непрерывной подстроки без повторяющихся символов за <code>O(n)</code>.</p><p class=\"meta\">Используйте скользящее окно и словарь последних индексов символов: при повторе сдвигайте левую границу окна только вперёд (не откатывайте её назад, например для <code>'abba'</code>). Для пустой строки <code>''</code> верните <code>0</code>.</p>",
     "initialCode": "def length_of_longest_substring(s: str) -> int:\n    pass",
     "solution": "# Найдите самую длинную подстроку без повторений\ndef length_of_longest_substring(s: str) -> int:\n    char_map = {}\n    max_len = left = 0\n    for right, char in enumerate(s):\n        if char in char_map and char_map[char] >= left:\n            left = char_map[char] + 1\n        char_map[char] = right\n        max_len = max(max_len, right - left + 1)\n    return max_len",
     "hint": "Шаг 1: Используй динамическое скользящее окно: словарь last_seen для последнего индекса каждого символа, левую границу left = 0 и счётчик max_len = 0. Шаг 2: Итерируйся по паре (right, ch) с помощью enumerate(s): если символ ch уже в last_seen и его позиция не левее left, сдвинь left на last_seen[ch] + 1. Шаг 3: Обнови last_seen[ch] = right и вычисли максимум ширины окна right - left + 1.",
@@ -1356,6 +1698,18 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "length_of_longest_substring('a')",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "length_of_longest_substring('')",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "length_of_longest_substring('abcabcbb')",
         "output": "3"
       }
@@ -1368,7 +1722,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Определите наличие цикла в связном списке (Floyd Cycle).</p>",
+    "desc": "<p>Реализуйте функцию <code>has_cycle(head: ListNode) -> bool</code>, определяющую наличие цикла в односвязном списке по алгоритму Флойда («черепаха и заяц») за <code>O(1)</code> памяти.</p><p class=\"meta\">Двигайте медленный указатель на 1 узел, а быстрый – на 2. Если указатели встретились на одном объекте (<code>slow is fast</code>), верните <code>True</code>; если быстрый дошёл до конца списка (или <code>head is None</code>), верните <code>False</code>.</p>",
     "initialCode": "def has_cycle(head: ListNode) -> bool:\n    pass",
     "solution": "# Определение цикла Флойда (Tortoise and Hare)\ndef has_cycle(head) -> bool:\n    if not head or not head.next:\n        return False\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n",
     "hint": "Шаг 1: Как алгоритм Флойда («черепаха и заяц») обнаруживает цикл в связном списке?\n\nШаг 2: С какой скоростью двигаются указатели slow (1 шаг) и fast (2 шага)?\n\nШаг 3: Какое совпадение указателей (slow is fast) однозначно доказывает наличие цикла?\n\nШаг 4: Какое условие (fast is None or fast.next is None) сигнализирует об отсутствии цикла?",
@@ -1382,9 +1736,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "c1 = ListNode(1)",
+        "setup": "c1 = ListNode(1); c2 = ListNode(2); c1.next = c2; c2.next = c1",
         "input": "has_cycle(c1)",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "h = ListNode(1, ListNode(2))",
+        "input": "has_cycle(h)",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "has_cycle(None)",
+        "output": "False"
       }
     ],
     "socraticSteps": [
@@ -1401,7 +1767,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте монотонный стек для поиска следующего большего элемента.</p>",
+    "desc": "<p>Реализуйте функцию <code>next_greater_elements(nums: list) -> list</code>, которая для каждого элемента списка находит ближайший строго больший элемент справа от него за <code>O(n)</code>.</p><p class=\"meta\">Используйте монотонный стек индексов. Если справа от элемента нет большего значения, на его позиции в итоговом списке должно стоять <code>-1</code>; для пустого списка <code>[]</code> верните <code>[]</code>.</p>",
     "initialCode": "def next_greater_elements(nums: list) -> list:\n    pass",
     "solution": "# Реализуйте монотонный стек для поиска следующего большего элемента\ndef next_greater_elements(nums: list) -> list:\n    res = [-1] * len(nums)\n    stack = []  # индексы элементов\n    for i, num in enumerate(nums):\n        while stack and nums[stack[-1]] < num:\n            idx = stack.pop()\n            res[idx] = num\n        stack.append(i)\n    return res",
     "hint": "Шаг 1: Подготовь результирующий массив res длины len(nums), заполненный значениями -1, и пустой стек для хранения индексов. Шаг 2: На каждом шаге цикла по enumerate(nums), пока стек не пуст и текущий элемент num строго больше nums[stack[-1]], извлекай индекс из стека и записывай ему в ответ num. Шаг 3: После цикла while помести текущий индекс в стек и в финале верни массив res.",
@@ -1413,6 +1779,18 @@
     "aspects": [],
     "explanation": "",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "next_greater_elements([2, 1, 2, 4, 3])",
+        "output": "[4, 2, 4, -1, -1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "next_greater_elements([])",
+        "output": "[]"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -1434,7 +1812,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Постройте структуру для поиска медианы в потоке чисел.</p>",
+    "desc": "<p>Реализуйте класс <code>MedianFinder</code> для эффективного поиска медианы в потоке чисел с помощью двух куч <code>heapq</code>.</p><p class=\"meta\">Метод <code>add_num(self, num: int)</code> добавляет число, поддерживая баланс размеров max-heap (меньшая половина, со знаком минус) и min-heap (большая половина). Метод <code>find_median(self) -> float</code> возвращает центральный элемент (как <code>float</code>) при нечётном количестве чисел и среднее двух центральных – при чётном.</p>",
     "initialCode": "import heapq\nclass MedianFinder:\n\n    def __init__(self):\n        pass\n\n    def add_num(self, num: int):\n        pass\n\n    def find_median(self) -> float:\n        pass",
     "solution": "# Постройте структуру для поиска медианы в потоке чисел\nimport heapq\n\nclass MedianFinder:\n    def __init__(self):\n        self.small = []  # max-heap (инвертированные значения)\n        self.large = []  # min-heap\n\n    def add_num(self, num: int):\n        heapq.heappush(self.small, -num)\n        heapq.heappush(self.large, -heapq.heappop(self.small))\n        if len(self.large) > len(self.small):\n            heapq.heappush(self.small, -heapq.heappop(self.large))\n\n    def find_median(self) -> float:\n        if len(self.small) > len(self.large):\n            return float(-self.small[0])\n        return (-self.small[0] + self.large[0]) / 2.0",
     "hint": "Шаг 1: Почему для поддержания медианы потока выгодно использовать два кучи (heaps): max-heap для меньшей половины и min-heap для большей половины?\n\nШаг 2: Как в Python реализовать max-heap через модуль heapq (инвертируя знак чисел -x)?\n\nШаг 3: Как балансировать размеры куч, чтобы разница между ними не превышала 1 элемент?\n\nШаг 4: Как вычислить медиану: взять вершину большей кучи или среднее арифметическое вершин обеих куч?",
@@ -1448,14 +1826,14 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_mf = MedianFinder(); _mf.add_num(1); _mf.add_num(2)",
-        "input": "_mf.find_median()",
+        "setup": "mf = MedianFinder(); mf.add_num(1); mf.add_num(2)",
+        "input": "mf.find_median()",
         "output": "1.5"
       },
       {
         "kind": "call",
-        "setup": "_mf.add_num(3)",
-        "input": "_mf.find_median()",
+        "setup": "mf = MedianFinder(); mf.add_num(1); mf.add_num(2); mf.add_num(3)",
+        "input": "mf.find_median()",
         "output": "2.0"
       }
     ],
@@ -1473,7 +1851,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте слияние двух отсортированных связных списков.</p>",
+    "desc": "<p>Реализуйте функцию <code>merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode</code>, объединяющую два отсортированных по неубыванию связных списка в один отсортированный список.</p><p class=\"meta\">Используйте фиктивный узел <code>dummy = ListNode(0)</code> и переподключайте существующие узлы с меньшим значением <code>val</code>. Корректно обрабатывайте пустые списки (<code>None</code> на одном или обоих аргументах) и дубликаты значений.</p>",
     "initialCode": "def merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    pass",
     "solution": "# Реализуйте слияние двух отсортированных связных списков\ndef merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    dummy = curr = ListNode(0)\n    while l1 and l2:\n        if l1.val <= l2.val:\n            curr.next = l1\n            l1 = l1.next\n        else:\n            curr.next = l2\n            l2 = l2.next\n        curr = curr.next\n    curr.next = l1 or l2\n    return dummy.next",
     "hint": "Шаг 1: Почему для объединения двух отсортированных списков удобно завести фиктивный узел dummy = ListNode(0)?\n\nШаг 2: Как сравнивать текущие элементы l1.val и l2.val и привязывать меньший узел к tail.next?\n\nШаг 3: Как присоединить оставшийся хвост одного из списков, когда второй подошёл к концу?\n\nШаг 4: Верните dummy.next как голову результирующего отсортированного списка.",
@@ -1492,16 +1870,16 @@
     ],
     "examples": [
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "",
-        "input": "vals(merge_two_lists(None, None))",
-        "output": "[]"
+        "input": "vals(merge_two_lists(ListNode(1, ListNode(3)), ListNode(2, ListNode(4))))",
+        "output": "[1, 2, 3, 4]"
       },
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "",
-        "input": "vals(merge_two_lists(ListNode(1), None))",
-        "output": "[1]"
+        "input": "vals(merge_two_lists(ListNode(1, ListNode(1)), ListNode(1)))",
+        "output": "[1, 1, 1]"
       }
     ],
     "noteStepIndex": 1
@@ -1512,7 +1890,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Оптимизация связного списка под L1-кэш.</p>",
+    "desc": "<p>Реализуйте узел развёрнутого связного списка <code>UnrolledListNode</code>, хранящий элементы блоками в непрерывном списке для лучшей локальности в L1-кэше.</p><p class=\"meta\">В <code>__init__(self, capacity=16)</code> сохраните <code>self.capacity</code>, создайте пустой буфер <code>self.elements = []</code> и ссылку <code>self.next = None</code>. Метод <code>is_full(self)</code> должен возвращать <code>True</code>, если <code>len(self.elements) &gt;= self.capacity</code>.</p>",
     "initialCode": "class UnrolledListNode:\n\n    def __init__(self, capacity=16):\n        pass\n\n    def is_full(self):\n        pass",
     "solution": "# Оптимизация связного списка под L1-кэш (Unrolled Linked List)\nclass UnrolledListNode:\n    def __init__(self, capacity=16):\n        self.capacity = capacity\n        self.elements = []\n        self.next = None\n\n    def is_full(self):\n        return len(self.elements) >= self.capacity\n\n# Хранение элементов блоками в непрерывных массивах минимизирует Cache Misses",
     "hint": "Шаг 1: Почему произвольные указатели связного списка приводят к промахам L1-кэша процессора (Cache Misses)?\n\nШаг 2: Как размещение узлов в непрерывном плоском массиве (Contiguous Array) улучшает пространственную локальность данных?\n\nШаг 3: Как представить связи между элементами через целочисленные индексы массива вместо прямых Python-ссылок?\n\nШаг 4: Сравните скорость последовательного обхода массива и разрозненного связного списка.",
@@ -1525,6 +1903,12 @@
     "explanation": "",
     "examples": [
       {
+        "kind": "var",
+        "setup": "node = UnrolledListNode(capacity=3); node.elements.append(10); node.elements.append(20)",
+        "input": "node.elements",
+        "output": "[10, 20]"
+      },
+      {
         "kind": "call",
         "setup": "node = UnrolledListNode(capacity=3)",
         "input": "node.is_full()",
@@ -1532,7 +1916,7 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "node.elements.append(10); node.elements.append(20); node.elements.append(30)",
         "input": "node.is_full()",
         "output": "True"
       }
@@ -1565,9 +1949,10 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "",
-        "input": "is_symmetric(None)",
-        "output": "True"
+        "setup": "sym = TreeNode(1, TreeNode(2, TreeNode(3), TreeNode(4)), TreeNode(2, TreeNode(4), TreeNode(3)))",
+        "input": "is_symmetric(sym)",
+        "output": "True",
+        "note": "Дерево [1, 2, 2, 3, 4, 4, 3] должно быть симметричным"
       }
     ],
     "socraticSteps": [
@@ -1584,7 +1969,7 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу о наибольшем контейнере с водой.</p>",
+    "desc": "<p>Реализуйте функцию <code>max_area(height: list) -> int</code>, вычисляющую максимальный объём воды, который могут удержать две вертикальные стенки из массива высот <code>height</code>.</p><p class=\"meta\">Площадь между позициями <code>left</code> и <code>right</code> равна <code>min(height[left], height[right]) * (right - left)</code>. Используйте метод двух указателей с краёв массива, сдвигая внутрь более низкую стенку, чтобы уложиться в <code>O(n)</code>.</p>",
     "initialCode": "def max_area(height: list) -> int:\n    pass",
     "solution": "# Решите задачу о наибольшем контейнере с водой (Container With Most Water)\ndef max_area(height: list) -> int:\n    left, right = 0, len(height) - 1\n    max_water = 0\n    while left < right:\n        width = right - left\n        h = min(height[left], height[right])\n        max_water = max(max_water, width * h)\n        if height[left] < height[right]:\n            left += 1\n        else:\n            right -= 1\n    return max_water",
     "hint": "Шаг 1: Как работает метод двух указателей (left в начале, right в конце) для поиска контейнера с водой?\n\nШаг 2: По какой формуле вычисляется объём воды: min(height[left], height[right]) * (right - left)?\n\nШаг 3: Указатель с какой высотой (меньшей или большей) необходимо сдвигать внутрь на каждом шаге для поиска большего объёма?\n\nШаг 4: Поддерживайте переменную max_area и верните максимальный найденный объём.",
@@ -1601,6 +1986,12 @@
         "setup": "",
         "input": "max_area([1, 8, 6, 2, 5, 4, 8, 3, 7])",
         "output": "49"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_area([1, 1])",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -1617,10 +2008,10 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Реализуйте поиск цикла в неориентированном графе.</p>",
+    "desc": "<p>Реализуйте функцию <code>has_cycle_undirected(graph: dict) -> bool</code>, определяющую наличие цикла в неориентированном графе смежности <code>graph</code>.</p><p class=\"meta\">Обходите все компоненты связности через DFS, передавая родительскую вершину <code>parent</code>, чтобы не принять обратное ребро к родителю за цикл. Пустой граф и ациклические деревья возвращают <code>False</code>; любой цикл или петля (<code>{'A': ['A']}</code>) – <code>True</code>.</p>",
     "initialCode": "def has_cycle_undirected(graph: dict) -> bool:\n    pass",
     "solution": "# Реализуйте поиск цикла в неориентированном графе\ndef has_cycle_undirected(graph: dict) -> bool:\n    visited = set()\n    def dfs(node, parent):\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                if dfs(neighbor, node): return True\n            elif neighbor != parent:\n                return True\n        return False\n    for node in graph:\n        if node not in visited:\n            if dfs(node, None): return True\n    return False",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦁 Уровень 6). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Почему в неориентированном графе ребро обратно к вершине, из которой мы только что пришли (`parent`), не является циклом?\n\nШаг 2: В какой ситуации встреча уже посещённого соседа `neighbor in visited` однозначно доказывает наличие цикла (включая петлю `A -> A`)?\n\nШаг 3: Почему обход DFS нужно запускать в цикле по всем вершинам `graph`, а не только от одной первой вершины?\n\nШаг 4: Проверьте базовые случаи: пустой граф `{}` и цепочка `A-B-C` возвращают `False`, а треугольник `A-B-C-A` – `True`.",
     "tests": "assert has_cycle_undirected({}) is False\nassert has_cycle_undirected({'A': []}) is False\nassert has_cycle_undirected({'A': ['B'], 'B': ['A']}) is False\nassert has_cycle_undirected({'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}) is False\nassert has_cycle_undirected({'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B']}) is True\nassert has_cycle_undirected({'A': ['A']}) is True",
     "code": "# Реализуйте поиск цикла в неориентированном графе\ndef has_cycle_undirected(graph: dict) -> bool:\n    visited = set()\n    def dfs(node, parent):\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                if dfs(neighbor, node): return True\n            elif neighbor != parent:\n                return True\n        return False\n    for node in graph:\n        if node not in visited:\n            if dfs(node, None): return True\n    return False",
     "skillId": "4.5.2",
@@ -1629,12 +2020,24 @@
     "aspects": [],
     "explanation": "DFS хранит родителя текущей вершины: уже посещённый сосед, не являющийся родителем, образует цикл. Все вершины проверяются за O(V+E) времени и O(V) памяти; самопетля также является циклом.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `has_cycle_undirected` на граничных входах: пустой словарь `{}`.",
-      "Концепция: Как отличить ребро обратно к родителю от настоящего возврата в цикл?",
-      "Декомпозиция: Когда сосед считается новым и требует рекурсивного обхода? Почему проверять нужно все компоненты, а не только одну стартовую вершину?",
-      "Контракт: соблюдайте сигнатуру `has_cycle_undirected(graph) -> bool`; проверьте точные имена ключей/полей: `B`, `A`."
+      "Почему в неориентированном графе ребро обратно к вершине, из которой мы только что пришли (`parent`), не является циклом?",
+      "В какой ситуации встреча уже посещённого соседа `neighbor in visited` однозначно доказывает наличие цикла (включая петлю `A -> A`)?",
+      "Почему обход DFS нужно запускать в цикле по всем вершинам `graph`, а не только от одной первой вершины?",
+      "Проверьте базовые случаи: пустой граф `{}` и цепочка `A-B-C` возвращают `False`, а треугольник `A-B-C-A` – `True`."
     ],
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "has_cycle_undirected({'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B']})",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "has_cycle_undirected({})",
+        "output": "False"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -1666,7 +2069,15 @@
         "kind": "call",
         "setup": "root = TreeNode(2, TreeNode(1), TreeNode(3))",
         "input": "inorder_iterative(root)",
-        "output": "[1, 2, 3]"
+        "output": "[1, 2, 3]",
+        "note": "Ожидался [1, 2, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "root_deep = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6, TreeNode(5), TreeNode(7)))",
+        "input": "inorder_iterative(root_deep)",
+        "output": "[1, 2, 3, 4, 5, 6, 7]",
+        "note": "Тест на асимметричном дереве глубиной 3"
       }
     ],
     "socraticSteps": [
@@ -1683,7 +2094,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> LRU Cache на базе хэш-таблицы и двусвязного списка.</p>",
+    "desc": "<p>Реализуйте кэш <code>LRUCache</code> с операциями <code>get</code> и <code>put</code> за <code>O(1)</code> на базе хэш-таблицы и двусвязного списка узлов <code>DNode</code>.</p><p class=\"meta\"><code>DNode(key=0, val=0)</code> хранит <code>key</code>, <code>val</code>, <code>prev</code> и <code>next</code>. В <code>LRUCache(capacity)</code> реализуйте <code>_remove(node)</code>, <code>_add(node)</code>, <code>get(key) -> int</code> (возвращает значение и обновляет свежесть ключа или возвращает <code>-1</code>) и <code>put(key, value)</code> (обновляет/вставляет ключ и вытесняет самый давно неиспользуемый при превышении <code>capacity</code>).</p>",
     "initialCode": "class DNode:\n\n    def __init__(self, key=0, val=0):\n        pass\nclass LRUCache:\n\n    def __init__(self, capacity: int):\n        pass\n\n    def _remove(self, node):\n        pass\n\n    def _add(self, node):\n        pass\n\n    def get(self, key: int) -> int:\n        pass\n\n    def put(self, key: int, value: int):\n        pass",
     "solution": "# LRU Cache на базе хэш-таблицы и списка\nclass DNode:\n    def __init__(self, key=0, val=0):\n        self.key = key\n        self.val = val\n        self.prev = None\n        self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.cap = capacity\n        self.cache = {}\n        self.head = DNode()\n        self.tail = DNode()\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node):\n        prev_node = node.prev\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def _add(self, node):\n        node.prev = self.head\n        node.next = self.head.next\n        self.head.next.prev = node\n        self.head.next = node\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            node = self.cache[key]\n            self._remove(node)\n            self._add(node)\n            return node.val\n        return -1\n\n    def put(self, key: int, value: int):\n        if key in self.cache:\n            self._remove(self.cache[key])\n        node = DNode(key, value)\n        self._add(node)\n        self.cache[key] = node\n        if len(self.cache) > self.cap:\n            lru = self.tail.prev\n            self._remove(lru)\n            del self.cache[lru.key]\n",
     "hint": "Шаг 1: Создай фиктивные узлы self.head и self.tail, связав их head.next = tail и tail.prev = head. Шаг 2: Метод _add(node) вставляет узел сразу после head (как самый свежий). Шаг 3: Метод _remove(node) удаляет узел из двусвязного списка. Шаг 4: В get(key) при наличии ключа перемести узел в начало (_remove + _add) и верни value; в put(key, val) при переполнении удали lru = tail.prev из списка и словаря.",
@@ -1698,15 +2109,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_cache = LRUCache(2); _cache.put(1, 10); _cache.put(2, 20)",
-        "input": "_cache.get(1)",
+        "setup": "cache = LRUCache(2); cache.put(1, 10); cache.put(2, 20)",
+        "input": "cache.get(1)",
         "output": "10"
       },
       {
         "kind": "call",
-        "setup": "_cache.put(3, 30)",
-        "input": "_cache.get(2)",
-        "output": "-1"
+        "setup": "cache = LRUCache(2); cache.put(1, 10); cache.put(2, 20); cache.get(1); cache.put(3, 30)",
+        "input": "(cache.get(2), cache.get(3))",
+        "output": "(-1, 30)  # ключ 2 вытеснен как наименее используемый"
       }
     ],
     "socraticSteps": [
@@ -1723,7 +2134,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Найдите минимальный подмассив с суммой не менее S.</p>",
+    "desc": "<p>Реализуйте функцию <code>min_sub_array_len(s: int, nums: list) -> int</code>, находящую минимальную длину непрерывного подмассива положительных чисел с суммой не менее <code>s</code>.</p><p class=\"meta\">Используйте скользящее окно за <code>O(n)</code>: расширяйте правую границу до достижения суммы <code>&gt;= s</code>, затем сжимайте левую границу, обновляя минимум. Если такого подмассива не существует или <code>nums</code> пуст, верните <code>0</code>.</p>",
     "initialCode": "def min_sub_array_len(s: int, nums: list) -> int:\n    pass",
     "solution": "# Найдите минимальный подмассив с суммой не менее S\ndef min_sub_array_len(s: int, nums: list) -> int:\n    min_len = float('inf')\n    current_sum = 0\n    left = 0\n    for right in range(len(nums)):\n        current_sum += nums[right]\n        while current_sum >= s:\n            min_len = min(min_len, right - left + 1)\n            current_sum -= nums[left]\n            left += 1\n    return min_len if min_len != float('inf') else 0",
     "hint": "Шаг 1: Как работает алгоритм скользящего окна (Sliding Window) с двумя указателями left и right для поиска минимальной длины?\n\nШаг 2: Как увеличивать правую границу right, накапливая текущую сумму элементов окна current_sum?\n\nШаг 3: Как сжимать левую границу left в цикле while current_sum >= target, обновляя минимальную длину окна?\n\nШаг 4: Верните найденную минимальную длину или 0, если сумма всех элементов массива меньше target.",
@@ -1744,6 +2155,18 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "min_sub_array_len(7, [7])",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_sub_array_len(7, [])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "min_sub_array_len(7, [2, 3, 1, 2, 4, 3])",
         "output": "2"
       }
@@ -1756,10 +2179,10 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Решите задачу о числе островов (Number of Islands) через DFS.</p>",
+    "desc": "<p>Реализуйте функцию <code>num_islands(grid: list) -> int</code>, подсчитывающую количество островов на двумерной карте из строк <code>'1'</code> (суша) и <code>'0'</code> (вода).</p><p class=\"meta\">Островом считается связная группа клеток <code>'1'</code>, граничащих по горизонтали или вертикали (диагонали не считаются). Запускайте DFS от каждой найденной <code>'1'</code>, помечая посещённые клетки, чтобы не считать их повторно. Для <code>[]</code> и <code>[[]]</code> верните <code>0</code>.</p>",
     "initialCode": "def num_islands(grid: list) -> int:\n    pass",
     "solution": "# Решите задачу о числе островов (Number of Islands) через DFS\ndef num_islands(grid: list) -> int:\n    if not grid: return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    def dfs(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':\n            return\n        grid[r][c] = '0'  # отмечаем как посещённую сушу\n        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                dfs(r, c)\n                count += 1\n    return count",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (👑 Уровень 7). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Как обработать пустую матрицу (`[]` или `[[]]`) до вычисления размеров `rows` и `cols`?\n\nШаг 2: Какие граничные условия (выход за пределы сетки или клетка != `'1'`) должны сразу завершать рекурсивный `dfs(r, c)`?\n\nШаг 3: Как пометить клетку суши посещённой (например, заменить `'1'` на `'0'`) перед обходом четырёх соседей `(r±1, c)` и `(r, c±1)`?\n\nШаг 4: В какой момент внешнего двойного цикла по клеткам нужно запускать `dfs` и увеличивать счётчик островов `count`?",
     "tests": "assert num_islands([]) == 0\nassert num_islands([[]]) == 0\ng = [['1']]\nassert num_islands(g) == 1\ng = [['1', '1'], ['0', '1']]\nassert num_islands(g) == 1\ng = [['1', '0'], ['0', '1']]\nassert num_islands(g) == 2\ng = [['1', '0', '1'], ['1', '0', '1']]\nassert num_islands(g) == 2",
     "code": "# Решите задачу о числе островов (Number of Islands) через DFS\ndef num_islands(grid: list) -> int:\n    if not grid: return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    def dfs(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != '1':\n            return\n        grid[r][c] = '0'  # отмечаем как посещённую сушу\n        dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1)\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                dfs(r, c)\n                count += 1\n    return count",
     "skillId": "4.5.2",
@@ -1768,17 +2191,29 @@
     "aspects": [],
     "explanation": "DFS помечает найденную сушу и рекурсивно очищает все соседние клетки по четырём направлениям. Каждая клетка посещается один раз: время O(RC), память O(RC) в худшем случае; пустая карта даёт 0.",
     "socraticSteps": [
-      "Граничные условия: проверьте работу `num_islands` на граничных входах: пустой список `[]`, нулевое значение `0`.",
-      "Концепция: Как отметить клетку посещённой до перехода к соседям?",
-      "Декомпозиция: Какие четыре направления образуют связную сушу? Почему новый остров увеличивает счётчик только в момент первого обнаружения?",
-      "Контракт: соблюдайте сигнатуру `num_islands(grid) -> int`."
+      "Как обработать пустую матрицу (`[]` или `[[]]`) до вычисления размеров `rows` и `cols`?",
+      "Какие граничные условия (выход за пределы сетки или клетка != `'1'`) должны сразу завершать рекурсивный `dfs(r, c)`?",
+      "Как пометить клетку суши посещённой (например, заменить `'1'` на `'0'`) перед обходом четырёх соседей `(r±1, c)` и `(r, c±1)`?",
+      "В какой момент внешнего двойного цикла по клеткам нужно запускать `dfs` и увеличивать счётчик островов `count`?"
     ],
     "examples": [
       {
         "kind": "call",
-        "setup": "g = [['1']]",
+        "setup": "g = [['1', '1'], ['0', '1']]",
         "input": "num_islands(g)",
         "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "g = [['1', '0'], ['0', '1']]",
+        "input": "num_islands(g)",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "num_islands([])",
+        "output": "0"
       }
     ],
     "noteStepIndex": 1
@@ -1828,7 +2263,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Создайте MinStack с получением минимума за O(1).</p>",
+    "desc": "<p>Реализуйте класс <code>MinStack</code> – стек с поддержкой получения минимального элемента за константное время <code>O(1)</code>.</p><p class=\"meta\">Реализуйте методы <code>push(val: int)</code>, <code>pop()</code> (снимает и возвращает верхний элемент), <code>top() -> int</code> и <code>get_min() -> int</code>. Поддерживайте второй стек текущих минимумов и учитывайте дубликаты минимальных значений.</p>",
     "initialCode": "class MinStack:\n\n    def __init__(self):\n        pass\n\n    def push(self, val: int):\n        pass\n\n    def pop(self):\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def get_min(self) -> int:\n        pass",
     "solution": "# Создайте MinStack с получением минимума за O(1)\nclass MinStack:\n    def __init__(self):\n        self.stack = []\n        self.min_stack = []\n\n    def push(self, val: int):\n        self.stack.append(val)\n        if not self.min_stack or val <= self.min_stack[-1]:\n            self.min_stack.append(val)\n\n    def pop(self):\n        val = self.stack.pop()\n        if val == self.min_stack[-1]:\n            self.min_stack.pop()\n        return val\n\n    def top(self) -> int:\n        return self.stack[-1]\n\n    def get_min(self) -> int:\n        return self.min_stack[-1]",
     "hint": "Шаг 1: В __init__ класса MinStack заведи два параллельных списка: self.stack для всех значений и self.min_stack для истории текущих минимумов. Шаг 2: В push(val) клади элемент в stack, а в min_stack добавляй val только если min_stack пуст или val не больше вершины min_stack. Шаг 3: В pop() снимай вершину stack и, если она равна вершине min_stack, синхронно снимай и её; top() и get_min() возвращают последние элементы за O(1).",
@@ -1842,15 +2277,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "ms = MinStack(); ms.push(-2); ms.push(0)",
+        "setup": "ms = MinStack(); ms.push(-2); ms.push(0); ms.push(-3)",
         "input": "ms.get_min()",
         "output": "-3"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "ms.pop()",
-        "output": "-3"
+        "setup": "ms = MinStack(); ms.push(-2); ms.push(0); ms.push(-3)",
+        "input": "(ms.pop(), ms.top(), ms.get_min())",
+        "output": "(-3, 0, -2)"
       }
     ],
     "socraticSteps": [
@@ -1881,13 +2316,13 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "b = RingBuffer(3); b.append('a'); b.append('b')",
+        "setup": "b.append('a'); b.append('b'); b.append('c')",
         "input": "b.get_all()",
         "output": "['a', 'b', 'c']"
       },
       {
         "kind": "call",
-        "setup": "b.append('d')",
+        "setup": "b.append('b'); b.append('c'); b.append('d')",
         "input": "b.get_all()",
         "output": "['b', 'c', 'd']"
       }
@@ -1924,6 +2359,19 @@
         "setup": "pool = ['w0', 'w1', 'w2', 'w3']",
         "input": "swap_and_pop(pool, 1)",
         "output": "'w1'"
+      },
+      {
+        "kind": "call",
+        "setup": "pool = ['w0', 'w1', 'w2', 'w3']",
+        "input": "swap_and_pop(pool, 2)",
+        "output": "'w2'"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "swap_and_pop([], 0)",
+        "output": "Исключение IndexError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -1940,7 +2388,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Используйте functools.lru_cache для мемоизации медленной функции.</p>",
+    "desc": "<p>Реализуйте мемоизированную функцию <code>slow_square(n)</code> с декоратором <code>@lru_cache(maxsize=128)</code> из модуля <code>functools</code>.</p><p class=\"meta\">Внутри функции имитируйте задержку вычисления (например, через <code>time.sleep(...)</code>) и возвращайте квадрат числа <code>n * n</code>. Проверяется корректный результат для <code>0</code>, отрицательных и положительных чисел, а также статистика <code>slow_square.cache_info()</code> (<code>hits</code>, <code>misses</code>, <code>maxsize == 128</code>).</p>",
     "initialCode": "from functools import lru_cache\nimport time\n@lru_cache(maxsize=128)\ndef slow_square(n):\n    pass",
     "solution": "# Мемоизация через functools.lru_cache\nimport time\nfrom functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef slow_square(n: int) -> int:\n    time.sleep(0.5)\n    return n * n\n\nprint(slow_square(4))\nprint(slow_square(4))\nprint(slow_square.cache_info())\n",
     "hint": "Шаг 1: Импортируй lru_cache из модуля functools. Шаг 2: Примени декоратор @lru_cache(maxsize=128) к функции slow_square(n). Шаг 3: В теле функции выполни time.sleep(0.5) и верни n * n. Шаг 4: Проверь работу свойства .cache_info() для контроля попаданий (hits) и промахов (misses).",
@@ -1964,6 +2412,18 @@
         "setup": "",
         "input": "slow_square(-3)",
         "output": "9"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "slow_square(0)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "slow_square(4)",
+        "output": "16"
       }
     ],
     "noteStepIndex": 2
@@ -1994,6 +2454,12 @@
         "setup": "",
         "input": "sort_with_nones([3, None, 1, 2])",
         "output": "[1, 2, 3, None]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sort_with_nones([10, -5, None, 0])",
+        "output": "[-5, 0, 10, None]"
       }
     ],
     "socraticSteps": [
@@ -2027,9 +2493,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "u3 = [{'name': 'Zack', 'rating': 10}]",
-        "input": "sort_users_by_rating_and_name(u3)",
-        "output": "[{'name': 'Zack', 'rating': 10}]"
+        "setup": "u1 = [{'name': 'Bob', 'rating': 100}, {'name': 'Alice', 'rating': 100}]",
+        "input": "[u['name'] for u in sort_users_by_rating_and_name(u1)]",
+        "output": "['Alice', 'Bob']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sort_users_by_rating_and_name([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "u2 = [{'name': 'Charlie', 'rating': 50}, {'name': 'Dave', 'rating': 90}, {'name': 'Anna', 'rating': 90}]",
+        "input": "[u['name'] for u in sort_users_by_rating_and_name(u2)]",
+        "output": "['Anna', 'Dave', 'Charlie']"
       }
     ],
     "socraticSteps": [
@@ -2064,14 +2542,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "compare_versions('1.2.1', '1.2')",
-        "output": "1"
+        "input": "sort_version_strings(['1.10', '1.2', '1.1'])",
+        "output": "['1.1', '1.2', '1.10']"
       },
       {
         "kind": "call",
         "setup": "",
-        "input": "sort_version_strings(['1.10', '1.2', '1.1'])",
-        "output": "['1.1', '1.2', '1.10']"
+        "input": "compare_versions('1.2', '1.2.0')",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "compare_versions('1.2.1', '1.2')",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -2104,10 +2588,22 @@
     "code": "def stable_sort_events(events: list[dict]) -> list[dict]:\n    return sorted(events, key=lambda ev: ev['priority'])\n",
     "examples": [
       {
+        "kind": "var",
+        "setup": "evs = [{'id': 1, 'priority': 2}, {'id': 2, 'priority': 1}, {'id': 3, 'priority': 2}]; res = stable_sort_events(evs)",
+        "input": "[x['id'] for x in res]",
+        "output": "[2, 1, 3]"
+      },
+      {
         "kind": "call",
         "setup": "",
-        "input": "stable_sort_events([{'id': 10, 'priority': 5}])",
-        "output": "[{'id': 10, 'priority': 5}]"
+        "input": "stable_sort_events([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "evs_same = [{'id': 'a', 'priority': 3}, {'id': 'b', 'priority': 3}, {'id': 'c', 'priority': 3}]",
+        "input": "[x['id'] for x in stable_sort_events(evs_same)]",
+        "output": "['a', 'b', 'c']"
       }
     ],
     "socraticSteps": [
@@ -2142,8 +2638,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "sort_items_by_code_and_price(t1)[0]['category']",
-        "output": "'Art'"
+        "input": "len(sort_items_by_code_and_price([{'category': '', 'price': 1.0}]))",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -2178,8 +2674,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "merge_sorted_lists([1, 3, 5], [2, 4, 6])",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "merge_sorted_lists([], [1, 2])",
         "output": "[1, 2]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_sorted_lists([1, 1, 2], [1, 3])",
+        "output": "[1, 1, 1, 2, 3]"
       }
     ],
     "socraticSteps": [
@@ -2214,8 +2722,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "counting_sort([100], 50, 150)",
-        "output": "[100]"
+        "input": "counting_sort([4, 2, 2, 8, 3, 3, 1], 1, 8)",
+        "output": "[1, 2, 2, 3, 3, 4, 8]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "counting_sort([], 0, 10)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "counting_sort([5, 5, 5], 5, 5)",
+        "output": "[5, 5, 5]"
       }
     ],
     "socraticSteps": [
@@ -2252,6 +2772,18 @@
         "setup": "",
         "input": "rank_products([{'title': 'X', 'in_stock': False, 'discount': 0, 'price': 1.0}])[0]['title']",
         "output": "'X'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "rank_products([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "p3 = {'title': 'C', 'in_stock': False, 'discount': 50, 'price': 10.0}",
+        "input": "len(rank_products([p3]))",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -2288,6 +2820,18 @@
         "setup": "l1 = {'timestamp': '2026-01-01 10:00:00', 'level': 'INFO', 'msg': 'started'}",
         "input": "sort_service_logs([l1])[0]['level']",
         "output": "'INFO'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sort_service_logs([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "l2 = {'timestamp': '2026-01-01 10:00:00', 'level': 'ERROR', 'msg': 'failed'}",
+        "input": "sort_service_logs([{'timestamp': '2026-01-01 10:00:00', 'level': 'CRITICAL', 'msg': 'crit'}, l2])[0]['msg']",
+        "output": "'crit'"
       }
     ],
     "socraticSteps": [
@@ -2322,8 +2866,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "collect_leaf_values({'value': 0, 'children': []})",
-        "output": "[0]"
+        "input": "collect_leaf_values({'value': 42})",
+        "output": "[42]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "collect_leaf_values({})",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "t1 = {'value': 1, 'children': [{'value': 2}, {'value': 3}]}",
+        "input": "collect_leaf_values(t1)",
+        "output": "[2, 3]"
       }
     ],
     "socraticSteps": [
@@ -2358,8 +2914,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "fibonacci_memo(1)",
+        "input": "fibonacci_memo(2)",
         "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "fibonacci_memo(0)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "fibonacci_memo(6)",
+        "output": "8"
       }
     ],
     "socraticSteps": [
@@ -2394,8 +2962,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "flatten_nested_list([1, [2, [3, 4], 5], 6])",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "flatten_nested_list([1, [], [2, []], 3])",
         "output": "[1, 2, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "flatten_nested_list([[[[42]]]])",
+        "output": "[42]"
       }
     ],
     "socraticSteps": [
@@ -2430,8 +3010,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "get_dict_depth({'a': {'b': {'c': {}}}})",
-        "output": "3"
+        "input": "get_dict_depth({'a': 1, 'b': 'text'})",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_dict_depth({})",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_dict_depth({'a': {'b': 2}})",
+        "output": "2"
       }
     ],
     "socraticSteps": [
@@ -2468,6 +3060,18 @@
         "setup": "",
         "input": "find_config_value([{'a': 10}], 'a')",
         "output": "10"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_config_value({}, 'any')",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "doc = {'server': {'port': 8080, 'db': [{'host': 'localhost', 'user': 'root'}]}}",
+        "input": "find_config_value(doc, 'port')",
+        "output": "8080"
       }
     ],
     "socraticSteps": [
@@ -2502,7 +3106,19 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(generate_permutations([1, 2]))",
+        "input": "generate_permutations([1])",
+        "output": "[[1]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "generate_permutations([])",
+        "output": "[[]]"
+      },
+      {
+        "kind": "call",
+        "setup": "res2 = generate_permutations([1, 2])",
+        "input": "len(res2)",
         "output": "2"
       }
     ],
@@ -2538,8 +3154,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "count_change_ways(50, (1, 5, 10, 25))",
-        "output": "49"
+        "input": "count_change_ways(5, (1, 2, 5))",
+        "output": "4"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_change_ways(3, (2,))",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_change_ways(0, (1, 2))",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -2574,8 +3202,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "max_path_sum(t2)",
-        "output": "42"
+        "input": "max_path_sum(None)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "t1 = {'val': 1, 'left': {'val': 2, 'left': None, 'right': None}, 'right': {'val': 3, 'left': None, 'right': None}}",
+        "input": "max_path_sum(t1)",
+        "output": "6"
       }
     ],
     "socraticSteps": [
@@ -2610,8 +3244,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(generate_parentheses(4))",
-        "output": "14"
+        "input": "generate_parentheses(0)",
+        "output": "['']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "generate_parentheses(1)",
+        "output": "['()']"
       }
     ],
     "socraticSteps": [
@@ -2648,6 +3288,18 @@
         "setup": "",
         "input": "process_batch_queue([1, 2, 3, 4, 5], 3)",
         "output": "[1, 2, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "process_batch_queue([], 5)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "process_batch_queue([10, 20], 10)",
+        "output": "[10, 20]"
       }
     ],
     "socraticSteps": [
@@ -2684,6 +3336,18 @@
         "setup": "",
         "input": "find_common_users([1, 2, 3, 2, 4], [2, 4, 6])",
         "output": "[2, 4]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_common_users([], [1, 2])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_common_users([3, 2, 1], [1, 2, 3])",
+        "output": "[3, 2, 1]"
       }
     ],
     "socraticSteps": [
@@ -2715,6 +3379,18 @@
     "explanation": "Идиома list(dict.fromkeys(items)) выполняет дедупликацию за строго линейное время O(N), опираясь на компактную реализацию хеш-таблицы CPython с сохранением порядка вставки.",
     "code": "def deduplicate_preserve_order(items: list[int]) -> list[int]:\n    return list(dict.fromkeys(items))\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "deduplicate_preserve_order([4, 2, 4, 1, 2, 5])",
+        "output": "[4, 2, 1, 5]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "deduplicate_preserve_order([])",
+        "output": "[]"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -2756,6 +3432,18 @@
         "setup": "",
         "input": "two_sum_indices([2, 7, 11, 15], 9)",
         "output": "(0, 1)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum_indices([1, 2, 3], 10)",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum_indices([3, 2, 4], 6)",
+        "output": "(1, 2)"
       }
     ],
     "socraticSteps": [
@@ -2787,6 +3475,18 @@
     "explanation": "Сортировка по левой границе упорядочивает события во времени, благодаря чему пересекающиеся отрезки гарантированно оказываются соседними, позволяя выполнить слияние в один линейный проход.",
     "code": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for cur in sorted_intervals[1:]:\n        last = merged[-1]\n        if cur[0] <= last[1]:\n            last[1] = max(last[1], cur[1])\n        else:\n            merged.append(cur)\n    return merged\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])",
+        "output": "[[1, 6], [8, 10], [15, 18]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_intervals([])",
+        "output": "[]"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -2873,8 +3573,8 @@
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "tb.allow_request(0.0)",
+        "setup": "tb = TokenBucket(capacity=2, refill_rate_per_sec=1.0)",
+        "input": "tb.allow_request(1.0)",
         "output": "True"
       }
     ],
@@ -2910,8 +3610,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "find_target_index([2, 4, 6, 8, 10], 8)",
-        "output": "3"
+        "input": "find_target_index([1, 3], 3)",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_target_index([1, 3], 1)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_target_index([1, 3], 2)",
+        "output": "-1"
       }
     ],
     "socraticSteps": [
@@ -2948,6 +3660,18 @@
         "setup": "",
         "input": "search_rotated_array([4, 5, 6, 7, 0, 1, 2], 0)",
         "output": "4"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "search_rotated_array([1], 1)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "search_rotated_array([4, 5, 6, 7, 0, 1, 2], 3)",
+        "output": "-1"
       }
     ],
     "socraticSteps": [
@@ -2982,8 +3706,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "find_first_and_last_position([2, 2, 2, 2], 2)",
-        "output": "(0, 3)"
+        "input": "find_first_and_last_position([5, 7, 7, 8, 8, 10], 8)",
+        "output": "(3, 4)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_first_and_last_position([], 0)",
+        "output": "(-1, -1)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "find_first_and_last_position([5, 7, 7, 8, 8, 10], 6)",
+        "output": "(-1, -1)"
       }
     ],
     "socraticSteps": [
@@ -3017,9 +3753,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "th = [100.0, 500.0]; rt = [0.1, 0.08, 0.05]",
+        "input": "get_billing_rate(50.0, th, rt)",
+        "output": "0.1"
+      },
+      {
+        "kind": "call",
         "setup": "",
         "input": "get_billing_rate(0.0, [], [0.15])",
         "output": "0.15"
+      },
+      {
+        "kind": "call",
+        "setup": "th = [100.0, 500.0]; rt = [0.1, 0.08, 0.05]",
+        "input": "get_billing_rate(100.0, th, rt)",
+        "output": "0.08"
       }
     ],
     "socraticSteps": [
@@ -3051,6 +3799,12 @@
     "explanation": "Функция необходимого времени монотонно убывает с ростом скорости. Это позволяет применить бинарный поиск по пространству возможных скоростей [1, max], находя минимум за O(N log(max_pile)).",
     "code": "import math\n\ndef min_processing_speed(piles: list[int], max_hours: int) -> int:\n    left = 1\n    right = max(piles)\n    ans = right\n    while left <= right:\n        mid = (left + right) // 2\n        # Расчёт суммарных часов при скорости mid\n        total_hours = sum(math.ceil(p / mid) for p in piles)\n        if total_hours <= max_hours:\n            ans = mid\n            right = mid - 1\n        else:\n            left = mid + 1\n    return ans\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_processing_speed([3, 6, 7, 11], 8)",
+        "output": "4"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3092,6 +3846,12 @@
         "setup": "",
         "input": "split_array_largest_sum([7, 2, 5, 10, 8], 2)",
         "output": "18"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "split_array_largest_sum([1, 2, 3, 4, 5], 2)",
+        "output": "9"
       }
     ],
     "socraticSteps": [
@@ -3123,6 +3883,18 @@
     "explanation": "Подсчёт числа пар с расстоянием <= mid за O(N) через метод двух указателей позволяет локализовать K-ю порядковую статистику бинарным поиском за общее время O(N log(max_dist)).",
     "code": "def smallest_distance_pair(nums: list[int], k: int) -> int:\n    nums.sort()\n    left = 0\n    right = nums[-1] - nums[0]\n    ans = right\n    def count_pairs(max_dist: int) -> int:\n        count = 0\n        i = 0\n        for j in range(len(nums)):\n            while nums[j] - nums[i] > max_dist:\n                i += 1\n            count += j - i\n        return count\n    while left <= right:\n        mid = (left + right) // 2\n        if count_pairs(mid) >= k:\n            ans = mid\n            right = mid - 1\n        else:\n            left = mid + 1\n    return ans\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "smallest_distance_pair([1, 6, 1], 3)",
+        "output": "5"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "smallest_distance_pair([1, 3, 1], 1)",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3159,6 +3931,18 @@
     "explanation": "Умножение списка строк копирует ссылку на один и тот же список в куче. Для создания независимых строк матрицы необходимо создавать новый объект списка на каждой строке через генератор списков.",
     "code": "def init_matrix(rows: int, cols: int, val: int = 0) -> list[list[int]]:\n    return [[val] * cols for _ in range(rows)]\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "init_matrix(2, 0)",
+        "output": "[[], []]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "init_matrix(0, 5)",
+        "output": "[]"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3200,6 +3984,18 @@
         "setup": "",
         "input": "remove_negatives_in_place([0, -1, 0, -2, 0])",
         "output": "[0, 0, 0]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "remove_negatives_in_place([-5, -10])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "remove_negatives_in_place([1, 2, 3])",
+        "output": "[1, 2, 3]"
       }
     ],
     "socraticSteps": [
@@ -3231,6 +4027,18 @@
     "explanation": "Операция pop(0) у стандартного list имеет сложность O(n) из-за физического сдвига элементов непрерывного буфера. Линейный проход указателем или итератором решает задачу за O(n) по времени и O(1) по дополнительной памяти.",
     "code": "def simulate_packet_processing(packets: list[int], max_units: int) -> int:\n    total = 0\n    count = 0\n    for p in packets:\n        if total + p <= max_units:\n            total += p\n            count += 1\n        else:\n            break\n    return count\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_packet_processing([10, 20, 30, 40], 50)",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_packet_processing([], 100)",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3272,6 +4080,12 @@
         "setup": "",
         "input": "simulate_array_growth(0)",
         "output": "{'final_capacity': 0, 'reallocations_count': 0, 'total_copies': 0}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_array_growth(1)",
+        "output": "{'final_capacity': 1, 'reallocations_count': 0, 'total_copies': 0}"
       }
     ],
     "socraticSteps": [
@@ -3306,8 +4120,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "get_circular_element([10, 20, 30], 0, -1)",
-        "output": "30"
+        "input": "get_circular_element([10, 20, 30], 0, 0)",
+        "output": "10"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_circular_element([], 0, 5)",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "get_circular_element([10, 20, 30], 0, 3)",
+        "output": "10"
       }
     ],
     "socraticSteps": [
@@ -3344,6 +4170,18 @@
         "setup": "",
         "input": "pack_safe_int16([True, False, 1, 0])",
         "output": "[1, 0]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "pack_safe_int16([32768, -32769, 100000])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "pack_safe_int16([1.5, -2.0, 10])",
+        "output": "[10]"
       }
     ],
     "socraticSteps": [
@@ -3376,16 +4214,23 @@
     "code": "class CustomVector:\n    def __init__(self, capacity: int = 2):\n        self._cap = max(1, capacity)\n        self._size = 0\n        self._buffer = [None] * self._cap\n\n    def append(self, val: int) -> None:\n        if self._size == self._cap:\n            new_cap = self._cap * 2\n            new_buffer = [None] * new_cap\n            for i in range(self._size):\n                new_buffer[i] = self._buffer[i]\n            self._buffer = new_buffer\n            self._cap = new_cap\n        self._buffer[self._size] = val\n        self._size += 1\n\n    def pop(self) -> int:\n        if self._size == 0:\n            raise IndexError(\"pop from empty vector\")\n        self._size -= 1\n        val = self._buffer[self._size]\n        self._buffer[self._size] = None\n        return val\n\n    @property\n    def size(self) -> int:\n        return self._size\n\n    @property\n    def capacity(self) -> int:\n        return self._cap\n\n    def to_list(self) -> list[int]:\n        return [self._buffer[i] for i in range(self._size)]\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "v = CustomVector(2); v.append(10); v.append(20)",
-        "input": "v.to_list()",
-        "output": "[10, 20, 30]"
+        "kind": "var",
+        "setup": "v = CustomVector(2)",
+        "input": "v.capacity",
+        "output": "2"
       },
       {
-        "kind": "call",
-        "setup": "",
+        "kind": "var",
+        "setup": "v = CustomVector(2)",
+        "input": "v.size",
+        "output": "0"
+      },
+      {
+        "kind": "error",
+        "setup": "v.append(10); v.append(20); v.append(30); v.pop(); v.pop(); v.pop()",
         "input": "v.pop()",
-        "output": "30"
+        "output": "Исключение IndexError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -3420,8 +4265,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "edges_to_adj_list(2, [(0, 0)], directed=True)",
-        "output": "{0: [0], 1: []}"
+        "input": "edges_to_adj_list(4, [(0, 1), (1, 2)], directed=False)",
+        "output": "{0: [1], 1: [0, 2], 2: [1], 3: []}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "edges_to_adj_list(2, [], directed=False)",
+        "output": "{0: [], 1: []}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "edges_to_adj_list(3, [(0, 1), (1, 2)], directed=True)",
+        "output": "{0: [1], 1: [2], 2: []}"
       }
     ],
     "socraticSteps": [
@@ -3456,8 +4313,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "edges_to_adj_matrix(3, [(0, 1, 10), (0, 1, 5), (1, 2, 7)], directed=False, default_val=0)",
+        "output": "[[0, 5, 0], [5, 0, 7], [0, 7, 0]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "edges_to_adj_matrix(1, [], default_val=0)",
         "output": "[[0]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "edges_to_adj_matrix(2, [(0, 1, 8)], directed=True, default_val=0)",
+        "output": "[[0, 8], [0, 0]]"
       }
     ],
     "socraticSteps": [
@@ -3491,9 +4360,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "g_loop = {0: [0, 1], 1: []}",
+        "input": "transpose_graph(g_loop)",
+        "output": "{0: [0], 1: [0]}"
+      },
+      {
+        "kind": "call",
         "setup": "",
-        "input": "transpose_graph({0: []})",
-        "output": "{0: []}"
+        "input": "transpose_graph({0: [1, 2], 1: [2], 2: []})",
+        "output": "{0: [], 1: [0], 2: [0, 1]}"
+      },
+      {
+        "kind": "call",
+        "setup": "g_iso = {0: [1], 1: [], 2: []}",
+        "input": "transpose_graph(g_iso)",
+        "output": "{0: [], 1: [0], 2: []}"
       }
     ],
     "socraticSteps": [
@@ -3530,6 +4411,18 @@
         "setup": "",
         "input": "compute_degrees({0: [0]})",
         "output": "{0: (1, 1)}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "compute_degrees({0: []})",
+        "output": "{0: (0, 0)}"
+      },
+      {
+        "kind": "call",
+        "setup": "g = {0: [1, 2], 1: [2], 2: []}",
+        "input": "compute_degrees(g)",
+        "output": "{0: (0, 2), 1: (1, 1), 2: (2, 0)}"
       }
     ],
     "socraticSteps": [
@@ -3561,6 +4454,18 @@
     "explanation": "Подсчёт треугольников через пересечение множеств соседей для каждого ребра сокращает вычислительную сложность. Оператор & над множествами выполняется за время, пропорциональное меньшему множеству, что кардинально быстрее полного перебора троек.",
     "code": "def count_triangles(adj: dict[int, list[int]]) -> int:\n    adj_sets = {u: set(neighbors) for u, neighbors in adj.items()}\n    total = 0\n    for u in adj:\n        for v in adj[u]:\n            if u < v:\n                common = len(adj_sets[u] & adj_sets[v])\n                total += common\n    return total // 3\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "g3 = {0: [1, 2], 1: [0, 2], 2: [0, 1]}",
+        "input": "count_triangles(g3)",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_triangles({})",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "hourglass = {0: [1, 2], 1: [0, 2], 2: [0, 1, 3, 4], 3: [2, 4], 4: [2, 3]}",
@@ -3600,8 +4505,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "analyze_graph_density(3, [(0, 1), (1, 2), (0, 2)], directed=False)",
+        "output": "{'unique_edges': 3, 'density': 1.0, 'density_class': 'dense'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "analyze_graph_density(0, [], directed=True)",
         "output": "{'unique_edges': 0, 'density': 0.0, 'density_class': 'sparse'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "analyze_graph_density(4, [(0, 1)], directed=False)",
+        "output": "{'unique_edges': 1, 'density': 0.1667, 'density_class': 'sparse'}"
       }
     ],
     "socraticSteps": [
@@ -3634,16 +4551,22 @@
     "code": "class SimpleGraph:\n    def __init__(self, directed: bool = False):\n        self.directed = directed\n        self._adj = {}\n\n    def add_vertex(self, v: int) -> None:\n        if v not in self._adj:\n            self._adj[v] = set()\n\n    def add_edge(self, u: int, v: int) -> None:\n        self.add_vertex(u)\n        self.add_vertex(v)\n        self._adj[u].add(v)\n        if not self.directed:\n            self._adj[v].add(u)\n\n    def has_edge(self, u: int, v: int) -> bool:\n        return u in self._adj and v in self._adj[u]\n\n    def get_neighbors(self, u: int) -> list[int]:\n        if u not in self._adj:\n            return []\n        return sorted(self._adj[u])\n\n    @property\n    def vertex_count(self) -> int:\n        return len(self._adj)\n\n    @property\n    def edge_count(self) -> int:\n        if self.directed:\n            return sum(len(nbrs) for nbrs in self._adj.values())\n        total = 0\n        for u in self._adj:\n            for v in self._adj[u]:\n                if u <= v:\n                    total += 1\n        return total\n",
     "examples": [
       {
-        "kind": "call",
+        "kind": "var",
         "setup": "g = SimpleGraph(directed=False); g.add_edge(1, 2); g.add_edge(1, 2)",
-        "input": "g.has_edge(1, 2)",
-        "output": "True"
+        "input": "g.vertex_count",
+        "output": "2"
       },
       {
-        "kind": "call",
-        "setup": "",
-        "input": "g.has_edge(2, 1)",
-        "output": "True"
+        "kind": "var",
+        "setup": "g = SimpleGraph(directed=False)",
+        "input": "g.vertex_count",
+        "output": "0"
+      },
+      {
+        "kind": "var",
+        "setup": "g = SimpleGraph(directed=False); g.add_edge(1, 2); g.add_edge(1, 2)",
+        "input": "g.edge_count",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -3677,8 +4600,20 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "g = {0: [1, 2], 1: [0, 2, 3], 2: [0, 1, 3], 3: [1, 2]}",
+        "input": "bfs_shortest_distance(g, 0, 3)",
+        "output": "2"
+      },
+      {
+        "kind": "call",
         "setup": "",
         "input": "bfs_shortest_distance({}, 0, 1)",
+        "output": "-1"
+      },
+      {
+        "kind": "call",
+        "setup": "g = {0: [1, 2], 1: [0, 2, 3], 2: [0, 1, 3], 3: [1, 2]}",
+        "input": "bfs_shortest_distance(g, 0, 99)",
         "output": "-1"
       }
     ],
@@ -3713,9 +4648,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "g2 = {0: [(1, 10)], 1: [], 2: [(3, 5)], 3: []}",
+        "input": "dijkstra_shortest_paths(g2, 0)",
+        "output": "{0: 0, 1: 10}"
+      },
+      {
+        "kind": "call",
         "setup": "",
-        "input": "dijkstra_shortest_paths({0: []}, 0)",
-        "output": "{0: 0}"
+        "input": "dijkstra_shortest_paths({0: [(1, 5), (2, 2)], 1: [], 2: [(1, 1)]}, 0)",
+        "output": "{0: 0, 1: 3, 2: 2}"
+      },
+      {
+        "kind": "call",
+        "setup": "g3 = {0: [(1, 4), (2, 1)], 1: [(3, 1)], 2: [(1, 2), (3, 5)], 3: []}",
+        "input": "dijkstra_shortest_paths(g3, 0)",
+        "output": "{0: 0, 1: 3, 2: 1, 3: 4}"
       }
     ],
     "socraticSteps": [
@@ -3749,9 +4696,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "g = {0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2]}",
+        "input": "find_bfs_path(g, 0, 3)",
+        "output": "[0, 1, 3]"
+      },
+      {
+        "kind": "call",
         "setup": "",
-        "input": "find_bfs_path({1: [2], 2: [3], 3: []}, 1, 3)",
-        "output": "[1, 2, 3]"
+        "input": "find_bfs_path({0: [1], 1: [0], 2: []}, 0, 2)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "g = {0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2]}",
+        "input": "find_bfs_path(g, 0, 0)",
+        "output": "[0]"
       }
     ],
     "socraticSteps": [
@@ -3788,6 +4747,18 @@
         "setup": "",
         "input": "has_directed_cycle({0: [0]})",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "has_directed_cycle({})",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "g_cycle = {0: [1], 1: [2], 2: [0]}",
+        "input": "has_directed_cycle(g_cycle)",
+        "output": "True"
       }
     ],
     "socraticSteps": [
@@ -3821,9 +4792,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "g_line = {0: [1], 1: [2], 2: []}",
+        "input": "topological_sort_kahn(g_line)",
+        "output": "[0, 1, 2]"
+      },
+      {
+        "kind": "call",
         "setup": "",
-        "input": "topological_sort_kahn({5: []})",
-        "output": "[5]"
+        "input": "topological_sort_kahn({})",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "g_fork = {0: [2], 1: [2], 2: []}",
+        "input": "topological_sort_kahn(g_fork)",
+        "output": "[0, 1, 2]"
       }
     ],
     "socraticSteps": [
@@ -3856,10 +4839,22 @@
     "code": "from collections import deque\n\ndef simulate_network_broadcast(network: dict[int, list[int]], emitters: list[int]) -> dict[str, int | dict[int, int]]:\n    if not network:\n        return {'delivery_times': {}, 'max_time': 0, 'unreachable_count': 0}\n    delivery_times = {}\n    queue = deque()\n    for em in emitters:\n        if em in network and em not in delivery_times:\n            delivery_times[em] = 0\n            queue.append((em, 0))\n    while queue:\n        curr, t = queue.popleft()\n        for nbr in sorted(network.get(curr, [])):\n            if nbr in network and nbr not in delivery_times:\n                delivery_times[nbr] = t + 1\n                queue.append((nbr, t + 1))\n    unreachable = len(network) - len(delivery_times)\n    max_t = max(delivery_times.values()) if delivery_times else 0\n    return {\n        'delivery_times': delivery_times,\n        'max_time': max_t,\n        'unreachable_count': unreachable\n    }\n",
     "examples": [
       {
+        "kind": "var",
+        "setup": "net = {0: [1], 1: [0, 2], 2: [1, 3], 3: [2]}; res = simulate_network_broadcast(net, [0, 3])",
+        "input": "res['delivery_times']",
+        "output": "{0: 0, 3: 0, 1: 1, 2: 1}"
+      },
+      {
         "kind": "call",
         "setup": "",
-        "input": "simulate_network_broadcast({1: []}, [99])",
-        "output": "{'delivery_times': {}, 'max_time': 0, 'unreachable_count': 1}"
+        "input": "simulate_network_broadcast({}, [])",
+        "output": "{'delivery_times': {}, 'max_time': 0, 'unreachable_count': 0}"
+      },
+      {
+        "kind": "var",
+        "setup": "net = {0: [1], 1: [0, 2], 2: [1, 3], 3: [2]}; res = simulate_network_broadcast(net, [0, 3])",
+        "input": "res['max_time']",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -3978,8 +4973,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "top_k_largest([-10, -5, -20, 0], 2)",
-        "output": "[0, -5]"
+        "input": "top_k_largest([3, 1, 5, 2, 4], 3)",
+        "output": "[5, 4, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "top_k_largest([10, 20], 0)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "top_k_largest([7, 2, 9], 10)",
+        "output": "[9, 7, 2]"
       }
     ],
     "socraticSteps": [
@@ -4014,8 +5021,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "merge_k_sorted_lists([[-5, 0], [], [-10, 20]])",
-        "output": "[-10, -5, 0, 20]"
+        "input": "merge_k_sorted_lists([[1]])",
+        "output": "[1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_k_sorted_lists([[], [], []])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_k_sorted_lists([[1, 2], [1, 2]])",
+        "output": "[1, 1, 2, 2]"
       }
     ],
     "socraticSteps": [
@@ -4055,9 +5074,16 @@
       },
       {
         "kind": "call",
-        "setup": "tracker.add_num(20)",
+        "setup": "tracker = StreamMedianTracker(); tracker.add_num(10); tracker.add_num(20)",
         "input": "tracker.get_median()",
         "output": "15.0"
+      },
+      {
+        "kind": "error",
+        "setup": "tracker = StreamMedianTracker()",
+        "input": "tracker.get_median()",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4133,9 +5159,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "s3 = {'k1': 0, 'k2': -1, 'k3': 1}",
-        "input": "clean_expired_sessions(s3, 0)",
-        "output": "s3 == {'k3': 1}"
+        "setup": "s2 = {'a': 10, 'b': 20}",
+        "input": "clean_expired_sessions(s2, 5)",
+        "output": "{'a': 10, 'b': 20}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "clean_expired_sessions({}, 100)",
+        "output": "{}"
       }
     ],
     "socraticSteps": [
@@ -4169,13 +5201,19 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "ht = MiniHashTable(2); ht.put('apple', 10); ht.put('banana', 20)",
+        "setup": "ht.put('apple', 10); ht.put('banana', 20); ht.put('cherry', 30)",
         "input": "ht.get('apple')",
         "output": "10"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "ht.put('apple', 10); ht.put('banana', 20); ht.put('cherry', 30)",
+        "input": "ht.get('nonexistent')",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "ht.put('apple', 10); ht.put('banana', 20); ht.put('cherry', 30)",
         "input": "ht.get('banana')",
         "output": "20"
       }
@@ -4210,16 +5248,22 @@
     "code": "class TypeStrictStore:\n    def __init__(self):\n        self._store = {}\n\n    def _make_key(self, key):\n        return (type(key), key)\n\n    def set(self, key, val) -> None:\n        self._store[self._make_key(key)] = val\n\n    def get(self, key, default=None):\n        return self._store.get(self._make_key(key), default)\n\n    def contains(self, key) -> bool:\n        return self._make_key(key) in self._store\n\n    @property\n    def size(self) -> int:\n        return len(self._store)\n",
     "examples": [
       {
-        "kind": "call",
+        "kind": "var",
+        "setup": "s = TypeStrictStore(); s.set(0, 'zero'); s.set(False, 'boolean_false')",
+        "input": "s.size",
+        "output": "2"
+      },
+      {
+        "kind": "var",
         "setup": "s = TypeStrictStore()",
         "input": "s.size",
         "output": "0"
       },
       {
         "kind": "call",
-        "setup": "s.set(0, 'zero'); s.set(False, 'boolean_false')",
-        "input": "s.size",
-        "output": "2"
+        "setup": "s = TypeStrictStore(); s.set(0, 'zero'); s.set(False, 'boolean_false')",
+        "input": "s.get(0)",
+        "output": "'zero'"
       }
     ],
     "socraticSteps": [
@@ -4254,8 +5298,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "count_subarrays_with_sum([1, -1, 0], 0)",
-        "output": "3"
+        "input": "count_subarrays_with_sum([1, 1, 1], 2)",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_subarrays_with_sum([], 5)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_subarrays_with_sum([1, 2, 3], 3)",
+        "output": "2"
       }
     ],
     "socraticSteps": [
@@ -4290,8 +5346,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "group_anagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat'])",
+        "output": "[['ate', 'eat', 'tea'], ['bat'], ['nat', 'tan']]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "group_anagrams([''])",
         "output": "[['']]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "group_anagrams(['a', 'b', 'a'])",
+        "output": "[['a', 'a'], ['b']]"
       }
     ],
     "socraticSteps": [
@@ -4325,15 +5393,22 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "cache = LRUCache(2); cache.put('a', 1); cache.put('b', 2)",
+        "input": "cache.get('a')",
+        "output": "1"
+      },
+      {
+        "kind": "var",
         "setup": "cache = LRUCache(2)",
         "input": "cache.size",
         "output": "0"
       },
       {
-        "kind": "call",
-        "setup": "cache.put('a', 1); cache.put('b', 2)",
-        "input": "cache.get('a')",
-        "output": "1"
+        "kind": "error",
+        "setup": "",
+        "input": "LRUCache(0)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4370,6 +5445,18 @@
         "setup": "",
         "input": "count_ways(0, [1, 2])",
         "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_ways(-5, [1, 2])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_ways(3, [1, 2])",
+        "output": "3"
       }
     ],
     "socraticSteps": [
@@ -4406,6 +5493,18 @@
         "setup": "",
         "input": "count_change_combinations(5, [1, 2, 5])",
         "output": "4"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_change_combinations(3, [2])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "count_change_combinations(0, [1, 2])",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -4440,8 +5539,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "length_of_lis([10, 9, 2, 5, 3, 7, 101, 18])",
-        "output": "4"
+        "input": "length_of_lis([7])",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "length_of_lis([])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "length_of_lis([2, 2, 2, 2])",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -4476,8 +5587,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "max_non_adjacent_sum([2, 7, 9, 3, 1])",
-        "output": "12"
+        "input": "max_non_adjacent_sum([5])",
+        "output": "5"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_non_adjacent_sum([])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_non_adjacent_sum([1, 2, 3, 1])",
+        "output": "4"
       }
     ],
     "socraticSteps": [
@@ -4514,6 +5637,18 @@
         "setup": "",
         "input": "min_cost_tickets([1, 4, 6, 7, 8, 20], [2, 7, 15])",
         "output": "11"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_cost_tickets([], [2, 7, 15])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_cost_tickets([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 30, 31], [2, 7, 15])",
+        "output": "17"
       }
     ],
     "socraticSteps": [
@@ -4548,8 +5683,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "min_coins_exact([186, 419, 83, 408], 6249)",
-        "output": "20"
+        "input": "min_coins_exact([1, 2, 5], 11)",
+        "output": "3"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_coins_exact([1], 0)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_coins_exact([2], 3)",
+        "output": "-1"
       }
     ],
     "socraticSteps": [
@@ -4586,6 +5733,18 @@
         "setup": "",
         "input": "memoized_partition([1, 5, 11, 5])[0]",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "memoized_partition([])",
+        "output": "(False, 0)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "memoized_partition([2, 2])[0]",
+        "output": "True"
       }
     ],
     "socraticSteps": [
@@ -4620,8 +5779,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "longest_common_subsequence('oxcp', 'kpoyc')",
-        "output": "2"
+        "input": "longest_common_subsequence('abcde', 'ace')",
+        "output": "3"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "longest_common_subsequence('abc', 'def')",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "longest_common_subsequence('abc', 'abc')",
+        "output": "3"
       }
     ],
     "socraticSteps": [
@@ -4658,6 +5829,18 @@
         "setup": "",
         "input": "two_sum_sorted([2, 7, 11, 15], 9)",
         "output": "(0, 1)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum_sorted([1, 3, 5, 8], 100)",
+        "output": "None"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "two_sum_sorted([2, 3, 4], 6)",
+        "output": "(0, 2)"
       }
     ],
     "socraticSteps": [
@@ -4692,8 +5875,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "merge_sorted([1, 3, 5], [2, 4, 6])",
+        "output": "[1, 2, 3, 4, 5, 6]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "merge_sorted([], [1, 2])",
         "output": "[1, 2]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_sorted([1, 1], [1, 1])",
+        "output": "[1, 1, 1, 1]"
       }
     ],
     "socraticSteps": [
@@ -4730,6 +5925,18 @@
         "setup": "",
         "input": "min_subarray_len(7, [2, 3, 1, 2, 4, 3])",
         "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_subarray_len(11, [1, 1, 1, 1, 1, 1, 1, 1])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "min_subarray_len(4, [1, 4, 4])",
+        "output": "1"
       }
     ],
     "socraticSteps": [
@@ -4766,6 +5973,19 @@
         "setup": "",
         "input": "max_product_of_two([1, 10, -5, 1, -100])",
         "output": "500"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_product_of_two([3, 5])",
+        "output": "15"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "max_product_of_two([1])",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -4797,6 +6017,18 @@
     "explanation": "Квадратичный перебор всех подстрок со срезами O(n^2) заменяется скользящим окном. Каждый символ входит в окно один раз и выходит не более одного раза, что даёт амортизированную сложность O(n). Удаление обнулённых ключей позволяет мгновенно проверять число уникальных символов через len(counts).",
     "tests": "assert length_of_longest_substring_k_distinct(\"eceba\", 2) == 3\nassert length_of_longest_substring_k_distinct(\"aa\", 1) == 2\nassert length_of_longest_substring_k_distinct(\"\", 3) == 0\nassert length_of_longest_substring_k_distinct(\"abcdef\", 0) == 0\nassert length_of_longest_substring_k_distinct(\"aabacbebebe\", 3) == 7\nassert length_of_longest_substring_k_distinct(\"abcadcacacaca\", 3) == 11",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "length_of_longest_substring_k_distinct('eceba', 2)",
+        "output": "3"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "length_of_longest_substring_k_distinct('', 3)",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -4836,8 +6068,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "range_add_queries(1, [[0, 0, 7]])",
-        "output": "[7]"
+        "input": "range_add_queries(5, [[1, 3, 2], [2, 4, 3], [0, 2, -2]])",
+        "output": "[-2, 0, 3, 5, 3]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "range_add_queries(0, [])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "range_add_queries(4, [[0, 3, 10]])",
+        "output": "[10, 10, 10, 10]"
       }
     ],
     "socraticSteps": [
@@ -4872,8 +6116,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "max_depth(TreeNode(0, None, TreeNode(5)))",
-        "output": "2"
+        "input": "max_depth(TreeNode(1))",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "max_depth(None)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "root = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))",
+        "input": "max_depth(root)",
+        "output": "3"
       }
     ],
     "socraticSteps": [
@@ -4910,6 +6166,18 @@
         "setup": "",
         "input": "is_valid_bst(TreeNode(2, TreeNode(1), TreeNode(3)))",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_valid_bst(None)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_valid_bst(TreeNode(10, TreeNode(5), TreeNode(15, TreeNode(11), TreeNode(20))))",
+        "output": "True"
       }
     ],
     "socraticSteps": [
@@ -4943,9 +6211,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "t = TreeNode(6, TreeNode(2, TreeNode(0), TreeNode(4, TreeNode(3), TreeNode(5))), TreeNode(8, TreeNode(7), TreeNode(9)))",
+        "input": "lowest_common_ancestor_bst(t, 2, 8)",
+        "output": "6"
+      },
+      {
+        "kind": "call",
         "setup": "",
         "input": "lowest_common_ancestor_bst(TreeNode(1, None, TreeNode(2)), 1, 2)",
         "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "t = TreeNode(6, TreeNode(2, TreeNode(0), TreeNode(4, TreeNode(3), TreeNode(5))), TreeNode(8, TreeNode(7), TreeNode(9)))",
+        "input": "lowest_common_ancestor_bst(t, 2, 4)",
+        "output": "2"
       }
     ],
     "socraticSteps": [
@@ -4980,7 +6260,19 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "is_balanced(TreeNode(1, TreeNode(2), None))",
+        "input": "is_balanced(TreeNode(1))",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_balanced(None)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "t1 = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))",
+        "input": "is_balanced(t1)",
         "output": "True"
       }
     ],
@@ -5018,6 +6310,18 @@
         "setup": "",
         "input": "zigzag_level_order(TreeNode(1))",
         "output": "[[1]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "zigzag_level_order(None)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "zigzag_level_order(TreeNode(1, TreeNode(2), TreeNode(3)))",
+        "output": "[[1], [3, 2]]"
       }
     ],
     "socraticSteps": [
@@ -5052,14 +6356,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "to_list(build_linked_list([42]))",
+        "output": "[42]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "build_linked_list([])",
         "output": "None"
       },
       {
         "kind": "call",
         "setup": "",
-        "input": "to_list(build_linked_list([42]))",
-        "output": "[42]"
+        "input": "to_list(build_linked_list([0, -1, 5]))",
+        "output": "[0, -1, 5]"
       }
     ],
     "socraticSteps": [
@@ -5129,9 +6439,9 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "ll = make_l([1, 2, 3, 4, 5])",
-        "input": "get_kth_from_end(ll, 1)",
-        "output": "5"
+        "setup": "",
+        "input": "get_kth_from_end(None, 1)",
+        "output": "None"
       }
     ],
     "socraticSteps": [
@@ -5201,9 +6511,9 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "n1 = ListNode(1)",
-        "input": "has_cycle(n1)",
-        "output": "True"
+        "setup": "",
+        "input": "has_cycle(None)",
+        "output": "False"
       }
     ],
     "socraticSteps": [
@@ -5235,6 +6545,12 @@
     "explanation": "В стеке операнд, снятый первым (b), является вторым аргументом бинарной операции, а второй (a) — первым. В Python оператор // для отрицательных чисел выполняет floor (округление вниз к -inf, например -3 // 2 = -2), тогда как стандарт RPN требует усечения к нулю int(-3 / 2) = -1.",
     "tests": "assert eval_rpn([\"2\", \"1\", \"+\", \"3\", \"*\"]) == 9\nassert eval_rpn([\"4\", \"13\", \"5\", \"/\", \"+\"]) == 6\nassert eval_rpn([\"10\", \"6\", \"9\", \"3\", \"+\", \"-11\", \"*\", \"/\", \"*\", \"17\", \"+\", \"5\", \"+\"]) == 22\nassert eval_rpn([\"3\", \"-4\", \"+\"]) == -1\nassert eval_rpn([\"4\", \"-2\", \"/\"]) == -2\nassert eval_rpn([\"42\"]) == 42",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "eval_rpn(['2', '1', '+', '3', '*'])",
+        "output": "9"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -5274,7 +6590,13 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "is_valid_parentheses('()[]{}')",
+        "input": "is_valid_parentheses('()')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "is_valid_parentheses('')",
         "output": "True"
       }
     ],
@@ -5352,8 +6674,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "next_greater_elements([1, 2, 3, 4])",
-        "output": "[2, 3, 4, -1]"
+        "input": "next_greater_elements([4, 5, 2, 25])",
+        "output": "[5, 25, 25, -1]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "next_greater_elements([])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "next_greater_elements([13, 7, 6, 12])",
+        "output": "[-1, 12, 12, -1]"
       }
     ],
     "socraticSteps": [
@@ -5393,7 +6727,13 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "q = MyQueue(); q.push(1); q.push(2)",
+        "input": "q.empty()",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "q = MyQueue(); q.push(1); q.push(2)",
         "input": "q.pop()",
         "output": "1"
       }
