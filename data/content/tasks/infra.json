@@ -51,10 +51,10 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
+        "kind": "call",
         "setup": "",
-        "input": "@pytest.fixture def sample_user(): return {&#x27;name&#x27;: &#x27;Alex&#x27;}",
-        "output": "def test_user(sample_user): assert sample_user[&#x27;name&#x27;] == &#x27;Alex&#x27;"
+        "input": "user_payload()",
+        "output": "{'username': 'test_user', 'email': 'test@example.com'}"
       }
     ],
     "socraticSteps": [
@@ -71,7 +71,7 @@
     "level": 1,
     "tier": "🥚 Уровень 1",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Создайте простой декоратор-логгер вызова.</p>",
+    "desc": "<p>Реализуйте декоратор <code>log_call(func)</code>, который оборачивает целевую функцию и печатает информацию о её вызове и возвращённом значении.</p><p class=\"meta\">Используйте <code>@wraps(func)</code> из <code>functools</code>, чтобы у обёрнутой функции сохранялось исходное <code>__name__</code>. Обёртка должна принимать произвольные <code>*args</code> и <code>**kwargs</code> и возвращать результат <code>func(*args, **kwargs)</code>.</p>",
     "initialCode": "from functools import wraps\ndef log_call(func):\n    pass",
     "solution": "# Создайте простой декоратор-логгер вызова\nfrom functools import wraps\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f\"Вызов функции: {func.__name__} c args={args}, kwargs={kwargs}\")\n        result = func(*args, **kwargs)\n        print(f\"Функция {func.__name__} вернула: {result}\")\n        return result\n    return wrapper",
     "hint": "Шаг 1: Объяви функцию-декоратор log_call(func), принимающую целевую функцию.\n\nШаг 2: Внутри создай обёртку wrapper(*args, **kwargs) с декоратором @wraps(func) для сохранения метаданных.\n\nШаг 3: Вызови func(*args, **kwargs), сохрани результат и верни его из обёртки.",
@@ -84,14 +84,14 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "var",
-        "setup": "",
+        "kind": "call",
+        "setup": "@log_call\ndef _add(a, b): return a + b",
         "input": "_add(2, 3)",
         "output": "5"
       },
       {
         "kind": "var",
-        "setup": "",
+        "setup": "@log_call\ndef _add(a, b): return a + b",
         "input": "_add.__name__",
         "output": "'_add'"
       }
@@ -146,7 +146,7 @@
     "desc": "<p><strong>Задание:</strong> Опишите конфигурацию Docker Compose сервиса для воркера Celery в строковой переменной <code>compose_service</code>.</p><p class='meta'>Опишите сервис <code>celery_worker</code>: сборочный контекст <code>build: .</code>, команду <code>command: celery -A tasks worker --loglevel=info --concurrency=4</code>, брокер <code>CELERY_BROKER_URL=redis://redis:6379/0</code> в <code>environment</code> и зависимости <code>depends_on</code> от <code>redis</code> и <code>postgres</code>.</p>",
     "initialCode": "compose_service = None",
     "solution": "# Запустите воркер Celery отдельным контейнером в Compose\ncompose_service = \"\"\"\ncelery_worker:\n  build: .\n  command: celery -A tasks worker --loglevel=info --concurrency=4\n  environment:\n    - CELERY_BROKER_URL=redis://redis:6379/0\n  depends_on:\n    - redis\n    - postgres\n\"\"\"",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐣 Уровень 2). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: С какого имени сервиса и сборочного контекста начинается YAML-описание контейнера в переменной `compose_service`?\n\nШаг 2: Какую команду запуска воркера Celery нужно указать в поле `command`, чтобы запустить приложение `tasks` с нужным уровнем логов и конкурентностью?\n\nШаг 3: Как передать URL брокера Redis через секцию `environment` так, чтобы контейнер воркера обращался к сервису `redis` по его имени в сети Compose?\n\nШаг 4: Как в секции `depends_on` зафиксировать зависимость запуска `celery_worker` от сервисов `redis` и `postgres`?",
     "tests": "import ast as _ast\nassert \"compose_service\" in globals() and compose_service is not None, \"Переменная compose_service должна быть определена и не равна None\"\nassert isinstance(compose_service, str) and \"celery_worker\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'celery_worker'\"\nassert isinstance(compose_service, str) and \"build\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'build'\"\nassert isinstance(compose_service, str) and \"command\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'command'\"\nassert isinstance(compose_service, str) and \"celery\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'celery'\"\nassert isinstance(compose_service, str) and \"redis\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'redis'\"\nassert isinstance(compose_service, str) and \"depends_on\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'depends_on'\"\nassert isinstance(compose_service, str) and \"postgres\".lower() in compose_service.lower(), \"Строка compose_service должна содержать ключевой элемент 'postgres'\"",
     "code": "# Запустите воркер Celery отдельным контейнером в Compose\ncompose_service = \"\"\"\ncelery_worker:\n  build: .\n  command: celery -A tasks worker --loglevel=info --concurrency=4\n  environment:\n    - CELERY_BROKER_URL=redis://redis:6379/0\n  depends_on:\n    - redis\n    - postgres\n\"\"\"",
     "skillId": "7.3.2",
@@ -163,10 +163,10 @@
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте корректность результата для задачи «Запустите воркер Celery отдельным контейнером в Compose» на минимальных, пустых и повторных входных данных.",
-      "Концепция: Проверь сигнатуру и входные типы данных (🐣 Уровень 2).",
-      "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
-      "Контракт: итоговое значение должно быть доступно в `compose_service`."
+      "С какого имени сервиса и сборочного контекста начинается YAML-описание контейнера в переменной `compose_service`?",
+      "Какую команду запуска воркера Celery нужно указать в поле `command`, чтобы запустить приложение `tasks` с нужным уровнем логов и конкурентностью?",
+      "Как передать URL брокера Redis через секцию `environment` так, чтобы контейнер воркера обращался к сервису `redis` по его имени в сети Compose?",
+      "Как в секции `depends_on` зафиксировать зависимость запуска `celery_worker` от сервисов `redis` и `postgres`?"
     ],
     "noteStepIndex": 1
   },
@@ -209,7 +209,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Соберите docker-compose.yml: FastAPI + Postgres + Redis.</p>",
+    "desc": "<p>Опишите в строковой переменной <code>compose_yaml</code> конфигурацию <code>docker-compose.yml</code> для связки FastAPI, PostgreSQL и Redis.</p><p class=\"meta\">Укажите <code>version</code>, секцию <code>services</code> с сервисами <code>app</code> (сборка через <code>build: .</code>, проброс порта <code>8000:8000</code>, <code>DATABASE_URL</code>, <code>REDIS_URL</code> и <code>depends_on</code> от <code>postgres</code> и <code>redis</code>), <code>postgres</code> (монтирование тома в <code>/var/lib/postgresql/data</code>) и <code>redis</code>, а также корневую секцию <code>volumes</code>.</p>",
     "initialCode": "compose_yaml = None",
     "solution": "# Соберите docker-compose.yml: FastAPI + Postgres + Redis\ncompose_yaml = \"\"\"\nversion: '3.8'\nservices:\n  app:\n    build: .\n    ports: [\"8000:8000\"]\n    environment:\n      - DATABASE_URL=postgresql://user:pass@postgres:5432/app_db\n      - REDIS_URL=redis://redis:6379/0\n    depends_on: [postgres, redis]\n  postgres:\n    image: postgres:16-alpine\n    environment: [POSTGRES_USER=user, POSTGRES_PASSWORD=pass, POSTGRES_DB=app_db]\n    volumes: [pg_data:/var/lib/postgresql/data]\n  redis:\n    image: redis:7-alpine\nvolumes:\n  pg_data:\n\"\"\"",
     "hint": "Шаг 1: Начните YAML-строку compose_yaml с указания версии (version: '3.8') и корневого блока services:.\n\nШаг 2: Опишите сервис app (с build: ., портами 8000:8000, переменными окружения DATABASE_URL/REDIS_URL и depends_on: [postgres, redis]).\n\nШаг 3: Добавьте сервисы postgres (image: postgres:16-alpine, POSTGRES_* переменные и том pg_data:/var/lib/postgresql/data) и redis (image: redis:7-alpine).\n\nШаг 4: В конце файла объявите корневой блок volumes: с именованным томом pg_data:.",
@@ -242,10 +242,10 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Соберите цепочку задач Celery chain: загрузка &gt; обработка &gt; отчет.</p>",
+    "desc": "<p>Соберите последовательную цепочку задач Celery в переменную <code>workflow</code> с помощью <code>chain(...)</code> и запустите её асинхронно.</p><p class=\"meta\">Объедините три этапа через сигнатуры <code>.s()</code>: сначала <code>download_data.s(...)</code> с URL файла, затем <code>process_csv.s()</code> и <code>generate_report.s()</code>, после чего запустите цепочку вызовом <code>workflow.apply_async()</code>.</p>",
     "initialCode": "from celery import chain\n\nworkflow = None",
     "solution": "# Соберите цепочку задач Celery chain: загрузка > обработка > отчет\nfrom celery import chain\n\nworkflow = chain(\n    download_data.s('http://example.com/data.csv'),\n    process_csv.s(),\n    generate_report.s()\n)\nworkflow.apply_async()",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🐢 Уровень 3). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Как превратить каждую Celery-задачу (`download_data`, `process_csv`, `generate_report`) в сигнатуру для передачи в `chain`?\n\nШаг 2: Почему аргумент с URL передаётся только первой задаче `download_data`, а следующие задачи принимают пустые `.s()`?\n\nШаг 3: В какую переменную нужно сохранить результат вызова `chain(...)`, чтобы его можно было запустить отдельно?\n\nШаг 4: Каким методом Celery-цепочки отправляется весь `workflow` на асинхронное выполнение в очередь?",
     "tests": "assert workflow is not None\nassert 'chain' in __USER_CODE__\nassert 'download_data' in __USER_CODE__\nassert 'process_csv' in __USER_CODE__\nassert 'generate_report' in __USER_CODE__\nassert 'apply_async' in __USER_CODE__\n",
     "code": "# Соберите цепочку задач Celery chain: загрузка > обработка > отчет\nfrom celery import chain\n\nworkflow = chain(\n    download_data.s('http://example.com/data.csv'),\n    process_csv.s(),\n    generate_report.s()\n)\nworkflow.apply_async()",
     "skillId": "7.6.1",
@@ -254,10 +254,10 @@
     "aspects": [],
     "explanation": "Celery chain связывает загрузку, обработку и формирование отчёта в последовательный workflow. Результат каждого этапа передаётся следующему, а apply_async отправляет уже собранную цепочку брокеру.",
     "socraticSteps": [
-      "Граничные условия: проверьте корректность результата для задачи «Соберите цепочку задач Celery chain: загрузка > обработка > отчет» на минимальных, пустых и повторных входных данных.",
-      "Концепция: Почему chain передаёт результат предыдущей задачи дальше?",
-      "Декомпозиция: Как порядок этапов влияет на итоговый отчёт? Зачем запускать собранный workflow отдельно от его описания?",
-      "Контракт: убедитесь, что решение для «Соберите цепочку задач Celery chain: загрузка > обработка > отчет» возвращает ожидаемый тип данных, а не печатает его через `print()`."
+      "Как превратить каждую Celery-задачу (`download_data`, `process_csv`, `generate_report`) в сигнатуру для передачи в `chain`?",
+      "Почему аргумент с URL передаётся только первой задаче `download_data`, а следующие задачи принимают пустые `.s()`?",
+      "В какую переменную нужно сохранить результат вызова `chain(...)`, чтобы его можно было запустить отдельно?",
+      "Каким методом Celery-цепочки отправляется весь `workflow` на асинхронное выполнение в очередь?"
     ],
     "examples": [
       {
@@ -308,7 +308,7 @@
     "level": 4,
     "tier": "🦊 Уровень 4",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Напишите декоратор логирования аргументов и результата.</p>",
+    "desc": "<p>Реализуйте декоратор <code>trace(func)</code>, который логирует вызов функции, её результат и возможные исключения через глобальный <code>logger</code>.</p><p class=\"meta\">Сохраните метаданные через <code>@wraps(func)</code>. В обёртке <code>wrapper(*args, **kwargs)</code> запишите аргументы в <code>logger.info(...)</code>, сохраните результат вызова в переменную <code>res</code>, залогируйте его и верните через <code>return res</code>; при исключении запишите трассировку через <code>logger.exception(...)</code> и пробросьте ошибку дальше.</p>",
     "initialCode": "from functools import wraps\nimport logging\nlogger = logging.getLogger('app')\ndef trace(func):\n    pass",
     "solution": "# Напишите декоратор логирования аргументов и результата\nfrom functools import wraps\nimport logging\n\nlogger = logging.getLogger(\"app\")\n\ndef trace(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        logger.info(\"Call %s args=%s kwargs=%s\", func.__name__, args, kwargs)\n        try:\n            res = func(*args, **kwargs)\n            logger.info(\"%s returned %s\", func.__name__, res)\n            return res\n        except Exception as e:\n            logger.exception(\"%s raised %s\", func.__name__, e)\n            raise\n    return wrapper",
     "hint": "Шаг 1: Определи функцию-декоратор, принимающую func. Шаг 2: Внутри объяви wrapper(*args, **kwargs), вызови func и верни результат. Шаг 3: Верни wrapper.",
@@ -347,7 +347,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Подключите Celery к приложению с Redis в качестве брокера.</p>",
+    "desc": "<p>Подключите Celery к приложению с Redis в качестве брокера и бэкенда результатов и реализуйте фоновую задачу <code>add(x, y)</code>.</p><p class=\"meta\">Создайте экземпляр <code>celery_app = Celery(...)</code> с параметрами <code>broker=</code> и <code>backend=</code>, зарегистрируйте функцию декоратором <code>@celery_app.task</code> и верните сумму двух аргументов через <code>return x + y</code>.</p>",
     "initialCode": "from celery import Celery\ncelery_app = Celery('worker', broker='redis://localhost:6379/0', backend='redis://localhost:6379/1')\n@celery_app.task\ndef add(x, y):\n    pass",
     "solution": "# Подключите Celery к приложению с Redis в качестве брокера\nfrom celery import Celery\n\ncelery_app = Celery(\n    'worker',\n    broker='redis://localhost:6379/0',\n    backend='redis://localhost:6379/1'\n)\n\n@celery_app.task\ndef add(x, y):\n    return x + y",
     "hint": "Шаг 1: Экземпляр celery_app с брокером и бэкендом Redis уже создан, а функция add декорирована @celery_app.task.\n\nШаг 2: Замените pass внутри функции add(x, y) на вычисление и возврат суммы x + y.\n\nШаг 3: Убедитесь, что функция остаётся чистой и возвращает результат напрямую через return x + y.",
@@ -419,10 +419,10 @@
     "level": 6,
     "tier": "🦁 Уровень 6",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Настройте задачу Celery с автоматическим перезапуском при сбое.</p>",
+    "desc": "<p>Настройте связанную задачу Celery <code>send_webhook(self, url: str, data: dict)</code> с автоматическим повтором при сетевом сбое.</p><p class=\"meta\">Сохраните параметры декоратора <code>@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)</code>. Внутри отправьте POST-запрос через <code>requests.post(url, json=data, timeout=5)</code>, а при исключении <code>requests.RequestException</code> перезапустите задачу через <code>raise self.retry(exc=exc)</code>.</p>",
     "initialCode": "@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)\ndef send_webhook(self, url: str, data: dict):\n    pass",
     "solution": "# Настройте задачу Celery с автоматическим перезапуском при сбое\n@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)\ndef send_webhook(self, url: str, data: dict):\n    try:\n        requests.post(url, json=data, timeout=5)\n    except requests.RequestException as exc:\n        raise self.retry(exc=exc)",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (🦁 Уровень 6). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: Зачем в декораторе `@celery_app.task` указан флаг `bind=True` и что попадает в первый параметр `self`?\n\nШаг 2: Какой вызов из модуля `requests` отправляет словарь `data` в JSON-теле по адресу `url` с таймаутом?\n\nШаг 3: Какой базовый класс исключений `requests` нужно перехватывать в `except`, чтобы отловить сетевой сбой или таймаут?\n\nШаг 4: Как внутри блока `except` инициировать отложенный перезапуск текущей задачи, передав исходное исключение в `self.retry`?",
     "tests": "import ast as _ast\nassert callable(send_webhook)\nassert 'bind=True' in __USER_CODE__\nassert 'max_retries=3' in __USER_CODE__\nassert 'default_retry_delay=60' in __USER_CODE__\nassert 'self.retry' in __USER_CODE__\nassert 'requests.post' in __USER_CODE__\n",
     "code": "# Настройте задачу Celery с автоматическим перезапуском при сбое\n@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)\ndef send_webhook(self, url: str, data: dict):\n    try:\n        requests.post(url, json=data, timeout=5)\n    except requests.RequestException as exc:\n        raise self.retry(exc=exc)",
     "skillId": "7.6.1",
@@ -431,10 +431,10 @@
     "aspects": [],
     "explanation": "Связанная Celery-задача отправляет webhook и при сетевой ошибке просит worker выполнить повтор. Порог max_retries и задержка ограничивают шторм повторов, а bind=True даёт доступ к self.retry.",
     "socraticSteps": [
-      "Граничные условия: проверьте функцию `send_webhook` на крайних значениях параметров `url`, `data` (пустые коллекции, нулевые значения или отсутствие совпадений).",
-      "Концепция: Какая ошибка должна запускать повторную попытку webhook?",
-      "Декомпозиция: Как max_retries ограничивает бесконечные повторы? Зачем передавать self в связанную Celery-задачу?",
-      "Контракт: соблюдайте сигнатуру `send_webhook(url, data)`."
+      "Зачем в декораторе `@celery_app.task` указан флаг `bind=True` и что попадает в первый параметр `self`?",
+      "Какой вызов из модуля `requests` отправляет словарь `data` в JSON-теле по адресу `url` с таймаутом?",
+      "Какой базовый класс исключений `requests` нужно перехватывать в `except`, чтобы отловить сетевой сбой или таймаут?",
+      "Как внутри блока `except` инициировать отложенный перезапуск текущей задачи, передав исходное исключение в `self.retry`?"
     ],
     "examples": [
       {
@@ -465,10 +465,22 @@
     "explanation": "",
     "examples": [
       {
+        "kind": "var",
+        "setup": "status_sample = 'M  src/app.py\\n M README.md\\n?? .env\\nD  legacy.py\\n'; res = parse_git_status(status_sample)",
+        "input": "res['staged']",
+        "output": "['src/app.py', 'legacy.py']"
+      },
+      {
         "kind": "call",
         "setup": "",
         "input": "parse_git_status('')",
         "output": "{'staged': [], 'unstaged': [], 'untracked': []}"
+      },
+      {
+        "kind": "var",
+        "setup": "status_sample = 'M  src/app.py\\n M README.md\\n?? .env\\nD  legacy.py\\n'; res = parse_git_status(status_sample)",
+        "input": "res['unstaged']",
+        "output": "['README.md']"
       }
     ],
     "socraticSteps": [
@@ -485,10 +497,10 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🌐 Backend & SQL",
-    "desc": "<p><strong>Задание:</strong> Настройте постоянные Docker volumes для данных PostgreSQL.</p>",
+    "desc": "<p>Задайте в строковой переменной <code>volumes_config</code> YAML-секцию для постоянного хранения данных PostgreSQL в Docker Compose.</p><p class=\"meta\">Объявите корневой блок <code>volumes:</code> с именованным томом <code>postgres_data:</code> и укажите локальный драйвер <code>driver: local</code>, чтобы данные БД сохранялись после перезапуска контейнера.</p>",
     "initialCode": "volumes_config = \"\"\"\n\n\"\"\"",
     "solution": "# Настройте постоянные Docker volumes для данных PostgreSQL\nvolumes_config = \"\"\"\nvolumes:\n  postgres_data:\n    driver: local\n# Гарантирует сохранение БД между перезапусками контейнеров\n\"\"\"",
-    "hint": "Шаг 1: Проверь сигнатуру и входные типы данных (👑 Уровень 7). Шаг 2: Обработай граничные случаи (пустые коллекции, None, неверные типы). Шаг 3: Сформируй и верни ожидаемый результат.",
+    "hint": "Шаг 1: С какого корневого ключа в YAML-файле Docker Compose начинается объявление именованных томов?\n\nШаг 2: Какое имя тома должно быть вложено с отступом под секцией `volumes` для хранения данных PostgreSQL?\n\nШаг 3: Какой параметр задаёт драйвер хранилища внутри блока `postgres_data` и какое стандартное значение используется для локального диска хоста?\n\nШаг 4: Проверьте, что переменная `volumes_config` содержит непустую многострочную YAML-строку со всеми четырьмя ключевыми элементами.",
     "tests": "import ast as _ast\nassert \"volumes_config\" in globals() and volumes_config is not None, \"Переменная volumes_config должна быть определена и не равна None\"\nassert isinstance(volumes_config, str) and \"volumes\".lower() in volumes_config.lower(), \"Строка volumes_config должна содержать ключевой элемент 'volumes'\"\nassert isinstance(volumes_config, str) and \"postgres_data\".lower() in volumes_config.lower(), \"Строка volumes_config должна содержать ключевой элемент 'postgres_data'\"\nassert isinstance(volumes_config, str) and \"driver\".lower() in volumes_config.lower(), \"Строка volumes_config должна содержать ключевой элемент 'driver'\"\nassert isinstance(volumes_config, str) and \"local\".lower() in volumes_config.lower(), \"Строка volumes_config должна содержать ключевой элемент 'local'\"",
     "code": "# Настройте постоянные Docker volumes для данных PostgreSQL\nvolumes_config = \"\"\"\nvolumes:\n  postgres_data:\n    driver: local\n# Гарантирует сохранение БД между перезапусками контейнеров\n\"\"\"",
     "skillId": "7.3.2",
@@ -505,10 +517,10 @@
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте корректность результата для задачи «Настройте постоянные Docker volumes для данных PostgreSQL» на минимальных, пустых и повторных входных данных.",
-      "Концепция: Проверь сигнатуру и входные типы данных (👑 Уровень 7).",
-      "Декомпозиция: 1) Обработай граничные случаи (пустые коллекции, None, неверные типы). 2) Сформируй и верни ожидаемый результат.",
-      "Контракт: итоговое значение должно быть доступно в `volumes_config`."
+      "С какого корневого ключа в YAML-файле Docker Compose начинается объявление именованных томов?",
+      "Какое имя тома должно быть вложено с отступом под секцией `volumes` для хранения данных PostgreSQL?",
+      "Какой параметр задаёт драйвер хранилища внутри блока `postgres_data` и какое стандартное значение используется для локального диска хоста?",
+      "Проверьте, что переменная `volumes_config` содержит непустую многострочную YAML-строку со всеми четырьмя ключевыми элементами."
     ],
     "noteStepIndex": 1
   },
@@ -532,9 +544,21 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "c1 = 'header\\n<<<<<<< HEAD\\nline 1 ours\\nline 2 ours\\n=======\\nline 1 theirs\\nline 2 theirs\\n>>>>>>> feature\\nfooter'",
-        "input": "len(parse_conflict_blocks(c1))",
+        "setup": "c3 = '<<<<<<< HEAD\\n=======\\ntheirs only\\n>>>>>>> branch'; res3 = parse_conflict_blocks(c3)",
+        "input": "len(res3)",
         "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "parse_conflict_blocks('normal file\\nall good')",
+        "output": "[]"
+      },
+      {
+        "kind": "var",
+        "setup": "c3 = '<<<<<<< HEAD\\n=======\\ntheirs only\\n>>>>>>> branch'; res3 = parse_conflict_blocks(c3)",
+        "input": "res3[0]['theirs']",
+        "output": "'theirs only'"
       }
     ],
     "socraticSteps": [
@@ -551,7 +575,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Настройте systemd-подобный воркер с graceful shutdown через сигналы потоков.</p>",
+    "desc": "<p>Реализуйте фонового воркера <code>worker(stop_event)</code> с корректной остановкой (graceful shutdown) по сигналу <code>threading.Event</code>.</p><p class=\"meta\">Внутри <code>worker</code> ведите счётчик итераций <code>count</code> в цикле <code>while not stop_event.is_set()</code> (с паузой <code>time.sleep(0.05)</code>) и верните <code>return count</code> после остановки. В основном коде запустите <code>worker</code> в потоке <code>threading.Thread</code>, дайте ему поработать, вызовите <code>stop_event.set()</code> и дождитесь завершения через <code>join()</code>.</p>",
     "initialCode": "import threading\nimport time\n\ndef worker(stop_event):\n    pass\n\nstop_event = threading.Event()\n",
     "solution": "# Корректная остановка потока через threading.Event\nimport threading\nimport time\n\ndef worker(stop_event):\n    count = 0\n    while not stop_event.is_set():\n        count += 1\n        time.sleep(0.05)\n    return count\n\nstop_event = threading.Event()\nt = threading.Thread(target=worker, args=(stop_event,))\nt.start()\ntime.sleep(0.15)\nstop_event.set()\nt.join()\nprint(\"Поток успешно остановлен по событию\")\n",
     "hint": "Шаг 1: Как создать объект синхронизации stop_event = threading.Event()?\n\nШаг 2: Какое условие while not stop_event.is_set(): должен проверять рабочий поток в своём цикле?\n\nШаг 3: Какой метод stop_event.set() переводит флаг события в активное состояние, сигнализируя о завершении?\n\nШаг 4: Как вызвать t.join() в основном потоке для гарантированного ожидания остановки воркера?",
@@ -590,7 +614,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Сериализуйте datetime объект в JSON через кастомный encoder.</p>",
+    "desc": "<p>Реализуйте функцию <code>custom_encoder(obj)</code> для сериализации объектов <code>datetime</code> в JSON через параметр <code>default</code> у <code>json.dumps()</code>.</p><p class=\"meta\">Если переданный объект является экземпляром <code>datetime</code>, верните строку в формате ISO 8601 через <code>obj.isoformat()</code>. Для любых неподдерживаемых типов возбуждайте <code>TypeError</code>.</p>",
     "initialCode": "import json\nfrom datetime import datetime\ndef custom_encoder(obj):\n    pass",
     "solution": "# Сериализуйте datetime объект в JSON через кастомный encoder\nimport json\nfrom datetime import datetime\n\ndef custom_encoder(obj):\n    if isinstance(obj, datetime):\n        return obj.isoformat()\n    raise TypeError(f\"Object of type {type(obj)} is not JSON serializable\")\n\ndata = {\"event\": \"login\", \"timestamp\": datetime(2026, 9, 19, 10, 0)}\nprint(json.dumps(data, default=custom_encoder))\n# {\"event\": \"login\", \"timestamp\": \"2026-09-19T10:00:00\"}",
     "hint": "Шаг 1: Как в функции custom_encoder(obj) проверить тип объекта через isinstance(obj, datetime)?\n\nШаг 2: Какой метод obj.isoformat() возвращает строковое представление даты и времени по стандарту ISO 8601?\n\nШаг 3: Какое исключение TypeError необходимо возбудить, если передан неподдерживаемый тип объекта?\n\nШаг 4: Как передать кастомную функцию сериализации в параметр default функции json.dumps(data, default=custom_encoder)?",
@@ -669,10 +693,11 @@
     "explanation": "`pytest.raises(ValueError, match=...)` проверяет одновременно и сам факт выброса исключения, и точность контракта сообщения об ошибке, исключая ложно-зелёные тесты. На собеседовании спрашивают, как проверить атрибуты пойманного исключения через `as exc_info`.",
     "examples": [
       {
-        "kind": "legacy",
+        "kind": "call",
         "setup": "",
-        "input": "divide_safe(a: float, b: float)",
-        "output": "Ожидаемый результат (float)"
+        "input": "divide_safe(10, 2)",
+        "output": "5.0",
+        "note": "Реализуйте divide_safe и проверку через with pytest.raises(ValueError)"
       }
     ],
     "socraticSteps": [
@@ -702,10 +727,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
+        "kind": "call",
         "setup": "",
-        "input": "calculate_tax(amount: float)",
-        "output": "Ожидаемый результат (float)"
+        "input": "calculate_tax(1.0) == pytest.approx(0.3, rel=1e-6)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "test_calculate_tax_float_precision()",
+        "output": "None (assert проходит с pytest.approx)"
       }
     ],
     "socraticSteps": [
@@ -735,10 +766,23 @@
     "explanation": "Генераторная фикстура с `yield` гарантирует выполнение teardown (`rollback` + `close`) даже при падении теста, сохраняя изоляцию БД между тестами. На собеседовании часто спрашивают про `scope` фикстур (`function` vs `session`) и риск утечки состояния.",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "__init__(self)",
-        "output": "FakeDBConnection(closed=True)"
+        "kind": "var",
+        "setup": "gen_db = db_conn(); c_inst = next(gen_db)",
+        "input": "c_inst.in_tx",
+        "output": "True"
+      },
+      {
+        "kind": "var",
+        "setup": "gen_db = db_conn(); c_inst = next(gen_db)",
+        "input": "c_inst.closed",
+        "output": "False"
+      },
+      {
+        "kind": "error",
+        "setup": "gen_db = db_conn()",
+        "input": "next(gen_db)",
+        "output": "Исключение StopIteration",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -755,7 +799,7 @@
     "level": 2,
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Протестируйте работу с файлами через встроенную фикстуру tmp_path.</p>",
+    "desc": "<p>Реализуйте функцию сохранения отчёта <code>save_user_report(directory: Path, username: str, score: int) -> Path</code> и pytest-тест <code>test_save_user_report(tmp_path: Path)</code>.</p><p class=\"meta\">Функция <code>save_user_report</code> должна создавать файл <code>directory / f'{username}.txt'</code> с точным текстом <code>f'User: {username}, Score: {score}'</code> (UTF-8) и возвращать его <code>Path</code>. В тесте передайте фикстуру <code>tmp_path</code> и проверьте через <code>assert</code> существование файла и его содержимое.</p>",
     "initialCode": "from pathlib import Path\ndef save_user_report(directory: Path, username: str, score: int) -> Path:\n    pass\ndef test_save_user_report(tmp_path: Path):\n    pass",
     "solution": "# Протестируйте работу с файлами через встроенную фикстуру tmp_path\nfrom pathlib import Path\n\ndef save_user_report(directory: Path, username: str, score: int) -> Path:\n    target = directory / f\"{username}.txt\"\n    target.write_text(f\"User: {username}, Score: {score}\", encoding=\"utf-8\")\n    return target\n\ndef test_save_user_report(tmp_path: Path):\n    # tmp_path — изолированная временная папка pathlib.Path для каждого теста\n    file_path = save_user_report(tmp_path, \"alex\", 95)\n    assert file_path.exists()\n    assert file_path.read_text(encoding=\"utf-8\") == \"User: alex, Score: 95\"",
     "hint": "Шаг 1: В save_user_report построй путь directory / f'{username}.txt', запиши туда строку через write_text с UTF-8 и верни объект Path. Шаг 2: В тесте test_save_user_report(tmp_path) используй встроенную фикстуру tmp_path в качестве директории для сохранения отчёта. Шаг 3: Проверь через assert существование созданного файла (.exists()) и наличие в нём ожидаемого текста.",
@@ -768,10 +812,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "save_user_report(directory: Path, username: str, score: int)",
-        "output": "Ожидаемый результат (Path)"
+        "kind": "call",
+        "setup": "p = save_user_report(tmp_path, \"alex\", 95)",
+        "input": "p.read_text(encoding=\"utf-8\")",
+        "output": "'User: alex, Score: 95'"
+      },
+      {
+        "kind": "call",
+        "setup": "p = save_user_report(tmp_path, \"alex\", 95)",
+        "input": "p.name",
+        "output": "'alex.txt'"
       }
     ],
     "socraticSteps": [
@@ -801,10 +851,10 @@
     "explanation": "`monkeypatch.setenv` временно подменяет переменные окружения и автоматически откатывает их после теста, не загрязняя `os.environ` для остальных тестов. На собеседовании спрашивают, чем `monkeypatch` отличается от `unittest.mock.patch.dict`.",
     "examples": [
       {
-        "kind": "legacy",
+        "kind": "call",
         "setup": "",
-        "input": "get_api_dsn(...)",
-        "output": "Ожидаемый результат (str)"
+        "input": "get_api_dsn()",
+        "output": "'https://localhost:8000/v1'"
       }
     ],
     "socraticSteps": [
@@ -821,10 +871,10 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Проверьте вызовы и аргументы зависимости через unittest.mock.MagicMock.</p>",
+    "desc": "<p>Реализуйте функцию <code>notify_admin_on_error(notifier, service_name: str, error_code: int) -> bool</code> и проверьте её взаимодействие с зависимостью через <code>unittest.mock.MagicMock</code>.</p><p class=\"meta\">При <code>error_code &gt;= 500</code> вызовите <code>notifier.send_alert(service=service_name, code=error_code, urgent=True)</code> и верните <code>True</code>; для кодов меньше 500 ничего не отправляйте и верните <code>False</code>. В глобальной области создайте <code>mock_notifier = MagicMock()</code> и проверьте вызов через <code>assert_called_once_with(...)</code>.</p>",
     "initialCode": "from unittest.mock import MagicMock\ndef notify_admin_on_error(notifier, service_name: str, error_code: int) -> bool:\n    pass",
     "solution": "# Проверьте вызовы и аргументы зависимости через unittest.mock.MagicMock\nfrom unittest.mock import MagicMock\n\ndef notify_admin_on_error(notifier, service_name: str, error_code: int) -> bool:\n    if error_code >= 500:\n        notifier.send_alert(service=service_name, code=error_code, urgent=True)\n        return True\n    return False\n\nmock_notifier = MagicMock()\nassert notify_admin_on_error(mock_notifier, \"billing\", 503) is True\nmock_notifier.send_alert.assert_called_once_with(\n    service=\"billing\", code=503, urgent=True\n)\nprint(\"Вызовов send_alert:\", mock_notifier.send_alert.call_count)",
-    "hint": "Шаг 1: В notify_admin_on_error проверь: если error_code не меньше 500, вызови notifier.send_alert(service=service_name, code=error_code) и верни True, иначе верни False. Шаг 2: Создай мок зависимости mock_notifier = MagicMock() и протестируй на нём оба сценария (код 200 и код 503). Шаг 3: Проверь точность вызова метода через assert_called_once_with.",
+    "hint": "Шаг 1: При каком значении `error_code` функция `notify_admin_on_error` должна отправлять алерт, а при каком – сразу возвращать `False`?\n\nШаг 2: С какими тремя именованными аргументами (`service`, `code`, `urgent`) должен вызываться метод `notifier.send_alert`?\n\nШаг 3: Как создать глобальный мок-объект `mock_notifier` на базе `MagicMock` для подстановки вместо реального сервиса уведомлений?\n\nШаг 4: Какой метод проверки мока (`assert_called_once_with`) гарантирует, что `send_alert` был вызван ровно один раз и именно с ожидаемыми параметрами?",
     "tests": "import ast as _ast\nassert \"notify_admin_on_error\" in globals() and callable(notify_admin_on_error), \"Функция notify_admin_on_error() должна быть определена\"\n_fn_nodes_notify_admin_on_error = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and n.name == \"notify_admin_on_error\"]\nassert _fn_nodes_notify_admin_on_error and not (len(_fn_nodes_notify_admin_on_error[0].body) == 1 and isinstance(_fn_nodes_notify_admin_on_error[0].body[0], _ast.Pass)), \"Реализуйте тело функции notify_admin_on_error() (сейчас там только pass)\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nmock_notifier = MagicMock()\nassert notify_admin_on_error(mock_notifier, \"billing\", 503) is True\nmock_notifier.send_alert.assert_called_once_with(\n    service=\"billing\", code=503, urgent=True\n)\nprint(\"Вызовов send_alert:\", mock_notifier.send_alert.call_count)\nassert \"mock_notifier\" in globals(), \"Переменная mock_notifier должна быть вычислена\"",
     "code": "# Проверьте вызовы и аргументы зависимости через unittest.mock.MagicMock\nfrom unittest.mock import MagicMock\n\ndef notify_admin_on_error(notifier, service_name: str, error_code: int) -> bool:\n    if error_code >= 500:\n        notifier.send_alert(service=service_name, code=error_code, urgent=True)\n        return True\n    return False\n\nmock_notifier = MagicMock()\nassert notify_admin_on_error(mock_notifier, \"billing\", 503) is True\nmock_notifier.send_alert.assert_called_once_with(\n    service=\"billing\", code=503, urgent=True\n)\nprint(\"Вызовов send_alert:\", mock_notifier.send_alert.call_count)",
     "skillId": "7.6.2",
@@ -837,14 +887,20 @@
         "kind": "call",
         "setup": "mock_notifier = MagicMock()",
         "input": "notify_admin_on_error(mock_notifier, 'billing', 503)",
-        "output": "True"
+        "output": "True (вызван send_alert(service='billing', code=503, urgent=True))"
+      },
+      {
+        "kind": "call",
+        "setup": "mock_notifier = MagicMock()",
+        "input": "notify_admin_on_error(mock_notifier, 'billing', 404)",
+        "output": "False (send_alert не вызывался)"
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте функцию `notify_admin_on_error` на крайних значениях параметров `notifier`, `service_name`, `error_code` (пустые коллекции, нулевые значения или отсутствие совпадений).",
-      "Концепция: В notify_admin_on_error проверь: если error_code не меньше 500, вызови notifier.send_alert(service=service_name, code=error_code) и верни True, иначе верни False.",
-      "Декомпозиция: 1) Создай мок зависимости mock_notifier = MagicMock() и протестируй на нём оба сценария (код 200 и код 503). 2) Проверь точность вызова метода через assert_called_once_with.",
-      "Контракт: соблюдайте сигнатуру `notify_admin_on_error(notifier, service_name, error_code) -> bool`."
+      "При каком значении `error_code` функция `notify_admin_on_error` должна отправлять алерт, а при каком – сразу возвращать `False`?",
+      "С какими тремя именованными аргументами (`service`, `code`, `urgent`) должен вызываться метод `notifier.send_alert`?",
+      "Как создать глобальный мок-объект `mock_notifier` на базе `MagicMock` для подстановки вместо реального сервиса уведомлений?",
+      "Какой метод проверки мока (`assert_called_once_with`) гарантирует, что `send_alert` был вызван ровно один раз и именно с ожидаемыми параметрами?"
     ],
     "noteStepIndex": 4
   },
@@ -867,10 +923,16 @@
     "explanation": "Правило `unittest.mock.patch` — патчить объект строго по месту его использования (импорта), а не определения, иначе ссылка в тестируемом модуле останется прежней. На собеседовании часто просят объяснить разницу между `import urllib.request` и `from urllib.request import urlopen` при патчинге.",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "fetch_currency_rate(currency: str)",
-        "output": "Ожидаемый результат (float)"
+        "kind": "call",
+        "setup": "mock_response.__enter__.return_value.read.return_value = b'92.50'",
+        "input": "fetch_currency_rate('USD')",
+        "output": "92.5"
+      },
+      {
+        "kind": "var",
+        "setup": "with patch('urllib.request.urlopen', return_value=mock_response) as m: fetch_currency_rate('USD')",
+        "input": "m.call_args",
+        "output": "call('https://api.example.com/rates/USD', timeout=3)"
       }
     ],
     "socraticSteps": [
@@ -901,9 +963,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "client = Mock()",
+        "setup": "client = Mock(); client.get.side_effect = [ConnectionError('Timeout 1'), ConnectionError('Timeout 2'), {'status': 200, 'data': 'ok'}]",
         "input": "fetch_with_retry(client, 'https://api.example.com/items')",
         "output": "{'status': 200, 'data': 'ok'}"
+      },
+      {
+        "kind": "var",
+        "setup": "client = Mock(); client.get.side_effect = [ConnectionError('Timeout 1'), ConnectionError('Timeout 2'), {'status': 200, 'data': 'ok'}]",
+        "input": "client.get.call_count",
+        "output": "3"
       }
     ],
     "socraticSteps": [
@@ -920,7 +988,7 @@
     "level": 3,
     "tier": "🐢 Уровень 3",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Протестируйте запись в лог через встроенную фикстуру caplog.</p>",
+    "desc": "<p>Реализуйте функцию <code>process_refund(order_id: int, amount: float) -> None</code> и pytest-тест <code>test_large_refund_logs_warning(caplog)</code> для проверки записи в лог.</p><p class=\"meta\">Если <code>amount &gt; 10_000</code>, запишите предупреждение в логгер <code>payment_service</code> через <code>logger.warning(...)</code> с указанием номера заказа и суммы. В тесте перехватите логи уровня <code>logging.WARNING</code> через <code>caplog.at_level(...)</code> и проверьте через <code>assert</code> запись в <code>caplog.records</code> и <code>caplog.text</code>.</p>",
     "initialCode": "import logging\nlogger = logging.getLogger('payment_service')\ndef process_refund(order_id: int, amount: float) -> None:\n    pass\ndef test_large_refund_logs_warning(caplog):\n    pass",
     "solution": "# Протестируйте запись в лог через встроенную фикстуру caplog\nimport logging\n\nlogger = logging.getLogger(\"payment_service\")\n\ndef process_refund(order_id: int, amount: float) -> None:\n    if amount > 10_000:\n        logger.warning(\"Крупный возврат по заказу #%d на сумму %.2f\", order_id, amount)\n\ndef test_large_refund_logs_warning(caplog):\n    with caplog.at_level(logging.WARNING, logger=\"payment_service\"):\n        process_refund(42, 25000.0)\n\n    assert len(caplog.records) == 1\n    assert caplog.records[0].levelname == \"WARNING\"\n    assert \"заказу #42\" in caplog.text",
     "hint": "Шаг 1: В process_refund при сумме amount строго больше 10_000 запиши предупреждение через logger.warning(...). Шаг 2: В тестовую функцию передай встроенную фикстуру caplog и установи уровень захвата caplog.set_level(logging.WARNING). Шаг 3: Вызови process_refund с крупной суммой и проверь наличие сообщения в caplog.text через assert.",
@@ -933,10 +1001,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "process_refund(order_id: int, amount: float)",
-        "output": "Ожидаемый результат (None)"
+        "kind": "call",
+        "setup": "with caplog.at_level(logging.WARNING, logger=\"payment_service\"): process_refund(42, 25000.0)",
+        "input": "len(caplog.records)",
+        "output": "1 (уровень WARNING, содержит номер заказа 42)"
+      },
+      {
+        "kind": "call",
+        "setup": "with caplog.at_level(logging.WARNING, logger=\"payment_service\"): process_refund(42, 500.0)",
+        "input": "len(caplog.records)",
+        "output": "0 (обычный возврат не логируется как WARNING)"
       }
     ],
     "socraticSteps": [
@@ -967,8 +1041,8 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "_mg = AsyncMock(spec=PaymentGateway)",
-        "input": "asyncio.run(checkout_order(_mg, 1, 500))",
+        "setup": "mg = AsyncMock(spec=PaymentGateway); mg.charge.return_value = {'transaction_id': 'tx_99'}",
+        "input": "asyncio.run(checkout_order(mg, 1, 500))",
         "output": "'tx_99'"
       }
     ],
@@ -986,7 +1060,7 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Защитите мок от опечаток в именах методов и аргументах через create_autospec.</p>",
+    "desc": "<p>Реализуйте метод <code>activate_user(self, user_id: int, send_email: bool = True) -> bool</code> класса <code>UserService</code> и создайте строгий мок через <code>create_autospec</code>.</p><p class=\"meta\">Метод <code>activate_user</code> должен возвращать <code>True</code>. В глобальной области создайте <code>strict_mock = create_autospec(UserService, instance=True)</code>, задайте <code>return_value = True</code>, проверьте корректный вызов по сигнатуре и перехватите <code>TypeError</code> при передаче несуществующего аргумента.</p>",
     "initialCode": "from unittest.mock import create_autospec\nclass UserService:\n\n    def activate_user(self, user_id: int, send_email: bool=True) -> bool:\n        pass",
     "solution": "# Защитите мок от опечаток в именах методов и аргументах через create_autospec\nfrom unittest.mock import create_autospec\n\nclass UserService:\n    def activate_user(self, user_id: int, send_email: bool = True) -> bool:\n        return True\n\nstrict_mock = create_autospec(UserService, instance=True)\nstrict_mock.activate_user.return_value = True\n\n# Корректный вызов по сигнатуре проходит:\nassert strict_mock.activate_user(42, send_email=False) is True\n\n# Вызов с неверными аргументами или несуществующим методом сразу выбросит TypeError/AttributeError:\ntry:\n    strict_mock.activate_user(42, unknown_arg=123)\nexcept TypeError as err:\n    print(\"Перехвачена ошибка сигнатуры:\", err)",
     "hint": "Шаг 1: В классе UserService реализуй метод activate_user(self, user_id, send_email=True), возвращающий True. Шаг 2: Создай строгий мок strict_mock в глобальной области через create_autospec(UserService, instance=True). Шаг 3: Продемонстрируй корректный вызов метода и поймай TypeError в блоке try...except при передаче несуществующего аргумента.",
@@ -999,9 +1073,9 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "var",
-        "setup": "strict_mock = create_autospec(UserService, instance=True)",
-        "input": "strict_mock.activate_user(42, send_email=False)",
+        "kind": "call",
+        "setup": "",
+        "input": "UserService().activate_user(1)",
         "output": "True"
       }
     ],
@@ -1019,7 +1093,7 @@
     "level": 7,
     "tier": "👑 Уровень 7",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Замокайте @property класса через unittest.mock.PropertyMock.</p>",
+    "desc": "<p>Реализуйте класс <code>Wallet</code> со свойством <code>@property def balance(self) -> int</code> и методом <code>can_afford(self, price: int) -> bool</code>, затем протестируйте его через <code>PropertyMock</code>.</p><p class=\"meta\">Свойство <code>balance</code> в реальном коде имитирует обращение к недоступной БД (например, <code>raise RuntimeError('DB unavailable')</code>), а <code>can_afford(price)</code> возвращает <code>self.balance &gt;= price</code>. Подмените <code>Wallet.balance</code> через <code>patch.object(Wallet, 'balance', new_callable=PropertyMock)</code> и проверьте <code>can_afford</code>.</p>",
     "initialCode": "from unittest.mock import patch, PropertyMock\nclass Wallet:\n\n    @property\n    def balance(self) -> int:\n        pass\n\n    def can_afford(self, price: int) -> bool:\n        pass",
     "solution": "# Замокайте @property класса через unittest.mock.PropertyMock\nfrom unittest.mock import patch, PropertyMock\n\nclass Wallet:\n    @property\n    def balance(self) -> int:\n        # В реальности делает тяжёлый запрос в блокчейн/БД\n        raise RuntimeError(\"DB unavailable\")\n\n    def can_afford(self, price: int) -> bool:\n        return self.balance >= price\n\nwith patch.object(Wallet, \"balance\", new_callable=PropertyMock) as mock_balance:\n    mock_balance.return_value = 500\n    w = Wallet()\n    assert w.can_afford(300) is True\n    assert w.can_afford(700) is False\n    print(\"Обращений к свойству balance:\", mock_balance.call_count)",
     "hint": "Шаг 1: Почему обычный MagicMock не подходит для подмены свойства @property (он возвращает мок вместо вызова геттера)?\n\nШаг 2: Как создать мок-объект PropertyMock(return_value=1000) для имитации возвращаемого значения свойства?\n\nШаг 3: Как связать PropertyMock с атрибутом класса через patch.object(Wallet, 'balance', new_callable=PropertyMock)?\n\nШаг 4: Проверьте, что обращение wallet.balance возвращает заданное числовое значение 1000.",
@@ -1032,10 +1106,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "balance(self)",
-        "output": "1000"
+        "kind": "call",
+        "setup": "with patch.object(Wallet, 'balance', new_callable=PropertyMock, return_value=500): w = Wallet()",
+        "input": "w.can_afford(300)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "with patch.object(Wallet, 'balance', new_callable=PropertyMock, return_value=500): w = Wallet()",
+        "input": "w.can_afford(700)",
+        "output": "False"
       }
     ],
     "socraticSteps": [
@@ -1069,6 +1149,12 @@
         "setup": "branches = {'main': 'a1b2c3d', 'feature': 'e4f5a6b'}",
         "input": "resolve_git_head(branches, 'ref: refs/heads/main\\n')",
         "output": "('main', 'a1b2c3d')"
+      },
+      {
+        "kind": "call",
+        "setup": "branches = {'main': 'a1b2c3d', 'feature': 'e4f5a6b'}",
+        "input": "resolve_git_head(branches, 'ref: refs/heads/feature')",
+        "output": "('feature', 'e4f5a6b')"
       }
     ],
     "socraticSteps": [
@@ -1085,10 +1171,10 @@
     "level": 5,
     "tier": "🦅 Уровень 5",
     "topic": "🐍 Python Core",
-    "desc": "<p><strong>Задание:</strong> Реализуйте logging.Filter для маскирования секретных токенов в логах.</p>",
+    "desc": "<p>Реализуйте фильтр <code>SecretMaskingFilter(logging.Filter)</code> для маскирования Bearer-токенов в логах и проверьте его на тестовом потоке <code>io.StringIO</code>.</p><p class=\"meta\">В методе <code>filter(self, record)</code> получите текст через <code>record.getMessage()</code>, замените токен по <code>self.PATTERN</code> на <code>r'\\1***REDACTED***'</code>, запишите итог в <code>record.msg</code>, очистите <code>record.args = ()</code> и верните <code>True</code>. В глобальной области создайте <code>stream</code>, <code>logger</code> и <code>handler</code> с этим фильтром, залогируйте строку с Bearer-токеном и сохраните результат из буфера в переменную <code>result</code>.</p>",
     "initialCode": "import io\nimport logging\nimport re\nclass SecretMaskingFilter(logging.Filter):\n    PATTERN = re.compile('(Bearer\\\\s+)[A-Za-z0-9_\\\\-\\\\.]+')\n\n    def filter(self, record: logging.LogRecord) -> bool:\n        pass",
     "solution": "# Реализуйте logging.Filter для маскирования секретных токенов в логах\nimport io\nimport logging\nimport re\n\nclass SecretMaskingFilter(logging.Filter):\n    PATTERN = re.compile(r\"(Bearer\\s+)[A-Za-z0-9_\\-\\.]+\")\n\n    def filter(self, record: logging.LogRecord) -> bool:\n        msg = record.getMessage()\n        record.msg = self.PATTERN.sub(r\"\\1***REDACTED***\", msg)\n        record.args = ()\n        return True\n\nstream = io.StringIO()\nlogger = logging.getLogger(\"api.security\")\nlogger.setLevel(logging.INFO)\nlogger.handlers.clear()\nlogger.propagate = False\n\nhandler = logging.StreamHandler(stream)\nhandler.addFilter(SecretMaskingFilter())\nlogger.addHandler(handler)\n\nlogger.info(\"Запрос с заголовком Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.secret\")\nresult = stream.getvalue().strip()\nprint(result)\nassert \"eyJhbGci\" not in result and \"Bearer ***REDACTED***\" in result",
-    "hint": "Шаг 1: В SecretMaskingFilter.filter(self, record) примени PATTERN.sub(r'\\1***', ...) к строковому сообщению записи record.getMessage(), обнови record.msg, сбрось record.args = () и верни True. Шаг 2: В глобальной области создай логгер в переменной logger и потоковый обработчик в переменной handler с привязанным SecretMaskingFilter. Шаг 3: Залогируй тестовый Bearer-токен и сохрани маскированную строку из StringIO в переменную result.",
+    "hint": "Шаг 1: Почему в `filter(self, record)` сначала лучше получить готовую строку через `record.getMessage()`, а после изменения `record.msg` обнулить `record.args`?\n\nШаг 2: Какую замену через `self.PATTERN.sub(...)` нужно применить, чтобы сохранить префикс `Bearer ` из первой группы и скрыть сам токен маской `***REDACTED***`?\n\nШаг 3: Какое булево значение должен вернуть метод `filter`, чтобы запись не отбрасывалась, а доходила до обработчика уже очищенной?\n\nШаг 4: Какие четыре глобальные переменные (`stream`, `logger`, `handler`, `result`) нужно собрать для проверки перехваченного вывода через `io.StringIO`?",
     "tests": "import ast as _ast\nassert \"SecretMaskingFilter\" in globals() and isinstance(SecretMaskingFilter, type), \"Класс SecretMaskingFilter должен быть определён\"\n_cl_def_SecretMaskingFilter = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"SecretMaskingFilter\"]\nassert _cl_def_SecretMaskingFilter and not (len(_cl_def_SecretMaskingFilter[0].body) == 1 and isinstance(_cl_def_SecretMaskingFilter[0].body[0], _ast.Pass)), \"Реализуйте тело класса SecretMaskingFilter (сейчас там только pass)\"\nassert hasattr(SecretMaskingFilter, \"filter\"), \"В классе SecretMaskingFilter должен быть метод/свойство filter\"\n_cl_nodes_SecretMaskingFilter_filter = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"SecretMaskingFilter\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"filter\"]\nassert _cl_nodes_SecretMaskingFilter_filter and not (len(_cl_nodes_SecretMaskingFilter_filter[0].body) == 1 and isinstance(_cl_nodes_SecretMaskingFilter_filter[0].body[0], _ast.Pass)), \"Реализуйте метод SecretMaskingFilter.filter()\"\nif \"r\" in globals() and hasattr(r, \"_store\"): r._store.clear()\nif \"r\" in globals() and hasattr(r, \"store\"): r.store.clear()\nstream = io.StringIO()\nlogger = logging.getLogger(\"api.security\")\nlogger.setLevel(logging.INFO)\nlogger.handlers.clear()\nlogger.propagate = False\nhandler = logging.StreamHandler(stream)\nhandler.addFilter(SecretMaskingFilter())\nlogger.addHandler(handler)\nlogger.info(\"Запрос с заголовком Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.secret\")\nresult = stream.getvalue().strip()\nprint(result)\nassert \"eyJhbGci\" not in result and \"Bearer ***REDACTED***\" in result\nassert \"stream\" in globals(), \"Переменная stream должна быть вычислена\"\nassert \"logger\" in globals(), \"Переменная logger должна быть вычислена\"\nassert \"handler\" in globals(), \"Переменная handler должна быть вычислена\"\nassert \"result\" in globals(), \"Переменная result должна быть вычислена\"",
     "code": "# Реализуйте logging.Filter для маскирования секретных токенов в логах\nimport io\nimport logging\nimport re\n\nclass SecretMaskingFilter(logging.Filter):\n    PATTERN = re.compile(r\"(Bearer\\s+)[A-Za-z0-9_\\-\\.]+\")\n\n    def filter(self, record: logging.LogRecord) -> bool:\n        msg = record.getMessage()\n        record.msg = self.PATTERN.sub(r\"\\1***REDACTED***\", msg)\n        record.args = ()\n        return True\n\nstream = io.StringIO()\nlogger = logging.getLogger(\"api.security\")\nlogger.setLevel(logging.INFO)\nlogger.handlers.clear()\nlogger.propagate = False\n\nhandler = logging.StreamHandler(stream)\nhandler.addFilter(SecretMaskingFilter())\nlogger.addHandler(handler)\n\nlogger.info(\"Запрос с заголовком Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.secret\")\nresult = stream.getvalue().strip()\nprint(result)\nassert \"eyJhbGci\" not in result and \"Bearer ***REDACTED***\" in result",
     "skillId": "7.6.3",
@@ -1098,17 +1184,23 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "filter(self, record: logging.LogRecord)",
-        "output": "Ожидаемый результат (bool)"
+        "kind": "var",
+        "setup": "logger.info('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.secret')",
+        "input": "result",
+        "output": "'Authorization: Bearer ***REDACTED***'"
+      },
+      {
+        "kind": "call",
+        "setup": "flt = SecretMaskingFilter()",
+        "input": "flt.filter(record)",
+        "output": "True (запись пропущена дальше с замаскированным токеном)"
       }
     ],
     "socraticSteps": [
-      "Граничные условия: проверьте состояние экземпляра `SecretMaskingFilter` сразу после инициализации и при вызове методов `filter` на пустых или граничных данных.",
-      "Концепция: В SecretMaskingFilter.filter(self, record) примени PATTERN.sub(r'\\1***', ...) к строковому сообщению записи record.getMessage(), обнови record.msg, сбрось record.args = () и верни True.",
-      "Декомпозиция: 1) В глобальной области создай логгер в переменной logger и потоковый обработчик в переменной handler с привязанным SecretMaskingFilter. 2) Залогируй тестовый Bearer-токен и сохрани маскированную строку из StringIO в переменную result.",
-      "Контракт: реализуйте класс `SecretMaskingFilter` с методами `filter`."
+      "Почему в `filter(self, record)` сначала лучше получить готовую строку через `record.getMessage()`, а после изменения `record.msg` обнулить `record.args`?",
+      "Какую замену через `self.PATTERN.sub(...)` нужно применить, чтобы сохранить префикс `Bearer ` из первой группы и скрыть сам токен маской `***REDACTED***`?",
+      "Какое булево значение должен вернуть метод `filter`, чтобы запись не отбрасывалась, а доходила до обработчика уже очищенной?",
+      "Какие четыре глобальные переменные (`stream`, `logger`, `handler`, `result`) нужно собрать для проверки перехваченного вывода через `io.StringIO`?"
     ],
     "noteStepIndex": 3
   },
@@ -1135,6 +1227,19 @@
         "kind": "call",
         "setup": "",
         "input": "validate_commit_message('feat(auth): add jwt refresh token')",
+        "output": "(True, 'OK')"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_commit_message('feat(auth): add jwt.')[0]",
+        "output": "False",
+        "note": "Точка в конце запрещена"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_commit_message('fix: resolve memory leak in worker')",
         "output": "(True, 'OK')"
       }
     ],
@@ -1168,13 +1273,22 @@
         "kind": "call",
         "setup": "",
         "input": "hash_git_blob(b'hello world\\n')",
-        "output": "'3b18e512dba79e4c8300dd08aeb37f8e728b8dad'"
+        "output": "'3b18e512dba79e4c8300dd08aeb37f8e728b8dad'",
+        "note": "Неверный хеш для hello world\\n"
       },
       {
         "kind": "call",
         "setup": "",
         "input": "hash_git_blob(b'')",
-        "output": "'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391'"
+        "output": "'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391'",
+        "note": "Неверный хеш для пустого блоба"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "hash_git_blob(b'test')",
+        "output": "'30d74d258442c7c65512eafab474568dd706c430'",
+        "note": "Неверный хеш для b\"test\""
       }
     ],
     "socraticSteps": [
@@ -1243,16 +1357,23 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "var",
-        "setup": "ours = {'f1': 'v1_ours', 'f2': 'v2_new', 'f3': 'v3'}; theirs = {'f1': 'v1_theirs', 'f2': 'v2', 'f3': 'v3_new'}; res = detect_merge_conflicts(base, ours, theirs)",
-        "input": "res",
+        "kind": "call",
+        "setup": "",
+        "input": "detect_merge_conflicts({'f1': 'v1', 'f2': 'v2', 'f3': 'v3'}, {'f1': 'v1_ours', 'f2': 'v2_new', 'f3': 'v3'}, {'f1': 'v1_theirs', 'f2': 'v2', 'f3': 'v3_new'})",
         "output": "['f1']"
       },
       {
         "kind": "call",
-        "setup": "base = {'f': 'init'}; ours = {'f': 'same'}; theirs = {'f': 'same'}",
+        "setup": "",
+        "input": "detect_merge_conflicts({}, {'new_diff': 'a', 'new_same': 'x'}, {'new_diff': 'b', 'new_same': 'x'})",
+        "output": "['new_diff']"
+      },
+      {
+        "kind": "call",
+        "setup": "base = {'f_del': 'old'}; ours = {}; theirs = {'f_del': 'edited'}",
         "input": "detect_merge_conflicts(base, ours, theirs)",
-        "output": "[]"
+        "output": "['f_del']",
+        "note": "Удаление против изменения должно давать конфликт"
       }
     ],
     "socraticSteps": [
@@ -1293,8 +1414,21 @@
       {
         "kind": "call",
         "setup": "dag = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'c4': ['c1']}",
-        "input": "classify_merge_strategy(dag, 'c3', 'c4')",
-        "output": "'THREE_WAY'"
+        "input": "classify_merge_strategy(dag, 'c3', 'c2')",
+        "output": "'UP_TO_DATE'"
+      },
+      {
+        "kind": "call",
+        "setup": "dag = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'c4': ['c1']}",
+        "input": "classify_merge_strategy(dag, 'c2', 'c3')",
+        "output": "'FAST_FORWARD'"
+      },
+      {
+        "kind": "error",
+        "setup": "dag = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'c4': ['c1']}",
+        "input": "classify_merge_strategy(dag, 'c1', 'c99')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 0
@@ -1370,15 +1504,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "sm = GitStashManager(base)",
+        "setup": "base = {'app.py': 'print(1)', 'config.json': '{}'}; sm = GitStashManager(base); wip1 = {'app.py': 'print(2)', 'config.json': '{}'}",
+        "input": "sm.push(wip1, 'wip 1')",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "base = {'app.py': 'print(1)', 'config.json': '{}'}; sm = GitStashManager(base)",
         "input": "sm.push(base)",
         "output": "0"
       },
       {
-        "kind": "call",
-        "setup": "",
-        "input": "sm.push(wip1, 'wip 1')",
-        "output": "1"
+        "kind": "error",
+        "setup": "base = {'app.py': 'print(1)', 'config.json': '{}'}; sm = GitStashManager(base); sm.drop(0)",
+        "input": "sm.drop(0)",
+        "output": "Исключение IndexError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 2
@@ -1454,9 +1595,22 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "same_c = {'parents': [{'a': '1'}], 'snapshot': {'a': '1'}, 'commit_id': 'c1'}",
+        "input": "advanced_cherry_pick(same_c, {'a': '1'}, allow_empty=True)",
+        "output": "{'a': '1'}"
+      },
+      {
+        "kind": "call",
         "setup": "m_commit = {'parents': [{'a': '1'}, {'a': '2'}], 'snapshot': {'a': '2'}, 'commit_id': 'm1'}",
         "input": "advanced_cherry_pick(m_commit, {'a': '1'}, mainline=1)",
         "output": "{'a': '2'}"
+      },
+      {
+        "kind": "error",
+        "setup": "root = {'parents': [], 'snapshot': {'a': '1'}, 'commit_id': 'c0'}",
+        "input": "advanced_cherry_pick(root, {})",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -1491,8 +1645,21 @@
       {
         "kind": "call",
         "setup": "text = 'intro\\n<<<<<<< HEAD\\ncode_a\\n=======\\ncode_b\\n>>>>>>> feature\\noutro'",
-        "input": "resolve_conflict_markers(text, 'ours', is_rebase=True)",
+        "input": "resolve_conflict_markers(text, 'ours', is_rebase=False)",
+        "output": "'intro\\ncode_a\\noutro'"
+      },
+      {
+        "kind": "call",
+        "setup": "text = 'intro\\n<<<<<<< HEAD\\ncode_a\\n=======\\ncode_b\\n>>>>>>> feature\\noutro'",
+        "input": "resolve_conflict_markers(text, 'theirs', is_rebase=False)",
         "output": "'intro\\ncode_b\\noutro'"
+      },
+      {
+        "kind": "error",
+        "setup": "bad_text = 'intro\\n<<<<<<< HEAD\\ncode_a\\n=======\\ncode_b'",
+        "input": "resolve_conflict_markers(bad_text, 'ours')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 2
@@ -1527,8 +1694,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(git_blame(h))",
-        "output": "4"
+        "input": "git_blame([])",
+        "output": "[]"
       }
     ],
     "noteStepIndex": 0
@@ -1562,9 +1729,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "dag_linear = {'c1': [], 'c2': ['c1'], 'c3': ['c2'], 'c4': ['c1']}",
+        "input": "find_merge_bases(dag_linear, 'c3', 'c4')",
+        "output": "['c1']"
+      },
+      {
+        "kind": "call",
+        "setup": "dag_disjoint = {'t1': [], 't2': []}",
+        "input": "find_merge_bases(dag_disjoint, 't1', 't2')",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
         "setup": "dag_criss_cross = {'c1': [], 'c2': ['c1'], 'c3': ['c1'], 'c4': ['c2', 'c3'], 'c5': ['c2', 'c3']}",
-        "input": "find_merge_bases(dag_criss_cross, 'c2', 'c4')",
-        "output": "['c2']"
+        "input": "find_merge_bases(dag_criss_cross, 'c4', 'c5')",
+        "output": "['c2', 'c3']"
       }
     ],
     "noteStepIndex": 4
@@ -1597,10 +1776,10 @@
     "solution": "def compute_status_matrix(head_snap: dict[str, str], index_snap: dict[str, str], worktree_snap: dict[str, str]) -> dict[str, str]:\n    all_paths = set(head_snap.keys()) | set(index_snap.keys()) | set(worktree_snap.keys())\n    result = {}\n\n    for path in all_paths:\n        in_head = path in head_snap\n        in_idx = path in index_snap\n        in_work = path in worktree_snap\n\n        if not in_head and not in_idx and in_work:\n            result[path] = '??'\n            continue\n\n        # X: Index relative to HEAD\n        if not in_head and in_idx:\n            x = 'A'\n        elif in_head and not in_idx:\n            x = 'D'\n        elif in_head and in_idx and head_snap[path] != index_snap[path]:\n            x = 'M'\n        else:\n            x = ' '\n\n        # Y: Worktree relative to Index\n        if in_idx and not in_work:\n            y = 'D'\n        elif in_idx and in_work and index_snap[path] != worktree_snap[path]:\n            y = 'M'\n        elif not in_idx and in_work:\n            # Файл был удален из индекса, но остался на диске\n            y = '?'\n        else:\n            y = ' '\n\n        if x != ' ' or y != ' ':\n            result[path] = f'{x}{y}'\n\n    return result\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "head = {'a.py': '1', 'b.py': '1', 'c.py': '1', 'd.py': '1'}; index = {'a.py': '1', 'b.py': '2', 'c.py': '1', 'new.py': 'hello'}; work = {'a.py': '1', 'b.py': '3', 'c.py': '2', 'new.py': 'hello', 'untracked.py': 'test'}",
-        "input": "compute_status_matrix(head, index, work)['b.py']",
-        "output": "'MM'"
+        "kind": "var",
+        "setup": "work_deleted = {'a.py': '1'}; status2 = compute_status_matrix({'a.py': '1', 'x.py': '1'}, {'a.py': '1', 'x.py': '1'}, work_deleted)",
+        "input": "status2['x.py']",
+        "output": "' D'"
       }
     ],
     "noteStepIndex": 0
@@ -1675,10 +1854,10 @@
     "solution": "def audit_python_project_structure(file_paths: list[str], module_imports: dict[str, list[str]]) -> dict:\n    errors = []\n    cycles = []\n\n    # 1. Layout checks\n    has_src = any(p.startswith('src/') for p in file_paths)\n    if not has_src:\n        errors.append('Missing src/ layout directory')\n\n    # Check for tests inside src\n    if any('src/' in p and '/tests/' in p for p in file_paths):\n        errors.append('tests directory must not be nested in src')\n\n    # Packages under src must have __init__.py\n    src_dirs = set()\n    for p in file_paths:\n        if p.startswith('src/'):\n            parts = p.split('/')\n            if len(parts) > 2 and p.endswith('.py'):\n                dir_path = '/'.join(parts[:-1])\n                src_dirs.add(dir_path)\n\n    for d in src_dirs:\n        init_path = f'{d}/__init__.py'\n        if init_path not in file_paths:\n            errors.append(f'Missing __init__.py in {d}')\n\n    # 2. Cycle detection via 3-color DFS\n    color = {}\n    parent_map = {}\n    for node in module_imports:\n        color[node] = 'WHITE'\n\n    def dfs(u, path):\n        color[u] = 'GRAY'\n        for v in module_imports.get(u, []):\n            if v not in color:\n                color[v] = 'WHITE'\n            if color[v] == 'GRAY':\n                # Cycle detected\n                cycle_nodes = path[path.index(v):] + [v]\n                cycles.append(' -> '.join(cycle_nodes))\n            elif color[v] == 'WHITE':\n                dfs(v, path + [v])\n        color[u] = 'BLACK'\n\n    for node in list(module_imports.keys()):\n        if color[node] == 'WHITE':\n            dfs(node, [node])\n\n    errors.sort()\n    cycles.sort()\n    return {\n        'is_valid': len(errors) == 0 and len(cycles) == 0,\n        'errors': errors,\n        'cycles': cycles\n    }\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "files_good = ['src/app/__init__.py', 'src/app/main.py', 'tests/test_main.py']; imports_good = {'app.main': ['app.utils'], 'app.utils': []}",
-        "input": "audit_python_project_structure(files_good, imports_good)['is_valid']",
-        "output": "True"
+        "kind": "var",
+        "setup": "files_bad1 = ['main.py', 'tests/test_main.py']; res_bad1 = audit_python_project_structure(files_bad1, {})",
+        "input": "res_bad1['is_valid']",
+        "output": "False"
       }
     ],
     "noteStepIndex": 3
@@ -1753,10 +1932,10 @@
     "solution": "def validate_pr_merge_gate(pr_data: dict) -> dict:\n    reasons = []\n    author = pr_data.get('author', '')\n    head_sha = pr_data.get('head_sha', '')\n    min_approvals = pr_data.get('min_approvals', 1)\n\n    # Последний отзыв от каждого ревьюера\n    last_reviews = {}\n    for rev in pr_data.get('reviews', []):\n        reviewer = rev.get('reviewer')\n        if reviewer == author:\n            continue\n        last_reviews[reviewer] = rev\n\n    valid_approvals = []\n    blockers = []\n    for reviewer, rev in sorted(last_reviews.items()):\n        state = rev.get('state')\n        c_sha = rev.get('commit_sha')\n        if state == 'CHANGES_REQUESTED' and c_sha == head_sha:\n            blockers.append(reviewer)\n        elif state == 'APPROVED' and c_sha == head_sha:\n            valid_approvals.append(reviewer)\n\n    if blockers:\n        reasons.append(f'Changes requested by: {\", \".join(blockers)}')\n\n    if len(valid_approvals) < min_approvals:\n        reasons.append(f'Insufficient approvals: got {len(valid_approvals)}, required {min_approvals}')\n\n    # CI Checks\n    required_checks = set(pr_data.get('required_ci_checks', []))\n    completed_success = set()\n    for check in pr_data.get('ci_checks', []):\n        if check.get('status') == 'completed' and check.get('conclusion') == 'success':\n            completed_success.add(check.get('name'))\n\n    missing_ci = sorted(list(required_checks - completed_success))\n    if missing_ci:\n        reasons.append(f'Missing or failed required CI checks: {\", \".join(missing_ci)}')\n\n    reasons.sort()\n    return {\n        'can_merge': len(reasons) == 0,\n        'reasons': reasons,\n        'valid_approvals': sorted(valid_approvals)\n    }\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "validate_pr_merge_gate(pr_ok)['can_merge']",
-        "output": "True"
+        "kind": "var",
+        "setup": "res_ok = validate_pr_merge_gate(pr_ok)",
+        "input": "res_ok['valid_approvals']",
+        "output": "['bob', 'charlie']"
       }
     ],
     "noteStepIndex": 2
@@ -1833,8 +2012,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(scan_diff_for_secrets(diff, entropy_threshold=3.5))",
-        "output": "2"
+        "input": "scan_diff_for_secrets('')",
+        "output": "[]"
       }
     ],
     "noteStepIndex": 4
@@ -1868,9 +2047,15 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "l1 = {'data/file.txt': 'v1'}; l2 = {'data/.wh.file.txt': ''}; up = {'data/file.txt': 'v3'}",
+        "input": "assemble_overlayfs([l1, l2], up)",
+        "output": "{'data/file.txt': 'v3'}"
+      },
+      {
+        "kind": "call",
         "setup": "",
-        "input": "assemble_overlayfs([{'a': '1'}], {})",
-        "output": "{'a': '1'}"
+        "input": "assemble_overlayfs([{'a': '1', 'b': '2'}], {'.wh.a': ''})",
+        "output": "{'b': '2'}"
       }
     ],
     "noteStepIndex": 3
@@ -1904,13 +2089,19 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "c1 = ContainerCowFS(base); c2 = ContainerCowFS(base)",
+        "setup": "base = [{'app/main.py': 'v1', 'etc/hosts': '127.0.0.1'}, {'app/config.json': '{\"db\": 1}'}]; c1 = ContainerCowFS(base)",
         "input": "c1.read('app/main.py')",
         "output": "'v1'"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "c1 = ContainerCowFS(base); c1.write('app/main.py', 'v2_custom'); c1.write('tmp/test.log', 'created')",
+        "input": "c1.delete('non_existing')",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "base = [{'app/main.py': 'v1', 'etc/hosts': '127.0.0.1'}, {'app/config.json': '{\"db\": 1}'}]; c2 = ContainerCowFS(base)",
         "input": "c2.read('app/main.py')",
         "output": "'v1'"
       }
@@ -1946,9 +2137,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "ctx1 = {'requirements.txt': 'fastapi==0.100.0', 'app.py': 'print(1)'}; store = {}",
-        "input": "len(simulate_build_cache(inst, ctx1, store))",
+        "setup": "ctx1 = {'requirements.txt': 'fastapi==0.100.0', 'app.py': 'print(1)'}; store = {}; res1 = simulate_build_cache(inst, ctx1, store)",
+        "input": "len(res1)",
         "output": "5"
+      },
+      {
+        "kind": "var",
+        "setup": "store = {}; ctx2 = {'requirements.txt': 'fastapi==0.100.0', 'app.py': 'print(2)'}; res3 = simulate_build_cache(inst, ctx2, store)",
+        "input": "[r['cached'] for r in res3]",
+        "output": "[True, True, True, True, False]"
+      },
+      {
+        "kind": "error",
+        "setup": "store = {}",
+        "input": "simulate_build_cache([{'cmd': 'COPY', 'arg': 'missing.txt'}], {}, store)",
+        "output": "Исключение FileNotFoundError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -1983,8 +2187,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "optimize_dockerfile_stages(raw_instructions)[0]['cmd']",
-        "output": "'FROM'"
+        "input": "len(optimize_dockerfile_stages([{'cmd': 'FROM', 'arg': 'alpine', 'category': 'BASE'}]))",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "optimize_dockerfile_stages([])",
+        "output": "[]"
       }
     ],
     "noteStepIndex": 1
@@ -2019,8 +2229,15 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(schedule_compose_startup(svc))",
-        "output": "3"
+        "input": "schedule_compose_startup({})",
+        "output": "[]"
+      },
+      {
+        "kind": "error",
+        "setup": "bad_svc = {'web': {'depends_on': ['missing_db']}}",
+        "input": "schedule_compose_startup(bad_svc)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -2055,8 +2272,21 @@
       {
         "kind": "call",
         "setup": "env = {'PORT': '8080', 'EMPTY': '', 'USER': 'app'}",
+        "input": "interpolate_compose_env('http://localhost:${PORT}/api', env)",
+        "output": "'http://localhost:8080/api'"
+      },
+      {
+        "kind": "call",
+        "setup": "env = {'PORT': '8080', 'EMPTY': '', 'USER': 'app'}",
         "input": "interpolate_compose_env('user: $USER', env)",
         "output": "'user: app'"
+      },
+      {
+        "kind": "error",
+        "setup": "env = {'PORT': '8080', 'EMPTY': '', 'USER': 'app'}",
+        "input": "interpolate_compose_env('fail=${EMPTY:?Empty not allowed}', env)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -2089,10 +2319,23 @@
     "solution": "def parse_docker_run_args(args: list[str]) -> dict:\n    import re\n\n    def parse_memory(val: str) -> int:\n        val = val.strip().lower()\n        units = {'b': 1, 'k': 1024, 'm': 1024**2, 'g': 1024**3}\n        unit = 'b'\n        num_str = val\n        if val and val[-1] in units:\n            unit = val[-1]\n            num_str = val[:-1]\n        try:\n            num = float(num_str)\n            if num <= 0:\n                raise ValueError()\n            return int(num * units[unit])\n        except Exception:\n            raise ValueError(f\"Invalid memory value: {val}\")\n\n    def parse_port(spec: str) -> dict:\n        spec = spec.strip()\n        protocol = 'tcp'\n        if '/' in spec:\n            spec, protocol = spec.rsplit('/', 1)\n            protocol = protocol.lower()\n            if protocol not in ('tcp', 'udp'):\n                raise ValueError(\"Invalid protocol\")\n\n        parts = spec.split(':')\n        host_ip = '0.0.0.0'\n        host_port = None\n\n        if len(parts) == 1:\n            c_port = int(parts[0])\n        elif len(parts) == 2:\n            host_port = int(parts[0])\n            c_port = int(parts[1])\n        elif len(parts) == 3:\n            host_ip = parts[0] or '0.0.0.0'\n            host_port = int(parts[1])\n            c_port = int(parts[2])\n        else:\n            raise ValueError(\"Invalid port spec\")\n\n        for p in (host_port, c_port):\n            if p is not None and not (1 <= p <= 65535):\n                raise ValueError(f\"Port {p} out of range 1..65535\")\n\n        return {\n            'host_ip': host_ip,\n            'host_port': host_port,\n            'container_port': c_port,\n            'protocol': protocol\n        }\n\n    mem = None\n    cpus = None\n    ports = []\n\n    tokens = []\n    for a in args:\n        if a.startswith('--memory=') or a.startswith('-m='):\n            k, v = a.split('=', 1)\n            tokens.extend([k, v])\n        elif a.startswith('--cpus='):\n            k, v = a.split('=', 1)\n            tokens.extend([k, v])\n        elif a.startswith('-p=') or a.startswith('--publish='):\n            k, v = a.split('=', 1)\n            tokens.extend([k, v])\n        else:\n            tokens.append(a)\n\n    i = 0\n    while i < len(tokens):\n        tok = tokens[i]\n        if tok in ('-m', '--memory'):\n            i += 1\n            if i >= len(tokens):\n                raise ValueError(\"Missing memory value\")\n            mem = parse_memory(tokens[i])\n        elif tok == '--cpus':\n            i += 1\n            if i >= len(tokens):\n                raise ValueError(\"Missing cpus value\")\n            c = float(tokens[i])\n            if c <= 0:\n                raise ValueError(\"CPUs must be > 0\")\n            cpus = c\n        elif tok in ('-p', '--publish'):\n            i += 1\n            if i >= len(tokens):\n                raise ValueError(\"Missing port value\")\n            ports.append(parse_port(tokens[i]))\n        i += 1\n\n    return {\n        'memory_bytes': mem,\n        'cpus': cpus,\n        'ports': ports\n    }\n",
     "examples": [
       {
+        "kind": "var",
+        "setup": "cli1 = ['-m', '512m', '--cpus', '1.5', '-p', '8080:80', '-p', '127.0.0.1:53:53/udp']; res1 = parse_docker_run_args(cli1)",
+        "input": "res1['memory_bytes']",
+        "output": "512 * 1024 * 1024"
+      },
+      {
         "kind": "call",
         "setup": "",
         "input": "parse_docker_run_args([])",
         "output": "{'memory_bytes': None, 'cpus': None, 'ports': []}"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "parse_docker_run_args(['-p', '70000:80'])",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -2127,8 +2370,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "simulate_cgroups_runtime(procs, memory_limit_mb=500, cpu_quota_us=100000)['killed_pids']",
-        "output": "[11]"
+        "input": "simulate_cgroups_runtime([], 500, 100000)['final_rss_mb']",
+        "output": "0"
       }
     ],
     "noteStepIndex": 1
@@ -2161,10 +2404,10 @@
     "solution": "def analyze_build_context(file_tree: dict[str, int], dockerignore_rules: list[str], top_k: int = 3) -> dict:\n    import fnmatch\n\n    total_files = len(file_tree)\n    total_bytes = sum(file_tree.values())\n\n    cleaned_rules = []\n    for r in dockerignore_rules:\n        r_str = r.strip()\n        if not r_str or r_str.startswith('#'):\n            continue\n        cleaned_rules.append(r_str)\n\n    def is_ignored(path: str) -> bool:\n        norm_path = path.replace('\\\\', '/').strip('/')\n        ignored = False\n\n        for rule in cleaned_rules:\n            is_negation = rule.startswith('!')\n            pat = rule[1:] if is_negation else rule\n            pat = pat.replace('\\\\', '/').strip()\n\n            matched = False\n            # Directory match\n            if pat.endswith('/'):\n                dir_pat = pat.rstrip('/')\n                if norm_path.startswith(dir_pat + '/') or norm_path == dir_pat:\n                    matched = True\n            else:\n                # Direct match or any component match\n                if fnmatch.fnmatch(norm_path, pat) or fnmatch.fnmatch(norm_path, f\"*/{pat}\"):\n                    matched = True\n                elif norm_path.startswith(pat + '/'):\n                    matched = True\n                else:\n                    # Match filename\n                    fname = norm_path.split('/')[-1]\n                    if fnmatch.fnmatch(fname, pat):\n                        matched = True\n\n            if matched:\n                ignored = not is_negation\n\n        return ignored\n\n    included = []\n    for p, sz in file_tree.items():\n        if not is_ignored(p):\n            included.append((p.replace('\\\\', '/').strip('/'), sz))\n\n    included.sort(key=lambda x: x[0])\n    inc_paths = [x[0] for x in included]\n    inc_bytes = sum(x[1] for x in included)\n\n    # Top heavy\n    top_heavy = sorted(included, key=lambda x: (-x[1], x[0]))[:top_k]\n    top_heavy_list = [{'path': p, 'size': sz} for p, sz in top_heavy]\n\n    return {\n        'total_files_count': total_files,\n        'total_initial_bytes': total_bytes,\n        'included_files': inc_paths,\n        'included_bytes': inc_bytes,\n        'bytes_saved': total_bytes - inc_bytes,\n        'top_heavy_files': top_heavy_list\n    }\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "rules = ['# Version control', '.git', 'venv/', '*.env', '!secrets.env.example']",
-        "input": "len(analyze_build_context(tree, rules, top_k=2)['top_heavy_files'])",
-        "output": "2"
+        "kind": "var",
+        "setup": "rules = ['# Version control', '.git', 'venv/', '*.env', '!secrets.env.example']; empty = analyze_build_context({}, rules)",
+        "input": "empty['included_files']",
+        "output": "[]"
       }
     ],
     "noteStepIndex": 4
@@ -2199,8 +2442,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "analyze_multistage_dag(pipeline)['pruned_stages']",
-        "output": "[2]"
+        "input": "analyze_multistage_dag([])",
+        "output": "{'executed_stages': [], 'pruned_stages': [], 'final_image_size_mb': 0}"
       }
     ],
     "noteStepIndex": 1
@@ -2269,10 +2512,22 @@
     "solution": "def parse_image_reference(image_str: str) -> dict:\n    s = image_str.strip()\n\n    # 1. Digest\n    digest = None\n    if '@' in s:\n        s, digest = s.split('@', 1)\n\n    # 2. Tag\n    tag = None\n    # We must be careful: port in domain might contain ':'\n    # Tag only appears in the last path component\n    parts = s.split('/')\n    last_part = parts[-1]\n    if ':' in last_part:\n        repo_last, tag = last_part.rsplit(':', 1)\n        parts[-1] = repo_last\n        s = '/'.join(parts)\n\n    # 3. Domain vs Repository\n    domain = 'docker.io'\n    if len(parts) > 1:\n        first = parts[0]\n        if '.' in first or ':' in first or first == 'localhost':\n            domain = first\n            parts = parts[1:]\n\n    repo = '/'.join(parts)\n    if domain == 'docker.io' and '/' not in repo:\n        repo = f\"library/{repo}\"\n\n    if tag is None and digest is None:\n        tag = 'latest'\n\n    # Build canonical\n    canonical = f\"{domain}/{repo}\"\n    if tag is not None:\n        canonical += f\":{tag}\"\n    if digest is not None:\n        canonical += f\"@{digest}\"\n\n    return {\n        'domain': domain,\n        'repository': repo,\n        'tag': tag,\n        'digest': digest,\n        'canonical': canonical\n    }\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "parse_image_reference('bitnami/postgresql')['tag']",
-        "output": "'latest'"
+        "kind": "var",
+        "setup": "res1 = parse_image_reference('python:3.11-slim')",
+        "input": "res1['domain']",
+        "output": "'docker.io'"
+      },
+      {
+        "kind": "var",
+        "setup": "res1 = parse_image_reference('python:3.11-slim')",
+        "input": "res1['digest']",
+        "output": "None"
+      },
+      {
+        "kind": "var",
+        "setup": "res1 = parse_image_reference('python:3.11-slim')",
+        "input": "res1['repository']",
+        "output": "'library/python'"
       }
     ],
     "noteStepIndex": 3
@@ -2307,8 +2562,8 @@
       {
         "kind": "call",
         "setup": "allowed = ['ghcr.io/company', 'cr.yandex/corp']",
-        "input": "len(audit_production_images(test_images, allowed)['valid_images'])",
-        "output": "2"
+        "input": "audit_production_images([], allowed)",
+        "output": "{'valid_images': [], 'violations': []}"
       }
     ],
     "noteStepIndex": 1
@@ -2343,8 +2598,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "resolve_docker_dns('web', 'postgres', topo)",
-        "output": "['172.20.0.4']"
+        "input": "resolve_docker_dns('legacy_app', 'legacy_db', topo)",
+        "output": "[]"
       }
     ],
     "noteStepIndex": 1
@@ -2377,14 +2632,14 @@
     "solution": "import ipaddress\n\nclass DockerIpamAllocator:\n    def __init__(self, parent_pool_cidr: str):\n        self.parent_net = ipaddress.ip_network(parent_pool_cidr, strict=True)\n        self.allocated = []\n\n    def is_overlapping(self, cidr: str) -> bool:\n        target = ipaddress.ip_network(cidr, strict=False)\n        return any(target.overlaps(net) for net in self.allocated)\n\n    def allocate_subnet(self, prefix_len: int) -> dict:\n        if prefix_len < self.parent_net.prefixlen:\n            raise ValueError(f\"Requested prefix /{prefix_len} cannot fit in parent /{self.parent_net.prefixlen}\")\n\n        for candidate in self.parent_net.subnets(new_prefix=prefix_len):\n            if not any(candidate.overlaps(active) for active in self.allocated):\n                self.allocated.append(candidate)\n                self.allocated.sort(key=lambda n: n.network_address)\n\n                if candidate.num_addresses <= 2:\n                    usable = 0\n                    gw = str(candidate.network_address)\n                else:\n                    usable = candidate.num_addresses - 2\n                    gw = str(candidate.network_address + 1)\n\n                return {\n                    'subnet': str(candidate),\n                    'gateway': gw,\n                    'broadcast': str(candidate.broadcast_address),\n                    'usable_hosts_count': usable\n                }\n\n        raise ValueError(\"Pool exhausted\")\n\n    def release_subnet(self, subnet_cidr: str) -> bool:\n        target = ipaddress.ip_network(subnet_cidr, strict=False)\n        for i, net in enumerate(self.allocated):\n            if net == target:\n                self.allocated.pop(i)\n                return True\n        return False\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "alloc = DockerIpamAllocator('172.20.0.0/22')",
-        "input": "alloc.is_overlapping('172.20.0.128/25')",
-        "output": "True"
+        "kind": "var",
+        "setup": "alloc = DockerIpamAllocator('172.20.0.0/22'); s1 = alloc.allocate_subnet(24)",
+        "input": "s1['subnet']",
+        "output": "'172.20.0.0/24'"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "alloc = DockerIpamAllocator('172.20.0.0/22')",
         "input": "alloc.is_overlapping('172.20.1.0/24')",
         "output": "False"
       }
@@ -2420,8 +2675,8 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "",
-        "input": "schedule_kube_pod(pod_tol, nodes)",
+        "setup": "pod = {'cpu_request_m': 1000, 'memory_request_mib': 2000, 'node_selector': {'tier': 'app'}, 'tolerations': []}",
+        "input": "schedule_kube_pod(pod, nodes)",
         "output": "'node-3'"
       }
     ],
@@ -2457,8 +2712,21 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "simulate_rolling_update(4, '25%', '25%')[-1]",
-        "output": "{'old': 0, 'new': 4}"
+        "input": "simulate_rolling_update(0, 1, 1)",
+        "output": "[{'old': 0, 'new': 0}]"
+      },
+      {
+        "kind": "var",
+        "setup": "history = simulate_rolling_update(4, '25%', '25%')",
+        "input": "history[0]",
+        "output": "{'old': 4, 'new': 0}"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "simulate_rolling_update(5, 0, 0)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 3
@@ -2643,8 +2911,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "schedule_dag_pipeline(dag, max_runners=2)['makespan']",
-        "output": "12"
+        "input": "schedule_dag_pipeline({}, max_runners=4)",
+        "output": "{'makespan': 0, 'critical_path': 0, 'schedule': {}}"
       }
     ],
     "noteStepIndex": 1
@@ -2787,8 +3055,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "len(expand_matrix(cfg2))",
-        "output": "2"
+        "input": "expand_matrix({'include': [{'env': 'staging'}, {'env': 'prod'}]})",
+        "output": "[{'env': 'staging'}, {'env': 'prod'}]"
       }
     ],
     "noteStepIndex": 3
@@ -2825,6 +3093,19 @@
         "setup": "",
         "input": "should_trigger_workflow(['app.py'])",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "should_trigger_workflow([], paths=['src/**'])",
+        "output": "False"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "should_trigger_workflow(['a.py'], paths=['*.py'], paths_ignore=['docs/**'])",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 2
@@ -2894,15 +3175,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "signer = DualKeySigner('k1', 'secret-alpha-111')",
+        "setup": "signer = DualKeySigner('k1', 'secret-alpha-111'); t1 = signer.sign('user:42')",
         "input": "signer.verify('user:42', t1, now=10)",
         "output": "True"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "signer = DualKeySigner('k1', 'secret-alpha-111'); t1 = signer.sign('user:42')",
         "input": "signer.verify('user:99', t1, now=10)",
         "output": "False"
+      },
+      {
+        "kind": "error",
+        "setup": "signer = DualKeySigner('k1', 'secret-alpha-111'); signer.rotate('k2', 'secret-beta-222', grace_until=100); signer.revoke('k1')",
+        "input": "signer.revoke('k2')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -2933,7 +3221,20 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
     "solution": "def octal_to_symbolic(mode: int) -> str:\n    if not isinstance(mode, int) or mode < 0 or mode > 0o777:\n        raise ValueError(f'Invalid mode: {mode}')\n    out = []\n    for shift in (6, 3, 0):\n        triad = (mode >> shift) & 0o7\n        out.append('r' if triad & 4 else '-')\n        out.append('w' if triad & 2 else '-')\n        out.append('x' if triad & 1 else '-')\n    return ''.join(out)",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "octal_to_symbolic(493)",
+        "output": "'rwxr-xr-x'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "octal_to_symbolic(384)",
+        "output": "'rw-------'"
+      }
+    ],
     "noteStepIndex": 3
   },
   {
@@ -2962,7 +3263,21 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
     "solution": "def symbolic_to_octal(perm: str) -> int:\n    if not isinstance(perm, str) or len(perm) != 9:\n        raise ValueError(f'Invalid symbolic perm: {perm!r}')\n    mode = 0\n    expected = ('r', 'w', 'x')\n    weights = (4, 2, 1)\n    for group_idx in range(3):\n        triad = 0\n        for pos in range(3):\n            ch = perm[group_idx * 3 + pos]\n            if ch == expected[pos]:\n                triad |= weights[pos]\n            elif ch != '-':\n                raise ValueError(f'Unexpected char {ch!r} at pos {group_idx * 3 + pos}')\n        mode = (mode << 3) | triad\n    return mode",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "symbolic_to_octal('rw-r-----')",
+        "output": "416"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "symbolic_to_octal('rwxrwxrwa')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
+      }
+    ],
     "noteStepIndex": 3
   },
   {
@@ -2991,7 +3306,20 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
     "solution": "def apply_umask(base_mode: int, umask: int) -> int:\n    return base_mode & (~umask) & 0o777",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "apply_umask(438, 18)",
+        "output": "420"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "apply_umask(438, 73)",
+        "output": "438"
+      }
+    ],
     "noteStepIndex": 3
   },
   {
@@ -3020,7 +3348,26 @@
     "explanation": "Права в Linux кодируются тремя 3-битными триадами (owner/group/other), а umask сбрасывает биты через побитовое И с инверсией. Ядро проверяет строго первую подходящую категорию без перехода к следующей, поэтому владелец с правами 0o077 получит EACCES.",
     "code": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
     "solution": "def check_access(file_meta: dict, user: dict, action: str) -> bool:\n    bit_map = {'r': 4, 'w': 2, 'x': 1}\n    if action not in bit_map:\n        raise ValueError(f'Unknown action: {action}')\n    mode = file_meta['mode'] & 0o777\n\n    if user['uid'] == 0:\n        if action == 'x':\n            return bool(mode & 0o111)\n        return True\n\n    if user['uid'] == file_meta['uid']:\n        triad = (mode >> 6) & 0o7\n    elif file_meta['gid'] == user['gid'] or file_meta['gid'] in user.get('groups', ()):\n        triad = (mode >> 3) & 0o7\n    else:\n        triad = mode & 0o7\n\n    return bool(triad & bit_map[action])",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "colleague = {'uid': 1001, 'gid': 200, 'groups': {100, 300}}",
+        "input": "check_access({'uid': 1000, 'gid': 100, 'mode': 416}, colleague, 'r')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "locked_owner = {'uid': 1000, 'gid': 100, 'mode': 63}; owner = {'uid': 1000, 'gid': 100, 'groups': {100}}",
+        "input": "check_access(locked_owner, owner, 'r')",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "root = {'uid': 0, 'gid': 0, 'groups': {0}}",
+        "input": "check_access({'uid': 1000, 'gid': 100, 'mode': 0}, root, 'w')",
+        "output": "True"
+      }
+    ],
     "noteStepIndex": 3
   },
   {
@@ -3053,8 +3400,21 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "resolve_safe_path('/srv/app', 'a/b/../c/')",
-        "output": "'/srv/app/a/c'"
+        "input": "resolve_safe_path('/srv/app', 'static/css/style.css')",
+        "output": "'/srv/app/static/css/style.css'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "resolve_safe_path('/srv/app', '')",
+        "output": "'/srv/app'"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "resolve_safe_path('/srv/app', '../etc/passwd')",
+        "output": "Исключение PermissionError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -3089,8 +3449,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "tail_stream(counting_gen(), 2)",
-        "output": "['98', '99']"
+        "input": "tail_stream(iter([]), 4)",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "gen1 = (f'line_{i}' for i in range(10))",
+        "input": "tail_stream(gen1, 3)",
+        "output": "['line_7', 'line_8', 'line_9']"
       }
     ],
     "noteStepIndex": 3
@@ -3160,9 +3526,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "policy_on_failure = {'restart': 'on-failure', 'interval_sec': 10, 'burst_limit': 2}; events_crash = [{'timestamp': 1, 'exit_code': 1}, {'timestamp': 4, 'exit_code': 1}, {'timestamp': 7, 'exit_code': 1}]",
-        "input": "simulate_systemd_restart(policy_on_failure, events_crash)",
-        "output": "{'status': 'failed', 'restarts_count': 2, 'failed_at': 7}"
+        "setup": "policy_on_failure = {'restart': 'on-failure', 'interval_sec': 10, 'burst_limit': 2}; events_clean = [{'timestamp': 1, 'exit_code': 0}]",
+        "input": "simulate_systemd_restart(policy_on_failure, events_clean)",
+        "output": "{'status': 'stopped', 'restarts_count': 0, 'failed_at': None}"
+      },
+      {
+        "kind": "call",
+        "setup": "policy_no = {'restart': 'no', 'interval_sec': 10, 'burst_limit': 2}",
+        "input": "simulate_systemd_restart(policy_no, [{'timestamp': 1, 'exit_code': 1}])",
+        "output": "{'status': 'stopped', 'restarts_count': 0, 'failed_at': None}"
       }
     ],
     "noteStepIndex": 1
@@ -3197,8 +3569,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "simulate_pipeline(cmds_multi_err)['final_stdout']",
-        "output": "['ok2']"
+        "input": "simulate_pipeline([])",
+        "output": "{'final_stdout': [], 'captured_stderr': []}"
       }
     ],
     "noteStepIndex": 1
@@ -3230,6 +3602,18 @@
     "code": "def evaluate_pipeline_exit(exit_codes: list[int], pipefail_enabled: bool) -> int:\n    if not exit_codes:\n        return 0\n    if not pipefail_enabled:\n        return exit_codes[-1]\n    for code in reversed(exit_codes):\n        if code != 0:\n            return code\n    return 0\n",
     "solution": "def evaluate_pipeline_exit(exit_codes: list[int], pipefail_enabled: bool) -> int:\n    if not exit_codes:\n        return 0\n    if not pipefail_enabled:\n        return exit_codes[-1]\n    for code in reversed(exit_codes):\n        if code != 0:\n            return code\n    return 0\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "evaluate_pipeline_exit([0, 1], pipefail_enabled=False)",
+        "output": "1"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "evaluate_pipeline_exit([1, 0], pipefail_enabled=False)",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3267,10 +3651,11 @@
     "solution": "import fnmatch\n\ndef resolve_ssh_config(config_text: str, target_alias: str) -> dict:\n    # Парсинг секций Host\n    sections = []\n    current_patterns = []\n    current_params = {}\n\n    for line in config_text.splitlines():\n        line = line.strip()\n        if not line or line.startswith('#'):\n            continue\n        parts = line.split(None, 1)\n        key = parts[0]\n        val = parts[1] if len(parts) > 1 else ''\n\n        if key.lower() == 'host':\n            if current_patterns:\n                sections.append((current_patterns, current_params))\n            current_patterns = val.split()\n            current_params = {}\n        else:\n            if key not in current_params:\n                current_params[key] = val\n\n    if current_patterns:\n        sections.append((current_patterns, current_params))\n\n    def get_host_params(alias: str) -> dict:\n        merged = {}\n        for patterns, params in sections:\n            if any(fnmatch.fnmatch(alias, pat) for pat in patterns):\n                for k, v in params.items():\n                    if k not in merged:\n                        merged[k] = v\n        return merged\n\n    # Резолв цепочки ProxyJump\n    visited = set()\n    curr = target_alias\n    chain = []\n\n    while curr:\n        if curr in visited:\n            raise ValueError('Cyclic ProxyJump detected')\n        visited.add(curr)\n        chain.append(curr)\n        p = get_host_params(curr)\n        curr = p.get('ProxyJump')\n\n    chain.reverse()\n    target_params = get_host_params(target_alias)\n    if 'Port' in target_params:\n        try:\n            target_params['Port'] = int(target_params['Port'])\n        except ValueError:\n            pass\n    else:\n        target_params['Port'] = 22\n\n    if 'HostName' not in target_params:\n        target_params['HostName'] = target_alias\n\n    target_params['jump_chain'] = chain\n    return target_params\n",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "resolve_ssh_config(cfg, 'bastion')['Port']",
-        "output": "2222"
+        "kind": "error",
+        "setup": "cyclic_cfg = '\\nHost node-a\\n    ProxyJump node-b\\nHost node-b\\n    ProxyJump node-a\\n'",
+        "input": "resolve_ssh_config(cyclic_cfg, 'node-a')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "noteStepIndex": 1
@@ -3301,7 +3686,26 @@
     "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
     "code": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
     "solution": "def validate_ssh_key_permissions(octal_mode: int) -> bool:\n    # Допустимы строго 0o400 (r--------) и 0o600 (rw-------)\n    if octal_mode not in (0o400, 0o600):\n        return False\n    return True",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_ssh_key_permissions(384)",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_ssh_key_permissions(420)",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_ssh_key_permissions(256)",
+        "output": "True"
+      }
+    ],
     "noteStepIndex": 3
   },
   {
@@ -3330,7 +3734,27 @@
     "explanation": "Клиент OpenSSH блокирует использование ключей с правами group/other (0644), предотвращая компрометацию данных соседними процессами на многопользовательском сервере. Локальный проброс портов ниже 1024 требует прав root, защищая стандартные сервисы от захвата непривилегированными аккаунтами.",
     "code": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
     "solution": "def validate_port_forward(rule: str, is_root: bool) -> dict:\n    parts = rule.split(':')\n    if len(parts) == 3:\n        bind_addr = '127.0.0.1'\n        local_p_str, host, remote_p_str = parts\n    elif len(parts) == 4:\n        bind_addr, local_p_str, host, remote_p_str = parts\n    else:\n        raise ValueError(f'Invalid port forward syntax: {rule}')\n\n    try:\n        local_p = int(local_p_str)\n        remote_p = int(remote_p_str)\n    except ValueError:\n        raise ValueError('Ports must be integers')\n\n    if not (1 <= local_p <= 65535 and 1 <= remote_p <= 65535):\n        raise ValueError('Port out of valid range (1..65535)')\n    if not host:\n        raise ValueError('Remote host cannot be empty')\n\n    if local_p < 1024 and not is_root:\n        raise PermissionError('Binding to ports < 1024 requires root privileges')\n\n    return {\n        'bind_address': bind_addr,\n        'local_port': local_p,\n        'remote_host': host,\n        'remote_port': remote_p\n    }",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_port_forward('8080:localhost:80', is_root=False)",
+        "output": "{'bind_address': '127.0.0.1', 'local_port': 8080, 'remote_host': 'localhost', 'remote_port': 80}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "validate_port_forward('0.0.0.0:443:internal-service:443', is_root=True)",
+        "output": "{'bind_address': '0.0.0.0', 'local_port': 443, 'remote_host': 'internal-service', 'remote_port': 443}"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "validate_port_forward('80:localhost:8080', is_root=False)",
+        "output": "Исключение PermissionError",
+        "note": "Краевой случай с ошибкой"
+      }
+    ],
     "noteStepIndex": 1
   },
   {
@@ -3363,8 +3787,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "match_nginx_location(locs, '/api/v1/users')['name']",
-        "output": "'root'"
+        "input": "match_nginx_location([{'modifier': '=', 'pattern': '/exact', 'name': 'e'}], '/other')",
+        "output": "None"
       }
     ],
     "noteStepIndex": 1
@@ -3441,8 +3865,20 @@
       {
         "kind": "call",
         "setup": "trusted = {'10.0.0.1', '10.0.0.2', '127.0.0.1'}",
-        "input": "extract_real_client_ip('10.0.0.1', '', trusted)",
+        "input": "extract_real_client_ip('198.51.100.5', '203.0.113.195', trusted)",
+        "output": "'198.51.100.5'"
+      },
+      {
+        "kind": "call",
+        "setup": "trusted = {'10.0.0.1', '10.0.0.2', '127.0.0.1'}",
+        "input": "extract_real_client_ip('10.0.0.1', None, trusted)",
         "output": "'10.0.0.1'"
+      },
+      {
+        "kind": "call",
+        "setup": "trusted = {'10.0.0.1', '10.0.0.2', '127.0.0.1'}",
+        "input": "extract_real_client_ip('10.0.0.1', '203.0.113.50', trusted)",
+        "output": "'203.0.113.50'"
       }
     ],
     "noteStepIndex": 1
@@ -3477,8 +3913,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "schedule_retry(4, 2, 10, [1.0, 1.0, 1.0, 1.5])",
-        "output": "(15.0, False)"
+        "input": "schedule_retry(1, 2, 20, [1.0])",
+        "output": "(2.0, False)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "schedule_retry(3, 1, 8, [])",
+        "output": "(4.0, False)"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "schedule_retry(2, 2, 20, [1.0, 0.5])",
+        "output": "(2.0, False)"
       }
     ],
     "noteStepIndex": 3
@@ -3545,7 +3993,26 @@
     "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
     "code": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
     "solution": "def partition_for(key: str, partition_count: int) -> int:\n    if partition_count <= 0:\n        raise ValueError('partition_count must be positive')\n    return sum(key.encode('utf-8')) % partition_count",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "partition_for('orders', 3)",
+        "output": "sum('orders'.encode()) % 3"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "partition_for('', 4)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "partition_for('заказ', 7)",
+        "output": "sum('заказ'.encode()) % 7"
+      }
+    ],
     "noteStepIndex": 0
   },
   {
@@ -3574,7 +4041,20 @@
     "explanation": "Стабильное распределение удерживает одинаковые ключи в одной партиции при фиксированном числе партиций. Разница между концом журнала и подтверждённой позицией группы показывает накопившуюся работу потребителя.",
     "code": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
     "solution": "def consumer_lag(end_offsets: dict, committed_offsets: dict, group: str) -> dict:\n    offsets = committed_offsets.get(group, {})\n    parts = {p: max(0, end - offsets.get(p, 0)) for p, end in end_offsets.items()}\n    return {'partitions': parts, 'total': sum(parts.values())}",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "ends = {0: 10, 1: 8, 2: 4}; committed = {'workers': {0: 7, 1: 10}}",
+        "input": "consumer_lag(ends, committed, 'workers')",
+        "output": "{'partitions': {0: 3, 1: 0, 2: 4}, 'total': 7}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "consumer_lag({}, {}, 'new')",
+        "output": "{'partitions': {}, 'total': 0}"
+      }
+    ],
     "noteStepIndex": 2
   },
   {
@@ -3649,8 +4129,8 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "select_tests(suite, 7)['value']",
-        "output": "11"
+        "input": "select_tests([], 20)",
+        "output": "{'names': [], 'duration': 0, 'value': 0}"
       }
     ],
     "noteStepIndex": 3
@@ -3684,13 +4164,13 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "left = CartFixture(); right = CartFixture(); left.add('book')",
+        "setup": "left = CartFixture(); left.add('book')",
         "input": "left.items()",
         "output": "['book']"
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "right = CartFixture()",
         "input": "right.items()",
         "output": "[]"
       }
@@ -3724,6 +4204,18 @@
     "code": "def coverage_stats(executable_lines: set[int], executed_lines: set[int], branches: set[tuple], executed_branches: set[tuple]) -> dict:\n    cl, cb = len(executable_lines & executed_lines), len(branches & executed_branches)\n    tl, tb = len(executable_lines), len(branches)\n    lp = round(100 * cl / tl, 2) if tl else 100.0\n    bp = round(100 * cb / tb, 2) if tb else 100.0\n    return {'line_percent': lp, 'branch_percent': bp, 'covered_lines': cl, 'total_lines': tl, 'covered_branches': cb, 'total_branches': tb}\n",
     "solution": "def coverage_stats(executable_lines: set[int], executed_lines: set[int], branches: set[tuple], executed_branches: set[tuple]) -> dict:\n    cl, cb = len(executable_lines & executed_lines), len(branches & executed_branches)\n    tl, tb = len(executable_lines), len(branches)\n    lp = round(100 * cl / tl, 2) if tl else 100.0\n    bp = round(100 * cb / tb, 2) if tb else 100.0\n    return {'line_percent': lp, 'branch_percent': bp, 'covered_lines': cl, 'total_lines': tl, 'covered_branches': cb, 'total_branches': tb}\n",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "coverage_stats(set(), set(), set(), set())['line_percent']",
+        "output": "100.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "coverage_stats({1}, {9}, {(1, 'a')}, set())['covered_lines']",
+        "output": "0"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -3763,7 +4255,19 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "merge_coverage([{'a.py': {1, 2}}, {'a.py': {3}}], {'a.py': [2, 3]})",
+        "output": "{'coverage': {'a.py': {1, 2, 3}}, 'uncovered': [], 'passed': True}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "merge_coverage([], {})['passed']",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "merge_coverage([{'a.py': {1, 2}}], {'a.py': ['# comment', 2]})['passed']",
         "output": "True"
       }
     ],
@@ -3795,7 +4299,20 @@
     "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
     "code": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
     "solution": "def effective_level(logger_name: str, loggers: dict) -> int:\n    name = logger_name\n    while name:\n        level = loggers.get(name, {}).get('level', 0)\n        if level:\n            return level\n        name = name.rpartition('.')[0]\n    return loggers.get('root', {}).get('level', 0) or 30",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "effective_level('app.api', cfg)",
+        "output": "20"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "effective_level('app.worker', cfg)",
+        "output": "20"
+      }
+    ],
     "noteStepIndex": 0
   },
   {
@@ -3824,7 +4341,20 @@
     "explanation": "Логгер с уровнем NOTSET наследует порог ближайшего предка с заданным уровнем, включая root. Параметр propagate определяет подъём события; остановка распространения исключает обработчики верхнего уровня.",
     "code": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
     "solution": "def dispatch_targets(logger_name: str, loggers: dict) -> list[str]:\n    result, seen, name = [], set(), logger_name\n    while name:\n        cfg = loggers.get(name, {})\n        for handler in cfg.get('handlers', []):\n            if handler not in seen:\n                result.append(handler); seen.add(handler)\n        if cfg.get('propagate', True) is False:\n            return result\n        name = name.rpartition('.')[0]\n    for handler in loggers.get('root', {}).get('handlers', []):\n        if handler not in seen:\n            result.append(handler); seen.add(handler)\n    return result",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "dispatch_targets('app.api', cfg)",
+        "output": "['api-file', 'app-file', 'console']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "dispatch_targets('root', {'root': {'handlers': ['r']}})",
+        "output": "['r']"
+      }
+    ],
     "noteStepIndex": 0
   },
   {
@@ -3898,9 +4428,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "suppressed = RuntimeError('clean')",
-        "input": "len(exception_chain(suppressed))",
-        "output": "1"
+        "setup": "context = KeyError('missing'); wrapped = RuntimeError('lookup failed'); wrapped.__context__ = context",
+        "input": "exception_chain(wrapped)[1]['relation']",
+        "output": "'context'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "exception_chain(ValueError('single'))[0]['relation']",
+        "output": "None"
       }
     ],
     "noteStepIndex": 3
@@ -3937,6 +4473,18 @@
         "setup": "",
         "input": "application_frames(frames, ['/srv/app'])",
         "output": "[frames[0]]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "application_frames([], ['/srv/app'])",
+        "output": "[]"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "application_frames(frames, ['/srv'])",
+        "output": "[frames[0], frames[3]]"
       }
     ],
     "noteStepIndex": 3
@@ -3971,8 +4519,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "histogram_quantile(1, [(1, 2), (float('inf'), 2)])",
-        "output": "float('inf')"
+        "input": "histogram_quantile(0.5, [(1, 2), (2, 4), (float('inf'), 4)])",
+        "output": "1.0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "histogram_quantile(0.5, [(2, 0), (float('inf'), 0)])",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "histogram_quantile(0.75, [(1, 2), (3, 4), (float('inf'), 4)])",
+        "output": "2.0"
       }
     ],
     "noteStepIndex": 1
@@ -4006,15 +4566,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "w = RedWindow(10); w.add(1, False); w.add(2, True)",
-        "input": "w.metrics(2)",
-        "output": "{'rps': 0.2, 'error_rate': 0.5}"
+        "setup": "",
+        "input": "RedWindow(5).metrics(1)",
+        "output": "{'rps': 0.0, 'error_rate': 0.0}"
       },
       {
         "kind": "call",
-        "setup": "w.add(12, False)",
-        "input": "w.metrics(12)['rps']",
-        "output": "0.1"
+        "setup": "w = RedWindow(10); w.add(1, False); w.add(2, True)",
+        "input": "w.metrics(2)",
+        "output": "{'rps': 0.2, 'error_rate': 0.5}"
       }
     ],
     "noteStepIndex": 0
@@ -4049,8 +4609,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "counter_rate([(0, 8), (2, 2), (5, 5)], 5)",
-        "output": "1.0"
+        "input": "counter_rate([(0, 2), (5, 12)], 5)",
+        "output": "2"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "counter_rate([], 5)",
+        "output": "0"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "counter_rate([(0, 8), (5, 2)], 5)",
+        "output": "0.4"
       }
     ],
     "noteStepIndex": 2
@@ -4085,8 +4657,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "error_fingerprint('x', 'stack', 'custom-A')",
-        "output": "'custom-A'"
+        "input": "error_fingerprint('order 123 failed', 'app.py:12')",
+        "output": "error_fingerprint('order 456 failed', 'app.py:99')"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "error_fingerprint('bad 123e4567-e89b-12d3-a456-426614174000', 'x')",
+        "output": "error_fingerprint('bad 123e4567-e89b-12d3-a456-426614174001', 'x')"
       }
     ],
     "noteStepIndex": 3
@@ -4198,15 +4776,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "q = DeliveryLease()",
+        "setup": "q = DeliveryLease(); t1 = q.deliver('w1', 0, 5)",
         "input": "q.ack('w1', t1)",
         "output": "True"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "q.ack('w1', t2)",
-        "output": "False"
+        "setup": "q = DeliveryLease(); t3 = q.deliver('w2', 6, 5)",
+        "input": "q.ack('w2', t3)",
+        "output": "True"
       }
     ],
     "noteStepIndex": 1
@@ -4246,9 +4824,9 @@
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "s.pop(10)",
-        "output": "'low'"
+        "setup": "s = FairScheduler(0); s.enqueue('a', 2, 0); s.enqueue('b', 2, 1); s.pop(1); s.pop(1)",
+        "input": "s.pop(1)",
+        "output": "None"
       }
     ],
     "noteStepIndex": 3
@@ -4282,14 +4860,14 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "m = ProbeMachine(2, 2)",
-        "input": "m.report('readiness', True)['active']",
-        "output": "False"
+        "setup": "m = ProbeMachine(2, 2); m.report('startup', True)['started']",
+        "input": "m.report('startup', True)['started']",
+        "output": "True"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "m.report('startup', True)['started']",
+        "setup": "m = ProbeMachine(2, 2)",
+        "input": "m.report('readiness', True)['active']",
         "output": "False"
       }
     ],
@@ -4325,8 +4903,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "probe_policy(True, True)['ready']",
-        "output": "True"
+        "input": "probe_policy(True, True)",
+        "output": "{'restart': False, 'ready': True}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "probe_policy(True, False)",
+        "output": "{'restart': False, 'ready': False}"
       }
     ],
     "noteStepIndex": 0
@@ -4366,7 +4950,13 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "d = DrainController(5)",
+        "input": "d.sigterm(1)",
+        "output": "False"
+      },
+      {
+        "kind": "call",
+        "setup": "d = DrainController(5)",
         "input": "d.request('c', 0)",
         "output": "True"
       }

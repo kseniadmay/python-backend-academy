@@ -20,8 +20,22 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "parse_form_urlencoded(b'username=alex&grant_type=password')",
+        "output": "{'username': 'alex', 'grant_type': 'password'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "parse_form_urlencoded(b'')",
+        "output": "{}",
+        "note": "Пустой ввод должен возвращать пустой словарь"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "parse_form_urlencoded(b'tag=python&tag=asyncio')",
-        "output": "{'tag': ['python', 'asyncio']}"
+        "output": "{'tag': ['python', 'asyncio']}",
+        "note": "Повторяющиеся ключи должны сохраняться списком"
       }
     ],
     "socraticSteps": [
@@ -54,8 +68,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "sanitize_input('clean text')",
-        "output": "'clean text'"
+        "input": "sanitize_input('  <script>alert(\"xss\")</script>  ')",
+        "output": "'&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_input('')",
+        "output": "''"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_input('Tom & Jerry')",
+        "output": "'Tom &amp; Jerry'"
       }
     ],
     "socraticSteps": [
@@ -154,7 +180,15 @@
         "kind": "call",
         "setup": "client = MockClient()",
         "input": "asyncio.run(fetch_user(1, client=client))",
-        "output": "{'id': 1, 'name': 'Alex'}"
+        "output": "{'id': 1, 'name': 'Alex'}",
+        "note": "fetch_user должен возвращать JSON-данные"
+      },
+      {
+        "kind": "error",
+        "setup": "client = MockClient()",
+        "input": "asyncio.run(fetch_user(500, client=client))",
+        "output": "Исключение RuntimeError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -262,13 +296,13 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "h1 = build_deprecation_headers('Wed, 11 Nov 2026 00:00:00 GMT')",
         "input": "h1.get('Deprecation')",
         "output": "'true'"
       },
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "h1 = build_deprecation_headers('Wed, 11 Nov 2026 00:00:00 GMT')",
         "input": "h1.get('Sunset')",
         "output": "'Wed, 11 Nov 2026 00:00:00 GMT'"
@@ -301,7 +335,7 @@
     "explanation": "CORS — механизм безопасности браузера, требующий явного белого списка `Origin` и отдельной обработки preflight-запросов `OPTIONS`. На собеседовании часто спрашивают, почему при `Access-Control-Allow-Credentials: true` браузер запрещает подстановочный знак `*` в `Allow-Origin`.",
     "examples": [
       {
-        "kind": "var",
+        "kind": "call",
         "setup": "headers = cors_middleware({'Origin': 'https://frontend.com', 'REQUEST_METHOD': 'GET'})",
         "input": "headers.get('Access-Control-Allow-Origin')",
         "output": "'https://frontend.com'"
@@ -334,10 +368,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "call",
-        "setup": "req1 = b'POST /api/v1/users HTTP/1.1\\r\\nHost: localhost:8080\\r\\nContent-Type: application/json\\r\\n\\r\\n{\"name\": \"Alex\"}'",
-        "input": "parse_raw_http(req1)['body']",
-        "output": "b'{\"name\": \"Alex\"}'"
+        "kind": "var",
+        "setup": "req2 = b'GET /health HTTP/1.1\\r\\nHost: api.internal\\r\\n\\r\\n'; r2 = parse_raw_http(req2)",
+        "input": "r2['method']",
+        "output": "'GET'"
+      },
+      {
+        "kind": "var",
+        "setup": "req2 = b'GET /health HTTP/1.1\\r\\nHost: api.internal\\r\\n\\r\\n'; r2 = parse_raw_http(req2)",
+        "input": "r2['path']",
+        "output": "'/health'"
       }
     ],
     "socraticSteps": [
@@ -367,10 +407,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "call",
-        "setup": "data = list(range(25))",
-        "input": "paginate_offset(data, page=3, page_size=10)['items']",
-        "output": "list(range(20, 25))"
+        "kind": "var",
+        "setup": "data = list(range(25)); p1 = paginate_offset(data, page=1, page_size=10)",
+        "input": "p1['items']",
+        "output": "list(range(10))"
+      },
+      {
+        "kind": "var",
+        "setup": "data = list(range(25)); p1 = paginate_offset(data, page=1, page_size=10)",
+        "input": "p1['total']",
+        "output": "25"
       }
     ],
     "socraticSteps": [
@@ -407,7 +453,7 @@
       },
       {
         "kind": "call",
-        "setup": "",
+        "setup": "mw = CSRFMiddleware()",
         "input": "mw.validate_request({'X-CSRF-Token': 'bad_token'}, {'csrf_token': 'secret_tok_123'})",
         "output": "False"
       }
@@ -505,10 +551,16 @@
     "explanation": "",
     "examples": [
       {
+        "kind": "call",
+        "setup": "svc = IdempotentPaymentService(); r1 = svc.process_payment('tx-99', {'amount': 100, 'order_id': 1})",
+        "input": "r1.get('status')",
+        "output": "'success'"
+      },
+      {
         "kind": "var",
-        "setup": "svc = IdempotentPaymentService(); r3 = svc.process_payment('tx-99', {'amount': 999, 'order_id': 1})",
-        "input": "r3.get('status')",
-        "output": "'error'"
+        "setup": "svc = IdempotentPaymentService(); r2 = svc.process_payment('tx-99', {'amount': 100, 'order_id': 1})",
+        "input": "r2['tx_id']",
+        "output": "r1['tx_id']"
       }
     ],
     "socraticSteps": [
@@ -538,10 +590,22 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "legacy",
-        "setup": "",
-        "input": "items, limit=5, cursor=None",
-        "output": "{'items': [...], 'next_cursor': 5, 'has_more': True}"
+        "kind": "call",
+        "setup": "dataset = [{'id': i, 'title': f'Item {i}'} for i in range(1, 21)]; p1 = paginate_keyset(dataset, limit=5, cursor=None)",
+        "input": "len(p1['items'])",
+        "output": "5"
+      },
+      {
+        "kind": "var",
+        "setup": "dataset = [{'id': i, 'title': f'Item {i}'} for i in range(1, 21)]; plast = paginate_keyset(dataset, limit=5, cursor=15)",
+        "input": "plast['next_cursor']",
+        "output": "None"
+      },
+      {
+        "kind": "var",
+        "setup": "dataset = [{'id': i, 'title': f'Item {i}'} for i in range(1, 21)]; p1 = paginate_keyset(dataset, limit=5, cursor=None)",
+        "input": "p1['next_cursor']",
+        "output": "5"
       }
     ],
     "socraticSteps": [
@@ -571,10 +635,16 @@
     "explanation": "",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "create_problem_details(404, 'Not Found', 'User 99 not found', '/users/99')['type']",
-        "output": "'about:blank'"
+        "kind": "var",
+        "setup": "p1 = create_problem_details(404, 'Not Found', 'User 99 not found', '/users/99')",
+        "input": "p1['status']",
+        "output": "404"
+      },
+      {
+        "kind": "var",
+        "setup": "p1 = create_problem_details(404, 'Not Found', 'User 99 not found', '/users/99')",
+        "input": "p1['title']",
+        "output": "'Not Found'"
       }
     ],
     "socraticSteps": [
@@ -606,9 +676,21 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "legit = find_user_safe('admin')",
+        "input": "len(legit)",
+        "output": "1"
+      },
+      {
+        "kind": "call",
         "setup": "",
         "input": "find_user_safe(\"admin' OR '1'='1\")",
         "output": "[]"
+      },
+      {
+        "kind": "var",
+        "setup": "legit = find_user_safe('admin')",
+        "input": "legit[0][1]",
+        "output": "'admin'"
       }
     ],
     "socraticSteps": [
@@ -683,8 +765,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "diagnose_osi_layer({'symptom': 'Link down on eth0'})",
-        "output": "{'layer': 'L1', 'protocol': 'UNKNOWN', 'action': 'check_cable'}"
+        "input": "diagnose_osi_layer({'symptom': 'ARP spoofing on MAC table'})",
+        "output": "{'layer': 'L2', 'protocol': 'ARP', 'action': 'check_switch'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "diagnose_osi_layer({'symptom': 'TCP SYN timeout on port 5432'})",
+        "output": "{'layer': 'L4', 'protocol': 'TCP', 'action': 'check_firewall'}"
       }
     ],
     "socraticSteps": [
@@ -719,16 +807,16 @@
     "explanation": "В TCP управляющие флаги SYN и FIN занимают 1 логический байт в пространстве seq, поэтому подтверждение ack всегда увеличивается на +1. На собеседованиях спрашивают, зачем нужно состояние TIME_WAIT (обычно 2*MSL): чтобы запоздавшие дубликаты пакетов не попали в новое соединение на том же порту.",
     "examples": [
       {
-        "kind": "call",
+        "kind": "var",
         "setup": "conn = TCPConnection()",
         "input": "conn.state",
         "output": "'CLOSED'"
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "conn.state",
-        "output": "'ESTABLISHED'"
+        "setup": "conn = TCPConnection(); hs = conn.handshake(100, 500)",
+        "input": "len(hs)",
+        "output": "3"
       }
     ],
     "socraticSteps": [
@@ -764,8 +852,20 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "reassemble_tcp_stream([(0, b'abc'), (6, b'ghi')])",
-        "output": "{'data': b'abc', 'next_ack': 3, 'has_gaps': True}"
+        "input": "reassemble_tcp_stream([(5, b'world'), (0, b'hello')])",
+        "output": "{'data': b'helloworld', 'next_ack': 10, 'has_gaps': False}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "reassemble_tcp_stream([])",
+        "output": "{'data': b'', 'next_ack': 0, 'has_gaps': False}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "reassemble_tcp_stream([(0, b'hel'), (0, b'hello'), (3, b'lo!')])",
+        "output": "{'data': b'hello!', 'next_ack': 6, 'has_gaps': False}"
       }
     ],
     "socraticSteps": [
@@ -801,8 +901,15 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "analyze_transport_metrics(ev1)",
-        "output": "{'mss': 1460, 'segments_needed': 3, 'hol_blocked': 2, 'syn_flood_alert': False}"
+        "input": "analyze_transport_metrics([])",
+        "output": "{'mss': 1460, 'segments_needed': 0, 'hol_blocked': 0, 'syn_flood_alert': False}"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "analyze_transport_metrics([], mtu=40)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -886,9 +993,9 @@
       },
       {
         "kind": "call",
-        "setup": "",
-        "input": "c.get('api.test', now=106)",
-        "output": "{'status': 'OK', 'ips': ['10.0.0.2', '10.0.0.1']}"
+        "setup": "c = BuggyDNSCache(); c.put_a('api.test', ['10.0.0.1', '10.0.0.2'], ttl=10, now=100)",
+        "input": "c.get('api.test', now=110)",
+        "output": "None"
       }
     ],
     "socraticSteps": [
@@ -965,16 +1072,22 @@
     "explanation": "RFC 9110 чётко разделяет безопасные (safe — не меняют состояние) и идемпотентные (повтор даёт тот же эффект) методы. Статус 405 обязан сопровождаться заголовком Allow со списком доступных методов.",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "dispatch_http_method('OPTIONS', ['POST', 'GET'])",
-        "output": "{'status': 204, 'headers': {'Allow': 'GET, OPTIONS, POST'}, 'props': {'safe': True, 'idempotent': True, 'cacheable': False}}"
+        "kind": "var",
+        "setup": "r1 = dispatch_http_method('GET', ['GET', 'POST'])",
+        "input": "r1['status']",
+        "output": "200"
       },
       {
-        "kind": "call",
-        "setup": "",
-        "input": "dispatch_http_method('DELETE', ['GET', 'POST'])",
-        "output": "{'status': 405, 'headers': {'Allow': 'GET, POST'}, 'props': {'safe': False, 'idempotent': True, 'cacheable': False}}"
+        "kind": "var",
+        "setup": "r2 = dispatch_http_method('PUT', ['GET', 'PUT'])",
+        "input": "r2['props']['safe']",
+        "output": "False"
+      },
+      {
+        "kind": "var",
+        "setup": "r1 = dispatch_http_method('GET', ['GET', 'POST'])",
+        "input": "r1['props']['safe']",
+        "output": "True"
       }
     ],
     "socraticSteps": [
@@ -1047,8 +1160,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "map_api_outcome({'kind': 'validation_error'})",
-        "output": "(422, {})"
+        "input": "map_api_outcome({'kind': 'unauthenticated'})",
+        "output": "(401, {'WWW-Authenticate': 'Bearer'})"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "map_api_outcome({'kind': 'forbidden'})",
+        "output": "(403, {})"
       }
     ],
     "socraticSteps": [
@@ -1082,16 +1201,17 @@
     "explanation": "Корректный HTTP-клиент обязан сбрасывать Authorization при редиректе на сторонний домен и различать 301/302/303 (смена POST на GET) и 307/308 (строгое сохранение метода и тела).",
     "examples": [
       {
-        "kind": "call",
-        "setup": "303 https://a.test/submit -> https://a.test/done (тот же хост)",
-        "input": "follow_redirects('https://a.test/submit', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
-        "output": "{'status': 200, ...} (метод сменился на GET, Authorization сохранён)"
+        "kind": "var",
+        "setup": "r1 = follow_redirects('https://a.test/submit', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
+        "input": "r1['status']",
+        "output": "200"
       },
       {
-        "kind": "call",
-        "setup": "308 https://a.test/keep -> https://b.test/target (другой хост)",
-        "input": "follow_redirects('https://a.test/keep', 'POST', {'Authorization': 'Bearer tok'}, mock_fetch)",
-        "output": "{'status': 200, ...} (метод остался POST, Authorization удалён)"
+        "kind": "error",
+        "setup": "",
+        "input": "follow_redirects('https://a.test/loop1', 'GET', {}, mock_fetch)",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -1126,10 +1246,22 @@
     "explanation": "no-store полностью запрещает сохранять ответ (например, для приватных или банковских данных), а no-cache разрешает кэшировать, но обязывает каждый раз сверять ETag/Last-Modified с сервером (получая лёгкий 304 Not Modified).",
     "examples": [
       {
-        "kind": "call",
-        "setup": "",
-        "input": "evaluate_http_cache({'If-None-Match': '*'}, '\"v9\"', 'data', 'private')['status']",
+        "kind": "var",
+        "setup": "r1 = evaluate_http_cache({'if-none-match': '\"v1\", \"v2\"'}, '\"v2\"', 'payload', 'public, max-age=300')",
+        "input": "r1['status']",
         "output": "304"
+      },
+      {
+        "kind": "var",
+        "setup": "r1 = evaluate_http_cache({'if-none-match': '\"v1\", \"v2\"'}, '\"v2\"', 'payload', 'public, max-age=300')",
+        "input": "r1['body']",
+        "output": "''"
+      },
+      {
+        "kind": "var",
+        "setup": "r1 = evaluate_http_cache({'if-none-match': '\"v1\", \"v2\"'}, '\"v2\"', 'payload', 'public, max-age=300')",
+        "input": "r1['max_age']",
+        "output": "300"
       }
     ],
     "socraticSteps": [
@@ -1161,7 +1293,29 @@
       "crlf_injection"
     ],
     "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "negotiate_media_type('text/html;q=0.8, application/json;q=0.9', ['text/html', 'application/json'])",
+        "output": "'application/json'",
+        "note": "Выбирается тип с наибольшим весом q"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "negotiate_media_type('application/json;q=0, */*;q=0.5', ['application/json', 'text/plain'])",
+        "output": "'text/plain'",
+        "note": "Тип с q=0 исключается даже при наличии маски */*"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "negotiate_media_type('image/png', ['application/json'])",
+        "output": "None",
+        "note": "Если ни один доступный тип не подошёл, возвращается None"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте работу `negotiate_media_type` на граничных входах: значение `None`.",
       "Концепция: Разбейте accept_header по запятым и выделите MIME-маску и q-вес (по умолчанию 1.0).",
@@ -1191,7 +1345,21 @@
       "crlf_injection"
     ],
     "explanation": "Content Negotiation позволяет клиенту и серверу договориться о формате ответа (JSON, XML, HTML) через веса q. А проверка заголовков на символы перевода строки (\\r\\n) предотвращает HTTP Response Splitting.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_safe_headers({'Content-Type': 'application/json'})",
+        "output": "{'content-type': 'application/json'}"
+      },
+      {
+        "kind": "error",
+        "setup": "",
+        "input": "build_safe_headers({'X-User': 'bob\\r\\nSet-Cookie: admin=1'})",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: убедитесь, что в некорректных сценариях выбрасывается `ValueError`.",
       "Концепция: Проверьте каждый ключ и значение на наличие символов \\r и \\n.",
@@ -1259,6 +1427,12 @@
     ],
     "explanation": "TLS 1.3 сократил полный handshake с 2 RTT до 1 RTT за счёт отправки key_share в первом же сообщении и запретил устаревшие шифры. Однако 0-RTT не имеет защиты от повторного воспроизведения (replay), поэтому его безопасно использовать только для идемпотентных запросов.",
     "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "simulate_tls_handshake('1.2', resumed=False)['rtt']",
+        "output": "2"
+      },
       {
         "kind": "call",
         "setup": "",
@@ -1335,9 +1509,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "tbl = HPACKTable(max_bytes=100); tbl.encode([('x-long-header', '12345678901234567890')])",
-        "input": "len(tbl.STATIC)",
-        "output": "3"
+        "setup": "tbl = HPACKTable(max_bytes=100)",
+        "input": "tbl.encode([(':method', 'GET'), ('x-token', 'abc')])",
+        "output": "[('indexed', 1), ('literal', 'x-token', 'abc')]"
+      },
+      {
+        "kind": "call",
+        "setup": "tbl = HPACKTable(max_bytes=100); tbl.encode([(':method', 'GET'), ('x-token', 'abc')])",
+        "input": "tbl.encode([(':method', 'GET'), ('x-token', 'abc')])",
+        "output": "[('indexed', 1), ('indexed', 4)]"
       }
     ],
     "socraticSteps": [
@@ -1372,8 +1552,8 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "sess = {'old_attacker_sid': {'guest': True}}",
-        "input": "login_user(sess, 'old_attacker_sid', 42, lambda: 'fresh_secure_id')",
+        "setup": "",
+        "input": "login_user({'old_attacker_sid': {'guest': True}}, 'old_attacker_sid', 42, lambda: 'fresh_secure_id')",
         "output": "'fresh_secure_id'"
       }
     ],
@@ -1410,8 +1590,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "handle_ws_upgrade(ok_hdrs)['status']",
-        "output": "101"
+        "input": "handle_ws_upgrade({'Upgrade': 'http', 'Connection': 'Upgrade', 'Sec-WebSocket-Key': 'abc', 'Sec-WebSocket-Version': '13'})['status']",
+        "output": "400"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "handle_ws_upgrade({'Upgrade': 'websocket', 'Connection': 'Upgrade', 'Sec-WebSocket-Version': '13'})['status']",
+        "output": "400"
       }
     ],
     "socraticSteps": [
@@ -1446,9 +1632,15 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "big = b'x' * 200; f_big = encode_ws_frame(big, opcode=9, mask_key=b'ABCD')",
-        "input": "decode_ws_frame(f_big)",
-        "output": "{'fin': True, 'opcode': 9, 'masked': True, 'payload': big}"
+        "setup": "f_plain = encode_ws_frame(b'Hi', opcode=1)",
+        "input": "decode_ws_frame(f_plain)",
+        "output": "{'fin': True, 'opcode': 1, 'masked': False, 'payload': b'Hi'}"
+      },
+      {
+        "kind": "var",
+        "setup": "f_masked = encode_ws_frame(b'Secret', opcode=1, mask_key=b'\\x01\\x02\\x03\\x04')",
+        "input": "f_masked[1] & 128",
+        "output": "128"
       }
     ],
     "socraticSteps": [
@@ -1488,8 +1680,14 @@
         "output": "{'delivered': 2, 'dropped': []}"
       },
       {
+        "kind": "var",
+        "setup": "b.connect('c1', now=0); b.connect('c2', now=0); b.pong('c1', now=8)",
+        "input": "b.clients",
+        "output": "{}"
+      },
+      {
         "kind": "call",
-        "setup": "b.pong('c1', now=8)",
+        "setup": "b.connect('c1', now=0); b.connect('c2', now=0); b.pong('c1', now=8)",
         "input": "b.broadcast('m2', now=12)",
         "output": "{'delivered': 1, 'dropped': [('c2', 'heartbeat_timeout')]}"
       }
@@ -1656,8 +1854,23 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "sorted(build_order_hateoas({'id': 10, 'status': 'new'}, 'customer')['_links'].keys())",
+        "output": "['cancel', 'pay', 'self']",
+        "note": "Для нового заказа доступны оплата и отмена"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "build_order_hateoas({'id': 10, 'status': 'paid'}, 'admin')['_links']['ship']",
-        "output": "{'href': '/orders/10/ship', 'method': 'POST'}"
+        "output": "{'href': '/orders/10/ship', 'method': 'POST'}",
+        "note": "Переход ship доступен только роли admin"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "list(build_order_hateoas({'id': 10, 'status': 'shipped'}, 'admin')['_links'].keys())",
+        "output": "['self']",
+        "note": "У финального статуса остаётся только ссылка self"
       }
     ],
     "socraticSteps": [
@@ -1767,8 +1980,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "validate_graphql_limits({'user': {'id': True, 'name': True}}, max_depth=3, max_cost=5)",
+        "output": "{'allowed': True, 'depth': 2, 'cost': 3, 'reasons': []}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "validate_graphql_limits({}, 3, 5)['allowed']",
         "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "q_deep = {'user': {'posts': {'author': {'posts': {'title': True}}}}}",
+        "input": "validate_graphql_limits(q_deep, max_depth=3, max_cost=20)",
+        "output": "{'allowed': False, 'depth': 5, 'cost': 5, 'reasons': ['max_depth_exceeded']}"
       }
     ],
     "socraticSteps": [
@@ -1804,8 +2029,14 @@
       {
         "kind": "call",
         "setup": "",
-        "input": "translate_rpc_to_rest('update_order_status', 7)",
-        "output": "{'method': 'PATCH', 'path': '/orders/7', 'status': 200}"
+        "input": "translate_rpc_to_rest('create_order', 7)",
+        "output": "{'method': 'POST', 'path': '/orders', 'status': 201, 'location': '/orders/7'}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "translate_rpc_to_rest('list_orders')",
+        "output": "{'method': 'GET', 'path': '/orders', 'status': 200}"
       }
     ],
     "socraticSteps": [
@@ -1878,8 +2109,20 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "execute_batch([{'id': 'a', 'val': 1}] * 5, mock_handler, max_batch_size=3)",
+        "output": "{'status': 413, 'results': []}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "execute_batch([], mock_handler)",
         "output": "{'status': 200, 'results': []}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "execute_batch([{'id': 'a', 'val': 2}, {'id': 'b', 'val': 3}], mock_handler)",
+        "output": "{'status': 200, 'results': [{'id': 'a', 'status': 200, 'body': 4}, {'id': 'b', 'status': 200, 'body': 6}]}"
       }
     ],
     "socraticSteps": [
@@ -2149,8 +2392,20 @@
     "examples": [
       {
         "kind": "call",
+        "setup": "",
+        "input": "build_cors_headers('https://app.example.com', {'https://app.example.com'}, True)",
+        "output": "{'Access-Control-Allow-Origin': 'https://app.example.com', 'Vary': 'Origin', 'Access-Control-Allow-Credentials': 'true'}"
+      },
+      {
+        "kind": "call",
         "setup": "allowed = {'https://app.example.com'}",
-        "input": "build_cors_headers('https://app.example.com', allowed, False)",
+        "input": "build_cors_headers('https://evil.com', allowed, True)",
+        "output": "{}"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_cors_headers('https://app.example.com', {'https://app.example.com'}, False)",
         "output": "{'Access-Control-Allow-Origin': 'https://app.example.com', 'Vary': 'Origin'}"
       }
     ],
@@ -2224,7 +2479,19 @@
       {
         "kind": "call",
         "setup": "",
+        "input": "verify_csrf('POST', {'Origin': 'https://app.test', 'X-CSRF-Token': 'tok1'}, {'csrf_token': 'tok1'}, 'https://app.test')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
         "input": "verify_csrf('GET', {}, {}, 'https://app.test')",
+        "output": "True"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "verify_csrf('POST', {'Referer': 'https://app.test/form', 'X-CSRF-Token': 'tok1'}, {'csrf_token': 'tok1'}, 'https://app.test')",
         "output": "True"
       }
     ],
@@ -2294,7 +2561,14 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "escape_html('\"<script>&')",
+        "output": "'&quot;&lt;script&gt;&amp;'"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `escape_html` на крайних значениях параметров `text` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: В стандартном модуле html есть функция escape(text, quote=True).",
@@ -2324,7 +2598,20 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_url('  javascript:alert(1)  ')",
+        "output": "'#'"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "sanitize_url('DATA:text/html,<script>')",
+        "output": "'#'"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `sanitize_url` на крайних значениях параметров `url` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Обрежьте пробелы по краям через strip().",
@@ -2354,7 +2641,22 @@
       "url_sanitization"
     ],
     "explanation": "Защита от XSS зависит от контекста вставки: в теле HTML нужно html.escape, в href — белый список схем (http/https), а при вставке JSON в тег <script> — unicode-экранирование <, > и &.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "safe_json_for_script({'bio': '</script>'})",
+        "output": "'{\"bio\": \"\\\\u003c/script\\\\u003e\"}'",
+        "note": "Символы < и > экранируются, чтобы нельзя было закрыть тег"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "safe_json_for_script({'q': 'a & b'})",
+        "output": "'{\"q\": \"a \\\\u0026 b\"}'",
+        "note": "Амперсанд заменяется на \\u0026"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `safe_json_for_script` на крайних значениях параметров `data` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Сериализуйте словарь через json.dumps(data).",
@@ -2384,7 +2686,22 @@
       "nonce"
     ],
     "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_strict_csp('rnd123', ['https://cdn.test'])",
+        "output": "\"default-src 'self'; script-src 'self' 'nonce-rnd123' https://cdn.test; object-src 'none'; base-uri 'self'\"",
+        "note": "Добавляет nonce и разрешённые CDN-хосты в script-src"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "build_strict_csp('abc')",
+        "output": "\"default-src 'self'; script-src 'self' 'nonce-abc'; object-src 'none'; base-uri 'self'\"",
+        "note": "Без дополнительных CDN-хостов"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте функцию `build_strict_csp` на крайних значениях параметров `nonce`, `cdn_hosts` (пустые коллекции, нулевые значения или отсутствие совпадений).",
       "Концепция: Сформируйте список источников для script-src: 'self', 'nonce-{nonce}' и переданные cdn_hosts.",
@@ -2414,7 +2731,20 @@
       "nonce"
     ],
     "explanation": "Content-Security-Policy — второй эшелон обороны от XSS: даже если злоумышленник внедрит тег <script>, браузер не выполнит его без совпадения криптографического nonce.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "bad_csp = \"default-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval'\"",
+        "input": "audit_csp(bad_csp)",
+        "output": "['missing_object_src_none', 'unsafe_eval', 'unsafe_inline', 'wildcard_source']"
+      },
+      {
+        "kind": "call",
+        "setup": "",
+        "input": "audit_csp(\"default-src 'self'; object-src 'none'\")",
+        "output": "[]"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте работу `audit_csp` на граничных входах: пустой список `[]`.",
       "Концепция: Проверьте наличие 'unsafe-inline', 'unsafe-eval' и отдельного токена *.",
@@ -2448,9 +2778,22 @@
     "examples": [
       {
         "kind": "call",
-        "setup": "conn = sqlite3.connect(':memory:')",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE products (id INTEGER, category TEXT, name TEXT, price INTEGER)')",
         "input": "search_products(conn, 'books', 'price', 'ASC')",
         "output": "[(2, 'SQL', 30), (1, 'Python', 50)]"
+      },
+      {
+        "kind": "call",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE products (id INTEGER, category TEXT, name TEXT, price INTEGER)')",
+        "input": "search_products(conn, \"' OR '1'='1\")",
+        "output": "[]"
+      },
+      {
+        "kind": "error",
+        "setup": "conn = sqlite3.connect(':memory:'); conn.execute('CREATE TABLE products (id INTEGER, category TEXT, name TEXT, price INTEGER)')",
+        "input": "search_products(conn, 'books', 'id; DROP TABLE products--', 'ASC')",
+        "output": "Исключение ValueError",
+        "note": "Краевой случай с ошибкой"
       }
     ],
     "socraticSteps": [
@@ -2483,7 +2826,22 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, '100%_admin'), (2, '1000_user')])",
+        "input": "search_by_prefix(conn, '100%_')",
+        "output": "['100%_admin']",
+        "note": "Символы % и _ экранированы и ищутся буквально"
+      },
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, '100%_admin'), (2, '1000_user')])",
+        "input": "search_by_prefix(conn, '999')",
+        "output": "[]",
+        "note": "При отсутствии совпадений возвращается пустой список"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`.",
       "Концепция: Заэкранируйте в prefix сначала \\, затем % и _.",
@@ -2514,7 +2872,22 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.executemany('INSERT INTO users VALUES (?, ?)', [(1, '100%_admin'), (2, '1000_user'), (3, 'bob')])",
+        "input": "find_by_ids(conn, [3, 1])",
+        "output": "['100%_admin', 'bob']",
+        "note": "Имена возвращаются отсортированными по id"
+      },
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')",
+        "input": "find_by_ids(conn, [])",
+        "output": "[]",
+        "note": "Пустой список сразу возвращает [] без SQL-ошибки"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: проверьте работу `find_by_ids` на граничных входах: пустой список `[]`; учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`.",
       "Концепция: Если список ids пуст, сразу верните [].",
@@ -2545,7 +2918,22 @@
       "sqlite3"
     ],
     "explanation": "Second-Order SQLi срабатывает, когда разработчик доверяет данным, уже лежащим в БД, и подставляет их в новый запрос через f-строку. Правило простое: параметризуйте все значения всегда, независимо от их источника.",
-    "examples": [],
+    "examples": [
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.execute('CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT)')\nconn.execute('INSERT INTO users VALUES (?, ?)', (3, \"evil'); DROP TABLE audit_log;--\"))",
+        "input": "clone_user_note_safe(conn, 3)",
+        "output": "1",
+        "note": "Опасное имя записывается параметром как текст, таблица цела"
+      },
+      {
+        "kind": "call",
+        "setup": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)')\nconn.execute('CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT)')",
+        "input": "clone_user_note_safe(conn, 999)",
+        "output": "0",
+        "note": "Для несуществующего user_id возвращается 0"
+      }
+    ],
     "socraticSteps": [
       "Граничные условия: учтите пустую выборку, дубликаты, `NULL`-значения и порядок сортировки в таблицах `users`, `audit_log`.",
       "Концепция: Прочитайте username параметризованным SELECT.",
