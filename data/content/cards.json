@@ -13,7 +13,7 @@
       },
       {
         "q": "Как создать матрицу (таблицу умножения) размером 3×3 с помощью вложенного list comprehension?",
-        "a": "<code>[[row * col for col in range(3)] for row in range(3)]</code> — внешний цикл <code>for row in range(3)</code> перебирает строки матрицы, а внутренний <code>for col in range(3)</code> генерирует список элементов (столбцы) внутри каждой строки."
+        "a": "Через вложенный list comprehension:\n\n```python\n[\n    [r * c for c in range(3)]\n    for r in range(3)\n]\n```\nВнешний цикл `for r` строит строки матрицы, а внутренний `for c` заполняет столбцы."
       },
       {
         "q": "Что вернёт <code>[x for x in range(20) if x % 2 == 0]</code>?",
@@ -233,7 +233,7 @@
       },
       {
         "q": "Что произойдёт при попытке перезаписать элемент кортежа: <code>t = (1, 2); t[0] = 100</code>?",
-        "a": "Возникнет исключение <code>TypeError: 'tuple' object does not support item assignment</code>."
+        "a": "Возникнет <code>TypeError</code> («'tuple' object does not support item assignment»)."
       },
       {
         "q": "Почему <code>tuple</code> можно использовать в качестве ключа словаря <code>dict</code>, а <code>list</code> нельзя?",
@@ -285,7 +285,7 @@
       },
       {
         "q": "Можно ли удалить отдельный элемент из кортежа через <code>del t[0]</code>?",
-        "a": "Нет, попытка выбросит <code>TypeError: 'tuple' object doesn't support item deletion</code> из-за неизменяемости кортежа."
+        "a": "Нет, выбросит <code>TypeError</code> («'tuple' object doesn't support item deletion») из-за неизменяемости кортежа."
       },
       {
         "q": "Какое поведение демонстрирует оператор <code>+=</code> для кортежей: <code>t = (1, 2); t += (3,)</code>?",
@@ -671,7 +671,7 @@
       },
       {
         "q": "К чему приведёт попытка вызвать <code>.add()</code> у <code>frozenset</code>?",
-        "a": "<code>AttributeError: 'frozenset' object has no attribute 'add'</code> — метод просто отсутствует у типа."
+        "a": "<code>AttributeError</code> («'frozenset' object has no attribute 'add'») — метод отсутствует у неизменяемого типа."
       },
       {
         "q": "Как создать <code>frozenset</code> из списка <code>[1, 2, 3]</code>?",
@@ -1952,7 +1952,7 @@
         "a": "2 пары: <code>('Alice', 90)</code> и <code>('Bob', 85)</code> (лишний третий элемент <code>70</code> игнорируется)."
       },
       {
-        "q": "Что содержит переменная <code>score</code> на второй итерации цикла <code>for name, score in zip(['Alice', 'Bob', 'Charlie'], [90, 85, 70]):</code>?",
+        "q": "Что содержит переменная <code>score</code> на второй итерации цикла?\n\n```python\nnames = ['Alice', 'Bob', 'Charlie']\nscores = [90, 85, 70]\nfor name, score in zip(names, scores):\n    ...\n```",
         "a": "<code>85</code>."
       },
       {
@@ -2118,7 +2118,7 @@
         "a": "Для явного преобразования итератора в список."
       },
       {
-        "q": "Что вернёт следующее выражение с <code>filter()</code>: <code>list(filter(lambda x: x &gt; 2, [1, 2, 3, 4]))</code>?",
+        "q": "Что вернёт следующее выражение с <code>filter()</code>?\n\n```python\nlist(\n    filter(lambda x: x > 2, [1, 2, 3, 4])\n)\n```",
         "a": "<code>[3, 4]</code>."
       },
       {
@@ -2482,7 +2482,7 @@
         "a": "Вызовом встроенного служебного метода <code>func.cache_clear()</code>."
       },
       {
-        "q": "Как объединяются позиционные аргументы при вызове <code>p = partial(func, 1, 2); p(3, 4)</code>?",
+        "q": "Как объединяются позиционные аргументы при вызове: <code>p = partial(func, 1, 2); p(3, 4)</code>?",
         "a": "Позиционные аргументы из <code>partial</code> передаются в начало, а аргументы из вызова — в конец: <code>func(1, 2, 3, 4)</code>."
       },
       {
@@ -2641,7 +2641,7 @@
       },
       {
         "q": "Каков канонический способ безопасной инициализации изменяемого объекта по умолчанию?",
-        "a": "Использовать <code>None</code>: <code>def append_item(item, lst=None): if lst is None: lst = []</code>."
+        "a": "Использовать <code>None</code> как дефолт:\n\n```python\ndef append_item(item, lst=None):\n    if lst is None:\n        lst = []\n```"
       },
       {
         "q": "В чём опасность конструкции <code>items = items or []</code> вместо явной проверки <code>if items is None:</code>?",
@@ -2837,7 +2837,7 @@
       },
       {
         "q": "Что произойдёт при вызове <code>gen.send(value)</code> у только что созданного генератора до первого вызова <code>next()</code>?",
-        "a": "Возникнет исключение <code>TypeError: can't send non-None value to a just-started generator</code>; перед отправкой значения генератор необходимо «прогреть» вызовом <code>next(gen)</code> или <code>gen.send(None)</code>."
+        "a": "Возникнет <code>TypeError</code> («can't send non-None value to a just-started generator»); перед отправкой значения генератор нужно «прогреть» вызовом <code>next(gen)</code> или <code>gen.send(None)</code>."
       },
       {
         "q": "Что делает метод <code>gen.close()</code>?",
@@ -4053,7 +4053,7 @@
       },
       {
         "q": "Какая проблема возникает при множественном наследовании от нескольких классов со __slots__?",
-        "a": "Конфликт компоновки памяти (<code>TypeError: multiple bases have instance lay-out conflict</code>), если более одного родителя имеют непустые <code>__slots__</code>."
+        "a": "Конфликт компоновки памяти — <code>TypeError</code> («multiple bases have instance lay-out conflict»), если у двух и более родителей заданы непустые <code>__slots__</code>."
       },
       {
         "q": "Почему чтение и запись атрибутов в объектах со __slots__ происходят быстрее обычного?",
@@ -4093,7 +4093,7 @@
       },
       {
         "q": "Что произойдёт при попытке прямого обращения к p.__dict__ у объекта со __slots__?",
-        "a": "Интерпретатор возбудит исключение <code>AttributeError: 'Point' object has no attribute '__dict__'</code>, так как словарь атрибутов физически не создаётся."
+        "a": "Возникнет <code>AttributeError</code> («'Point' object has no attribute '__dict__'»), так как словарь атрибутов физически не создаётся."
       },
       {
         "q": "Что произойдёт, если класс-наследник объявит пустой кортеж __slots__ = ()?",
@@ -4785,7 +4785,7 @@
       },
       {
         "q": "Что произойдёт при изменении словаря во время итерации?",
-        "a": "Возникнет ошибка <code>RuntimeError: dictionary changed size during iteration</code>."
+        "a": "Возникнет <code>RuntimeError</code> («dictionary changed size during iteration»)."
       },
       {
         "q": "Является ли <code>ValueError</code> подклассом <code>RuntimeError</code>?",
@@ -6621,11 +6621,11 @@
         "a": "Импорт относительно текущего пакета: <code>from . import utils</code> — из текущего пакета; <code>from .. import config</code> — из родительского."
       },
       {
-        "q": "Почему при циклическом импорте верхнего уровня возникает ошибка <code>ImportError: cannot import name ... from partially initialized module</code>?",
+        "q": "Почему при циклическом импорте верхнего уровня возникает <code>ImportError</code> («cannot import name ... from partially initialized module»)?",
         "a": "Модуль A импортирует B до завершения собственной инициализации. Модуль B пытается импортировать символ из A, но словарь модуля A ещё не содержит нужного атрибута, так как его тело выполнено не до конца.",
-        "front": "Почему при циклическом импорте верхнего уровня возникает ошибка <code>ImportError: cannot import name ... from partially initialized module</code>?",
+        "front": "Почему при циклическом импорте верхнего уровня возникает <code>ImportError</code> («cannot import name ... from partially initialized module»)?",
         "back": "Модуль A импортирует B до завершения собственной инициализации. Модуль B пытается импортировать символ из A, но словарь модуля A ещё не содержит нужного атрибута, так как его тело выполнено не до конца.",
-        "question": "Почему при циклическом импорте верхнего уровня возникает ошибка <code>ImportError: cannot import name ... from partially initialized module</code>?",
+        "question": "Почему при циклическом импорте верхнего уровня возникает <code>ImportError</code> («cannot import name ... from partially initialized module»)?",
         "answer": "Модуль A импортирует B до завершения собственной инициализации. Модуль B пытается импортировать символ из A, но словарь модуля A ещё не содержит нужного атрибута, так как его тело выполнено не до конца."
       },
       {
@@ -7791,7 +7791,7 @@
         "a": "Путь (<code>request.path</code>), метод, IP-адрес отправителя и время обработки."
       },
       {
-        "q": "Если в <code>MIDDLEWARE</code> указан <code>myapp.middleware.RequestTimingMiddleware</code>, где лежит файл?",
+        "q": "Где лежит файл, если в <code>MIDDLEWARE</code> указан такой путь?\n\n```python\n'myapp.middleware.RequestTimingMiddleware'\n```",
         "a": "В папке <code>myapp</code>."
       },
       {
@@ -7980,7 +7980,7 @@
       },
       {
         "q": "Через что реализуется фильтрация, сортировка, пагинация?",
-        "a": "Через query parameters: <code>/users?role=admin&amp;sort=-price&amp;limit=20&amp;offset=40</code>."
+        "a": "Через query parameters:\n\n```http\n/users?role=admin&sort=-price&limit=20\n```"
       },
       {
         "q": "Стандартный регистр и разделитель слов для URL?",
@@ -8128,7 +8128,7 @@
       },
       {
         "q": "Как подключить <code>drf-spectacular</code> к DRF?",
-        "a": "В <code>settings.py</code> установить <code>DEFAULT_SCHEMA_CLASS = \"drf_spectacular.openapi.AutoSchema\"</code>."
+        "a": "Указать класс схемы в <code>settings.py</code>:\n\n```python\nDEFAULT_SCHEMA_CLASS = (\n    'drf_spectacular.openapi.AutoSchema'\n)\n```"
       },
       {
         "q": "В чём разница между OpenAPI и Swagger?",
@@ -8381,7 +8381,7 @@
         "a": "Через <code>model_config = ConfigDict(from_attributes=True)</code> (в Pydantic v1 было <code>orm_mode = True</code> внутри <code>class Config</code>)."
       },
       {
-        "q": "Для чего при частичном обновлении ресурса (<code>PATCH</code>) используют <code>payload.model_dump(exclude_unset=True)</code>?",
+        "q": "Для чего при частичном обновлении ресурса (<code>PATCH</code>) используют этот вызов?\n\n```python\npayload.model_dump(exclude_unset=True)\n```",
         "a": "Чтобы получить словарь только тех полей, которые клиент явно прислал в JSON, и не перезаписать остальные поля в БД значениями <code>None</code> по умолчанию."
       }
     ]
@@ -8526,7 +8526,7 @@
       },
       {
         "q": "Как описать кастомные заголовки ответа в OpenAPI-схеме FastAPI?",
-        "a": "Через словарь <code>responses</code> в декораторе:\n\n```python\nresponses={\n    200: {\n        'headers': {\n            'X-Total-Count': {\n                'schema': {'type': 'integer'}\n            }\n        }\n    }\n}\n```"
+        "a": "Через словарь <code>responses</code> в декораторе:\n\n```python\nresponses={\n  200: {\n    'headers': {\n      'X-Total-Count': {\n        'schema': {'type': 'integer'}\n      }\n    }\n  }\n}\n```"
       },
       {
         "q": "Что такое <code>operationId</code>?",
@@ -9197,7 +9197,7 @@
         "a": "Да, методы QuerySet можно объединять в ленивую цепочку:\n\n```python\nEmployee.objects\n    .filter(is_active=True)\n    .order_by('-salary')\n    .values('name', 'salary')\n```"
       },
       {
-        "q": "Выполняется ли запрос при <code>qs = Employee.objects.filter(is_active=True)</code>?",
+        "q": "Выполняется ли SQL-запрос в этот момент?\n\n```python\nqs = Employee.objects.filter(\n    is_active=True\n)\n```",
         "a": "Нет; это только описание запроса; SQL уходит в БД при первом обращении к данным."
       },
       {
@@ -9270,7 +9270,7 @@
       },
       {
         "q": "Как отфильтровать по полю связанной модели?",
-        "a": "Через <code>__</code>: <code>Employee.objects.filter(department__name=\"IT\")</code> — Django автоматически делает JOIN."
+        "a": "Через двойное подчёркивание <code>__</code> (Django сам построит <code>JOIN</code>):\n\n```python\nEmployee.objects.filter(\n    department__name='IT'\n)\n```"
       },
       {
         "q": "Какие ещё варианты <code>on_delete</code> существуют кроме <code>CASCADE</code>?",
@@ -9515,7 +9515,7 @@
         "a": "Отменяет все незафиксированные изменения; возвращает сессию к состоянию до начала транзакции."
       },
       {
-        "q": "Что вернёт <code>User.query.filter_by(email='a@b.com').first()</code> при отсутствии записи?",
+        "q": "Что вернёт запрос при отсутствии записи?\n\n```python\nUser.query.filter_by(\n    email='a@b.com'\n).first()\n```",
         "a": "<code>None</code>."
       },
       {
@@ -12813,7 +12813,7 @@
         "a": "К каждой отдельной строке до попадания в группу."
       },
       {
-        "q": "Какой результат вернёт <code>SELECT department FROM employees GROUP BY department</code>?",
+        "q": "Какой результат вернёт запрос?\n\n```sql\nSELECT department\nFROM employees\nGROUP BY department;\n```",
         "a": "Список уникальных названий отделов без повторений."
       },
       {
@@ -13388,7 +13388,7 @@
       },
       {
         "q": "В чём главная опасность использования CROSS JOIN на больших таблицах?",
-        "a": "Формирует декартово произведение (Cartesian product) размера M * N, что приводит к мультипликативному (квадратичному O(M × N)) росту числа строк строк и переполнению памяти сервера."
+        "a": "Формирует декартово произведение (Cartesian product) размера M * N, что приводит к мультипликативному (квадратичному O(M × N)) росту числа строк и переполнению памяти сервера."
       },
       {
         "q": "Какие строки возвращает операция объединения <code>RIGHT JOIN</code> в SQL при несовпадении ключей связывания?",
@@ -13530,7 +13530,7 @@
       },
       {
         "q": "Можно ли вернуть все поля удалённых записей с помощью RETURNING в DELETE?",
-        "a": "Да: <code>DELETE FROM orders WHERE status = 'cancelled' RETURNING *;</code> возвращает строки, которые были удалены."
+        "a": "Да, <code>RETURNING *</code> вернёт все удалённые строки:\n\n```sql\nDELETE FROM orders\nWHERE status = 'cancelled'\nRETURNING *;\n```"
       }
     ]
   },
@@ -13697,7 +13697,7 @@
         "a": "Связывает каждую строку внешнего запроса с соответствующими строками подзапроса для расчёта локального агрегата."
       },
       {
-        "q": "В SQL-запросе с <code>WITH dept_avg AS (SELECT department, AVG(salary) ... GROUP BY department)</code> и <code>JOIN</code> к <code>employees</code> — какое поле используется для связи таблиц?",
+        "q": "Какое поле связывает CTE с таблицей <code>employees</code> при <code>JOIN</code>?\n\n```sql\nWITH dept_avg AS (\n  SELECT department, AVG(salary)\n  FROM employees\n  GROUP BY department\n)\n```",
         "a": "Столбец <code>department</code> (условие <code>e.department = d.department</code>)."
       },
       {
@@ -13833,7 +13833,7 @@
         "a": "Во внешнем запросе, после того как подзапрос сформировал временную таблицу."
       },
       {
-        "q": "Что возвращает подзапрос <code>SELECT id FROM departments WHERE location = 'Moscow'</code>?",
+        "q": "Что возвращает этот подзапрос?\n\n```sql\nSELECT id FROM departments\nWHERE location = 'Moscow'\n```",
         "a": "Список <code>id</code> отделов в Москве для фильтрации через <code>IN</code>."
       },
       {
@@ -14097,7 +14097,7 @@
         "a": "<code>1, 1, 1, 4</code>."
       },
       {
-        "q": "<code>ROW_NUMBER() OVER (PARTITION BY dept ORDER BY sal DESC)</code> – что получит самый высокооплачиваемый в отделе?",
+        "q": "Какое число получит самый высокооплачиваемый сотрудник в отделе?\n\n```sql\nROW_NUMBER() OVER (\n  PARTITION BY dept\n  ORDER BY sal DESC\n)\n```",
         "a": "<code>1</code> (первый номер в своём окне <code>dept</code> при сортировке по убыванию зарплаты)."
       }
     ]
@@ -15174,7 +15174,7 @@
       },
       {
         "q": "Что такое <code>create_engine</code>?",
-        "a": "Создаёт движок — соединение с БД на основе URL; <code>create_engine(\"postgresql://user:pass@localhost/mydb\")</code>."
+        "a": "Создаёт движок подключения к БД на основе URL:\n\n```python\nengine = create_engine(\n    'postgresql://user:pass@host/mydb'\n)\n```"
       },
       {
         "q": "Почему сессию нужно использовать через контекстный менеджер?",
@@ -15801,7 +15801,7 @@
         "a": "<code>px</code>: <code>r.set('key', 'value', px=60000)</code>."
       },
       {
-        "q": "Для чего в ключе <code>products:category:{category_id}</code> используется двоеточие?",
+        "q": "Для чего в таком ключе Redis используется двоеточие?\n\n```text\nproducts:category:{category_id}\n```",
         "a": "Для логического разделения пространств имён — традиция в Redis."
       },
       {
@@ -15877,7 +15877,7 @@
         "a": "Чтобы сохранить конкретные данные, а не ленивый объект запроса, который нельзя сериализовать."
       },
       {
-        "q": "Для чего используется параметр <code>timeout</code> в вызове <code>cache.set(key, value, timeout=CACHE_TTL['user_profile'])</code>?",
+        "q": "Для чего нужен параметр <code>timeout</code> в вызове?\n\n```python\ncache.set(\n    key, value,\n    timeout=CACHE_TTL['user_profile']\n)\n```",
         "a": "300 секунд."
       },
       {
@@ -18020,7 +18020,7 @@
       },
       {
         "q": "Что выводит Git в консоли при обнаружении конфликта в файле <code>users.py</code>?",
-        "a": "<code>CONFLICT (content): Merge conflict in users.py</code> и <code>Automatic merge failed; fix conflicts and then commit the result</code>."
+        "a": "<code>CONFLICT (content): Merge conflict in users.py</code>; затем сообщение «Automatic merge failed; fix conflicts and then commit the result»."
       },
       {
         "q": "Какой третий вариант разрешения конфликта существует помимо выбора одной из версий?",
@@ -18276,7 +18276,7 @@
       },
       {
         "q": "Что должно раскрывать описание хорошего Pull Request?",
-        "a": "Трёхчастный стандарт: 1) <strong>Summary</strong> (что изменено), 2) <strong>Context</strong> (зачем и какую проблему решает), 3) <strong>Test Plan</strong> (как изменение протестировано со скриншотами или логами тестов)."
+        "a": "1) <strong>Summary</strong> — что изменено; 2) <strong>Context</strong> — зачем и какую проблему решает; 3) <strong>Test Plan</strong> — как изменение протестировано (логи или скриншоты)."
       },
       {
         "q": "Что означает принцип «одна задача – один PR»?",
@@ -19507,7 +19507,7 @@
         "a": "<code>latest</code>."
       },
       {
-        "q": "Какой регион указан в адресе <code>123456789.dkr.ecr.eu-west-1.amazonaws.com</code>?",
+        "q": "Какой регион указан в этом адресе реестра?\n\n```text\n123456789.dkr.ecr.eu-west-1.amazonaws.com\n```",
         "a": "<code>eu-west-1</code>."
       },
       {
@@ -19547,7 +19547,7 @@
         "a": "Через пайп с флагом <code>--password-stdin</code>:\n\n```bash\naws ecr get-login-password \\\n  | docker login --username AWS \\\n    --password-stdin <адрес>\n```"
       },
       {
-        "q": "Что передаётся через пайп в <code>docker login --username AWS --password-stdin</code>?",
+        "q": "Что передаётся через пайп в эту команду?\n\n```bash\ndocker login --username AWS \\\n  --password-stdin\n```",
         "a": "Пароль, сгенерированный AWS CLI командой <code>aws ecr get-login-password</code>."
       },
       {
@@ -19793,7 +19793,7 @@
         "a": "Bind Mounts зависят от конкретного пути на хосте; Named Volumes управляются Docker и переносимы между окружениями."
       },
       {
-        "q": "К какому типу относится монтирование <code>- postgres_data:/var/lib/postgresql/data</code>?",
+        "q": "К какому типу относится это монтирование?\n\n```yaml\n- postgres_data:/var/lib/postgresql/data\n```",
         "a": "Named Volume."
       },
       {
@@ -19830,7 +19830,7 @@
       },
       {
         "q": "Что такое <code>--mount</code> синтаксис и чем он отличается от <code>-v</code>?",
-        "a": "Более явный и читаемый способ задать монтирование: <code>--mount type=volume,source=my-data,target=/app/data</code>; рекомендуется в production-скриптах за счёт отсутствия неоднозначности."
+        "a": "Более явный синтаксис монтирования (рекомендуется в продакшене за счёт отсутствия неоднозначности):\n\n```bash\ndocker run --mount \\\n  type=volume,source=my-data,\\\n  target=/app/data app\n```"
       },
       {
         "q": "К какому типу относится монтирование <code>- .:/app</code>?",
@@ -21693,7 +21693,7 @@
         "a": "Передаёт экземпляр задачи первым аргументом <code>self</code>; даёт доступ к <code>self.retry()</code>."
       },
       {
-        "q": "Зачем в файле celery.py вызывается os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'myproject.settings')?",
+        "q": "Зачем в файле <code>celery.py</code> выполняется эта строка?\n\n```python\nos.environ.setdefault(\n    'DJANGO_SETTINGS_MODULE',\n    'myproject.settings'\n)\n```",
         "a": "Указывает Celery какой файл настроек Django использовать."
       },
       {
@@ -22294,7 +22294,7 @@
       },
       {
         "q": "Что произойдёт при попытке перезаписать элемент кортежа: <code>t = (1, 2); t[0] = 100</code>?",
-        "a": "Возникнет исключение <code>TypeError: 'tuple' object does not support item assignment</code>."
+        "a": "Возникнет <code>TypeError</code> («'tuple' object does not support item assignment»)."
       },
       {
         "q": "Почему <code>tuple</code> можно использовать в качестве ключа словаря <code>dict</code>, а <code>list</code> нельзя?",
@@ -22346,7 +22346,7 @@
       },
       {
         "q": "Можно ли удалить отдельный элемент из кортежа через <code>del t[0]</code>?",
-        "a": "Нет, попытка выбросит <code>TypeError: 'tuple' object doesn't support item deletion</code> из-за неизменяемости кортежа."
+        "a": "Нет, выбросит <code>TypeError</code> («'tuple' object doesn't support item deletion») из-за неизменяемости кортежа."
       },
       {
         "q": "Какое поведение демонстрирует оператор <code>+=</code> для кортежей: <code>t = (1, 2); t += (3,)</code>?",
@@ -22375,7 +22375,7 @@
         "a": "View-объект пар (ключ, значение) — dict_items."
       },
       {
-        "q": "Являются ли keys()/values()/items() \"живыми\" представлениями?",
+        "q": "Являются ли keys()/values()/items() «живыми» представлениями?",
         "a": "Да, они отражают изменения словаря без повторного вызова метода."
       },
       {
@@ -22520,7 +22520,7 @@
       },
       {
         "q": "Что делает filter(None, iterable)?",
-        "a": "Оставляет только \"истинные\" (truthy) элементы, отбрасывая falsy (0, '', None, [] и т.д.)."
+        "a": "Оставляет только «истинные» (truthy) элементы, отбрасывая falsy (0, '', None, [] и т.д.)."
       },
       {
         "q": "Чем map/filter отличаются от списковых включений по результату?",
@@ -22690,7 +22690,7 @@
       },
       {
         "q": "Что происходит с локальными переменными функции между вызовами next() генератора?",
-        "a": "Они сохраняются (\"замораживаются\") в приостановленном состоянии функции, не пересоздаются заново."
+        "a": "Они сохраняются («замораживаются») в приостановленном состоянии функции, не пересоздаются заново."
       },
       {
         "q": "Какую двустороннюю связь устанавливает инструкция <code>yield from</code> при делегировании подгенератору в Python?",
@@ -22702,7 +22702,7 @@
       },
       {
         "q": "Что произойдёт при первом next() у генератора, использующего send()?",
-        "a": "Первый next() обязателен для того, чтобы дойти до первого yield — send() значения на этом первом шаге не примет, нужно сначала \"разбудить\" генератор."
+        "a": "Первый next() обязателен для того, чтобы дойти до первого yield — send() значения на этом первом шаге не примет, нужно сначала «разбудить» генератор."
       },
       {
         "q": "Что делает вызов метода <code>generator.close()</code>?",
@@ -22850,7 +22850,7 @@
       },
       {
         "q": "Как с помощью модуля <code>contextlib</code> временно перехватить вывод функции <code>print()</code> в строку для теста?",
-        "a": "Использовать менеджер <code>with contextlib.redirect_stdout(io.StringIO()) as buf:</code> и прочитать строку через <code>buf.getvalue()</code>."
+        "a": "Через менеджер <code>contextlib.redirect_stdout</code> и <code>io.StringIO</code>:\n\n```python\nbuf = io.StringIO()\nwith contextlib.redirect_stdout(buf):\n    print('ok')\nres = buf.getvalue()\n```"
       },
       {
         "q": "Можно ли использовать один и тот же вызов функции с @contextmanager повторно в двух блоках with подряд?",
@@ -22883,7 +22883,7 @@
         "a": "Итератор <code>chain</code> не копирует элементы в новый список в памяти, а лениво перебирает сначала <code>a</code>, затем <code>b</code> за <span class=\"math-formula\">O(1)</span> дополнительной памяти."
       },
       {
-        "q": "Чем отличается вызов <code>itertools.chain.from_iterable(iterables)</code> от <code>itertools.chain(*iterables)</code>?",
+        "q": "Чем <code>chain.from_iterable(iters)</code> из <code>itertools</code> отличается от <code>chain(*iters)</code>?",
         "a": "chain.from_iterable принимает один итерируемый объект (даже ленивый или бесконечный генератор списков), не распаковывая все вложенные последовательности в память разом, как оператор *."
       },
       {
@@ -23200,7 +23200,7 @@
       },
       {
         "q": "Может ли миксин иметь собственное состояние (атрибуты), а не только методы?",
-        "a": "Технически может, но это считается плохой практикой — миксин должен быть максимально \"тонким\", без своего состояния."
+        "a": "Технически может, но это считается плохой практикой — миксин должен быть максимально «тонким», без своего состояния."
       },
       {
         "q": "Как проверить, что класс использует конкретный миксин?",
@@ -23340,7 +23340,7 @@
       },
       {
         "q": "Какое исключение выбросит вызов OrderStatus('unknown_value'), если такого значения нет в перечислении?",
-        "a": "<code>ValueError</code>: 'unknown_value' is not a valid OrderStatus."
+        "a": "<code>ValueError</code> («'unknown_value' is not a valid OrderStatus»)."
       }
     ]
   },
@@ -23398,7 +23398,7 @@
       },
       {
         "q": "Что делает TypeVar без параметра bound?",
-        "a": "Означает \"любой тип\", просто связывает вход и выход функции/класса одним и тем же конкретным типом при каждом использовании."
+        "a": "Означает «любой тип», просто связывает вход и выход функции/класса одним и тем же конкретным типом при каждом использовании."
       },
       {
         "q": "Может ли Generic-класс иметь методы без использования параметра типа T?",
@@ -23530,7 +23530,7 @@
       },
       {
         "q": "Какое возвращаемое значение будет получено, если инструкция <code>return</code> присутствует одновременно в блоках <code>try</code> и <code>finally</code>?",
-        "a": "Возврат из finally \"побеждает\" — перекрывает return/исключение из try, это частый источник багов."
+        "a": "Возврат из finally «побеждает» — перекрывает return/исключение из try, это частый источник багов."
       },
       {
         "q": "Чем <code>KeyError</code> отличается от <code>IndexError</code> по происхождению?",
@@ -23549,7 +23549,7 @@
         "a": "Добавляет дополнительный контекст к исключению, который отобразится в трейсбеке вместе с основным сообщением."
       },
       {
-        "q": "Может ли finally \"проглотить\" исключение, если внутри него есть return?",
+        "q": "Может ли finally «проглотить» исключение, если внутри него есть return?",
         "a": "Да — return в finally подавляет любое незавершённое исключение из try/except, это считается анти-паттерном."
       },
       {
@@ -23565,7 +23565,7 @@
         "a": "Программа завершится, интерпретатор выведет трейсбек в stderr."
       },
       {
-        "q": "Как поймать исключение, но проигнорировать его осознанно, не помечая код как \"забыли обработать\"?",
+        "q": "Как поймать исключение, но проигнорировать его осознанно, не помечая код как «забыли обработать»?",
         "a": "except SomeError: pass — с комментарием, зачем именно оно игнорируется."
       }
     ]
@@ -23702,11 +23702,11 @@
       },
       {
         "q": "В чём различие между немедленным планированием через <code>asyncio.create_task()</code> и прямым вызовом <code>await corofunc()</code>?",
-        "a": "create_task() запускает корутину \"в фоне\" немедленно, не блокируя дальнейшее выполнение; await ждёт завершения сразу же."
+        "a": "create_task() запускает корутину «в фоне» немедленно, не блокируя дальнейшее выполнение; await ждёт завершения сразу же."
       },
       {
         "q": "Что произойдёт с задачей <code>asyncio.Task</code>, если для неё не вызвать <code>await</code> до завершения цикла событий?",
-        "a": "Сама задача всё равно начнёт выполняться на event loop (в отличие от простой корутины) — но если программа завершится раньше, чем Task закончится, он может быть прерван недоделанным, и в консоль выведется предупреждение \"Task was destroyed but it is pending\". Это ДРУГОЕ предупреждение, чем \"coroutine was never awaited\" — то относится к случаю, когда корутину вообще не передали ни в await, ни в create_task()."
+        "a": "Задача всё равно стартует на <code>event loop</code>, но при раннем завершении может прерваться с предупреждением «Task was destroyed but it is pending»; это отличается от «coroutine was never awaited», когда корутину не передали ни в <code>await</code>, ни в <code>create_task()</code>."
       },
       {
         "q": "Освобождает ли корутина поток выполнения и GIL во время ожидания <code>await asyncio.sleep()</code>?",
@@ -23726,7 +23726,7 @@
       },
       {
         "q": "Что делает asyncio.sleep(0)?",
-        "a": "Не задерживает выполнение по времени, но передаёт управление event loop'у на один \"тик\" — даёт шанс выполниться другим ожидающим корутинам."
+        "a": "Не задерживает выполнение по времени, но передаёт управление event loop'у на один «тик» — даёт шанс выполниться другим ожидающим корутинам."
       },
       {
         "q": "Может ли обычная (не async) функция быть вызвана изнутри корутины напрямую, без await?",
@@ -23783,7 +23783,7 @@
         "answer": "Максимум 79 символов для строк исполняемого кода и максимум 72 символа для блоков комментариев и строк документации (docstrings)."
       },
       {
-        "q": "Какой символ рекомендуется для \"приватных\" атрибутов по соглашению?",
+        "q": "Какой символ рекомендуется для «приватных» атрибутов по соглашению?",
         "a": "Одно подчёркивание в начале имени: _internal_value."
       },
       {
@@ -23890,7 +23890,7 @@
       },
       {
         "q": "Как временно приглушить слишком шумные INFO-логи сторонней библиотеки (например, httpx или urllib3) в своём приложении?",
-        "a": "Получить её логгер по имени и поднять ему порог уровня: logging.getLogger('httpx').setLevel(logging.WARNING)."
+        "a": "Получить её логгер по имени и поднять порог уровня:\n\n```python\nlogging.getLogger('httpx').setLevel(\n    logging.WARNING\n)\n```"
       }
     ]
   },
@@ -23997,7 +23997,7 @@
         "a": "Может выполнить произвольный код при десериализации (arbitrary code execution)."
       },
       {
-        "q": "Может ли json сериализовать datetime \"из коробки\"?",
+        "q": "Может ли json сериализовать datetime «из коробки»?",
         "a": "Нет, нужен кастомный encoder через параметр default в <code>json.dumps()</code>."
       },
       {
@@ -24108,7 +24108,7 @@
       },
       {
         "q": "Как динамически импортировать модуль по его строковому имени (например, из конфигурационного файла) во время работы программы?",
-        "a": "Вызвать importlib.import_module('package.module_name') (вместо устаревшего прямого вызова <code>__import__</code>)."
+        "a": "Через <code>importlib.import_module()</code> вместо устаревшего <code>__import__</code>:\n\n```python\nmod = importlib.import_module(\n    'package.module_name'\n)\n```"
       },
       {
         "q": "Почему не стоит называть свои рабочие файлы именами стандартных модулей (например, logging.py, json.py, random.py, email.py)?",
@@ -24192,7 +24192,7 @@
     "cards": [
       {
         "q": "Что означает главное правило патчинга в unittest.mock: «patch where it is looked up, not where it is defined»?",
-        "a": "Если модуль app.service импортировал функцию через from app.api import fetch, патчить нужно 'app.service.fetch' (там, где имя ищется при вызове), а не 'app.api.fetch'."
+        "a": "Если модуль <code>app.service</code> сделал <code>from app.api import fetch</code>, патчить нужно <code>'app.service.fetch'</code> (где имя ищется при вызове), а не <code>'app.api.fetch'</code>."
       },
       {
         "q": "Как в фикстуре @pytest.fixture разделить код подготовки ресурса (setup) и гарантированной очистки после теста (teardown)?",
@@ -24212,7 +24212,7 @@
       },
       {
         "q": "Как в <code>pytest</code> проверить, что функция выбрасывает конкретное исключение и что текст ошибки соответствует шаблону?",
-        "a": "Через контекстный менеджер <code>with pytest.raises(ValueError, match='шаблон регулярки'):</code> вокруг вызова тестируемой функции."
+        "a": "Через контекстный менеджер <code>pytest.raises()</code> с параметром <code>match</code>:\n\n```python\nwith pytest.raises(\n    ValueError, match='шаблон'\n):\n    func()\n```"
       },
       {
         "q": "В чём разница между атрибутами return_value и side_effect у объектов Mock / MagicMock?",
@@ -24460,11 +24460,11 @@
       },
       {
         "q": "В каком порядке клиент ищет IP-адрес домена перед отправкой запроса в интернет?",
-        "a": "1) Кэш браузера → 2) Системный кэш ОС и файл <code>/etc/hosts</code> → 3) Рекурсивный DNS-резолвер провайдера (или <code>8.8.8.8</code> / <code>1.1.1.1</code>)."
+        "a": "1) Кэш браузера; 2) Системный кэш ОС и файл <code>/etc/hosts</code>; 3) Рекурсивный DNS-резолвер провайдера (или <code>8.8.8.8</code> / <code>1.1.1.1</code>)."
       },
       {
         "q": "Какова иерархия DNS-серверов при полном рекурсивном разрешении доменного имени <code>api.example.com</code>?",
-        "a": "Рекурсивный резолвер по очереди опрашивает: 1) Корневой сервер (Root <code>.</code>) → 2) Сервер зоны верхнего уровня (TLD <code>.com</code>) → 3) Авторитетный сервер домена (<code>example.com</code>)."
+        "a": "1) Корневой сервер (Root <code>.</code>); 2) Сервер зоны верхнего уровня (TLD <code>.com</code>); 3) Авторитетный сервер домена (<code>example.com</code>)."
       },
       {
         "q": "Чем отличается рекурсивный DNS-запрос от итеративного?",
@@ -24830,7 +24830,7 @@
     "cards": [
       {
         "q": "Что означает утверждение «QuerySet в Django — ленивый (Lazy)»?",
-        "a": "Создание и цепочка методов <code>User.objects.filter(...).exclude(...).order_by(...)</code> не выполняют SQL-запрос к базе данных; запрос отправляется только в момент реального обращения к данным."
+        "a": "Цепочка методов <code>QuerySet</code> (<code>.filter()</code>, <code>.exclude()</code>, <code>.order_by()</code>) не выполняет SQL сразу; запрос уходит в БД только в момент реального обращения к данным."
       },
       {
         "q": "В какие моменты происходит реальное выполнение (Evaluation) ленивого <code>QuerySet</code>?",
@@ -24884,7 +24884,7 @@
     "cards": [
       {
         "q": "Каковы основные этапы обработки входящего HTTP-запроса в Django от веб-сервера через Middleware до View и генерации ответа?",
-        "a": "1) Nginx (Reverse Proxy) → 2) WSGI/ASGI-сервер (Gunicorn/Uvicorn) → 3) <code>WSGIHandler</code> / создание <code>HttpRequest</code> → 4) Цепочка <code>MIDDLEWARE</code> (сверху вниз) → 5) URL Dispatcher (<code>urls.py</code>) → 6) View (и ORM/Templates) → 7) Цепочка <code>MIDDLEWARE</code> в обратном порядке (снизу вверх) → 8) Возврат <code>HttpResponse</code>."
+        "a": "1) Nginx (Reverse Proxy); 2) WSGI/ASGI-сервер (Gunicorn/Uvicorn); 3) <code>WSGIHandler</code> и создание <code>HttpRequest</code>; 4) Цепочка <code>MIDDLEWARE</code> сверху вниз; 5) URL Dispatcher (<code>urls.py</code>); 6) View (ORM/Templates); 7) <code>MIDDLEWARE</code> снизу вверх; 8) Возврат <code>HttpResponse</code>."
       },
       {
         "q": "В каком порядке выполняются <code>MIDDLEWARE</code> при входе запроса и при возврате ответа?",
@@ -24933,15 +24933,15 @@
         "a": "Не нужно: <code>TestClient</code> (на базе <code>httpx</code> и <code>Starlette</code>) прогоняет HTTP-запросы напрямую через ASGI-интерфейс приложения в памяти процесса."
       },
       {
-        "q": "Когда в тестах FastAPI вместо синхронного <code>TestClient</code> необходимо использовать <code>httpx.AsyncClient(transport=ASGITransport(app=app))</code>?",
+        "q": "Когда в тестах FastAPI вместо синхронного <code>TestClient</code> нужен асинхронный <code>httpx.AsyncClient</code> с <code>ASGITransport</code>?",
         "a": "Когда тесты и фикстуры (например, асинхронная сессия SQLAlchemy <code>AsyncSession</code>) сами являются асинхронными (<code>@pytest.mark.asyncio</code>) и должны работать в едином Event Loop."
       },
       {
         "q": "Как в тестах FastAPI подменить зависимость <code>Depends(get_db)</code> или <code>Depends(get_current_user)</code> без использования <code>unittest.mock.patch</code>?",
-        "a": "Через словарь <code>app.dependency_overrides[original_dep] = override_dep</code> с обязательной очисткой <code>app.dependency_overrides.clear()</code> в <code>finally</code> или teardown фикстуры."
+        "a": "Через словарь <code>app.dependency_overrides</code> с очисткой в <code>finally</code>:\n\n```python\napp.dependency_overrides[dep] = fake\n# в teardown:\napp.dependency_overrides.clear()\n```"
       },
       {
-        "q": "Почему <code>app.dependency_overrides</code> надёжнее <code>unittest.mock.patch('app.routers.users.get_db')</code>?",
+        "q": "Почему <code>app.dependency_overrides</code> надёжнее <code>unittest.mock.patch()</code> по пути импорта?",
         "a": "<code>dependency_overrides</code> подменяет функцию в самом графе зависимостей FastAPI для всех роутеров сразу и не ломается при рефакторинге путей импорта."
       },
       {
@@ -25492,11 +25492,11 @@
       },
       {
         "q": "Как в асинхронном эндпоинте FastAPI ограничить максимальное время ожидания ответа от внешней БД или API?",
-        "a": "Обернуть вызов в контекстный менеджер <code>async with asyncio.timeout(2.5): await fetch_data()</code> (Python 3.11+) или <code>await asyncio.wait_for(fetch_data(), timeout=2.5)</code>."
+        "a": "Через <code>asyncio.timeout()</code> (Python 3.11+) или <code>asyncio.wait_for()</code>:\n\n```python\nasync with asyncio.timeout(2.5):\n    await fetch_data()\n\nawait asyncio.wait_for(\n    fetch_data(), timeout=2.5\n)\n```"
       },
       {
         "q": "Почему в асинхронном SQLAlchemy (<code>AsyncSession</code>) запрещено использовать один и тот же экземпляр <code>AsyncSession</code> параллельно в нескольких задачах <code>asyncio.gather()</code>?",
-        "a": "<code>AsyncSession</code> не является корутино-безопасной (single-flight per connection): параллельные запросы на одной сессии вызовут <code>InvalidRequestError: This session is provisioning a new connection</code>."
+        "a": "<code>AsyncSession</code> не корутино-безопасна (single-flight per connection): параллельные запросы на одной сессии вызовут <code>InvalidRequestError</code> («This session is provisioning a new connection»)."
       },
       {
         "q": "Как правильно организовать кэширование контекста текущего запроса (например, <code>request_id</code> или <code>tenant_id</code>) в асинхронном приложении без явной передачи аргументов?",
@@ -25615,7 +25615,7 @@
         "a": "<code>@field_validator</code> проверяет или нормализует одно конкретное поле, а <code>@model_validator(mode='after')</code> получает уже собранный экземпляр модели и позволяет сверять несколько полей друг с другом."
       },
       {
-        "q": "Зачем при обработке <code>PATCH</code>-запроса (частичного обновления) вызывают <code>payload.model_dump(exclude_unset=True)</code>?",
+        "q": "Зачем при обработке <code>PATCH</code>-запроса (частичного обновления) вызывают этот метод?\n\n```python\npayload.model_dump(exclude_unset=True)\n```",
         "a": "Чтобы получить словарь только из тех полей, которые клиент явно прислал в JSON-теле запроса, и случайно не затереть остальные колонки в БД значениями по умолчанию (<code>None</code>)."
       },
       {
@@ -25670,7 +25670,7 @@
       },
       {
         "q": "Какую роль играет метод-хук <code>perform_create(self, serializer)</code> внутри <code>ModelViewSet</code>?",
-        "a": "Он вызывается внутри действия <code>create</code> после успешной валидации и позволяет передать дополнительные серверные поля при сохранении, например <code>serializer.save(author=self.request.user)</code>."
+        "a": "Вызывается в действии <code>create</code> после валидации и позволяет передать дополнительные поля при сохранении:\n\n```python\nserializer.save(\n    author=self.request.user\n)\n```"
       },
       {
         "q": "Для чего во <code>ViewSet</code> используется декоратор <code>@action</code> и чем отличается <code>detail=True</code> от <code>detail=False</code>?",
@@ -25681,7 +25681,7 @@
         "a": "<code>DefaultRouter</code> расширяет <code>SimpleRouter</code>, автоматически создавая корневой маршрут API (<code>APIRootView</code> со ссылками на все ресурсы) и поддерживая суффиксы форматов (<code>.json</code>)."
       },
       {
-        "q": "Когда в проекте на DRF следует явно указать аргумент <code>basename</code> при регистрации <code>router.register('orders', OrderViewSet, basename='order')</code>?",
+        "q": "Когда в DRF нужно явно задавать аргумент <code>basename</code> при вызове <code>router.register()</code>?",
         "a": "Когда во <code>ViewSet</code> не задан статический атрибут <code>queryset</code> (а определён только динамический метод <code>get_queryset()</code>), из-за чего роутер не может сам определить имя модели для генерации имён URL."
       }
     ]
@@ -25736,7 +25736,7 @@
       },
       {
         "q": "Как в тестах DRF (<code>APIClient</code>) мгновенно авторизовать тестового пользователя без реальной генерации JWT или логина по паролю?",
-        "a": "Вызвать метод <code>client.force_authenticate(user=test_user)</code> перед отправкой тестового запроса."
+        "a": "Вызвать метод <code>force_authenticate()</code> перед тестовым запросом:\n\n```python\nclient.force_authenticate(\n    user=test_user\n)\n```"
       }
     ]
   },
@@ -25769,7 +25769,7 @@
         "a": "<code>flask.g</code> — это временное хранилище данных в рамках <strong>одного текущего запроса</strong> (или CLI-команды), которое полностью очищается при завершении контекста."
       },
       {
-        "q": "Почему возникает ошибка <code>RuntimeError: Working outside of application/request context</code> и как её исправить в фоновом скрипте или тесте?",
+        "q": "Почему возникает <code>RuntimeError</code> («Working outside of application/request context») и как исправить это в фоновом скрипте или тесте?",
         "a": "Ошибка возникает при обращении к <code>current_app</code>, <code>db.session</code> или <code>request</code> вне активного HTTP-запроса; код оборачивают в менеджер контекста:\n\n```python\nwith app.app_context():\n    ...\n\nwith app.test_request_context():\n    ...\n```"
       },
       {

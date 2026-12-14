@@ -8,11 +8,13 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 
 const rootDir = path.resolve(__dirname, '..');
 const remnoteDir = path.join(rootDir, 'knowledge_base');
 const academyPath = path.join(rootDir, 'academy.html');
 const etalonyPath = path.join(rootDir, 'standards', 'standards.html');
+const cardsJsonPath = path.join(rootDir, 'data', 'content', 'cards.json');
 const projectContextPath = path.join(rootDir, 'PROJECT_CONTEXT.md');
 const agentsMdPath = path.join(rootDir, 'AGENTS.md');
 const fixturesDir = path.join(rootDir, 'tests', 'fixtures');
@@ -20,6 +22,7 @@ const schemaSqlPath = path.join(fixturesDir, 'test_db_schema.sql');
 
 let _cache = null;
 let _pyMasteryCache = null;
+let _cardsBundleCache = null;
 
 function getTestContext() {
   if (!_cache) {
@@ -81,16 +84,146 @@ function assertCanonicalEtalonSync(message) {
   );
 }
 
+function extractBraceBlock(text, startIdx) {
+  let i = startIdx;
+  while (i < text.length && text[i] !== '{' && text[i] !== '[') i++;
+  const openCh = text[i];
+  const closeCh = openCh === '{' ? '}' : ']';
+  let depth = 0;
+  let inS = false, inD = false, inT = false, inLC = false, inBC = false, esc = false, rxOk = true, inRx = false, inRxC = false;
+  for (let p = i; p < text.length; p++) {
+    const c = text[p];
+    const n = text[p + 1] || '';
+    if (inLC) { if (c === '\n') inLC = false; continue; }
+    if (inBC) { if (c === '*' && n === '/') { inBC = false; p++; } continue; }
+    if (inRx) {
+      if (esc) { esc = false; continue; }
+      if (c === '\\') { esc = true; continue; }
+      if (c === '[') inRxC = true;
+      else if (c === ']') inRxC = false;
+      else if (c === '/' && !inRxC) { inRx = false; rxOk = false; }
+      continue;
+    }
+    if (inS) { if (esc) { esc = false; continue; } if (c === '\\') { esc = true; continue; } if (c === "'") { inS = false; rxOk = false; } continue; }
+    if (inD) { if (esc) { esc = false; continue; } if (c === '\\') { esc = true; continue; } if (c === '"') { inD = false; rxOk = false; } continue; }
+    if (inT) {
+      if (esc) { esc = false; continue; }
+      if (c === '\\') { esc = true; continue; }
+      if (c === '`') { inT = false; rxOk = false; }
+      else if (c === '$' && n === '{') {
+        let td = 1;
+        p += 2;
+        let ts = false, tdd = false, tb = false, te = false;
+        while (p < text.length && td > 0) {
+          const tc = text[p];
+          if (te) { te = false; p++; continue; }
+          if (tc === '\\') { te = true; p++; continue; }
+          if (ts) { if (tc === "'") ts = false; }
+          else if (tdd) { if (tc === '"') tdd = false; }
+          else if (tb) { if (tc === '`') tb = false; }
+          else {
+            if (tc === "'") ts = true;
+            else if (tc === '"') tdd = true;
+            else if (tc === '`') tb = true;
+            else if (tc === '{') td++;
+            else if (tc === '}') td--;
+          }
+          if (td > 0) p++;
+        }
+      }
+      continue;
+    }
+    if (c === '/' && n === '/') { inLC = true; p++; continue; }
+    if (c === '/' && n === '*') { inBC = true; p++; continue; }
+    if (c === "'") { inS = true; continue; }
+    if (c === '"') { inD = true; continue; }
+    if (c === '`') { inT = true; continue; }
+    if (c === '/' && rxOk) { inRx = true; continue; }
+    if (c === '{' || c === '[') { depth++; rxOk = true; }
+    else if (c === '}' || c === ']') {
+      depth--;
+      rxOk = false;
+      if (depth === 0 && c === closeCh) return text.slice(i, p + 1);
+    } else if ('=(:,;!&|?+-*%^~<>'.includes(c)) {
+      rxOk = true;
+    } else if (!/\s/.test(c)) {
+      if (/[A-Za-z0-9_$]/.test(c)) {
+        const tail = text.slice(Math.max(0, p - 8), p + 1);
+        rxOk = /\b(?:return|typeof|delete|void|throw|case|in|of|else|await|yield)$/.test(tail);
+      } else {
+        rxOk = false;
+      }
+    }
+  }
+  throw new Error('Не найдена закрывающая скобка блока');
+}
+
+function loadCardRenderersAndDecks() {
+  if (_cardsBundleCache) return _cardsBundleCache;
+  assertCanonicalEtalonSync('Invariant 0: academy.html должен совпадать со standards/standards.html');
+  const { etalonyHtmlRaw: html } = getTestContext();
+
+  function extractConst(name) {
+    const re = new RegExp('(?:^|\\n)\\s*const\\s+' + name + '\\s*=');
+    const m = re.exec(html);
+    assert(m, 'Не найдена константа ' + name);
+    return 'var ' + name + ' = ' + extractBraceBlock(html, m.index + m[0].length) + ';';
+  }
+
+  function extractFunc(name) {
+    const re = new RegExp('(?:^|\\n)\\s*function\\s+' + name + '\\s*\\(');
+    const m = re.exec(html);
+    assert(m, 'Не найдена функция ' + name);
+    const bodyStart = html.indexOf('{', m.index + m[0].length);
+    return html.slice(m.index, bodyStart).trim() + ' ' + extractBraceBlock(html, bodyStart);
+  }
+
+  const sandbox = { window: {}, console, RegExp, Set, Map, Array, Object, String, Number, Boolean, Math, JSON };
+  sandbox.window = sandbox;
+  [
+    'escapeHtmlStr', '_escCodeHtml', '_decodeCodeEntities', 'detectCodeLang',
+    'highlightPythonTokens', 'highlightSyntax', 'autoWrapInlineCodeSegments',
+    'formatRichInlineText', 'formatCardQuestionHTML', 'formatCardAnswerHTML',
+    'formatTechCardRichHTML', 'buildActiveRescueScaffoldHTML'
+  ].forEach(fn => vm.runInNewContext(extractFunc(fn), sandbox));
+
+  const masteryNames = [
+    'HR_MASTERY', 'PY_MASTERY', 'WEB_MASTERY', 'BACKEND_MASTERY',
+    'ALGO_MASTERY', 'DB_MASTERY', 'ARCH_MASTERY', 'INFRA_MASTERY'
+  ];
+  masteryNames.forEach(mn => vm.runInNewContext(extractConst(mn), sandbox));
+  vm.runInNewContext(extractConst('HR_KEYWORD_CARDS'), sandbox);
+  vm.runInNewContext(extractConst('TECH_INTERVIEW_CARDS'), sandbox);
+
+  const allDecks = {};
+  masteryNames.forEach(mn => Object.assign(allDecks, sandbox[mn].decks || {}));
+  const cardsJson = JSON.parse(fs.readFileSync(cardsJsonPath, 'utf8'));
+
+  _cardsBundleCache = {
+    html,
+    sandbox,
+    masteryNames,
+    allDecks,
+    cardsJson,
+    hrCards: sandbox.HR_KEYWORD_CARDS,
+    techCards: sandbox.TECH_INTERVIEW_CARDS
+  };
+  return _cardsBundleCache;
+}
+
 module.exports = {
   rootDir,
   remnoteDir,
   academyPath,
   etalonyPath,
+  cardsJsonPath,
   projectContextPath,
   agentsMdPath,
   fixturesDir,
   schemaSqlPath,
   getTestContext,
   getPyMastery,
-  assertCanonicalEtalonSync
+  assertCanonicalEtalonSync,
+  extractBraceBlock,
+  loadCardRenderersAndDecks
 };

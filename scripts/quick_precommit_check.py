@@ -104,7 +104,7 @@ def main() -> int:
                 print(f'[HOOK ERROR] Ошибка в HTML {f}:\n{e}')
                 return 1
 
-    # Защита педагогики Кодди: если менялись стандарты, академия или тесты — валидируем атомарность конспектов
+    # Защита педагогики активного микрообучения: при правках стандартов, академии или тестов валидируем конспекты, DOM и карточки
     html_or_notes_changed = any(
         f.endswith('standards.html')
         or f.endswith('academy.html')
@@ -112,10 +112,19 @@ def main() -> int:
         or 'test_srs_zero_jitter_invariants' in f
         for f in files
     )
+    cards_or_layout_changed = any(
+        f.endswith('standards.html')
+        or f.endswith('academy.html')
+        or f.endswith('cards.json')
+        or f.endswith('test_helpers.js')
+        or f.endswith('quick_precommit_check.py')
+        or 'test_cards_' in f
+        for f in files
+    )
     if html_or_notes_changed and has_node:
         test_path = os.path.join(_ROOT, 'tests', 'test_notes_atomicity.js')
         if os.path.isfile(test_path):
-            c = subprocess.run(['node', test_path], capture_output=True, text=True)
+            c = subprocess.run(['node', test_path], capture_output=True, text=True, encoding='utf-8', errors='replace')
             if c.returncode != 0:
                 print(f'[HOOK ERROR] Сбой теста атомарности конспектов (Active Microlearning):\n{c.stderr or c.stdout}')
                 return 1
@@ -124,24 +133,16 @@ def main() -> int:
         # Защита от белого/пустого экрана: проверка инициализации DOM, вызова render() и целостности ID
         dom_smoke_path = os.path.join(_ROOT, 'tests', 'test_dom_init_smoke.js')
         if os.path.isfile(dom_smoke_path):
-            c_dom = subprocess.run(['node', dom_smoke_path], capture_output=True, text=True)
+            c_dom = subprocess.run(['node', dom_smoke_path], capture_output=True, text=True, encoding='utf-8', errors='replace')
             if c_dom.returncode != 0:
                 print(f'[HOOK ERROR] Сбой теста инициализации DOM (Blank Screen Guard):\n{c_dom.stderr or c_dom.stdout}')
                 return 1
             print(c_dom.stdout.strip())
 
-        # Защита от расхождений в инлайн-коде и регрессий карточек SRS
-        cards_test_path = os.path.join(_ROOT, 'tests', 'test_cards_inline_code_consistency.js')
-        if os.path.isfile(cards_test_path):
-            c_cards = subprocess.run(['node', cards_test_path], capture_output=True, text=True)
-            if c_cards.returncode != 0:
-                print(f'[HOOK ERROR] Сбой теста консистентности карточек SRS:\n{c_cards.stderr or c_cards.stdout}')
-                return 1
-            print('✓ [Pre-Commit] Тест консистентности инлайн-кода и карточек SRS пройден со 100% успехом.')
         # Архитектурная защита DRY: единый канонический экран решения задач Zen IDE
         dry_test_path = os.path.join(_ROOT, 'tests', 'test_dry_architecture.js')
         if os.path.isfile(dry_test_path):
-            c_dry = subprocess.run(['node', dry_test_path], capture_output=True, text=True)
+            c_dry = subprocess.run(['node', dry_test_path], capture_output=True, text=True, encoding='utf-8', errors='replace')
             if c_dry.returncode != 0:
                 print(f'[HOOK ERROR] Сбой глобального архитектурного DRY-теста:\n{c_dry.stderr or c_dry.stdout}')
                 return 1
@@ -150,11 +151,37 @@ def main() -> int:
         # Защита от мерцания, субпиксельного дрожания и скачков кнопок (Zero-Jitter SRS Guard)
         jitter_test_path = os.path.join(_ROOT, 'tests', 'test_srs_zero_jitter_invariants.js')
         if os.path.isfile(jitter_test_path):
-            c_jit = subprocess.run(['node', jitter_test_path], capture_output=True, text=True)
+            c_jit = subprocess.run(['node', jitter_test_path], capture_output=True, text=True, encoding='utf-8', errors='replace')
             if c_jit.returncode != 0:
                 print(f'[HOOK ERROR] Сбой теста Zero-Jitter & Zero-Flicker SRS:\n{c_jit.stderr or c_jit.stdout}')
                 return 1
             print('✓ [Pre-Commit] Тест стабильности Zero-Jitter SRS пройден со 100% успехом.')
+
+    if cards_or_layout_changed and has_node:
+        # Защита от расхождений в инлайн-коде и регрессий карточек SRS
+        cards_test_path = os.path.join(_ROOT, 'tests', 'test_cards_inline_code_consistency.js')
+        if os.path.isfile(cards_test_path):
+            c_cards = subprocess.run(['node', cards_test_path], capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if c_cards.returncode != 0:
+                print(f'[HOOK ERROR] Сбой теста консистентности карточек SRS:\n{c_cards.stderr or c_cards.stdout}')
+                return 1
+            print('✓ [Pre-Commit] Тест консистентности инлайн-кода и карточек SRS пройден со 100% успехом.')
+
+        # Строгий посимвольный аудит и проверка вёрстки текста всех публичных карточек (0 дефектов)
+        cards_char_guard_path = os.path.join(_ROOT, 'tests', 'test_cards_char_layout_guard.js')
+        if os.path.isfile(cards_char_guard_path):
+            c_char = subprocess.run(
+                ['node', cards_char_guard_path],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            if c_char.returncode != 0:
+                print(f'[HOOK ERROR] Сбой посимвольной проверки-вёрстки текста карточек:\n{c_char.stderr or c_char.stdout}')
+                return 1
+            if c_char.stdout.strip():
+                print(c_char.stdout.strip())
 
     perf_or_sync_changed = any(
         f.endswith('standards.html')
