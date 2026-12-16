@@ -44,7 +44,7 @@
       "Декомпозиция: 1) Какой модуль стандартной библиотеки (urllib.parse) содержит готовую функцию для разбора query и form-строк вида a=1&b=2? 2) Функция parse_qs возвращает значения параметров в виде списков – как обойти словарь и распаковать списки длиной 1 в простые строки?",
       "Контракт: соблюдайте сигнатуру `parse_form_urlencoded(body_bytes) -> dict`; Обработайте краевой случай: если передана пустая байтовая строка b'', функция должна вернуть пустой словарь {}."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 32,
@@ -123,7 +123,7 @@
       "Декомпозиция: 1) Проверьте совпадение hostname с commonName или наличием в списке SAN; при несовпадении возбудите ValueError. 2) Распарсите дату окончания notAfter через datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y GMT').replace(tzinfo=timezone.utc).",
       "Контракт: соблюдайте сигнатуру `verify_tls_cert(cert, hostname) -> bool`; Сравните с текущим моментом datetime.now(timezone.utc); если сертификат истёк, возбудите ValueError, иначе верните True."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 3
   },
   {
     "id": 50,
@@ -569,7 +569,7 @@
       "Декомпозиция: 1) Вычислите SHA-256 хеш от json.dumps(payload, sort_keys=True). 2) При наличии ключа проверьте совпадение хеша: при совпадении верните сохранённый dict, при несовпадении – dict со статусом 'error'.",
       "Контракт: реализуйте класс `IdempotentPaymentService` с методами `__init__`, `process_payment`; проверьте точные имена ключей/полей: `tx_id`; Для нового ключа сгенерируйте ответ со статусом 'success', сохраните в память и верните."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 3
   },
   {
     "id": 385,
@@ -781,7 +781,7 @@
       "Декомпозиция: 1) Порты, флаги SYN/RST и протоколы TCP/UDP живут на транспортном уровне (L4). 2) Шифрование TLS/SSL и сертификаты обычно относят к уровню представления (L6), а HTTP/DNS – к прикладному (L7).",
       "Контракт: соблюдайте сигнатуру `diagnose_osi_layer(event) -> dict`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 403,
@@ -825,7 +825,7 @@
       "Декомпозиция: 1) Третий пакет – ACK от клиента с seq=client_isn + 1 и ack=server_isn + 1, после чего state становится ESTABLISHED. 2) При разрыве (teardown) оба флага FIN также потребляют 1 порядковый номер (ack увеличивается на +1 после каждого FIN), а итоговое состояние клиента – TIME_WAIT.",
       "Контракт: реализуйте класс `TCPConnection` с методами `__init__`, `handshake`, `teardown`; проверьте точные имена ключей/полей: `ack`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 3
   },
   {
     "id": 404,
@@ -961,7 +961,7 @@
       "Декомпозиция: 1) При обходе цепочки CNAME ведите множество visited, чтобы вовремя обнаружить цикл и выбросить ValueError. 2) Сохраните итоговые A-записи в кэш с минимальным TTL из пройденной цепочки.",
       "Контракт: реализуйте класс `DNSResolver` с методами `__init__`, `resolve`; проверьте точные имена ключей/полей: `value`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 1
   },
   {
     "id": 407,
@@ -1004,7 +1004,7 @@
       "Декомпозиция: 1) Проверьте entry[\"status\"] == \"NXDOMAIN\" – для него нужно вернуть {\"status\": \"NXDOMAIN\"} без списка ips. 2) Для положительной записи с несколькими IP верните текущий порядок копией, а внутри entry[\"ips\"] сдвиньте первый элемент в конец (Round-Robin).",
       "Контракт: реализуйте класс `BuggyDNSCache` с методами `__init__`, `put_a`, `put_nxdomain`, `get`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 4
   },
   {
     "id": 408,
@@ -1483,7 +1483,7 @@
       "Декомпозиция: 1) Для HTTP/2 используется ровно 1 TCP-соединение, и все потоки идут параллельно. 2) Верните общее время, число открытых соединений и порядок завершения запросов.",
       "Контракт: соблюдайте сигнатуру `simulate_http_transfer(requests, protocol, max_h1_conns) -> dict`; проверьте точные имена ключей/полей: `connections`, `total_ms`, `completion_order`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 418,
@@ -1563,7 +1563,7 @@
       "Декомпозиция: 1) Добавьте HttpOnly (защита от чтения из document.cookie при XSS) и SameSite=Lax. 2) При успешной аутентификации обязательно удалите старый current_sid и создайте новый ID сессии.",
       "Контракт: соблюдайте сигнатуру `build_auth_cookie(sid) -> str`, `login_user(sessions, current_sid, user_id, token_gen) -> str`; проверьте точные имена ключей/полей: `fresh_secure_id`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 420,
@@ -1649,7 +1649,7 @@
       "Декомпозиция: 1) Если передан mask_key (4 байта), каждый байт payload ксорится с mask_key[i % 4]. 2) Декодер повторяет разбор заголовка в обратном порядке и при masked=True снимает ту же XOR-маску.",
       "Контракт: соблюдайте сигнатуру `encode_ws_frame(payload, opcode, mask_key) -> bytes`, `decode_ws_frame(raw) -> dict`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 1
   },
   {
     "id": 422,
@@ -1916,7 +1916,7 @@
       "Декомпозиция: 1) Если sub – словарь, рекурсивно примените проекцию к вложенному объекту. 2) Если node является списком (например, posts у пользователя), примените проекцию к каждому элементу списка.",
       "Контракт: соблюдайте сигнатуру `_project(selection, node)`, `resolve_graphql(query, data) -> dict`; проверьте точные имена ключей/полей: `user`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 0
   },
   {
     "id": 428,
@@ -1953,7 +1953,7 @@
       "Декомпозиция: 1) Если список missing не пуст, вызовите self.batch_fn(missing) ровно один раз и сохраните результаты в self.cache. 2) Верните список значений [self.cache[k] for k in keys], сохраняя исходный порядок и дубликаты из keys.",
       "Контракт: реализуйте класс `DataLoader` с методами `__init__`, `load_many`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 1
   },
   {
     "id": 429,
@@ -2131,7 +2131,7 @@
       "Декомпозиция: 1) Выполняйте операции в цикле, оборачивая вызов handler(op) в try/except для изоляции сбоев. 2) Если хотя бы одна операция завершилась с ошибкой, общий статус ответа – 207 (Multi-Status), иначе 200.",
       "Контракт: соблюдайте сигнатуру `execute_batch(operations, handler, max_batch_size) -> dict`; проверьте точные имена ключей/полей: `val`, `status`, `results`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 433,
@@ -2168,7 +2168,7 @@
       "Декомпозиция: 1) Если версии нет в конфиге – 404; если статус retired – 410 Gone. 2) Для deprecated добавьте стандартные заголовки RFC 8594/9745: Deprecation, Sunset и Link с rel=\"successor-version\".",
       "Контракт: соблюдайте сигнатуру `route_api_version(path, headers, versions_cfg, now_ts) -> dict`; проверьте точные имена ключей/полей: `status`, `headers`, `Deprecation`, `Sunset`, `Link`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 434,
@@ -2242,7 +2242,7 @@
       "Декомпозиция: 1) Добавление нового обязательного поля запроса (new_req - old_req) ломает старых клиентов, в отличие от добавления опционального поля. 2) Проверьте смену типа существующих полей и сужение множеств enum (set(old_vals) - set(new_vals)).",
       "Контракт: соблюдайте сигнатуру `detect_breaking_changes(old_spec, new_spec) -> list[str]`; проверьте точные имена ключей/полей: `amount`, `USD`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 7
   },
   {
     "id": 436,
@@ -2329,7 +2329,7 @@
       "Декомпозиция: 1) Вычислите HMAC-SHA256 от f\"{ts}.\".encode() + body и сравните подписи через hmac.compare_digest (защита от timing attack). 2) Проверьте event_id в self.processed для обеспечения идемпотентности доставки (at-least-once).",
       "Контракт: реализуйте класс `WebhookReceiver` с методами `__init__`, `receive`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 3
   },
   {
     "id": 438,
@@ -2501,7 +2501,7 @@
       "Декомпозиция: 1) Проверьте совпадение Origin (или схему+хост из Referer) с allowed_origin. 2) Убедитесь, что оба токена (X-CSRF-Token и cookie csrf_token) непустые, и сравните их через hmac.compare_digest.",
       "Контракт: соблюдайте сигнатуру `verify_csrf(method, headers, cookies, allowed_origin) -> bool`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 442,
@@ -2538,7 +2538,7 @@
       "Декомпозиция: 1) Если GET-запрос меняет состояние (mutates_state=True), даже SameSite=Lax не спасёт при переходе по ссылке – это высокий риск. 2) При cookie-авторизации на POST с SameSite=None без кастомного заголовка риск высокий; при Lax/Strict – низкий.",
       "Контракт: соблюдайте сигнатуру `assess_csrf_risk(endpoint) -> dict`; проверьте точные имена ключей/полей: `risk`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 4
   },
   {
     "id": 443,

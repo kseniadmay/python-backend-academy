@@ -269,31 +269,49 @@ vm.runInContext(`
   window.__cardOwnerNoteCache = {};
 `, ctx);
 const findOwnerFn = vm.runInContext(`(function(k){ return findOwnerNoteForDeckId(k); })`, ctx);
-const pickCardFn = vm.runInContext(`(function(steps, card){ return selectBestNoteStepForCard(steps, card); })`, ctx);
+const pickCardFn = vm.runInContext(`(function(steps, card, nid){ return selectBestNoteStepForCard(steps, card, nid ? { noteId: nid } : undefined); })`, ctx);
 
 assert.strictEqual(findOwnerFn('Ф-206:0'), 'К-189', 'Ф-206 (Docker сети) должен резолвиться в К-189');
 assert.strictEqual(findOwnerFn('Ф-097:8'), 'К-086', 'Ф-097 (Middleware) должен резолвиться в К-086');
 assert.strictEqual(findOwnerFn('Ф-215:0'), 'К-223', 'Ф-215 (pytest) должен резолвиться в К-223');
 assert.strictEqual(findOwnerFn('Ф-216:0'), 'К-208', 'Ф-216 (unittest) должен резолвиться в К-208');
-assert.strictEqual(findOwnerFn('Ф-225:0'), 'К-235', 'Ф-225 (Prometheus/Health Checks) должен резолвиться в К-235');
-assert.strictEqual(pickCardFn(notesJson['К-007'].steps, cardsJson['Ф-001'].cards[0]).stepIdx, 5, 'Ф-001 (comprehension) должен вести в параграф 5 К-007');
-assert.strictEqual(pickCardFn(notesJson['К-013'].steps, cardsJson['Ф-007'].cards[10]).stepIdx, 5, 'Ф-007 (split/join) должен вести в параграф 5 К-013');
-assert.strictEqual(pickCardFn(notesJson['К-013'].steps, cardsJson['Ф-084'].cards[11]).stepIdx, 6, 'Ф-084 (системы счисления) должен вести в параграф 6 К-013');
+assert.strictEqual(findOwnerFn('Ф-225:0'), 'К-213', 'Ф-225:0 (Метрики в мониторинге) должен резолвиться в профильный конспект К-213');
+assert.strictEqual(pickCardFn(notesJson['К-007'].steps, cardsJson['Ф-001'].cards[0], 'К-007').stepIdx, 5, 'Ф-001 (comprehension) должен вести в параграф 5 К-007');
+assert.strictEqual(pickCardFn(notesJson['К-013'].steps, cardsJson['Ф-007'].cards[10], 'К-013').stepIdx, 5, 'Ф-007 (split/join) должен вести в параграф 5 К-013');
+assert.strictEqual(pickCardFn(notesJson['К-013'].steps, cardsJson['Ф-084'].cards[11], 'К-013').stepIdx, 6, 'Ф-084 (системы счисления) должен вести в параграф 6 К-013');
+assert.strictEqual(pickCardFn(notesJson['К-003'].steps, cardsJson['Ф-003'].cards[7], 'К-003').stepIdx, 1, 'Ф-003:7 (a[-1]) должен вести в параграф 1 К-003');
+assert.strictEqual(pickCardFn(notesJson['К-001'].steps, cardsJson['Ф-004'].cards[4], 'К-001').stepIdx, 2, 'Ф-004:4 (конкатенация +) должен вести в параграф 2 К-001');
+assert.strictEqual(pickCardFn(notesJson['К-003'].steps, cardsJson['Ф-006'].cards[11], 'К-003').stepIdx, 5, 'Ф-006:11 (slice(None, stop)) должен вести в параграф 5 К-003');
+assert.strictEqual(pickCardFn(notesJson['К-005'].steps, cardsJson['Ф-011'].cards[13], 'К-005').stepIdx, 0, 'Ф-011:13 (имена args/kwargs) должен вести в параграф 0 К-005');
+assert.strictEqual(pickCardFn(notesJson['К-005'].steps, cardsJson['Ф-079'].cards[6], 'К-005').stepIdx, 4, 'Ф-079:6 (x, y = 1, 2) должен вести в параграф 4 К-005');
+assert.strictEqual(pickCardFn(notesJson['К-010'].steps, cardsJson['Ф-021'].cards[17], 'К-010').stepIdx, 2, 'Ф-021:17 (bytearray) должен вести в параграф 2 К-010');
+assert.strictEqual(pickCardFn(notesJson['К-011'].steps, cardsJson['Ф-018'].cards[7], 'К-011').stepIdx, 0, 'Ф-018:7 (версия :=) должен вести в параграф 0 К-011');
+assert.strictEqual(pickCardFn(notesJson['К-189'].steps, cardsJson['Ф-206'].cards[0], 'К-189').stepIdx, 1, 'Ф-206:0 (host network) должен вести в параграф 1 К-189');
 
 let zeroScoreCards = 0;
+let verifiedCards = 0;
 for(const fid of Object.keys(cardsJson)){
   const deckCards = (cardsJson[fid] && cardsJson[fid].cards) || [];
   for(let ci = 0; ci < deckCards.length; ci++){
+    const card = deckCards[ci];
+    assert(card.noteId && notesJson[card.noteId], `Карточка ${fid}:${ci} обязана иметь явный валидный noteId`);
+    assert(Number.isInteger(card.noteStepIndex) && card.noteStepIndex >= 0 && card.noteStepIndex < notesJson[card.noteId].steps.length,
+      `Карточка ${fid}:${ci} обязана иметь валидный noteStepIndex`);
     const nid = findOwnerFn(`${fid}:${ci}`);
-    assert(nid && notesJson[nid], `Колода ${fid}:${ci} обязана иметь валидный owner note`);
-    const pick = pickCardFn(notesJson[nid].steps, deckCards[ci]);
+    assert.strictEqual(nid, card.noteId, `findOwnerNoteForDeckId('${fid}:${ci}') обязан совпадать с card.noteId`);
+    const pick = pickCardFn(notesJson[nid].steps, card, nid);
+    assert.strictEqual(pick.exact, true, `selectBestNoteStepForCard для ${fid}:${ci} обязан использовать точный SSOT-индекс`);
+    assert.strictEqual(pick.stepIdx, card.noteStepIndex, `stepIdx для ${fid}:${ci} обязан совпадать с card.noteStepIndex`);
     if(!pick || pick.score <= 0) zeroScoreCards++;
+    verifiedCards++;
   }
 }
 assert.strictEqual(zeroScoreCards, 0, `Не должно оставаться карточек с нулевым пересечением по параграфу (найдено: ${zeroScoreCards})`);
+assert(verifiedCards >= 6065, `Ожидалось >= 6065 карточек, проверено ${verifiedCards}`);
 
-// 11. Проверка валидности noteId + noteStepIndex для всех 1 063 задач
+// 11. Проверка валидности noteId + noteStepIndex для всех 1 063 задач и точечных исправлений
 const taskFiles = ['py.json', 'web.json', 'backend.json', 'algo.json', 'db.json', 'arch.json', 'infra.json'];
+const tasksById = {};
 let verifiedTasks = 0;
 for(const tf of taskFiles){
   const list = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'content', 'tasks', tf), 'utf8'));
@@ -301,9 +319,40 @@ for(const tf of taskFiles){
     assert(t.noteId && notesJson[t.noteId], `Задача #${t.id} (${tf}) обязана ссылаться на существующий конспект`);
     assert(Number.isInteger(t.noteStepIndex) && t.noteStepIndex >= 0 && t.noteStepIndex < notesJson[t.noteId].steps.length,
       `Задача #${t.id} (${tf}) обязана иметь валидный noteStepIndex`);
+    tasksById[t.id] = t;
     verifiedTasks++;
   }
 }
 assert(verifiedTasks >= 1063, `Ожидалось >= 1063 задач, проверено ${verifiedTasks}`);
+assert.strictEqual(tasksById[2049].noteStepIndex, 2, 'Задача #2049 (zip(*matrix)) должна вести в К-013[2]');
+assert.strictEqual(tasksById[2038].noteStepIndex, 5, 'Задача #2038 (приоритет **kwargs) должна вести в К-005[5]');
+assert.strictEqual(tasksById[256].noteStepIndex, 0, 'Задача #256 (map) должна вести в К-015[0]');
+assert.strictEqual(tasksById[720].noteStepIndex, 1, 'Задача #720 (filter) должна вести в К-015[1]');
+assert.strictEqual(tasksById[260].noteStepIndex, 1, 'Задача #260 (re.search) должна вести в К-055[1]');
+assert.strictEqual(tasksById[237].noteStepIndex, 2, 'Задача #237 (дескриптор __get__/__set__) должна вести в К-035[2]');
+assert.strictEqual(tasksById[235].noteStepIndex, 1, 'Задача #235 (non-data descriptor) должна вести в К-035[1]');
+assert.strictEqual(tasksById[241].noteStepIndex, 1, 'Задача #241 (cached_property) должна вести в К-035[1]');
+assert.strictEqual(tasksById[243].noteStepIndex, 3, 'Задача #243 (хранение в __dict__) должна вести в К-035[3]');
 
-console.log(`✅ ALL 11 PARAGRAPH-FOCUS & CLOSED-LOOP CHECKS PASSED (${verifiedTasks} tasks, 0 zero-score cards)!`);
+// 12. Проверка агрегации в buildNoteRemediationContext: задача + карточка + 3-й параграф НЕ теряются
+vm.runInContext(`
+  state.noteSrs = {};
+  state.cardSrs = {};
+  state.cardRatings = {};
+  syncNoteSrsFromTaskFailure(${sliceNegTask.id}, { failedAttempts: 2 });
+  syncNoteSrsFromCardRating(${JSON.stringify(k003DeckId + ':5')}, 1);
+  syncNoteSrsFromCardRating(${JSON.stringify(k003DeckId + ':7')}, 1);
+`, ctx);
+const multiRem = norm(vm.runInContext(`buildNoteRemediationContext('К-003', ALL_NOTES_COMBINED['К-003'])`, ctx));
+assert.deepStrictEqual(multiRem.focusSteps, [1, 4, 5], 'Ошибки в задаче [1] и двух карточках [4], [5] обязаны сохранять ВСЕ 3 параграфа [1, 4, 5] без отбрасывания');
+assert.strictEqual(multiRem.reason, 'mixed', 'Причина должна быть mixed');
+
+// 13. Проверка полного удаления рантайм-эвристики угадывания (только чистый SSOT-резолв)
+assert(!academyHtml.includes('function _extractCardMatchTokens'), 'Эвристика _extractCardMatchTokens должна быть удалена');
+assert(!academyHtml.includes('function _extractTaskMatchTokens'), 'Эвристика _extractTaskMatchTokens должна быть удалена');
+assert(!academyHtml.includes('function extractBestParagraphForTask'), 'Эвристика extractBestParagraphForTask должна быть удалена');
+assert(!academyHtml.includes('function findMatchingNoteStepIndices'), 'Эвристика findMatchingNoteStepIndices должна быть удалена');
+assert(!academyHtml.includes('function extractSmartMatchTokens'), 'Эвристика extractSmartMatchTokens должна быть удалена');
+assert(academyHtml.includes('function _resolveExactNoteStepIndex'), 'Должен присутствовать детерминированный SSOT-резолвер _resolveExactNoteStepIndex');
+
+console.log(`✅ ALL 13 PARAGRAPH-FOCUS & PURE-SSOT CHECKS PASSED (${verifiedTasks} tasks, ${verifiedCards} cards, 0 heuristics)!`);
