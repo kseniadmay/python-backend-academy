@@ -102,7 +102,7 @@
       "Декомпозиция: 1) Внутри создай обёртку wrapper(*args, **kwargs) с декоратором @wraps(func) для сохранения метаданных. 2) Вызови func(*args, **kwargs), сохрани результат и верни его из обёртки.",
       "Контракт: соблюдайте сигнатуру `log_call(func)`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 0
   },
   {
     "id": 68,
@@ -135,7 +135,7 @@
       "Какой строковый метод Python проверяет, что строка состоит только из букв (без цифр, пробелов и спецсимволов)?",
       "Навесьте `@pytest.mark.parametrize('input_val,expected', [('', False), ('admin', True), ('guest', True), ('123', False)])` и напишите `assert (len(input_val) >= 4 and input_val.isalpha()) == expected`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 2
   },
   {
     "id": 84,
@@ -444,7 +444,7 @@
         "output": "requests.post(url, ...); при RequestException возбуждается self.retry(exc=exc)"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 210,
@@ -489,7 +489,7 @@
       "Декомпозиция: 1) Первые два символа каждой строки определяют индекс (staged) и рабочую директорию (unstaged). 2) Если первые два символа '??', добавьте имя файла в категорию untracked.",
       "Контракт: соблюдайте сигнатуру `parse_git_status(status_text) -> dict[str, list[str]]`; проверьте точные имена ключей/полей: `staged`, `unstaged`, `untracked`; Иначе проверьте первый символ на staged (!= ' ') и второй символ на unstaged (in ('M', 'D'))."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 232,
@@ -706,7 +706,7 @@
       "Какой параметр `pytest.raises` позволяет проверить ещё и текст (регулярное выражение) сообщения ошибки?",
       "В `divide_safe` проверьте `if b == 0: raise ValueError('Деление на ноль запрещено')`, а в тесте используйте `with pytest.raises(ValueError, match='Деление на ноль запрещено'): divide_safe(10, 0)`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 2
   },
   {
     "id": 352,
@@ -830,7 +830,7 @@
       "Декомпозиция: 1) В тесте test_save_user_report(tmp_path) используй встроенную фикстуру tmp_path в качестве директории для сохранения отчёта. 2) Проверь через assert существование созданного файла (.exists()) и наличие в нём ожидаемого текста.",
       "Контракт: соблюдайте сигнатуру `save_user_report(directory, username, score) -> Path`, `test_save_user_report(tmp_path)`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 2
   },
   {
     "id": 355,
@@ -863,7 +863,7 @@
       "Какой метод фикстуры `monkeypatch` временно задаёт переменную окружения и автоматически откатывает её после теста?",
       "В `get_api_dsn` используйте `os.getenv('API_HOST', 'localhost')` и `os.getenv('API_PORT', '8000')`; в тесте подмените их через `monkeypatch.setenv(...)` и проверьте `assert get_api_dsn() == ...`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 2
   },
   {
     "id": 356,
@@ -902,7 +902,7 @@
       "Как создать глобальный мок-объект `mock_notifier` на базе `MagicMock` для подстановки вместо реального сервиса уведомлений?",
       "Какой метод проверки мока (`assert_called_once_with`) гарантирует, что `send_alert` был вызван ровно один раз и именно с ожидаемыми параметрами?"
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 0
   },
   {
     "id": 357,
@@ -980,7 +980,7 @@
       "Декомпозиция: 1) Если все попытки исчерпаны, пробросьте исключение ConnectionError наружу через raise. 2) Задайте список последовательных эффектов через client.get.side_effect = [ConnectionError(), ConnectionError(), {'status': 200, 'data': 'ok'}].",
       "Контракт: соблюдайте сигнатуру `fetch_with_retry(client, url, retries) -> dict`; Вызовите функцию и убедитесь с помощью assert, что полученный словарь равен ожидаемому и client.get.call_count == 3."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 0
   },
   {
     "id": 359,
@@ -1019,7 +1019,7 @@
       "Декомпозиция: 1) В тестовую функцию передай встроенную фикстуру caplog и установи уровень захвата caplog.set_level(logging.WARNING). 2) Вызови process_refund с крупной суммой и проверь наличие сообщения в caplog.text через assert.",
       "Контракт: соблюдайте сигнатуру `process_refund(order_id, amount) -> None`, `test_large_refund_logs_warning(caplog)`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 2
   },
   {
     "id": 362,
@@ -1085,7 +1085,7 @@
       "Декомпозиция: 1) Создай строгий мок strict_mock в глобальной области через create_autospec(UserService, instance=True). 2) Продемонстрируй корректный вызов метода и поймай TypeError в блоке try...except при передаче несуществующего аргумента.",
       "Контракт: реализуйте класс `UserService` с методами `activate_user`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 3
   },
   {
     "id": 365,
@@ -1124,7 +1124,7 @@
       "Декомпозиция: 1) Как создать мок-объект PropertyMock(return_value=1000) для имитации возвращаемого значения свойства? 2) Как связать PropertyMock с атрибутом класса через patch.object(Wallet, 'balance', new_callable=PropertyMock)?",
       "Контракт: реализуйте класс `Wallet` с методами `balance`, `can_afford`; Проверьте, что обращение wallet.balance возвращает заданное числовое значение 1000."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 1
   },
   {
     "id": 366,
@@ -1163,7 +1163,7 @@
       "Декомпозиция: 1) Проверьте, начинается ли строка с префикса 'ref: refs/heads/'. 2) Если начинается с префикса, извлеките имя ветки и найдите её хеш в словаре branches (верните (branch_name, commit_hash)).",
       "Контракт: соблюдайте сигнатуру `resolve_git_head(branches, head_content) -> tuple[str, str]`; Иначе зафиксируйте состояние Detached HEAD и верните ('DETACHED', head_content)."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 3
   },
   {
     "id": 372,
@@ -1202,7 +1202,7 @@
       "Какое булево значение должен вернуть метод `filter`, чтобы запись не отбрасывалась, а доходила до обработчика уже очищенной?",
       "Какие четыре глобальные переменные (`stream`, `logger`, `handler`, `result`) нужно собрать для проверки перехваченного вывода через `io.StringIO`?"
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 2
   },
   {
     "id": 377,
@@ -1249,7 +1249,7 @@
       "Декомпозиция: 1) Проверьте, что строка не заканчивается точкой. 2) Проверьте наличие двоеточия ': ' и валидность типа коммита из разрешенного списка.",
       "Контракт: соблюдайте сигнатуру `validate_commit_message(msg) -> tuple[bool, str]`; Верните (True, 'OK') при успехе или (False, 'причина ошибки') при нарушении правил."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 0
   },
   {
     "id": 2001,
@@ -1297,7 +1297,7 @@
       "Декомпозиция: 1) Соедини сформированный заголовок с исходными байтами data через конкатенацию. 2) Передай итоговую байтовую последовательность в hashlib.sha1(...) и верни 40-символьную hex-строку методом .hexdigest().",
       "Контракт: соблюдайте сигнатуру `hash_git_blob(data) -> str`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 0
   },
   {
     "id": 2002,
@@ -1522,7 +1522,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 1453,
@@ -1564,7 +1564,7 @@
         "output": "'v2'"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 4
   },
   {
     "id": 1454,
@@ -1613,7 +1613,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1455,
@@ -1698,7 +1698,7 @@
         "output": "[]"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 2
   },
   {
     "id": 1457,
@@ -1746,7 +1746,7 @@
         "output": "['c2', 'c3']"
       }
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 1
   },
   {
     "id": 1458,
@@ -1782,7 +1782,7 @@
         "output": "' D'"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 4
   },
   {
     "id": 1459,
@@ -1860,7 +1860,7 @@
         "output": "False"
       }
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 4
   },
   {
     "id": 1461,
@@ -1902,7 +1902,7 @@
         "output": "['@alice', '@backend-leads']"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 0
   },
   {
     "id": 1462,
@@ -1938,7 +1938,7 @@
         "output": "['bob', 'charlie']"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 1463,
@@ -2016,7 +2016,7 @@
         "output": "[]"
       }
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 3
   },
   {
     "id": 1465,
@@ -2155,7 +2155,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1468,
@@ -2197,7 +2197,7 @@
         "output": "[]"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1469,
@@ -2240,7 +2240,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1470,
@@ -2566,7 +2566,7 @@
         "output": "{'valid_images': [], 'violations': []}"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1478,
@@ -2602,7 +2602,7 @@
         "output": "[]"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1479,
@@ -2680,7 +2680,7 @@
         "output": "'node-3'"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1481,
@@ -2915,7 +2915,7 @@
         "output": "{'makespan': 0, 'critical_path': 0, 'schedule': {}}"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1487,
@@ -2951,7 +2951,7 @@
         "output": "'skipped'"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 1488,
@@ -2987,7 +2987,7 @@
         "output": "'#ff00aa'"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 1489,
@@ -3023,7 +3023,7 @@
         "output": "True"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 1490,
@@ -3108,7 +3108,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 1
   },
   {
     "id": 1492,
@@ -3144,7 +3144,7 @@
         "output": "['WEAK_SECRET_KEY']"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1493,
@@ -3193,7 +3193,7 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1494,
@@ -3368,7 +3368,7 @@
         "output": "True"
       }
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 2
   },
   {
     "id": 1495,
@@ -3833,7 +3833,7 @@
         "output": "None"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1505,
@@ -3881,7 +3881,7 @@
         "output": "'203.0.113.50'"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1506,
@@ -3965,7 +3965,7 @@
         "output": "True"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 0
   },
   {
     "id": 1508,
@@ -4013,7 +4013,7 @@
         "output": "sum('заказ'.encode()) % 7"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 2
   },
   {
     "id": 2025,
@@ -4055,7 +4055,7 @@
         "output": "{'partitions': {}, 'total': 0}"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 1509,
@@ -4097,7 +4097,7 @@
         "output": "(False, 6)"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 1510,
@@ -4133,7 +4133,7 @@
         "output": "{'names': [], 'duration': 0, 'value': 0}"
       }
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 2
   },
   {
     "id": 1511,
@@ -4175,7 +4175,7 @@
         "output": "[]"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 1512,
@@ -4535,7 +4535,7 @@
         "output": "2.0"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 1519,
@@ -4577,7 +4577,7 @@
         "output": "{'rps': 0.2, 'error_rate': 0.5}"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 1520,
@@ -4625,7 +4625,7 @@
         "output": "0.4"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 1
   },
   {
     "id": 1521,
@@ -4703,7 +4703,7 @@
         "output": "3"
       }
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 2
   },
   {
     "id": 1523,
@@ -4745,7 +4745,7 @@
         "output": "1"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1524,
@@ -4787,7 +4787,7 @@
         "output": "True"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 1525,
@@ -4829,7 +4829,7 @@
         "output": "None"
       }
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 0
   },
   {
     "id": 1526,
@@ -4871,7 +4871,7 @@
         "output": "False"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 1527,
@@ -4913,7 +4913,7 @@
         "output": "{'restart': False, 'ready': False}"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 1528,
