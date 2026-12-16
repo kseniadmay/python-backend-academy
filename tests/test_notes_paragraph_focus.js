@@ -353,6 +353,47 @@ assert(!academyHtml.includes('function _extractTaskMatchTokens'), 'Эврист�
 assert(!academyHtml.includes('function extractBestParagraphForTask'), 'Эвристика extractBestParagraphForTask должна быть удалена');
 assert(!academyHtml.includes('function findMatchingNoteStepIndices'), 'Эвристика findMatchingNoteStepIndices должна быть удалена');
 assert(!academyHtml.includes('function extractSmartMatchTokens'), 'Эвристика extractSmartMatchTokens должна быть удалена');
+assert(!academyHtml.includes('Math.floor(fIdx * kIds.length / fIds.length)'), 'Формульный делитель колод в getMatchingDecksForNote должен быть удалён');
+assert(!academyHtml.includes('Math.floor(tIdx * kIds.length / tIds.length)'), 'Формульный делитель задач в getMatchingTasksForNote должен быть удалён');
+assert(!academyHtml.includes('Тактический ориентир — проверь сигнатуру'), 'Шаблонный генератор подсказок в buildSocraticHintsForTask должен быть удалён');
+assert(!academyHtml.includes('theory:${st.id}:0'), 'Слепой сброс на theoryIdx: 0 в resolveTechTheoryTarget должен быть удалён');
 assert(academyHtml.includes('function _resolveExactNoteStepIndex'), 'Должен присутствовать детерминированный SSOT-резолвер _resolveExactNoteStepIndex');
 
-console.log(`✅ ALL 13 PARAGRAPH-FOCUS & PURE-SSOT CHECKS PASSED (${verifiedTasks} tasks, ${verifiedCards} cards, 0 heuristics)!`);
+// 14. Проверка boostNoteCardsIntoSrsQueue: поднимает строго карточки целевого параграфа с lastReview=null
+const boostedCheck = norm(vm.runInContext(`(function(){
+  state.cardSrs = {};
+  state.cardRatings = {};
+  const cnt = boostNoteCardsIntoSrsQueue('К-003', ${sliceNegTask.id});
+  const keys = Object.keys(state.cardSrs);
+  return {
+    cnt,
+    keys,
+    allMatchStep: keys.every(k => {
+      const c = _resolveCardObjectByKey(k);
+      return c && c.noteId === 'К-003' && c.noteStepIndex === 1;
+    }),
+    allDueToday: keys.every(k => state.cardSrs[k].lastReview === null && state.cardSrs[k].dueDate === dateIsoKey())
+  };
+})()`, ctx));
+assert.strictEqual(boostedCheck.cnt, 3, 'boostNoteCardsIntoSrsQueue должен поднимать ровно 3 карточки');
+assert.strictEqual(boostedCheck.allMatchStep, true, 'Все 3 поднятые карточки должны принадлежать целевому параграфу К-003[1]');
+assert.strictEqual(boostedCheck.allDueToday, true, 'Поднятые карточки обязаны иметь lastReview=null, чтобы сразу появиться в сегодняшней очереди');
+
+// 15. Проверка Active Rescue SSOT (rescueTerm для всех текстовых карточек)
+let rescueCount = 0;
+for(const fid of Object.keys(cardsJson)){
+  for(let ci = 0; ci < (cardsJson[fid].cards || []).length; ci++){
+    const c = cardsJson[fid].cards[ci];
+    if(typeof c.rescueTerm === 'string' && c.rescueTerm.trim().length >= 2){
+      rescueCount++;
+    }
+  }
+}
+assert(rescueCount >= 6000, `Ожидалось >= 6000 карточек с явным rescueTerm, найдено ${rescueCount}`);
+const sampleRescueHtml = vm.runInContext(`
+  window.__rescueMaskRevealed = { 'Ф-009:31': true };
+  buildActiveRescueScaffoldHTML(ALL_DECKS_COMBINED['Ф-009'].cards[31].a, ALL_DECKS_COMBINED['Ф-009'].cards[31].q, 'Ф-009:31');
+`, ctx);
+assert(sampleRescueHtml.includes('✓ ' + cardsJson['Ф-009'].cards[31].rescueTerm), 'Active Rescue обязан использовать явный card.rescueTerm');
+
+console.log(`✅ ALL 15 PARAGRAPH-FOCUS & ZERO-HEURISTICS CHECKS PASSED (${verifiedTasks} tasks, ${verifiedCards} cards, ${rescueCount} rescueTerms)!`);
