@@ -1448,14 +1448,14 @@
       },
       {
         "q": "Как создать изменённую копию объекта <code>namedtuple</code>, не нарушая его неизменяемость?",
-        "a": "<code>p._replace(x=10)</code> — возвращает новый объект с изменёнными полями.",
+        "a": "<code>p._replace(x=10)</code> – возвращает новый объект с изменёнными полями.",
         "noteId": "К-009",
         "noteStepIndex": 2,
         "rescueTerm": "p._replace(x=10)"
       },
       {
         "q": "Как преобразовать экземпляр <code>namedtuple</code> в обычный словарь <code>dict</code>?",
-        "a": "<code>p._asdict()</code> — возвращает <code>dict</code> с именами полей как ключами.",
+        "a": "<code>p._asdict()</code> – возвращает <code>dict</code> с именами полей как ключами.",
         "noteId": "К-009",
         "noteStepIndex": 2,
         "rescueTerm": "p._asdict()"
@@ -1482,14 +1482,14 @@
       },
       {
         "q": "Что означает утверждение, что <code>collections.namedtuple</code> – это фабрика классов?",
-        "a": "<code>namedtuple()</code> — это функция, которая динамически генерирует и возвращает новый класс; каждый вызов создаёт отдельный тип.",
+        "a": "<code>namedtuple()</code> – это функция, которая динамически генерирует и возвращает новый класс; каждый вызов создаёт отдельный тип.",
         "noteId": "К-009",
         "noteStepIndex": 0,
         "rescueTerm": "генерирует и возвращает новый класс"
       },
       {
         "q": "Каковы преимущества <code>namedtuple</code> по сравнению с написанием обычного пользовательского класса?",
-        "a": "Не требует написания <code>__init__</code>, <code>__repr__</code> и других методов — они генерируются автоматически.",
+        "a": "Не требует написания <code>__init__</code>, <code>__repr__</code> и других методов – они генерируются автоматически.",
         "noteId": "К-009",
         "noteStepIndex": 0,
         "rescueTerm": "__init__ , __repr__"
@@ -1556,6 +1556,27 @@
         "noteId": "К-009",
         "noteStepIndex": 0,
         "rescueTerm": "неизменяем ( immutable )"
+      },
+      {
+        "q": "Зачем нужен фабричный метод <code>cls._make(iterable)</code> у <code>namedtuple</code>?",
+        "a": "Создаёт экземпляр из готовой последовательности (например, строки CSV или списка) без распаковки <code>*row</code>.",
+        "noteId": "К-009",
+        "noteStepIndex": 2,
+        "rescueTerm": "без распаковки *row"
+      },
+      {
+        "q": "Почему сравнение разных классов <code>Point(1, 2) == Vec(1, 2)</code> и <code>Point(1, 2) == (1, 2)</code> в <code>namedtuple</code> возвращает <code>True</code>?",
+        "a": "<code>namedtuple</code> – подкласс <code>tuple</code> со структурным равенством по значениям элементов, а не по имени класса.",
+        "noteId": "К-009",
+        "noteStepIndex": 3,
+        "rescueTerm": "структурным равенством"
+      },
+      {
+        "q": "Для чего передают аргумент <code>rename=True</code> в <code>collections.namedtuple()</code>?",
+        "a": "Автоматически заменяет невалидные имена полей (ключевые слова вроде <code>class</code>, дубликаты) на позиционные <code>_0</code>, <code>_1</code> вместо <code>ValueError</code>.",
+        "noteId": "К-009",
+        "noteStepIndex": 3,
+        "rescueTerm": "позиционные _0, _1"
       }
     ]
   },
@@ -1564,192 +1585,81 @@
     "title": "Модуль collections",
     "cards": [
       {
-        "q": "Какой список кортежей вернёт метод <code>counts.most_common(2)</code> для объекта <code>Counter([1, 1, 2, 3])</code>?",
-        "a": "<code>[(1, 2), (2, 1)]</code>.",
+        "q": "Для чего предназначен <code>collections.Counter</code> и что он вернёт при обращении к отсутствующему ключу?",
+        "a": "Подкласс <code>dict</code> для подсчёта частот за <span class=\"math-formula\">O(n)</span>; при обращении к отсутствующему ключу возвращает <code>0</code> без <code>KeyError</code>.",
         "noteId": "К-008",
         "noteStepIndex": 0,
-        "rescueTerm": "[(1, 2), (2, 1)]"
+        "rescueTerm": "возвращает 0 без KeyError"
       },
       {
-        "q": "Как изменится состояние двусторонней очереди <code>dq = deque([1, 2, 3])</code> после вызова метода <code>dq.appendleft(0)</code>?",
-        "a": "<code>deque([0, 1, 2, 3])</code>.",
+        "q": "Что возвращает <code>Counter.most_common(k)</code> и за какую сложность он работает при <code>k &lt; n</code>?",
+        "a": "Список кортежей <code>(элемент, частота)</code> по убыванию; при <code>k &lt; n</code> использует кучу <code>heapq.nlargest</code> за <span class=\"math-formula\">O(n log k)</span>.",
         "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "deque([0, 1, 2, 3])"
+        "noteStepIndex": 0,
+        "rescueTerm": "heapq.nlargest"
       },
       {
         "q": "Поддерживает ли <code>collections.Counter</code> арифметические операции над частотами?",
-        "a": "Да; <code>Counter</code> можно складывать, вычитать и пересекать: <code>Counter('ab') + Counter('bc')</code> → <code>Counter({'b': 2, 'a': 1, 'c': 1})</code>.",
+        "a": "Да – счётчики можно складывать и вычитать: <code>Counter('ab') + Counter('bc')</code> → <code>Counter({'b': 2, 'a': 1, 'c': 1})</code>.",
         "noteId": "К-008",
         "noteStepIndex": 0,
-        "rescueTerm": "складывать, вычитать и пересекать"
+        "rescueTerm": "Counter('ab') + Counter('bc')"
       },
       {
-        "q": "Какой объект подсчёта частот вернёт вызов <code>Counter('abracadabra')</code> из модуля <code>collections</code> в Python?",
-        "a": "```python\nCounter({\n    'a': 5, 'b': 2, 'r': 2,\n    'c': 1, 'd': 1\n})\n```",
-        "noteId": "К-008",
-        "noteStepIndex": 0
-      },
-      {
-        "q": "Что такое параметр <code>maxlen</code> у <code>deque</code>?",
-        "a": "Ограничивает максимальный размер очереди; при добавлении нового элемента старый с противоположного конца автоматически удаляется.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "максимальный размер очереди"
-      },
-      {
-        "q": "Какой метод удаляет и возвращает элемент из начала двусторонней очереди <code>collections.deque</code>?",
-        "a": "<code>popleft()</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "popleft()"
-      },
-      {
-        "q": "Что делает <code>defaultdict(int)</code> при обращении к новому ключу?",
-        "a": "Создаёт ключ со значением <code>0</code> — результат вызова <code>int()</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 1,
-        "rescueTerm": "ключ со значением 0"
-      },
-      {
-        "q": "Какой метод добавляет элемент в начало двусторонней очереди <code>collections.deque</code>?",
-        "a": "<code>appendleft()</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "appendleft()"
-      },
-      {
-        "q": "Какой метод collections.Counter возвращает список наиболее частых элементов и их частот?",
-        "a": "<code>most_common(n)</code> — возвращает список кортежей <code>(элемент, частота)</code>, отсортированных по убыванию.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "most_common(n)"
-      },
-      {
-        "q": "Как расшифровывается название двусторонней очереди <code>deque</code> из модуля <code>collections</code> и каково её преимущество над списком?",
-        "a": "Double-ended queue — двусторонняя очередь; преимущество над <code>list</code> — добавление и удаление элементов с обоих концов за <span class=\"math-formula\">O(1)</span> вместо <span class=\"math-formula\">O(n)</span> в начале списка.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "Double-ended queue"
-      },
-      {
-        "q": "Что такое <code>defaultdict</code>?",
-        "a": "Подкласс <code>dict</code>, автоматически создающий значение по умолчанию через <code>default_factory</code> при обращении к несуществующему ключу.",
+        "q": "Что делает <code>defaultdict</code> при обращении к отсутствующему ключу и почему фабрику передают без скобок?",
+        "a": "Вызывает <code>default_factory</code> (например, <code>list</code> → <code>[]</code>, <code>int</code> → <code>0</code>) и создаёт ключ; скобки вызвали бы фабрику один раз вместо передачи функции.",
         "noteId": "К-008",
         "noteStepIndex": 1,
         "rescueTerm": "default_factory"
       },
       {
-        "q": "Почему <code>list.pop(0)</code> и <code>list.insert(0, x)</code> неэффективны?",
-        "a": "Сложность <span class=\"math-formula\">O(n)</span> — требуют сдвига всех элементов; <code>deque.popleft()</code> и <code>deque.appendleft()</code> работают за <span class=\"math-formula\">O(1)</span>.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "требуют сдвига всех элементов"
-      },
-      {
-        "q": "Чем <code>defaultdict</code> отличается от <code>dict.get(key, default)</code>?",
-        "a": "<code>dict.get()</code> возвращает дефолт без создания ключа; <code>defaultdict</code> создаёт ключ с дефолтным значением в словаре.",
+        "q": "Чем <code>defaultdict</code> отличается от метода <code>dict.get(key, default)</code>?",
+        "a": "<code>dict.get()</code> возвращает дефолт без изменения словаря, а <code>defaultdict</code> сразу создаёт отсутствующий ключ в словаре.",
         "noteId": "К-008",
         "noteStepIndex": 1,
-        "rescueTerm": "без создания ключа"
+        "rescueTerm": "создаёт отсутствующий ключ"
       },
       {
-        "q": "Что представляет первое и второе значение в кортеже, который возвращает метод <code>most_common()</code> у <code>collections.Counter</code>?",
-        "a": "Первое — сам элемент, второе — количество его вхождений.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "количество его вхождений"
-      },
-      {
-        "q": "Что возвращает <code>Counter</code> при обращении к отсутствующему ключу?",
-        "a": "<code>0</code>; в отличие от обычного <code>dict</code>, не выбрасывает <code>KeyError</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "0 ; в отличие от обычного dict"
-      },
-      {
-        "q": "Что принимает <code>Counter</code> на вход?",
-        "a": "Любой итерируемый объект: строку, список, кортеж и др.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "Любой итерируемый объект"
-      },
-      {
-        "q": "Для каких операций оптимизирован <code>deque</code>?",
-        "a": "Добавление и удаление элементов с обоих концов за <span class=\"math-formula\">O(1)</span>.",
+        "q": "Как расшифровывается <code>deque</code> и почему <code>appendleft()</code> / <code>popleft()</code> быстрее операций с началом <code>list</code>?",
+        "a": "Double-ended queue (двусторонняя очередь); операции с обоих концов работают за <span class=\"math-formula\">O(1)</span> против <span class=\"math-formula\">O(n)</span> сдвига массива в <code>list.pop(0)</code>.",
         "noteId": "К-008",
         "noteStepIndex": 2,
-        "rescueTerm": "с обоих концов за O(1)"
+        "rescueTerm": "O(1) против O(n)"
       },
       {
-        "q": "Какую проблему решает <code>defaultdict</code>?",
-        "a": "Устраняет необходимость проверки существования ключа и ручной инициализации значения; вместо <code>KeyError</code> создаёт дефолтное значение.",
-        "noteId": "К-008",
-        "noteStepIndex": 1,
-        "rescueTerm": "проверки существования ключа"
-      },
-      {
-        "q": "Как импортировать двустороннюю очередь <code>deque</code> из модуля <code>collections</code>?",
-        "a": "<code>from collections import deque</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 2,
-        "rescueTerm": "from collections import deque"
-      },
-      {
-        "q": "Как создать <code>defaultdict</code> со списками как дефолтными значениями?",
-        "a": "<code>defaultdict(list)</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 1,
-        "rescueTerm": "defaultdict(list)"
-      },
-      {
-        "q": "Что произойдёт при <code>popleft()</code> на пустом <code>deque</code>?",
+        "q": "Что произойдёт при вызове <code>dq.popleft()</code> на пустой очереди <code>deque</code>?",
         "a": "Выбросит <code>IndexError</code>.",
         "noteId": "К-008",
         "noteStepIndex": 2,
         "rescueTerm": "IndexError"
       },
       {
-        "q": "Как создать <code>deque</code> из списка <code>[1, 2, 3]</code>?",
-        "a": "<code>dq = deque([1, 2, 3])</code>.",
+        "q": "Как работает параметр <code>maxlen=N</code> у <code>collections.deque</code>?",
+        "a": "Ограничивает размер очереди (кольцевой буфер / скользящее окно): при добавлении нового элемента старый с противоположного конца удаляется автоматически.",
         "noteId": "К-008",
         "noteStepIndex": 2,
-        "rescueTerm": "deque([1, 2, 3])"
+        "rescueTerm": "автоматически удаляется"
       },
       {
-        "q": "Из какого модуля импортируется <code>Counter</code>?",
-        "a": "<code>from collections import Counter</code>.",
+        "q": "Как работает <code>collections.ChainMap(cli, env, defaults)</code> при объединении слоёв настроек?",
+        "a": "Хранит только ссылки на словари без копирования и ищет ключ строго слева направо по приоритету <code>cli &gt; env &gt; defaults</code>.",
         "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "from collections import Counter"
+        "noteStepIndex": 3,
+        "rescueTerm": "без копирования"
       },
       {
-        "q": "Для чего предназначен <code>Counter</code>?",
-        "a": "Подсчёт количества вхождений элементов в итерируемом объекте; возвращает словарь вида <code>{элемент: количество}</code>.",
+        "q": "Как получить обычный плоский словарь <code>dict</code> из <code>ChainMap(cli, env, defaults)</code>?",
+        "a": "Обернуть представление в конструктор словаря: <code>dict(ChainMap(cli, env, defaults))</code>.",
         "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "Подсчёт количества вхождений элементов"
+        "noteStepIndex": 3,
+        "rescueTerm": "dict(ChainMap(...))"
       },
       {
-        "q": "Нужно ли проверять существование ключа перед <code>d['key'].append(1)</code> в <code>defaultdict(list)</code>?",
-        "a": "Нет; список будет создан автоматически.",
+        "q": "Что произойдёт при записи <code>cm[key] = val</code> или удалении <code>del cm[key]</code> в <code>collections.ChainMap</code>?",
+        "a": "Операции записи и удаления всегда затрагивают только первый словарь в цепочке, не изменяя остальные слои.",
         "noteId": "К-008",
-        "noteStepIndex": 1,
-        "rescueTerm": "список будет создан автоматически"
-      },
-      {
-        "q": "Какое числовое значение вернёт обращение к отсутствующему ключу <code>Counter(\"abc\")['z']</code> в Python?",
-        "a": "<code>0</code>.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "0 ."
-      },
-      {
-        "q": "Является ли <code>Counter</code> подклассом <code>dict</code>?",
-        "a": "Да; поддерживает все операции словаря плюс дополнительные методы подсчёта.",
-        "noteId": "К-008",
-        "noteStepIndex": 0,
-        "rescueTerm": "поддерживает все операции словаря"
+        "noteStepIndex": 3,
+        "rescueTerm": "только первый словарь"
       }
     ]
   },
@@ -2188,221 +2098,144 @@
     "title": "Работа с файлами",
     "cards": [
       {
-        "q": "С помощью каких методов файлового объекта в Python можно переместить указатель в файле и узнать его текущую позицию?",
-        "a": "<code>f.seek(pos)</code> — перемещает указатель на байт <code>pos</code>; <code>f.tell()</code> — возвращает текущую позицию.",
+        "q": "Сколько минимум аргументов принимает встроенная функция <code>open()</code> и какой режим она использует по умолчанию?",
+        "a": "Один – путь к файлу; режим по умолчанию – <code>'r'</code> (чтение текста).",
         "noteId": "К-012",
-        "noteStepIndex": 3,
-        "rescueTerm": "f.seek(pos)"
+        "noteStepIndex": 0,
+        "rescueTerm": "Один – путь к файлу"
       },
       {
-        "q": "Какой способ чтения большого текстового файла (на несколько гигабайт) в Python является наиболее эффективным по памяти?",
-        "a": "Построчный перебор <code>for line in f:</code>; файл не загружается целиком в память.",
+        "q": "Почему нельзя оставлять открытый файл без вызова <code>close()</code>?",
+        "a": "Буфер записи может не сброситься на диск, а утечка файловых дескрипторов приведёт к ошибке ОС <code>EMFILE</code> (Too many open files).",
         "noteId": "К-012",
-        "noteStepIndex": 3,
-        "rescueTerm": "Построчный перебор for line in f:"
+        "noteStepIndex": 0,
+        "rescueTerm": "утечка файловых дескрипторов"
       },
       {
-        "q": "Данные какого типа (<code>str</code> или <code>bytes</code>) вернёт метод <code>f.read()</code> при чтении файла в бинарном режиме <code>'rb'</code>?",
-        "a": "<code>bytes</code>.",
+        "q": "Как контекстный менеджер <code>with open(...) as f:</code> гарантирует закрытие файла и нужно ли вызывать <code>f.close()</code> вручную?",
+        "a": "При выходе из блока (даже при исключении) автоматически вызывается <code>__exit__()</code> и закрывает файл; вызывать <code>f.close()</code> вручную не нужно.",
         "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "bytes"
+        "noteStepIndex": 0,
+        "rescueTerm": "__exit__()"
       },
       {
-        "q": "В чём разница между режимами открытия файла <code>'r+'</code> и <code>'w'</code> в функции <code>open()</code> в Python?",
-        "a": "<code>'r+'</code> читает существующий файл без очистки; <code>'w'</code> сразу очищает.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "существующий файл без очистки"
-      },
-      {
-        "q": "Какие режимы встроенной функции <code>open()</code> создают новый файл на диске, если он не существовал?",
-        "a": "<code>'w'</code>, <code>'a'</code>, <code>'x'</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "'w' , 'a' , 'x'"
-      },
-      {
-        "q": "Что вернёт повторный вызов <code>f.read()</code> без аргументов в Python для текстового файла, если первый вызов уже прочитал его до конца?",
-        "a": "Пустую строку; указатель уже в конце файла.",
-        "noteId": "К-012",
-        "noteStepIndex": 3,
-        "rescueTerm": "Пустую строку"
-      },
-      {
-        "q": "Какой строковый режим открытия файла в функции <code>open()</code> используется для добавления данных в конец файла в Python?",
-        "a": "<code>'a'</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "'a'"
-      },
-      {
-        "q": "Данные какого типа вернёт метод <code>read()</code> файлового объекта в Python при открытии файла в текстовом режиме?",
-        "a": "<code>str</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "str"
-      },
-      {
-        "q": "Какой метод файлового объекта в Python используется для записи одной строки в открытый файл?",
-        "a": "<code>write()</code>.",
+        "q": "Какие режимы функции <code>open()</code> создают новый файл на диске, если его ещё нет?",
+        "a": "<code>'w'</code>, <code>'a'</code> и <code>'x'</code>.",
         "noteId": "К-012",
         "noteStepIndex": 1,
-        "rescueTerm": "write()"
+        "rescueTerm": "'w', 'a' и 'x'"
       },
       {
-        "q": "Какой метод файлового объекта в Python считывает всё содержимое файла целиком в одну строку?",
-        "a": "<code>read()</code>.",
+        "q": "В чём разница между режимами <code>'w'</code>, <code>'a'</code> и <code>'r+'</code> при работе с существующим файлом?",
+        "a": "<code>'w'</code> мгновенно очищает файл; <code>'a'</code> дописывает в конец, сохраняя данные; <code>'r+'</code> позволяет читать и писать без очистки.",
         "noteId": "К-012",
-        "noteStepIndex": 3,
-        "rescueTerm": "read()"
+        "noteStepIndex": 1,
+        "rescueTerm": "'w' мгновенно очищает"
       },
       {
-        "q": "Для каких файлов нужен бинарный режим <code>'b'</code>?",
-        "a": "Изображения, PDF и другие нетекстовые данные.",
+        "q": "Для чего нужен режим <code>'x'</code> (exclusive creation) в <code>open()</code>?",
+        "a": "Создаёт только новый файл; если файл уже существует, выбрасывает <code>FileExistsError</code>, защищая от перезаписи.",
         "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "нетекстовые данные"
+        "noteStepIndex": 1,
+        "rescueTerm": "FileExistsError"
       },
       {
-        "q": "Чем отличается чтение файла через read() от readline() и readlines()?",
-        "a": "<code>read()</code> считывает весь файл целиком в одну строку, <code>readline()</code> читает одну строку до перевода строки, а <code>readlines()</code> считывает все строки в список строк.",
+        "q": "Данные какого типа вернёт <code>f.read()</code> в текстовом режиме <code>'r'</code> и в бинарном режиме <code>'rb'</code>?",
+        "a": "В <code>'r'</code> – строку <code>str</code> (с нормализацией переводов строк); в <code>'rb'</code> – сырые байты <code>bytes</code> без декодирования и нормализации.",
         "noteId": "К-012",
-        "noteStepIndex": 3,
-        "rescueTerm": "все строки в список строк"
+        "noteStepIndex": 1,
+        "rescueTerm": "str и bytes"
       },
       {
-        "q": "Какой режим открытия файла в функции <code>open()</code> используется для полной очистки и перезаписи файла в Python?",
-        "a": "<code>'w'</code>; если файл существует — очищает его.",
+        "q": "Для каких файлов нужны бинарные режимы <code>'rb'</code> / <code>'wb'</code> и что произойдёт при открытии JPG в режиме <code>'r'</code>?",
+        "a": "Для нетекстовых данных (изображения, PDF, архивы); режим <code>'r'</code> попытается декодировать байты как текст и вызовет <code>UnicodeDecodeError</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "'w'"
-      },
-      {
-        "q": "Почему при открытии JPG-файла через <code>open()</code> в Python нужно использовать режим <code>'rb'</code> вместо <code>'r'</code>?",
-        "a": "<code>'r'</code> попытается декодировать байты как текст, что вызовет <code>UnicodeDecodeError</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "UnicodeDecodeError"
       },
       {
-        "q": "Какая встроенная функция в Python используется для открытия файлов?",
-        "a": "<code>open()</code>.",
+        "q": "Какой способ чтения текстового файла на несколько гигабайт наиболее эффективен по памяти?",
+        "a": "Ленивый построчный перебор <code>for line in f:</code> – в памяти держится одна строка (<span class=\"math-formula\">O(1)</span>), файл не загружается целиком.",
         "noteId": "К-012",
-        "noteStepIndex": 0,
-        "rescueTerm": "open()"
+        "noteStepIndex": 2,
+        "rescueTerm": "for line in f:"
       },
       {
-        "q": "Что вернёт <code>readlines()</code>, если файл пуст?",
+        "q": "Чем отличаются методы чтения <code>f.read()</code>, <code>f.readline()</code> и <code>f.readlines()</code>?",
+        "a": "<code>read()</code> читает весь файл в одну строку, <code>readline()</code> – одну строку до <code>\\n</code>, а <code>readlines()</code> – все строки сразу в список <code>list[str]</code>.",
+        "noteId": "К-012",
+        "noteStepIndex": 2,
+        "rescueTerm": "read(), readline(), readlines()"
+      },
+      {
+        "q": "Что вернёт <code>f.readlines()</code>, если файл пуст?",
         "a": "Пустой список <code>[]</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "Пустой список []"
       },
       {
-        "q": "Что произойдёт в Python при попытке открыть несуществующий файл функцией <code>open()</code> в режиме <code>'r'</code>?",
-        "a": "<code>FileNotFoundError</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 6,
-        "rescueTerm": "FileNotFoundError"
-      },
-      {
-        "q": "Какой режим открытия файла в функции <code>open()</code> используется для записи нетекстовых бинарных данных в Python?",
-        "a": "<code>'wb'</code>.",
+        "q": "Зачем при построчном чтении файла к строке применяют <code>line.strip()</code>?",
+        "a": "Чтобы удалить пробельные символы и переводы строк (<code>\\n</code>, <code>\\r\\n</code>) с обоих концов строки.",
         "noteId": "К-012",
         "noteStepIndex": 2,
-        "rescueTerm": "'wb'"
+        "rescueTerm": "пробельные символы и переводы строк"
       },
       {
-        "q": "Какой метод файлового объекта в Python используется для последовательной записи списка строк в файл?",
-        "a": "<code>writelines()</code>; символы <code>\\n</code> должны быть в элементах списка.",
+        "q": "Что вернёт повторный вызов <code>f.read()</code> без аргументов, если файл уже прочитан до конца?",
+        "a": "Пустую строку <code>''</code> (или <code>b''</code>), так как файловый указатель уже стоит в конце файла (EOF).",
         "noteId": "К-012",
-        "noteStepIndex": 1,
-        "rescueTerm": "writelines()"
+        "noteStepIndex": 2,
+        "rescueTerm": "Пустую строку ''"
       },
       {
-        "q": "Может ли <code>writelines()</code> автоматически добавлять <code>\\n</code>?",
-        "a": "Нет, метод <code>writelines()</code> записывает строки точно как есть, без автоматического добавления символов перевода строки <code>\\n</code>.",
+        "q": "Какие методы файлового объекта перемещают указатель позиции и возвращают его текущее положение?",
+        "a": "<code>f.seek(pos)</code> перемещает указатель на байт <code>pos</code>; <code>f.tell()</code> возвращает текущую позицию указателя.",
         "noteId": "К-012",
-        "noteStepIndex": 1,
-        "rescueTerm": "Нет"
+        "noteStepIndex": 2,
+        "rescueTerm": "f.seek(pos) и f.tell()"
       },
       {
-        "q": "Какой метод файлового объекта в Python считывает строки файла в список элементов?",
-        "a": "<code>readlines()</code>.",
+        "q": "Какой метод записывает одну строку в открытый файл и добавляет ли он <code>\\n</code> автоматически?",
+        "a": "<code>f.write(text)</code>; перенос строки <code>\\n</code> автоматически не добавляется – его нужно указывать явно.",
         "noteId": "К-012",
         "noteStepIndex": 3,
-        "rescueTerm": "readlines()"
+        "rescueTerm": "f.write(text)"
       },
       {
-        "q": "Какой режим открытия файла используется по умолчанию в функции <code>open()</code> в Python?",
-        "a": "<code>'r'</code> (чтение текста).",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "'r'"
-      },
-      {
-        "q": "Какой модификатор режима открытия файла в Python позволяет одновременно читать и записывать данные?",
-        "a": "<code>'r+'</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "'r+'"
-      },
-      {
-        "q": "В чём особенность чтения файла в Python в бинарном режиме <code>'rb'</code> по сравнению с текстовым режимом <code>'r'</code>?",
-        "a": "В режиме <code>'rb'</code> данные возвращаются как объект <code>bytes</code> без декодирования в строки и без нормализации символов перевода строк.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "объект bytes без декодирования в строки"
-      },
-      {
-        "q": "Для чего используется режим открытия файла <code>'x'</code> (exclusive creation)?",
-        "a": "Открывает файл на запись только если файл ещё не существует; если файл существует, возбуждает ошибку <code>FileExistsError</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 2,
-        "rescueTerm": "только если файл ещё не существует"
-      },
-      {
-        "q": "Что делает <code>strip()</code> при обработке строки из файла?",
-        "a": "Удаляет пробельные символы и <code>\\n</code> с обоих концов строки.",
+        "q": "Какой метод записывает список строк в файл и в чём его главная ловушка?",
+        "a": "<code>f.writelines(lines)</code>; он не добавляет <code>\\n</code> между элементами, поэтому без явных <code>\\n</code> строки склеятся вплотную.",
         "noteId": "К-012",
         "noteStepIndex": 3,
-        "rescueTerm": "Удаляет пробельные символы и \\n"
+        "rescueTerm": "не добавляет \\n"
       },
       {
-        "q": "Сколько минимум аргументов нужно передать в встроенную функцию <code>open()</code> в Python?",
-        "a": "Один — путь к файлу.",
-        "noteId": "К-012",
-        "noteStepIndex": 0,
-        "rescueTerm": "Один"
-      },
-      {
-        "q": "Какой параметр следует указывать при открытии текстового файла через <code>open()</code> в Python для корректной работы с Unicode?",
-        "a": "<code>encoding='utf-8'</code>.",
+        "q": "Зачем при открытии текстового файла всегда явно указывать <code>encoding='utf-8'</code>?",
+        "a": "Без этого Python берёт системную локаль (например, <code>cp1251</code> на Windows), что ломает чтение файлов с Unicode при переносе кода.",
         "noteId": "К-012",
         "noteStepIndex": 4,
-        "rescueTerm": "encoding='utf-8'"
+        "rescueTerm": "cp1251 на Windows"
       },
       {
-        "q": "Как указать кодировку при открытии файла в бинарном режиме через <code>open()</code> в Python?",
-        "a": "Никак; в бинарном режиме кодировка не указывается.",
+        "q": "Можно ли передать параметр <code>encoding</code> при открытии файла в бинарном режиме (<code>'rb'</code> / <code>'wb'</code>)?",
+        "a": "Нет – в бинарном режиме байты не декодируются в текст, и передача <code>encoding</code> немедленно вызовет <code>ValueError</code>.",
         "noteId": "К-012",
         "noteStepIndex": 4,
-        "rescueTerm": "Никак"
+        "rescueTerm": "вызовет ValueError"
       },
       {
-        "q": "Какую конструкцию в Python следует использовать для гарантированного закрытия файла?",
-        "a": "Контекстный менеджер <code>with</code>.",
+        "q": "Какие исключения возникнут при открытии несуществующего файла в <code>'r'</code> и при отсутствии прав доступа ОС?",
+        "a": "<code>FileNotFoundError</code> – если файл не найден; <code>PermissionError</code> – если нет прав ОС на чтение, запись или удаление.",
         "noteId": "К-012",
-        "noteStepIndex": 1,
-        "rescueTerm": "Контекстный менеджер with"
+        "noteStepIndex": 7,
+        "rescueTerm": "FileNotFoundError и PermissionError"
       },
       {
-        "q": "Нужно ли вызывать <code>close()</code> при открытии файла через контекстный менеджер <code>with</code> в Python?",
-        "a": "Нет; закрытие происходит автоматически при выходе из блока.",
+        "q": "Чем в продакшене заменяют <code>print()</code> при диагностике работы с файлами и какие 5 уровней важности там есть?",
+        "a": "Стандартным модулем <code>logging</code> с уровнями <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>, <code>CRITICAL</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 1,
-        "rescueTerm": "автоматически при выходе из блока"
+        "noteStepIndex": 7,
+        "rescueTerm": "модулем logging"
       }
     ]
   },
@@ -2896,154 +2729,91 @@
   },
   "Ф-022": {
     "id": "Ф-022",
-    "title": "Удаление файлов",
+    "title": "Файловая система: pathlib, os и shutil",
     "cards": [
       {
-        "q": "Чему эквивалентен метод <code>Path.unlink()</code> из библиотеки <code>pathlib</code> в модуле <code>os</code>?",
-        "a": "<code>os.remove()</code>.",
+        "q": "Какие два стандартных модуля отвечают за пути и файловую систему, и в какой версии появился <code>pathlib</code>?",
+        "a": "<code>os</code> и более современный <code>pathlib</code> (появился в Python 3.4); класс импортируют как <code>from pathlib import Path</code>.",
         "noteId": "К-012",
         "noteStepIndex": 5,
-        "rescueTerm": "os.remove()"
+        "rescueTerm": "os и pathlib (Python 3.4)"
       },
       {
-        "q": "Как безопасно удалить файл с помощью <code>pathlib</code>, не вызывая исключения, если файл отсутствует?",
-        "a": "<code>path.unlink(missing_ok=True)</code>.",
+        "q": "В чём главное преимущество <code>pathlib</code> перед <code>os.path</code> при работе с путями?",
+        "a": "Объектно-ориентированный API и кроссплатформенная сборка путей оператором <code>/</code> вместо ручной склейки строк.",
         "noteId": "К-012",
         "noteStepIndex": 5,
-        "rescueTerm": "path.unlink(missing_ok=True)"
+        "rescueTerm": "оператором /"
       },
       {
-        "q": "Что произойдёт в Python, если вызвать метод <code>Path.unlink()</code> (или <code>os.unlink()</code>) для директории?",
-        "a": "<code>IsADirectoryError</code>; метод предназначен только для файлов.",
-        "noteId": "К-012",
-        "noteStepIndex": 6,
-        "rescueTerm": "IsADirectoryError"
-      },
-      {
-        "q": "Какой стандартный модуль Python для работы с путями и файловой системой считается более современным по сравнению с <code>os</code>?",
-        "a": "<code>pathlib</code>; появился в Python 3.4.",
+        "q": "Как через <code>pathlib.Path</code> проверить существование файла или папки на диске?",
+        "a": "Методом <code>path.exists()</code> (возвращает <code>True</code> или <code>False</code>).",
         "noteId": "К-012",
         "noteStepIndex": 5,
-        "rescueTerm": "pathlib"
+        "rescueTerm": "path.exists()"
       },
       {
-        "q": "Какие два основных модуля стандартной библиотеки Python используются для работы с файловой системой и путями?",
-        "a": "<code>os</code> и <code>pathlib</code>.",
+        "q": "Как создать каталог вместе со всеми недостающими родительскими папками без ошибки, если он уже существует?",
+        "a": "<code>path.mkdir(parents=True, exist_ok=True)</code>.",
         "noteId": "К-012",
         "noteStepIndex": 5,
-        "rescueTerm": "os и pathlib"
+        "rescueTerm": "parents=True, exist_ok=True"
       },
       {
-        "q": "Как импортировать класс <code>Path</code> из стандартной библиотеки Python для объектно-ориентированной работы с путями?",
-        "a": "<code>from pathlib import Path</code>.",
+        "q": "Как у объекта <code>pathlib.Path</code> получить имя файла без расширения и само расширение?",
+        "a": "<code>path.stem</code> – имя без расширения (<code>'2026'</code>); <code>path.suffix</code> – расширение с точкой (<code>'.txt'</code>).",
         "noteId": "К-012",
         "noteStepIndex": 5,
-        "rescueTerm": "from pathlib import Path"
+        "rescueTerm": "path.stem и path.suffix"
       },
       {
-        "q": "Как по умолчанию ведёт себя метод <code>Path.unlink()</code> (или <code>os.unlink()</code>) в Python при отсутствии удаляемого файла?",
-        "a": "Выбрасывает <code>FileNotFoundError</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 6,
-        "rescueTerm": "FileNotFoundError"
-      },
-      {
-        "q": "Какой функцией стандартной библиотеки Python можно рекурсивно удалить директорию со всем её содержимым?",
-        "a": "<code>shutil.rmtree()</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "shutil.rmtree()"
-      },
-      {
-        "q": "Какой метод объекта <code>Path</code> в библиотеке <code>pathlib</code> используется для удаления пустой директории?",
-        "a": "<code>.rmdir()</code>; аналог <code>os.rmdir()</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": ".rmdir()"
-      },
-      {
-        "q": "Какой модуль стандартной библиотеки Python используется для рекурсивного удаления целых структур каталогов вместе с содержимым?",
-        "a": "<code>shutil</code>; <code>shutil.rmtree(path)</code> рекурсивно удаляет директорию со всем содержимым.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "shutil"
-      },
-      {
-        "q": "Какая функция стандартного модуля <code>os</code> в Python используется для удаления пустой директории?",
-        "a": "<code>os.rmdir()</code>.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "os.rmdir()"
-      },
-      {
-        "q": "Как скопировать файл через <code>shutil</code>?",
-        "a": "<code>shutil.copy(src, dst)</code> — копирует файл; <code>shutil.copy2()</code> — копирует с метаданными.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "shutil.copy(src, dst)"
-      },
-      {
-        "q": "В чём разница между <code>os.remove()</code> и <code>os.rmdir()</code>?",
-        "a": "<code>os.remove()</code> удаляет файл; <code>os.rmdir()</code> — только пустую директорию.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "только пустую директорию"
-      },
-      {
-        "q": "Удалит ли <code>os.rmdir()</code> папку со скрытыми файлами?",
-        "a": "Нет; папка должна быть абсолютно пустой.",
-        "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "папка должна быть абсолютно пустой"
-      },
-      {
-        "q": "Какая функция стандартного модуля <code>os</code> в Python позволяет рекурсивно обойти все файлы и поддиректории в указанном каталоге?",
-        "a": "<code>os.walk(path)</code> — возвращает генератор кортежей <code>(dirpath, dirnames, filenames)</code> для каждой поддиректории.",
+        "q": "Как найти файлы по шаблону через <code>pathlib</code> и чем рекурсивно обойти дерево каталогов через <code>os</code>?",
+        "a": "<code>Path('logs').glob('*.log')</code> ищет по маске; <code>os.walk(path)</code> возвращает генератор кортежей <code>(dirpath, dirnames, filenames)</code>.",
         "noteId": "К-012",
         "noteStepIndex": 5,
         "rescueTerm": "os.walk(path)"
       },
       {
-        "q": "В чём главное преимущество модуля <code>pathlib</code> перед <code>os</code> при работе с путями в Python?",
-        "a": "Объектно-ориентированный API; более читаемый и удобный синтаксис через оператор <code>/</code> для путей.",
+        "q": "Какой метод <code>Path</code> удаляет одиночный файл и чему он эквивалентен в модуле <code>os</code>?",
+        "a": "<code>path.unlink()</code>; в модуле <code>os</code> ему эквивалентны <code>os.remove(path)</code> и <code>os.unlink(path)</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "Объектно-ориентированный API"
+        "noteStepIndex": 6,
+        "rescueTerm": "path.unlink() и os.remove()"
       },
       {
-        "q": "Какая функция стандартного модуля <code>os</code> в Python используется для удаления файла с диска?",
-        "a": "<code>os.remove()</code>.",
+        "q": "Как по умолчанию ведёт себя <code>path.unlink()</code>, если файла нет, и как удалить его безопасно без исключения?",
+        "a": "По умолчанию выбрасывает <code>FileNotFoundError</code>; безопасно – через <code>path.unlink(missing_ok=True)</code> или <code>try/except FileNotFoundError</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "os.remove()"
+        "noteStepIndex": 6,
+        "rescueTerm": "missing_ok=True"
       },
       {
-        "q": "Какое главное ограничение действует при удалении директории с помощью функции <code>os.rmdir()</code> в Python?",
-        "a": "Директория должна быть абсолютно пустой.",
+        "q": "Что произойдёт, если вызвать <code>path.unlink()</code> или <code>os.remove()</code> для директории?",
+        "a": "Выбросит <code>IsADirectoryError</code> – эти методы работают только с обычными файлами.",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "абсолютно пустой"
+        "noteStepIndex": 6,
+        "rescueTerm": "IsADirectoryError"
       },
       {
-        "q": "Какой метод объекта <code>Path</code> в библиотеке <code>pathlib</code> используется для удаления файла?",
-        "a": "<code>.unlink()</code>.",
+        "q": "Чем отличаются <code>os.remove()</code> и <code>os.rmdir()</code> (<code>path.rmdir()</code>), и удалит ли <code>rmdir()</code> папку со скрытыми файлами?",
+        "a": "<code>os.remove()</code> удаляет файл, а <code>rmdir()</code> – только абсолютно пустую директорию; папку со скрытыми файлами он не удалит (вызовет <code>OSError</code>).",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": ".unlink()"
+        "noteStepIndex": 6,
+        "rescueTerm": "только абсолютно пустую"
       },
       {
-        "q": "Что рекомендуется сделать в Python перед удалением файла (или при его удалении), чтобы избежать исключения при отсутствии файла?",
-        "a": "Проверять существование через <code>path.exists()</code> или использовать <code>try/except FileNotFoundError</code>.",
+        "q": "Какой функцией стандартной библиотеки рекурсивно удаляют непустую директорию вместе со всем содержимым?",
+        "a": "<code>shutil.rmtree(path)</code> из модуля <code>shutil</code>.",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "path.exists()"
+        "noteStepIndex": 6,
+        "rescueTerm": "shutil.rmtree(path)"
       },
       {
-        "q": "Какой метод объекта <code>Path</code> в библиотеке <code>pathlib</code> проверяет существование файла или папки на диске?",
-        "a": "<code>path.exists()</code>.",
+        "q": "Как скопировать файл через модуль <code>shutil</code> и чем отличаются <code>shutil.copy()</code> и <code>shutil.copy2()</code>?",
+        "a": "<code>shutil.copy(src, dst)</code> копирует содержимое и права доступа; <code>shutil.copy2(src, dst)</code> дополнительно сохраняет метаданные файла (время изменения и атрибуты).",
         "noteId": "К-012",
-        "noteStepIndex": 5,
-        "rescueTerm": "path.exists()"
+        "noteStepIndex": 6,
+        "rescueTerm": "shutil.copy и shutil.copy2"
       }
     ]
   },
