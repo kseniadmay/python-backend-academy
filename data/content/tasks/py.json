@@ -5675,7 +5675,7 @@
       "Эффект t[i] += [x]: in-place __iadd__ выполняется до STORE_SUBSCR",
       "Безопасное пересобирание кортежа без мутации вложенных структур"
     ],
-    "explanation": "Кортеж хешируем только тогда, когда хешируемы все его вложенные элементы. Операция t[1] += [3] вызывает list.__iadd__ (который мутирует список на месте и возвращает self), а затем пытается записать ссылку обратно в кортеж (t[1] = ...), что вызывает TypeError. На собеседовании это классический вопрос на понимание байткода и модели ссылок Python.",
+    "explanation": "Кортеж хешируем только тогда, когда хешируемы все его вложенные элементы. Операция `t[1] += [3]` вызывает `list.__iadd__` (который мутирует список на месте и возвращает `self`), а затем пытается записать ссылку обратно в кортеж (`t[1] = ...`), что вызывает `TypeError`. На собеседовании это классический вопрос на понимание байткода и модели ссылок Python.",
     "code": "def is_deeply_hashable(obj) -> bool:\n    if isinstance(obj, tuple):\n        return all(is_deeply_hashable(x) for x in obj)\n    try:\n        hash(obj)\n        return True\n    except TypeError:\n        return False",
     "examples": [
       {
@@ -5724,7 +5724,7 @@
       "Эффект t[i] += [x]: in-place __iadd__ выполняется до STORE_SUBSCR",
       "Безопасное пересобирание кортежа без мутации вложенных структур"
     ],
-    "explanation": "Кортеж хешируем только тогда, когда хешируемы все его вложенные элементы. Операция t[1] += [3] вызывает list.__iadd__ (который мутирует список на месте и возвращает self), а затем пытается записать ссылку обратно в кортеж (t[1] = ...), что вызывает TypeError. На собеседовании это классический вопрос на понимание байткода и модели ссылок Python.",
+    "explanation": "Кортеж хешируем только тогда, когда хешируемы все его вложенные элементы. Операция `t[1] += [3]` вызывает `list.__iadd__` (который мутирует список на месте и возвращает `self`), а затем пытается записать ссылку обратно в кортеж (`t[1] = ...`), что вызывает `TypeError`. На собеседовании это классический вопрос на понимание байткода и модели ссылок Python.",
     "code": "def safe_tuple_append(t: tuple, idx: int, val) -> tuple:\n    target = t[idx]\n    if isinstance(target, list):\n        updated = target + [val]\n    elif isinstance(target, tuple):\n        updated = target + (val,)\n    else:\n        raise TypeError('Unsupported container type at idx')\n    return t[:idx] + (updated,) + t[idx + 1:]",
     "examples": [
       {
@@ -5767,7 +5767,7 @@
       "Поверхностное копирование (shallow copy) среза arr[:]",
       "Независимое копирование вложенных списков матрицы"
     ],
-    "explanation": "Срез arr[:] копирует только внешний список указателей на объекты, поэтому вложенные списки остаются общими. Выражение [row[:] for row in matrix[start:stop]] изолирует строки матрицы. На собеседовании спрашивают: 1) Что происходит при выходе границ среза за длину списка? (В отличие от индексации, IndexError не возникает). 2) В чём разница между arr[:] и copy.deepcopy(arr)?",
+    "explanation": "Срез `arr[:]` копирует только внешний список указателей на объекты, поэтому вложенные списки остаются общими. Выражение `[row[:] for row in matrix[start:stop]]` изолирует строки матрицы. На собеседовании спрашивают: 1) Что происходит при выходе границ среза за длину списка? (В отличие от индексации, `IndexError` не возникает). 2) В чём разница между `arr[:]` и `copy.deepcopy(arr)`?",
     "code": "def extract_window(seq: list, start: int | None, stop: int | None, step: int) -> list:\n    if step == 0:\n        raise ValueError('slice step cannot be zero')\n    s = slice(start, stop, step)\n    return seq[s]",
     "examples": [
       {
@@ -5817,7 +5817,7 @@
       "Поверхностное копирование (shallow copy) среза arr[:]",
       "Независимое копирование вложенных списков матрицы"
     ],
-    "explanation": "Срез arr[:] копирует только внешний список указателей на объекты, поэтому вложенные списки остаются общими. Выражение [row[:] for row in matrix[start:stop]] изолирует строки матрицы. На собеседовании спрашивают: 1) Что происходит при выходе границ среза за длину списка? (В отличие от индексации, IndexError не возникает). 2) В чём разница между arr[:] и copy.deepcopy(arr)?",
+    "explanation": "Срез `arr[:]` копирует только внешний список указателей на объекты, поэтому вложенные списки остаются общими. Выражение `[row[:] for row in matrix[start:stop]]` изолирует строки матрицы. На собеседовании спрашивают: 1) Что происходит при выходе границ среза за длину списка? (В отличие от индексации, `IndexError` не возникает). 2) В чём разница между `arr[:]` и `copy.deepcopy(arr)`?",
     "code": "def clone_matrix_slice(matrix: list[list], start: int, stop: int) -> list[list]:\n    return [row[:] for row in matrix[start:stop]]",
     "examples": [
       {
@@ -6211,7 +6211,7 @@
       "list.sort() (in-place -> None) против sorted() (новый список)",
       "Алиасинг вложенных списков при умножении [[0] * m] * n"
     ],
-    "explanation": "extend() распаковывает любой итерируемый объект, включая строку, поэтому extend('bc') добавит 'b' и 'c'. list.sort() мутирует список и всегда возвращает None (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему [[0] * 3] * 2 ломается, а [0] * 3 работает корректно? (Потому что int — неизменяемый объект, а вложенный list — изменяемый).",
+    "explanation": "`extend()` распаковывает любой итерируемый объект, включая строку, поэтому `extend('bc')` добавит `'b'` и `'c'`. `list.sort()` мутирует список и всегда возвращает `None` (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему `[[0] * 3] * 2` ломается, а `[0] * 3` работает корректно? (Потому что `int` — неизменяемый объект, а вложенный `list` — изменяемый).",
     "code": "def append_words(base: list[str], word: str) -> list[str]:\n    res = base[:]\n    res.append(word)\n    return res",
     "examples": [
       {
@@ -6248,7 +6248,7 @@
       "list.sort() (in-place -> None) против sorted() (новый список)",
       "Алиасинг вложенных списков при умножении [[0] * m] * n"
     ],
-    "explanation": "extend() распаковывает любой итерируемый объект, включая строку, поэтому extend('bc') добавит 'b' и 'c'. list.sort() мутирует список и всегда возвращает None (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему [[0] * 3] * 2 ломается, а [0] * 3 работает корректно? (Потому что int — неизменяемый объект, а вложенный list — изменяемый).",
+    "explanation": "`extend()` распаковывает любой итерируемый объект, включая строку, поэтому `extend('bc')` добавит `'b'` и `'c'`. `list.sort()` мутирует список и всегда возвращает `None` (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему `[[0] * 3] * 2` ломается, а `[0] * 3` работает корректно? (Потому что `int` — неизменяемый объект, а вложенный `list` — изменяемый).",
     "code": "def sorted_copy(nums: list[int]) -> list[int]:\n    return sorted(nums)",
     "examples": [
       {
@@ -6285,7 +6285,7 @@
       "list.sort() (in-place -> None) против sorted() (новый список)",
       "Алиасинг вложенных списков при умножении [[0] * m] * n"
     ],
-    "explanation": "extend() распаковывает любой итерируемый объект, включая строку, поэтому extend('bc') добавит 'b' и 'c'. list.sort() мутирует список и всегда возвращает None (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему [[0] * 3] * 2 ломается, а [0] * 3 работает корректно? (Потому что int — неизменяемый объект, а вложенный list — изменяемый).",
+    "explanation": "`extend()` распаковывает любой итерируемый объект, включая строку, поэтому `extend('bc')` добавит `'b'` и `'c'`. `list.sort()` мутирует список и всегда возвращает `None` (соглашение Python для мутирующих методов). На собеседовании часто спрашивают: почему `[[0] * 3] * 2` ломается, а `[0] * 3` работает корректно? (Потому что `int` — неизменяемый объект, а вложенный `list` — изменяемый).",
     "code": "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols for _ in range(rows)]",
     "examples": [
       {
@@ -6379,7 +6379,7 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "deque(maxlen=window) избавляет от ручного popleft() при достижении лимита окна. ChainMap хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. Counter.most_common(k) использует кучу (heapq.nlargest) при k < N, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в ChainMap? (Запись всегда идёт только в первый словарь цепочки).",
+    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
     "code": "from collections import deque, ChainMap, Counter\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError('window must be positive')\n    buf: deque[float] = deque(maxlen=window)\n    result: list[float] = []\n    for v in values:\n        buf.append(v)\n        result.append(sum(buf) / len(buf))\n    return result",
     "examples": [
       {
@@ -6422,7 +6422,7 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "deque(maxlen=window) избавляет от ручного popleft() при достижении лимита окна. ChainMap хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. Counter.most_common(k) использует кучу (heapq.nlargest) при k < N, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в ChainMap? (Запись всегда идёт только в первый словарь цепочки).",
+    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
     "code": "from collections import deque, ChainMap, Counter\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    return dict(ChainMap(cli, env, defaults))",
     "examples": [
       {
@@ -6459,7 +6459,7 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "deque(maxlen=window) избавляет от ручного popleft() при достижении лимита окна. ChainMap хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. Counter.most_common(k) использует кучу (heapq.nlargest) при k < N, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в ChainMap? (Запись всегда идёт только в первый словарь цепочки).",
+    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
     "code": "from collections import deque, ChainMap, Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    if k <= 0:\n        return []\n    return Counter(words).most_common(k)",
     "examples": [
       {
@@ -7959,7 +7959,7 @@
       "Потоковое чтение чанками без цикла while True и break",
       "Исключение sentinel-значения из итоговой выдачи"
     ],
-    "explanation": "Форма iter(callable, sentinel) — идиоматичный способ в Python обернуть источник без протокола итератора (чтение сокета, файла, очереди) в цикл for без шаблонного while True: chunk = read(); if not chunk: break. На собеседовании спрашивают: как `iter(fn, sentinel)` сравнивает результат с sentinel — через `==` или `is`? (Через `==`).",
+    "explanation": "Форма `iter(callable, sentinel)` — идиоматичный способ в Python обернуть источник без протокола итератора (чтение сокета, файла, очереди) в цикл `for` без шаблонного `while True: chunk = read(); if not chunk: break`. На собеседовании спрашивают: как `iter(fn, sentinel)` сравнивает результат с sentinel — через `==` или `is`? (Через `==`).",
     "code": "def read_until_eof(reader_fn, eof_marker: str = '') -> list[str]:\n    return list(iter(reader_fn, eof_marker))",
     "examples": [
       {
@@ -8002,7 +8002,7 @@
       "Потоковое чтение чанками без цикла while True и break",
       "Исключение sentinel-значения из итоговой выдачи"
     ],
-    "explanation": "Форма iter(callable, sentinel) — идиоматичный способ в Python обернуть источник без протокола итератора (чтение сокета, файла, очереди) в цикл for без шаблонного while True: chunk = read(); if not chunk: break. На собеседовании спрашивают: как `iter(fn, sentinel)` сравнивает результат с sentinel — через `==` или `is`? (Через `==`).",
+    "explanation": "Форма `iter(callable, sentinel)` — идиоматичный способ в Python обернуть источник без протокола итератора (чтение сокета, файла, очереди) в цикл `for` без шаблонного `while True: chunk = read(); if not chunk: break`. На собеседовании спрашивают: как `iter(fn, sentinel)` сравнивает результат с sentinel — через `==` или `is`? (Через `==`).",
     "code": "import io\n\ndef count_chunks_in_stream(stream: io.StringIO, chunk_size: int) -> tuple[list[str], int]:\n    if chunk_size <= 0:\n        raise ValueError('chunk_size must be positive')\n    chunks = list(iter(lambda: stream.read(chunk_size), ''))\n    total_chars = sum(len(c) for c in chunks)\n    return chunks, total_chars",
     "examples": [
       {
