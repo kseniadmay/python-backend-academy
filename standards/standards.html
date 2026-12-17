@@ -42490,6 +42490,397 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     }
   }
 
+  /* === Экран «Интервалка на сегодня» (#/srs) и панель фильтров Практики === */
+  .srs-today-wrap {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 24px 32px;
+    border-radius: 28px;
+    background:
+      radial-gradient(ellipse at 14% 10%, rgba(190, 18, 60, 0.12), transparent 60%),
+      radial-gradient(ellipse at 86% 88%, rgba(16, 185, 129, 0.09), transparent 60%);
+  }
+  html:not([data-theme="dark"]) .srs-today-wrap,
+  html[data-theme="light"] .srs-today-wrap {
+    background:
+      radial-gradient(ellipse at 14% 10%, rgba(217, 119, 6, 0.06), transparent 60%),
+      radial-gradient(ellipse at 86% 88%, rgba(124, 58, 237, 0.07), transparent 60%);
+  }
+  .srs-today-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .srs-today-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .srs-today-title {
+    margin: 0;
+    font-size: clamp(1.42rem, 1.18rem + 1vw, 1.84rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .srs-today-tally {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .srs-today-tally__num {
+    font-family: var(--font-m, monospace);
+    font-size: 1.02rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .srs-today-tally__sub {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .srs-today-track {
+    position: relative;
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: visible;
+    margin-bottom: 22px;
+    container-type: inline-size;
+  }
+  html:not([data-theme="dark"]) .srs-today-track,
+  html[data-theme="light"] .srs-today-track {
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .srs-today-fill {
+    position: relative;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .srs-today-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .srs-today-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 16px 16px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    min-height: 136px;
+    box-sizing: border-box;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    overflow: hidden;
+  }
+  .srs-today-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.52), transparent);
+    pointer-events: none;
+  }
+  .srs-today-card--practice::before {
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.56), transparent);
+  }
+  .srs-today-card--notes::before {
+    background: linear-gradient(90deg, transparent, rgba(251, 113, 133, 0.52), transparent);
+  }
+  .srs-today-card:hover {
+    border-color: rgba(52, 211, 153, 0.36);
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.48);
+  }
+  .srs-today-card.is-done {
+    opacity: 0.78;
+  }
+  .srs-today-card.is-done:hover {
+    opacity: 1;
+  }
+  html:not([data-theme="dark"]) .srs-today-card,
+  html[data-theme="light"] .srs-today-card {
+    background: rgba(255, 255, 255, 0.68);
+    border-color: rgba(15, 23, 42, 0.09);
+    box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.08);
+  }
+  html:not([data-theme="dark"]) .srs-today-card::before,
+  html[data-theme="light"] .srs-today-card::before {
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.48), transparent);
+  }
+  html:not([data-theme="dark"]) .srs-today-card--practice::before,
+  html[data-theme="light"] .srs-today-card--practice::before {
+    background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.52), transparent);
+  }
+  html:not([data-theme="dark"]) .srs-today-card--notes::before,
+  html[data-theme="light"] .srs-today-card--notes::before {
+    background: linear-gradient(90deg, transparent, rgba(225, 29, 72, 0.45), transparent);
+  }
+  html:not([data-theme="dark"]) .srs-today-card:hover,
+  html[data-theme="light"] .srs-today-card:hover {
+    border-color: rgba(124, 58, 237, 0.32);
+    background: rgba(255, 255, 255, 0.84);
+  }
+  .srs-today-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .srs-today-card__name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .srs-today-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-family: var(--font-m, monospace);
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .srs-today-badge--practice {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+  }
+  .srs-today-badge--cards {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.28);
+  }
+  .srs-today-badge--notes {
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    border: 1px solid rgba(251, 113, 133, 0.28);
+  }
+  .srs-today-badge--done {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    font-family: var(--font-b);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  html:not([data-theme="dark"]) .srs-today-badge--practice,
+  html[data-theme="light"] .srs-today-badge--practice {
+    background: rgba(217, 119, 6, 0.11);
+    color: #92400e;
+    border-color: rgba(217, 119, 6, 0.24);
+  }
+  html:not([data-theme="dark"]) .srs-today-badge--cards,
+  html[data-theme="light"] .srs-today-badge--cards {
+    background: rgba(124, 58, 237, 0.11);
+    color: #5b21b6;
+    border-color: rgba(124, 58, 237, 0.24);
+  }
+  html:not([data-theme="dark"]) .srs-today-badge--notes,
+  html[data-theme="light"] .srs-today-badge--notes {
+    background: rgba(225, 29, 72, 0.10);
+    color: #9f1239;
+    border-color: rgba(225, 29, 72, 0.22);
+  }
+  .srs-today-card__desc {
+    font-size: 0.81rem;
+    line-height: 1.48;
+    color: var(--ink-muted);
+  }
+  .srs-today-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #34d399;
+    padding-top: 2px;
+  }
+  .srs-today-card.is-done .srs-today-card__foot {
+    color: var(--ink-muted);
+  }
+  html:not([data-theme="dark"]) .srs-today-card__foot,
+  html[data-theme="light"] .srs-today-card__foot {
+    color: #059669;
+  }
+  html:not([data-theme="dark"]) .srs-today-card.is-done .srs-today-card__foot,
+  html[data-theme="light"] .srs-today-card.is-done .srs-today-card__foot {
+    color: var(--ink-muted);
+  }
+  .srs-today-cta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .srs-today-cta-btn {
+    width: 100%;
+    max-width: 420px;
+    min-height: 48px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.94rem;
+    font-weight: 700;
+    box-sizing: border-box;
+  }
+  .srs-today-forecast {
+    margin: 4px 0 22px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  html:not([data-theme="dark"]) .srs-today-forecast,
+  html[data-theme="light"] .srs-today-forecast {
+    background: rgba(15, 23, 42, 0.038);
+  }
+  .srs-today-forecast b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .srs-today-zen-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .srs-today-zen-link {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+  .srs-today-zen-link:hover {
+    color: var(--ink);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  /* Верхняя панель фильтров внутри Zen IDE для #/practice-review */
+  .prac-review-ide-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .prac-review-ide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .prac-review-ide-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .prac-review-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+  .prac-review-back-link:hover {
+    color: var(--ink);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  html:not([data-theme="dark"]) .prac-review-back-link,
+  html[data-theme="light"] .prac-review-back-link {
+    background: rgba(15, 23, 42, 0.04);
+  }
+  .prac-review-ide-top .prac-review-settings-link {
+    margin-top: 0;
+  }
+  .prac-review-ide-bar .prac-review-domains {
+    margin: 0;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  @media (max-width: 640px) {
+    .srs-today-wrap {
+      width: calc(100% - 20px);
+      max-width: calc(100% - 20px);
+      margin: 8px 10px 0;
+      padding: 18px 14px calc(88px + env(safe-area-inset-bottom, 16px));
+      border-radius: 24px;
+    }
+    .srs-today-head {
+      align-items: flex-start;
+    }
+    .srs-today-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .srs-today-card {
+      min-height: 0;
+      padding: 15px 14px;
+      gap: 8px;
+    }
+    .srs-today-cta-btn {
+      max-width: 100%;
+    }
+    .prac-review-ide-bar .prac-review-domains {
+      gap: 12px;
+    }
+  }
+
   .ide-note-ref-banner {
     margin-top: 10px;
     padding: 12px 14px;
@@ -49829,7 +50220,7 @@ html[data-theme="light"] .ti-cheat-float {
     <!-- Approved 2 Semantic Nav Groups (0 Duplicates) -->
     <nav id="nav-desktop">
       <a href="#/path" class="navlink" data-route="/path"></a>
-      <a href="#/cards" class="navlink" data-route="/cards"></a>
+      <a href="#/srs" class="navlink" data-route="/srs"></a>
       <a href="#/practice" class="navlink" data-route="/practice"></a>
       <a href="#/" class="navlink" data-route="/"></a>
     </nav>
@@ -54318,7 +54709,7 @@ function toggleTheme(){ setTheme(effectiveDark() ? 'light' : 'dark'); }
 const NAV_ITEMS = [
   {route:'/', icon:'home', label:'Дашборд', shortLabel:'Дашборд', mobileTab:true, group:'main'},
   {route:'/path', icon:'path', label:'Путь', shortLabel:'Путь', mobileTab:true, group:'main'},
-  {route:'/cards', icon:'cards', label:'Интервалка', shortLabel:'Интервалка', mobileTab:true, group:'main', hasDueDot:true},
+  {route:'/srs', icon:'cards', label:'Интервалка', shortLabel:'Интервалка', mobileTab:true, group:'main', hasDueDot:true},
   {route:'/practice', icon:'code', label:'Zen IDE', shortLabel:'IDE', mobileTab:true, group:'main'},
   {route:'/map', icon:'map', label:'Матрица навыков', shortLabel:'Матрица', group:'trainer'},
   {route:'/notes-review', icon:'book', label:'Конспекты', shortLabel:'Конспекты', group:'trainer'},
@@ -54357,11 +54748,16 @@ function renderNav(){
 }
 
 function markActiveNav(route){
-  const isSrs = (route === '/cards' || route === '/notes-review' || route === '/practice-review' || (route && (route.startsWith('/cards') || route.startsWith('/notes-review') || route.startsWith('/practice-review'))));
+  const isSrsRoot = (route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?')));
+  const isSrsChild = (route === '/cards' || route === '/notes-review' || route === '/practice-review' || (route && (route.startsWith('/cards') || route.startsWith('/notes-review') || route.startsWith('/practice-review'))));
+  const isSrs = isSrsRoot || isSrsChild;
   document.querySelectorAll('[data-route]').forEach(el=>{
     const r = el.getAttribute('data-route');
-    if((el.classList.contains('navlink') || el.classList.contains('drawer-nav-link')) && r === '/cards' && isSrs){
-      el.classList.add('active');
+    if(el.classList.contains('tabbar__item') && r === '/srs'){
+      el.classList.toggle('active', isSrs);
+    } else if((el.classList.contains('navlink') || el.classList.contains('drawer-nav-link')) && r === '/srs'){
+      el.classList.toggle('active', isSrsRoot);
+      el.classList.toggle('has-active-child', isSrsChild);
     } else {
       el.classList.toggle('active', r === route);
     }
@@ -66453,6 +66849,30 @@ function boostNoteCardsIntoSrsQueue(noteId, taskId){
 }
 window.boostNoteCardsIntoSrsQueue = boostNoteCardsIntoSrsQueue;
 
+function _loadPracticeReviewTaskAt(queue, idx, domain){
+  const list = Array.isArray(queue) ? queue : [];
+  const t = list[idx];
+  if(!t){
+    practiceReviewState.active = false;
+    practiceReviewState.queue = [];
+    practiceReviewState.idx = 0;
+    practiceReviewState._activeDomain = domain || practiceReviewState.domain || 'all';
+    return false;
+  }
+  practiceReviewState.queue = list;
+  practiceReviewState.idx = idx;
+  practiceReviewState.active = true;
+  practiceReviewState._activeDomain = domain || practiceReviewState.domain || 'all';
+  practiceReviewState.codeDraft = getIdeDraft(t.id, t.initialCode);
+  practiceReviewState.runStatus = null;
+  practiceReviewState.runOutput = '';
+  practiceReviewState.hintLevel = 0;
+  practiceReviewState.failedAttempts = 0;
+  practiceReviewState.usedHelp = false;
+  practiceReviewState.lastSrsResult = null;
+  return true;
+}
+
 function viewPracticeReview(){
   ensureExtendedState();
   if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function'){
@@ -66460,6 +66880,7 @@ function viewPracticeReview(){
       practiceReviewState._tasksLoadingTriggered = true;
       ensureIdeTasksLoaded().then(() => {
         practiceReviewState._tasksLoadingTriggered = false;
+        window.__srsDailyMemo = null;
         if(typeof renderNav === 'function') renderNav();
         if(typeof render === 'function') render();
       }).catch(() => {
@@ -66468,6 +66889,9 @@ function viewPracticeReview(){
     }
     return `
       <div class="prac-review-wrap">
+        <div class="prac-review-ide-top" style="margin-bottom:14px;">
+          <a href="#/srs" class="prac-review-back-link">← План дня</a>
+        </div>
         <h1 class="prac-review-title">Практика по расписанию</h1>
         <div class="prac-review-hairline"></div>
         <div class="prac-review-card">
@@ -66476,17 +66900,66 @@ function viewPracticeReview(){
       </div>
     `;
   }
+
+  const curDomain = practiceReviewState.domain || 'all';
+  const stats = getPracticeSrsStats(curDomain);
+  const domainsHtml = Object.keys(PRACTICE_DOMAIN_LABELS).map(dk => {
+    const active = curDomain === dk ? 'active' : '';
+    return `<button type="button" class="prac-review-domain-btn ${active}" data-prac-review-domain="${dk}">${PRACTICE_DOMAIN_LABELS[dk]}</button>`;
+  }).join('');
+
+  const limitBtnText = stats.dailyLimit > 0 ? `Лимит: ${stats.dailyLimit}/день` : 'Настроить лимит';
+  const settingsBtnHTML = `<button type="button" class="prac-review-settings-link" data-open-settings-modal>${limitBtnText}</button>`;
+
+  const isHoldingSolvedTask = Boolean(
+    practiceReviewState.active &&
+    practiceReviewState.runStatus === 'pass' &&
+    practiceReviewState._activeDomain === curDomain &&
+    practiceReviewState.queue &&
+    practiceReviewState.queue[practiceReviewState.idx]
+  );
+
+  if(!isHoldingSolvedTask){
+    const freshQueue = collectDuePracticeTasksQueue(curDomain, false);
+    if(freshQueue.length > 0){
+      const curActiveTask = (practiceReviewState.active && practiceReviewState.queue)
+        ? practiceReviewState.queue[practiceReviewState.idx]
+        : null;
+      const needReload = !practiceReviewState.active ||
+        practiceReviewState._activeDomain !== curDomain ||
+        !curActiveTask ||
+        !freshQueue.some(t => t && t.id === curActiveTask.id);
+      if(needReload){
+        _loadPracticeReviewTaskAt(freshQueue, 0, curDomain);
+      }
+    } else {
+      practiceReviewState.active = false;
+      practiceReviewState.queue = [];
+      practiceReviewState.idx = 0;
+      practiceReviewState._activeDomain = curDomain;
+    }
+  }
+
   if(practiceReviewState.active && practiceReviewState.queue.length > 0){
     const curTask = practiceReviewState.queue[practiceReviewState.idx];
     if(curTask){
       const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(curTask) : [];
-      const backBtnHTML = `<button type="button" class="btn btn-ghost" data-prac-review-exit style="padding:4px 10px;font-size:0.76rem;margin-right:4px;">← К очереди</button>`;
-      const posBadge = `<span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;font-variant-numeric:tabular-nums;">Задача ${practiceReviewState.idx + 1} из ${practiceReviewState.queue.length} · Повтор навыка</span>`;
+      const posLabel = practiceReviewState.queue.length === 1
+        ? 'Последняя задача на сегодня · Повтор навыка'
+        : `Осталось ${practiceReviewState.queue.length} ${_srsPlural(practiceReviewState.queue.length, 'задача', 'задачи', 'задач')} · Повтор навыка`;
+      const posBadge = `<span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;font-variant-numeric:tabular-nums;">${posLabel}</span>`;
       const solvedMap = (typeof getIdeSolvedMap === 'function') ? getIdeSolvedMap() : {};
       return `
         <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
-            ${posBadge}
+          <div class="prac-review-ide-bar">
+            <div class="prac-review-ide-top">
+              <div class="prac-review-ide-left">
+                <a href="#/srs" class="prac-review-back-link">← План дня</a>
+                ${posBadge}
+              </div>
+              ${settingsBtnHTML}
+            </div>
+            <div class="prac-review-domains">${domainsHtml}</div>
           </div>
           ${buildUnifiedZenIdeHTML({
             task: curTask,
@@ -66505,7 +66978,7 @@ function viewPracticeReview(){
             resetBtnAttr: `data-prac-review-reset="${curTask.id}"`,
             hintBtnAttr: 'data-prac-review-hint',
             mobTabAttr: 'data-prac-review-mob-tab',
-            backBtnHTML: backBtnHTML,
+            backBtnHTML: '',
             drawerTab: practiceReviewState.drawerTab || 'tests',
             drawerCollapsed: practiceReviewState.drawerCollapsed,
             accSliceOpen: !!practiceReviewState.accSliceOpen,
@@ -66518,51 +66991,53 @@ function viewPracticeReview(){
     }
   }
 
-  const stats = getPracticeSrsStats(practiceReviewState.domain);
-  const domainsHtml = Object.keys(PRACTICE_DOMAIN_LABELS).map(dk => {
-    const active = practiceReviewState.domain === dk ? 'active' : '';
-    return `<button type="button" class="prac-review-domain-btn ${active}" data-prac-review-domain="${dk}">${PRACTICE_DOMAIN_LABELS[dk]}</button>`;
-  }).join('');
-
   const limitPill = stats.dailyLimit > 0
     ? `<span class="prac-review-pill">🎯 Лимит: <b>${stats.dailyLimit}/день</b></span>`
     : '';
-  const settingsLink = stats.dailyLimit > 0
-    ? `<button type="button" class="prac-review-settings-link" data-open-settings-modal>Настроить лимит</button>`
-    : '';
+  const allDomainAvailable = curDomain !== 'all' ? getPracticeSrsStats('all').availableToday : 0;
+  const nextSrs = (typeof getNextSrsStream === 'function') ? getNextSrsStream('practice') : null;
 
-  const bodyBlock = stats.availableToday > 0
-    ? `
-      <h2 class="prac-review-card-h2">${stats.availableToday} ${stats.availableToday === 1 ? 'задача готова' : (stats.availableToday < 5 ? 'задачи готовы' : 'задач готовы')} к повторению</h2>
-      <p class="prac-review-card-p">Короткий прогон в Zen IDE закрепит решения в долговременной памяти.</p>
-      <div class="prac-review-pills">
-        <span class="prac-review-pill">⚡ Сейчас: <b>${stats.availableToday}</b></span>
-        <span class="prac-review-pill">🎯 Контрольных: <b>${stats.neededHelpCount}</b></span>
-        ${limitPill}
-      </div>
-      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta" data-prac-review-start>Начать практику</button>
-      ${settingsLink}
-    `
-    : `
-      <div class="prac-review-spark" aria-hidden="true">✨</div>
-      <h2 class="prac-review-card-h2">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Дневной лимит на сегодня выполнен' : 'Очередь практики чиста'}</h2>
-      <p class="prac-review-card-p">${stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Оставшиеся задачи перенесены на следующий учебный день. Вы всегда можете выбрать новые задачи в основном банке.' : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию SRS.'}</p>
-      <div class="prac-review-pills">
-        <span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>
-        ${stats.scheduledCount > 0 ? `<span class="prac-review-pill">📅 В расписании: <b>${stats.scheduledCount}</b></span>` : ''}
-        ${limitPill}
-      </div>
-      <a href="#/practice" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">Перейти к новым задачам</a>
-      ${settingsLink}
-    `;
+  let primaryCtaHTML = '';
+  let secondaryLinksHTML = '';
+  if(allDomainAvailable > 0){
+    primaryCtaHTML = `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta" data-prac-review-domain="all">Показать все модули (${allDomainAvailable})</button>`;
+    secondaryLinksHTML = `<a href="#/srs" class="srs-today-zen-link">К плану на день</a>`;
+  } else if(nextSrs){
+    primaryCtaHTML = `<a href="${nextSrs.href}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">${escapeHtmlStr(nextSrs.nextLabel)}</a>`;
+    secondaryLinksHTML = `<a href="#/srs" class="srs-today-zen-link">К плану на день</a><a href="#/practice" class="srs-today-zen-link">Новые задачи</a>`;
+  } else {
+    primaryCtaHTML = `<a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">К плану на день</a>`;
+    secondaryLinksHTML = `<a href="#/practice" class="srs-today-zen-link">Перейти к новым задачам</a>`;
+  }
+
+  const emptyTitle = allDomainAvailable > 0
+    ? 'В этом модуле на сегодня задач нет'
+    : (stats.totalDue > 0 && stats.dailyLimit > 0 ? 'Дневной лимит на сегодня выполнен' : 'Очередь практики чиста');
+  const emptyText = allDomainAvailable > 0
+    ? 'Можно переключиться на «Все модули» или вернуться к плану на день.'
+    : (stats.totalDue > 0 && stats.dailyLimit > 0
+      ? 'Оставшиеся задачи перенесены на следующий учебный день. При желании можно продолжить другие потоки или решить новые задачи.'
+      : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию повторений.');
 
   return `
     <div class="prac-review-wrap">
+      <div class="prac-review-ide-top" style="margin-bottom:10px;">
+        <a href="#/srs" class="prac-review-back-link">← План дня</a>
+        ${settingsBtnHTML}
+      </div>
       <div class="prac-review-domains">${domainsHtml}</div>
-      <h1 class="prac-review-title">Практика по расписанию</h1>
       <div class="prac-review-hairline"></div>
       <div class="prac-review-card">
-      ${bodyBlock}
+        <div class="prac-review-spark" aria-hidden="true">✨</div>
+        <h2 class="prac-review-card-h2">${emptyTitle}</h2>
+        <p class="prac-review-card-p">${emptyText}</p>
+        <div class="prac-review-pills">
+          ${stats.reviewedToday > 0 ? `<span class="prac-review-pill">✓ Сделано сегодня: <b>${stats.reviewedToday}</b></span>` : `<span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>`}
+          ${stats.scheduledCount > 0 ? `<span class="prac-review-pill">📅 В расписании: <b>${stats.scheduledCount}</b></span>` : ''}
+          ${limitPill}
+        </div>
+        ${primaryCtaHTML}
+        <div class="srs-today-zen-links">${secondaryLinksHTML}</div>
       </div>
     </div>
   `;
@@ -69998,33 +70473,22 @@ function getSrsDailyProgressData(){
   ensureExtendedState();
 
   const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
-  const memoKey = (window.__stateRevision || 1) + ':' + today;
+  const ideReadyFlag = (typeof window !== 'undefined' && window.__IDE_TASKS_READY__) ? '1' : '0';
+  const memoKey = (window.__stateRevision || 1) + ':' + today + ':' + ideReadyFlag;
   if(window.__srsDailyMemo && window.__srsDailyMemo.key === memoKey){
     return window.__srsDailyMemo.val;
   }
 
-  
-
   // Карточки, повторённые сегодня:
-
   let cardsDoneToday = 0;
-
   if(state.cardSrs && typeof state.cardSrs === 'object'){
-
     Object.values(state.cardSrs).forEach(item => {
-
       if(item && item.lastReview === today) cardsDoneToday++;
-
     });
-
   }
 
-  
-
   // Конспекты, повторённые сегодня:
-
   let notesDoneToday = 0;
-
   if(state.noteSrs && typeof state.noteSrs === 'object'){
     Object.keys(state.noteSrs).forEach(noteId => {
       const item = state.noteSrs[noteId];
@@ -70032,70 +70496,53 @@ function getSrsDailyProgressData(){
     });
   }
 
-    const cardStats = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
+  // Практика (Zen IDE), повторённая и доступная сегодня:
+  const pracStats = (typeof getPracticeSrsStats === 'function')
+    ? getPracticeSrsStats('all')
+    : { availableToday: 0, totalDue: 0, neededHelpCount: 0, reviewedToday: 0, dailyLimit: 0, scheduledCount: 0 };
+  const practiceDoneToday = Math.max(0, Number(pracStats.reviewedToday) || 0);
+  const practiceDueRemaining = Math.max(0, Number(pracStats.availableToday) || 0);
 
+  const cardStats = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
   const noteStats = (typeof getNoteSpacedRepetitionStats === 'function') ? getNoteSpacedRepetitionStats() : { dueCount: 0 };
 
   const cardsDueRemaining = Math.max(0, Number(cardStats.dueTodayCardsCount) || 0);
-
   const notesDueRemaining = Math.max(0, Number(noteStats.dueCount) || 0);
 
-  
-
-  const totalDoneToday = cardsDoneToday + notesDoneToday;
-
-  const totalDueRemaining = cardsDueRemaining + notesDueRemaining;
-
-  let totalTargetToday = totalDoneToday + totalDueRemaining;
+  const totalDoneToday = practiceDoneToday + cardsDoneToday + notesDoneToday;
+  const totalDueRemaining = practiceDueRemaining + cardsDueRemaining + notesDueRemaining;
+  const totalTargetToday = totalDoneToday + totalDueRemaining;
 
   let pct = 0;
-
   let isComplete = false;
-
   if(totalDueRemaining === 0){
-
     pct = 100;
-
     isComplete = true;
-
   } else if(totalTargetToday > 0){
-
     pct = Math.min(99, Math.round((totalDoneToday / totalTargetToday) * 100));
-
     isComplete = false;
-
   } else {
-
     pct = 0;
-
     isComplete = false;
-
   }
 
-  
-
   const resObj = {
-
     today,
-
+    practiceDoneToday,
+    practiceDueRemaining,
+    practiceTotalDue: Math.max(0, Number(pracStats.totalDue) || 0),
+    practiceNeededHelp: Math.max(0, Number(pracStats.neededHelpCount) || 0),
+    practiceDailyLimit: Math.max(0, Number(pracStats.dailyLimit) || 0),
+    practiceScheduledCount: Math.max(0, Number(pracStats.scheduledCount) || 0),
     cardsDoneToday,
-
     notesDoneToday,
-
     cardsDueRemaining,
-
     notesDueRemaining,
-
     totalDoneToday,
-
     totalDueRemaining,
-
     totalTargetToday,
-
     pct,
-
     isComplete
-
   };
   window.__srsDailyMemo = { key: memoKey, val: resObj };
   return resObj;
@@ -70103,6 +70550,364 @@ function getSrsDailyProgressData(){
 }
 
 window.getSrsDailyProgressData = getSrsDailyProgressData;
+
+// Единый приоритет потоков интервалки: Практика -> Карточки -> Конспекты
+function getNextSrsStream(excludeKey){
+  const d = getSrsDailyProgressData();
+  const streams = [
+    {
+      key: 'practice',
+      href: '#/practice-review',
+      count: d.practiceDueRemaining,
+      done: d.practiceDoneToday,
+      cta: d.practiceDoneToday > 0 ? 'Продолжить практику' : 'Начать практику',
+      nextLabel: 'Перейти к практике'
+    },
+    {
+      key: 'cards',
+      href: '#/cards',
+      count: d.cardsDueRemaining,
+      done: d.cardsDoneToday,
+      cta: d.cardsDoneToday > 0 ? 'Продолжить карточки' : 'Начать карточки',
+      nextLabel: 'Перейти к карточкам'
+    },
+    {
+      key: 'notes',
+      href: '#/notes-review',
+      count: d.notesDueRemaining,
+      done: d.notesDoneToday,
+      cta: d.notesDoneToday > 0 ? 'Продолжить конспекты' : 'Начать конспекты',
+      nextLabel: 'Перейти к конспектам'
+    }
+  ];
+  return streams.find(s => s.key !== excludeKey && s.count > 0) || null;
+}
+window.getNextSrsStream = getNextSrsStream;
+
+// Прогноз ближайших повторений на завтра (и ближайшую дату, если завтра пусто)
+function getSrsTomorrowForecast(){
+  ensureExtendedState();
+  const today = (typeof dateIsoKey === 'function') ? dateIsoKey() : new Date().toISOString().slice(0, 10);
+  const tomorrow = (typeof addDaysToIsoKey === 'function') ? addDaysToIsoKey(today, 1) : today;
+  const resetAt = (typeof getEffectiveSrsQueueResetAt === 'function') ? getEffectiveSrsQueueResetAt() : 0;
+
+  let tmrPractice = 0;
+  let tmrCards = 0;
+  let tmrNotes = 0;
+  let earliestDate = '';
+  const dateBuckets = Object.create(null);
+
+  function addBucket(isoDate, kind){
+    if(!isoDate || isoDate <= today) return;
+    if(!earliestDate || isoDate < earliestDate) earliestDate = isoDate;
+    if(!dateBuckets[isoDate]) dateBuckets[isoDate] = { practice: 0, cards: 0, notes: 0 };
+    dateBuckets[isoDate][kind] += 1;
+    if(isoDate === tomorrow){
+      if(kind === 'practice') tmrPractice += 1;
+      else if(kind === 'cards') tmrCards += 1;
+      else if(kind === 'notes') tmrNotes += 1;
+    }
+  }
+
+  // Практика (включая перенесённые по дневному лимиту задачи)
+  const taskSrs = (state.taskSrs && typeof state.taskSrs === 'object') ? state.taskSrs : {};
+  Object.keys(taskSrs).forEach(tidStr => {
+    const entry = taskSrs[tidStr];
+    const task = (typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID) ? IDE_TASKS_BY_ID[Number(tidStr)] : null;
+    if(!entry || !task) return;
+    if(typeof isTaskAllowedInSrsQueue === 'function' && !isTaskAllowedInSrsQueue(task, entry)) return;
+    const due = String(entry.due || '');
+    if(due > today) addBucket(due, 'practice');
+  });
+
+  // Карточки
+  const cardSrs = (state.cardSrs && typeof state.cardSrs === 'object') ? state.cardSrs : {};
+  Object.keys(cardSrs).forEach(ck => {
+    const entry = cardSrs[ck];
+    if(!entry) return;
+    if(resetAt > 0 && (Number(entry.reviewedAt) || 0) < resetAt) return;
+    const deckId = ck.split(':')[0];
+    if(typeof isDeckAllowedInSrsQueue === 'function' && !isDeckAllowedInSrsQueue(deckId, ck)) return;
+    const due = String(entry.dueDate || '');
+    if(due > today) addBucket(due, 'cards');
+  });
+
+  // Конспекты
+  const noteStats = (typeof getNoteSpacedRepetitionStats === 'function') ? getNoteSpacedRepetitionStats() : { scheduledNotes: [] };
+  (noteStats.scheduledNotes || []).forEach(item => {
+    const due = String((item && item.dueDate) || '');
+    if(due > today) addBucket(due, 'notes');
+  });
+
+  const tmrTotal = tmrPractice + tmrCards + tmrNotes;
+  const earliestBucket = earliestDate ? dateBuckets[earliestDate] : null;
+  return {
+    tomorrow,
+    tmrPractice,
+    tmrCards,
+    tmrNotes,
+    tmrTotal,
+    earliestDate,
+    earliestBucket
+  };
+}
+window.getSrsTomorrowForecast = getSrsTomorrowForecast;
+
+function _srsPlural(n, one, few, many){
+  if(typeof pluralizeRu === 'function') return pluralizeRu(n, one, few, many);
+  const abs = Math.abs(Number(n) || 0) % 100;
+  const rem = abs % 10;
+  if(abs >= 11 && abs <= 19) return many;
+  if(rem === 1) return one;
+  if(rem >= 2 && rem <= 4) return few;
+  return many;
+}
+
+function _formatForecastSummary(bucket){
+  if(!bucket) return '';
+  const parts = [];
+  if(bucket.practice > 0) parts.push(`${bucket.practice} ${_srsPlural(bucket.practice, 'задача', 'задачи', 'задач')}`);
+  if(bucket.cards > 0) parts.push(`${bucket.cards} ${_srsPlural(bucket.cards, 'карточка', 'карточки', 'карточек')}`);
+  if(bucket.notes > 0) parts.push(`${bucket.notes} ${_srsPlural(bucket.notes, 'конспект', 'конспекта', 'конспектов')}`);
+  return parts.join(' · ');
+}
+
+function viewSrsToday(){
+  ensureExtendedState();
+  if(typeof syncStage1LessonsToSrs === 'function') syncStage1LessonsToSrs();
+
+  // Если задачи практики ещё не подгружены, запускаем ленивую загрузку, чтобы счётчик практики был точным
+  if(!window.__IDE_TASKS_READY__ && typeof ensureIdeTasksLoaded === 'function' && !window.__srsTodayTasksLoading){
+    const hasTaskSrs = state.taskSrs && Object.keys(state.taskSrs).length > 0;
+    const hasSolvedIde = state.solvedIdeTasks && Object.keys(state.solvedIdeTasks).length > 0;
+    if(hasTaskSrs || hasSolvedIde){
+      window.__srsTodayTasksLoading = true;
+      ensureIdeTasksLoaded().then(() => {
+        window.__srsTodayTasksLoading = false;
+        window.__srsDailyMemo = null;
+        if(typeof renderNav === 'function') renderNav();
+        if(typeof render === 'function') render();
+      }).catch(() => {
+        window.__srsTodayTasksLoading = false;
+      });
+    }
+  }
+
+  const daily = getSrsDailyProgressData();
+  const nextStream = getNextSrsStream(null);
+  const hero = (typeof getDominantHeroCardData === 'function') ? getDominantHeroCardData() : null;
+  const nextLessonHref = (hero && hero.lessonDirectRoute) ? hero.lessonDirectRoute : '#/path';
+
+  const hasAnySrsHistory = Boolean(
+    daily.totalTargetToday > 0 ||
+    (state.cardSrs && Object.keys(state.cardSrs).length > 0) ||
+    (state.noteSrs && Object.keys(state.noteSrs).length > 0) ||
+    (state.taskSrs && Object.keys(state.taskSrs).length > 0) ||
+    (state.readNotes && state.readNotes.length > 0) ||
+    (state.reviewedDecks && state.reviewedDecks.length > 0)
+  );
+
+  const cdData = (typeof getThermodynamicCooldownData === 'function') ? getThermodynamicCooldownData() : { pct: 100 };
+  const baseHeat = Math.max(0, Math.min(100, Number(cdData.pct) || 0));
+  const sessionRatio = daily.totalTargetToday > 0 ? Math.min(1, Math.max(0, daily.totalDoneToday / daily.totalTargetToday)) : 1;
+  const currentHeatPct = (daily.totalDueRemaining === 0) ? 100 : Math.round(baseHeat + (100 - baseHeat) * sessionRatio);
+  const fillWidth = daily.totalTargetToday > 0 ? Math.max(6, Math.min(100, daily.pct)) : 100;
+  const thermo = (typeof getThermodynamicProgressStyle === 'function')
+    ? getThermodynamicProgressStyle(currentHeatPct)
+    : { bg: 'linear-gradient(90deg, #059669 0%, #34d399 100%)', title: `Прогресс дня: ${daily.pct}%` };
+
+  // 1. Новичок: нет ещё пройденных тем и истории SRS
+  if(!hasAnySrsHistory){
+    return `
+      <div class="srs-today-wrap">
+        <div class="srs-today-head">
+          <div>
+            <div class="srs-today-eyebrow"><span class="srs-live-status-dot"></span><span>Интервальное повторение</span></div>
+            <h1 class="srs-today-title">План на день</h1>
+          </div>
+        </div>
+        <div class="prac-review-card" style="margin-top:8px;">
+          <div class="prac-review-spark" aria-hidden="true">✨</div>
+          <h2 class="prac-review-card-h2">Очередь наполнится после первого урока</h2>
+          <p class="prac-review-card-p">Пройдите первый конспект, колоду карточек и задачу – платформа сама распределит повторения по оптимальному графику.</p>
+          <a href="${nextLessonHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">Начать первый урок</a>
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Дзен-состояние: все 3 очереди на сегодня закрыты
+  if(daily.totalDueRemaining === 0){
+    const fc = getSrsTomorrowForecast();
+    const carriedOverPractice = (daily.practiceTotalDue > 0 && daily.practiceDailyLimit > 0) ? daily.practiceTotalDue : 0;
+    const tmrBucket = {
+      practice: fc.tmrPractice + carriedOverPractice,
+      cards: fc.tmrCards,
+      notes: fc.tmrNotes
+    };
+    const tmrSummary = _formatForecastSummary(tmrBucket);
+    let forecastText = 'Ближайшие дни свободны – можно спокойно идти вперёд по Пути.';
+    if(tmrSummary){
+      forecastText = `Завтра по графику: <b>${escapeHtmlStr(tmrSummary)}</b>`;
+    } else if(fc.earliestDate && fc.earliestBucket){
+      const dParts = fc.earliestDate.split('-');
+      const dLabel = dParts.length === 3 ? `${dParts[2]}.${dParts[1]}` : fc.earliestDate;
+      const eSummary = _formatForecastSummary(fc.earliestBucket);
+      if(eSummary){
+        forecastText = `Ближайшее повторение ${dLabel}: <b>${escapeHtmlStr(eSummary)}</b>`;
+      }
+    }
+
+    const summaryPills = [];
+    if(daily.practiceDoneToday > 0){
+      summaryPills.push(`<span class="prac-review-pill">Практика: <b>${daily.practiceDoneToday}</b></span>`);
+    }
+    if(daily.cardsDoneToday > 0){
+      summaryPills.push(`<span class="prac-review-pill">Карточки: <b>${daily.cardsDoneToday}</b></span>`);
+    }
+    if(daily.notesDoneToday > 0){
+      summaryPills.push(`<span class="prac-review-pill">Конспекты: <b>${daily.notesDoneToday}</b></span>`);
+    }
+    summaryPills.push(`<span class="prac-review-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>`);
+
+    return `
+      <div class="srs-today-wrap">
+        <div class="srs-today-head">
+          <div>
+            <div class="srs-today-eyebrow"><span class="srs-live-status-dot"></span><span>Интервальное повторение · сегодня</span></div>
+            <h1 class="srs-today-title">План на день</h1>
+          </div>
+          ${daily.totalDoneToday > 0 ? `
+          <div class="srs-today-tally">
+            <div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalDoneToday}</div>
+            <div class="srs-today-tally__sub">закрыто за день</div>
+          </div>` : ''}
+        </div>
+        <div class="srs-today-track" title="Все повторения на сегодня выполнены">
+          <div class="srs-today-fill" style="width:100%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;"></div>
+        </div>
+        <div class="prac-review-card">
+          <div class="prac-review-spark" aria-hidden="true">✨</div>
+          <h2 class="prac-review-card-h2">На сегодня всё повторено</h2>
+          <p class="prac-review-card-p">Практика, карточки и конспекты на текущий день закрыты. Память в тонусе – можно двигаться к новым темам.</p>
+          <div class="prac-review-pills">${summaryPills.join('')}</div>
+          <div class="srs-today-forecast">${forecastText}</div>
+          <a href="${nextLessonHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">К следующему уроку на Пути</a>
+          <div class="srs-today-zen-links">
+            <a href="#/practice-review" class="srs-today-zen-link">Практика</a>
+            <a href="#/cards" class="srs-today-zen-link">Карточки</a>
+            <a href="#/notes-review" class="srs-today-zen-link">Конспекты</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. Активный план дня (Вариант A): 3 карточки потоков + 1 главная кнопка
+  const pracDesc = daily.practiceDueRemaining > 0
+    ? (() => {
+        const parts = [`${daily.practiceDueRemaining} ${_srsPlural(daily.practiceDueRemaining, 'задача', 'задачи', 'задач')} в Zen IDE`];
+        if(daily.practiceNeededHelp > 0){
+          parts.push(`${daily.practiceNeededHelp} ${_srsPlural(daily.practiceNeededHelp, 'контрольная', 'контрольные', 'контрольных')}`);
+        } else if(daily.practiceDoneToday > 0){
+          parts.push(`${daily.practiceDoneToday} сделано`);
+        }
+        return parts.join(' · ');
+      })()
+    : (daily.practiceDoneToday > 0 ? `Выполнено сегодня: ${daily.practiceDoneToday}` : 'На сегодня задач нет');
+
+  const cardsSprintsLeft = daily.cardsDueRemaining > 0 ? Math.max(1, Math.ceil(daily.cardsDueRemaining / 15)) : 0;
+  const cardsDesc = daily.cardsDueRemaining > 0
+    ? (() => {
+        const parts = [];
+        if(daily.cardsDoneToday > 0) parts.push(`${daily.cardsDoneToday} пройдено`);
+        parts.push(`${cardsSprintsLeft} ${_srsPlural(cardsSprintsLeft, 'спринт', 'спринта', 'спринтов')}`);
+        return parts.join(' · ');
+      })()
+    : (daily.cardsDoneToday > 0 ? `Пройдено сегодня: ${daily.cardsDoneToday}` : 'На сегодня карточек нет');
+
+  const notesDesc = daily.notesDueRemaining > 0
+    ? `${daily.notesDueRemaining} ${_srsPlural(daily.notesDueRemaining, 'тема', 'темы', 'тем')} на закреплении`
+    : (daily.notesDoneToday > 0 ? `Закреплено сегодня: ${daily.notesDoneToday}` : 'Разбор ошибок не требуется');
+
+  const pracBadge = daily.practiceDueRemaining > 0
+    ? `<span class="srs-today-badge srs-today-badge--practice">${daily.practiceDueRemaining}</span>`
+    : `<span class="srs-today-badge srs-today-badge--done">Готово</span>`;
+  const cardsBadge = daily.cardsDueRemaining > 0
+    ? `<span class="srs-today-badge srs-today-badge--cards">${daily.cardsDueRemaining}</span>`
+    : `<span class="srs-today-badge srs-today-badge--done">Готово</span>`;
+  const notesBadge = daily.notesDueRemaining > 0
+    ? `<span class="srs-today-badge srs-today-badge--notes">${daily.notesDueRemaining}</span>`
+    : `<span class="srs-today-badge srs-today-badge--done">Готово</span>`;
+
+  const ctaHref = nextStream ? nextStream.href : nextLessonHref;
+  const ctaText = nextStream ? nextStream.cta : 'К следующему уроку на Пути';
+
+  return `
+    <div class="srs-today-wrap">
+      <div class="srs-today-head">
+        <div>
+          <div class="srs-today-eyebrow"><span class="srs-live-status-dot"></span><span>Интервальное повторение · сегодня</span></div>
+          <h1 class="srs-today-title">План на день</h1>
+        </div>
+        <div class="srs-today-tally">
+          <div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalTargetToday}</div>
+          <div class="srs-today-tally__sub">закрыто за день</div>
+        </div>
+      </div>
+
+      <div class="srs-today-track" title="${escapeHtmlStr(thermo.title)}">
+        <div class="srs-today-fill" style="width:${fillWidth}%;background:${thermo.bg};background-size:100cqw 100%;background-position:left top;"></div>
+      </div>
+
+      <div class="srs-today-grid">
+        <a href="#/practice-review" class="srs-today-card srs-today-card--practice ${daily.practiceDueRemaining === 0 ? 'is-done' : ''}">
+          <div>
+            <div class="srs-today-card__top">
+              <span class="srs-today-card__name">Практика</span>
+              ${pracBadge}
+            </div>
+            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(pracDesc)}</div>
+          </div>
+          <div class="srs-today-card__foot">
+            <span>${daily.practiceDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
+          </div>
+        </a>
+
+        <a href="#/cards" class="srs-today-card srs-today-card--cards ${daily.cardsDueRemaining === 0 ? 'is-done' : ''}">
+          <div>
+            <div class="srs-today-card__top">
+              <span class="srs-today-card__name">Карточки</span>
+              ${cardsBadge}
+            </div>
+            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(cardsDesc)}</div>
+          </div>
+          <div class="srs-today-card__foot">
+            <span>${daily.cardsDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
+          </div>
+        </a>
+
+        <a href="#/notes-review" class="srs-today-card srs-today-card--notes ${daily.notesDueRemaining === 0 ? 'is-done' : ''}">
+          <div>
+            <div class="srs-today-card__top">
+              <span class="srs-today-card__name">Конспекты</span>
+              ${notesBadge}
+            </div>
+            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(notesDesc)}</div>
+          </div>
+          <div class="srs-today-card__foot">
+            <span>${daily.notesDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="srs-today-cta-row">
+        <a href="${ctaHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">${escapeHtmlStr(ctaText)}</a>
+      </div>
+    </div>
+  `;
+}
+window.viewSrsToday = viewSrsToday;
 
 function buildSrsDailyProgressBarHTML(){
 
@@ -70681,11 +71486,11 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(noteProgress && noteProgress.isFullMode) ? 'is-active' : ''}" data-srs-note-toggle-full style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(noteProgress && noteProgress.isFullMode) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${(noteProgress && noteProgress.isFullMode) ? ((noteProgress && noteProgress.hasFocusTarget) ? 'Вернуться к нужному параграфу' : 'Свернуть в пошаговый режим') : 'Показать весь конспект'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
           </button>
-          <a href="${isForcedNote ? '#/cards' : '#/path'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'Закрыть (На Путь)'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           ` : `
-          <a href="${isForcedNote ? '#/cards' : '#/path'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'Закрыть (На Путь)'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           `}
@@ -70703,7 +71508,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
             <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${totalSprintsToday}</span>
           </div>
           ` : ''}
-          <a href="${isForcedNote ? '#/cards' : '#/path'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'Закрыть (На Путь)'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
         `}
@@ -71115,7 +71920,7 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
             </div>
             <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;">
               <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="width:100%;">Следующий спринт (15 карточек)</button>
-              <a href="#/path" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">На Путь к уроку</a>
+              <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">К плану на день</a>
             </div>
           </div>
           `}
@@ -71332,6 +72137,10 @@ function viewCardsHub(){
 
         const reviewedTodayCardsCount = Object.values(state.cardSrs || {}).filter(it => it && it.lastReview === todayKey).length;
 
+        const nextSrsAfterCards = (typeof getNextSrsStream === 'function') ? getNextSrsStream('cards') : null;
+        const cardsDonePrimaryHref = nextSrsAfterCards ? nextSrsAfterCards.href : '#/path';
+        const cardsDonePrimaryText = nextSrsAfterCards ? nextSrsAfterCards.nextLabel : 'К следующему уроку на Пути';
+
         return `
 
         <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
@@ -71348,7 +72157,7 @@ function viewCardsHub(){
 
             <p style="font-size:0.92rem;color:var(--ink-muted);max-width:480px;margin:0 auto 20px;line-height:1.6;">
 
-              Все карточки на сегодня закреплены в долговременной памяти. Время для нового материала на Пути!
+              Все карточки на сегодня закреплены в долговременной памяти.${nextSrsAfterCards ? ' Можно перейти к следующему потоку или вернуться к плану дня.' : ' Время для нового материала на Пути!'}
 
             </p>
 
@@ -71362,11 +72171,11 @@ function viewCardsHub(){
 
             <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
 
-              <a href="#/path" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;">К следующему уроку на Пути</a>
+              <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;">${escapeHtmlStr(cardsDonePrimaryText)}</a>
+
+              <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;">К плану на день</a>
 
               <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔄</span><span>Повторить ещё раз</span></button>
-
-              <a href="#/notes-review" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">📖</span><span>К конспектам</span></a>
 
             </div>
 
@@ -81850,7 +82659,7 @@ async function loadAuthAndPrivateProfile(forceReload){
                 if(typeof renderUnifiedNavigation === 'function') renderUnifiedNavigation();
               } else if(typeof render === 'function'){
                 const h = (typeof location !== 'undefined' ? location.hash : '') || '#/';
-                if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#practice-review') || h.startsWith('#/practice-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
+                if(h === '#/' || h === '' || h === '#dashboard' || h === '#/dashboard' || h === '#map' || h === '#/map' || h.startsWith('#srs') || h.startsWith('#/srs') || h.startsWith('#interval') || h.startsWith('#/interval') || h.startsWith('#cards') || h.startsWith('#/cards') || h.startsWith('#notes-review') || h.startsWith('#/notes-review') || h.startsWith('#practice-review') || h.startsWith('#/practice-review') || h.startsWith('#mock') || h.startsWith('#/mock') || h.startsWith('#interview-sim') || h.startsWith('#/interview-sim') || h.startsWith('#hr') || h.startsWith('#/hr') || h.startsWith('#path') || h.startsWith('#/path')){
                   if(typeof runSilentUiRerender === 'function') runSilentUiRerender();
                   else render();
                 } else if(typeof renderUnifiedNavigation === 'function'){
@@ -89130,7 +89939,7 @@ function viewProPath(options){
   if(dueCardsCnt > 0) proSrsParts.push(`${dueCardsCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueCardsCnt, 'карточка', 'карточки', 'карточек') : 'карт.'}`);
   if(dueNotesCnt > 0) proSrsParts.push(`${dueNotesCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueNotesCnt, 'конспект', 'конспекта', 'конспектов') : 'консп.'}`);
   if(dueTasksCnt > 0) proSrsParts.push(`${dueTasksCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueTasksCnt, 'задача', 'задачи', 'задач') : 'зад.'}`);
-  const proSrsHref = dueCardsCnt > 0 ? '#/cards' : (dueNotesCnt > 0 ? '#/notes-review' : '#/practice-review');
+  const proSrsHref = '#/srs';
   const proHybridSrsHTML = totalProSrsDue > 0 ? `
     <section class="ti-bento-srs" style="margin-bottom:14px;" aria-label="Очередь повторения СРС">
       <div>
@@ -91461,6 +92270,10 @@ function viewNotesSrsHub(noteSrsStats){
 
   if(qLen === 0 || notePos >= qLen){
 
+    const nextSrsAfterNotes = (typeof getNextSrsStream === 'function') ? getNextSrsStream('notes') : null;
+    const notesDonePrimaryHref = nextSrsAfterNotes ? nextSrsAfterNotes.href : '#/path';
+    const notesDonePrimaryText = nextSrsAfterNotes ? nextSrsAfterNotes.nextLabel : 'К следующему уроку на Пути';
+
     return `
 
     <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
@@ -91492,9 +92305,9 @@ function viewNotesSrsHub(noteSrsStats){
 
         <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
 
-          <a href="#/path" class="btn-dominant-cta btn-glass-emerald btn-sprint-cta" style="padding:14px 28px;border-radius:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;">К СЛЕДУЮЩЕМУ УРОКУ НА ПУТИ ➔</a>
+          <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;text-decoration:none;">${escapeHtmlStr(notesDonePrimaryText)}</a>
 
-          ${srsGlobalStats.dueTodayCardsCount > 0 ? `<button type="button" class="btn btn-ghost srs-notes-btn" data-srs-switch-tab="cards" style="padding:12px 20px;border-radius:14px;font-weight:600;font-size:0.86rem;color:var(--ink-muted);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:inline-flex;align-items:center;gap:6px;">📇 Повторить карточки (${srsGlobalStats.dueTodayCardsCount}) ➔</button>` : ''}
+          <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">К плану на день</a>
 
         </div>
 
@@ -92843,14 +93656,16 @@ function getDominantHeroCardData(){
     : { totalDueRemaining: 0, totalDoneToday: 0 };
   const noteSrsStats = (typeof getNoteSpacedRepetitionStats === 'function') ? getNoteSpacedRepetitionStats() : { dueCount: 0 };
   const cardSrsStats = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
+  const pracSrsStats = (typeof getPracticeSrsStats === 'function') ? getPracticeSrsStats('all') : { availableToday: 0 };
   const notesDueCount = Number(noteSrsStats.dueCount) || 0;
   const cardsDueCount = Number(cardSrsStats.dueTodayCardsCount) || 0;
+  const pracDueCount = Number(pracSrsStats.availableToday) || 0;
   const queueLen = (typeof cardsHubState !== 'undefined' && Array.isArray(cardsHubState.dueQueue)) ? cardsHubState.dueQueue.length : 0;
   const collectedDueLen = (typeof collectDueCardsQueue === 'function') ? collectDueCardsQueue().length : 0;
 
   const srsDue = Math.max(
     Number(srsProgData.totalDueRemaining) || 0,
-    cardsDueCount + notesDueCount,
+    pracDueCount + cardsDueCount + notesDueCount,
     queueLen,
     collectedDueLen
   );
@@ -92905,16 +93720,16 @@ function getDominantHeroCardData(){
       ...common,
       isSrs: true,
       srsDue,
-      href: '#/cards',
+      href: '#/srs',
       title: 'Интервальное повторение',
       eta: `⏱ ~${formatDurationHuman(dueMins)}`,
       btnText: 'Продолжить',
-      tip: 'Перейти к интервальному повторению',
-      eyebrow: `Интервальное повторение · ${srsDue} ${pluralizeRuCards(srsDue)}`,
+      tip: 'Открыть план повторений на сегодня',
+      eyebrow: `Интервальное повторение · ${srsDue} на сегодня`,
       dashTitle: 'Закрепить память на сегодня',
-      sub: 'Быстрый спринт перед новым уроком',
+      sub: 'План дня по практике, карточкам и конспектам',
       pct: srsPct,
-      dashBtnText: 'Начать повторение',
+      dashBtnText: 'Открыть план дня',
       secondaryHref: lessonDirectRoute,
       secondaryHtml: `Или продолжить урок: <b>${escapeHtmlStr(cleanSkillTitle)}</b>`
     };
@@ -93551,7 +94366,7 @@ function getThermodynamicCooldownData(){
 // 3. Single Source of Truth for Unified Navigation Groups
 const UNIFIED_NAV_SECTIONS = [
   { id: 'top', title: null, routes: ['/', '/path'] },
-  { id: 'trainers', title: 'Тренажёры', routes: ['/cards', '/practice', '/mock'] },
+  { id: 'trainers', title: 'Тренажёры', routes: ['/srs', '/practice', '/mock'] },
   { id: 'tools', title: 'Инструменты', routes: ['/map', '/docs', '/sandbox'] }
 ];
 
@@ -93580,8 +94395,13 @@ function renderUnifiedNavLinks(isMobile, curRoute){
       const it = NAV_ITEMS.find(item => item.route === r);
       if(!it) return '';
 
-      const isSrs = (it.route === '/cards');
-      const isSrsActive = isSrs && (
+      const isSrs = (it.route === '/srs');
+      const isSrsRootActive = isSrs && (
+        activeRoute === '/srs' ||
+        activeRoute.indexOf('/srs?') === 0 ||
+        activeRoute === '/interval'
+      );
+      const isSrsChildActive = isSrs && (
         activeRoute === '/cards' ||
         activeRoute.indexOf('/cards') === 0 ||
         activeRoute === '/notes-review' ||
@@ -93589,17 +94409,18 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         activeRoute === '/practice-review' ||
         activeRoute.indexOf('/practice-review') === 0
       );
+      const isSrsActive = isSrsRootActive || isSrsChildActive;
 
       const isMockRouteActive = (it.route === '/mock') && (activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0);
-      const hasActiveChild = (isSrs && isSrsActive) || isMockRouteActive;
-      const isActive = isSrs ? false : (activeRoute === it.route);
+      const hasActiveChild = isSrsChildActive || isMockRouteActive;
+      const isActive = isSrs ? isSrsRootActive : (activeRoute === it.route);
       const cls = isMobile
         ? `drawer-nav-link ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`
         : `navlink ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`;
       const clickAttr = isMobile ? 'onclick="closeMobileDrawer();"' : '';
 
       let dotHtml = '';
-      if(it.route === '/cards'){
+      if(it.route === '/srs'){
         dotHtml = hasDueCards ? `<span class="activity-dot" style="${isMobile ? 'margin-left:auto;' : ''}" title="Есть темы для повторения"></span>` : '';
       } else if(it.route === '/mock'){
         const activeEv = (typeof getActiveScheduledEvent === 'function') ? getActiveScheduledEvent() : null;
@@ -93611,18 +94432,18 @@ function renderUnifiedNavLinks(isMobile, curRoute){
       }
 
       let subListHtml = '';
-      if(it.route === '/cards'){
-        const isPracticeReviewActive = isSrsActive && (
+      if(it.route === '/srs'){
+        const isPracticeReviewActive = isSrsChildActive && (
           activeRoute === '/practice-review' ||
           activeRoute.indexOf('/practice-review') === 0
         );
-        const isNotesActive = isSrsActive && !isPracticeReviewActive && (
+        const isNotesActive = isSrsChildActive && !isPracticeReviewActive && (
           activeRoute === '/notes-review' ||
           activeRoute.indexOf('/notes-review') === 0 ||
           activeRoute.indexOf('tab=notes') !== -1 ||
           (typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.hubTab === 'notes')
         );
-        const isCardsActive = isSrsActive && !isNotesActive && !isPracticeReviewActive;
+        const isCardsActive = isSrsChildActive && !isNotesActive && !isPracticeReviewActive;
 
         const dueCards = Number(cardSrsStats.dueTodayCardsCount) || 0;
         const dueNotes = Number(noteSrsStats.dueCount) || 0;
@@ -93791,9 +94612,20 @@ renderNav = function(){
   const mobItems = NAV_ITEMS.filter(it => it.mobileTab);
   const cardSrsStatsMob = (typeof getSpacedRepetitionStats === 'function') ? getSpacedRepetitionStats() : { dueTodayCardsCount: 0 };
   const noteSrsStatsMob = (typeof getNoteSpacedRepetitionStats === 'function') ? getNoteSpacedRepetitionStats() : { dueCount: 0 };
+  const pracSrsStatsMob = (typeof getPracticeSrsStats === 'function') ? getPracticeSrsStats('all') : { availableToday: 0 };
   const cardsDueCountMob = Number(cardSrsStatsMob.dueTodayCardsCount) || 0;
   const notesDueCountMob = Number(noteSrsStatsMob.dueCount) || 0;
-  const hasDueMob = cardsDueCountMob > 0 || notesDueCountMob > 0;
+  const pracDueCountMob = Number(pracSrsStatsMob.availableToday) || 0;
+  const hasDueMob = cardsDueCountMob > 0 || notesDueCountMob > 0 || pracDueCountMob > 0;
+
+  function isMobTabActive(itRoute){
+    const h = location.hash || '';
+    if(itRoute === '/') return (!h || h === '#/' || h === '#/dashboard');
+    if(itRoute === '/srs'){
+      return h.startsWith('#/srs') || h.startsWith('#/interval') || h.startsWith('#/cards') || h.startsWith('#/notes-review') || h.startsWith('#/practice-review');
+    }
+    return h.startsWith('#' + itRoute);
+  }
 
   document.querySelectorAll('.tabbar').forEach(tb => {
     const existingItems = tb.querySelectorAll('.tabbar__item');
@@ -93803,7 +94635,7 @@ renderNav = function(){
     if(canPatchInPlace){
       mobItems.forEach(function(it, idx){
         const el = existingItems[idx];
-        const act = (it.route === '/' && (!location.hash || location.hash === '#/')) || (it.route !== '/' && location.hash.startsWith('#' + it.route));
+        const act = isMobTabActive(it.route);
         el.classList.toggle('active', Boolean(act));
         if(it.hasDueDot){
           const iconWrap = el.querySelector('.tabbar__icon-wrap');
@@ -93822,7 +94654,7 @@ renderNav = function(){
     }
     tb.innerHTML = mobItems.map(it => {
       const lbl = it.shortLabel || it.label;
-      const act = (it.route === '/' && (!location.hash || location.hash === '#/')) || (it.route !== '/' && location.hash.startsWith('#' + it.route));
+      const act = isMobTabActive(it.route);
       const dotHtml = (it.hasDueDot && hasDueMob) ? '<span class="tabbar__due-dot" title="Есть темы для повторения"></span>' : '';
       return `<a href="#${it.route}" class="tabbar__item ${act ? 'active' : ''}" data-route="${it.route}">
         <span class="tabbar__icon-wrap">${ICONS[it.icon] || ICONS.dot}${dotHtml}</span>
@@ -95559,7 +96391,7 @@ render = function(){
 
   const isSprintFocus = route.indexOf('/skill/') !== -1 || route.indexOf('/lesson/') === 0;
 
-  const isInteractiveRoute = ['/cards', '/notes-review', '/practice', '/mock', '/interview-sim', '/sandbox'].some(p => route === p || route.indexOf(p + '?') === 0) || route.indexOf('/boss') !== -1;
+  const isInteractiveRoute = ['/cards', '/notes-review', '/practice-review', '/practice', '/mock', '/interview-sim', '/sandbox'].some(p => route === p || route.indexOf(p + '?') === 0) || route.indexOf('/boss') !== -1;
 
   const isDashboardRoute = (route === '/' || route === '/dashboard' || !route);
 
@@ -95825,6 +96657,12 @@ render = function(){
     root.innerHTML = viewMockInterview();
 
     navRoute = (route === '/mock/tech' || (route === '/mock' && tiSt && tiSt.activeMode === 'tech')) ? '/mock/tech' : '/mock/hr';
+
+  } else if(route === '/srs' || route.indexOf('/srs?') === 0 || route === '/interval'){
+
+    root.innerHTML = viewSrsToday();
+
+    navRoute = '/srs';
 
   } else if(route === '/practice-review' || route.indexOf('/practice-review?') === 0){
 
@@ -96320,11 +97158,20 @@ document.addEventListener('click', async function(e){
 
         }
 
+      } else if(targetRoute === '/srs'){
+
+        if(typeof cardsHubState !== 'undefined' && cardsHubState){
+          cardsHubState.forcedNoteId = null;
+          cardsHubState.forcedCardKey = null;
+        }
+
       } else if(targetRoute === '/notes-review'){
 
         if(typeof cardsHubState !== 'undefined' && cardsHubState){
 
           cardsHubState.hubTab = 'notes';
+          cardsHubState.forcedNoteId = null;
+          cardsHubState.forcedCardKey = null;
 
           if(typeof saveCardsHubPosState === 'function') saveCardsHubPosState();
 
@@ -106724,23 +107571,17 @@ document.addEventListener('click', async function(e){
   const domBtn = e.target.closest('[data-prac-review-domain]');
   if(domBtn){
     practiceReviewState.domain = domBtn.getAttribute('data-prac-review-domain') || 'all';
+    practiceReviewState.active = false;
+    practiceReviewState.runStatus = null;
+    practiceReviewState._activeDomain = null;
     if(typeof render === 'function') render();
     return;
   }
 
   if(e.target.closest('[data-prac-review-start]')){
     const q = collectDuePracticeTasksQueue(practiceReviewState.domain, false);
-    if(q.length > 0){
-      practiceReviewState.queue = q;
-      practiceReviewState.idx = 0;
-      practiceReviewState.active = true;
-      practiceReviewState.codeDraft = getIdeDraft(q[0].id, q[0].initialCode);
-      practiceReviewState.runStatus = null;
-      practiceReviewState.runOutput = '';
-      practiceReviewState.hintLevel = 0;
-      practiceReviewState.failedAttempts = 0;
-      practiceReviewState.usedHelp = false;
-      practiceReviewState.lastSrsResult = null;
+    if(q.length > 0 && typeof _loadPracticeReviewTaskAt === 'function'){
+      _loadPracticeReviewTaskAt(q, 0, practiceReviewState.domain);
       if(typeof renderNav === 'function') renderNav();
       if(typeof render === 'function') render();
     }
@@ -106749,6 +107590,8 @@ document.addEventListener('click', async function(e){
 
   if(e.target.closest('[data-prac-review-exit]')){
     practiceReviewState.active = false;
+    practiceReviewState.runStatus = null;
+    location.hash = '#/srs';
     if(typeof render === 'function') render();
     return;
   }
@@ -106789,19 +107632,15 @@ document.addEventListener('click', async function(e){
   }
 
   if(e.target.closest('[data-prac-review-next]')){
-    if(practiceReviewState.idx + 1 < practiceReviewState.queue.length){
-      practiceReviewState.idx += 1;
-      const nt = practiceReviewState.queue[practiceReviewState.idx];
-      practiceReviewState.codeDraft = getIdeDraft(nt.id, nt.initialCode);
-      practiceReviewState.runStatus = null;
-      practiceReviewState.runOutput = '';
-      practiceReviewState.hintLevel = 0;
-      practiceReviewState.failedAttempts = 0;
-      practiceReviewState.usedHelp = false;
-      practiceReviewState.lastSrsResult = null;
+    const freshNext = collectDuePracticeTasksQueue(practiceReviewState.domain, false);
+    if(freshNext.length > 0 && typeof _loadPracticeReviewTaskAt === 'function'){
+      _loadPracticeReviewTaskAt(freshNext, 0, practiceReviewState.domain);
     } else {
       practiceReviewState.active = false;
+      practiceReviewState.runStatus = null;
+      practiceReviewState.queue = [];
     }
+    if(typeof renderNav === 'function') renderNav();
     if(typeof render === 'function') render();
     return;
   }
