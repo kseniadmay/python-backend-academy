@@ -42928,6 +42928,93 @@ html[data-theme="light"] .dashboard-container #dashAudioCompanionBtn {
     border-color: rgba(15, 23, 42, 0.12);
     background: rgba(15, 23, 42, 0.025);
   }
+  .zen-solution-card {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+  }
+  .zen-solution-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .zen-solution-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-s, 'Onest', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #34d399;
+    letter-spacing: 0.01em;
+  }
+  html[data-theme="light"] .zen-solution-title,
+  html:not([data-theme="dark"]) .zen-solution-title {
+    color: #5b21b6;
+  }
+  .zen-solution-pre {
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    overflow-x: auto;
+    font-family: var(--font-m, monospace) !important;
+    font-size: 0.80rem !important;
+    line-height: 1.62 !important;
+    color: var(--ink);
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .zen-solution-pre code {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .zen-solution-explain {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .zen-rate-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .zen-rate-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .zen-rate-retry-btn {
+    background: transparent;
+    border: none;
+    padding: 4px 2px;
+    min-height: 32px;
+    color: var(--ink-soft);
+    font-family: var(--font-s, 'Onest', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.16s ease;
+  }
+  .zen-rate-retry-btn:hover {
+    color: var(--ink);
+  }
   .zen-explanation-summary {
     cursor: pointer;
     font-weight: 600;
@@ -66068,6 +66155,24 @@ function recordTaskSrsReview(taskId, opts){
 
   // Защита от повторного клика по уже выбранной оценке в тот же день
   if(isSameDay && o.explicitRating && prev.lastOutcome === outcome){
+    let touched = false;
+    if(o.fromPracticeReview && prev.lastPracticeReviewDate !== today){
+      prev.lastPracticeReviewDate = today;
+      touched = true;
+    }
+    if((outcome === 'again' || outcome === 'hard') && typeof syncNoteSrsFromTaskFailure === 'function'){
+      try {
+        syncNoteSrsFromTaskFailure(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '', outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
+      } catch(_e){}
+    } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
+      try {
+        healNoteSrsFromTaskSuccess(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '' });
+      } catch(_e){}
+    }
+    if(touched){
+      state.updatedAt = Date.now();
+      saveState(state);
+    }
     return prev;
   }
 
@@ -66324,7 +66429,8 @@ function collectDuePracticeTasksQueue(domainFilter, ignoreLimit){
     if(!entry || !task) return;
     if(!isTaskAllowedInSrsQueue(task, entry)) return;
     if(dom !== 'all' && getTaskDomainKey(task) !== dom) return;
-    const isDue = !entry.due || String(entry.due) <= today || !!entry.neededHelp;
+    const reviewedInPracticeToday = (entry.lastPracticeReviewDate === today && entry.due && String(entry.due) > today);
+    const isDue = !reviewedInPracticeToday && (!entry.due || String(entry.due) <= today || !!entry.neededHelp);
     if(!isDue) return;
     const skId = entry.skillId || task.skillId || '';
     const fresh = skId ? getSkillFreshnessStatus(skId) : { practiceScore: 50 };
@@ -66385,7 +66491,8 @@ function getPracticeSrsStats(domainFilter){
     if(!entry || !task) return;
     if(!isTaskAllowedInSrsQueue(task, entry)) return;
     if(dom !== 'all' && getTaskDomainKey(task) !== dom) return;
-    const isDue = !entry.due || String(entry.due) <= today || !!entry.neededHelp;
+    const reviewedInPracticeToday = (entry.lastPracticeReviewDate === today && entry.due && String(entry.due) > today);
+    const isDue = !reviewedInPracticeToday && (!entry.due || String(entry.due) <= today || !!entry.neededHelp);
     if(!isDue){
       scheduledCount++;
       const d = String(entry.due || '');
@@ -66887,13 +66994,12 @@ function viewPracticeReview(){
         practiceReviewState._tasksLoadingTriggered = false;
       });
     }
+    const loadingHeaderHTML = (typeof buildSrsHeaderBarHTML === 'function')
+      ? buildSrsHeaderBarHTML('practice', 0, 0, { current: 0, total: 0, remaining: 0 })
+      : '';
     return `
       <div class="prac-review-wrap">
-        <div class="prac-review-ide-top" style="margin-bottom:14px;">
-          <a href="#/srs" class="prac-review-back-link">← План дня</a>
-        </div>
-        <h1 class="prac-review-title">Практика по расписанию</h1>
-        <div class="prac-review-hairline"></div>
+        ${loadingHeaderHTML}
         <div class="prac-review-card">
           <p class="prac-review-card-p">Загружаем банк задач…</p>
         </div>
@@ -66903,13 +67009,6 @@ function viewPracticeReview(){
 
   const curDomain = practiceReviewState.domain || 'all';
   const stats = getPracticeSrsStats(curDomain);
-  const domainsHtml = Object.keys(PRACTICE_DOMAIN_LABELS).map(dk => {
-    const active = curDomain === dk ? 'active' : '';
-    return `<button type="button" class="prac-review-domain-btn ${active}" data-prac-review-domain="${dk}">${PRACTICE_DOMAIN_LABELS[dk]}</button>`;
-  }).join('');
-
-  const limitBtnText = stats.dailyLimit > 0 ? `Лимит: ${stats.dailyLimit}/день` : 'Настроить лимит';
-  const settingsBtnHTML = `<button type="button" class="prac-review-settings-link" data-open-settings-modal>${limitBtnText}</button>`;
 
   const isHoldingSolvedTask = Boolean(
     practiceReviewState.active &&
@@ -66944,23 +67043,21 @@ function viewPracticeReview(){
     const curTask = practiceReviewState.queue[practiceReviewState.idx];
     if(curTask){
       const socraticHints = (typeof buildSocraticHintsForTask === 'function') ? buildSocraticHintsForTask(curTask) : [];
-      const posLabel = practiceReviewState.queue.length === 1
-        ? 'Последняя задача на сегодня · Повтор навыка'
-        : `Осталось ${practiceReviewState.queue.length} ${_srsPlural(practiceReviewState.queue.length, 'задача', 'задачи', 'задач')} · Повтор навыка`;
-      const posBadge = `<span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;font-variant-numeric:tabular-nums;">${posLabel}</span>`;
+      const doneBeforeCur = isHoldingSolvedTask
+        ? Math.max(0, (stats.reviewedToday || 1) - 1)
+        : (stats.reviewedToday || 0);
+      const totalToday = doneBeforeCur + practiceReviewState.queue.length;
+      const headerBarHTML = (typeof buildSrsHeaderBarHTML === 'function')
+        ? buildSrsHeaderBarHTML('practice', 0, 0, {
+            current: doneBeforeCur,
+            total: totalToday,
+            remaining: practiceReviewState.queue.length
+          })
+        : '';
       const solvedMap = (typeof getIdeSolvedMap === 'function') ? getIdeSolvedMap() : {};
       return `
         <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
-          <div class="prac-review-ide-bar">
-            <div class="prac-review-ide-top">
-              <div class="prac-review-ide-left">
-                <a href="#/srs" class="prac-review-back-link">← План дня</a>
-                ${posBadge}
-              </div>
-              ${settingsBtnHTML}
-            </div>
-            <div class="prac-review-domains">${domainsHtml}</div>
-          </div>
+          ${headerBarHTML}
           ${buildUnifiedZenIdeHTML({
             task: curTask,
             editorId: 'prac-review-editor',
@@ -67019,14 +67116,17 @@ function viewPracticeReview(){
       ? 'Оставшиеся задачи перенесены на следующий учебный день. При желании можно продолжить другие потоки или решить новые задачи.'
       : 'Все изученные задачи в тонусе. Решайте новые задачи, и они появятся здесь по расписанию повторений.');
 
+  const emptyHeaderHTML = (typeof buildSrsHeaderBarHTML === 'function')
+    ? buildSrsHeaderBarHTML('practice', 0, 0, {
+        current: stats.reviewedToday || 0,
+        total: (stats.reviewedToday || 0) + (stats.availableToday || 0),
+        remaining: stats.availableToday || 0
+      })
+    : '';
+
   return `
     <div class="prac-review-wrap">
-      <div class="prac-review-ide-top" style="margin-bottom:10px;">
-        <a href="#/srs" class="prac-review-back-link">← План дня</a>
-        ${settingsBtnHTML}
-      </div>
-      <div class="prac-review-domains">${domainsHtml}</div>
-      <div class="prac-review-hairline"></div>
+      ${emptyHeaderHTML}
       <div class="prac-review-card">
         <div class="prac-review-spark" aria-hidden="true">✨</div>
         <h2 class="prac-review-card-h2">${emptyTitle}</h2>
@@ -67232,6 +67332,7 @@ function buildCanonicalIdeDockHTML(opts){
   const passedTopHTML = cfg.passedTopHTML || '';
 
   if(isPassed){
+    if(cfg.passedDockHTML) return cfg.passedDockHTML;
     return `
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
         ${passedTopHTML}
@@ -67311,6 +67412,7 @@ function buildCanonicalIdeSplitHTML(opts){
 
   const dockHTML = buildCanonicalIdeDockHTML({
     customDockHTML: cfg.customDockHTML,
+    passedDockHTML: cfg.passedDockHTML,
     isPassed: cfg.isPassed,
     runAttr: cfg.runAttr,
     runStatus: cfg.runStatus,
@@ -67504,39 +67606,77 @@ function buildUnifiedZenIdeHTML(params){
     `
     : '';
 
-  const taskSrsBannerHTML = (params.context !== 'mock' && runStatus === 'pass' && lastSrsResult)
+  const explanationText = (tObj && typeof tObj.explanation === 'string') ? tObj.explanation.trim() : '';
+  const rawSolution = (tObj && typeof tObj.solution === 'string') ? tObj.solution.replace(/\r\n/g, '\n').trim() : '';
+  let cleanSolution = rawSolution;
+  if(cleanSolution){
+    const solLines = cleanSolution.split('\n');
+    const firstSolLine = solLines[0].trim();
+    const titleNorm = String(tObj.title || '').trim().toLowerCase();
+    if(solLines.length > 1 && firstSolLine.startsWith('#') && titleNorm && firstSolLine.replace(/^#+\s*/, '').trim().toLowerCase() === titleNorm){
+      cleanSolution = solLines.slice(1).join('\n').trim();
+    }
+  }
+  const highlightedSolution = cleanSolution
+    ? (typeof highlightPythonTokens === 'function' ? highlightPythonTokens(escapeHtmlStr(cleanSolution)) : escapeHtmlStr(cleanSolution))
+    : '';
+  const solutionCardHTML = (params.context !== 'mock' && runStatus === 'pass' && (cleanSolution || explanationText))
     ? `
-      <div class="task-srs-status-bar" role="status">
-        <span>✓ Навык прогрет · повтор через <strong style="font-variant-numeric:tabular-nums;">${lastSrsResult.interval} дн.</strong></span>
-        <div class="task-srs-adj-group">
-          <button type="button" class="task-srs-adj-btn ${lastSrsResult.lastOutcome === 'again' ? 'is-selected' : ''}" data-adjust-task-srs="${tObj.id}:again">1 дн.</button>
-          <button type="button" class="task-srs-adj-btn ${lastSrsResult.lastOutcome === 'hard' ? 'is-selected' : ''}" data-adjust-task-srs="${tObj.id}:hard">Сложно</button>
-          <button type="button" class="task-srs-adj-btn ${lastSrsResult.lastOutcome === 'good' ? 'is-selected' : ''}" data-adjust-task-srs="${tObj.id}:good">Хорошо</button>
-          <button type="button" class="task-srs-adj-btn ${lastSrsResult.lastOutcome === 'easy' ? 'is-selected' : ''}" data-adjust-task-srs="${tObj.id}:easy">Всё</button>
+      <div class="snippet-wrap zen-solution-card" role="region" aria-label="Эталонное решение">
+        <div class="code-run-bar zen-solution-bar">
+          <span class="zen-solution-title"><span aria-hidden="true">✦</span><span>Эталон решения</span></span>
+          ${cleanSolution ? `<button type="button" class="btn-copy-code" data-copy-code="1" title="Скопировать эталон">Копировать</button>` : ''}
+        </div>
+        ${cleanSolution ? `<pre class="zen-solution-pre" data-code-decorated="1"><code>${highlightedSolution}</code></pre>` : ''}
+        ${explanationText ? `<div class="zen-solution-explain">${escapeHtmlStr(explanationText).replace(/\n/g, '<br>')}</div>` : ''}
+      </div>
+    `
+    : '';
+
+  const isLightMode = (typeof isLightThemeActive === 'function') && isLightThemeActive();
+  const ratePromptText = (context === 'practice_review')
+    ? 'Оцени задачу – и сразу к следующей'
+    : 'Оцени задачу, чтобы перейти дальше';
+  const nextHintMatch = (context === 'sprint')
+    ? String(nextBtnAttr || '').match(/data-py-next-task-btn="([^"]+)"/)
+    : null;
+  const nextHintAttr = (nextHintMatch && nextHintMatch[1])
+    ? `data-rate-next-tid="${escapeHtmlStr(nextHintMatch[1])}"`
+    : '';
+
+  const taskPassedDockHTML = (params.context !== 'mock' && runStatus === 'pass')
+    ? `
+      <div class="zen-rate-dock finish-rating-panel" role="group" aria-label="Оценка сложности задачи">
+        <div class="zen-rate-meta">
+          <span>${ratePromptText}</span>
+          <button type="button" class="zen-rate-retry-btn" ${runBtnAttr}>Проверить снова</button>
+        </div>
+        <div class="fc-rate-row note-rate-row rating-buttons-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;">
+          <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-rate-task-srs="${tid}:again" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #d9435e;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Сложно</span>
+          </button>
+          <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-rate-task-srs="${tid}:good" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #2ea77d;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Нормально</span>
+          </button>
+          <button type="button" class="btn-solid-easy fc-rate-btn card-rating-btn card-rating-btn--easy rate-btn rate-btn-easy" data-rate-task-srs="${tid}:easy" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid ${isLightMode ? '#7c3aed' : '#1fa3c7'};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Легко</span>
+          </button>
         </div>
       </div>
     `
     : '';
 
-  const explanationText = (tObj && typeof tObj.explanation === 'string') ? tObj.explanation.trim() : '';
-  const explanationHTML = (params.context !== 'mock' && runStatus === 'pass' && explanationText)
+  const triumphBannerHTML = (params.context === 'mock')
     ? `
-      <details class="zen-explanation-details">
-        <summary class="zen-explanation-summary">💡 Разбор эталона и вопросы на собесе</summary>
-        <div class="zen-explanation-body">${escapeHtmlStr(explanationText).replace(/\n/g, '<br>')}</div>
-      </details>
+      <div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}">
+        <div>
+          <div class="triumph-text-title">🏆 Задача решена чисто!</div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Задание решено и добавлено в прогресс эшелона</div>
+        </div>
+        <button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button>
+      </div>
     `
     : '';
-
-  const triumphBannerHTML = `
-    <div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}">
-      <div>
-        <div class="triumph-text-title">🏆 Задача решена чисто!</div>
-        <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Задание решено и добавлено в прогресс эшелона</div>
-      </div>
-      <button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button>
-    </div>
-  `;
 
   const mobileProblemSheetHTML = `
     <div class="zen-problem-sheet-backdrop" id="zen-problem-sheet" data-close-zen-problem-sheet role="dialog" aria-modal="true" aria-label="Условие задачи">
@@ -67556,11 +67696,13 @@ function buildUnifiedZenIdeHTML(params){
     ? 'Открыть конспект темы без потери кода'
     : 'Открыть конспект текущей темы в шпаргалке';
 
+  const isPracticeReviewCtx = (context === 'practice_review');
+
   return buildCanonicalIdeSplitHTML({
     mobileSheetHTML: mobileProblemSheetHTML,
     breadcrumbsHTML: taskBreadcrumbsHTML,
-    stageBadgeHTML: `${backBtnHTML}<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(cleanTierLabel)}</span>`,
-    isSolved: isSolved,
+    stageBadgeHTML: isPracticeReviewCtx ? '' : `${backBtnHTML}<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(cleanTierLabel)}</span>`,
+    isSolved: isPracticeReviewCtx ? false : isSolved,
     topRightExtraHTML: swiperHTML,
     title: tObj.title || 'Задание',
     socraticHints: socraticHints,
@@ -67577,8 +67719,9 @@ function buildUnifiedZenIdeHTML(params){
     minHeight: 270,
     resetAttr: resetBtnAttr,
     drawerHTML: miniDrawerHTML,
-    afterDrawerHTML: `${twoFailBannerHTML}${taskSrsBannerHTML}${explanationHTML}`,
+    afterDrawerHTML: `${twoFailBannerHTML}${solutionCardHTML}`,
     isPassed: (runStatus === 'pass'),
+    passedDockHTML: taskPassedDockHTML,
     passedTopHTML: triumphBannerHTML,
     runAttr: runBtnAttr,
     runStatus: runStatus,
@@ -71357,6 +71500,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
   const flowTabs = buildSrsFlowTabsHTML(activeTab, dueCardsCount, dueNotesCount);
 
   const isNotes = (activeTab === 'notes');
+  const isPractice = (activeTab === 'practice');
 
   const isForcedNote = isNotes && ((noteProgress && noteProgress.isForced) || (typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.forcedNoteId));
 
@@ -71374,6 +71518,10 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
 
   let noteTotal = 1;
 
+  let pracStep = 0;
+
+  let pracTotal = 0;
+
   let displaySprintNum = 1;
 
   let totalSprintsToday = 1;
@@ -71383,7 +71531,15 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
   const baseHeat = Math.max(0, Math.min(100, Number(cdData.pct) || 0));
 
   let currentHeatPct = baseHeat;
-  if(isNotes){
+  if(isPractice){
+    const pDoneToday = (noteProgress && typeof noteProgress.current === 'number') ? Math.max(0, noteProgress.current) : (daily ? (daily.practiceDoneToday || 0) : 0);
+    const pRemToday = (noteProgress && typeof noteProgress.remaining === 'number') ? Math.max(0, noteProgress.remaining) : (daily ? (daily.practiceDueRemaining || 0) : 0);
+    const pTotalToday = (noteProgress && typeof noteProgress.total === 'number') ? Math.max(0, noteProgress.total) : (pDoneToday + pRemToday);
+    pracTotal = pTotalToday;
+    pracStep = pTotalToday > 0 ? Math.min(pTotalToday, pDoneToday + 1) : 0;
+    const sessionRatio = (pTotalToday > 0) ? Math.min(1, Math.max(0, pDoneToday / pTotalToday)) : 1;
+    currentHeatPct = (sessionRatio >= 1) ? 100 : Math.max(12, Math.round(baseHeat > 0 ? (baseHeat + (100 - baseHeat) * sessionRatio) : Math.round(sessionRatio * 100 || (pracStep / Math.max(1, pTotalToday)) * 100)));
+  } else if(isNotes){
     const notesDoneToday = daily ? (daily.notesDoneToday || 0) : 0;
     const notesDueRemaining = (typeof dueNotesCount === 'number') ? dueNotesCount : (daily ? (daily.notesDueRemaining || 0) : 0);
     const totalNotesToday = notesDoneToday + notesDueRemaining;
@@ -71404,9 +71560,21 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
     : { bg: 'linear-gradient(90deg, #be123c 0%, #ffffff 100%)', glow: '0 0 12px rgba(255,255,255,0.7)', boxShadow: '0 0 8px #ffffff', title: `Накал памяти: ${currentHeatPct}%` };
   const progressFillTitle = `${thermo.title} (Исходный накал: ${baseHeat}%)`;
 
-  // 2. Расчет чипа: Спринт current / N (по числу наборов карточек по темам + конспекты на сегодня)
+  // 2. Расчет чипа: Спринт current / N (по числу наборов карточек по темам + конспекты/практика на сегодня)
 
-  if(isNotes){
+  if(isPractice){
+
+    iconStr = '⚡';
+
+    const pDoneToday = (noteProgress && typeof noteProgress.current === 'number') ? Math.max(0, noteProgress.current) : (daily ? (daily.practiceDoneToday || 0) : 0);
+
+    goalLabel = pracTotal > 0 ? `Задача ${pracStep} из ${pracTotal}` : 'Практика SRS';
+
+    goalTitle = pracTotal > 0
+      ? `Задача ${pracStep} из ${pracTotal} · Решено за день: ${pDoneToday} из ${pracTotal}`
+      : 'Очередь практики чиста';
+
+  } else if(isNotes){
 
     iconStr = '📖';
 
@@ -71468,13 +71636,24 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
 
       <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
 
-        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:28px;line-height:28px;font-size:0.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>${activeTab === 'notes' ? 'Конспекты SRS' : 'Карточки SRS'}</span>
+        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:28px;line-height:28px;font-size:0.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : (isPractice ? 'Практика SRS' : 'Карточки SRS')}</span>
 
       </div>
 
       <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:28px;flex-shrink:0;">
 
-        ${isNotes ? `
+        ${isPractice ? `
+          ${pracTotal > 0 ? `
+          <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
+            <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;">${pracStep}</span>
+            <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;">/</span>
+            <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;">${pracTotal}</span>
+          </div>
+          ` : ''}
+          <a href="#/srs" class="srs-header-close-btn zen-vector-btn" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="К плану на день" aria-label="К плану на день">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </a>
+        ` : (isNotes ? `
           ${!isForcedNote ? `
           ${(noteProgress && typeof noteProgress.total === 'number' && noteProgress.total > 0) ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
@@ -71511,7 +71690,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
-        `}
+        `)}
 
       </div>
 
@@ -92414,13 +92593,13 @@ function viewNotesSrsHub(noteSrsStats){
       <div class="finish-rating-panel" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;">
         <div class="fc-rate-row note-rate-row rating-buttons-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;">
           <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-srs-note-reset="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #d9435e;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Не помню</span>
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Сложно</span>
           </button>
           <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-srs-note-pass="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #2ea77d;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Почти</span>
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Нормально</span>
           </button>
           <button type="button" class="btn-solid-easy fc-rate-btn card-rating-btn card-rating-btn--easy rate-btn rate-btn-easy" data-srs-note-easy="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid ${isLightThemeActive() ? '#7c3aed' : '#1fa3c7'};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Всё</span>
+            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Легко</span>
           </button>
         </div>
       </div>
@@ -101588,125 +101767,152 @@ window.followNoteChunkScroll = followNoteChunkScroll;
     return;
   }
 
+function advancePracticeReviewNextTask(){
+  const freshNext = collectDuePracticeTasksQueue(practiceReviewState.domain, false);
+  if(freshNext.length > 0 && typeof _loadPracticeReviewTaskAt === 'function'){
+    _loadPracticeReviewTaskAt(freshNext, 0, practiceReviewState.domain);
+  } else {
+    practiceReviewState.active = false;
+    practiceReviewState.runStatus = null;
+    practiceReviewState.queue = [];
+  }
+  if(typeof renderNav === 'function') renderNav();
+  if(typeof render === 'function') render();
+}
+window.advancePracticeReviewNextTask = advancePracticeReviewNextTask;
+
+function advancePracticeHubNextTask(){
+  const solvedMap = getIdeSolvedMap();
+  const gapTaskIds = new Set();
+  (state.diagnosticGaps || []).forEach(sid => {
+    const sk = PY_SKILLS_BY_ID[sid];
+    if(sk) (sk.taskIds || []).forEach(tid => gapTaskIds.add(tid));
+  });
+  const pracEchFilter = (practiceHubState.echelonFilter !== 'all' && practiceHubState.echelonFilter !== 'gaps')
+    ? resolveEchelonId(practiceHubState.echelonFilter)
+    : practiceHubState.echelonFilter;
+  const filtered = IDE_TASKS.filter(t => {
+    if(pracEchFilter === 'gaps'){
+      if(gapTaskIds.size > 0 && !gapTaskIds.has(t.id)) return false;
+      if(gapTaskIds.size === 0 && getTaskEchelonId(t.id) !== 'start') return false;
+    } else if(pracEchFilter !== 'all'){
+      if(getTaskEchelonId(t.id) !== pracEchFilter) return false;
+    }
+    if(practiceHubState.tierFilter !== 'all' && t.tier !== practiceHubState.tierFilter) return false;
+    const isPyCore = (t.id >= 240 && t.id <= 381) || String(t.topic).includes('Python Core');
+    if(practiceHubState.catFilter === 'python' && !isPyCore) return false;
+    if(practiceHubState.catFilter === 'backend' && isPyCore) return false;
+    if(practiceHubState.statusFilter === 'solved' && solvedMap[t.id] !== 'solved') return false;
+    if(practiceHubState.statusFilter === 'unsolved' && solvedMap[t.id] === 'solved') return false;
+    if(practiceHubState.search){
+      const q = practiceHubState.search.toLowerCase();
+      if(!String(t.id).includes(q) && !t.title.toLowerCase().includes(q) && !t.topic.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+  const curIdx = filtered.findIndex(t => t.id === practiceHubState.taskId);
+  if(curIdx >= 0 && curIdx + 1 < filtered.length){
+    const nextTask = filtered[curIdx + 1];
+    practiceHubState.taskId = nextTask.id;
+    practiceHubState.codeDraft = getIdeDraft(nextTask.id, nextTask.initialCode);
+    practiceHubState.hintLevel = 0;
+    practiceHubState.runStatus = null;
+    practiceHubState.runOutput = '';
+    practiceHubState.lastSrsResult = null;
+  } else {
+    practiceHubState.viewMode = 'catalog';
+    practiceHubState.runStatus = null;
+    practiceHubState.lastSrsResult = null;
+  }
+  savePracticeHubPosState();
+  if(typeof renderNav === 'function') renderNav();
+  render();
+}
+window.advancePracticeHubNextTask = advancePracticeHubNextTask;
+
+function advancePySkillFromTask(explicitTid){
+  const tid = parseInt(explicitTid, 10);
+  const sk = (typeof ensurePySkillState === 'function') ? ensurePySkillState(pySkillViewState.sid) : {};
+  const tIds = (sk.taskIds && sk.taskIds.length) ? sk.taskIds : [20, 19, 39, 255, 258];
+  const kIds = sk.kIds || [];
+
+  if(!isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId){
+    const nextTObj = IDE_TASKS_BY_ID[tid];
+    pySkillViewState.tab = 'code';
+    pySkillViewState.taskId = tid;
+    pySkillViewState.codeDraft = nextTObj ? getIdeDraft(tid, nextTObj.initialCode) : '';
+    pySkillViewState.hintLevel = 0;
+    pySkillViewState.runStatus = null;
+    pySkillViewState.runOutput = '';
+    pySkillViewState.lastSrsResult = null;
+    saveReadingPosition();
+    if(typeof renderNav === 'function') renderNav();
+    render();
+    return;
+  }
+
+  const ownerKid = (typeof findOwnerNoteForTask === 'function')
+    ? (findOwnerNoteForTask(pySkillViewState.taskId, sk) || pySkillViewState.kId)
+    : pySkillViewState.kId;
+  const noteTasks = (typeof getMatchingTasksForNote === 'function')
+    ? getMatchingTasksForNote(ownerKid, sk)
+    : tIds;
+  const curTaskIdxInNote = noteTasks.indexOf(pySkillViewState.taskId);
+
+  if(curTaskIdxInNote >= 0 && curTaskIdxInNote + 1 < noteTasks.length){
+    const nextTid = noteTasks[curTaskIdxInNote + 1];
+    const nextTObj = IDE_TASKS_BY_ID[nextTid];
+    pySkillViewState.tab = 'code';
+    pySkillViewState.taskId = nextTid;
+    pySkillViewState.codeDraft = nextTObj ? getIdeDraft(nextTid, nextTObj.initialCode) : '';
+    pySkillViewState.hintLevel = 0;
+    pySkillViewState.runStatus = null;
+    pySkillViewState.runOutput = '';
+    pySkillViewState.lastSrsResult = null;
+    saveReadingPosition();
+    if(typeof renderNav === 'function') renderNav();
+    render();
+    return;
+  }
+
+  const curKidx = kIds.indexOf(ownerKid);
+  if(curKidx >= 0 && curKidx + 1 < kIds.length){
+    const nextKid = kIds[curKidx + 1];
+    pySkillViewState.tab = 'theory';
+    pySkillViewState.kId = nextKid;
+    pySkillViewState.stepIdx = 0;
+    pySkillViewState.chunkIdx = 0;
+    pySkillViewState.sprintCelebration = null;
+    pySkillViewState.runStatus = null;
+    pySkillViewState.lastSrsResult = null;
+    saveReadingPosition();
+    if(typeof renderNav === 'function') renderNav();
+    render();
+    return;
+  }
+
+  pySkillViewState.tab = 'exam';
+  pySkillViewState.sprintCelebration = null;
+  pySkillViewState.runStatus = null;
+  pySkillViewState.lastSrsResult = null;
+  saveReadingPosition();
+  if(typeof renderNav === 'function') renderNav();
+  render();
+}
+window.advancePySkillFromTask = advancePySkillFromTask;
+
   // Practice Hub Next Task
   const zPracNext = e.target.closest('[data-prac-next-task]');
   if(zPracNext){
-    const solvedMap = getIdeSolvedMap();
-    const gapTaskIds = new Set();
-    (state.diagnosticGaps || []).forEach(sid => {
-      const sk = PY_SKILLS_BY_ID[sid];
-      if(sk) (sk.taskIds || []).forEach(tid => gapTaskIds.add(tid));
-    });
-    const tiers = ['🥚 Уровень 1','🐣 Уровень 2','🐢 Уровень 3','🦊 Уровень 4','🦅 Уровень 5','🦁 Уровень 6','👑 Уровень 7'];
-    const pracEchFilter = (practiceHubState.echelonFilter !== 'all' && practiceHubState.echelonFilter !== 'gaps')
-      ? resolveEchelonId(practiceHubState.echelonFilter)
-      : practiceHubState.echelonFilter;
-    const filtered = IDE_TASKS.filter(t => {
-      if(pracEchFilter === 'gaps'){
-        if(gapTaskIds.size > 0 && !gapTaskIds.has(t.id)) return false;
-        if(gapTaskIds.size === 0 && getTaskEchelonId(t.id) !== 'start') return false;
-      } else if(pracEchFilter !== 'all'){
-        if(getTaskEchelonId(t.id) !== pracEchFilter) return false;
-      }
-      if(practiceHubState.tierFilter !== 'all' && t.tier !== practiceHubState.tierFilter) return false;
-      const isPyCore = (t.id >= 240 && t.id <= 381) || String(t.topic).includes('Python Core');
-      if(practiceHubState.catFilter === 'python' && !isPyCore) return false;
-      if(practiceHubState.catFilter === 'backend' && isPyCore) return false;
-      if(practiceHubState.statusFilter === 'solved' && solvedMap[t.id] !== 'solved') return false;
-      if(practiceHubState.statusFilter === 'unsolved' && solvedMap[t.id] === 'solved') return false;
-      if(practiceHubState.search){
-        const q = practiceHubState.search.toLowerCase();
-        if(!String(t.id).includes(q) && !t.title.toLowerCase().includes(q) && !t.topic.toLowerCase().includes(q)) return false;
-      }
-      return true;
-    });
-    const curIdx = filtered.findIndex(t => t.id === practiceHubState.taskId);
-    if(curIdx >= 0 && curIdx + 1 < filtered.length){
-      const nextTask = filtered[curIdx + 1];
-      practiceHubState.taskId = nextTask.id;
-      practiceHubState.codeDraft = getIdeDraft(nextTask.id, nextTask.initialCode);
-      practiceHubState.hintLevel = 0;
-      practiceHubState.runStatus = null;
-      practiceHubState.runOutput = '';
-      savePracticeHubPosState();
-      render();
-    } else {
-      practiceHubState.viewMode = 'catalog';
-      savePracticeHubPosState();
-      render();
-    }
+    advancePracticeHubNextTask();
     return;
   }
 
   const pntask = e.target.closest('[data-py-next-task-btn]');
 
   if(pntask){
-
-    const rawTid = pntask.getAttribute('data-py-next-task-btn');
-    const tid = parseInt(rawTid, 10);
-    const sk = (typeof ensurePySkillState === 'function') ? ensurePySkillState(pySkillViewState.sid) : {};
-    const tIds = (sk.taskIds && sk.taskIds.length) ? sk.taskIds : [20, 19, 39, 255, 258];
-    const kIds = sk.kIds || [];
-
-    // Если кнопка явно указывает следующую задачу
-    if(!isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId){
-      const nextTObj = IDE_TASKS_BY_ID[tid];
-      pySkillViewState.tab = 'code';
-      pySkillViewState.taskId = tid;
-      pySkillViewState.codeDraft = nextTObj ? getIdeDraft(tid, nextTObj.initialCode) : '';
-      pySkillViewState.hintLevel = 0;
-      pySkillViewState.runStatus = null;
-      pySkillViewState.runOutput = '';
-      saveReadingPosition();
-      render();
-      return;
-    }
-
-    // Иначе определяем по текущему кванту конспекта:
-    const ownerKid = (typeof findOwnerNoteForTask === 'function')
-      ? (findOwnerNoteForTask(pySkillViewState.taskId, sk) || pySkillViewState.kId)
-      : pySkillViewState.kId;
-    const noteTasks = (typeof getMatchingTasksForNote === 'function')
-      ? getMatchingTasksForNote(ownerKid, sk)
-      : tIds;
-    const curTaskIdxInNote = noteTasks.indexOf(pySkillViewState.taskId);
-
-    if(curTaskIdxInNote >= 0 && curTaskIdxInNote + 1 < noteTasks.length){
-      // Следующая задача в рамках того же кванта
-      const nextTid = noteTasks[curTaskIdxInNote + 1];
-      const nextTObj = IDE_TASKS_BY_ID[nextTid];
-      pySkillViewState.tab = 'code';
-      pySkillViewState.taskId = nextTid;
-      pySkillViewState.codeDraft = nextTObj ? getIdeDraft(nextTid, nextTObj.initialCode) : '';
-      pySkillViewState.hintLevel = 0;
-      pySkillViewState.runStatus = null;
-      pySkillViewState.runOutput = '';
-      saveReadingPosition();
-      render();
-      return;
-    } else {
-      // Все задачи текущего кванта завершены: переходим к следующему конспекту (Конспект 2)
-      const curKidx = kIds.indexOf(ownerKid);
-      if(curKidx >= 0 && curKidx + 1 < kIds.length){
-        const nextKid = kIds[curKidx + 1];
-        pySkillViewState.tab = 'theory';
-        pySkillViewState.kId = nextKid;
-        pySkillViewState.stepIdx = 0;
-        pySkillViewState.chunkIdx = 0;
-        pySkillViewState.sprintCelebration = null;
-        saveReadingPosition();
-        render();
-        return;
-      } else {
-        // Задачи последнего кванта завершены: рубежный зачёт
-        pySkillViewState.tab = 'exam';
-        pySkillViewState.sprintCelebration = null;
-        saveReadingPosition();
-        render();
-        return;
-      }
-    }
-
+    advancePySkillFromTask(pntask.getAttribute('data-py-next-task-btn'));
+    return;
   }
 
   // Переход к следующему конспекту кванта (Конспект 2)
@@ -106348,6 +106554,20 @@ document.addEventListener('keydown', function(e){
 
     const isFlippedSkill = (typeof pySkillViewState !== 'undefined' && pySkillViewState && pySkillViewState.tab === 'cards' && pySkillViewState.cardFlipped);
 
+    const taskRateDock = document.querySelector('.zen-rate-dock');
+    if(taskRateDock){
+      if(digitKey === '1'){
+        const trAgain = taskRateDock.querySelector('[data-rate-task-srs$=":again"]');
+        if(trAgain){ e.preventDefault(); trAgain.click(); return; }
+      } else if(digitKey === '2'){
+        const trGood = taskRateDock.querySelector('[data-rate-task-srs$=":good"]');
+        if(trGood){ e.preventDefault(); trGood.click(); return; }
+      } else if(digitKey === '3' || digitKey === '4'){
+        const trEasy = taskRateDock.querySelector('[data-rate-task-srs$=":easy"]');
+        if(trEasy){ e.preventDefault(); trEasy.click(); return; }
+      }
+    }
+
     if(typeof cardsHubState !== 'undefined' && cardsHubState && cardsHubState.hubTab === 'notes' && (currentRoute().indexOf('/cards') === 0 || currentRoute().indexOf('/notes-review') === 0)){
 
       if(digitKey === '1'){
@@ -106356,13 +106576,13 @@ document.addEventListener('keydown', function(e){
 
         if(nr){ e.preventDefault(); nr.click(); return; }
 
-      } else if(digitKey === '2' || digitKey === '3'){
+      } else if(digitKey === '2'){
 
         const np = document.querySelector('[data-srs-note-pass]');
 
         if(np){ e.preventDefault(); np.click(); return; }
 
-      } else if(digitKey === '4'){
+      } else if(digitKey === '3' || digitKey === '4'){
 
         const ne = document.querySelector('[data-srs-note-easy]');
 
@@ -107547,6 +107767,58 @@ document.addEventListener('click', async function(e){
     return;
   }
 
+  const rateTaskBtn = e.target.closest('[data-rate-task-srs]');
+  if(rateTaskBtn){
+    const raw = String(rateTaskBtn.getAttribute('data-rate-task-srs') || '');
+    const parts = raw.split(':');
+    const tid = parseInt(parts[0], 10);
+    const outcome = parts[1] || 'good';
+    const ctx = String(rateTaskBtn.getAttribute('data-rate-ctx') || '');
+    const nextTid = rateTaskBtn.getAttribute('data-rate-next-tid') || '';
+    const isPracRev = (ctx === 'practice_review');
+    if(!isNaN(tid)){
+      const entry = recordTaskSrsReview(tid, {
+        outcome: outcome,
+        explicitRating: true,
+        fromPracticeReview: isPracRev,
+        skillId: (ctx === 'sprint' && typeof pySkillViewState !== 'undefined' && pySkillViewState) ? pySkillViewState.sid : ''
+      });
+      if(isPracRev && typeof practiceReviewState !== 'undefined' && practiceReviewState){
+        practiceReviewState.lastReviewedTaskId = tid;
+        practiceReviewState.lastSrsResult = entry;
+      }
+      const gradeNum = outcome === 'again' ? 1 : (outcome === 'easy' ? 4 : 3);
+      try {
+        if(typeof SoundFx !== 'undefined' && SoundFx && typeof SoundFx.playRate === 'function') SoundFx.playRate(gradeNum);
+        else if(typeof playSound === 'function') playSound('rate', gradeNum);
+      } catch(_e){}
+      try { triggerSparksBurst(rateTaskBtn, gradeNum, e); } catch(_e){}
+      if(outcome !== 'again'){
+        try { triggerSrsDegreeToast(rateTaskBtn, gradeNum, e, outcome === 'easy' ? 14 : 7); } catch(_e){}
+      }
+      if(typeof showToast === 'function' && entry){
+        const days = Number(entry.interval) || 1;
+        const dWord = (typeof pluralizeRu === 'function') ? pluralizeRu(days, 'день', 'дня', 'дней') : 'дн.';
+        if(outcome === 'again'){
+          showToast(`Задача вернётся на повторение через ${days} ${dWord}`, 'info');
+        } else {
+          showToast(`Отлично! Повтор задачи через ${days} ${dWord}`, 'success');
+        }
+      }
+    }
+    if(ctx === 'practice_review' && typeof advancePracticeReviewNextTask === 'function'){
+      advancePracticeReviewNextTask();
+    } else if(ctx === 'sprint' && typeof advancePySkillFromTask === 'function'){
+      advancePySkillFromTask(nextTid);
+    } else if(ctx === 'hub' && typeof advancePracticeHubNextTask === 'function'){
+      advancePracticeHubNextTask();
+    } else {
+      if(typeof renderNav === 'function') renderNav();
+      if(typeof render === 'function') render();
+    }
+    return;
+  }
+
   const adjBtn = e.target.closest('[data-adjust-task-srs]');
   if(adjBtn){
     const raw = String(adjBtn.getAttribute('data-adjust-task-srs') || '');
@@ -107632,16 +107904,7 @@ document.addEventListener('click', async function(e){
   }
 
   if(e.target.closest('[data-prac-review-next]')){
-    const freshNext = collectDuePracticeTasksQueue(practiceReviewState.domain, false);
-    if(freshNext.length > 0 && typeof _loadPracticeReviewTaskAt === 'function'){
-      _loadPracticeReviewTaskAt(freshNext, 0, practiceReviewState.domain);
-    } else {
-      practiceReviewState.active = false;
-      practiceReviewState.runStatus = null;
-      practiceReviewState.queue = [];
-    }
-    if(typeof renderNav === 'function') renderNav();
-    if(typeof render === 'function') render();
+    if(typeof advancePracticeReviewNextTask === 'function') advancePracticeReviewNextTask();
     return;
   }
 
