@@ -189,7 +189,27 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
   assert(!/\*+<code/i.test(starArgsOut), 'autoWrap не должен отрывать * / ** от *args и **kwargs');
   assert(extractCodeTexts(starArgsOut).includes('*args') && extractCodeTexts(starArgsOut).includes('**kwargs'), 'autoWrap должен оборачивать *args и **kwargs целиком');
 
+  // Защита от дробления сообщений об ошибках и сложных инлайн-конструкций
+  const errTailOut = sandbox.formatRichInlineText("<code>TypeError</code>: f() missing 1 required keyword-only argument: 'b'");
+  assert.deepStrictEqual(extractCodeTexts(errTailOut), ['TypeError'], 'autoWrap не должен вырывать f() из английского сообщения об ошибке');
+
+  const suppressOut = sandbox.formatRichInlineText('Используйте contextlib.suppress(KeyError), LEFT JOIN, UNION ALL, m[u][v], from .models import models, *.domain.com и autospec=True');
+  const suppressCodes = extractCodeTexts(suppressOut);
+  assert(suppressCodes.includes('contextlib.suppress(KeyError)'), 'autoWrap должен оборачивать contextlib.suppress(KeyError) целиком');
+  assert(suppressCodes.includes('LEFT JOIN') && suppressCodes.includes('UNION ALL'), 'autoWrap должен оборачивать LEFT JOIN и UNION ALL целиком');
+  assert(suppressCodes.includes('m[u][v]'), 'autoWrap должен оборачивать 2D-индекс m[u][v] целиком');
+  assert(suppressCodes.includes('from .models import models'), 'autoWrap должен оборачивать относительный импорт целиком');
+  assert(suppressCodes.includes('*.domain.com'), 'autoWrap должен оборачивать wildcard-домен целиком');
+  assert(suppressCodes.includes('autospec=True'), 'autoWrap должен оборачивать kwarg autospec=True целиком');
+
+  const bigOMathOut = sandbox.formatRichInlineText('Сложность $O(N \\cdot M)$, $O(V + E)$ и O(N log k)');
+  assert(!/<span class="math-formula">\s*<span class="math-formula">/i.test(bigOMathOut), 'Big-O и LaTeX не должны давать вложенный .math-formula');
+  assert(bigOMathOut.includes('O(N · M)') && !bigOMathOut.includes('cdot'), '\\cdot в формуле должен заменяться на ·');
+  assert(bigOMathOut.includes('<span class="math-formula">O(N log k)</span>'), 'O(N log k) должен форматироваться как .math-formula');
+
   assert(html.includes('formatRichInlineText(kw)'), 'renderHrTermsTabHTML должна форматировать keywords[] через formatRichInlineText');
+  assert(html.includes('<div class="zen-solution-explain">${formatTaskRichHTML(explanationText)}</div>'), 'Объяснение в экране практики (.zen-solution-explain) должно рендериться через formatTaskRichHTML');
+  assert(html.includes('.zen-solution-explain code:not(pre code)'), 'В CSS должен быть стиль инлайн-кода для .zen-solution-explain');
 
   // Глобальная сверка ALL_DECKS_COMBINED === data/content/cards.json и инварианты всех 6316 публичных карточек
 
@@ -280,6 +300,41 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
   }
 
   console.log(`✓ Регрессия рендереров и построчной вёрстки пройдена по ${checkedCount} публичным карточкам (0 дефектов).`);
+
+  // 4. Глобальная проверка инлайн-форматирования всех практических задач (explanation, desc, hints)
+  const tasksDir = path.join(ROOT, 'data', 'content', 'tasks');
+  const taskFiles = fs.readdirSync(tasksDir).filter(f => f.endsWith('.json') && f !== 'manifest.json');
+  let checkedPracticeTasks = 0;
+  let checkedPracticeExplanations = 0;
+  for (const tf of taskFiles) {
+    const arr = JSON.parse(fs.readFileSync(path.join(tasksDir, tf), 'utf8'));
+    for (const t of arr) {
+      checkedPracticeTasks++;
+      const fields = [];
+      if (t.desc) fields.push(['desc', t.desc, sandbox.formatTaskRichHTML(t.desc)]);
+      if (t.explanation) {
+        checkedPracticeExplanations++;
+        fields.push(['explanation', t.explanation, sandbox.formatTaskRichHTML(t.explanation)]);
+      }
+      const hints = Array.isArray(t.socraticSteps) ? t.socraticSteps : (Array.isArray(t.hints) ? t.hints : (t.hint ? [t.hint] : []));
+      hints.forEach((h, hi) => {
+        if (h) fields.push([`hint[${hi}]`, h, sandbox.formatTaskRichHTML(h, { inline: true })]);
+      });
+      for (const [fn, rawVal, rendVal] of fields) {
+        const loc = `${tf}#${t.id}.${fn}`;
+        const noPre = rendVal.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, '');
+        assert(!rendVal.includes('```') && !noPre.includes('`'), `${loc}: остались сырые бэктики после форматирования`);
+        assert(!/<span class="math-formula">\s*<span class="math-formula">/i.test(rendVal), `${loc}: вложенный .math-formula`);
+        assert(!/https?:\/\/[^\s<]*<code/i.test(noPre), `${loc}: разрыв URL тегом <code>`);
+        assert(!/(?:^|[\s(«"'—–-])\.<code/i.test(noPre), `${loc}: оторванная точка перед <code>`);
+        assert(!/<code\b[^>]*>(?:(?!<\/code>).)*<code\b/i.test(noPre), `${loc}: вложенный тег <code>`);
+        const openC = (noPre.match(/<code\b/gi) || []).length;
+        const closeC = (noPre.match(/<\/code>/gi) || []).length;
+        assert.strictEqual(openC, closeC, `${loc}: непарные теги <code> (${openC} vs ${closeC})`);
+      }
+    }
+  }
+  console.log(`✓ Регрессия инлайн-форматирования практик пройдена по ${checkedPracticeTasks} задачам (${checkedPracticeExplanations} объяснений, 0 дефектов).`);
 })();
 
 console.log('Все проверки консистентности карточек SRS выполнены успешно (100%).');

@@ -184,7 +184,7 @@ function loadCardRenderersAndDecks() {
     'escapeHtmlStr', '_escCodeHtml', '_decodeCodeEntities', 'detectCodeLang',
     'highlightPythonTokens', 'highlightSyntax', 'autoWrapInlineCodeSegments',
     'formatRichInlineText', 'formatCardQuestionHTML', 'formatCardAnswerHTML',
-    'formatTechCardRichHTML', 'buildActiveRescueScaffoldHTML'
+    'formatTechCardRichHTML', 'formatTaskRichHTML', 'buildActiveRescueScaffoldHTML'
   ].forEach(fn => vm.runInNewContext(extractFunc(fn), sandbox));
 
   const masteryNames = [
