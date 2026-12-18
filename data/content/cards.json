@@ -16323,6 +16323,13 @@
         "noteId": "К-092",
         "noteStepIndex": 1,
         "rescueTerm": "dependencies"
+      },
+      {
+        "q": "<code>app.dependency_overrides</code> vs <code>unittest.mock.patch</code> в тестах FastAPI: что предпочесть и о каком правиле нельзя забывать?",
+        "a": "Предпочитайте <code>app.dependency_overrides[dep] = fake_dep</code>: оно штатно подменяет узел графа <code>Depends</code> на уровне FastAPI без хрупкой привязки к путям импорта. Обязательно вызывайте <code>app.dependency_overrides.clear()</code> в teardown/<code>finally</code>, чтобы подмена не протекла в другие тесты.",
+        "rescueTerm": "dependency_overrides + clear()",
+        "noteId": "К-093",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -26812,6 +26819,13 @@
         "noteId": "К-151",
         "noteStepIndex": 1,
         "rescueTerm": "r.expire('key', seconds)"
+      },
+      {
+        "q": "<code>EXPIRE</code> vs <code>EXPIREAT</code> vs <code>PERSIST</code> в Redis: в чём разница и как это отражается на <code>TTL</code>?",
+        "a": "<code>EXPIRE key sec</code> задаёт относительный срок жизни в секундах; <code>EXPIREAT key ts</code> – абсолютный Unix-timestamp истечения; <code>PERSIST key</code> снимает таймер и делает ключ вечным (<code>r.ttl() == -1</code>). Для несуществующего или истёкшего ключа <code>r.ttl()</code> вернёт <code>-2</code>.",
+        "rescueTerm": "EXPIRE относительный, EXPIREAT timestamp, PERSIST -1",
+        "noteId": "К-151",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -27177,17 +27191,17 @@
       },
       {
         "q": "Как изменяется сложность системы при переходе от Cache-Aside к Write-Behind?",
-        "a": "Значительно возрастает.",
+        "a": "Значительно возрастает: вместо простого чтения/записи нужны буфер отложенных обновлений, батч-флаш, ретраи, обработка конфликтов и защита от потери данных при сбое кэша.",
         "noteId": "К-154",
         "noteStepIndex": 1,
-        "rescueTerm": "Значительно возрастает"
+        "rescueTerm": "буфер отложенных обновлений"
       },
       {
         "q": "Как оценивается сложность реализации Write-Behind?",
-        "a": "Высокая.",
+        "a": "Высокая – требуется надёжная очередь/буфер, идемпотентный батч-флаш в БД, мониторинг лага и план восстановления при падении кэша до сброса данных.",
         "noteId": "К-154",
         "noteStepIndex": 1,
-        "rescueTerm": "Высокая"
+        "rescueTerm": "идемпотентный батч-флаш"
       },
       {
         "q": "Какую проблему решает инвалидация кэша при записи в Cache-Aside?",
@@ -27335,6 +27349,13 @@
         "rescueTerm": "быстрый кэш против надёжной БД",
         "noteId": "К-154",
         "noteStepIndex": 0
+      },
+      {
+        "q": "<code>Cache-Aside</code> vs <code>Write-Through</code> vs <code>Write-Behind</code>: как выбрать по задержке записи и риску потери данных?",
+        "a": "<code>Cache-Aside</code>: запись сразу в БД + <code>DELETE</code> кэша (проще, возможен короткий stale при гонке). <code>Write-Through</code>: синхронно в кэш и БД (надёжно, но выше латентность записи). <code>Write-Behind</code>: сначала в кэш, затем асинхронный батч-флаш в БД (минимальная задержка записи, но риск потери данных до сброса при падении кэша).",
+        "rescueTerm": "Write-Behind: минимальная задержка, риск потери",
+        "noteId": "К-154",
+        "noteStepIndex": 4
       }
     ]
   },
