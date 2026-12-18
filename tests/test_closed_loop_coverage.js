@@ -17,6 +17,7 @@ const tasksDir = path.join(rootDir, 'data/content/tasks');
 const taskFiles = fs.readdirSync(tasksDir).filter(f => f.endsWith('.json') && f !== 'manifest.json');
 const taskSteps = new Set();
 let taskCount = 0;
+let noteRefsCount = 0;
 
 for (const tf of taskFiles) {
   const arr = JSON.parse(fs.readFileSync(path.join(tasksDir, tf), 'utf8'));
@@ -30,6 +31,30 @@ for (const tf of taskFiles) {
     assert(t.noteStepIndex >= 0 && t.noteStepIndex < maxSteps,
       `Задача #${t.id} (${tf}): noteStepIndex=${t.noteStepIndex} вне [0..${maxSteps - 1}] для ${nid}`);
     taskSteps.add(`${nid}:${t.noteStepIndex}`);
+
+    // 2b. Optional noteRefs integrity
+    if (Object.prototype.hasOwnProperty.call(t, 'noteRefs') && t.noteRefs !== undefined) {
+      assert(Array.isArray(t.noteRefs), `Задача #${t.id} (${tf}): noteRefs должен быть массивом`);
+      const seenRefs = new Set([`${nid}:${t.noteStepIndex}`]);
+      for (let ri = 0; ri < t.noteRefs.length; ri++) {
+        const ref = t.noteRefs[ri];
+        assert(ref && typeof ref === 'object' && !Array.isArray(ref),
+          `Задача #${t.id} (${tf}): noteRefs[${ri}] должен быть объектом`);
+        const rnid = String(ref.noteId || '');
+        assert(notes[rnid], `Задача #${t.id} (${tf}): noteRefs[${ri}] невалидный noteId "${rnid}"`);
+        assert(Number.isInteger(ref.stepIndex), `Задача #${t.id} (${tf}): noteRefs[${ri}] отсутствует integer stepIndex`);
+        const rMax = (notes[rnid].steps || []).length;
+        assert(ref.stepIndex >= 0 && ref.stepIndex < rMax,
+          `Задача #${t.id} (${tf}): noteRefs[${ri}] stepIndex=${ref.stepIndex} вне [0..${rMax - 1}] для ${rnid}`);
+        assert(typeof ref.label === 'string' && ref.label.trim().length > 0,
+          `Задача #${t.id} (${tf}): noteRefs[${ri}] пустой label`);
+        const rKey = `${rnid}:${ref.stepIndex}`;
+        assert(!seenRefs.has(rKey),
+          `Задача #${t.id} (${tf}): noteRefs[${ri}] дублирует основную или уже указанную ссылку ${rKey}`);
+        seenRefs.add(rKey);
+        noteRefsCount++;
+      }
+    }
   }
 }
 
@@ -76,4 +101,4 @@ for (const nid of noteIds) {
 assert.strictEqual(uncoveredSteps.length, 0,
   `Параграфы без карточек и задач (${uncoveredSteps.length}): ${uncoveredSteps.slice(0, 15).join(', ')}`);
 
-console.log(`✓ [Pre-Commit] Замкнутость контура и 100% покрытие подтверждены (${noteIds.length} конспектов, ${totalSteps} шагов, ${cardCount} карточек, ${taskCount} задач, 0 пустых).`);
+console.log(`✓ [Pre-Commit] Замкнутость контура и 100% покрытие подтверждены (${noteIds.length} конспектов, ${totalSteps} шагов, ${cardCount} карточек, ${taskCount} задач, ${noteRefsCount} noteRefs, 0 пустых).`);
