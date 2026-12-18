@@ -15,7 +15,7 @@
     "noteId": "К-068",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`urllib.parse.parse_qs` корректно декодирует `application/x-www-form-urlencoded` (включая `+` в пробелы и percent-encoding) и возвращает списки значений для повторяющихся ключей. Самописный `split('&')` ломается на спецсимволах и дублях параметров.",
     "examples": [
       {
         "kind": "call",
@@ -63,7 +63,7 @@
     "noteId": "К-106",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Экранирование `html.escape(..., quote=True)` превращает `<`, `>`, `&`, `\"` и `'` в безопасные HTML-сущности, не давая браузеру интерпретировать пользовательский ввод как теги или атрибуты. Для контекста `<script>` или URL одного `html.escape` недостаточно.",
     "examples": [
       {
         "kind": "call",
@@ -108,7 +108,7 @@
     "noteId": "К-069",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Проверка TLS-сертификата включает сверку имени хоста (включая SAN/wildcard) и срока действия по UTC-времени. Отключение проверки (`verify=False`) открывает канал для MITM-атак в продакшене.",
     "examples": [
       {
         "kind": "call",
@@ -141,7 +141,7 @@
     "noteId": "К-071",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Модуль `secrets` использует криптографически стойкий генератор ОС (`os.urandom`), в отличие от предсказуемого `random` (Mersenne Twister). Для токенов сессий рекомендовано не менее 32 байт энтропии.",
     "examples": [
       {
         "kind": "legacy",
@@ -174,7 +174,7 @@
     "noteId": "К-067",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Инъекция необязательного `client` позволяет переиспользовать общий `httpx.AsyncClient` с пулом соединений в проде и подменять транспорт в тестах без реальных HTTP-запросов. Обязательно проверяйте статус-коды через `raise_for_status()` или явный разбор `4xx`/`5xx`.",
     "examples": [
       {
         "kind": "call",
@@ -215,7 +215,7 @@
     "noteId": "К-071",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "`HttpOnly` закрывает доступ к cookie из JavaScript (защита от кражи сессии при XSS), `Secure` ограничивает передачу только по HTTPS, а `SameSite=Strict` блокирует отправку cookie при кросс-сайтовых запросах (защита от CSRF).",
     "examples": [
       {
         "kind": "var",
@@ -254,7 +254,7 @@
     "noteId": "К-068",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Сырой HTTP-ответ обязан разделять статус-строку, заголовки и тело символами CRLF (`\\r\\n\\r\\n`) и указывать точный `Content-Length` в байтах UTF-8, а не в символах строки. Ошибка в длине при кириллице обрежет JSON-тело.",
     "examples": [
       {
         "kind": "var",
@@ -293,7 +293,7 @@
     "noteId": "К-077",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Заголовки `Deprecation` и `Sunset` (RFC 8594) предупреждают клиентов о скором выводе эндпоинта из эксплуатации, а ссылка на документацию миграции снижает риск поломки интеграций. Это стандарт вежливой эволюции публичных API.",
     "examples": [
       {
         "kind": "call",
@@ -365,7 +365,7 @@
     "noteId": "К-068",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Разделение байтового потока по `b\"\\r\\n\\r\\n\"` отделяет заголовочную часть от тела, а регистронезависимая нормализация ключей заголовков соответствует спецификации HTTP. При парсинге из сети всегда ограничивайте максимальный размер буфера, чтобы избежать исчерпания памяти.",
     "examples": [
       {
         "kind": "var",
@@ -404,7 +404,7 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Offset-пагинация проста для небольших таблиц, но при большом `page` СУБД всё равно просматривает и отбрасывает `OFFSET` строк (деградация до O(N)) и может пропускать/дублировать записи при параллельной вставке. Для бесконечных лент лучше keyset-пагинация.",
     "examples": [
       {
         "kind": "var",
@@ -443,7 +443,7 @@
     "noteId": "К-105",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Паттерн Double Submit Cookie сравнивает CSRF-токен из заголовка и из cookie с помощью `hmac.compare_digest` (защита от атак по времени). Обычное `==` утекает по длительности сравнения префикса.",
     "examples": [
       {
         "kind": "call",
@@ -482,7 +482,7 @@
     "noteId": "К-065",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "TCP гарантирует упорядоченную доставку потока байтов (без сохранения границ сообщений `send`), поэтому на уровне протокола приложения всегда нужно явное кадрирование (например, длина сообщения или разделитель `\\r\\n`).",
     "examples": [
       {
         "kind": "call",
@@ -515,7 +515,7 @@
     "noteId": "К-065",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "UDP отправляет независимые датаграммы без установления соединения и гарантии доставки/порядка. Его выбирают для задач с низкой задержкой (DNS, стриминг, метрики), где потеря пакета предпочтительнее ожидания ретрансмиссии.",
     "examples": [
       {
         "kind": "legacy",
@@ -548,7 +548,7 @@
     "noteId": "К-080",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Сохранение `Idempotency-Key` вместе с хешем тела запроса защищает платёжную операцию от двойного списания при сетевых ретраях: повтор с тем же телом возвращает сохранённый ответ, а с другим телом – отклоняется как конфликт.",
     "examples": [
       {
         "kind": "call",
@@ -587,7 +587,7 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Keyset-пагинация (cursor) фильтрует записи по последнему увиденному ID (`id > cursor LIMIT N`) и работает за стабильное время по индексу даже на миллионных таблицах. Она также не дублирует и не пропускает элементы при добавлении новых строк.",
     "examples": [
       {
         "kind": "call",
@@ -632,7 +632,7 @@
     "noteId": "К-225",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Стандарт RFC 7807 (Problem Details) унифицирует JSON-формат ошибок API (`type`, `title`, `status`, `detail`, `instance`), упрощая обработку на клиентах и трассировку в логах. Не включайте в `detail` трассировки стека и внутренние SQL-запросы.",
     "examples": [
       {
         "kind": "var",
@@ -672,7 +672,7 @@
     "noteId": "К-107",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "Параметризованные запросы (`?` в SQLite, `%s`/`$1` в PostgreSQL) передают данные отдельно от текста SQL, полностью исключая SQL-инъекцию. Конкатенация или f-строки с пользовательским вводом в SQL недопустимы.",
     "examples": [
       {
         "kind": "call",
@@ -717,7 +717,7 @@
     "noteId": "К-073",
     "taskType": "build",
     "aspects": [],
-    "explanation": "",
+    "explanation": "WSGI Middleware оборачивает `app(environ, start_response)`, фиксируя `time.perf_counter()` до вызова и добавляя заголовок `X-Process-Time` внутри обёртки `start_response`. Монотонные часы (`perf_counter`) устойчивы к скачкам системного времени NTP.",
     "examples": [
       {
         "kind": "var",
