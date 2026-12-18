@@ -72,11 +72,16 @@ def main() -> int:
 
     files = [os.path.normpath(f.strip()) for f in res.stdout.splitlines() if f.strip()]
     has_node = shutil.which('node') is not None
+    app_parts_changed = False
 
     for f in files:
         if not os.path.isfile(f):
             continue
         if f.endswith('.js'):
+            # Части одного IIFE из standards/src/app/*.js проверяются целиком после склейки, а не по отдельности
+            if f.replace('\\', '/').startswith('standards/src/app/'):
+                app_parts_changed = True
+                continue
             if has_node:
                 c = subprocess.run(['node', '--check', f], capture_output=True, text=True)
                 if c.returncode != 0:
@@ -102,6 +107,18 @@ def main() -> int:
                 check_html_inline_scripts(f, label=f, require_non_empty=False)
             except Exception as e:
                 print(f'[HOOK ERROR] Ошибка в HTML {f}:\n{e}')
+                return 1
+
+    if app_parts_changed and has_node:
+        app_dir = os.path.join(_ROOT, 'standards', 'src', 'app')
+        if os.path.isdir(app_dir):
+            part_files = sorted(
+                os.path.join(app_dir, name) for name in os.listdir(app_dir) if name.endswith('.js')
+            )
+            combined = ''.join(open(pf, encoding='utf-8').read() for pf in part_files)
+            c_app = subprocess.run(['node', '--check'], input=combined, text=True, encoding='utf-8', capture_output=True)
+            if c_app.returncode != 0:
+                print(f'[HOOK ERROR] Ошибка синтаксиса JS в склеенном standards/src/app/*.js:\n{c_app.stderr}')
                 return 1
 
     # Защита педагогики активного микрообучения: при правках стандартов, академии или тестов валидируем конспекты, DOM и карточки
