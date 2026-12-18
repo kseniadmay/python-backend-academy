@@ -16432,9 +16432,11 @@ function openFloatingTheoryModal(opts){
   const toggleFullBtn = panel.querySelector('[data-ti-cheat-toggle-full]');
   if(toggleFullBtn){
     let expanded = false;
+    toggleFullBtn.setAttribute('data-expanded', '0');
     toggleFullBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       expanded = !expanded;
+      toggleFullBtn.setAttribute('data-expanded', expanded ? '1' : '0');
       const exEl = panel.querySelector('[data-ti-cheat-view="excerpt"]');
       const fullEl = panel.querySelector('[data-ti-cheat-view="full"]');
       const pillEl = panel.querySelector('.ide-note-excerpt-pill');
@@ -16631,13 +16633,20 @@ function openIdeNoteModal(noteId, taskId){
           tabButtons.forEach(b => b.classList.toggle('is-active', b === btn));
           if(key === 'primary'){
             refPanels.forEach(p => { p.style.display = 'none'; });
+            const toggleBtnEl = modalPanel.querySelector('[data-ti-cheat-toggle-full]');
+            const isFullExpanded = Boolean(toggleBtnEl && toggleBtnEl.getAttribute('data-expanded') === '1');
             primaryWrapEls.forEach(el => {
-              if(el.getAttribute('data-ti-cheat-view') === 'full') el.style.display = 'none';
+              const view = el.getAttribute('data-ti-cheat-view');
+              if(view === 'full') el.style.display = isFullExpanded ? '' : 'none';
+              else if(view === 'excerpt' || el.classList.contains('ide-note-excerpt-pill')) el.style.display = isFullExpanded ? 'none' : '';
               else el.style.display = '';
             });
             if(boostBtn){
               boostBtn.setAttribute('data-boost-note-cards', noteId);
               boostBtn.setAttribute('data-boost-task-id', taskId || '');
+              boostBtn.removeAttribute('data-boost-note-step');
+              boostBtn.disabled = false;
+              boostBtn.textContent = '🃏 Поднять 3 карточки в SRS';
             }
           } else {
             const idx = Number(key);
@@ -16651,6 +16660,9 @@ function openIdeNoteModal(noteId, taskId){
               if(boostBtn){
                 boostBtn.setAttribute('data-boost-note-cards', ref.noteId);
                 boostBtn.setAttribute('data-boost-task-id', '');
+                boostBtn.setAttribute('data-boost-note-step', String(Number.isInteger(ref.stepIndex) && ref.stepIndex >= 0 ? ref.stepIndex : 0));
+                boostBtn.disabled = false;
+                boostBtn.textContent = '🃏 Поднять 3 карточки в SRS';
               }
             }
           }
@@ -57552,7 +57564,9 @@ document.addEventListener('click', async function(e){
   if(boostBtn){
     const nid = boostBtn.getAttribute('data-boost-note-cards');
     const tid = parseInt(boostBtn.getAttribute('data-boost-task-id') || '0', 10) || 0;
-    const n = boostNoteCardsIntoSrsQueue(nid, tid);
+    const rawStep = boostBtn.getAttribute('data-boost-note-step');
+    const stepIdx = (rawStep !== null && rawStep !== '' && !isNaN(Number(rawStep))) ? parseInt(rawStep, 10) : undefined;
+    const n = boostNoteCardsIntoSrsQueue(nid, tid, stepIdx);
     boostBtn.textContent = n > 0 ? `✓ Поднято в очередь SRS (${n})` : '✓ Карточки уже в очереди SRS';
     boostBtn.disabled = true;
     if(typeof renderNav === 'function') renderNav();
