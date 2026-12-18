@@ -21476,6 +21476,13 @@
         "noteId": "К-125",
         "noteStepIndex": 4,
         "rescueTerm": "FROM → WHERE → GROUP BY → HAVING → SELECT"
+      },
+      {
+        "q": "<code>COUNT(*)</code> vs <code>COUNT(col)</code> vs <code>COUNT(DISTINCT col)</code>: в чём разница в учёте <code>NULL</code> и стоимости?",
+        "a": "<code>COUNT(*)</code> считает все строки группы (включая строки с <code>NULL</code>). <code>COUNT(col)</code> считает только строки, где <code>col IS NOT NULL</code>. <code>COUNT(DISTINCT col)</code> считает уникальные не-<code>NULL</code> значения, но требует дедупликации (дороже по памяти/сортировке).",
+        "rescueTerm": "COUNT(*) все строки, COUNT(col) без NULL",
+        "noteId": "К-125",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -22546,10 +22553,10 @@
       },
       {
         "q": "Какая команда удаляет все строки быстрее, чем <code>DELETE</code>?",
-        "a": "<code>TRUNCATE TABLE</code>.",
+        "a": "<code>TRUNCATE TABLE</code>: сбрасывает страницы данных без построчных триггеров и мёртвых кортежей MVCC, но берёт <code>ACCESS EXCLUSIVE LOCK</code> (в PostgreSQL откатывается через <code>ROLLBACK</code>).",
         "noteId": "К-128",
         "noteStepIndex": 4,
-        "rescueTerm": "TRUNCATE TABLE"
+        "rescueTerm": "TRUNCATE TABLE (без MVCC-хвоста)"
       },
       {
         "q": "Что выполнит <code>UPDATE employees SET salary = 95000 WHERE id = 42</code>?",
@@ -22662,6 +22669,13 @@
         "noteId": "К-128",
         "noteStepIndex": 3,
         "rescueTerm": "RETURNING *"
+      },
+      {
+        "q": "<code>DELETE</code> vs <code>TRUNCATE</code> vs <code>DROP</code> в PostgreSQL: MVCC, блокировки и можно ли откатить?",
+        "a": "<code>DELETE</code> (DML): по <code>WHERE</code>, запускает триггеры, оставляет мёртвые кортежи MVCC (нужен <code>VACUUM</code>). <code>TRUNCATE</code>: мгновенно очищает всю таблицу без триггеров <code>ON DELETE</code>, но берёт <code>ACCESS EXCLUSIVE LOCK</code>. <code>DROP</code>: удаляет структуру и данные. В PostgreSQL все три команды откатываются внутри транзакции (<code>ROLLBACK</code>).",
+        "rescueTerm": "DELETE MVCC, TRUNCATE lock, всё откатывается в PG",
+        "noteId": "К-128",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -23104,10 +23118,10 @@
       },
       {
         "q": "Как называется подзапрос SQL, который ссылается на значения из внешнего запроса?",
-        "a": "Коррелированным.",
+        "a": "Коррелированным: он ссылается на строку внешнего запроса и логически выполняется для каждой из них (если планировщик не развернёт его в semi/anti-join).",
         "noteId": "К-129",
         "noteStepIndex": 0,
-        "rescueTerm": "Коррелированным"
+        "rescueTerm": "Коррелированным (ссылка на внешний запрос)"
       },
       {
         "q": "Как во внешнем <code>WHERE</code> обратиться к столбцу <code>avg_sal</code>, вычисленному внутри подзапроса в <code>FROM</code>?",
@@ -23118,10 +23132,10 @@
       },
       {
         "q": "Что произойдёт, если подзапрос в <code>FROM</code> не имеет псевдонима?",
-        "a": "Ошибка синтаксиса.",
+        "a": "Ошибка синтаксиса: подзапрос в <code>FROM</code> (derived table) обязан иметь алиас (например, <code>AS sub</code>), чтобы к его столбцам можно было обращаться.",
         "noteId": "К-129",
         "noteStepIndex": 0,
-        "rescueTerm": "Ошибка синтаксиса"
+        "rescueTerm": "Ошибка синтаксиса (нужен алиас AS)"
       },
       {
         "q": "Как корреляция с внешним запросом влияет на производительность?",
@@ -23213,6 +23227,13 @@
         "noteId": "К-129",
         "noteStepIndex": 6,
         "rescueTerm": "выявление и отсечение дубликатов"
+      },
+      {
+        "q": "<code>NOT IN</code> vs <code>NOT EXISTS</code> vs <code>LEFT JOIN ... IS NULL</code>: что выбрать, если в подзапросе возможен <code>NULL</code>?",
+        "a": "<code>NOT IN</code> опасен: из-за трёхзначной логики SQL (<code>x &lt;&gt; NULL</code> → <code>UNKNOWN</code>) один <code>NULL</code> в подзапросе заставит весь запрос вернуть <strong>0 строк</strong>. Выбирайте <code>NOT EXISTS</code> (или <code>LEFT JOIN ... WHERE right.id IS NULL</code>) – они безопасны к <code>NULL</code> и хорошо оптимизируются в <em>Hash Anti Join</em>.",
+        "rescueTerm": "NOT EXISTS безопасен к NULL",
+        "noteId": "К-129",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -24621,10 +24642,10 @@
       },
       {
         "q": "На каком уровне гарантированно устраняется Phantom Read во всех СУБД?",
-        "a": "<code>SERIALIZABLE</code>.",
+        "a": "<code>SERIALIZABLE</code> (по стандарту SQL). Нюанс PostgreSQL: уже <code>REPEATABLE READ</code> предотвращает фантомы через MVCC-снимок, а при конфликте записи возвращает ошибку <code>40001</code>.",
         "noteId": "К-139",
         "noteStepIndex": 1,
-        "rescueTerm": "SERIALIZABLE"
+        "rescueTerm": "SERIALIZABLE (в PG фантомов нет с RR)"
       },
       {
         "q": "Что гарантирует <code>READ COMMITTED</code>?",
@@ -24700,6 +24721,13 @@
         "q": "Почему на уровне <code>READ COMMITTED</code> возникает аномалия <code>Lost Update</code>?",
         "a": "Два параллельных запроса читают одно и то же старое значение, считают новый остаток в Python и перезаписывают друг друга; изменение нужно делать атомарно.",
         "rescueTerm": "прочитал -> посчитал в Python -> перезаписал чужое",
+        "noteId": "К-139",
+        "noteStepIndex": 2
+      },
+      {
+        "q": "<code>READ COMMITTED</code> vs <code>REPEATABLE READ</code> vs <code>SERIALIZABLE</code> в PostgreSQL: когда возникает ошибка <code>40001</code> и как её обрабатывать?",
+        "a": "<code>READ COMMITTED</code> (default): новый MVCC-снимок на каждый запрос, <code>40001</code> нет. <code>REPEATABLE READ</code>: один снимок на транзакцию, фантомов нет; при конфликте одновременного обновления строки вторая транзакция получает <code>40001</code>. <code>SERIALIZABLE</code> (SSI): ловит и <em>write skew</em>, также бросает <code>40001</code>. Фикс – retry-цикл транзакции в приложении.",
+        "rescueTerm": "RR/Serializable в PG -> 40001 + retry",
         "noteId": "К-139",
         "noteStepIndex": 2
       }
