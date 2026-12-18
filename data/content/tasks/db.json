@@ -325,7 +325,7 @@
         "output": "1"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 46,
@@ -1683,7 +1683,7 @@
       "Декомпозиция: 1) Заполните его векторными лексемами из заголовка и текста через UPDATE articles SET tsv = to_tsvector('russian', title || ' ' || body);. 2) Ускорьте полнотекстовый поиск, создав GIN-индекс: CREATE INDEX idx_articles_tsv ON articles USING gin(tsv);.",
       "Контракт: итоговое значение должно быть доступно в `sql`; Выполните поиск с оператором @@ и функцией to_tsquery('russian', '...') в секции WHERE."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 1
   },
   {
     "id": 223,
@@ -1722,7 +1722,7 @@
       "Декомпозиция: 1) В цикле по pubsub.listen() отфильтруйте служебные события: обрабатывайте только словари, где message['type'] == 'message'. 2) В publish_message(channel, data) отправьте сообщение в канал вызовом r.publish(channel, data).",
       "Контракт: соблюдайте сигнатуру `start_subscriber()`, `publish_message(channel, data)`; проверьте точные имена ключей/полей: `r`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 1
   },
   {
     "id": 230,
@@ -1808,7 +1808,7 @@
       "Какой метод объекта `select(Author)` принимает опцию жадной загрузки, и чем `session.scalars(stmt)` удобнее `session.execute(stmt)`?",
       "Соберите `stmt = select(Author).where(Author.id >= min_id).options(selectinload(Author.books))` и верните `list(session.scalars(stmt).all())`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 6
   },
   {
     "id": 328,
@@ -2147,7 +2147,7 @@
       "Декомпозиция: 1) Перенесите region IN ('EU', 'US') и year = 2026 в WHERE. Тогда year больше не нужно тащить в GROUP BY. 2) В HAVING оставьте только COUNT(*) >= 2. Убедитесь, что индекс по (year, region) теперь используется в EXPLAIN QUERY PLAN.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 0
   },
   {
     "id": 507,
@@ -2712,7 +2712,7 @@
       "Декомпозиция: 1) Для подсчёта срезов за один проход используйте FILTER (WHERE status = ...) или SUM(CASE WHEN status = ... THEN 1 ELSE 0 END). 2) Не забудьте обернуть условную сумму paid_amount в COALESCE(..., 0.0), так как для дня без оплат SUM вернёт NULL.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 5
   },
   {
     "id": 522,
@@ -2823,7 +2823,7 @@
       "Декомпозиция: 1) Почему RANK() тоже не подходит? После двух лидеров (1, 1) следующий уровень получит ранг 3, пропустив 2. 2) Используйте DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) внутри CTE и отфильтруйте WHERE dr = 2.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 5
   },
   {
     "id": 525,
@@ -2860,7 +2860,7 @@
       "Декомпозиция: 1) Для скользящего среднего за 3 строки укажите рамку окна ROWS BETWEEN 2 PRECEDING AND CURRENT ROW. 2) Оберните AVG(...) в ROUND(..., 2).",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 5
   },
   {
     "id": 526,
@@ -3325,7 +3325,7 @@
       "Почему на колонке `orders.manager_id` нельзя ставить `NOT NULL`, если при удалении менеджера ссылка должна сбрасываться в `NULL`?",
       "Включите `PRAGMA foreign_keys = ON;` и задайте `ON DELETE RESTRICT` на `products.category_id`, `ON DELETE SET NULL` на `orders.manager_id` и `ON DELETE CASCADE` на `order_items.order_id`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 538,

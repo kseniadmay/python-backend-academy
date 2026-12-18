@@ -1,35 +1,19 @@
-# Handover Context — Python Backend Academy
+# Handover Context – Python Backend Academy
 
-**Дата:** 07.12.2026 | **Ветка:** `main` | **SW:** `academy-pwa-v234`  
-**Канон (Single Source of Truth, принцип DRY (Don't Repeat Yourself)):** [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md), [`DESIGN.md`](DESIGN.md), [`AGENTS.md`](AGENTS.md).
-
----
-
-## 1. Итоги последних сессий
-
-1. **Техсобес (`TECH_INTERVIEW_STAGES`, 6 этапов / 40 тем, `c5e4aa0`, `ba7e14f`):**
-   - Внедрён композиционный рендеринг `resolveTechTheorySteps` (`{ ref: 'К-...', steps, stripJvs }` + авторские шаги с кодом и консолью `# >>>`) и двусторонняя синхронизация `syncNoteIds` (`Техсобес → Академия`: зачёт `К-*`, `+15 XP` один раз, `skipNotesReview: true`; `Академия → Техсобес`: тихий бейдж без автопокраски бусины).
-   - Обновлены все 40 конспектов в публичном слое (`standards/standards.html` / `academy.html`) и в приватном `data/private/personal_profile.json` (100 уникальных `К-*`, 0 утечек компании).
-
-2. **HR-скрининг (`HR_NOTES`, 5 этапов / 11 тем):**
-   - `renderHrNotesTabHTML` переведён на пошаговый Book Mode через `resolveTechTheorySteps`, инкрементальную догрузку `[data-hr-note-chunk-more]` (Zero-Lag Mobile), сохранение позиции `state.hrNoteChunkPos` и порядок этапов (`getHrNotesOrderedList`).
-   - Выделена общая DRY-функция `syncInterviewNoteIdsToAcademy` и добавлена `propagateHrNoteReadToAcademy` (`+15 XP` один раз, `syncedFrom: 'hr_screening', skipNotesReview: true`) + тихий бейдж `✓ База пройдена на Пути · адаптировано под скрининг`.
-   - `applyPrivateProfile` бережно наследует `syncNoteIds`, `steps` и расширенные `noteIds` этапов.
-   - Расширены `hr-note-1..hr-note-9` и добавлены `hr-note-10` (HTTP/REST/CORS, Этап 4) и `hr-note-11` (Docker/Redis/.env/CI/CD/pytest/Git, Этап 5) в обоих слоях: медиана слов выросла с 225 до 945–983, привязано 44 уникальных `К-*`, закрыты 84 карточки, 6 задач и 22 вопроса, 0 строк кода > 46 символов, 0 упоминаний компании в публичном слое.
-   - `academy.html` побайтово синхронизирован со `standards/standards.html`, `sw.js` обновлён до `academy-pwa-v234`.
+**Дата:** 18.12.2026 | **Ветка:** `main`
+**Принцип:** **DRY (Don't Repeat Yourself)** – все регламенты архитектуры, дизайна и контента зафиксированы в [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md), [`DESIGN.md`](DESIGN.md) и [`AGENTS.md`](AGENTS.md) без дублирования здесь.
 
 ---
 
-## 2. Актуальные файлы и ограничения
+## Текущее состояние
 
-- `standards/standards.html` и `academy.html` — движок Book Mode и синхронизации + 40 тем техсобеса и 11 конспектов HR.
-- `sw.js` — `CACHE_NAME = 'academy-pwa-v234'`.
-- `data/private/personal_profile.json` *(в `.gitignore`, обновлён локально — требуется ручной перенос на сервер)*.
-- Предпочтения: единый формат `steps` с `К-*`, запрет названий компаний в отслеживаемых файлах и коммитах, HTML-стенд перед визуальными правками, мораторий на автотесты во время дизайн-полировки, согласие перед коммитом.
+1. **Замкнутый контур прямых шпаргалок (`noteId + noteStepIndex`) закрыт по всем 4 эшелонам:**
+   - Добавлен постоянный аудитор [`scripts/audit_cheatsheets.py`](scripts/audit_cheatsheets.py).
+   - **Карточки SRS (6 032 шт.):** `0 OOB`, `0` API-сдвигов `noteStepIndex`, `0 Split`, `0 GAP` во всех 4 эшелонах (`97.5%` точных совпадений).
+   - **Задачи Zen IDE (1 063 шт.):** `0 OOB`, `0` сбитых шагов, `0` прикладных `LINK_GAP`, `0` прикладных `LOCAL_GAP`, `0 NEVER_TAUGHT` (`100%` решаемы без гуглинга, `82.6%` прямо в целевом конспекте).
+   - Синхронно обновлены `data/content/notes.json`, `data/content/cards.json`, `data/content/tasks/*.json`, `data/content/tasks/tasks_bundle.js`, `knowledge_base/**/📚 Конспекты/К-*.md`, `standards/standards.html` и `academy.html`.
+   - Актуализированы пороги в `tests/test_notes_paragraph_focus.js` под 6 032 карточки и 5 998 `rescueTerm`.
 
----
-
-## 3. Следующие шаги
-
-1. Перенести обновлённый `data/private/personal_profile.json` на удалённый сервер и визуально проверить обновлённые конспекты HR и техсобеса в браузере/PWA.
-2. *(При необходимости)* Приведение остальных экранов (`#/`, Змейка `#/path`, внутренние экраны `#/mock`, `#/map`) к канону «Кристалл» и финальный прогон `python verify_all.py` по команде пользователя.
+2. **Верификация:**
+   - `scripts/audit_cheatsheets.py`, `scripts/audit_tasks_vs_notes.py`, `scripts/audit_content_acceptance.py --tier all` (0 Red Flags).
+   - `tests/test_notes_atomicity.js`, `tests/test_notes_paragraph_focus.js`, `tests/test_cards_char_layout_guard.js`, `tests/test_cards_inline_code_consistency.js`, `tests/test_mobile_perf_guard.js`, `tests/test_dry_architecture.js` – 100% PASSED.

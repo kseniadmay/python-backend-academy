@@ -1575,7 +1575,7 @@
       "Декомпозиция: 1) В методе to_json(self) миксина SerializableMixin сериализуйте словарь self.__dict__ через json.dumps. 2) В классовом методе from_json(cls, json_str) распарсите строку через json.loads и верните cls(**data).",
       "Контракт: реализуйте класс `SerializableMixin` с методами `to_json`, `from_json`; Унаследуйте User(SerializableMixin) и протестируйте цикл сериализации/десериализации."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 252,
@@ -2799,7 +2799,7 @@
       "Декомпозиция: 1) Как создать объект блокировки self._lock = threading.Lock() в конструкторе счётчика? 2) Как обернуть операцию self.value += 1 в контекстный менеджер with self._lock:?",
       "Контракт: соблюдайте сигнатуру `worker()`; Убедитесь, что при завершении работы всех потоков итоговое значение счётчика строго равно числу итераций."
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 2
   },
   {
     "id": 289,
@@ -2941,7 +2941,7 @@
       "Декомпозиция: 1) Как в функции producer() отправлять элементы в очередь через q.put(item) и передать сигнал завершения None? 2) Как в consumer() читать элементы через q.get() и завершать цикл при получении None?",
       "Контракт: соблюдайте сигнатуру `producer()`, `consumer()`; Как запустить producer и consumer в двух потоках t1 и t2 и дождаться их завершения через join()?."
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 3
   },
   {
     "id": 294,
@@ -3020,7 +3020,7 @@
         "output": "'2'"
       }
     ],
-    "noteStepIndex": 8
+    "noteStepIndex": 9
   },
   {
     "id": 296,
@@ -4418,7 +4418,7 @@
       "Декомпозиция: 1) Как создать пул потоков через with ThreadPoolExecutor(max_workers=3) as executor? 2) Как применить метод executor.map(fetch, urls) для параллельной загрузки списка URL?",
       "Контракт: соблюдайте сигнатуру `fetch(url)`; Как преобразовать полученный генератор результатов в итоговый список?."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 5
   },
   {
     "id": 339,
@@ -4809,7 +4809,7 @@
       "Декомпозиция: 1) Что нужно указать в __slots__ класса-наследника AuditRecord, чтобы не допустить неявного создания словаря __dict__? 2) Какой специальный служебный слот требуется добавить в CacheRecord для поддержки механизма слабых ссылок weakref.ref?",
       "Контракт: реализуйте класс `BaseRecord` с методами ; Реализуйте инициализатор __init__(self, record_id) в BaseRecord, сохраняющий переданное значение."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 4
   },
   {
     "id": 361,
@@ -5067,7 +5067,7 @@
         "output": "logging.INFO"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 3
   },
   {
     "id": 373,
@@ -7498,7 +7498,7 @@
       "Почему без `@functools.wraps(fn)` декорированная функция получает `__name__ == 'wrapper'` и теряет docstring?",
       "Импортируйте `wraps` из `functools`, оберните обе функции `wrapper` в `@wraps(fn)`, верните результаты через `return` и поставьте `@add_prefix` над `@uppercase`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 1
   },
   {
     "id": 724,
@@ -7550,7 +7550,7 @@
       "Декомпозиция: 1) Когда его вызывают со скобками (`@limit_calls(limit=2)`), `_func` остаётся `None`, и нужно вернуть функцию `decorator`. 2) Внутри `decorator(fn)` используйте `nonlocal calls` и `@wraps(fn)` на `wrapper(*args, **kwargs)`.",
       "Контракт: соблюдайте сигнатуру `limit_calls(_func)`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 1
   },
   {
     "id": 725,
@@ -8294,7 +8294,7 @@
       "Декомпозиция: 1) В `open_all_lifo` создайте `with ExitStack() as stack:` и регистрируйте каждый ресурс через `stack.enter_context(...)`. 2) При выходе из `with ExitStack()` стек автоматически закроет все контексты в порядке LIFO.",
       "Контракт: соблюдайте сигнатуру `managed_resource(name, log)`, `open_all_lifo(names, log) -> list[str]`; функция обязана быть генератором (`yield`)."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 4
   },
   {
     "id": 736,
@@ -9289,7 +9289,7 @@
       "Декомпозиция: 1) Используйте `__set_name__(self, owner, name)` (PEP 487), чтобы узнать имя атрибута в классе. 2) Читайте и пишите данные напрямую в `instance.__dict__[self.name]` (почему не через `setattr`? Чтобы не зациклить `__set__`).",
       "Контракт: реализуйте класс `PositiveInt` с методами `__init__`, `__get__`, `__set__`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 4
   },
   {
     "id": 755,
@@ -9334,7 +9334,7 @@
       "Декомпозиция: 1) Вычислите value = self.fn(instance), запишите в instance.__dict__[self.name] и верните value.",
       "Контракт: реализуйте класс `LazyAttr` с методами `__init__`, `__set_name__`, `__get__`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 2067,
@@ -9386,7 +9386,7 @@
       "Декомпозиция: 1) В __set__ сохраняйте str(value).strip().upper() через setattr(instance, self.storage, ...).",
       "Контракт: реализуйте класс `StrictTag` с методами `__set_name__`, `__get__`, `__set__`; проверьте точные имена ключей/полей: `tag`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 4
   },
   {
     "id": 756,
@@ -9647,7 +9647,7 @@
       "Декомпозиция: 1) Создайте `class CombinedMeta(MetaA, ABCMeta): pass` и укажите `metaclass=CombinedMeta` в `SmartEntity`. 2) Для `SimpleRegistry` используйте `__init_subclass__`, который не создаёт собственного метакласса и не конфликтует с `ABC`.",
       "Контракт: реализуйте класс `MetaA` с методами `__new__`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 4
   },
   {
     "id": 762,
@@ -9777,7 +9777,7 @@
       "Декомпозиция: 1) Ограничьте типовую переменную через `TypeVar('T', bound=Identifiable)`. 2) В `save()` проверьте `isinstance(item, Identifiable)` и киньте `TypeError`, если объект не удовлетворяет протоколу.",
       "Контракт: реализуйте класс `Identifiable` с методами `get_key`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 765,
@@ -10110,7 +10110,7 @@
       "Декомпозиция: 1) Замените BaseException на Exception, чтобы не перехватывать KeyboardInterrupt и SystemExit. 2) В блоке except ValueError сохраните исключение в переменную и пробросьте новое через конструкцию from.",
       "Контракт: соблюдайте сигнатуру `parse_port(raw)`, `classify_error(fn)`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 773,
@@ -10785,7 +10785,7 @@
       "Декомпозиция: 1) Для двух разных счетов упорядочьте их по id(src) < id(dst) перед входом в with lock. 2) Проверку src.balance < amount делайте уже внутри обеих захваченных блокировок.",
       "Контракт: соблюдайте сигнатуру `transfer(src, dst, amount)`."
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 2
   },
   {
     "id": 786,
@@ -10828,7 +10828,7 @@
       "Декомпозиция: разбейте «Выбор модели конкурентности: asyncio, ThreadPoolExecutor или ProcessPoolExecutor» на подготовку данных, основную обработку и формирование итогового значения.",
       "Контракт: соблюдайте сигнатуру `choose_executor(kind, is_async_driver)`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 5
   },
   {
     "id": 2070,
@@ -11175,7 +11175,7 @@
       "Декомпозиция: 1) Переопределите метод find_class(self, module, name) в RestrictedUnpickler. 2) Пропускайте только module == \"builtins\" и name in SAFE_BUILTINS; иначе поднимайте UnpicklingError.",
       "Контракт: соблюдайте сигнатуру `safe_json_loads(raw, max_depth, max_items)`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 5
   },
   {
     "id": 794,
