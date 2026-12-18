@@ -23,11 +23,11 @@
 
 ### Основные функции
 
-- **Практика в Zen IDE**: 1069 задач с автотестами и наводящими подсказками  
+- **Практика в Zen IDE**: 1069 задач с автотестами, наводящими подсказками и `noteRefs` (10 междисциплинарных многопараграфных вкладок шпаргалок с SRS-подъёмом только реально открытых вкладок)  
 _Реализация:_ Brython в браузере или локальный FastAPI-раннер (`CodeRunnerService`)
 
 - **Конспекты и теория**: 246 структурированных конспектов (1239 атомарных шагов, 100% покрытие карточками) по 8 модулям курса (49 юнитов, 134 навыка, 4 эшелона готовности)  
-_Реализация:_ исходники в Markdown (`knowledge_base/`), сборка в SPA через `scripts/assemble_academy.py`
+_Реализация:_ исходники в Markdown (`knowledge_base/`) и модульный SSOT `standards/src/` (9 файлов в `app/`, 9 в `data/`, 9 в `styles/`, `template.html`, `head.js`, `tail.js`), сборка через `scripts/assemble_standards.py` и `scripts/build.py`
 
 - **Интервальное повторение**: 295 колод и 6116 карточек (6367 публичных) с графиком повторения прочитанных конспектов  
 _Реализация:_ алгоритмы SuperMemo-2 / FSRS и сохранение прогресса на клиенте и сервере
@@ -153,7 +153,7 @@ python verify_all.py --quick
 # Архитектурный тест соответствия принципу DRY
 node tests/test_dry_architecture.js
 
-# Замкнутость контура (100% покрытие, 0 пустых шагов), атомарность и инлайн-код карточек
+# Замкнутость контура (100% покрытие, 0 пустых шагов, 10 noteRefs), атомарность и инлайн-код карточек
 node tests/test_closed_loop_coverage.js
 node tests/test_notes_atomicity.js
 node tests/test_cards_inline_code_consistency.js
@@ -171,7 +171,12 @@ python scripts/build.py
 └─────────┬─────────┘      └──────────┬───────────┘
           │                           │
           └─────────────┬─────────────┘
-                        ▼ scripts/assemble_academy.py
+                        ▼ scripts/assemble_standards.py
+┌─────────────────────────────────────────────────┐
+│        МОДУЛЬНЫЙ SSOT (standards/src/)          │
+│  app/ (9) + data/ (9) + styles/ (9) + template  │
+└───────────────────────┬─────────────────────────┘
+                        ▼ standards.html -> academy.html
 ┌─────────────────────────────────────────────────┐
 │             ВЕБ-ЯДРО ПЛАТФОРМЫ (PWA)            │
 │  academy.html + index.html + sw.js + Brython    │
@@ -188,7 +193,7 @@ python scripts/build.py
 
 - `academy.html` / `frontend/` – клиентское SPA, стили, логика обучения и локальное исполнение кода в Brython
 - `knowledge_base/` и `data/content/` – исходные Markdown-конспекты, колоды карточек и 1069 задач
-- `scripts/assemble_academy.py` – сборщик контента в единый автономный бандл и эталон
+- `standards/src/` – модульный SSOT интерфейса (`app/` 9, `data/` 9, `styles/` 9, `template.html`, `head.js`, `tail.js`), собираемый через `scripts/assemble_standards.py` в `standards/standards.html` → `academy.html`
 - `backend/` – сервер на FastAPI для выдачи контента, синхронизации прогресса и локального запуска кода
 
 ## Структура проекта
@@ -209,8 +214,9 @@ python-backend-academy/
 ├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6116 карточек)
 ├── data/                     # Контент курса (content/) и файлы синхронизации
 ├── frontend/                 # Модульный JS/CSS и собранные ассеты (dist/)
-├── scripts/                  # Скрипты сборки (build.py, assemble_academy.py) и проверки
-├── standards/                # Канонический эталон вёрстки (standards.html)
+├── scripts/                  # Скрипты сборки (build.py, assemble_standards.py) и проверки
+├── standards/                # Канонический эталон (standards.html) и модульный SSOT
+│   └── src/                  # app/ (9), data/ (9), styles/ (9), template.html, head/tail
 ├── tests/                    # Тесты БД, конкурентности и JS-регрессии
 ├── deploy/                   # Конфигурации systemd для развёртывания
 ├── docs/                     # Архитектурные спецификации
