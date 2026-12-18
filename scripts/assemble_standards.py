@@ -59,10 +59,19 @@ def assemble(root_dir: Path | None = None) -> Tuple[bool, str, int]:
         chunk = _read_utf8_raw(data_dir / filename)
         app_js = app_js.replace(marker, chunk, 1)
 
+    css_parts_dir = src_dir / "styles"
+    if css_parts_dir.is_dir():
+        css_part_files = sorted(p for p in css_parts_dir.iterdir() if p.is_file() and p.suffix == ".css")
+        if not css_part_files:
+            raise RuntimeError(f"Папка {css_parts_dir} пуста – нет *.css частей styles.css")
+        styles_css = "".join(_read_utf8_raw(p) for p in css_part_files)
+    else:
+        styles_css = _read_utf8_raw(src_dir / "styles.css")
+
     html = _read_utf8_raw(tpl_path)
     replacements = [
         ("/* @INJECT:HEAD_JS */", _read_utf8_raw(src_dir / "head.js")),
-        ("/* @INJECT:STYLES */", _read_utf8_raw(src_dir / "styles.css")),
+        ("/* @INJECT:STYLES */", styles_css),
         ("/* @INJECT:APP_JS */", app_js),
         ("/* @INJECT:TAIL_JS */", _read_utf8_raw(src_dir / "tail.js")),
     ]
