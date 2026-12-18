@@ -24,7 +24,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 
 # Ratchet-потолки для standards/standards.html (исторический хвост может только уменьшаться)
-MAX_LEGACY_ONLY_LIGHT = 111
+MAX_LEGACY_ONLY_LIGHT = 21
 MAX_LEGACY_ONLY_NOT_DARK = 111
 MAX_LEGACY_NON_NONE_BACKDROP = 222
 MAX_LEGACY_SCALE_HITS = 162
