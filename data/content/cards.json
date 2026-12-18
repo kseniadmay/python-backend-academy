@@ -18859,10 +18859,10 @@
       },
       {
         "q": "Какой тип скользящего окна (фиксированный или динамический) используется в алгоритме поиска longest unique substring?",
-        "a": "Переменного размера.",
+        "a": "Переменного (динамического) размера: <code>right</code> расширяет окно, а <code>while</code> сдвигает <code>left</code>. Несмотря на вложенный цикл, оба указателя двигаются только вперёд → <code>O(n)</code>.",
         "noteId": "К-112",
         "noteStepIndex": 4,
-        "rescueTerm": "Переменного размера"
+        "rescueTerm": "динамическое окно, амортизированно O(n)"
       },
       {
         "q": "Какие три типичные задачи решаются с помощью метода двух указателей?",
@@ -19003,6 +19003,13 @@
         "noteId": "К-112",
         "noteStepIndex": 6,
         "rescueTerm": "prefix sums + hashmap"
+      },
+      {
+        "q": "<code>Sliding Window</code> vs <code>Prefix Sum + Hash Map</code> для задач на сумму подмассива: когда что выбрать?",
+        "a": "<code>Sliding Window</code> (<span class=\"math-formula\">O(n)</span> время, <span class=\"math-formula\">O(1)</span> память) работает <strong>только</strong> при монотонности (неотрицательных числах). Если в массиве есть отрицательные числа (или нули ломают сужение), берите <code>Prefix Sum + Hash Map</code> (<code>seen = {0: 1}</code>, <span class=\"math-formula\">O(n)</span> время и <span class=\"math-formula\">O(n)</span> память).",
+        "rescueTerm": "отрицательные -> Prefix Sum + dict",
+        "noteId": "К-112",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -19727,6 +19734,13 @@
         "rescueTerm": "Min-Heap фиксированного размера K",
         "noteId": "К-116",
         "noteStepIndex": 4
+      },
+      {
+        "q": "<code>heapq</code> (Top-K) vs полная сортировка <code>sorted()</code>: когда куча выигрывает и как сделать max-heap?",
+        "a": "Для поиска Top-K из <span class=\"math-formula\">n</span> элементов при <span class=\"math-formula\">k ≪ n</span>: куча размера <span class=\"math-formula\">k</span> (или <code>heapq.nlargest</code>) работает за <span class=\"math-formula\">O(n log k)</span> и <span class=\"math-formula\">O(k)</span> памяти против <span class=\"math-formula\">O(n log n)</span> и <span class=\"math-formula\">O(n)</span> у <code>sorted()</code>. Поскольку <code>heapq</code> – min-heap, для max-heap хранят отрицательные ключи (<code>-x</code>).",
+        "rescueTerm": "Top-K: O(n log k), max-heap через -x",
+        "noteId": "К-116",
+        "noteStepIndex": 0
       }
     ]
   },
@@ -19743,10 +19757,10 @@
       },
       {
         "q": "Какова амортизированная временная сложность поиска, вставки и удаления в хэш-таблице в среднем случае?",
-        "a": "<code>O(1)</code>.",
+        "a": "<code>O(1)</code> в среднем (амортизированно). В худшем случае при массовых коллизиях хэшей поиск деградирует до <code>O(n)</code>.",
         "noteId": "К-117",
         "noteStepIndex": 0,
-        "rescueTerm": "O(1)"
+        "rescueTerm": "O(1) в среднем, O(n) при коллизиях"
       },
       {
         "q": "Какова временная сложность поиска в хэш-таблице в худшем случае и когда она возникает?",
@@ -19929,6 +19943,13 @@
         "noteId": "К-117",
         "noteStepIndex": 1,
         "rescueTerm": "плотному массиву dk_entries"
+      },
+      {
+        "q": "<code>Chaining</code> vs <code>Open Addressing</code> в хэш-таблицах (и что использует <code>dict</code> в CPython 3.7+)?",
+        "a": "<code>Chaining</code> (метод цепочек) хранит список элементов в каждом бакете (проще при высоком load factor, но лишние указатели). <code>Open Addressing</code> (открытая адресация) хранит элементы прямо в массиве через пробинг (дружелюбнее к кэшу CPU). CPython 3.7+ <code>dict</code> использует компактную открытую адресацию (<code>indices</code> + <code>entries</code>), сохраняя порядок вставки.",
+        "rescueTerm": "CPython dict: open addressing + порядок вставки",
+        "noteId": "К-117",
+        "noteStepIndex": 0
       }
     ]
   },
@@ -20266,10 +20287,10 @@
       },
       {
         "q": "Что выполняет роль стека в рекурсивном DFS?",
-        "a": "Стек вызовов (call stack).",
+        "a": "Стек вызовов (call stack): на глубоком графе (&gt;1000 узлов) упрётся в <code>RecursionError</code> – тогда переходят на итеративный DFS с явным списком-стеком.",
         "noteId": "К-119",
         "noteStepIndex": 3,
-        "rescueTerm": "Стек вызовов (call stack)"
+        "rescueTerm": "call stack (риск RecursionError >1000)"
       },
       {
         "q": "Какой метод двусторонней очереди <code>collections.deque</code> используется для извлечения вершины при обходе графа в ширину (BFS)?",
@@ -20510,10 +20531,10 @@
       },
       {
         "q": "Какое обязательное условие должно выполняться для входных данных при бинарном поиске?",
-        "a": "Массив отсортирован.",
+        "a": "Массив отсортирован либо пространство ответов <em>монотонно</em> (<code>False, ..., False, True, ..., True</code>) – тогда работает бинарный поиск по ответу.",
         "noteId": "К-120",
         "noteStepIndex": 0,
-        "rescueTerm": "Массив отсортирован"
+        "rescueTerm": "отсортирован или монотонен"
       },
       {
         "q": "Как корректно вычисляется центральный индекс <code>mid</code> при бинарном поиске в отсортированном массиве?",
@@ -20521,6 +20542,13 @@
         "noteId": "К-120",
         "noteStepIndex": 1,
         "rescueTerm": "left + (right - left) // 2"
+      },
+      {
+        "q": "<code>while left &lt;= right</code> vs <code>while left &lt; right</code> и <code>bisect_left</code> vs <code>bisect_right</code>: в чём разница?",
+        "a": "<code>left &lt;= right</code> ищет точное значение на закрытом интервале (сдвиги <code>mid ± 1</code>). <code>left &lt; right</code> ищет границу перехода <code>F→T</code> (<code>right = mid</code>, выход при <code>left == right</code>). <code>bisect_left</code> возвращает первый индекс <code>&gt;= x</code>, а <code>bisect_right</code> – первый индекс <code>&gt; x</code>.",
+        "rescueTerm": "bisect_left >= x, bisect_right > x",
+        "noteId": "К-120",
+        "noteStepIndex": 0
       }
     ]
   },
