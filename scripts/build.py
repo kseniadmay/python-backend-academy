@@ -23,6 +23,7 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from sync_etalons import sync_canonical_etalons
+from assemble_standards import assemble as assemble_standards_html
 
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 logger = logging.getLogger('builder')
@@ -97,6 +98,9 @@ def step_sync_etalons() -> bool:
     """[3/4] Синхронизация рабочего SPA из канонического эталона через единый модуль sync_etalons"""
     logger.info('[3/4] Синхронизация рабочего SPA из канонического эталона...')
     try:
+        assembled_ok, assembled_sha, _ = assemble_standards_html(_ROOT)
+        if assembled_ok:
+            logger.info(f'  ✓ Собран standards/standards.html из standards/src/ (SHA-256: {assembled_sha})')
         is_identical, digest, _ = sync_canonical_etalons(_ROOT)
     except FileNotFoundError:
         logger.error('  ❌ Канонический эталон standards/standards.html не найден')

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-theme="dark">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="color-scheme" content="light dark">
+
+<meta name="google" content="notranslate">
+
+<title>Academy — Python Backend</title>
+
+<script>/* @INJECT:HEAD_JS */</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=optional">
+
+<style>/* @INJECT:STYLES */</style>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#0d1016" media="(prefers-color-scheme: dark)">
+
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+
+<meta name="theme-color" content="#0d1016">
+
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<link rel="apple-touch-icon" href="icon.svg">
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/brython/3.13.0/brython.min.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/brython/3.13.0/brython_stdlib.js"></script>
+
+</head>
+
+<body>
+
+<div id="ambient-orb-burgundy" class="ambient-orb ambient-orb--burgundy" aria-hidden="true"></div>
+
+<div id="ambient-orb-emerald" class="ambient-orb ambient-orb--emerald" aria-hidden="true"></div>
+
+<div id="app">
+
+  <aside class="sidebar" id="main-sidebar">
+
+    <!-- Brand Header -->
+    <div class="brand-box-unified" style="display:block;cursor:default;user-select:none;">
+      <div class="brand-row-unified" style="margin-bottom:0;align-items:center;">
+        <div class="brand-left" style="display:flex;align-items:center;gap:10px;">
+          <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
+            <circle cx="18" cy="6" r="2.2" fill="currentColor"/>
+            <circle cx="12" cy="18" r="2.2" fill="currentColor"/>
+            <path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div>
+            <div class="brand-title">Academy</div>
+            <div class="brand-sub" style="margin-bottom:0;">Python Backend</div>
+          </div>
+        </div>
+        <span class="level-tag-unified" id="sidebar-level-badge" style="display:none;" aria-hidden="true">Junior 1</span>
+      </div>
+    </div>
+
+    <!-- Single Dominant CTA: Laser Hero-Action Card -->
+    <div id="sidebar-hero-action-container"></div>
+
+    <!-- Approved 2 Semantic Nav Groups (0 Duplicates) -->
+    <nav id="nav-desktop">
+      <a href="#/path" class="navlink" data-route="/path"></a>
+      <a href="#/srs" class="navlink" data-route="/srs"></a>
+      <a href="#/practice" class="navlink" data-route="/practice"></a>
+      <a href="#/" class="navlink" data-route="/"></a>
+    </nav>
+
+    <!-- Harmonic 1-Row HUD Deck Footer -->
+    <div class="sidebar-foot" id="main-sidebar-foot">
+      <div class="sidebar-hud-deck" id="sidebar-hud-capsule">
+        <button class="sidebar-hud-search-btn" id="sidebar-quick-search-btn" data-open-quick-search="" type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
+          <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Поиск...</span>
+        </button>
+        <button class="theme-pill-toggle" id="theme-toggle-d" role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
+          <span class="theme-pill-track">
+            <span class="theme-pill-icon theme-pill-sun" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></span>
+            <span class="theme-pill-icon theme-pill-moon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></span>
+            <span class="theme-pill-thumb" aria-hidden="true"></span>
+          </span>
+        </button>
+        <button class="icon-btn-compact sidebar-settings-btn btn-ghost" data-open-settings-modal="" type="button" title="Настройки" aria-label="Настройки"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="cooldown-pill sidebar-deck-cell optics-dazzling-triumph" id="sidebar-cooldown-pill" style="cursor:default;opacity:1;">
+          <span id="sidebar-cooldown-label"><span class="dazzling-gold-text">✨ 100%</span></span>
+          <div class="glass-hud-tooltip">
+            <div class="tooltip-tag">Белое каление (1350°C)</div>
+            <div class="tooltip-body"></div>
+          </div>
+        </div>
+      </div>
+      <button class="link-quiet" id="reset-btn-d" style="display:none;" aria-hidden="true">Сбросить прогресс</button>
+      <span id="streak-num-d" style="display:none;" aria-hidden="true">0</span>
+    </div>
+
+  </aside>
+
+  <div class="shell">
+
+    <header class="topbar">
+      <div class="topbar-brand-group">
+        <button type="button" class="topbar-menu-btn" data-open-mobile-drawer="" title="Открыть меню платформы" aria-label="Открыть меню платформы"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="15.5" y2="7"/><line x1="4" y1="12" x2="11.5" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+        <div class="brand" style="font-size:1.02rem;cursor:default;user-select:none;"><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4"/></svg>Academy</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="topbar-pomo-pill mobile-topbar-pomo" id="topbar-pomo-pill-el" data-pomo-toggle="" title="Запустить Pomodoro-фокус (15 мин)" aria-label="Запустить Pomodoro-фокус (15 мин)">
+          <span class="pomo-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:currentColor;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg></span> <span id="topbar-pomo-time">15:00</span>
+        </button>
+        <span id="streak-num-m" style="display:none;" aria-hidden="true">0</span>
+        <button id="theme-toggle-m" style="display:none;" aria-hidden="true"></button>
+      </div>
+    </header>
+
+    <main id="view-root"></main>
+
+    <nav class="tabbar">
+
+      <a href="#/" class="tabbar__item" data-route="/"></a>
+
+      <a href="#/map" class="tabbar__item" data-route="/map"></a>
+
+      <a href="#/sandbox" class="tabbar__item" data-route="/sandbox"></a>
+
+    </nav>
+
+  </div>
+
+</div>
+
+<script>/* @INJECT:APP_JS */</script>
+
+<!-- === CANONICAL ACADEMY SNOW START === -->
+<canvas id="academy-snow-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95;transition:opacity .35s ease;"></canvas>
+<script>/* @INJECT:TAIL_JS */</script>
+<!-- === CANONICAL ACADEMY SNOW END === -->
+
+</body>
+
+</html>
+

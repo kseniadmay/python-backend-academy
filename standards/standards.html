@@ -50260,7 +50260,34 @@ html[data-theme="light"] .ti-cheat-float {
       line-height: 1.54 !important;
     }
   }
-
+/* === Мульти-вкладки дополнительных параграфов (noteRefs) === */
+.ide-note-ref-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ide-note-ref-tab {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-soft, #b8c0cc);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ide-note-ref-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink, #f1f5f9);
+}
+.ide-note-ref-tab.is-active {
+  background: rgba(124, 92, 255, 0.18);
+  border-color: rgba(124, 92, 255, 0.55);
+  color: var(--ink, #ffffff);
+}
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -66259,10 +66286,12 @@ function recordTaskSrsReview(taskId, opts){
       try {
         syncNoteSrsFromTaskFailure(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '', outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
       } catch(_e){}
+      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
     } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
       try {
         healNoteSrsFromTaskSuccess(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '' });
       } catch(_e){}
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
     }
     if(touched){
       state.updatedAt = Date.now();
@@ -66338,10 +66367,12 @@ function recordTaskSrsReview(taskId, opts){
       try {
         syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
       } catch(_e){}
+      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
     } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
       try {
         healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
       } catch(_e){}
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
     }
   }
   state.updatedAt = Date.now();
@@ -66965,6 +66996,25 @@ function openIdeNoteModal(noteId, taskId){
     </div>
   `;
 
+  const validNoteRefs = (tObj && Array.isArray(tObj.noteRefs))
+    ? tObj.noteRefs.filter(r => r && r.noteId && typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[r.noteId] && Array.isArray(ALL_NOTES_COMBINED[r.noteId].steps) && ALL_NOTES_COMBINED[r.noteId].steps[r.stepIndex])
+    : [];
+
+  let refTabsHtml = '';
+  if(validNoteRefs.length > 0){
+    const tabBtns = [`<button type="button" class="ide-note-ref-tab is-active" data-note-ref-tab="primary">1. Основной (${escapeHtmlStr(noteId)})</button>`];
+    validNoteRefs.forEach((r, idx) => {
+      const lbl = r.label || (ALL_NOTES_COMBINED[r.noteId].title || r.noteId);
+      tabBtns.push(`<button type="button" class="ide-note-ref-tab" data-note-ref-tab="${idx}">${idx + 2}. ${escapeHtmlStr(lbl)}</button>`);
+    });
+    const refPanels = validNoteRefs.map((r, idx) => {
+      const rn = ALL_NOTES_COMBINED[r.noteId];
+      const rs = rn.steps[r.stepIndex];
+      return `<div class="ide-note-ref-panel" data-note-ref-panel="${idx}" style="display:none;"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rs, decorateFn)}</div></div>`;
+    }).join('');
+    refTabsHtml = `<div class="ide-note-ref-tabs" role="tablist">${tabBtns.join('')}</div>${refPanels}`;
+  }
+
   openFloatingTheoryModal({
     kicker: allSteps.length > 1 ? `Конспект темы · Параграф ${focusStepIdx + 1} из ${allSteps.length}` : 'Конспект темы',
     title: noteObj.title || 'Конспект',
@@ -66974,9 +67024,51 @@ function openIdeNoteModal(noteId, taskId){
     excerptPillText: 'Нужный параграф для решения',
     expandLabel: 'Показать весь конспект',
     collapseLabel: 'Свернуть до нужного параграфа',
-    headerExtraHtml: srsBoostBannerHTML,
+    headerExtraHtml: refTabsHtml + srsBoostBannerHTML,
     focusStepSelector: '#ide-note-modal-focus-step'
   });
+
+  if(validNoteRefs.length > 0){
+    const modalPanel = document.querySelector('#ti-cheat-backdrop .ti-cheat-float');
+    if(modalPanel){
+      const tabButtons = modalPanel.querySelectorAll('[data-note-ref-tab]');
+      const refPanels = modalPanel.querySelectorAll('[data-note-ref-panel]');
+      const primaryWrapEls = modalPanel.querySelectorAll('.ide-note-excerpt-pill:not(.ide-note-ref-panel .ide-note-excerpt-pill), [data-ti-cheat-view="excerpt"], [data-ti-cheat-view="full"], [data-ti-cheat-toggle-full]');
+      const boostBtn = modalPanel.querySelector('[data-boost-note-cards]');
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const key = btn.getAttribute('data-note-ref-tab');
+          tabButtons.forEach(b => b.classList.toggle('is-active', b === btn));
+          if(key === 'primary'){
+            refPanels.forEach(p => { p.style.display = 'none'; });
+            primaryWrapEls.forEach(el => {
+              if(el.getAttribute('data-ti-cheat-view') === 'full') el.style.display = 'none';
+              else el.style.display = '';
+            });
+            if(boostBtn){
+              boostBtn.setAttribute('data-boost-note-cards', noteId);
+              boostBtn.setAttribute('data-boost-task-id', taskId || '');
+            }
+          } else {
+            const idx = Number(key);
+            primaryWrapEls.forEach(el => { el.style.display = 'none'; });
+            refPanels.forEach(p => {
+              p.style.display = (Number(p.getAttribute('data-note-ref-panel')) === idx) ? '' : 'none';
+            });
+            const ref = validNoteRefs[idx];
+            if(ref){
+              _recordOpenedNoteRef(taskId, ref.noteId, ref.stepIndex);
+              if(boostBtn){
+                boostBtn.setAttribute('data-boost-note-cards', ref.noteId);
+                boostBtn.setAttribute('data-boost-task-id', '');
+              }
+            }
+          }
+        });
+      });
+    }
+  }
 }
 window.openIdeNoteModal = openIdeNoteModal;
 
@@ -66987,19 +67079,20 @@ function closeIdeNoteModal(){
 }
 window.closeIdeNoteModal = closeIdeNoteModal;
 
-function boostNoteCardsIntoSrsQueue(noteId, taskId){
+function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx){
   ensureExtendedState();
   const today = dateIsoKey();
   const nowTs = Date.now();
-  const tObj = (typeof _resolveTaskObjectById === 'function')
+  const hasOverride = (typeof overrideStepIdx === 'number' && Number.isInteger(overrideStepIdx) && overrideStepIdx >= 0);
+  const tObj = hasOverride ? null : ((typeof _resolveTaskObjectById === 'function')
     ? _resolveTaskObjectById(taskId)
-    : (taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID ? IDE_TASKS_BY_ID[Number(taskId)] : null);
-  const targetNoteId = (tObj && tObj.noteId && typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[tObj.noteId])
+    : (taskId && typeof IDE_TASKS_BY_ID !== 'undefined' && IDE_TASKS_BY_ID ? IDE_TASKS_BY_ID[Number(taskId)] : null));
+  const targetNoteId = (!hasOverride && tObj && tObj.noteId && typeof ALL_NOTES_COMBINED !== 'undefined' && ALL_NOTES_COMBINED[tObj.noteId])
     ? tObj.noteId
     : String(noteId || '');
-  const targetStepIdx = (tObj && Number.isInteger(tObj.noteStepIndex) && tObj.noteStepIndex >= 0)
-    ? tObj.noteStepIndex
-    : -1;
+  const targetStepIdx = hasOverride
+    ? overrideStepIdx
+    : ((tObj && Number.isInteger(tObj.noteStepIndex) && tObj.noteStepIndex >= 0) ? tObj.noteStepIndex : -1);
 
   // 1. Точный отбор карточек по SSOT: сначала строго этого параграфа, затем резерв того же конспекта
   const exactStepKeys = [];
@@ -67050,6 +67143,37 @@ function boostNoteCardsIntoSrsQueue(noteId, taskId){
   return boosted;
 }
 window.boostNoteCardsIntoSrsQueue = boostNoteCardsIntoSrsQueue;
+
+function _recordOpenedNoteRef(taskId, noteId, stepIdx){
+  if(!taskId || !noteId) return;
+  const store = window._ideOpenedNoteRefs || (window._ideOpenedNoteRefs = {});
+  const key = String(taskId);
+  if(!store[key]) store[key] = new Set();
+  store[key].add(String(noteId) + ':' + (Number.isInteger(stepIdx) ? stepIdx : 0));
+}
+function _boostPeekedNoteRefsForTask(taskId, clearAfter){
+  const store = window._ideOpenedNoteRefs;
+  if(!store || !taskId) return 0;
+  const key = String(taskId);
+  const set = store[key];
+  if(!set || !set.size) return 0;
+  let total = 0;
+  set.forEach((entry) => {
+    const idx = entry.lastIndexOf(':');
+    if(idx <= 0) return;
+    const nid = entry.slice(0, idx);
+    const si = Number(entry.slice(idx + 1));
+    try { total += boostNoteCardsIntoSrsQueue(nid, null, Number.isInteger(si) && si >= 0 ? si : 0); } catch(_e){}
+  });
+  if(clearAfter) delete store[key];
+  return total;
+}
+function _clearOpenedNoteRefsForTask(taskId){
+  if(window._ideOpenedNoteRefs && taskId){
+    delete window._ideOpenedNoteRefs[String(taskId)];
+  }
+}
+
 
 function _loadPracticeReviewTaskAt(queue, idx, domain){
   const list = Array.isArray(queue) ? queue : [];

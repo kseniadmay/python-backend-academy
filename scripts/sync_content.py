@@ -128,7 +128,14 @@ def main() -> int:
                             changes += 1
                 return changes
 
-            html_text, _ = _replace_js_json_block(html_text, m_name, '{', _update_mastery)
+            src_data_file = ROOT_DIR / 'standards' / 'src' / 'data' / f'{m_name.lower()}.js'
+            if src_data_file.is_file():
+                d_text = src_data_file.read_bytes().decode('utf-8')
+                d_text, d_chg = _replace_js_json_block(d_text, m_name, '{', _update_mastery)
+                if d_chg:
+                    src_data_file.write_bytes(d_text.encode('utf-8'))
+            else:
+                html_text, _ = _replace_js_json_block(html_text, m_name, '{', _update_mastery)
 
     if args.all_tasks or task_ids:
         def _update_tasks(ide_arr: list[dict[str, Any]]) -> int:
@@ -150,7 +157,11 @@ def main() -> int:
 
         html_text, _ = _replace_js_json_block(html_text, 'IDE_TASKS', '[', _update_tasks)
 
-    aca.STANDARDS_HTML.write_text(html_text, encoding='utf-8')
+    if (ROOT_DIR / 'standards' / 'src' / 'template.html').is_file():
+        from assemble_standards import assemble as assemble_standards_html
+        assemble_standards_html(ROOT_DIR)
+    else:
+        aca.STANDARDS_HTML.write_text(html_text, encoding='utf-8')
     shutil.copyfile(aca.STANDARDS_HTML, ACADEMY_HTML)
     assert aca.STANDARDS_HTML.read_bytes() == ACADEMY_HTML.read_bytes(), 'Ошибка побайтовой синхронизации academy.html!'
 
