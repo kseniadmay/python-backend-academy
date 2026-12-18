@@ -1342,7 +1342,7 @@
     "tests": "assert 'sql' in globals() and isinstance(sql, str), 'Переменная sql должна быть строкой'\ns_low = sql.lower()\nassert 'events' in s_low, 'Таблица должна называться events'\nassert 'uuid' in s_low, 'Идентификатор должен иметь тип UUID'\nassert 'gen_random_uuid' in s_low, 'Для генерации UUID используйте функцию gen_random_uuid()'\nassert 'primary key' in s_low, 'Столбец id обязан быть объявлен как PRIMARY KEY'\nassert 'created_at' in s_low, 'Таблица должна содержать столбец created_at'\n",
     "code": "sql = '''\nCREATE TABLE events (\n    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    event_type TEXT NOT NULL,\n    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP\n);\n'''\n",
     "skillId": "5.3.2",
-    "noteId": "К-136",
+    "noteId": "К-135",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -1366,7 +1366,7 @@
       "Декомпозиция: 1) Какое ограничение целостности объявляет id главным уникальным идентификатором записи? 2) Как задать значение по умолчанию для created_at через CURRENT_TIMESTAMP или now()?",
       "Контракт: итоговое значение должно быть доступно в `sql`; Сохраните DDL в строковую переменную sql."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 0
   },
   {
     "id": 196,
@@ -2221,7 +2221,7 @@
       "Куда нужно поместить условие по дате правой таблицы, чтобы к товару подклеивались только продажи за 2026 год?",
       "Соедините `products p` с `order_items oi` по `oi.product_id = p.id AND oi.sold_at >= '2026-01-01'`, а в `WHERE` проверьте `p.is_active = 1 AND oi.id IS NULL`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 3
   },
   {
     "id": 509,
@@ -2377,7 +2377,7 @@
       "Каким синтаксисом `ALTER TABLE` переименовать колонку и добавить новую колонку?",
       "Выполните три команды: `ALTER TABLE orders RENAME COLUMN title TO description;`, `ALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD';` и `CREATE INDEX idx_orders_user_id ON orders(user_id);`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 3
   },
   {
     "id": 513,
@@ -2674,7 +2674,7 @@
       "Декомпозиция: 1) В исходном коде COUNT(rating) и COUNT(*) перепутаны местами. 2) Чтобы AVG учитывал строки с NULL как нули в знаменателе, оберните аргумент в COALESCE(rating, 0).",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 3
   },
   {
     "id": 521,
@@ -3009,7 +3009,7 @@
       "Декомпозиция: 1) Выровняйте типы и количество столбцов: total_cents / 100.0 даст REAL, а во второй ветке добавьте NULL AS coupon. 2) В самом конце после UNION укажите общий ORDER BY amount_rub DESC, id ASC LIMIT 3.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 5
   },
   {
     "id": 530,
@@ -3325,7 +3325,7 @@
       "Почему на колонке `orders.manager_id` нельзя ставить `NOT NULL`, если при удалении менеджера ссылка должна сбрасываться в `NULL`?",
       "Включите `PRAGMA foreign_keys = ON;` и задайте `ON DELETE RESTRICT` на `products.category_id`, `ON DELETE SET NULL` на `orders.manager_id` и `ON DELETE CASCADE` на `order_items.order_id`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 2
   },
   {
     "id": 538,

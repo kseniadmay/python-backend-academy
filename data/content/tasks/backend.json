@@ -202,7 +202,7 @@
     "tests": "import ast as _ast\nassert \"ReportGenerator\" in globals() and isinstance(ReportGenerator, type), \"Класс ReportGenerator должен быть определён\"\n_cl_def_ReportGenerator = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ReportGenerator\"]\nassert _cl_def_ReportGenerator and not (len(_cl_def_ReportGenerator[0].body) == 1 and isinstance(_cl_def_ReportGenerator[0].body[0], _ast.Pass)), \"Реализуйте тело класса ReportGenerator (сейчас там только pass)\"\nassert hasattr(ReportGenerator, \"generate_csv\"), \"В классе ReportGenerator должен быть метод/свойство generate_csv\"\n_cl_nodes_ReportGenerator_generate_csv = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ReportGenerator\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"generate_csv\"]\nassert _cl_nodes_ReportGenerator_generate_csv and not (len(_cl_nodes_ReportGenerator_generate_csv[0].body) == 1 and isinstance(_cl_nodes_ReportGenerator_generate_csv[0].body[0], _ast.Pass)), \"Реализуйте метод ReportGenerator.generate_csv()\"\nassert \"ReportStorage\" in globals() and isinstance(ReportStorage, type), \"Класс ReportStorage должен быть определён\"\n_cl_def_ReportStorage = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ReportStorage\"]\nassert _cl_def_ReportStorage and not (len(_cl_def_ReportStorage[0].body) == 1 and isinstance(_cl_def_ReportStorage[0].body[0], _ast.Pass)), \"Реализуйте тело класса ReportStorage (сейчас там только pass)\"\nassert hasattr(ReportStorage, \"save_to_file\"), \"В классе ReportStorage должен быть метод/свойство save_to_file\"\n_cl_nodes_ReportStorage_save_to_file = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ReportStorage\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"save_to_file\"]\nassert _cl_nodes_ReportStorage_save_to_file and not (len(_cl_nodes_ReportStorage_save_to_file[0].body) == 1 and isinstance(_cl_nodes_ReportStorage_save_to_file[0].body[0], _ast.Pass)), \"Реализуйте метод ReportStorage.save_to_file()\"",
     "code": "# Разделите генерацию отчета и его сохранение в файл\nclass ReportGenerator:\n    def generate_csv(self, data: list) -> str:\n        return \"\\n\".join([\",\".join(map(str, row)) for row in data])\n\nclass ReportStorage:\n    def save_to_file(self, content: str, filename: str):\n        with open(filename, 'w', encoding='utf-8') as f:\n            f.write(content)",
     "skillId": "3.8.1",
-    "noteId": "К-233",
+    "noteId": "К-156",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -226,7 +226,7 @@
       "Какой контекстный менеджер и режим открытия файла стоит использовать в ReportStorage.save_to_file, чтобы безопасно записать UTF-8 текст?",
       "Убедитесь, что ReportGenerator ничего не пишет на диск, а ReportStorage не занимается форматированием данных."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 1
   },
   {
     "id": 41,
@@ -619,7 +619,7 @@
       "Какое исключение обязан выбросить resolve(key), если запрошенный сервис не был зарегистрирован?",
       "Как отличить фабричную функцию от готового экземпляра (callable) и какой аргумент передать фабрике, чтобы она могла резолвить вложенные зависимости?"
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 100,
@@ -2978,7 +2978,7 @@
       "Оберни всю обработку после `next(lifespan_gen)` во внешний `try ... finally` (где `finally` завершает `lifespan_gen`), вызов `handler()` – во внутренний `try ... finally` с `reversed(middlewares)`, а каждую фоновую задачу – в отдельный `try ... except Exception as exc`.",
       "Проверь, что при ошибке внутри одной из `bg_tasks` её текст (`str(exc)`) попадает в `bg_errors`, следующая фоновая задача продолжает работу, а `response` возвращается без падения."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 1
   },
   {
     "id": 918,
@@ -3188,7 +3188,7 @@
       "Декомпозиция: 1) В register_blueprint объединяйте url_prefix + path и сохраняйте ссылку на локальные хуки блюпринта вместе с обработчиком. 2) В create_app создавайте новый FlaskApp и новый Blueprint на каждый вызов фабрики.",
       "Контракт: соблюдайте сигнатуру `create_app(config) -> FlaskApp`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 923,
@@ -5786,7 +5786,7 @@
       "Декомпозиция: 1) Если счётчик >= limit, возвращайте status=429 и Retry-After.",
       "Контракт: реализуйте класс `FixedWindowLimiter` с методами `__init__`, `check`; проверьте точные имена ключей/полей: `allowed`, `status`, `headers`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 1
   },
   {
     "id": 2009,
