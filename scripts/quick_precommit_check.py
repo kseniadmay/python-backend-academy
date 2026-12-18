@@ -250,6 +250,30 @@ def main() -> int:
             if c_vis.stdout.strip():
                 print(c_vis.stdout.strip())
 
+    loop_changed = any(
+        'data/content/notes.json' in f.replace('\\', '/')
+        or 'data/content/cards.json' in f.replace('\\', '/')
+        or 'data/content/tasks/' in f.replace('\\', '/')
+        or 'test_closed_loop_coverage' in f
+        or 'quick_precommit_check' in f
+        for f in files
+    )
+    if loop_changed:
+        loop_test = os.path.join(_ROOT, 'tests', 'test_closed_loop_coverage.js')
+        if os.path.isfile(loop_test):
+            c_loop = subprocess.run(
+                ['node', loop_test],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            if c_loop.returncode != 0:
+                print(f'[HOOK ERROR] Сбой проверки замкнутости контура и покрытия:\n{c_loop.stderr or c_loop.stdout}')
+                return 1
+            if c_loop.stdout.strip():
+                print(c_loop.stdout.strip())
+
     print('✓ [Pre-Commit] Синтаксическая проверка пройдена (JS, Python, JSON, HTML inline в норме).')
     return 0
 
