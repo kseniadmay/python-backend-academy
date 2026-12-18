@@ -31537,10 +31537,10 @@
       },
       {
         "q": "Какая инструкция Dockerfile задаёт переменные окружения, доступные и при сборке образа, и при запуске контейнера?",
-        "a": "<code>ENV</code>.",
+        "a": "<code>ENV</code>: остаётся в образе и доступна при запуске контейнера. В отличие от неё <code>ARG</code> живёт только на этапе <code>docker build</code> (секреты не храните ни в одной из них).",
         "noteId": "К-182",
         "noteStepIndex": 1,
-        "rescueTerm": "ENV"
+        "rescueTerm": "ENV живёт в runtime, ARG только в build"
       },
       {
         "q": "Какая инструкция Dockerfile предпочтительнее для копирования локальных файлов: <code>ADD</code> или <code>COPY</code>?",
@@ -31604,6 +31604,13 @@
         "noteId": "К-182",
         "noteStepIndex": 1,
         "rescueTerm": "Минимальная сборка"
+      },
+      {
+        "q": "<code>COPY</code> vs <code>ADD</code> и <code>ARG</code> vs <code>ENV</code> в Dockerfile: что предпочесть и где риск утечки секретов?",
+        "a": "Для локальных файлов используйте явный <code>COPY</code> (<code>ADD</code> неявно распаковывает <code>.tar.*</code> и качает URL). <code>ARG</code> доступна только при <code>docker build</code>, а <code>ENV</code> – и в runtime контейнера. Секреты нельзя передавать ни в <code>ARG</code>, ни в <code>ENV</code> (видны в слоях/<code>docker history</code>) – берите <code>RUN --mount=type=secret</code>.",
+        "rescueTerm": "COPY явный; секреты не в ARG/ENV",
+        "noteId": "К-182",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -33831,10 +33838,10 @@
       },
       {
         "q": "Какой тип монтирования в Docker НЕ сохраняет данные на диске?",
-        "a": "tmpfs.",
+        "a": "<code>tmpfs</code> (хранится только в RAM хоста, только Linux): подходит для временных секретов и кэша; исчезает при остановке контейнера.",
         "noteId": "К-190",
         "noteStepIndex": 0,
-        "rescueTerm": "tmpfs"
+        "rescueTerm": "tmpfs (только в RAM)"
       },
       {
         "q": "Кто управляет хранением данных и жизненным циклом Named Volumes в контейнеризации (в отличие от Bind Mounts, где путь на хосте задаёт пользователь)?",
@@ -33910,6 +33917,13 @@
         "q": "Какие данные сохраняются после пересоздания контейнера: в R/W-слое, в <code>tmpfs</code> или в <code>Named Volume</code>?",
         "a": "Только в <code>Named Volume</code>: R/W-слой удаляется вместе с контейнером, а <code>tmpfs</code> живёт лишь в оперативной памяти до остановки.",
         "rescueTerm": "сохраняется только Named Volume",
+        "noteId": "К-190",
+        "noteStepIndex": 3
+      },
+      {
+        "q": "<code>docker compose down</code> vs <code>docker compose down -v</code>: чем опасен флаг <code>-v</code>?",
+        "a": "Обычный <code>docker compose down</code> останавливает и удаляет контейнеры и сеть, но <strong>сохраняет</strong> именованные тома (<code>Named Volumes</code>, например, данные PostgreSQL). Флаг <code>-v</code> дополнительно <strong>удаляет все тома</strong> – база данных будет полностью стёрта.",
+        "rescueTerm": "down -v удаляет Named Volumes",
         "noteId": "К-190",
         "noteStepIndex": 3
       }
@@ -34716,10 +34730,10 @@
       },
       {
         "q": "Как добавить право на выполнение файлу <code>script.sh</code>, не затрагивая остальные права?",
-        "a": "<code>chmod +x script.sh</code>.",
+        "a": "<code>chmod +x script.sh</code> (символьная запись). В восьмеричном виде для скриптов обычно используют <code>755</code> (<code>rwxr-xr-x</code>), а не опасный <code>777</code>.",
         "noteId": "К-198",
         "noteStepIndex": 1,
-        "rescueTerm": "chmod +x script.sh"
+        "rescueTerm": "chmod +x (или 755)"
       },
       {
         "q": "Какая команда выводит список файлов и директорий в текущем каталоге?",
@@ -34755,6 +34769,13 @@
         "rescueTerm": "единое дерево от корня / вместо букв дисков",
         "noteId": "К-198",
         "noteStepIndex": 0
+      },
+      {
+        "q": "<code>chmod 755</code> vs <code>644</code> vs <code>600</code> vs <code>777</code> в Linux: где что применять и что делает бит <code>x</code> у папки?",
+        "a": "<code>755</code> (<code>rwxr-xr-x</code>) – исполняемые скрипты и каталоги; <code>644</code> (<code>rw-r--r--</code>) – обычные файлы/конфиги; <code>600</code> (<code>rw-------</code>) – SSH-ключи и секретные <code>.env</code>; <code>777</code> – опасный анти-паттерн (запись открыта всем). Для директории бит <code>x</code> даёт право входа (<code>cd</code>) и доступа к файлам по имени.",
+        "rescueTerm": "755 скрипты, 644 файлы, 600 ключи",
+        "noteId": "К-198",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -35085,10 +35106,10 @@
       },
       {
         "q": "Как просмотреть информацию о процессе с конкретным PID?",
-        "a": "<code>ps -p &lt;PID&gt;</code>.",
+        "a": "<code>ps -p &lt;PID&gt;</code> (флаг <code>-fp &lt;PID&gt;</code> дополнительно покажет полную команду, PPID и владельца; для всех процессов – <code>ps -ef</code>).",
         "noteId": "К-200",
         "noteStepIndex": 1,
-        "rescueTerm": "ps -p <PID>"
+        "rescueTerm": "ps -p <PID> (или ps -fp)"
       },
       {
         "q": "Какая команда в терминале Linux (Bash) показывает список фоновых задач текущей сессии?",
@@ -35166,6 +35187,13 @@
         "noteId": "К-200",
         "noteStepIndex": 0,
         "rescueTerm": "SIGKILL (9)"
+      },
+      {
+        "q": "<code>docker stop</code> vs <code>docker kill</code> (и роль <code>SIGHUP</code>): как происходит Graceful Shutdown в контейнере?",
+        "a": "<code>docker stop</code> шлёт <code>SIGTERM (15)</code>, ждёт таймаут (по умолчанию 10 с) для корректного закрытия соединений и, если PID 1 ещё жив, добивает через <code>SIGKILL (9)</code> (код <code>137</code>). <code>docker kill</code> сразу шлёт <code>SIGKILL</code> (риск потери данных). <code>SIGHUP (1)</code> обычно перечитывает конфиг без остановки.",
+        "rescueTerm": "stop: SIGTERM -> 10s -> SIGKILL (137)",
+        "noteId": "К-200",
+        "noteStepIndex": 2
       }
     ]
   },
