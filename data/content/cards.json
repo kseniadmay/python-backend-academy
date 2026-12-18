@@ -17855,6 +17855,13 @@
         "noteId": "К-105",
         "noteStepIndex": 4,
         "rescueTerm": "XSS-атакам"
+      },
+      {
+        "q": "<code>CORS</code> vs защита от <code>CSRF</code>: почему настроенный CORS не заменяет CSRF-токен и серверную авторизацию?",
+        "a": "<code>CORS</code> лишь управляет тем, какие кросс-сайтовые ответы разрешит читать <em>браузер</em> (запросы из <code>curl</code> или Postman его полностью игнорируют). <code>CSRF</code> бьёт по автоотправке cookie браузером. От CSRF защищают <code>SameSite=Lax</code> или <code>Strict</code>, случайный CSRF-токен и проверка <code>Origin</code>.",
+        "rescueTerm": "CORS не авторизация, CSRF лечится SameSite + токеном",
+        "noteId": "К-105",
+        "noteStepIndex": 0
       }
     ]
   },
@@ -17973,6 +17980,13 @@
         "noteId": "К-107",
         "noteStepIndex": 2,
         "rescueTerm": "%s"
+      },
+      {
+        "q": "Параметризация <code>%s</code> vs белый список (<em>allowlist</em>) в SQL: где какой механизм обязателен против SQLi?",
+        "a": "Параметризация (<code>execute(sql, [val])</code>) обязательна для всех <strong>данных</strong> (значений в <code>WHERE</code>, <code>INSERT</code>, <code>UPDATE</code>): драйвер передаёт их отдельно от SQL-кода. Для <strong>идентификаторов</strong> (имён таблиц, колонок в <code>ORDER BY</code>, <code>ASC</code>/<code>DESC</code>) плейсхолдеры не работают – проверяйте их строго по белому списку в Python.",
+        "rescueTerm": "данные -> %s, ORDER BY/таблицы -> allowlist",
+        "noteId": "К-107",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -35503,10 +35517,10 @@
       },
       {
         "q": "Какое значение параметра <code>scope</code> в <code>pytest</code> создаёт фикстуру один раз на весь запуск тестов?",
-        "a": "<code>session</code>.",
+        "a": "<code>session</code>: экономит время на тяжёлых ресурсах (например, <code>engine</code> БД), но опасна утечкой состояния между тестами – для мутируемых данных берите <code>function</code>.",
         "noteId": "К-223",
         "noteStepIndex": 3,
-        "rescueTerm": "session"
+        "rescueTerm": "session (быстро, но риск утечки состояния)"
       },
       {
         "q": "Что такое <code>conftest.py</code>?",
@@ -35517,10 +35531,10 @@
       },
       {
         "q": "В какой момент жизненного цикла фикстуры <code>pytest</code> выполняется тело самого теста?",
-        "a": "В момент <code>yield</code>.",
+        "a": "В момент <code>yield</code>: код до него выполняет setup, а код после – teardown, который гарантированно сработает даже при падении теста.",
         "noteId": "К-223",
         "noteStepIndex": 2,
-        "rescueTerm": "yield"
+        "rescueTerm": "в момент yield (teardown как finally)"
       },
       {
         "q": "Какой декоратор используется для создания фикстуры в <code>pytest</code>?",
@@ -35531,10 +35545,10 @@
       },
       {
         "q": "Какой атрибут объекта <code>Mock</code> из <code>unittest.mock</code> используется для задания возвращаемого значения?",
-        "a": "<code>return_value</code>.",
+        "a": "<code>return_value</code> (для исключений или серии значений используют <code>side_effect</code>, а для проверки сигнатуры – <code>autospec=True</code>).",
         "noteId": "К-223",
         "noteStepIndex": 5,
-        "rescueTerm": "return_value"
+        "rescueTerm": "return_value (ошибки через side_effect)"
       },
       {
         "q": "Как называется механизм подготовки и очистки окружения в <code>pytest</code>?",
@@ -35601,10 +35615,10 @@
       },
       {
         "q": "Как часто создаётся фикстура <code>pytest</code> с параметром <code>scope='function'</code>?",
-        "a": "Для каждого теста отдельно.",
+        "a": "Для каждого теста отдельно (scope по умолчанию): гарантирует полную изоляцию и отсутствие взаимного загрязнения состояния.",
         "noteId": "К-223",
         "noteStepIndex": 3,
-        "rescueTerm": "Для каждого теста отдельно"
+        "rescueTerm": "для каждого теста (изоляция)"
       },
       {
         "q": "Какое ключевое слово Python разделяет фазы подготовки (setup) и очистки (teardown) в фикстуре <code>pytest</code>?",
@@ -35654,6 +35668,13 @@
         "rescueTerm": "подсвечивает невыполненные тестами строки и ветки",
         "noteId": "К-209",
         "noteStepIndex": 0
+      },
+      {
+        "q": "<code>@pytest.fixture(scope='function')</code> vs <code>scope='session'</code>: в чём компромисс скорости и изоляции?",
+        "a": "<code>function</code> (default) пересоздаёт ресурс для каждого теста – максимум изоляции без взаимных наводок. <code>session</code> создаёт ресурс один раз на весь прогон (экономит время на <code>engine</code> БД), но опасна утечкой мутируемого состояния. Идеальная связка: <code>engine</code> в <code>session</code>, транзакция с <code>rollback()</code> в <code>function</code>.",
+        "rescueTerm": "function=изоляция, session=скорость",
+        "noteId": "К-223",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -41451,6 +41472,13 @@
         "noteId": "К-223",
         "noteStepIndex": 3,
         "rescueTerm": "caplog"
+      },
+      {
+        "q": "<code>monkeypatch</code> vs <code>unittest.mock.patch(..., autospec=True)</code>: когда какой инструмент выбрать в <code>pytest</code>?",
+        "a": "<code>monkeypatch</code> удобен для подмены env-переменных (<code>setenv</code>), атрибутов и ключей словарей с автоматическим откатом после теста. <code>mock.patch(..., autospec=True)</code> берите, когда нужно проверить факт и аргументы вызова (<code>assert_called_once_with</code>), задать <code>side_effect</code> и защититься от расхождения сигнатуры.",
+        "rescueTerm": "monkeypatch для env/attr, patch+autospec для проверок",
+        "noteId": "К-207",
+        "noteStepIndex": 1
       }
     ]
   },
