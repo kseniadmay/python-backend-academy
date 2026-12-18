@@ -14891,10 +14891,10 @@
       },
       {
         "q": "Что в Django рекомендуется использовать вместо сигналов для сложной бизнес-логики?",
-        "a": "Явные вызовы сервисных функций.",
+        "a": "Явные вызовы сервисных функций: они видны в стеке и тестах, не срабатывают скрыто и не обходятся молча через <code>QuerySet.update()</code> или <code>bulk_create()</code>.",
         "noteId": "К-081",
         "noteStepIndex": 3,
-        "rescueTerm": "Явные вызовы сервисных функций"
+        "rescueTerm": "явные сервисы (видны в стеке)"
       },
       {
         "q": "Какое условие в обработчике сигнала <code>post_save</code> в Django позволяет выполнять код только при первом создании объекта?",
@@ -14905,10 +14905,10 @@
       },
       {
         "q": "В каком файле приложения Django рекомендуется подключать обработчики сигналов?",
-        "a": "<code>apps.py</code>.",
+        "a": "<code>apps.py</code> в методе <code>AppConfig.ready()</code>: гарантирует однократный импорт обработчиков при старте Django (защита от дублей – <code>dispatch_uid</code>).",
         "noteId": "К-081",
         "noteStepIndex": 1,
-        "rescueTerm": "apps.py"
+        "rescueTerm": "apps.py (AppConfig.ready)"
       },
       {
         "q": "В какой момент срабатывает сигнал <code>post_save</code> в Django?",
@@ -15056,6 +15056,13 @@
         "noteId": "К-081",
         "noteStepIndex": 1,
         "rescueTerm": "post_delete"
+      },
+      {
+        "q": "<code>post_save</code> сигнал vs явный сервисный вызов + <code>transaction.on_commit()</code>: почему критическую логику выносят из сигналов?",
+        "a": "Сигналы выполняются синхронно в том же потоке и скрывают поток управления, а <code>QuerySet.update()</code>, <code>bulk_create()</code> и <code>bulk_update()</code> их <strong>полностью обходят</strong>. Для надёжных побочных эффектов (особенно запуска Celery) используйте явный сервис + <code>transaction.on_commit()</code>, чтобы воркер не поймал <code>DoesNotExist</code> до <code>COMMIT</code>.",
+        "rescueTerm": "update/bulk обходят сигналы; on_commit для Celery",
+        "noteId": "К-081",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -15508,6 +15515,13 @@
         "noteId": "К-088",
         "noteStepIndex": 1,
         "rescueTerm": "включает пользователей без заказов"
+      },
+      {
+        "q": "<code>.only()</code> / <code>.defer()</code> vs <code>.values()</code> / <code>.values_list()</code> в Django ORM: что выбрать и где скрывается N+1?",
+        "a": "<code>.only()</code>/<code>.defer()</code> возвращают полноценные объекты модели, но при обращении к отложенному полю в цикле делают отдельный <code>SELECT</code> на каждую строку (скрытый N+1). <code>.values()</code>/<code>.values_list(flat=True)</code> возвращают лёгкие <code>dict</code>/кортежи без ORM-инстансов и без риска дозапросов, но без методов модели.",
+        "rescueTerm": "only=модели (риск N+1), values=dict",
+        "noteId": "К-088",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -36867,10 +36881,10 @@
       },
       {
         "q": "Какой параметр в Celery ограничивает максимальное количество повторных попыток выполнения упавшей задачи?",
-        "a": "<code>max_retries</code>.",
+        "a": "<code>max_retries</code>: задаётся в <code>@shared_task(autoretry_for=..., retry_backoff=True, max_retries=5)</code>; при исчерпании попыток задача переходит в <code>FAILURE</code>.",
         "noteId": "К-215",
         "noteStepIndex": 1,
-        "rescueTerm": "max_retries"
+        "rescueTerm": "max_retries (autoretry + backoff)"
       },
       {
         "q": "Как инструмент мониторинга Flower получает данные о задачах в Celery?",
@@ -37000,10 +37014,10 @@
       },
       {
         "q": "Какая настройка в settings.py указывает Celery адрес подключения к брокеру сообщений?",
-        "a": "<code>CELERY_BROKER_URL</code>.",
+        "a": "<code>CELERY_BROKER_URL</code> (транспорт очереди: Redis/RabbitMQ). Отдельно задаётся <code>CELERY_RESULT_BACKEND</code>, если нужно хранить статусы и результаты задач.",
         "noteId": "К-215",
         "noteStepIndex": 0,
-        "rescueTerm": "CELERY_BROKER_URL"
+        "rescueTerm": "CELERY_BROKER_URL (транспорт)"
       },
       {
         "q": "Что означает флаг <code>-l info</code> при запуске Celery?",
@@ -37144,6 +37158,13 @@
         "noteId": "К-215",
         "noteStepIndex": 1,
         "rescueTerm": "TimeoutError"
+      },
+      {
+        "q": "<code>acks_late=True</code> vs <code>acks_late=False</code> (default) и Broker vs Result Backend в Celery: в чём компромисс?",
+        "a": "<code>Broker</code> (Redis/RabbitMQ) хранит очередь сообщений, а <code>Result Backend</code> – статусы и результаты (можно отключить через <code>ignore_result=True</code>). С <code>acks_late=False</code> ACK уходит до выполнения (быстро, но при падении воркера задача теряется). С <code>acks_late=True</code> ACK уходит <em>после</em> (<strong>at-least-once</strong>), поэтому задача обязана быть <strong>идемпотентной</strong>.",
+        "rescueTerm": "acks_late=True = at-least-once + идемпотентность",
+        "noteId": "К-215",
+        "noteStepIndex": 3
       }
     ]
   },
@@ -43776,6 +43797,13 @@
         "noteId": "К-237",
         "noteStepIndex": 3,
         "rescueTerm": "не задан статический атрибут queryset"
+      },
+      {
+        "q": "<code>validate_&lt;field&gt;()</code> vs <code>validate()</code> и <code>@action(detail=True)</code> vs <code>detail=False</code> в DRF: как разграничить?",
+        "a": "В сериализаторе <code>validate_&lt;field&gt;(value)</code> проверяет одно поле (после <code>to_internal_value</code>), а <code>validate(attrs)</code> – межполевые правила (например, <code>start &lt;= end</code>). Во <code>ViewSet</code> <code>@action(detail=True)</code> добавляет маршрут к одному объекту (<code>/items/{pk}/act/</code>), а <code>detail=False</code> – к коллекции (<code>/items/export/</code>).",
+        "rescueTerm": "validate(attrs) межполевой, detail=True с {pk}",
+        "noteId": "К-237",
+        "noteStepIndex": 1
       }
     ]
   },
