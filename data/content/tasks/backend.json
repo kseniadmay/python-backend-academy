@@ -148,7 +148,14 @@
       "Что случится при попытке вызвать `IUserRepository()` напрямую, если оба метода помечены корректно?",
       "Пометьте оба метода (`get_by_id` и `save`) декоратором `@abstractmethod` внутри класса `IUserRepository(ABC)`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "abc.ABC и @abstractmethod"
+      }
+    ]
   },
   {
     "id": 33,
@@ -810,7 +817,14 @@
       "В каком порядке безопаснее проверять токен в `verify_jwt`: сначала подпись, а уже потом парсить JSON и проверять `exp`?",
       "Подпишите строку `f'{b64_h}.{b64_p}'` через `hmac.new(secret.encode(), ..., hashlib.sha256).digest()`, в `verify_jwt` сравните подписи через `hmac.compare_digest` и проверьте `payload.get('exp', 0) >= time.time()`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-231",
+        "stepIndex": 3,
+        "label": "HMAC-SHA256 подпись"
+      }
+    ]
   },
   {
     "id": 122,
@@ -1639,7 +1653,14 @@
       "Декомпозиция: 1) Если r.set вернул истинное значение, верните token, иначе верните None. 2) В release_lock проверьте, что ключ всё ещё принадлежит нашему токену, с помощью Lua-скрипта (сравнение redis.call('get', KEYS[1]) == ARGV[1] перед удалением del) и вызовите r.eval(lua_release, 1, lock_key, token).",
       "Контракт: соблюдайте сигнатуру `acquire_lock(lock_key, ttl_sec)`, `release_lock(lock_key, token)`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-152",
+        "stepIndex": 2,
+        "label": "Redis SET NX EX и Pipeline"
+      }
+    ]
   },
   {
     "id": 216,
@@ -2011,7 +2032,14 @@
       "Декомпозиция: 1) В check вычислите границу окна cutoff = now - self.window и в цикле while q and q[0] <= cutoff удаляйте устаревшие записи через q.popleft(). 2) Если len(q) < self.max_requests, добавьте q.append(now) и верните (True, 0).",
       "Контракт: реализуйте класс `SlidingWindowLimiter` с методами `__init__`, `check`; При превышении лимита рассчитайте retry_after = max(1, math.ceil((q[0] + self.window) - now)) и верните (False, retry_after)."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 2,
+        "label": "collections.deque O(1)"
+      }
+    ]
   },
   {
     "id": 392,
@@ -3083,7 +3111,14 @@
       "Декомпозиция: 1) В _get_current проверяйте var.get(None) и при None поднимайте RuntimeError(\"Working outside of request context\"). 2) В bind_context сохраняйте токен из var.set(value) и восстанавливайте его в __exit__ через var.reset(token).",
       "Контракт: реализуйте класс `LocalProxy` с методами `__init__`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 920,
@@ -3167,7 +3202,14 @@
       "Декомпозиция: 1) В run_request оберните выполнение в with self.app_context(app). 2) Внутри try вызовите view_fn() и затем все after_hooks; в finally запустите reversed(teardown_hooks).",
       "Контракт: реализуйте класс `AppStack` с методами `__init__`, `current_app`, `app_context`, `run_request`; проверьте точные имена ключей/полей: `td`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 922,
@@ -3827,7 +3869,14 @@
       "Декомпозиция: 1) Найдите листовые миграции каждого приложения (узлы, на которые не ссылается ни одна миграция того же app) – если их больше одной, выбросьте ValueError('merge required: <app>'). 2) Выполните алгоритм Кана с min-кучей (heapq) для детерминированной топологической сортировки и проверьте, что в результат попали все узлы (нет циклов).",
       "Контракт: соблюдайте сигнатуру `plan_migrations(migrations) -> list`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-116",
+        "stepIndex": 3,
+        "label": "Модуль heapq (min-heap)"
+      }
+    ]
   },
   {
     "id": 934,
@@ -4731,7 +4780,14 @@
       "Декомпозиция: 1) Если число запросов в окне достигло лимита, вычислите retry_after = window_sec - (now - oldest_ts) и верните 429. 2) В inspect_openapi сгруппируйте операции по path и method.lower(), заполнив tags, query parameters и security.",
       "Контракт: соблюдайте сигнатуру `inspect_openapi(views) -> dict`; проверьте точные имена ключей/полей: `status`, `paths`, `get`, `tags`, `orders`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-109",
+        "stepIndex": 1,
+        "label": "Алгоритмы Rate Limiting"
+      }
+    ]
   },
   {
     "id": 955,
@@ -5555,7 +5611,14 @@
       "Декомпозиция: 1) Передавайте в transport.send(..., timeout=(self.connect_timeout, self.read_timeout)); повторяйте только при сетевых исключениях или status >= 500. 2) В блоке finally гарантированно вызывайте resp.close(), если resp был получен.",
       "Контракт: реализуйте класс `ResilientHttpClient` с методами `__init__`, `request`; проверьте точные имена ключей/полей: `status`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-231",
+        "stepIndex": 1,
+        "label": "Exponential Backoff и Jitter"
+      }
+    ]
   },
   {
     "id": 975,
@@ -5765,7 +5828,14 @@
       "Декомпозиция: 1) При ошибке обработчика увеличивайте attempts; пока attempts <= max_retries, планируйте ready_at = now + base_delay * (2 ** (attempts - 1)), иначе переносите в self.dlq с описанием причины. 2) В replay_dlq найдите запись в self.dlq по msg_id, удалите её оттуда и вставьте в self.queue с attempts=0.",
       "Контракт: реализуйте класс `RetryQueueWorker` с методами `__init__`, `enqueue`, `process_next`, `replay_dlq`; проверьте точные имена ключей/полей: `reason`, `x`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-231",
+        "stepIndex": 1,
+        "label": "Exponential Backoff и Jitter"
+      }
+    ]
   },
   {
     "id": 980,

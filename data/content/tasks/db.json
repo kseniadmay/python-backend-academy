@@ -1611,7 +1611,14 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-231",
+        "stepIndex": 1,
+        "label": "Exponential Backoff и Jitter"
+      }
+    ]
   },
   {
     "id": 215,
@@ -1768,7 +1775,14 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 6,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 324,
@@ -4121,7 +4135,14 @@
       "Декомпозиция: 1) Перед каждой повторной попыткой обязательно вызывайте conn.rollback(), иначе соединение останется в состоянии прерванной транзакции. 2) Проверяйте текст sqlite3.OperationalError: повторять имеет смысл только при locked/deadlock, а не при синтаксической ошибке SQL.",
       "Контракт: соблюдайте сигнатуру `retry_on_deadlock(max_retries)`; При IntegrityError или ValueError также сделайте rollback и сразу пробросьте исключение без лишних попыток."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-231",
+        "stepIndex": 1,
+        "label": "Exponential Backoff и Jitter"
+      }
+    ]
   },
   {
     "id": 555,
@@ -4425,7 +4446,14 @@
       "Декомпозиция: 1) Для каждого физического шарда разместите на кольце vnodes виртуальных точек (например, хеши от f\"{shard}#{i}\"). 2) В get_shard(key) найдите первую точку на кольце >= hash(key) с помощью bisect.bisect_left; если дошли до конца кольца, вернитесь к нулевому индексу.",
       "Контракт: реализуйте класс `ConsistentHashRouter` с методами `__init__`, `get_shard`, `add_shard`, `remove_shard`; При remove_shard очистите все виртуальные ноды удалённого шарда и пересоберите отсортированное кольцо."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-120",
+        "stepIndex": 2,
+        "label": "bisect_left / bisect_right"
+      }
+    ]
   },
   {
     "id": 563,
@@ -4642,7 +4670,14 @@
       "Почини 3 места: 1) в `flush()` сделай `INSERT` по `_pending`, запиши `cur.lastrowid` в `obj.id`, переведи `_state = 'persistent'` и очисти `_pending` без `conn.commit()`; 2) в `_TxnCtx.__exit__` при `exc_type` делай `rollback()`, иначе `commit()`; 3) в `OrderEntity.items` при `self._items is None` проверяй, не закрыта ли сессия.",
       "Проверь, что `rollback()` очищает `self._pending` и вызывает `self.conn.rollback()`, а `OrderEntity.items` при `self._session is None or self._session.closed` кидает `DetachedInstanceError`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 568,
