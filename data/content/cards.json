@@ -11164,7 +11164,7 @@
       },
       {
         "q": "Как алгоритм сжатия HPACK в HTTP/2 оптимизирует передачу заголовков?",
-        "a": "Кэширует заголовки; при повторном запросе передаёт только изменения.",
+        "a": "<code>HPACK</code> сжимает заголовки с помощью статической и динамической таблиц индексов плюс кодирования Хаффмана: повторяющиеся заголовки вроде <code>User-Agent</code> и <code>Cookie</code> отправляются как короткий индекс вместо полного текста.",
         "noteId": "К-070",
         "noteStepIndex": 2,
         "rescueTerm": "передаёт только изменения"
@@ -11199,7 +11199,7 @@
       },
       {
         "q": "Как называются независимые логические каналы в HTTP/2?",
-        "a": "Потоки (streams).",
+        "a": "Потоки (<code>streams</code>) – независимые двунаправленные логические каналы с уникальным ID внутри <em>одного</em> TCP-соединения. Позволяют передавать запросы и ответы параллельно без ожидания очереди на уровне HTTP.",
         "noteId": "К-070",
         "noteStepIndex": 1,
         "rescueTerm": "Потоки (streams)"
@@ -11255,7 +11255,7 @@
       },
       {
         "q": "Что является основным драйвером производительности HTTP/2 при загрузке множества JS-файлов?",
-        "a": "Мультиплексирование.",
+        "a": "Мультиплексирование: бинарные фреймы разных запросов и ответов чередуются в одном TCP-соединении, поэтому медленный ресурс больше не блокирует соседние на уровне HTTP (L7).",
         "noteId": "К-070",
         "noteStepIndex": 1,
         "rescueTerm": "Мультиплексирование"
@@ -11297,7 +11297,7 @@
       },
       {
         "q": "Какое обязательное условие безопасности предъявляют браузеры для работы протокола HTTP/2?",
-        "a": "Обязательное TLS (HTTPS).",
+        "a": "Обязательный TLS (HTTPS) с расширением <code>ALPN</code> (согласует протокол <code>h2</code> прямо во время рукопожатия). Хотя стандарт RFC описывает открытый <code>h2c</code>, все браузеры требуют шифрование.",
         "noteId": "К-070",
         "noteStepIndex": 1,
         "rescueTerm": "TLS (HTTPS)"
@@ -11322,6 +11322,13 @@
         "noteId": "К-070",
         "noteStepIndex": 0,
         "rescueTerm": "без специальных инструментов"
+      },
+      {
+        "q": "Чем различается <code>Head-of-Line Blocking</code> в <code>HTTP/1.1</code>, <code>HTTP/2</code> и <code>HTTP/3</code>?",
+        "a": "В <code>HTTP/1.1</code> блокировка происходит и на прикладном уровне L7 (очередь в одном сокете), и на транспортном L4 (потеря пакета TCP). <code>HTTP/2</code> мультиплексированием полностью убирает L7 HoL, но из-за общего TCP-соединения потеря одного пакета по-прежнему тормозит все потоки (L4 HoL). <code>HTTP/3</code> поверх QUIC/UDP изолирует потоки: потеря пакета задерживает только затронутый поток.",
+        "noteId": "К-070",
+        "noteStepIndex": 0,
+        "rescueTerm": "H1.1: блок L7+L4; H2: только L4 TCP; H3: потоки изолированы"
       }
     ]
   },
@@ -12939,6 +12946,13 @@
         "noteId": "К-203",
         "noteStepIndex": 1,
         "rescueTerm": "client_max_body_size"
+      },
+      {
+        "q": "Зачем в Nginx нужны заголовки <code>Host</code>, <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code>, а также в чём разница между <code>proxy_connect_timeout</code>, <code>proxy_read_timeout</code> и <code>proxy_buffering</code>?",
+        "a": "Заголовки передают апстриму реальный домен, IP клиента (читать только от доверенного прокси через <code>--forwarded-allow-ips</code>) и схему <code>https</code>. <code>proxy_connect_timeout</code> ограничивает установление TCP-соединения с апстримом (иначе <code>502</code>), а <code>proxy_read_timeout</code> – паузу ожидания ответа (иначе <code>504</code>). <code>proxy_buffering on</code> защищает Python-воркеры от медленных клиентов, но для SSE/стриминга его выключают.",
+        "noteId": "К-203",
+        "noteStepIndex": 2,
+        "rescueTerm": "502 = connect/упал; 504 = read/завис; buffering off для SSE"
       }
     ]
   },
@@ -41889,6 +41903,13 @@
         "noteId": "К-063",
         "noteStepIndex": 5,
         "rescueTerm": "ждёт 2 MSL перед освобождением порта"
+      },
+      {
+        "q": "Чем отличаются рукопожатия и миграция соединения в <code>TCP + TLS 1.3</code> и в <code>UDP / QUIC</code>?",
+        "a": "<code>TCP + TLS 1.3</code> тратит <code>1 RTT</code> на 3-way handshake и ещё <code>1 RTT</code> на TLS 1.3 (итого <code>2 RTT</code>), а сессия жёстко привязана к <code>src_ip:src_port</code> – смена Wi-Fi на LTE рвёт соединение. <code>QUIC</code> поверх UDP объединяет транспорт и встроенный TLS 1.3 в <code>1 RTT</code> (или <code>0-RTT</code> для повторного GET с оглядкой на replay) и использует <code>Connection ID</code>, поэтому переживает смену IP без обрыва.",
+        "noteId": "К-063",
+        "noteStepIndex": 0,
+        "rescueTerm": "TCP+TLS 1.3: 2 RTT и привязка к IP; QUIC: 1 RTT и Connection ID"
       }
     ]
   },
@@ -42263,6 +42284,13 @@
         "rescueTerm": "блокирующий код внутри async def стопит Event Loop",
         "noteId": "К-073",
         "noteStepIndex": 4
+      },
+      {
+        "q": "Как различается расчёт числа воркеров (sizing) для синхронного <code>WSGI</code> и асинхронного <code>ASGI</code> (<code>Gunicorn + UvicornWorker</code>)?",
+        "a": "В синхронном <code>WSGI</code> один воркер обслуживает один запрос за раз, поэтому формула <code>2 * CPU + 1</code> помогает перекрывать простои на I/O к БД. В асинхронном <code>ASGI</code> (<code>UvicornWorker</code>) один event loop держит тысячи I/O-ожиданий, поэтому обычно достаточно <code>1 * CPU</code> воркеров (экономит RAM в контейнере), а блокирующий CPU-код или <code>time.sleep</code> нужно выносить в пул или Celery.",
+        "noteId": "К-073",
+        "noteStepIndex": 3,
+        "rescueTerm": "WSGI: 2*CPU+1 (1 запрос/воркер); ASGI: ~1*CPU (event loop)"
       }
     ]
   },
