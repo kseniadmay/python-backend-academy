@@ -135,6 +135,13 @@
         "noteId": "К-007",
         "noteStepIndex": 5,
         "rescueTerm": "{v: k for k, v in original.items()}"
+      },
+      {
+        "q": "Чем отличаются операции <code>a += [4]</code> и <code>a = a + [4]</code> для списка в Python?",
+        "a": "<code>a = a + [4]</code> всегда создаёт новый список и перепривязывает только имя <code>a</code>. <code>a += [4]</code> мутирует существующий список на месте (через <code>__iadd__</code>), поэтому изменение увидят все остальные переменные, ссылающиеся на этот же объект.",
+        "noteId": "К-001",
+        "noteStepIndex": 2,
+        "rescueTerm": "+= мутирует на месте; + создаёт копию"
       }
     ]
   },
@@ -1261,14 +1268,14 @@
     "cards": [
       {
         "q": "Что вернёт выражение <code>list(d.keys())</code> для словаря <code>d = {'a': 1, 'b': 2, 'c': 3}</code>?",
-        "a": "<code>['a', 'b', 'c']</code>.",
+        "a": "<code>['a', 'b', 'c']</code>: начиная с Python 3.7, словарь гарантированно сохраняет порядок вставки ключей.",
         "noteId": "К-006",
         "noteStepIndex": 1,
         "rescueTerm": "['a', 'b', 'c']"
       },
       {
         "q": "Как преобразовать объект <code>dict_keys</code> в список?",
-        "a": "<code>list(d.keys())</code>.",
+        "a": "<code>list(d.keys())</code> (или просто <code>list(d)</code>): сам объект <code>dict_keys</code> – это динамическое view, которое меняется при правке словаря.",
         "noteId": "К-006",
         "noteStepIndex": 1,
         "rescueTerm": "list(d.keys())"
@@ -1441,14 +1448,14 @@
     "cards": [
       {
         "q": "Как получить значение поля <code>x</code> экземпляра <code>p = Point(3, 5)</code> из <code>collections.namedtuple</code> по имени атрибута?",
-        "a": "<code>p.x</code>.",
+        "a": "<code>p.x</code> – читаемое обращение по имени поля у <code>namedtuple</code> (при этом индексация <code>p[0]</code> также продолжает работать).",
         "noteId": "К-009",
         "noteStepIndex": 1,
         "rescueTerm": "p.x"
       },
       {
         "q": "Как получить значение поля <code>y</code> экземпляра <code>p = Point(3, 5)</code> из <code>collections.namedtuple</code> по числовому индексу?",
-        "a": "<code>p[1]</code>.",
+        "a": "<code>p[1]</code> – обращение по индексу, так как <code>namedtuple</code> является подклассом обычного <code>tuple</code> и остаётся неизменяемым.",
         "noteId": "К-009",
         "noteStepIndex": 1,
         "rescueTerm": "p[1]"
@@ -1636,7 +1643,7 @@
       },
       {
         "q": "Что произойдёт при вызове <code>dq.popleft()</code> на пустой очереди <code>deque</code>?",
-        "a": "Выбросит <code>IndexError</code>.",
+        "a": "Выбросит <code>IndexError</code>: попытка извлечь элемент из пустой очереди <code>deque</code> завершается исключением (проверяй <code>if dq:</code> перед вызовом).",
         "noteId": "К-008",
         "noteStepIndex": 2,
         "rescueTerm": "IndexError"
@@ -1733,7 +1740,7 @@
       },
       {
         "q": "Какой метод списка <code>list</code> в Python объединяет два списка на месте в один плоский без вложений?",
-        "a": "<code>extend()</code>.",
+        "a": "<code>extend(iterable)</code> – добавляет каждый элемент итерируемого в конец списка <em>на месте</em> (в отличие от <code>append()</code>, который кладёт объект целиком).",
         "noteId": "К-007",
         "noteStepIndex": 1,
         "rescueTerm": "extend()"
@@ -1744,6 +1751,13 @@
         "noteId": "К-007",
         "noteStepIndex": 4,
         "rescueTerm": "целиком как один элемент"
+      },
+      {
+        "q": "В чём разница между <code>list.append(x)</code> и <code>list.extend(x)</code>?",
+        "a": "<code>append(x)</code> добавляет <code>x</code> как <strong>один</strong> элемент (список внутри списка). <code>extend(x)</code> перебирает итерируемый объект <code>x</code> и добавляет каждый его элемент по отдельности в конец списка.",
+        "noteId": "К-007",
+        "noteStepIndex": 1,
+        "rescueTerm": "append = 1 объект целиком; extend = по элементам"
       }
     ]
   },
@@ -1920,7 +1934,7 @@
       },
       {
         "q": "В какой версии Python появился оператор присваивания внутри выражения <code>:=</code>?",
-        "a": "Python 3.8.",
+        "a": "Python 3.8 (PEP 572): оператор моржа <code>:=</code> присваивает и сразу возвращает значение внутри выражений вроде <code>if (n := len(x)) &gt; 0</code>.",
         "noteId": "К-011",
         "noteStepIndex": 0,
         "rescueTerm": "Python 3.8"
@@ -1940,14 +1954,14 @@
     "cards": [
       {
         "q": "Как получить текущую директорию через <code>os</code>?",
-        "a": "<code>os.getcwd()</code>.",
+        "a": "<code>os.getcwd()</code> – возвращает текущий рабочий каталог как обычную строку <code>str</code> (устаревший стиль по сравнению с <code>pathlib</code>).",
         "noteId": "К-222",
         "noteStepIndex": 0,
         "rescueTerm": "os.getcwd()"
       },
       {
         "q": "Как получить текущую директорию через <code>pathlib</code>?",
-        "a": "<code>Path.cwd()</code>.",
+        "a": "<code>Path.cwd()</code> – возвращает кроссплатформенный объект <code>Path</code> из модуля <code>pathlib</code> с удобными методами и оператором <code>/</code>.",
         "noteId": "К-222",
         "noteStepIndex": 0,
         "rescueTerm": "Path.cwd()"
@@ -2142,7 +2156,7 @@
       },
       {
         "q": "Какие режимы функции <code>open()</code> создают новый файл на диске, если его ещё нет?",
-        "a": "<code>'w'</code>, <code>'a'</code> и <code>'x'</code>.",
+        "a": "<code>'w'</code> (перезапишет существующий), <code>'a'</code> (допишет в конец) и <code>'x'</code> (упадёт с <code>FileExistsError</code>, если файл уже есть).",
         "noteId": "К-012",
         "noteStepIndex": 1,
         "rescueTerm": "'w', 'a' и 'x'"
@@ -2191,7 +2205,7 @@
       },
       {
         "q": "Что вернёт <code>f.readlines()</code>, если файл пуст?",
-        "a": "Пустой список <code>[]</code>.",
+        "a": "Пустой список <code>[]</code>: <code>readlines()</code> всегда возвращает <code>list</code> (на большом файле опасен по памяти – лучше перебирать <code>for line in f:</code>).",
         "noteId": "К-012",
         "noteStepIndex": 2,
         "rescueTerm": "Пустой список []"
@@ -2581,7 +2595,7 @@
       },
       {
         "q": "К какому классу по критерию изменяемости относится тип <code>tuple</code> в Python?",
-        "a": "Неизменяемый (<code>immutable</code>).",
+        "a": "Неизменяемый (<code>immutable</code>): любая «правка» создаёт новый объект в памяти, зато такие объекты безопасны как ключи словаря.",
         "noteId": "К-010",
         "noteStepIndex": 1,
         "rescueTerm": "Неизменяемый ( immutable )"
@@ -2595,7 +2609,7 @@
       },
       {
         "q": "К какому классу по критерию изменяемости относится тип <code>set</code> в Python?",
-        "a": "Изменяемый (<code>mutable</code>).",
+        "a": "Изменяемый (<code>mutable</code>): модифицируется <em>на месте</em> без смены <code>id()</code>, поэтому нельзя использовать как ключ <code>dict</code> или дефолтный аргумент.",
         "noteId": "К-010",
         "noteStepIndex": 2,
         "rescueTerm": "Изменяемый ( mutable )"
@@ -2859,7 +2873,7 @@
       },
       {
         "q": "Как в Python называется механизм переиспользования неизменяемых объектов (например, малых целых чисел и некоторых строк) в памяти для оптимизации?",
-        "a": "Интернирование.",
+        "a": "Интернирование (interning): CPython кэширует малые целые (обычно от -5 до 256) и короткие строки-идентификаторы для экономии памяти.",
         "noteId": "К-013",
         "noteStepIndex": 3,
         "rescueTerm": "Интернирование"
@@ -20905,6 +20919,13 @@
         "noteId": "К-121",
         "noteStepIndex": 1,
         "rescueTerm": "Опорный элемент"
+      },
+      {
+        "q": "Чем отличаются <code>Merge Sort</code> и <code>Quick Sort</code> по худшей сложности, памяти и стабильности?",
+        "a": "<code>Merge Sort</code> стабилен и гарантирует <code>O(N log N)</code> даже в худшем случае, но требует <code>O(N)</code> дополнительной памяти. <code>Quick Sort</code> обычно быстрее на практике за счёт кэш-локальности и работает in-place (<code>O(log N)</code> стека), но нестабилен и деградирует до <code>O(N^2)</code> при неудачном выборе опорного элемента.",
+        "noteId": "К-121",
+        "noteStepIndex": 3,
+        "rescueTerm": "Merge: O(N log N), O(N) RAM, стабилен; Quick: быстрее, но O(N^2) риск"
       }
     ]
   },
@@ -34616,6 +34637,13 @@
         "noteId": "К-194",
         "noteStepIndex": 2,
         "rescueTerm": "python manage.py migrate"
+      },
+      {
+        "q": "Почему для SLA/мониторинга смотрят <code>p99</code> вместо среднего времени ответа (<code>average</code>)?",
+        "a": "Среднее значение сглаживает редкие выбросы: если 99 запросов идут 10 мс, а 1 запрос висит 5 с, среднее выглядит безобидно (~60 мс). Перцентиль <code>p99</code> показывает границу времени для 1% самых медленных запросов и честно вскрывает хвостовые тормоза.",
+        "noteId": "К-213",
+        "noteStepIndex": 3,
+        "rescueTerm": "average прячет хвост; p99 показывает 1% самых медленных"
       }
     ]
   },
