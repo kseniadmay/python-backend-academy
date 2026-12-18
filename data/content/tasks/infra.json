@@ -459,7 +459,7 @@
     "tests": "assert 'parse_git_status' in globals() and callable(parse_git_status)\nstatus_sample = '''M  src/app.py\n M README.md\n?? .env\nD  legacy.py\n'''\nres = parse_git_status(status_sample)\nassert res['staged'] == ['src/app.py', 'legacy.py'], f'Staged: {res[\"staged\"]}'\nassert res['unstaged'] == ['README.md'], f'Unstaged: {res[\"unstaged\"]}'\nassert res['untracked'] == ['.env'], f'Untracked: {res[\"untracked\"]}'\nassert parse_git_status('') == {'staged': [], 'unstaged': [], 'untracked': []}\n",
     "code": "def parse_git_status(\n    status_text: str\n) -> dict[str, list[str]]:\n    res = {\n        'staged': [],\n        'unstaged': [],\n        'untracked': []\n    }\n    for line in status_text.splitlines():\n        if not line or len(line) < 4:\n            continue\n        code = line[:2]\n        filename = line[3:].strip()\n        if code == '??':\n            res['untracked'].append(filename)\n            continue\n        if code[0] != ' ':\n            res['staged'].append(filename)\n        if code[1] in ('M', 'D'):\n            res['unstaged'].append(filename)\n    return res\n",
     "skillId": "7.1.2",
-    "noteId": "К-174",
+    "noteId": "К-176",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -489,7 +489,7 @@
       "Декомпозиция: 1) Первые два символа каждой строки определяют индекс (staged) и рабочую директорию (unstaged). 2) Если первые два символа '??', добавьте имя файла в категорию untracked.",
       "Контракт: соблюдайте сигнатуру `parse_git_status(status_text) -> dict[str, list[str]]`; проверьте точные имена ключей/полей: `staged`, `unstaged`, `untracked`; Иначе проверьте первый символ на staged (!= ' ') и второй символ на unstaged (in ('M', 'D'))."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 0
   },
   {
     "id": 232,
@@ -1202,7 +1202,7 @@
       "Какое булево значение должен вернуть метод `filter`, чтобы запись не отбрасывалась, а доходила до обработчика уже очищенной?",
       "Какие четыре глобальные переменные (`stream`, `logger`, `handler`, `result`) нужно собрать для проверки перехваченного вывода через `io.StringIO`?"
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 0
   },
   {
     "id": 377,
@@ -1218,7 +1218,7 @@
     "description": "Постройте матрицу конфигураций тестирования через itertools.product со строковыми ключами os, python, db.",
     "code": "import re\n\nVALID_TYPES = {'feat', 'fix', 'docs', 'style', 'refactor', 'test', 'chore'}\n\ndef validate_commit_message(msg: str) -> tuple[bool, str]:\n    if not msg or not msg.strip():\n        return (False, 'Пустое сообщение')\n    header = msg.splitlines()[0].strip()\n    if len(header) > 72:\n        return (False, 'Превышен лимит 72 символа')\n    if header.endswith('.'):\n        return (False, 'Точка в конце заголовка запрещена')\n    pattern = r'^([a-z]+)(?:\\([a-z0-9_\\-]+\\))?:\\s+(.+)$'\n    match = re.match(pattern, header)\n    if not match:\n        return (False, 'Неверный формат Conventional Commits')\n    ctype = match.group(1)\n    if ctype not in VALID_TYPES:\n        return (False, f'Недопустимый тип коммита: {ctype}')\n    return (True, 'OK')\n",
     "skillId": "7.1.4",
-    "noteId": "К-180",
+    "noteId": "К-179",
     "taskType": "edge",
     "aspects": [],
     "explanation": "",
@@ -1249,7 +1249,7 @@
       "Декомпозиция: 1) Проверьте, что строка не заканчивается точкой. 2) Проверьте наличие двоеточия ': ' и валидность типа коммита из разрешенного списка.",
       "Контракт: соблюдайте сигнатуру `validate_commit_message(msg) -> tuple[bool, str]`; Верните (True, 'OK') при успехе или (False, 'причина ошибки') при нарушении правил."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 2001,
@@ -3144,7 +3144,7 @@
         "output": "['WEAK_SECRET_KEY']"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 0
   },
   {
     "id": 1493,
@@ -3368,7 +3368,7 @@
         "output": "True"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 1495,
@@ -4829,7 +4829,7 @@
         "output": "None"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 2
   },
   {
     "id": 1526,
