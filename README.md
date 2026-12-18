@@ -167,13 +167,13 @@ python scripts/build.py
 ```text
 ┌───────────────────┐      ┌──────────────────────┐
 │  knowledge_base/  │      │     data/content/    │
-│ (542 .md файла)   │      │   (1069 задач, тесты) │
+│ (542 .md файла)   │      │  (1069 задач, тесты) │
 └─────────┬─────────┘      └──────────┬───────────┘
           │                           │
           └─────────────┬─────────────┘
                         ▼ scripts/assemble_academy.py
 ┌─────────────────────────────────────────────────┐
-│              ВЕБ-ЯДРО ПЛАТФОРМЫ (PWA)           │
+│             ВЕБ-ЯДРО ПЛАТФОРМЫ (PWA)            │
 │  academy.html + index.html + sw.js + Brython    │
 └───────────────────────┬─────────────────────────┘
                         │ HTTP / JSON (/api/v1/*)
@@ -195,33 +195,33 @@ python scripts/build.py
 
 ```text
 python-backend-academy/
-├── backend/                # Серверное ядро FastAPI
+├── backend/                  # Серверное ядро FastAPI
 │   ├── app/
-│   │   ├── api/            # Роутеры v1 и маршруты совместимости
-│   │   ├── core/           # Настройки (Pydantic Settings), авторизация, утилиты
-│   │   ├── schemas/        # Pydantic v2 схемы и DTO
-│   │   ├── services/       # Бизнес-логика (Content, Sync, SRS, CodeRunner)
-│   │   └── main.py         # Инициализация FastAPI и раздача статики
-│   ├── tests/              # 47 тестов бэкенда
-│   ├── requirements.txt    # Runtime-зависимости сервера
-│   ├── requirements-dev.txt# Зависимости для разработки и тестов
-│   └── run.py              # Точка входа для локального запуска
-├── knowledge_base/         # 542 Markdown-файла (246 конспектов, 295 колод, 6065 карточек)
-├── data/                   # Контент курса (content/) и файлы синхронизации
-├── frontend/               # Модульный JS/CSS и собранные ассеты (dist/)
-├── scripts/                # Скрипты сборки (build.py, assemble_academy.py) и проверки
-├── standards/              # Канонический эталон вёрстки (standards.html)
-├── tests/                  # Тесты БД, конкурентности и JS-регрессии
-├── deploy/                 # Конфигурации systemd для развёртывания
-├── docs/                   # Архитектурные спецификации
-├── academy.html            # Главное клиентское SPA (100% синхронно с эталоном)
-├── index.html              # Стартовый шлюз PWA
-├── sw.js                   # Service Worker для офлайн-режима
-├── manifest.json           # Метаданные PWA
-├── verify_all.py           # Сквозная проверка базы знаний, JS и эталона
-├── .env.example            # Шаблон переменных окружения
-├── DESIGN.md               # Единый свод правил стиля, дизайна и визуала
-└── README.md               # Документация проекта
+│   │   ├── api/              # Роутеры v1 и маршруты совместимости
+│   │   ├── core/             # Настройки (Pydantic Settings), авторизация, утилиты
+│   │   ├── schemas/          # Pydantic v2 схемы и DTO
+│   │   ├── services/         # Бизнес-логика (Content, Sync, SRS, CodeRunner)
+│   │   └── main.py           # Инициализация FastAPI и раздача статики
+│   ├── tests/                # 47 тестов бэкенда
+│   ├── requirements.txt      # Runtime-зависимости сервера
+│   ├── requirements-dev.txt  # Зависимости для разработки и тестов
+│   └── run.py                # Точка входа для локального запуска
+├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6116 карточек)
+├── data/                     # Контент курса (content/) и файлы синхронизации
+├── frontend/                 # Модульный JS/CSS и собранные ассеты (dist/)
+├── scripts/                  # Скрипты сборки (build.py, assemble_academy.py) и проверки
+├── standards/                # Канонический эталон вёрстки (standards.html)
+├── tests/                    # Тесты БД, конкурентности и JS-регрессии
+├── deploy/                   # Конфигурации systemd для развёртывания
+├── docs/                     # Архитектурные спецификации
+├── academy.html              # Главное клиентское SPA (100% синхронно с эталоном)
+├── index.html                # Стартовый шлюз PWA
+├── sw.js                     # Service Worker для офлайн-режима
+├── manifest.json             # Метаданные PWA
+├── verify_all.py             # Сквозная проверка базы знаний, JS и эталона
+├── .env.example              # Шаблон переменных окружения
+├── DESIGN.md                 # Единый свод правил стиля, дизайна и визуала
+└── README.md                 # Документация проекта
 ```
 
 ## Лицензия
