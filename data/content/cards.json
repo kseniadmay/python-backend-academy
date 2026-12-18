@@ -29813,7 +29813,7 @@
       },
       {
         "q": "Что задаёт параметр потребителя <code>auto.offset.reset: earliest</code> в Apache Kafka?",
-        "a": "Начать чтение с самого начала лога; по умолчанию (<code>latest</code>) — только новые сообщения.",
+        "a": "Задаёт поведение, когда у <code>Consumer Group</code> <strong>нет сохранённого offset</strong> (новая группа или старый offset удалён по retention): <code>earliest</code> читает с самого начала доступного лога, а значение по умолчанию <code>latest</code> – только новые сообщения.",
         "noteId": "К-205",
         "noteStepIndex": 3,
         "rescueTerm": "с самого начала лога"
@@ -29855,7 +29855,7 @@
       },
       {
         "q": "Что такое offset в Kafka?",
-        "a": "Позиция (смещение) потребителя в логе топика; каждый потребитель хранит свой offset независимо.",
+        "a": "Порядковый номер (смещение) сообщения внутри конкретной партиции топика. Каждый <code>Consumer Group</code> хранит свой offset независимо для каждой пары <code>(topic, partition)</code>, поэтому чтение не удаляет данные из Kafka.",
         "noteId": "К-205",
         "noteStepIndex": 3,
         "rescueTerm": "Позиция (смещение) потребителя"
@@ -29876,7 +29876,7 @@
       },
       {
         "q": "Что произойдёт с сообщением в RabbitMQ, если воркер упал без <code>ack</code>?",
-        "a": "Сообщение вернётся в очередь и будет обработано другим воркером.",
+        "a": "При разрыве TCP-соединения без <code>ACK</code> RabbitMQ автоматически возвращает сообщение в очередь (requeue) с флагом <code>redelivered=true</code> и отдаёт другому воркеру. Если сообщение «ядовитое» и роняет каждый воркер, нужен лимит попыток и пересылка в <code>DLQ</code>.",
         "noteId": "К-205",
         "noteStepIndex": 3,
         "rescueTerm": "вернётся в очередь"
@@ -29894,6 +29894,13 @@
         "noteId": "К-205",
         "noteStepIndex": 2,
         "rescueTerm": "обрабатывается только одним воркером"
+      },
+      {
+        "q": "В чём архитектурная разница между <code>Apache Kafka</code> и <code>RabbitMQ</code> (модель брокера, маршрутизация и хранение)?",
+        "a": "<code>RabbitMQ</code> – «умный брокер / простой консьюмер»: маршрутизирует через <code>exchange</code> (<code>direct</code>, <code>fanout</code>, <code>topic</code>), пушит сообщения и удаляет их после <code>ACK</code>. <code>Kafka</code> – «простой брокер / умный консьюмер»: append-only журнал с партициями, хранит данные по retention, а каждая <code>Consumer Group</code> сама отслеживает свой <code>offset</code> и может делать replay истории.",
+        "noteId": "К-205",
+        "noteStepIndex": 2,
+        "rescueTerm": "Kafka: журнал, offset и key%P; RabbitMQ: exchange и удаление по ACK"
       }
     ]
   },
@@ -42976,6 +42983,13 @@
         "noteId": "К-109",
         "noteStepIndex": 2,
         "rescueTerm": "полностью обходить лимит по IP"
+      },
+      {
+        "q": "Чем отличаются <code>Fixed Window</code>, <code>Sliding Window</code> и <code>Token Bucket</code> в Rate Limiting, и зачем в Redis нужен Lua-скрипт?",
+        "a": "<code>Fixed Window</code> прост, но допускает двойной всплеск (<code>2x burst</code>) на границе соседних окон. <code>Sliding Window</code> сглаживает границу и убирает <code>2x burst</code>. <code>Token Bucket</code> разрешает контролируемый всплеск до размера ведра при фиксированной скорости пополнения. Отдельные <code>INCR</code> и <code>EXPIRE</code> в Redis неатомарны – при сбое между ними ключ остаётся без TTL, поэтому используют Lua-скрипт.",
+        "noteId": "К-109",
+        "noteStepIndex": 0,
+        "rescueTerm": "Fixed = 2x на стыке; Sliding = плавно; Token = burst; Redis = Lua"
       }
     ]
   },
@@ -43363,6 +43377,13 @@
         "noteId": "К-231",
         "noteStepIndex": 3,
         "rescueTerm": "сразу вернуть провайдеру 200 OK"
+      },
+      {
+        "q": "Как работают три состояния <code>Circuit Breaker</code> (<code>Closed</code>, <code>Open</code>, <code>Half-Open</code>) и чем он отличается от обычного <code>Retry</code>?",
+        "a": "<code>Retry</code> повторяет текущий неудавшийся запрос (риск <em>Retry Storm</em>). <code>Circuit Breaker</code> защищает всю систему: в <code>Closed</code> считает ошибки, в <code>Open</code> мгновенно отбрасывает вызовы (<em>fail-fast</em>), а в <code>Half-Open</code> после паузы пропускает пробные запросы, чтобы проверить восстановление перед возвратом в <code>Closed</code>.",
+        "noteId": "К-231",
+        "noteStepIndex": 0,
+        "rescueTerm": "Closed = норма; Open = fail-fast; Half-Open = пробный запрос"
       }
     ]
   },
@@ -43439,6 +43460,13 @@
         "noteId": "К-232",
         "noteStepIndex": 1,
         "rescueTerm": "состояние объекта в БД может измениться"
+      },
+      {
+        "q": "Чем отличаются гарантии доставки <code>At-most-once</code>, <code>At-least-once</code> и <code>Exactly-once</code>, и какой вариант выбирают в продакшене?",
+        "a": "<code>At-most-once</code> подтверждает до обработки (быстро, возможна потеря). <code>At-least-once</code> подтверждает после обработки (без потерь, но возможны дубли при сбое сети). <code>Exactly-once</code> требует дорогой координации и не охватывает внешнюю БД поверх брокера. На практике берут связку <code>Transactional Outbox</code> + <code>At-least-once</code> + идемпотентный консьюмер по <code>event_id</code>.",
+        "noteId": "К-232",
+        "noteStepIndex": 3,
+        "rescueTerm": "At-most = потери; At-least = дубли (+идемпотентность); Exactly = дорого"
       }
     ]
   },
