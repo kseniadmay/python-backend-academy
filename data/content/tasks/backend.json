@@ -712,7 +712,14 @@
       "Какой ключ идентификатора использует OAuthGoogle и что записывает в 'provider'?",
       "Убедитесь, что обе конкретные стратегии возвращают словарь с одинаковым контрактом ключей: 'user' и 'provider'."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 104,
@@ -823,6 +830,11 @@
         "noteId": "К-231",
         "stepIndex": 3,
         "label": "HMAC-SHA256 подпись"
+      },
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
       }
     ]
   },
@@ -935,7 +947,14 @@
       "Как внедрить и сохранить объект token_provider в конструкторе AuthService?",
       "Проверьте, что AuthService.authenticate(user_id) обращается к внедрённому провайдеру и возвращает сгенерированный токен."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 133,
@@ -1280,6 +1299,11 @@
         "noteId": "К-227",
         "stepIndex": 1,
         "label": "ASGI Middleware"
+      },
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
       }
     ]
   },
@@ -1320,7 +1344,14 @@
       "Какой URL-формат должна возвращать облачная реализация S3Storage.upload()?",
       "Проверьте, что оба подкласса наследуют FileStorage и полностью реализуют метод upload() без pass."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 166,
@@ -1503,7 +1534,14 @@
       "Как в test_converter() передать созданную заглушку в конструктор CurrencyConverter вместо боевого HTTP-клиента?",
       "Напишите проверку assert для метода convert_to_rub(10, 'USD') и убедитесь, что тест проходит без ошибок."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 184,
@@ -4824,7 +4862,14 @@
       "Декомпозиция: 1) Замените сравнение s_b64 != expected_sig на hmac.compare_digest(s_b64, expected_sig) для защиты от timing-атак. 2) Проверьте временные границы payload: если now - leeway >= payload[\"exp\"] или now + leeway < payload[\"nbf\"], выбрасывайте ValueError.",
       "Контракт: соблюдайте сигнатуру `_b64u_decode(data) -> bytes`, `verify_jwt(token, secret, now, leeway) -> dict`; проверьте точные имена ключей/полей: `sub`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 956,
@@ -4986,7 +5031,14 @@
       "Декомпозиция: 1) В get() проверяйте now >= rec[\"expires_at\"], удаляйте протухшую сессию, а для живой обновляйте expires_at = now + self.ttl. 2) В revoke() и revoke_all() синхронно очищайте оба словаря, чтобы не оставалось висячих идентификаторов.",
       "Контракт: реализуйте класс `SessionStore` с методами `__init__`, `create`, `get`, `revoke`, `revoke_all`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация токенов (secrets)"
+      }
+    ]
   },
   {
     "id": 960,
@@ -5028,7 +5080,14 @@
       "Декомпозиция: 1) В revoke удалите sid не только из _store, но и из _local_cache. 2) Проверьте, что после login_or_elevate старый sid возвращает None при authenticate(old_sid).",
       "Контракт: реализуйте класс `AuthSessionManager` с методами `__init__`, `create_anon`, `login_or_elevate`, `authenticate`, `revoke`; проверьте точные имена ключей/полей: `role`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация токенов (secrets)"
+      }
+    ]
   },
   {
     "id": 961,
@@ -5196,7 +5255,14 @@
       "Декомпозиция: 1) Выделите вспомогательный метод _eligible(node), проверяющий, что узел не упал, не в drain и его нагрузка меньше max_load. 2) При отсутствии валидной привязки выбирайте среди допустимых узлов узел с минимальной нагрузкой, обновляйте _sticky и инкрементируйте _load.",
       "Контракт: реализуйте класс `StickyBalancer` с методами `__init__`, `mark_down`, `start_drain`, `route`, `release`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 965,
@@ -5322,7 +5388,14 @@
       "Декомпозиция: 1) В verify_password разбейте stored по \"$\", извлеките число итераций и соль из hex, пересчитайте хеш и сравните через hmac.compare_digest. 2) В needs_rehash проверьте, что алгоритм pbkdf2_sha256 и сохранённое число итераций >= self.iterations.",
       "Контракт: реализуйте класс `PasswordManager` с методами `__init__`, `hash_password`, `verify_password`, `needs_rehash`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация токенов (secrets)"
+      }
+    ]
   },
   {
     "id": 968,
@@ -5364,7 +5437,14 @@
       "Декомпозиция: 1) В authenticate() при отсутствии username увеличьте self.dummy_checks, выполните pbkdf2_hmac с заранее заготовленной dummy-солью и верните False. 2) Для существующего пользователя сравните вычисленный хеш с сохранённым через hmac.compare_digest.",
       "Контракт: реализуйте класс `UserPasswordAuth` с методами `__init__`, `register`, `authenticate`; проверьте точные имена ключей/полей: `alice`, `bob`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация токенов (secrets)"
+      }
+    ]
   },
   {
     "id": 969,
@@ -5575,7 +5655,14 @@
       "Декомпозиция: 1) Введите маркер _MISSING = object() и при val is None кэшируйте его на self.neg_ttl секунд, возвращая None при попадании. 2) Прибавляйте к self.ttl детерминированный сдвиг (например, от хеша user_id по модулю max_jitter + 1), чтобы TTL разных ключей расходились.",
       "Контракт: реализуйте класс `ProfileCache` с методами `__init__`, `get_profile`, `update_email`; проверьте точные имена ключей/полей: `u2`, `exp`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 974,
