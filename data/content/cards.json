@@ -3728,10 +3728,10 @@
       },
       {
         "q": "Из какого модуля импортируется <code>@wraps</code>?",
-        "a": "<code>functools</code>.",
+        "a": "<code>functools</code>: копирует <code>__name__</code>, <code>__doc__</code>, аннотации и сохраняет ссылку <code>__wrapped__</code> на исходную функцию.",
         "noteId": "К-018",
         "noteStepIndex": 1,
-        "rescueTerm": "functools"
+        "rescueTerm": "functools (сохраняет __name__ и __wrapped__)"
       },
       {
         "q": "Что произойдёт при вызове декорированной функции в Python, если функция-обёртка <code>wrapper</code> вызовет её, но не вернёт результат?",
@@ -3753,6 +3753,13 @@
         "noteId": "К-018",
         "noteStepIndex": 0,
         "rescueTerm": "func = decorator(func)"
+      },
+      {
+        "q": "Декоратор с <code>@functools.wraps(func)</code> vs без него: что ломается без <code>@wraps</code>?",
+        "a": "Без <code>@wraps</code> декорированная функция теряет метаданные: <code>__name__</code> превращается в <code>'wrapper'</code>, пропадают <code>__doc__</code>, <code>__wrapped__</code> и исходная сигнатура – из-за этого ломаются логи, отладка, <code>inspect.signature()</code> и генерация OpenAPI в FastAPI.",
+        "rescueTerm": "без @wraps имя становится wrapper",
+        "noteId": "К-018",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -4810,10 +4817,10 @@
       },
       {
         "q": "Что получает <code>__exit__</code>, если блок завершился без ошибки?",
-        "a": "<code>None, None, None</code>.",
+        "a": "<code>None, None, None</code> (если была ошибка, придут <code>exc_type, exc_val, exc_tb</code>, а возврат <code>True</code> из <code>__exit__</code> подавит исключение).",
         "noteId": "К-024",
         "noteStepIndex": 2,
-        "rescueTerm": "None, None, None"
+        "rescueTerm": "None, None, None (True подавляет ошибку)"
       },
       {
         "q": "Как ведёт себя контекстный менеджер при исключении внутри <code>with</code>?",
@@ -4845,10 +4852,10 @@
       },
       {
         "q": "Какая часть кода отвечает за вход при <code>@contextmanager</code>?",
-        "a": "Весь код до <code>yield</code>.",
+        "a": "Весь код до <code>yield</code>. Очистку после <code>yield</code> обязательно оборачивайте в <code>try/finally</code>, иначе при ошибке внутри <code>with</code> teardown не выполнится.",
         "noteId": "К-024",
         "noteStepIndex": 3,
-        "rescueTerm": "Весь код до yield"
+        "rescueTerm": "код до yield (после – в try/finally)"
       },
       {
         "q": "В какой момент вызывается <code>__exit__</code>?",
@@ -4856,6 +4863,13 @@
         "noteId": "К-024",
         "noteStepIndex": 1,
         "rescueTerm": "При выходе из блока with"
+      },
+      {
+        "q": "<code>__exit__</code> возвращает <code>True</code> vs <code>False</code>/<code>None</code> (и <code>@contextmanager</code> с <code>try/finally</code> vs без него): в чём разница?",
+        "a": "Если <code>__exit__</code> вернул <code>True</code>, исключение из блока <code>with</code> <strong>подавляется</strong>; если <code>False</code> или <code>None</code> – пробрасывается дальше. В <code>@contextmanager</code> без <code>try/finally</code> вокруг <code>yield</code> любая ошибка в <code>with</code> пропустит код очистки ресурса.",
+        "rescueTerm": "True подавляет ошибку, нужен try/finally",
+        "noteId": "К-024",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -5335,6 +5349,13 @@
         "rescueTerm": "создание объекта, затем инициализация",
         "noteId": "К-027",
         "noteStepIndex": 0
+      },
+      {
+        "q": "<code>__new__</code> возвращает <code>super().__new__(cls)</code> vs <code>None</code> vs объект другого класса: когда вызывается <code>__init__</code>?",
+        "a": "<code>__init__</code> вызывается <strong>только</strong> если <code>__new__</code> вернул экземпляр <code>cls</code> (или его подкласса). Если <code>__new__</code> забыл <code>return</code> (вернул <code>None</code>) или вернул объект чужого типа, <code>__init__</code> не запустится.",
+        "rescueTerm": "__init__ зовётся только для экземпляра cls",
+        "noteId": "К-027",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -6586,10 +6607,10 @@
     "cards": [
       {
         "q": "Что нужно добавить в <code>__slots__</code>, чтобы объекты класса поддерживали создание слабых ссылок (<code>weakref</code>)?",
-        "a": "<code>'__weakref__'</code>.",
+        "a": "<code>'__weakref__'</code>: без этой записи в <code>__slots__</code> попытка создать <code>weakref.ref(obj)</code> выбросит <code>TypeError</code>.",
         "noteId": "К-039",
         "noteStepIndex": 4,
-        "rescueTerm": "'__weakref__'"
+        "rescueTerm": "'__weakref__' в __slots__"
       },
       {
         "q": "Почему атрибуты в <code>__slots__</code> занимают фиксированное место?",
@@ -8619,6 +8640,13 @@
         "noteId": "К-048",
         "noteStepIndex": 4,
         "rescueTerm": "компактный массив фиксированного размера"
+      },
+      {
+        "q": "<code>Reference Counting</code> vs поколенческий циклический <code>GC</code> в CPython: как они делят работу?",
+        "a": "<code>Reference Counting</code> мгновенно освобождает объект при обнулении счётчика ссылок, но не умеет удалять <strong>циклические ссылки</strong> (<code>a ↔ b</code>). Поколенческий <code>GC</code> (поколения <code>0</code>, <code>1</code>, <code>2</code>) периодически находит и освобождает изолированные циклы контейнерных объектов.",
+        "rescueTerm": "refcount мгновенный, GC ловит циклы 0/1/2",
+        "noteId": "К-048",
+        "noteStepIndex": 1
       }
     ]
   },
