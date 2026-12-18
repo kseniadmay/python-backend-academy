@@ -15856,6 +15856,9 @@ function recordTaskSrsReview(taskId, opts){
 
   // Защита оценивания: повторная сдача задачи в тот же день не накручивает дни поверх уже выставленного интервала
   if(isSameDay && !o.explicitRating && !(o.fromPracticeReview && prev.neededHelp)){
+    if(outcome === 'good' || outcome === 'easy'){
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
+    }
     if(o.skillId && !prev.skillId){
       prev.skillId = o.skillId;
       state.updatedAt = Date.now();
@@ -15871,15 +15874,19 @@ function recordTaskSrsReview(taskId, opts){
       prev.lastPracticeReviewDate = today;
       touched = true;
     }
-    if((outcome === 'again' || outcome === 'hard') && typeof syncNoteSrsFromTaskFailure === 'function'){
-      try {
-        syncNoteSrsFromTaskFailure(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '', outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
-      } catch(_e){}
+    if(outcome === 'again' || outcome === 'hard'){
+      if(typeof syncNoteSrsFromTaskFailure === 'function'){
+        try {
+          syncNoteSrsFromTaskFailure(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '', outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
+        } catch(_e){}
+      }
       try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
-    } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
-      try {
-        healNoteSrsFromTaskSuccess(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '' });
-      } catch(_e){}
+    } else if(outcome === 'good' || outcome === 'easy'){
+      if(typeof healNoteSrsFromTaskSuccess === 'function'){
+        try {
+          healNoteSrsFromTaskSuccess(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '' });
+        } catch(_e){}
+      }
       try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
     }
     if(touched){
@@ -15952,17 +15959,23 @@ function recordTaskSrsReview(taskId, opts){
   if(!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
   state.taskSrs[tidStr] = entry;
   if(o.explicitRating){
-    if((outcome === 'again' || outcome === 'hard') && typeof syncNoteSrsFromTaskFailure === 'function'){
-      try {
-        syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
-      } catch(_e){}
+    if(outcome === 'again' || outcome === 'hard'){
+      if(typeof syncNoteSrsFromTaskFailure === 'function'){
+        try {
+          syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
+        } catch(_e){}
+      }
       try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
-    } else if((outcome === 'good' || outcome === 'easy') && typeof healNoteSrsFromTaskSuccess === 'function'){
-      try {
-        healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
-      } catch(_e){}
+    } else if(outcome === 'good' || outcome === 'easy'){
+      if(typeof healNoteSrsFromTaskSuccess === 'function'){
+        try {
+          healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
+        } catch(_e){}
+      }
       try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
     }
+  } else if(outcome === 'good' || outcome === 'easy'){
+    try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
   }
   state.updatedAt = Date.now();
   if(typeof window !== 'undefined'){
@@ -31285,6 +31298,16 @@ function recordTechTurboSrs(tiState, itemKey, grade, itemType){
     updatedAt: now
   };
   tiState.srs[itemKey] = nextEntry;
+  if(resolvedType === 'task'){
+    const turboTaskId = String(itemKey).replace(/^task:/, '');
+    if(turboTaskId){
+      if(grade === 'again' || grade === 'hard'){
+        try { if(typeof _boostPeekedNoteRefsForTask === 'function') _boostPeekedNoteRefsForTask(turboTaskId, true); } catch(_e){}
+      } else {
+        try { if(typeof _clearOpenedNoteRefsForTask === 'function') _clearOpenedNoteRefsForTask(turboTaskId); } catch(_e){}
+      }
+    }
+  }
   return nextEntry;
 }
 
