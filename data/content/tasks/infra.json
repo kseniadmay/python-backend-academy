@@ -4962,5 +4962,83 @@
       }
     ],
     "noteStepIndex": 2
+  },
+  {
+    "id": 1533,
+    "title": "Смоделируйте правило запуска deploy в GitLab CI",
+    "level": 5,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>Напишите функцию <code>deploy_action(branch, pipeline_source)</code>, возвращающую действие для задачи <code>deploy</code>: <code>\"manual\"</code> если ветка <code>\"main\"</code> и источник не <code>\"merge_request_event\"</code>, иначе <code>\"skip\"</code>.</p>",
+    "initialCode": "def deploy_action(branch, pipeline_source):\n    pass",
+    "solution": "def deploy_action(branch, pipeline_source):\n    if branch == \"main\" and pipeline_source != \"merge_request_event\":\n        return \"manual\"\n    return \"skip\"",
+    "hint": "В rules GitLab CI условия проверяются сверху вниз: сначала проверяем ветку main и исключаем MR-пайплайны.",
+    "tests": [
+      {
+        "input": "deploy_action('main', 'push')",
+        "expected": "manual"
+      },
+      {
+        "input": "deploy_action('main', 'merge_request_event')",
+        "expected": "skip"
+      },
+      {
+        "input": "deploy_action('feat/auth', 'push')",
+        "expected": "skip"
+      }
+    ],
+    "code": "def deploy_action(branch, pipeline_source):\n    pass",
+    "skillId": "7.4.3",
+    "noteId": "К-196",
+    "noteStepIndex": 4,
+    "taskType": "build",
+    "aspects": [
+      "Генерация strategy.matrix в CI-конфигурациях",
+      "Семантика exclude и двойная роль include"
+    ],
+    "explanation": "Комбинация rules + when: manual защищает прод от случайного деплоя из рабочих веток и MR.",
+    "socraticSteps": [],
+    "examples": []
+  },
+  {
+    "id": 1534,
+    "title": "Определите конфликт в упрощённом 3-way merge",
+    "level": 4,
+    "tier": 2,
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>Напишите функцию <code>merge_line(base, ours, theirs)</code> для слияния одной строки: если обе ветки изменили её одинаково – верните <code>ours</code>; если изменила только одна – верните её версию; если обе изменили по-разному – верните <code>\"CONFLICT\"</code>.</p>",
+    "initialCode": "def merge_line(base, ours, theirs):\n    pass",
+    "solution": "def merge_line(base, ours, theirs):\n    if ours == theirs:\n        return ours\n    if ours == base:\n        return theirs\n    if theirs == base:\n        return ours\n    return \"CONFLICT\"",
+    "hint": "Разберите 4 случая: ours == theirs, ours == base, theirs == base и конфликт.",
+    "tests": [
+      {
+        "input": "merge_line('a', 'a', 'b')",
+        "expected": "b"
+      },
+      {
+        "input": "merge_line('a', 'b', 'a')",
+        "expected": "b"
+      },
+      {
+        "input": "merge_line('a', 'b', 'b')",
+        "expected": "b"
+      },
+      {
+        "input": "merge_line('a', 'b', 'c')",
+        "expected": "CONFLICT"
+      }
+    ],
+    "code": "def merge_line(base, ours, theirs):\n    pass",
+    "skillId": "7.1.2",
+    "noteId": "К-174",
+    "noteStepIndex": 4,
+    "taskType": "debug",
+    "aspects": [
+      "Git Conflict Markers Parser & Rebase Inversion",
+      "Конечный автомат валидации разметки и стратегии ours/theirs/union"
+    ],
+    "explanation": "Именно так 3-way merge отличает безопасное изменение одной ветки от настоящего конфликта.",
+    "socraticSteps": [],
+    "examples": []
   }
 ]
