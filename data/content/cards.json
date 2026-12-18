@@ -1192,10 +1192,10 @@
       },
       {
         "q": "В какую структуру собираются аргументы через <code>*args</code>?",
-        "a": "<code>tuple</code>.",
+        "a": "<code>tuple</code> (неизменяемый кортеж): гарантирует, что перехваченные позиционные аргументы нельзя случайно мутировать внутри обёртки.",
         "noteId": "К-005",
         "noteStepIndex": 0,
-        "rescueTerm": "tuple"
+        "rescueTerm": "неизменяемый tuple"
       },
       {
         "q": "Что даёт <code>*args</code> в определении функции?",
@@ -1206,10 +1206,10 @@
       },
       {
         "q": "В какую структуру собираются аргументы через <code>**kwargs</code>?",
-        "a": "<code>dict</code>.",
+        "a": "<code>dict</code> со строковыми ключами: все лишние именованные аргументы собираются в словарь в порядке передачи.",
         "noteId": "К-005",
         "noteStepIndex": 1,
-        "rescueTerm": "dict"
+        "rescueTerm": "dict со строковыми ключами"
       },
       {
         "q": "Что даёт <code>**kwargs</code> в определении функции?",
@@ -37578,10 +37578,10 @@
       },
       {
         "q": "Что бросит remove(), если значения нет в списке?",
-        "a": "<code>ValueError</code>.",
+        "a": "<code>ValueError</code>: метод ищет первое совпадение по значению за <span class=\"math-formula\">O(n)</span>, поэтому при неопределённом наличии стоит проверять <code>if x in lst:</code> или ловить исключение.",
         "noteId": "К-007",
         "noteStepIndex": 3,
-        "rescueTerm": "ValueError"
+        "rescueTerm": "ValueError при отсутствии значения"
       },
       {
         "q": "Какова временная сложность метода <code>insert()</code> при вставке в середину большого списка?",
@@ -37666,6 +37666,13 @@
         "noteId": "К-007",
         "noteStepIndex": 3,
         "rescueTerm": "lst[:] = [x for x in lst if x != value]"
+      },
+      {
+        "q": "<code>t = ([1],); t[0] += [2]</code> vs <code>t[0].extend([2])</code> vs <code>t[0] = t[0] + [2]</code>: что произойдёт со списком внутри кортежа?",
+        "a": "<code>t[0] += [2]</code> выбросит <code>TypeError</code>, но <strong>уже мутирует</strong> <code>t[0]</code> до <code>[1, 2]</code> (сначала <code>__iadd__</code> меняет список на месте, потом падает присваивание в кортеж). <code>t[0].extend([2])</code> тихо мутирует список без ошибки. <code>t[0] = t[0] + [2]</code> создаст новый список и упадёт с <code>TypeError</code>, не затронув исходный <code>[1]</code>.",
+        "rescueTerm": "t[0] += [2]: TypeError, но список мутирован",
+        "noteId": "К-007",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -37833,6 +37840,13 @@
         "noteId": "К-005",
         "noteStepIndex": 1,
         "rescueTerm": "точно такой же словарь"
+      },
+      {
+        "q": "<code>{**d1, **d2}</code> vs <code>d1 | d2</code> (Python 3.9+): в чём отличие и когда что выбрать?",
+        "a": "Оба делают поверхностную копию с приоритетом правого словаря (при совпадении ключей побеждает <code>d2</code>). <code>d1 | d2</code> короче и читаемее, но требует операндов <code>dict</code> (или подклассов), тогда как <code>{**d1, **d2}</code> работает с любым <code>Mapping</code>. Для мутации на месте есть <code>d1 |= d2</code>.",
+        "rescueTerm": "| только dict, {**a, **b} любой Mapping",
+        "noteId": "К-005",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -37856,10 +37870,10 @@
       },
       {
         "q": "Можно ли использовать <code>frozenset</code> как ключ словаря?",
-        "a": "Да, именно из-за хэшируемости.",
+        "a": "Да: <code>frozenset</code> неизменяем и реализует <code>__hash__()</code> (если все его элементы тоже хэшируемы), поэтому подходит для ключей <code>dict</code> и элементов другого <code>set</code>.",
         "noteId": "К-004",
         "noteStepIndex": 1,
-        "rescueTerm": "хэшируемости"
+        "rescueTerm": "неизменяем и реализует __hash__()"
       },
       {
         "q": "Какие операции доступны у <code>frozenset</code>?",
@@ -37944,6 +37958,20 @@
         "noteId": "К-004",
         "noteStepIndex": 0,
         "rescueTerm": "автоматически убирает дубликаты"
+      },
+      {
+        "q": "<code>set()</code> vs <code>{}</code> vs <code>frozenset()</code>: какой тип создаст каждый вариант и где главная ловушка?",
+        "a": "<code>{}</code> создаёт пустой <strong>словарь</strong> (<code>dict</code>), а не множество – это классическая ловушка. Пустое изменяемое множество создаёт только <code>set()</code> (нехэшируемо), а неизменяемое и хэшируемое – <code>frozenset()</code> (подходит как ключ <code>dict</code> и элемент другого <code>set</code>).",
+        "rescueTerm": "{} это dict, пустое множество – set()",
+        "noteId": "К-004",
+        "noteStepIndex": 0
+      },
+      {
+        "q": "Когда в коде выбрать <code>frozenset</code> вместо <code>set</code> для хранения набора уникальных значений (например, прав или рёбер графа)?",
+        "a": "Выбирайте <code>frozenset</code>, если набор служит ключом <code>dict</code>/кэша (нужна хэшируемость), элементом внешнего <code>set</code> или должен гарантировать read-only контракт без случайного <code>add()</code>/<code>remove()</code>. Обычный <code>set</code> берите только для динамически пополняемых коллекций.",
+        "rescueTerm": "frozenset для ключей dict и read-only",
+        "noteId": "К-004",
+        "noteStepIndex": 0
       }
     ]
   },
