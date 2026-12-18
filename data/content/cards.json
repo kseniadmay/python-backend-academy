@@ -13714,10 +13714,10 @@
       },
       {
         "q": "Как в модели Pydantic определить поле со списком строк и пустым списком по умолчанию?",
-        "a": "<code>tags: List[str] = []</code>.",
+        "a": "<code>tags: list[str] = Field(default_factory=list)</code> (в Pydantic v2 надёжнее и современнее использовать <code>default_factory=list</code> и встроенный <code>list[str]</code> вместо <code>typing.List</code>).",
         "noteId": "К-079",
         "noteStepIndex": 0,
-        "rescueTerm": "List[str] = []"
+        "rescueTerm": "list[str] = Field(default_factory=list)"
       },
       {
         "q": "Какой декоратор используется в Pydantic v2 для валидации отдельного поля (вместо устаревшего <code>@validator</code> из v1)?",
@@ -13735,10 +13735,10 @@
       },
       {
         "q": "Какая функция Pydantic настраивает метаданные и правила валидации полей?",
-        "a": "<code>Field</code>.",
+        "a": "<code>Field</code>: задаёт ограничения (<code>ge</code>, <code>le</code>, <code>min_length</code>, <code>pattern</code>), <code>default_factory</code>, <code>alias</code> и описание для OpenAPI.",
         "noteId": "К-079",
         "noteStepIndex": 2,
-        "rescueTerm": "Field"
+        "rescueTerm": "Field (ограничения и OpenAPI)"
       },
       {
         "q": "Какой специализированный тип Pydantic проверяет корректность email?",
@@ -13777,10 +13777,10 @@
       },
       {
         "q": "Как в FastAPI называется параметр декоратора маршрута для фильтрации исходящих данных?",
-        "a": "<code>response_model</code>.",
+        "a": "<code>response_model</code>: валидирует и отсекает лишние или секретные поля (например, <code>hashed_password</code>) перед отправкой ответа и попадает в OpenAPI.",
         "noteId": "К-079",
         "noteStepIndex": 3,
-        "rescueTerm": "response_model"
+        "rescueTerm": "response_model (фильтрация ответа)"
       },
       {
         "q": "Из какого модуля импортируется тип <code>datetime</code> для аннотации временных меток?",
@@ -13840,10 +13840,10 @@
       },
       {
         "q": "Что означает <code>...</code> (многоточие) в качестве первого аргумента функции <code>Field</code> в Pydantic?",
-        "a": "Поле обязательно для заполнения.",
+        "a": "Поле обязательно для заполнения (нет значения по умолчанию). В сочетании с <code>gt=0</code> задаёт и обязательность, и ограничение.",
         "noteId": "К-079",
         "noteStepIndex": 2,
-        "rescueTerm": "обязательно для заполнения"
+        "rescueTerm": "обязательное поле без default"
       },
       {
         "q": "Какой декоратор в Pydantic v2 используется для кросс-валидации нескольких полей модели (например, совпадения <code>password</code> и <code>password_confirm</code>)?",
@@ -13872,6 +13872,13 @@
         "noteId": "К-079",
         "noteStepIndex": 3,
         "rescueTerm": "которые клиент явно прислал в JSON"
+      },
+      {
+        "q": "<code>Pydantic v1</code> vs <code>v2</code>: какие актуальные замены у <code>orm_mode</code>, <code>.dict()</code>, <code>.parse_obj()</code> и <code>@validator</code>?",
+        "a": "<code>orm_mode = True</code> → <code>model_config = ConfigDict(from_attributes=True)</code>, <code>.dict()</code> → <code>.model_dump()</code>, <code>.parse_obj()</code> → <code>.model_validate()</code>, <code>@validator</code> → <code>@field_validator</code> (с <code>@classmethod</code>), <code>@root_validator</code> → <code>@model_validator(mode='after')</code>.",
+        "rescueTerm": "from_attributes, model_dump, model_validate",
+        "noteId": "К-079",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -25705,6 +25712,20 @@
         "rescueTerm": "много запросов в цикле против предзагрузки",
         "noteId": "К-144",
         "noteStepIndex": 5
+      },
+      {
+        "q": "<code>expire_on_commit=False</code> vs <code>expire_on_commit=True</code> (default) в async SQLAlchemy 2.0: откуда берётся <code>MissingGreenlet</code>?",
+        "a": "При <code>expire_on_commit=True</code> после <code>commit()</code> атрибуты объекта устаревают. В <code>AsyncSession</code> обращение к такому полю или незагруженной связи пытается сделать скрытый синхронный I/O и падает с <code>MissingGreenlet</code>. Фикс – <code>async_sessionmaker(expire_on_commit=False)</code> плюс явная предзагрузка связей.",
+        "rescueTerm": "expire_on_commit=False против MissingGreenlet",
+        "noteId": "К-144",
+        "noteStepIndex": 2
+      },
+      {
+        "q": "<code>joinedload()</code> vs <code>selectinload()</code> в SQLAlchemy 2.0: когда какую стратегию eager loading выбрать?",
+        "a": "<code>joinedload</code> делает один <code>LEFT OUTER JOIN</code> (идеально для <em>many-to-one</em> и <em>one-to-one</em>, а для коллекций требует <code>.unique()</code> и раздувает строки). <code>selectinload</code> делает 2 запроса (второй с <code>WHERE id IN (...)</code>) без дублей строк – лучший выбор для <em>one-to-many</em> и <em>M2M</em>.",
+        "rescueTerm": "joinedload для FK, selectinload для коллекций",
+        "noteId": "К-144",
+        "noteStepIndex": 5
       }
     ]
   },
@@ -25879,6 +25900,13 @@
         "rescueTerm": "сравнение моделей SQLAlchemy с текущей БД",
         "noteId": "К-146",
         "noteStepIndex": 0
+      },
+      {
+        "q": "<code>alembic --autogenerate</code> vs ручная вычитка миграции: какую опасную ошибку autogenerate делает при переименовании колонки?",
+        "a": "Alembic не умеет надёжно отличать переименование от удаления+создания: вместо <code>ALTER TABLE ... RENAME COLUMN</code> он генерирует <code>drop_column</code> + <code>add_column</code>, что <strong>уничтожает все данные</strong>. Кроме того, autogenerate не делает миграции данных и может пропускать <code>CheckConstraint</code> или изменения <code>Enum</code>.",
+        "rescueTerm": "переименование -> DROP + ADD (потеря данных)",
+        "noteId": "К-146",
+        "noteStepIndex": 3
       }
     ]
   },
