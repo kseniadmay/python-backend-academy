@@ -4869,7 +4869,14 @@
       "Декомпозиция: 1) В `apply_pending` сначала проверьте все уже применённые версии на совпадение checksum (при расхождении кидайте `ChecksumMismatchError`), затем накатывайте новые. 2) В `rollback_steps` выбирайте последние `steps` версий в обратном порядке применения (`ORDER BY rowid DESC`), выполняйте `down` и удаляйте строку из `schema_migrations`.",
       "Контракт: реализуйте класс `ChecksumMismatchError` с методами ."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 572,
