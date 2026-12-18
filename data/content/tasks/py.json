@@ -3185,7 +3185,7 @@
     "desc": "<p><strong>Задание:</strong> Откройте созданный файл 'data.txt' на чтение и подсчитайте количество непустых строк (игнорируя пустые строки и пробелы) в переменную count.</p>",
     "initialCode": "# Подсчёт непустых строк в файле\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\n# Откройте data.txt и подсчитайте\n",
     "solution": "# Подсчёт непустых строк\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\nwith open(\n    'data.txt', 'r', encoding='utf-8'\n) as f:\n    for line in f:\n        if line.strip():\n            count += 1\n",
-    "hint": "Шаг 1: Файл data.txt уже создан. Открой его на чтение: with open('data.txt', 'r', encoding='utf-8') as f:. Шаг 2: Перебирай строки файла в цикле for line in f:. Шаг 3: Проверяй line.strip() и, если строка не пустая, увеличивай count += 1.",
+    "hint": "Откройте файл с явной кодировкой через контекстный менеджер, читайте его построчно (без загрузки целиком) и отбрасывайте пустые строки с учётом пробельных символов.",
     "tests": "import ast as _ast\nassert \"count\" in globals() and count == 3\n_tree = _ast.parse(__USER_CODE__)\nassert any(isinstance(x, _ast.With) for x in _ast.walk(_tree))\nassert sum(isinstance(x, _ast.Call) and getattr(x.func, \"id\", \"\") == \"open\" for x in _ast.walk(_tree)) >= 2\nassert any(isinstance(x, _ast.For) for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.Call) and getattr(x.func, \"attr\", \"\") == \"strip\" for x in _ast.walk(_tree))\nassert any(isinstance(x, _ast.AugAssign) for x in _ast.walk(_tree))\n",
     "description": "Откройте созданный файл 'data.txt' на чтение и подсчитайте количество непустых строк (игнорируя пустые строки и пробелы) в переменную count.",
     "code": "# Подсчёт непустых строк\ncount = 0\nwith open(\n    'data.txt', 'w', encoding='utf-8'\n) as f:\n    f.write('строка 1\\n\\n')\n    f.write('строка 2\\nстрока 3\\n')\n\nwith open(\n    'data.txt', 'r', encoding='utf-8'\n) as f:\n    for line in f:\n        if line.strip():\n            count += 1\n",
@@ -4087,7 +4087,7 @@
     "desc": "<p><strong>Задание:</strong> Реализуйте конвейер из трёх ленивых функций-генераторов (без материализации промежуточных списков):</p><ul><li><code>numbers(n)</code> — по одному порождает целые числа от <code>0</code> до <code>n - 1</code>;</li><li><code>double_values(nums)</code> — принимает поток чисел и отдаёт каждое удвоенным;</li><li><code>only_positive(nums)</code> — пропускает дальше только строго положительные значения (<code>&gt; 0</code>).</li></ul>",
     "initialCode": "def numbers(n):\n    pass\ndef double_values(nums):\n    pass\ndef only_positive(nums):\n    pass",
     "solution": "# Реализуйте конвейер генераторов данных с трансформацией через yield\ndef numbers(n):\n    for i in range(n):\n        yield i\n\ndef double_values(nums):\n    for n in nums:\n        yield n * 2\n\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n\n\npipeline = only_positive(double_values(numbers(5)))\nprint(list(pipeline))   # [0, 2, 4, 6, 8] -> без нуля: [2, 4, 6, 8] после фильтра >0",
-    "hint": "Шаг 1: Вспомните, как инструкция `yield` позволяет отдавать элементы по одному без создания промежуточного списка. Реализуйте numbers(n).\n\nШаг 2: Реализуйте генератор-трансформер double_values(nums): в цикле for num in nums: умножайте каждое число на 2 и отдавайте через yield.\n\nШаг 3: Реализуйте генератор-фильтр only_positive(nums): проверяйте num > 0 и отдавайте только положительные числа.\n\nШаг 4: Свяжите конвейер вызовом only_positive(double_values(numbers(5))) и сохраните результат в переменную pipeline.",
+    "hint": "Разделите задачу на три ленивых генератора: источник чисел, трансформацию и фильтр. Свяжите их в цепочку без создания промежуточных списков.",
     "tests": "import inspect as _inspect\n\nassert 'numbers' in globals() and callable(numbers), 'Функция numbers() должна быть определена'\nassert 'double_values' in globals() and callable(double_values), 'Функция double_values() должна быть определена'\nassert 'only_positive' in globals() and callable(only_positive), 'Функция only_positive() должна быть определена'\n\n_g1 = numbers(3)\nassert _inspect.isgenerator(_g1), 'numbers() обязана возвращать объект-генератор с yield'\n_g2 = double_values([1, 2])\nassert _inspect.isgenerator(_g2), 'double_values() обязана возвращать объект-генератор с yield'\n_g3 = only_positive([-1, 2])\nassert _inspect.isgenerator(_g3), 'only_positive() обязана возвращать объект-генератор с yield'\n\nres = list(only_positive(double_values(numbers(5))))\nassert res == [2, 4, 6, 8], f'Конвейер должен выдавать [2, 4, 6, 8], получено {res}'\n",
     "description": "Постройте конвейер из функций-генераторов `numbers(n)` (от 0 до n-1), `double_values(stream)` и only_positive(stream).",
     "code": "# Реализуйте конвейер генераторов данных с трансформацией через yield\ndef numbers(n):\n    for i in range(n):\n        yield i\n\ndef double_values(nums):\n    for n in nums:\n        yield n * 2\n\ndef only_positive(nums):\n    for n in nums:\n        if n > 0:\n            yield n\n\n\npipeline = only_positive(double_values(numbers(5)))\nprint(list(pipeline))   # [0, 2, 4, 6, 8] -> без нуля: [2, 4, 6, 8] после фильтра >0",
@@ -6824,7 +6824,7 @@
     "desc": "<p><strong>Задание:</strong> В браузерной среде работа с потоками эмулируется через <code>io.StringIO</code>. Исправьте функцию <code>count_non_empty_lines(stream) -> int</code>:</p><ul><li>Обязательно оборачивайте переданный поток <code>stream</code> в контекстный менеджер <code>with</code>, чтобы он гарантированно закрывался даже при ошибке внутри;</li><li>Читает поток <strong>построчно</strong> (через итерацию <code>for line in f:</code>), не загружая весь файл в память через <code>read()</code>;</li><li>Корректно очищает переносы <code>\\r\\n</code> / <code>\\n</code> и пробелы (<code>strip()</code>), подсчитывая только непустые строки.</li></ul>",
     "initialCode": "import io\n\ndef count_non_empty_lines(stream) -> int:\n    data = stream.read()\n    return len(data.split('\\n'))\n",
     "solution": "import io\n\ndef count_non_empty_lines(stream) -> int:\n    count = 0\n    with stream as f:\n        for line in f:\n            if line.strip():\n                count += 1\n    return count\n",
-    "hint": "Шаг 1: В исходном коде поток `stream` никогда не закрывается, а `read()` загружает всё содержимое разом.\n\nШаг 2: Используйте `with stream as f:` для гарантированного закрытия потока.\n\nШаг 3: Итерируйтесь построчно `for line in f:` и проверяйте `line.strip()`, чтобы отсечь пустые строки и `\\r\\n`.",
+    "hint": "Оберните переданный поток в контекстный менеджер для гарантированного закрытия, перебирайте строки лениво и нормализуйте пробельные символы/переносы строк перед проверкой на пустоту.",
     "tests": "import io\ns1 = io.StringIO('first\\r\\n\\r\\nsecond\\n   \\nthird')\nassert count_non_empty_lines(s1) == 3\nassert s1.closed is True, 'Поток должен быть закрыт после выхода из with'\ns2 = io.StringIO('')\nassert count_non_empty_lines(s2) == 0 and s2.closed is True\ns3 = io.StringIO('\\r\\n  \\n\\t')\nassert count_non_empty_lines(s3) == 0\ns4 = io.StringIO('only_one')\nassert count_non_empty_lines(s4) == 1\n",
     "skillId": "1.1.4",
     "noteId": "К-012",
@@ -11859,6 +11859,10 @@
       {
         "input": "format_status(True, is_banned=True)",
         "expected": "banned"
+      },
+      {
+        "input": "format_status(False, is_banned=True)",
+        "expected": "banned"
       }
     ],
     "code": "def format_status(is_active, is_banned=False):\n    pass",
@@ -11868,8 +11872,24 @@
     "taskType": "build",
     "aspects": [],
     "explanation": "Короткий тернарный оператор читается легко, пока в нём нет вложенности.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "Какой флаг должен иметь наивысший приоритет, чтобы заблокированный пользователь никогда не получил статус `active`?",
+      "Как упростить логику, используя ранний `return` для `is_banned`?",
+      "Каков синтаксис тернарного выражения в Python для выбора между `\"active\"` и `\"inactive\"`?",
+      "Что вернёт `format_status(False, is_banned=True)`?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "format_status(True)",
+        "output": "'active'"
+      },
+      {
+        "kind": "call",
+        "input": "format_status(False, is_banned=True)",
+        "output": "'banned'"
+      }
+    ]
   },
   {
     "id": 1530,
@@ -11893,6 +11913,10 @@
       {
         "input": "fib_cached(30)",
         "expected": 832040
+      },
+      {
+        "input": "fib_cached(1)",
+        "expected": 1
       }
     ],
     "code": "from functools import lru_cache\n\ndef fib_cached(n):\n    pass",
@@ -11902,8 +11926,24 @@
     "taskType": "build",
     "aspects": [],
     "explanation": "@lru_cache превращает экспоненциальную рекурсию Фибоначчи в линейную по времени за счёт мемоизации.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "Какие базовые случаи останавливают рекурсию вычисления чисел Фибоначчи?",
+      "Почему без кэширования `fib_cached(30)` делает экспоненциальное число вызовов?",
+      "Какой декоратор из `functools` сохраняет результаты по аргументу `n` с ограничением размера `128`?",
+      "Какая временная сложность получится у `fib_cached(n)` после подключения мемоизации?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "fib_cached(10)",
+        "output": "55"
+      },
+      {
+        "kind": "call",
+        "input": "fib_cached(0)",
+        "output": "0"
+      }
+    ]
   },
   {
     "id": 1531,
@@ -11931,7 +11971,18 @@
     "taskType": "build",
     "aspects": [],
     "explanation": "Идиома try: yield finally: гарантирует освобождение ресурса или запись завершения блока.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "В какой момент выполняется код до инструкции `yield` в генераторном контекстном менеджере?",
+      "Что произойдёт с кодом после `yield`, если внутри блока `with` возникнет исключение?",
+      "Какая конструкция Python гарантирует выполнение очистки (`end:{label}`) даже при ошибке?",
+      "Проверьте, что при входе добавляется `start:{label}`, а при выходе – `end:{label}`."
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "log = [];\nwith track_block('a', log): pass",
+        "output": "log == ['start:a', 'end:a']"
+      }
+    ]
   }
 ]

@@ -5020,6 +5020,10 @@
       {
         "input": "deploy_action('feat/auth', 'push')",
         "expected": "skip"
+      },
+      {
+        "input": "deploy_action('main', 'schedule')",
+        "expected": "manual"
       }
     ],
     "code": "def deploy_action(branch, pipeline_source):\n    pass",
@@ -5032,8 +5036,24 @@
       "Семантика exclude и двойная роль include"
     ],
     "explanation": "Комбинация rules + when: manual защищает прод от случайного деплоя из рабочих веток и MR.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "Для какой ветки разрешён ручной запуск задачи `deploy`?",
+      "Почему для источника `merge_request_event` задачу `deploy` нужно пропустить даже на ветке `main`?",
+      "Какое значение возвращает функция во всех остальных случаях?",
+      "Проверьте поведение на ветке `feat/auth` и на `main` с `push` / `merge_request_event`."
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "deploy_action('main', 'push')",
+        "output": "'manual'"
+      },
+      {
+        "kind": "call",
+        "input": "deploy_action('main', 'merge_request_event')",
+        "output": "'skip'"
+      }
+    ]
   },
   {
     "id": 1534,
@@ -5061,6 +5081,10 @@
       {
         "input": "merge_line('a', 'b', 'c')",
         "expected": "CONFLICT"
+      },
+      {
+        "input": "merge_line('a', 'a', 'a')",
+        "expected": "a"
       }
     ],
     "code": "def merge_line(base, ours, theirs):\n    pass",
@@ -5073,7 +5097,23 @@
       "Конечный автомат валидации разметки и стратегии ours/theirs/union"
     ],
     "explanation": "Именно так 3-way merge отличает безопасное изменение одной ветки от настоящего конфликта.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "Что должно произойти, если обе ветки (`ours` и `theirs`) пришли к одинаковой строке?",
+      "Как определить случай, когда изменилась только ветка `theirs`, а `ours` осталась равна `base`?",
+      "Как обработать симметричный случай, когда изменилась только ветка `ours`?",
+      "Когда нужно вернуть маркер `\"CONFLICT\"`?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "merge_line('a', 'a', 'b')",
+        "output": "'b'"
+      },
+      {
+        "kind": "call",
+        "input": "merge_line('a', 'b', 'c')",
+        "output": "'CONFLICT'"
+      }
+    ]
   }
 ]
