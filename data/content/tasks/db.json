@@ -6937,6 +6937,10 @@
         "expected": [
           "bag"
         ]
+      },
+      {
+        "input": "filter_products([], 0, 100, 'a')",
+        "expected": []
       }
     ],
     "code": "def filter_products(rows, low, high, prefix):\n    pass",
@@ -6946,7 +6950,18 @@
     "taskType": "build",
     "aspects": [],
     "explanation": "BETWEEN всегда включителен, а LIKE 'prefix%' может использовать обычный B-tree индекс, в отличие от '%prefix'.",
-    "socraticSteps": [],
-    "examples": []
+    "socraticSteps": [
+      "Включает ли SQL-оператор `BETWEEN low AND high` граничные значения `low` и `high`?",
+      "Какой строковый метод Python соответствует регистрозависимому шаблону `LIKE prefix%`?",
+      "В каком порядке нужно вернуть имена товаров, чтобы результат был детерминированным?",
+      "Что должна вернуть функция, если список `rows` пуст или ни один товар не подходит?"
+    ],
+    "examples": [
+      {
+        "kind": "call",
+        "input": "filter_products([('api', 10), ('app', 25), ('db', 15)], 10, 25, 'ap')",
+        "output": "['api', 'app']"
+      }
+    ]
   }
 ]

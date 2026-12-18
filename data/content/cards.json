@@ -1471,7 +1471,8 @@
         "q": "Как объявить именованный кортеж <code>namedtuple</code> с именем <code>Point</code> и полями <code>x</code> и <code>y</code>?",
         "a": "```python\nfrom collections import namedtuple\n\nPoint = namedtuple('Point', ['x', 'y'])\n```",
         "noteId": "К-009",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "namedtuple"
       },
       {
         "q": "Чем является первый строковый аргумент при создании именованного кортежа вызовом <code>namedtuple('Point', ['x', 'y'])</code>?",
@@ -7935,13 +7936,6 @@
         "rescueTerm": "подкласс Exception"
       },
       {
-        "q": "Какое исключение возникает в Python при превышении лимита глубины рекурсии?",
-        "a": "<code>RecursionError</code>.",
-        "noteId": "К-044",
-        "noteStepIndex": 0,
-        "rescueTerm": "RecursionError"
-      },
-      {
         "q": "Ловит ли <code>except Exception</code> исключение <code>KeyboardInterrupt</code>?",
         "a": "Нет; <code>KeyboardInterrupt</code> наследуется напрямую от <code>BaseException</code>.",
         "noteId": "К-044",
@@ -10002,7 +9996,8 @@
         "q": "Как в Python объявить функцию-заглушку с именем <code>todo</code>?",
         "a": "```python\ndef todo():\n    pass\n```",
         "noteId": "К-041",
-        "noteStepIndex": 7
+        "noteStepIndex": 7,
+        "rescueTerm": "pass"
       },
       {
         "q": "Что представляет собой оператор <code>pass</code>?",
@@ -12443,7 +12438,8 @@
         "q": "Какие атрибуты безопасности должны присутствовать в HTTP-заголовке <code>Set-Cookie</code> для максимальной защиты сессионной куки?",
         "a": "```http\nSet-Cookie: session_id=value;\n  HttpOnly; Secure; SameSite=Strict\n```",
         "noteId": "К-071",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "HttpOnly"
       },
       {
         "q": "При каком условии браузер отправит куку с атрибутом <code>Secure</code>?",
@@ -16510,7 +16506,8 @@
         "q": "Как применить зависимость (например, проверку авторизации) сразу ко всем эндпоинтам роутера в FastAPI?",
         "a": "```python\nAPIRouter(\n    dependencies=[Depends(get_admin_user)]\n)\n```",
         "noteId": "К-092",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "dependencies"
       }
     ]
   },
@@ -17220,7 +17217,8 @@
         "q": "По какой формуле вычисляется подпись (Signature) в токене JWT при алгоритме HS256?",
         "a": "```python\nHMAC_SHA256(\n    base64url(header) + '.'\n    + base64url(payload),\n    secret_key\n)\n```",
         "noteId": "К-098",
-        "noteStepIndex": 0
+        "noteStepIndex": 0,
+        "rescueTerm": "HMAC_SHA256"
       },
       {
         "q": "Что произойдёт при проверке JWT, если изменить любой символ в его <code>payload</code>?",
@@ -21623,7 +21621,8 @@
         "q": "Как написать SQL-запрос для подсчёта количества сотрудников в каждом отделе (таблица <code>employees</code>, столбец <code>department</code>)?",
         "a": "```sql\nSELECT department, COUNT(*)\nFROM employees\nGROUP BY department;\n```",
         "noteId": "К-125",
-        "noteStepIndex": 3
+        "noteStepIndex": 3,
+        "rescueTerm": "GROUP BY"
       },
       {
         "q": "Где в синтаксисе запроса стоит <code>GROUP BY</code> относительно <code>WHERE</code>?",
@@ -21650,7 +21649,8 @@
         "q": "Как написать SQL-запрос для вычисления средней зарплаты по каждому отделу (таблица <code>employees</code>, столбцы <code>department</code> и <code>salary</code>)?",
         "a": "```sql\nSELECT department, AVG(salary)\nFROM employees\nGROUP BY department;\n```",
         "noteId": "К-125",
-        "noteStepIndex": 3
+        "noteStepIndex": 3,
+        "rescueTerm": "AVG"
       },
       {
         "q": "В каком логическом порядке выполняются этапы запроса с <code>GROUP BY</code>?",
@@ -21970,7 +21970,8 @@
         "q": "В каком порядке пишутся основные блоки SQL-запроса?",
         "a": "```sql\nSELECT ...\nFROM ...\nWHERE ...\nORDER BY ...\nLIMIT ...\n```",
         "noteId": "К-124",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "ORDER BY"
       },
       {
         "q": "Верно ли, что <code>ORDER BY</code> выполняется после <code>SELECT</code>?",
@@ -22031,7 +22032,8 @@
         "q": "Какая SQL-команда добавит столбец <code>phone</code> типа <code>VARCHAR(20)</code> в таблицу <code>employees</code>?",
         "a": "```sql\nALTER TABLE employees\nADD COLUMN phone VARCHAR(20);\n```",
         "noteId": "К-127",
-        "noteStepIndex": 3
+        "noteStepIndex": 3,
+        "rescueTerm": "ADD COLUMN"
       },
       {
         "q": "Какое ключевое слово SQL в определении столбца указывает на связанную таблицу для обеспечения ссылочной целостности?",
@@ -22051,7 +22053,8 @@
         "q": "Какая SQL-команда создаст индекс <code>idx_department</code> по столбцу <code>department_id</code> таблицы <code>employees</code>?",
         "a": "```sql\nCREATE INDEX idx_department\nON employees(department_id);\n```",
         "noteId": "К-127",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "CREATE INDEX"
       },
       {
         "q": "Какой тип данных в SQL хранит точные денежные значения?",
@@ -22099,7 +22102,8 @@
         "q": "Какая SQL-команда переименует столбец <code>name</code> в <code>full_name</code> в таблице <code>employees</code>?",
         "a": "```sql\nALTER TABLE employees\nRENAME COLUMN name TO full_name;\n```",
         "noteId": "К-127",
-        "noteStepIndex": 4
+        "noteStepIndex": 4,
+        "rescueTerm": "RENAME COLUMN"
       },
       {
         "q": "В <code>DECIMAL(10, 2)</code> – что означает 10 и что означает 2?",
@@ -22168,7 +22172,8 @@
         "q": "Как добавить именованное ограничение <code>CHECK</code> в существующую таблицу?",
         "a": "```sql\nALTER TABLE employees\nADD CONSTRAINT chk_salary\nCHECK (salary >= 0);\n```",
         "noteId": "К-127",
-        "noteStepIndex": 3
+        "noteStepIndex": 3,
+        "rescueTerm": "CHECK"
       },
       {
         "q": "Что описывается внутри скобок в <code>CREATE TABLE employees (...)</code>?",
@@ -22237,7 +22242,8 @@
         "q": "Какая команда PostgreSQL изменит тип столбца <code>salary</code> в таблице <code>employees</code> на <code>NUMERIC(12, 2)</code>?",
         "a": "```sql\nALTER TABLE employees\nALTER COLUMN salary TYPE NUMERIC(12, 2);\n```",
         "noteId": "К-127",
-        "noteStepIndex": 4
+        "noteStepIndex": 4,
+        "rescueTerm": "ALTER COLUMN"
       },
       {
         "q": "Если задано <code>email VARCHAR(150) UNIQUE</code>, можно ли добавить двух сотрудников с одинаковым <code>email</code>?",
@@ -22633,7 +22639,8 @@
         "q": "Какой SQL-запрос скопирует записи сотрудников старше 60 лет (поле <code>age</code>) из таблицы <code>employees</code> в таблицу <code>employees_archive</code>?",
         "a": "```sql\nINSERT INTO employees_archive\nSELECT * FROM employees\nWHERE age > 60;\n```",
         "noteId": "К-128",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "INSERT SELECT"
       },
       {
         "q": "Какая SQL-команда добавляет новые строки в таблицу?",
@@ -22681,7 +22688,8 @@
         "q": "Какой SQL-синтаксис используется для добавления одной строки в таблицу <code>employees</code> (например, со столбцами <code>name</code> и <code>age</code>)?",
         "a": "```sql\nINSERT INTO employees (name, age)\nVALUES ('Alice', 30);\n```",
         "noteId": "К-128",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "VALUES"
       },
       {
         "q": "Как предотвратить Deadlock при одновременных транзакциях с несколькими записями?",
@@ -22813,13 +22821,15 @@
         "q": "Как в PostgreSQL реализовать UPSERT с пропуском дубликата при конфликте уникального ключа?",
         "a": "```sql\nINSERT INTO users (email, name)\nVALUES ('a@b.c', 'Bob')\nON CONFLICT (email) DO NOTHING;\n```",
         "noteId": "К-128",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "DO NOTHING"
       },
       {
         "q": "Как в PostgreSQL при конфликте уникального ключа обновить существующую строку (<code>ON CONFLICT DO UPDATE</code>)?",
         "a": "```sql\nINSERT INTO stats (id, views)\nVALUES (1, 1)\nON CONFLICT (id) DO UPDATE\nSET views = stats.views + EXCLUDED.views;\n```",
         "noteId": "К-128",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "DO UPDATE"
       },
       {
         "q": "Какое ключевое слово в PostgreSQL позволяет сразу вернуть сгенерированный id созданной записи?",
@@ -23090,7 +23100,8 @@
         "q": "Как в SQL получить максимальную зарплату (<code>salary</code>) для каждого отдела (<code>department</code>) из таблицы <code>employees</code>?",
         "a": "```sql\nSELECT department, MAX(salary)\nFROM employees\nGROUP BY department;\n```",
         "noteId": "К-130",
-        "noteStepIndex": 0
+        "noteStepIndex": 0,
+        "rescueTerm": "MAX"
       }
     ]
   },
@@ -24884,7 +24895,8 @@
         "q": "Как в PostgreSQL создать Hash-индекс по столбцу <code>email</code> в таблице <code>users</code>?",
         "a": "```sql\nCREATE INDEX idx_users_email_hash\nON users USING HASH(email);\n```",
         "noteId": "К-141",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "USING HASH"
       },
       {
         "q": "Почему не стоит индексировать столбец <code>gender</code>?",
@@ -24967,13 +24979,15 @@
         "q": "Как в PostgreSQL создать частичный индекс по столбцу <code>user_id</code> в таблице <code>orders</code> только для строк со статусом <code>status = 'active'</code>?",
         "a": "```sql\nCREATE INDEX idx_active_orders\nON orders(user_id)\nWHERE status = 'active';\n```",
         "noteId": "К-141",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "partial index"
       },
       {
         "q": "Как в SQL создать уникальный индекс по столбцу <code>email</code> в таблице <code>users</code>?",
         "a": "```sql\nCREATE UNIQUE INDEX idx_users_email\nON users(email);\n```",
         "noteId": "К-141",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "UNIQUE INDEX"
       },
       {
         "q": "Какие типы индексов PostgreSQL используются для JSONB, массивов и полнотекстового поиска?",
@@ -25035,7 +25049,8 @@
         "q": "Как создать составной индекс для <code>orders</code> по <code>user_id</code> и <code>created_at</code>?",
         "a": "```sql\nCREATE INDEX idx_orders_user_date\nON orders(user_id, created_at);\n```",
         "noteId": "К-141",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "composite index"
       },
       {
         "q": "Почему индекс по столбцу с низкой кардинальностью неэффективен?",
@@ -25152,7 +25167,8 @@
         "q": "Как в SQL правильно заблокировать строки с <code>id=1</code> и <code>id=2</code> в таблице <code>accounts</code> для обновления, чтобы избежать дедлока?",
         "a": "```sql\nSELECT * FROM accounts\nWHERE id IN (1, 2)\nORDER BY id\nFOR UPDATE;\n```",
         "noteId": "К-140",
-        "noteStepIndex": 4
+        "noteStepIndex": 4,
+        "rescueTerm": "FOR UPDATE"
       },
       {
         "q": "Какой способ предотвращения дедлоков в транзакциях БД считается самым эффективным?",
@@ -25659,7 +25675,8 @@
         "q": "Как в ORM SQLAlchemy создать фабрику сессий с помощью конструктора sessionmaker?",
         "a": "```python\nSession = sessionmaker(bind=engine)\nwith Session() as session:\n    ...\n```",
         "noteId": "К-144",
-        "noteStepIndex": 6
+        "noteStepIndex": 6,
+        "rescueTerm": "sessionmaker"
       },
       {
         "q": "Когда в SQLAlchemy ORM объекту модели присваивается первичный ключ, сгенерированный БД?",
@@ -26152,7 +26169,8 @@
         "q": "Как вставить один документ в коллекцию MongoDB с помощью <code>pymongo</code>?",
         "a": "```python\ncollection.insert_one(\n    {'name': 'Alice', 'age': 30}\n)\n```",
         "noteId": "К-150",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "insert_one"
       },
       {
         "q": "Поддерживает ли MongoDB <code>JOIN</code> нативно?",
@@ -26660,7 +26678,8 @@
         "q": "Какая команда Redis используется для одновременной записи нескольких полей и их значений в хэш-структуру (Hash)?",
         "a": "```python\nr.hset(\n    'key',\n    mapping={'f1': 'v1', 'f2': 'v2'}\n)\n```",
         "noteId": "К-153",
-        "noteStepIndex": 3
+        "noteStepIndex": 3,
+        "rescueTerm": "hset"
       },
       {
         "q": "Что вернёт <code>cache.get('key')</code>, если ключа нет в кэше?",
@@ -33354,13 +33373,15 @@
         "q": "Как записать инструкцию <code>CMD</code> в Dockerfile в exec-форме, чтобы запустить ASGI-приложение <code>main:app</code> через <code>uvicorn</code> на адресе <code>0.0.0.0</code> и порту <code>8000</code>?",
         "a": "```dockerfile\nCMD [\n  \"uvicorn\", \"main:app\",\n  \"--host\", \"0.0.0.0\", \"--port\", \"8000\"\n]\n```",
         "noteId": "К-187",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "CMD exec"
       },
       {
         "q": "Какой командой Docker CLI собрать из текущей директории только стадию <code>builder</code> multi-stage Dockerfile с тегом <code>myapp:builder</code>?",
         "a": "```bash\ndocker build --target builder \\\n  -t myapp:builder .\n```",
         "noteId": "К-187",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "--target"
       },
       {
         "q": "Что происходит со слоями промежуточных стадий multi-stage сборки Docker в итоговом образе и на хосте?",
@@ -33450,7 +33471,8 @@
         "q": "Какая инструкция Dockerfile переносит файлы из стадии <code>builder</code> в финальную стадию multi-stage сборки?",
         "a": "```dockerfile\nCOPY --from=builder \\\n  /путь/в/builder /путь/в/финальном\n```",
         "noteId": "К-187",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "COPY --from"
       },
       {
         "q": "Зачем в multi-stage сборке Docker-образа для Python пакеты на стадии <code>builder</code> устанавливают в отдельную директорию <code>/root/.local</code>?",
@@ -36228,7 +36250,8 @@
         "q": "Как правильно передавать переменные в сообщение логгера стандартного модуля <code>logging</code> в Python (например, <code>order_id</code>)?",
         "a": "```python\nlogger.info(\n    'Создан заказ order_id=%s',\n    order_id\n)\n```",
         "noteId": "К-210",
-        "noteStepIndex": 2
+        "noteStepIndex": 2,
+        "rescueTerm": "lazy logging"
       },
       {
         "q": "Как в Python динамически задать уровень логирования в модуле <code>logging</code> из переменной окружения?",
@@ -37007,7 +37030,8 @@
         "q": "Какая строка в <code>celery.py</code> загружает настройки из <code>settings.py</code>?",
         "a": "```python\napp.config_from_object(\n    'django.conf:settings',\n    namespace='CELERY'\n)\n```",
         "noteId": "К-215",
-        "noteStepIndex": 0
+        "noteStepIndex": 0,
+        "rescueTerm": "config_from_object"
       },
       {
         "q": "Почему в Django не рекомендуется вызывать <code>result.get()</code> у результата задачи Celery без параметра <code>timeout</code>?",
@@ -37306,7 +37330,8 @@
         "q": "С помощью какой функции в SDK Sentry программно добавляется пользовательская хлебная крошка (breadcrumb)?",
         "a": "```python\nsentry_sdk.add_breadcrumb(\n    category='auth',\n    message='Пользователь вошёл',\n    level='info'\n)\n```",
         "noteId": "К-214",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "add_breadcrumb"
       },
       {
         "q": "Чем теги (<code>set_tag</code>) отличаются от контекста (<code>set_context</code>) в Sentry?",
@@ -37403,7 +37428,8 @@
         "q": "Как передать информацию о пользователе в Sentry?",
         "a": "```python\nsentry_sdk.set_user({\n    'id': 42,\n    'email': 'user@example.com',\n    'username': 'alice'\n})\n```",
         "noteId": "К-214",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "set_user"
       },
       {
         "q": "Для чего используется хук <code>before_send</code> в Sentry SDK?",
@@ -37527,7 +37553,8 @@
         "q": "Как в Prometheus (<code>prometheus_client</code>) инкрементировать счётчик <code>counter</code> с конкретными значениями лейблов?",
         "a": "```python\ncounter.labels(\n    method='GET',\n    status_code='200'\n).inc()\n```",
         "noteId": "К-213",
-        "noteStepIndex": 1
+        "noteStepIndex": 1,
+        "rescueTerm": "labels().inc()"
       },
       {
         "q": "В чём разница между техническими и бизнес-метриками?",
