@@ -24907,7 +24907,7 @@
       },
       {
         "q": "Что такое составной индекс?",
-        "a": "Индекс по нескольким столбцам; порядок столбцов критически важен.",
+        "a": "Индекс по нескольким столбцам, работающий по <strong>правилу левого префикса</strong>. Сначала ставь колонки с равенством <code>=</code>, а затем – с диапазоном <code>&gt;</code>, <code>&lt;</code>, <code>BETWEEN</code>, потому что диапазон обрывает эффективный поиск по хвосту ключа.",
         "noteId": "К-141",
         "noteStepIndex": 2,
         "rescueTerm": "по нескольким столбцам"
@@ -24928,7 +24928,7 @@
       },
       {
         "q": "Какой тип индекса используется в PostgreSQL по умолчанию?",
-        "a": "B-tree (сбалансированное дерево).",
+        "a": "<code>B-tree</code> (сбалансированное дерево): поддерживает равенство <code>=</code>, диапазоны <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, префиксный <code>LIKE 'abc%'</code>, <code>IS NULL</code> и <code>ORDER BY</code> без отдельной сортировки.",
         "noteId": "К-141",
         "noteStepIndex": 0,
         "rescueTerm": "B-tree"
@@ -24963,7 +24963,7 @@
       },
       {
         "q": "Какие типы индексов PostgreSQL используются для JSONB, массивов и полнотекстового поиска?",
-        "a": "<code>GIN</code> и <code>GiST</code>; для JSONB чаще <code>GIN</code>.",
+        "a": "<code>GIN</code> – инвертированный индекс для <code>JSONB</code>, массивов и полнотекстового поиска по операторам <code>@&gt;</code> и <code>@@</code>: быстрое чтение, но дороже запись. <code>GiST</code> – для диапазонов, геоданных PostGIS и поиска ближайшего соседа (<code>KNN</code>); может быть lossy с recheck.",
         "noteId": "К-141",
         "noteStepIndex": 1,
         "rescueTerm": "GIN и GiST"
@@ -25037,6 +25037,20 @@
         "noteId": "К-141",
         "noteStepIndex": 1,
         "rescueTerm": "= , > , < , >= , <= , BETWEEN , ORDER BY"
+      },
+      {
+        "q": "Чем в PostgreSQL отличаются индексы <code>B-tree</code>, <code>Hash</code>, <code>GIN</code>, <code>GiST</code> и <code>BRIN</code>, и почему <code>CREATE INDEX CONCURRENTLY</code> нельзя запускать в транзакции?",
+        "a": "<code>B-tree</code> – по умолчанию (равенство, диапазоны, <code>ORDER BY</code>). <code>Hash</code> – только <code>=</code> (не даёт уникальности и сортировки). <code>GIN</code> – <code>JSONB</code>, массивы и full-text (быстрое чтение, дорогая запись). <code>GiST</code> – диапазоны, PostGIS и <code>KNN</code>. <code>BRIN</code> – компактный min/max по блокам для монотонно растущих логов (<code>created_at</code>). <code>CREATE INDEX CONCURRENTLY</code> делает несколько фаз сканирования и ждёт старые транзакции, поэтому запрещён внутри блока <code>BEGIN ... COMMIT</code> (в Alembic нужен <code>autocommit_block()</code>).",
+        "noteId": "К-141",
+        "noteStepIndex": 2,
+        "rescueTerm": "B-tree диапазон, GIN JSONB, CONCURRENTLY вне tx"
+      },
+      {
+        "q": "В чём разница между <code>Index Scan</code> и <code>Index Only Scan</code> в PostgreSQL и зачем нужны <code>INCLUDE</code> и Visibility Map?",
+        "a": "<code>Index Scan</code> ищет ключи в индексе, а за остальными колонками и проверкой MVCC-видимости идёт в heap. <code>Index Only Scan</code> берёт данные прямо из листовых страниц индекса (вынесенных в <code>INCLUDE (col)</code>, чтобы не раздувать ключ сортировки B-tree) и не читает heap, но <strong>только</strong> для страниц с битом <em>all-visible</em> в Visibility Map. Если <code>VACUUM</code> давно не проходил, в плане растёт <code>Heap Fetches</code> и выигрыш падает.",
+        "noteId": "К-141",
+        "noteStepIndex": 3,
+        "rescueTerm": "INCLUDE + Visibility Map против Heap Fetches"
       }
     ]
   },
@@ -25269,7 +25283,7 @@
       },
       {
         "q": "Какой параметр <code>EXPLAIN ANALYZE</code> первым указывает на узкое место?",
-        "a": "<code>actual time</code>; ищи узел с наибольшим значением.",
+        "a": "<code>actual time</code> (первое число – до первой строки, второе – до последней) вместе с <code>loops</code>: реальное время узла примерно равно <code>actual_time_end * loops</code>. Сверь <code>rows</code> (план) vs <code>actual rows</code> (факт) и <code>Buffers: shared read / temp written</code>.",
         "noteId": "К-142",
         "noteStepIndex": 1,
         "rescueTerm": "actual time"
@@ -25329,6 +25343,13 @@
         "noteId": "К-142",
         "noteStepIndex": 1,
         "rescueTerm": "Количество раз, которое выполнялся"
+      },
+      {
+        "q": "Чем отличаются <code>Seq Scan</code>, <code>Bitmap Index Scan</code> и <code>Index Scan</code>, и что добавляет <code>EXPLAIN (ANALYZE, BUFFERS)</code>?",
+        "a": "<code>Seq Scan</code> читает всю таблицу подряд (выгодно на малых таблицах или при доле отбора более 10–15%). <code>Index Scan</code> прыгает в heap по каждой строке (хорош для высокой селективности). <code>Bitmap Index Scan</code> + <code>Bitmap Heap Scan</code> строит битовую карту страниц и читает heap последовательно, гася random I/O на средних выборках. <code>ANALYZE</code> реально выполняет запрос (мутирующий – только в <code>BEGIN ... ROLLBACK</code>), а <code>BUFFERS</code> показывает <code>shared hit</code> (RAM), <code>shared read</code> (диск) и <code>temp read/written</code> (нехватка <code>work_mem</code>).",
+        "noteId": "К-142",
+        "noteStepIndex": 0,
+        "rescueTerm": "Bitmap гасит random I/O, BUFFERS=RAM vs диск"
       }
     ]
   },
@@ -43155,6 +43176,13 @@
         "noteId": "К-229",
         "noteStepIndex": 3,
         "rescueTerm": "Всегда захватывать блокировки"
+      },
+      {
+        "q": "В чём разница между <code>VACUUM</code> и <code>VACUUM FULL</code>, а также между режимами <code>transaction</code> и <code>session</code> в <code>PgBouncer</code>?",
+        "a": "<code>VACUUM</code> работает без тяжёлых блокировок, освобождает dead tuples для переиспользования <em>внутри</em> таблицы и обновляет Visibility Map, но обычно не уменьшает файл на диске. <code>VACUUM FULL</code> переписывает таблицу и сжимает файл, но берёт <code>ACCESS EXCLUSIVE</code> lock (блокирует даже <code>SELECT</code>), поэтому в проде берут <code>pg_repack</code>. В <code>PgBouncer</code> режим <code>session</code> держит коннект до закрытия клиента, а <code>transaction</code> возвращает его в пул после <code>COMMIT</code>/<code>ROLLBACK</code>, но ломает session-level настройки и именованные prepared statements (в <code>asyncpg</code> нужен <code>statement_cache_size=0</code>).",
+        "noteId": "К-229",
+        "noteStepIndex": 1,
+        "rescueTerm": "VACUUM FULL лочит SELECT, transaction mode без cache"
       }
     ]
   },
