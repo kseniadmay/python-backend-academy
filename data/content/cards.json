@@ -11784,10 +11784,10 @@
       },
       {
         "q": "Какой HTTP статус-код возвращается после успешного создания ресурса?",
-        "a": "<code>201 Created</code>.",
+        "a": "<code>201 Created</code> (хороший тон – вернуть заголовок <code>Location: /items/{id}</code>). Для асинхронной постановки в очередь используют <code>202 Accepted</code>.",
         "noteId": "К-067",
         "noteStepIndex": 1,
-        "rescueTerm": "201 Created"
+        "rescueTerm": "201 Created (+ Location)"
       },
       {
         "q": "Что означает <code>503 Service Unavailable</code>?",
@@ -11805,10 +11805,10 @@
       },
       {
         "q": "Какой HTTP статус-код чаще всего возвращается при успешном запросе?",
-        "a": "<code>200 OK</code>.",
+        "a": "<code>200 OK</code> (если тело ответа не требуется, например при <code>DELETE</code>, возвращают <code>204 No Content</code>; при создании ресурса – <code>201 Created</code>).",
         "noteId": "К-067",
         "noteStepIndex": 1,
-        "rescueTerm": "200 OK"
+        "rescueTerm": "200 OK (или 204 без тела)"
       },
       {
         "q": "Что означает <code>301 Moved Permanently</code>?",
@@ -11840,10 +11840,10 @@
       },
       {
         "q": "Что означает <code>404 Not Found</code>?",
-        "a": "Ресурс не найден.",
+        "a": "Ресурс не найден (или намеренно скрыт вместо <code>403 Forbidden</code>, чтобы не раскрывать сам факт существования чужого объекта).",
         "noteId": "К-067",
         "noteStepIndex": 3,
-        "rescueTerm": "Ресурс не найден"
+        "rescueTerm": "ресурс не найден / скрыт"
       },
       {
         "q": "Какой код вернётся, если отправить <code>GET</code> к эндпоинту, поддерживающему только <code>POST</code>?",
@@ -11896,10 +11896,10 @@
       },
       {
         "q": "Какой HTTP статус-код возвращается в REST API при повторной регистрации с уже существующим email?",
-        "a": "<code>409 Conflict</code>.",
+        "a": "<code>409 Conflict</code> (конфликт с текущим состоянием БД: дубль <code>email</code>, оптимистическая блокировка или повтор <code>Idempotency-Key</code> с другим телом).",
         "noteId": "К-067",
         "noteStepIndex": 3,
-        "rescueTerm": "409 Conflict"
+        "rescueTerm": "409 Conflict (конфликт состояния)"
       },
       {
         "q": "Какой HTTP статус-код категории <code>5xx</code> наиболее вероятен, если сервер перегружен?",
@@ -11984,6 +11984,13 @@
         "noteId": "К-067",
         "noteStepIndex": 0,
         "rescueTerm": "1xx"
+      },
+      {
+        "q": "<code>400 Bad Request</code> vs <code>422 Unprocessable Entity</code> vs <code>409 Conflict</code> vs <code>429 Too Many Requests</code>: когда какой код вернуть?",
+        "a": "<code>400</code> – синтаксически битый запрос (кривой JSON); <code>422</code> – синтаксис ОК, но ошибка валидации схемы/типов (FastAPI/Pydantic); <code>409</code> – конфликт с состоянием БД (дубль email, версия); <code>429</code> – превышен Rate Limit (хороший тон – заголовок <code>Retry-After</code>).",
+        "rescueTerm": "400 синтаксис, 422 схема, 409 состояние, 429 лимит",
+        "noteId": "К-067",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -13015,6 +13022,13 @@
         "noteId": "К-075",
         "noteStepIndex": 4,
         "rescueTerm": "экономия трафика"
+      },
+      {
+        "q": "<code>REST</code> vs <code>GraphQL</code> vs <code>gRPC</code>: как выбрать стиль API по кэшированию, контракту и N+1?",
+        "a": "<code>REST</code> (JSON/HTTP) – публичные API с простым HTTP/CDN-кэшированием (<code>ETag</code>, <code>Cache-Control</code>). <code>GraphQL</code> – гибкие UI/мобильные клиенты без over-fetching, но требует защиты от вложенности и <code>DataLoader</code> против N+1. <code>gRPC</code> (Protobuf/HTTP2) – быстрая внутренняя связь микросервисов со строгим бинарным контрактом.",
+        "rescueTerm": "REST кэш, GraphQL UI/DataLoader, gRPC внутри",
+        "noteId": "К-075",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -42317,6 +42331,13 @@
         "rescueTerm": "потеря ответа неотличима от недоставки запроса",
         "noteId": "К-080",
         "noteStepIndex": 2
+      },
+      {
+        "q": "<em>Safe</em> vs <em>Idempotent</em> HTTP-методы: в чём разница и почему <code>DELETE</code> идемпотентен при ответах <code>204</code> → <code>404</code>?",
+        "a": "<em>Safe</em> (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>) не меняют состояние сервера. <em>Idempotent</em> (<code>GET</code>, <code>PUT</code>, <code>DELETE</code>) допускают изменение состояния, но повторный запрос оставляет его тем же. Поэтому <code>DELETE</code> идемпотентен, даже если 1-й вызов вернул <code>204</code>, а 2-й – <code>404</code>. <code>POST</code> – ни safe, ни idempotent.",
+        "rescueTerm": "идемпотентность про состояние, не код ответа",
+        "noteId": "К-080",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -42414,6 +42435,13 @@
         "rescueTerm": "глобальный exception_handler для доменных ошибок",
         "noteId": "К-225",
         "noteStepIndex": 4
+      },
+      {
+        "q": "<code>WHERE created_at &lt; :ts</code> vs составной <code>WHERE (created_at, id) &lt; (:ts, :id)</code> в Cursor-пагинации: зачем нужен <code>id</code>?",
+        "a": "Если у нескольких строк одинаковый <code>created_at</code>, фильтр только по времени на стыке страниц может <strong>пропустить</strong> или продублировать записи. Уникальный tie-breaker <code>id</code> в паре с составным индексом <code>(created_at DESC, id DESC)</code> гарантирует строго детерминированный порядок.",
+        "rescueTerm": "(created_at, id) против дублей/пропусков",
+        "noteId": "К-225",
+        "noteStepIndex": 2
       }
     ]
   },
