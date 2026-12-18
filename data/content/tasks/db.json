@@ -6878,5 +6878,40 @@
       "Контракт: соблюдайте сигнатуру `should_recompute_xfetch(now, expire_at, delta, beta, rand_val) -> bool`."
     ],
     "noteStepIndex": 0
+  },
+  {
+    "id": 1532,
+    "title": "Отфильтруйте товары через BETWEEN и LIKE",
+    "level": 1,
+    "tier": "🥚 Уровень 1",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>Напишите функцию <code>filter_products(rows, low, high, prefix)</code>, которая возвращает отсортированный список имён товаров из кортежей <code>(name, price)</code>, используя логику SQL <code>BETWEEN low AND high</code> (включительно) и регистрозависимого шаблона <code>LIKE prefix%</code> (сначала <code>low &lt;= price &lt;= high</code> и <code>name.startswith(prefix)</code>).</p>",
+    "initialCode": "def filter_products(rows, low, high, prefix):\n    pass",
+    "solution": "def filter_products(rows, low, high, prefix):\n    return sorted(name for name, price in rows if low <= price <= high and name.startswith(prefix))",
+    "hint": "BETWEEN включает обе границы: low <= price <= high. Шаблон prefix% проверяется через name.startswith(prefix).",
+    "tests": [
+      {
+        "input": "filter_products([('api', 10), ('app', 25), ('api_pro', 30), ('db', 15)], 10, 25, 'ap')",
+        "expected": [
+          "api",
+          "app"
+        ]
+      },
+      {
+        "input": "filter_products([('book', 5), ('bag', 10)], 10, 20, 'b')",
+        "expected": [
+          "bag"
+        ]
+      }
+    ],
+    "code": "def filter_products(rows, low, high, prefix):\n    pass",
+    "skillId": "5.1.1",
+    "noteId": "К-124",
+    "noteStepIndex": 7,
+    "taskType": "build",
+    "aspects": [],
+    "explanation": "BETWEEN всегда включителен, а LIKE 'prefix%' может использовать обычный B-tree индекс, в отличие от '%prefix'.",
+    "socraticSteps": [],
+    "examples": []
   }
 ]

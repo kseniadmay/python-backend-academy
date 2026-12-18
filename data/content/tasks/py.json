@@ -11822,5 +11822,102 @@
       "Контракт: соблюдайте сигнатуру `real_charge(amount, currency)`, `verify_checkout(amount)`."
     ],
     "noteStepIndex": 6
+  },
+  {
+    "id": 1529,
+    "title": "Классифицируйте статус пользователя тернарным оператором",
+    "level": 3,
+    "tier": "🐢 Уровень 3",
+    "topic": "🐍 Python Core",
+    "desc": "<p>Напишите функцию <code>format_status(is_active, is_banned=False)</code>, используя тернарное выражение <code>a if cond else b</code>.</p><ul><li>Если <code>is_banned</code> истинно, верните <code>\"banned\"</code>.</li><li>Иначе верните <code>\"active\"</code> для активного пользователя или <code>\"inactive\"</code>.</li></ul>",
+    "initialCode": "def format_status(is_active, is_banned=False):\n    pass",
+    "solution": "def format_status(is_active, is_banned=False):\n    if is_banned:\n        return \"banned\"\n    return \"active\" if is_active else \"inactive\"",
+    "hint": "Вынесите проверку is_banned в отдельный ранний return, а для is_active используйте value_if_true if condition else value_if_false.",
+    "tests": [
+      {
+        "input": "format_status(True)",
+        "expected": "active"
+      },
+      {
+        "input": "format_status(False)",
+        "expected": "inactive"
+      },
+      {
+        "input": "format_status(True, is_banned=True)",
+        "expected": "banned"
+      }
+    ],
+    "code": "def format_status(is_active, is_banned=False):\n    pass",
+    "skillId": "1.6.2",
+    "noteId": "К-041",
+    "noteStepIndex": 8,
+    "taskType": "build",
+    "aspects": [],
+    "explanation": "Короткий тернарный оператор читается легко, пока в нём нет вложенности.",
+    "socraticSteps": [],
+    "examples": []
+  },
+  {
+    "id": 1530,
+    "title": "Ускорьте рекурсивный расчёт через @lru_cache",
+    "level": 6,
+    "tier": "🦁 Уровень 6",
+    "topic": "🌐 Backend & SQL",
+    "desc": "<p>Напишите функцию <code>fib_cached(n)</code> с декоратором <code>@functools.lru_cache(maxsize=128)</code>, возвращающую <code>n</code>-е число Фибоначчи (<code>fib_cached(0) == 0</code>, <code>fib_cached(1) == 1</code>).</p>",
+    "initialCode": "from functools import lru_cache\n\ndef fib_cached(n):\n    pass",
+    "solution": "from functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef fib_cached(n):\n    if n <= 1:\n        return n\n    return fib_cached(n - 1) + fib_cached(n - 2)",
+    "hint": "Базовые случаи n <= 1 возвращают n. Декоратор @lru_cache(maxsize=128) кэширует результаты вызовов по аргументу n.",
+    "tests": [
+      {
+        "input": "fib_cached(0)",
+        "expected": 0
+      },
+      {
+        "input": "fib_cached(10)",
+        "expected": 55
+      },
+      {
+        "input": "fib_cached(30)",
+        "expected": 832040
+      }
+    ],
+    "code": "from functools import lru_cache\n\ndef fib_cached(n):\n    pass",
+    "skillId": "1.2.3",
+    "noteId": "К-019",
+    "noteStepIndex": 0,
+    "taskType": "build",
+    "aspects": [],
+    "explanation": "@lru_cache превращает экспоненциальную рекурсию Фибоначчи в линейную по времени за счёт мемоизации.",
+    "socraticSteps": [],
+    "examples": []
+  },
+  {
+    "id": 1531,
+    "title": "Реализуйте контекстный менеджер через @contextmanager",
+    "level": 3,
+    "tier": "🐢 Уровень 3",
+    "topic": "🐍 Python Core",
+    "desc": "<p>Напишите генераторный контекстный менеджер <code>track_block(label, log)</code> с декоратором <code>@contextlib.contextmanager</code>. При входе добавьте <code>f\"start:{label}\"</code> в список <code>log</code>, а при выходе (даже при исключении) – <code>f\"end:{label}\"</code>.</p>",
+    "initialCode": "from contextlib import contextmanager\n\n@contextmanager\ndef track_block(label, log):\n    pass",
+    "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef track_block(label, log):\n    log.append(f\"start:{label}\")\n    try:\n        yield\n    finally:\n        log.append(f\"end:{label}\")",
+    "hint": "Оберните yield в блок try/finally, чтобы запись end:{label} выполнялась гарантированно даже при ошибке внутри with.",
+    "tests": [
+      {
+        "input": "(lambda l: (track_block('a', l).__enter__(), l)[1])([])",
+        "expected": [
+          "start:a",
+          "end:a"
+        ]
+      }
+    ],
+    "code": "from contextlib import contextmanager\n\n@contextmanager\ndef track_block(label, log):\n    pass",
+    "skillId": "1.3.3",
+    "noteId": "К-024",
+    "noteStepIndex": 3,
+    "taskType": "build",
+    "aspects": [],
+    "explanation": "Идиома try: yield finally: гарантирует освобождение ресурса или запись завершения блока.",
+    "socraticSteps": [],
+    "examples": []
   }
 ]
