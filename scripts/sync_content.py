@@ -138,6 +138,11 @@ def main() -> int:
                 html_text, _ = _replace_js_json_block(html_text, m_name, '{', _update_mastery)
 
     if args.all_tasks or task_ids:
+        if (ROOT_DIR / 'standards' / 'src' / 'template.html').is_file():
+            raise RuntimeError(
+                'После распила standards/src/ параметры --tasks/--all-tasks в sync_content.py отключены: '
+                'задачи живут в data/content/tasks/*.json (пересборка: python scripts/build.py).'
+            )
         def _update_tasks(ide_arr: list[dict[str, Any]]) -> int:
             changes = 0
             for idx, existing in enumerate(ide_arr):
