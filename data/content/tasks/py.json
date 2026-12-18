@@ -6367,8 +6367,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Реализуйте <code>moving_average(values: list[float], window: int) -> list[float]</code>, возвращающую среднее по скользящему окну шириной не более <code>window</code> с помощью <code>deque(maxlen=window)</code> (для пустого списка возвращайте <code>[]</code>).</p>",
-    "initialCode": "from collections import deque, ChainMap, Counter\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    pass",
-    "solution": "from collections import deque, ChainMap, Counter\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError('window must be positive')\n    buf: deque[float] = deque(maxlen=window)\n    result: list[float] = []\n    for v in values:\n        buf.append(v)\n        result.append(sum(buf) / len(buf))\n    return result",
+    "initialCode": "from collections import deque\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    pass",
+    "solution": "from collections import deque\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError('window must be positive')\n    buf: deque[float] = deque(maxlen=window)\n    result: list[float] = []\n    for v in values:\n        buf.append(v)\n        result.append(sum(buf) / len(buf))\n    return result",
     "hint": "Шаг 1: Как ограничить размер буфера скользящего окна без ручного удаления старых элементов через pop(0)?\n\nШаг 2: Создайте collections.deque(maxlen=window) (предварительно проверьте корректность window > 0).\n\nШаг 3: На каждом значении добавляйте элемент в deque – старые элементы за пределами окна вытолкнутся автоматически.\n\nШаг 4: Вычисляйте текущее среднее как sum(buf) / len(buf) и добавляйте его в результирующий список.",
     "tests": "assert moving_average([2, 4, 6, 8], 2) == [2.0, 3.0, 5.0, 7.0]\nassert moving_average([], 3) == []",
     "skillId": "1.1.3",
@@ -6379,8 +6379,8 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
-    "code": "from collections import deque, ChainMap, Counter\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError('window must be positive')\n    buf: deque[float] = deque(maxlen=window)\n    result: list[float] = []\n    for v in values:\n        buf.append(v)\n        result.append(sum(buf) / len(buf))\n    return result",
+    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна и поддерживает операции с обоих краёв за O(1).",
+    "code": "from collections import deque\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError('window must be positive')\n    buf: deque[float] = deque(maxlen=window)\n    result: list[float] = []\n    for v in values:\n        buf.append(v)\n        result.append(sum(buf) / len(buf))\n    return result",
     "examples": [
       {
         "kind": "call",
@@ -6410,8 +6410,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Реализуйте <code>resolve_config(cli: dict, env: dict, defaults: dict) -> dict</code>: объедините слои настроек через <code>ChainMap</code> (приоритет: <code>cli</code> &gt; <code>env</code> &gt; <code>defaults</code>) и верните обычный <code>dict</code>.</p>",
-    "initialCode": "from collections import deque, ChainMap, Counter\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    pass",
-    "solution": "from collections import deque, ChainMap, Counter\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    return dict(ChainMap(cli, env, defaults))",
+    "initialCode": "from collections import ChainMap\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    pass",
+    "solution": "from collections import ChainMap\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    return dict(ChainMap(cli, env, defaults))",
     "hint": "Шаг 1: В каком порядке ChainMap ищет ключи среди переданных словарей?\n\nШаг 2: Поиск идёт слева направо, поэтому самым приоритетным должен стоять первый аргумент.\n\nШаг 3: Передайте слои в порядке ChainMap(cli, env, defaults).\n\nШаг 4: Оберните результат в dict(...), чтобы вернуть обычный плоский словарь.",
     "tests": "cfg = resolve_config({'port': 9000}, {'port': 8000, 'env': 'prod'}, {'port': 80, 'env': 'dev', 'debug': False})\nassert cfg == {'port': 9000, 'env': 'prod', 'debug': False}",
     "skillId": "1.1.3",
@@ -6422,8 +6422,8 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
-    "code": "from collections import deque, ChainMap, Counter\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    return dict(ChainMap(cli, env, defaults))",
+    "explanation": "`ChainMap` хранит лишь ссылки на словари без копирования и ищет ключ слева направо по порядку передачи аргументов. Запись `cm[key] = val` и удаление `del cm[key]` всегда затрагивают только первый словарь цепочки.",
+    "code": "from collections import ChainMap\n\ndef resolve_config(cli: dict, env: dict, defaults: dict) -> dict:\n    return dict(ChainMap(cli, env, defaults))",
     "examples": [
       {
         "kind": "call",
@@ -6447,8 +6447,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Реализуйте <code>top_k_words(words: list[str], k: int) -> list[tuple[str, int]]</code>, возвращающую <code>k</code> самых частых слов через <code>Counter.most_common(k)</code>.</p>",
-    "initialCode": "from collections import deque, ChainMap, Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    pass",
-    "solution": "from collections import deque, ChainMap, Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    if k <= 0:\n        return []\n    return Counter(words).most_common(k)",
+    "initialCode": "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    pass",
+    "solution": "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    if k <= 0:\n        return []\n    return Counter(words).most_common(k)",
     "hint": "Шаг 1: Какой краевой случай нужно обработать отдельно, если передано k <= 0?\n\nШаг 2: При k <= 0 сразу верните пустой список [].\n\nШаг 3: Посчитайте частоты слов с помощью collections.Counter(words).\n\nШаг 4: Вызовите метод .most_common(k) для получения топ-K кортежей (слово, частота).",
     "tests": "assert top_k_words(['a', 'b', 'a', 'c', 'a', 'b'], 2) == [('a', 3), ('b', 2)]\nassert top_k_words(['a'], 0) == []",
     "skillId": "1.1.3",
@@ -6459,8 +6459,8 @@
       "Многослойная конфигурация без копирования через ChainMap",
       "Подсчёт частот и выборка топ-K через Counter.most_common"
     ],
-    "explanation": "`deque(maxlen=window)` избавляет от ручного `popleft()` при достижении лимита окна. `ChainMap` хранит лишь ссылки на словари и ищет ключ в порядке передачи аргументов. `Counter.most_common(k)` использует кучу (`heapq.nlargest`) при `k < N`, работая за O(N log k). На собеседовании спрашивают: что произойдёт при записи `cm[key] = val` в `ChainMap`? (Запись всегда идёт только в первый словарь цепочки).",
-    "code": "from collections import deque, ChainMap, Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    if k <= 0:\n        return []\n    return Counter(words).most_common(k)",
+    "explanation": "`Counter.most_common(k)` при `k < N` использует кучу (`heapq.nlargest`), работая за O(N log k) вместо полной сортировки за O(N log N).",
+    "code": "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[tuple[str, int]]:\n    if k <= 0:\n        return []\n    return Counter(words).most_common(k)",
     "examples": [
       {
         "kind": "call",
@@ -7559,8 +7559,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Реализуйте <code>cached_total(items: list[int]) -> int</code>, которая мемоизирует сумму элементов списка (конвертируя список в <code>tuple</code> для внутренней функции с <code>@lru_cache(maxsize=64)</code>) и пробрасывает методы <code>cache_info</code> и <code>cache_clear</code>.</p>",
-    "initialCode": "from functools import lru_cache, singledispatch\n\ndef cached_total(items: list[int]) -> int:\n    pass",
-    "solution": "from functools import lru_cache, singledispatch\n\n@lru_cache(maxsize=64)\ndef _cached_total_tuple(items_tuple: tuple[int, ...]) -> int:\n    return sum(items_tuple)\n\ndef cached_total(items: list[int]) -> int:\n    return _cached_total_tuple(tuple(items))\n\ncached_total.cache_info = _cached_total_tuple.cache_info\n\ncached_total.cache_clear = _cached_total_tuple.cache_clear",
+    "initialCode": "from functools import lru_cache\n\ndef cached_total(items: list[int]) -> int:\n    pass",
+    "solution": "from functools import lru_cache\n\n@lru_cache(maxsize=64)\ndef _cached_total_tuple(items_tuple: tuple[int, ...]) -> int:\n    return sum(items_tuple)\n\ndef cached_total(items: list[int]) -> int:\n    return _cached_total_tuple(tuple(items))\n\ncached_total.cache_info = _cached_total_tuple.cache_info\n\ncached_total.cache_clear = _cached_total_tuple.cache_clear",
     "hint": "Шаг 1: Почему декоратор @lru_cache нельзя повесить напрямую на функцию, принимающую list?\n\nШаг 2: Создайте вспомогательную функцию _cached_total_tuple(items_tuple) с @lru_cache(maxsize=64), возвращающую sum(items_tuple).\n\nШаг 3: В самой cached_total(items) преобразуйте список в tuple(items) и вызовите вспомогательную функцию.\n\nШаг 4: Пробросьте атрибуты cached_total.cache_info и cached_total.cache_clear от вспомогательной функции.",
     "tests": "cached_total.cache_clear()\nassert cached_total([1, 2, 3]) == 6\nassert cached_total([1, 2, 3]) == 6\ninfo = cached_total.cache_info()\nassert info.hits >= 1 and info.misses == 1",
     "skillId": "1.2.3",
@@ -7571,8 +7571,8 @@
       "Контроль статистики попаданий через cache_info() и cache_clear()",
       "Полиморфизм функций по типу первого аргумента через @singledispatch"
     ],
-    "explanation": "Ключи кэша в lru_cache строятся на кортеже аргументов, поэтому передача list вызывает TypeError. Конвертация в tuple в тонкой обёртке решает проблему. singledispatch позволяет добавлять обработчики новых типов без цепочек isinstance(). На собеседовании спрашивают: почему опасно вешать @lru_cache на метод класса? (Кэш хранит ссылку на `self` и не даёт сборщику мусора удалить экземпляр).",
-    "code": "from functools import lru_cache, singledispatch\n\n@lru_cache(maxsize=64)\ndef _cached_total_tuple(items_tuple: tuple[int, ...]) -> int:\n    return sum(items_tuple)\n\ndef cached_total(items: list[int]) -> int:\n    return _cached_total_tuple(tuple(items))\n\ncached_total.cache_info = _cached_total_tuple.cache_info\n\ncached_total.cache_clear = _cached_total_tuple.cache_clear",
+    "explanation": "Ключи кэша в `@lru_cache` строятся на кортеже аргументов, поэтому передача `list` вызывает `TypeError` – конвертация в `tuple` в тонкой обёртке решает проблему. На метод класса `@lru_cache` вешать опасно: кэш удерживает ссылку на `self` и мешает сборщику мусора.",
+    "code": "from functools import lru_cache\n\n@lru_cache(maxsize=64)\ndef _cached_total_tuple(items_tuple: tuple[int, ...]) -> int:\n    return sum(items_tuple)\n\ndef cached_total(items: list[int]) -> int:\n    return _cached_total_tuple(tuple(items))\n\ncached_total.cache_info = _cached_total_tuple.cache_info\n\ncached_total.cache_clear = _cached_total_tuple.cache_clear",
     "examples": [
       {
         "kind": "call",
@@ -7596,8 +7596,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Расширьте <code>format_payload(data) -> str</code> на базе <code>@functools.singledispatch</code>: для <code>int</code> возвращайте <code>f'int:{data}'</code>, для <code>list</code> – <code>f'list[{len(data)}]'</code>, а по умолчанию – <code>str(data)</code>.</p>",
-    "initialCode": "from functools import lru_cache, singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)",
-    "solution": "from functools import lru_cache, singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)\n\n@format_payload.register(int)\ndef _(data: int) -> str:\n    return f'int:{data}'\n\n@format_payload.register(list)\ndef _(data: list) -> str:\n    return f'list[{len(data)}]'",
+    "initialCode": "from functools import singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)",
+    "solution": "from functools import singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)\n\n@format_payload.register(int)\ndef _(data: int) -> str:\n    return f'int:{data}'\n\n@format_payload.register(list)\ndef _(data: list) -> str:\n    return f'list[{len(data)}]'",
     "hint": "Шаг 1: Как устроен полиморфизм по типу первого аргумента через @functools.singledispatch?\n\nШаг 2: Базовая функция format_payload(data) с @singledispatch обрабатывает все незарегистрированные типы через str(data).\n\nШаг 3: Зарегистрируйте отдельные обработчики через @format_payload.register(int) и @format_payload.register(list).\n\nШаг 4: Проверьте формат строк: f'int:{data}' для int и f'list[{len(data)}]' для list.",
     "tests": "assert format_payload(42) == 'int:42'\nassert format_payload([10, 20, 30]) == 'list[3]'\nassert format_payload('ok') == 'ok'",
     "skillId": "1.2.3",
@@ -7608,8 +7608,8 @@
       "Контроль статистики попаданий через cache_info() и cache_clear()",
       "Полиморфизм функций по типу первого аргумента через @singledispatch"
     ],
-    "explanation": "Ключи кэша в lru_cache строятся на кортеже аргументов, поэтому передача list вызывает TypeError. Конвертация в tuple в тонкой обёртке решает проблему. singledispatch позволяет добавлять обработчики новых типов без цепочек isinstance(). На собеседовании спрашивают: почему опасно вешать @lru_cache на метод класса? (Кэш хранит ссылку на `self` и не даёт сборщику мусора удалить экземпляр).",
-    "code": "from functools import lru_cache, singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)\n\n@format_payload.register(int)\ndef _(data: int) -> str:\n    return f'int:{data}'\n\n@format_payload.register(list)\ndef _(data: list) -> str:\n    return f'list[{len(data)}]'",
+    "explanation": "`@functools.singledispatch` реализует перегрузку функции по типу первого аргумента и позволяет регистрировать обработчики новых типов через `.register(...)` без громоздких цепочек `isinstance()`.",
+    "code": "from functools import singledispatch\n\n@singledispatch\ndef format_payload(data) -> str:\n    return str(data)\n\n@format_payload.register(int)\ndef _(data: int) -> str:\n    return f'int:{data}'\n\n@format_payload.register(list)\ndef _(data: list) -> str:\n    return f'list[{len(data)}]'",
     "examples": [
       {
         "kind": "call",
@@ -8042,8 +8042,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Исправьте <code>group_users_by_role(users: list[dict]) -> dict[str, list[str]]</code>: предварительно отсортируйте список по ключу <code>'role'</code> и материализуйте ленивые группы <code>itertools.groupby</code> в списки имён.</p>",
-    "initialCode": "from itertools import groupby, tee\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    return {role: group for role, group in groupby(users, key=lambda u: u['role'])}",
-    "solution": "from itertools import groupby, tee\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    key_fn = lambda u: u['role']\n    ordered = sorted(users, key=key_fn)\n    return {role: [u['name'] for u in group] for role, group in groupby(ordered, key=key_fn)}",
+    "initialCode": "from itertools import groupby\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    return {role: group for role, group in groupby(users, key=lambda u: u['role'])}",
+    "solution": "from itertools import groupby\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    key_fn = lambda u: u['role']\n    ordered = sorted(users, key=key_fn)\n    return {role: [u['name'] for u in group] for role, group in groupby(ordered, key=key_fn)}",
     "hint": "Шаг 1: Отсортируйте users по key=lambda u: u['role'].\n\nШаг 2: В groupby соберите [u['name'] for u in group] для каждой роли.",
     "tests": "users = [\n    {'name': 'Alice', 'role': 'dev'},\n    {'name': 'Bob', 'role': 'qa'},\n    {'name': 'Charlie', 'role': 'dev'},\n]\nassert group_users_by_role(users) == {'dev': ['Alice', 'Charlie'], 'qa': ['Bob']}\nassert group_users_by_role([{'name': 'Z', 'role': 'ops'}]) == {'ops': ['Z']}\nassert group_users_by_role([]) == {}",
     "skillId": "1.3.2",
@@ -8054,8 +8054,8 @@
       "Материализация ленивого итератора группы до перехода к следующему ключу",
       "Безопасное разветвление одноразового итератора через itertools.tee"
     ],
-    "explanation": "Подобно Unix-утилите uniq, itertools.groupby склеивает только подряд идущие элементы, а сам подобитератор группы становится пустым, как только внешний цикл переходит дальше. itertools.tee буферизует прочитанные элементы для отстающих веток. На собеседовании спрашивают: почему после вызова `tee(it, 2)` нельзя трогать исходный `it`?",
-    "code": "from itertools import groupby, tee\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    key_fn = lambda u: u['role']\n    ordered = sorted(users, key=key_fn)\n    return {role: [u['name'] for u in group] for role, group in groupby(ordered, key=key_fn)}",
+    "explanation": "Подобно Unix-утилите `uniq`, `itertools.groupby` склеивает только подряд идущие элементы, поэтому входные данные нужно предварительно отсортировать по тому же ключу, а каждый подобитератор группы – сразу материализовать.",
+    "code": "from itertools import groupby\n\ndef group_users_by_role(users: list[dict]) -> dict[str, list[str]]:\n    key_fn = lambda u: u['role']\n    ordered = sorted(users, key=key_fn)\n    return {role: [u['name'] for u in group] for role, group in groupby(ordered, key=key_fn)}",
     "examples": [
       {
         "kind": "call",
@@ -8091,8 +8091,8 @@
     "tier": "🐣 Уровень 2",
     "topic": "🐍 Python Core",
     "desc": "<p><strong>Задание:</strong> Исправьте <code>split_min_max(stream) -> tuple[int, int]</code>: функция получает одноразовый итератор и должна вернуть <code>(min, max)</code>, разветвив поток через <code>itertools.tee</code>.</p>",
-    "initialCode": "from itertools import groupby, tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    return min(stream), max(stream)",
-    "solution": "from itertools import groupby, tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    it1, it2 = tee(stream, 2)\n    return min(it1), max(it2)",
+    "initialCode": "from itertools import tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    return min(stream), max(stream)",
+    "solution": "from itertools import tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    it1, it2 = tee(stream, 2)\n    return min(it1), max(it2)",
     "hint": "Шаг 1: Разделите поток на s1, s2 = tee(stream, 2) и верните (min(s1), max(s2)).",
     "tests": "gen = (x for x in [5, 1, 9, 3])\nassert split_min_max(gen) == (1, 9)\nassert split_min_max(iter([-10, -2, -50])) == (-50, -2)\nassert split_min_max(iter([42])) == (42, 42)",
     "skillId": "1.3.2",
@@ -8103,8 +8103,8 @@
       "Материализация ленивого итератора группы до перехода к следующему ключу",
       "Безопасное разветвление одноразового итератора через itertools.tee"
     ],
-    "explanation": "Подобно Unix-утилите uniq, itertools.groupby склеивает только подряд идущие элементы, а сам подобитератор группы становится пустым, как только внешний цикл переходит дальше. itertools.tee буферизует прочитанные элементы для отстающих веток. На собеседовании спрашивают: почему после вызова `tee(it, 2)` нельзя трогать исходный `it`?",
-    "code": "from itertools import groupby, tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    it1, it2 = tee(stream, 2)\n    return min(it1), max(it2)",
+    "explanation": "`itertools.tee(it, 2)` создаёт два независимых итератора с внутренним буфером для отстающей ветки; после вызова `tee()` исходный итератор `it` больше нельзя читать напрямую, иначе ветки пропустят элементы.",
+    "code": "from itertools import tee\n\ndef split_min_max(stream) -> tuple[int, int]:\n    it1, it2 = tee(stream, 2)\n    return min(it1), max(it2)",
     "examples": [
       {
         "kind": "call",

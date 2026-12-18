@@ -90,7 +90,7 @@
     "tests": "import ast as _ast\nassert \"ThirdPartyWeatherService\" in globals() and isinstance(ThirdPartyWeatherService, type), \"Класс ThirdPartyWeatherService должен быть определён\"\n_cl_def_ThirdPartyWeatherService = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ThirdPartyWeatherService\"]\nassert _cl_def_ThirdPartyWeatherService and not (len(_cl_def_ThirdPartyWeatherService[0].body) == 1 and isinstance(_cl_def_ThirdPartyWeatherService[0].body[0], _ast.Pass)), \"Реализуйте тело класса ThirdPartyWeatherService (сейчас там только pass)\"\nassert hasattr(ThirdPartyWeatherService, \"get_temp_f\"), \"В классе ThirdPartyWeatherService должен быть метод/свойство get_temp_f\"\n_cl_nodes_ThirdPartyWeatherService_get_temp_f = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"ThirdPartyWeatherService\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"get_temp_f\"]\nassert _cl_nodes_ThirdPartyWeatherService_get_temp_f and not (len(_cl_nodes_ThirdPartyWeatherService_get_temp_f[0].body) == 1 and isinstance(_cl_nodes_ThirdPartyWeatherService_get_temp_f[0].body[0], _ast.Pass)), \"Реализуйте метод ThirdPartyWeatherService.get_temp_f()\"\nassert \"WeatherAdapter\" in globals() and isinstance(WeatherAdapter, type), \"Класс WeatherAdapter должен быть определён\"\n_cl_def_WeatherAdapter = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"WeatherAdapter\"]\nassert _cl_def_WeatherAdapter and not (len(_cl_def_WeatherAdapter[0].body) == 1 and isinstance(_cl_def_WeatherAdapter[0].body[0], _ast.Pass)), \"Реализуйте тело класса WeatherAdapter (сейчас там только pass)\"\nassert hasattr(WeatherAdapter, \"__init__\"), \"В классе WeatherAdapter должен быть метод/свойство __init__\"\n_cl_nodes_WeatherAdapter___init__ = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"WeatherAdapter\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"__init__\"]\nassert _cl_nodes_WeatherAdapter___init__ and not (len(_cl_nodes_WeatherAdapter___init__[0].body) == 1 and isinstance(_cl_nodes_WeatherAdapter___init__[0].body[0], _ast.Pass)), \"Реализуйте метод WeatherAdapter.__init__()\"\nassert hasattr(WeatherAdapter, \"get_celsius\"), \"В классе WeatherAdapter должен быть метод/свойство get_celsius\"\n_cl_nodes_WeatherAdapter_get_celsius = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"WeatherAdapter\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"get_celsius\"]\nassert _cl_nodes_WeatherAdapter_get_celsius and not (len(_cl_nodes_WeatherAdapter_get_celsius[0].body) == 1 and isinstance(_cl_nodes_WeatherAdapter_get_celsius[0].body[0], _ast.Pass)), \"Реализуйте метод WeatherAdapter.get_celsius()\"\n_wa = WeatherAdapter(ThirdPartyWeatherService()); assert _wa.get_celsius(\"Moscow\") == 25.0",
     "code": "# Напишите Adapter для интеграции стороннего API погоды\nclass ThirdPartyWeatherService:\n    def get_temp_f(self, city: str) -> float:\n        return 77.0  # Градусы Фаренгейта\n\nclass WeatherAdapter:\n    def __init__(self, service: ThirdPartyWeatherService):\n        self.service = service\n\n    def get_celsius(self, city: str) -> float:\n        temp_f = self.service.get_temp_f(city)\n        return round((temp_f - 32) * 5 / 9, 2)",
     "skillId": "3.7.1",
-    "noteId": "К-231",
+    "noteId": "К-163",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -108,7 +108,7 @@
       "Какая арифметическая формула переводит температуру из шкалы Фаренгейта в Цельсий и как округлить итог до двух знаков?",
       "Проверьте, что get_celsius(city) пробрасывает аргумент city в адаптируемый сервис и возвращает float."
     ],
-    "noteStepIndex": 0,
+    "noteStepIndex": 4,
     "noteRefs": [
       {
         "noteId": "К-231",
@@ -248,7 +248,7 @@
     "tests": "import ast as _ast\nassert \"MicroserviceFacade\" in globals() and isinstance(MicroserviceFacade, type), \"Класс MicroserviceFacade должен быть определён\"\n_cl_def_MicroserviceFacade = [n for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"MicroserviceFacade\"]\nassert _cl_def_MicroserviceFacade and not (len(_cl_def_MicroserviceFacade[0].body) == 1 and isinstance(_cl_def_MicroserviceFacade[0].body[0], _ast.Pass)), \"Реализуйте тело класса MicroserviceFacade (сейчас там только pass)\"\nassert hasattr(MicroserviceFacade, \"__init__\"), \"В классе MicroserviceFacade должен быть метод/свойство __init__\"\n_cl_nodes_MicroserviceFacade___init__ = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"MicroserviceFacade\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"__init__\"]\nassert _cl_nodes_MicroserviceFacade___init__ and not (len(_cl_nodes_MicroserviceFacade___init__[0].body) == 1 and isinstance(_cl_nodes_MicroserviceFacade___init__[0].body[0], _ast.Pass)), \"Реализуйте метод MicroserviceFacade.__init__()\"\nassert hasattr(MicroserviceFacade, \"checkout\"), \"В классе MicroserviceFacade должен быть метод/свойство checkout\"\n_cl_nodes_MicroserviceFacade_checkout = [m for n in _ast.walk(_ast.parse(__USER_CODE__)) if isinstance(n, _ast.ClassDef) and n.name == \"MicroserviceFacade\" for m in n.body if isinstance(m, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and m.name == \"checkout\"]\nassert _cl_nodes_MicroserviceFacade_checkout and not (len(_cl_nodes_MicroserviceFacade_checkout[0].body) == 1 and isinstance(_cl_nodes_MicroserviceFacade_checkout[0].body[0], _ast.Pass)), \"Реализуйте метод MicroserviceFacade.checkout()\"",
     "code": "# Создайте фасад для упрощения вызовов микросервисов\nclass MicroserviceFacade:\n    def __init__(self, auth_client, bill_client, notify_client):\n        self.auth = auth_client\n        self.bill = bill_client\n        self.notify = notify_client\n\n    def checkout(self, user_id: str, amount: float):\n        self.auth.verify(user_id)\n        tx = self.bill.charge(user_id, amount)\n        self.notify.send_receipt(user_id, tx)\n        return tx",
     "skillId": "3.7.1",
-    "noteId": "К-231",
+    "noteId": "К-163",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -266,7 +266,7 @@
       "Какой результат возвращает клиент биллинга и куда его нужно передать на следующем шаге?",
       "Проверьте, что метод checkout() возвращает полученный идентификатор транзакции наружу."
     ],
-    "noteStepIndex": 0,
+    "noteStepIndex": 4,
     "noteRefs": [
       {
         "noteId": "К-231",
@@ -1241,7 +1241,7 @@
     "tests": "from abc import ABC\nassert 'Handler' in globals() and isinstance(Handler, type), 'Класс Handler должен быть определён'\nassert issubclass(Handler, ABC), 'Handler должен наследоваться от ABC'\nassert 'AuthMiddleware' in globals() and isinstance(AuthMiddleware, type), 'Класс AuthMiddleware должен быть определён'\nassert issubclass(AuthMiddleware, Handler), 'AuthMiddleware должен наследоваться от Handler'\n\nclass _FinalHandler(Handler):\n    def handle(self, request: dict):\n        return f\"OK:{request['user']}\"\n\n_chain = AuthMiddleware(_FinalHandler())\nassert _chain.handle({}) == '401 Unauthorized', 'Запрос без ключа user должен отклоняться со статусом 401 Unauthorized'\nassert _chain.handle({'user': ''}) == '401 Unauthorized', 'Запрос с пустым user должен отклоняться со статусом 401 Unauthorized'\nassert _chain.handle({'user': 'alice'}) == 'OK:alice', 'Авторизованный запрос должен передаваться следующему обработчику'\n\n_terminal = AuthMiddleware()\nassert _terminal.handle({'user': 'bob'}) == '200 OK', 'При отсутствии следующего обработчика цепочка должна возвращать 200 OK'",
     "code": "# Паттерн Chain of Responsibility для middleware\nfrom abc import ABC, abstractmethod\n\n\nclass Handler(ABC):\n    def __init__(self, next_handler=None):\n        self._next = next_handler\n\n    @abstractmethod\n    def handle(self, request: dict):\n        if self._next is not None:\n            return self._next.handle(request)\n        return '200 OK'\n\n\nclass AuthMiddleware(Handler):\n    def handle(self, request: dict):\n        if not request.get('user'):\n            return '401 Unauthorized'\n        return super().handle(request)",
     "skillId": "3.1.3",
-    "noteId": "К-227",
+    "noteId": "К-163",
     "taskType": "build",
     "aspects": [],
     "explanation": "",
@@ -1260,7 +1260,7 @@
       "Декомпозиция: 1) В базовом методе Handler.handle проверьте, задан ли следующий обработчик: если да – вызовите self._next.handle(request), иначе верните '200 OK'. 2) В AuthMiddleware.handle проверьте наличие непустого ключа 'user' в словаре request (request.get('user')).",
       "Контракт: реализуйте класс `Handler` с методами `__init__`, `handle`; проверьте точные имена ключей/полей: `user`; Если пользователя нет – верните '401 Unauthorized', иначе делегируйте обработку дальше через super().handle(request)."
     ],
-    "noteStepIndex": 1,
+    "noteStepIndex": 4,
     "noteRefs": [
       {
         "noteId": "К-227",
