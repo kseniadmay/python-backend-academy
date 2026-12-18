@@ -42,7 +42,14 @@ def assemble(root_dir: Path | None = None) -> Tuple[bool, str, int]:
     if not tpl_path.is_file():
         return False, "", 0
 
-    app_js = _read_utf8_raw(src_dir / "app.js")
+    app_parts_dir = src_dir / "app"
+    if app_parts_dir.is_dir():
+        app_part_files = sorted(p for p in app_parts_dir.iterdir() if p.is_file() and p.suffix == ".js")
+        if not app_part_files:
+            raise RuntimeError(f"Папка {app_parts_dir} пуста – нет *.js частей app.js")
+        app_js = "".join(_read_utf8_raw(p) for p in app_part_files)
+    else:
+        app_js = _read_utf8_raw(src_dir / "app.js")
     data_dir = src_dir / "data"
     for var_name, filename in DATA_VARS:
         marker = f"/* @INJECT:{var_name} */"
