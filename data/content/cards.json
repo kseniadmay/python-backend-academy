@@ -1150,7 +1150,7 @@
     "cards": [
       {
         "q": "Какой вывод в консоль произведёт распаковка элементов списка в вызове <code>print(*[1, 2, 3])</code> в Python?",
-        "a": "<code>1 2 3</code>.",
+        "a": "<code>1 2 3</code>: оператор <code>*</code> распаковывает список в три отдельных позиционных аргумента вызова <code>print(1, 2, 3)</code>.",
         "noteId": "К-005",
         "noteStepIndex": 2,
         "rescueTerm": "1 2 3"
@@ -1171,7 +1171,7 @@
       },
       {
         "q": "Какие значения войдут в кортеж <code>args</code> функции <code>def func(*args, **kwargs):</code> при вызове <code>func(1, 2, 3, name='Alice', age=30)</code>?",
-        "a": "<code>(1, 2, 3)</code>.",
+        "a": "Кортеж <code>(1, 2, 3)</code>: все лишние позиционные аргументы автоматически упаковываются через <code>*args</code> в <code>tuple</code>.",
         "noteId": "К-005",
         "noteStepIndex": 0,
         "rescueTerm": "(1, 2, 3)"
@@ -1337,28 +1337,28 @@
     "cards": [
       {
         "q": "Какое содержимое попадёт в переменную <code>middle</code> при распаковке <code>first, *middle, last = [1, 2, 3, 4, 5]</code>?",
-        "a": "<code>[2, 3, 4]</code>.",
+        "a": "<code>[2, 3, 4]</code>: цель со звёздочкой <code>*middle</code> при распаковке всегда собирает захваченные элементы в новый <code>list</code> (даже если исходник был <code>tuple</code>).",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "[2, 3, 4]"
       },
       {
         "q": "Чему будет равно значение переменной <code>y</code> после кортежной распаковки <code>x, y = (10, 20)</code>?",
-        "a": "<code>20</code>.",
+        "a": "<code>20</code>: правая часть сначала полностью вычисляется как кортеж <code>(20, 10)</code>, и только потом значения присваиваются слева направо (безопасный swap без временной переменной).",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "20"
       },
       {
         "q": "Какое значение получит переменная <code>b</code> при позиционной распаковке <code>a, b, c = [1, 2, 3]</code>?",
-        "a": "<code>2</code>.",
+        "a": "<code>2</code>: в Python множественное присваивание вычисляет правую часть целиком до изменения левых переменных, поэтому обмен <code>a, b = b, a</code> не теряет данные.",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "2 ."
       },
       {
         "q": "Какое значение получит переменная <code>a</code> при позиционной распаковке <code>a, b, c = [1, 2, 3]</code>?",
-        "a": "<code>1</code>.",
+        "a": "<code>1</code>: при обмене <code>a, b = b, a</code> значение <code>a</code> берётся из предварительно собранного справа кортежа.",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "1 ."
@@ -3357,6 +3357,13 @@
         "noteId": "К-014",
         "noteStepIndex": 3,
         "rescueTerm": "снижают читаемость"
+      },
+      {
+        "q": "Чем отличается <code>isinstance(obj, Cls)</code> от <code>issubclass(Sub, Base)</code> и какая ловушка с <code>bool</code>?",
+        "a": "<code>isinstance</code> проверяет экземпляр объекта на принадлежность классу (или кортежу классов). <code>issubclass</code> работает только с самими классами (на экземпляре бросит <code>TypeError</code>). Ловушка: <code>bool</code> является подклассом <code>int</code>, поэтому <code>isinstance(True, int)</code> и <code>issubclass(bool, int)</code> возвращают <code>True</code>.",
+        "noteId": "К-026",
+        "noteStepIndex": 2,
+        "rescueTerm": "isinstance = объект; issubclass = класс; bool наследник int"
       }
     ]
   },
@@ -9796,7 +9803,7 @@
       },
       {
         "q": "Чему будут равны все три переменные после <code>a = b = c = 0</code>?",
-        "a": "<code>0</code>.",
+        "a": "<code>0</code>: цепочечное присваивание <code>a = b = c = 0</code> связывает все три имени с одним объектом <code>0</code> (опасно для мутабельных <code>[]</code> или <code>{}</code> – все имена укажут на один список!).",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "0 ."
@@ -9852,7 +9859,7 @@
       },
       {
         "q": "Какой символ используется в Python для разделения имён переменных и значений при распаковке?",
-        "a": "Запятая <code>,</code>.",
+        "a": "Запятая <code>,</code>: именно она создаёт кортеж в Python, а не круглые скобки (скобки нужны лишь для приоритета и пустого кортежа <code>()</code>).",
         "noteId": "К-005",
         "noteStepIndex": 4,
         "rescueTerm": "Запятая ,"
@@ -21137,7 +21144,7 @@
       },
       {
         "q": "Что вернёт <code>factorial(3)</code>?",
-        "a": "<code>6</code>.",
+        "a": "<code>6</code> (= <code>3 * 2 * 1</code>): рекурсия спускается до базового случая <code>n &lt;= 1</code>, затем разворачивает стек и перемножает возвращаемые значения.",
         "noteId": "К-122",
         "noteStepIndex": 0,
         "rescueTerm": "6 ."
@@ -21270,7 +21277,7 @@
       },
       {
         "q": "Какой лимит глубины рекурсии установлен в Python по умолчанию?",
-        "a": "1000.",
+        "a": "По умолчанию <code>1000</code> кадров стека (проверяется через <code>sys.getrecursionlimit()</code>). Защищает процесс от переполнения стека C при бесконечной рекурсии.",
         "noteId": "К-122",
         "noteStepIndex": 1,
         "rescueTerm": "1000"
@@ -33134,7 +33141,7 @@
       },
       {
         "q": "Какой хост используется в тегах для GHCR?",
-        "a": "<code>ghcr.io</code>.",
+        "a": "<code>ghcr.io</code> (GitHub Container Registry) – встроенный реестр образов GitHub для хранения и раздачи Docker-образов прямо рядом с репозиторием.",
         "noteId": "К-188",
         "noteStepIndex": 0,
         "rescueTerm": "ghcr.io"
@@ -33232,7 +33239,7 @@
       },
       {
         "q": "С какой самой популярной платформой для хостинга Git-репозиториев обычно сравнивают Docker Hub как аналог реестра для исходного кода?",
-        "a": "GitHub.",
+        "a": "GitHub – крупнейшая платформа для хостинга Git-репозиториев, pull request-ревью и встроенного CI/CD (GitHub Actions).",
         "noteId": "К-188",
         "noteStepIndex": 0,
         "rescueTerm": "GitHub"
@@ -33302,7 +33309,7 @@
       },
       {
         "q": "Если в <code>docker pull</code> не указан тег (например, <code>docker pull nginx</code>), какой тег будет использован?",
-        "a": "<code>latest</code>.",
+        "a": "Тег <code>latest</code> по умолчанию. В проде это опасно: он плавающий и не гарантирует, какая именно версия образа развернётся при перезапуске.",
         "noteId": "К-188",
         "noteStepIndex": 1,
         "rescueTerm": "latest"
@@ -33404,6 +33411,13 @@
         "noteId": "К-188",
         "noteStepIndex": 0,
         "rescueTerm": "Yandex Container Registry, Nexus"
+      },
+      {
+        "q": "Чем отличается фиксация Docker-образа по тегу <code>:latest</code>, по версии <code>:1.4.2</code> и по <code>@sha256:digest</code>?",
+        "a": "<code>:latest</code> – плавающий указатель (непредсказуемый деплой и сложный откат). Тег версии <code>:1.4.2</code> читаем для людей, но теоретически может быть перезаписан в реестре. <code>@sha256:digest</code> ссылается на неизменяемый хеш содержимого образа и гарантирует 100% воспроизводимость в CI/CD.",
+        "noteId": "К-188",
+        "noteStepIndex": 3,
+        "rescueTerm": "latest = плавает; тег = читаемо; @sha256 = неизменяемый"
       }
     ]
   },
@@ -35810,7 +35824,7 @@
       },
       {
         "q": "Какой сторонний фреймворк тестирования чаще всего используется в Python-проектах наряду с модулем <code>unittest</code>?",
-        "a": "<code>pytest</code>.",
+        "a": "<code>pytest</code> – де-факто стандарт в Python благодаря лаконичному <code>assert</code>, мощным фикстурам, параметризации и экосистеме плагинов.",
         "noteId": "К-208",
         "noteStepIndex": 0,
         "rescueTerm": "pytest"
@@ -35947,6 +35961,13 @@
         "rescueTerm": "показывает все упавшие кейсы в цикле",
         "noteId": "К-208",
         "noteStepIndex": 3
+      },
+      {
+        "q": "Чем отличается проверка исключений через <code>unittest.assertRaises</code> от <code>pytest.raises</code>, и зачем нужен <code>subTest</code>?",
+        "a": "Оба инструмента работают как контекстный менеджер и проходят, если внутри блока выброшено ожидаемое исключение. <code>pytest.raises</code> короче и даёт удобный доступ к объекту ошибки (<code>exc_info.value</code>). <code>subTest</code> в <code>unittest</code> не обрывает цикл на первом упавшем кейсе, показывая все провалы разом (в <code>pytest</code> аналог – <code>@pytest.mark.parametrize</code>).",
+        "noteId": "К-208",
+        "noteStepIndex": 3,
+        "rescueTerm": "subTest = parametrize без остановки; raises = ждём ошибку"
       }
     ]
   },
