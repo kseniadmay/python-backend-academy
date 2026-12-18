@@ -8677,10 +8677,10 @@
       },
       {
         "q": "Когда <code>threading</code> не даст прироста скорости?",
-        "a": "При CPU-bound задачах из-за GIL.",
+        "a": "При CPU-bound задачах из-за GIL (если C-расширение вроде NumPy не отпускает его); к тому же переключение потоков добавляет накладные расходы.",
         "noteId": "К-050",
         "noteStepIndex": 1,
-        "rescueTerm": "При CPU-bound задачах"
+        "rescueTerm": "CPU-bound задачи из-за GIL"
       },
       {
         "q": "Какой метод объектов <code>Thread</code> и <code>Process</code> в Python запускает выполнение потока или процесса?",
@@ -8719,10 +8719,10 @@
       },
       {
         "q": "Как потоки взаимодействуют с памятью?",
-        "a": "Разделяют общую память процесса.",
+        "a": "Разделяют общую память процесса: быстрый обмен данными без <code>pickle</code>, но обязательна синхронизация (<code>threading.Lock</code>) от race conditions.",
         "noteId": "К-050",
         "noteStepIndex": 0,
-        "rescueTerm": "Разделяют общую память"
+        "rescueTerm": "общая память + нужен Lock"
       },
       {
         "q": "В чём суть многопроцессности?",
@@ -8772,6 +8772,13 @@
         "noteId": "К-050",
         "noteStepIndex": 2,
         "rescueTerm": "threading"
+      },
+      {
+        "q": "Защищает ли GIL от <em>race condition</em> при <code>counter += 1</code> в нескольких потоках (и что меняет Python 3.13 PEP 703)?",
+        "a": "Нет: <code>counter += 1</code> – неатомарная последовательность байткода (чтение → сложение → запись), а CPython переключает потоки примерно каждые <code>5 мс</code> (<code>sys.getswitchinterval()</code>). Всегда используйте <code>threading.Lock</code>. Экспериментальная сборка Python 3.13 free-threaded (PEP 703, <code>--disable-gil</code>) убирает GIL, делая блокировки ещё критичнее.",
+        "rescueTerm": "GIL не защищает counter += 1, нужен Lock",
+        "noteId": "К-050",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -8865,10 +8872,10 @@
       },
       {
         "q": "Сколько корутин может выполняться одновременно в одном цикле событий (event loop) <code>asyncio</code> в Python?",
-        "a": "Только одна.",
+        "a": "Только одна в каждый момент времени: переключение происходит кооперативно только в точках <code>await</code>, поэтому блокирующий вызов тормозит весь цикл.",
         "noteId": "К-052",
         "noteStepIndex": 1,
-        "rescueTerm": "Только одна"
+        "rescueTerm": "одна, переключение на await"
       },
       {
         "q": "Что происходит после вызова <code>async def</code> функции?",
@@ -8988,6 +8995,20 @@
         "rescueTerm": "вечное зависание и утечка открытых задач",
         "noteId": "К-052",
         "noteStepIndex": 5
+      },
+      {
+        "q": "<code>asyncio.to_thread()</code> vs <code>ProcessPoolExecutor</code> внутри <code>asyncio</code>: что выбрать для блокирующей функции?",
+        "a": "<code>asyncio.to_thread(fn)</code> выносит блокирующий I/O (sync-SDK, чтение файлов) в пул потоков с минимальным оверхедом, но не обходит GIL. <code>loop.run_in_executor(ProcessPoolExecutor(), fn)</code> нужен для тяжёлых CPU-bound вычислений: отдельные процессы обходят GIL, но платят памятью и <code>pickle</code>.",
+        "rescueTerm": "to_thread для I/O, ProcessPool для CPU",
+        "noteId": "К-052",
+        "noteStepIndex": 2
+      },
+      {
+        "q": "<code>asyncio.Lock</code> vs <code>asyncio.Semaphore(N)</code> vs <code>threading.Lock</code>: когда какой примитив использовать?",
+        "a": "<code>asyncio.Lock</code> защищает критическую секцию с <code>await</code> (строго 1 корутина, без блокировки Event Loop). <code>asyncio.Semaphore(N)</code> ограничивает параллелизм до <code>N</code> корутин (rate limit/пул). <code>threading.Lock</code> синхронизирует доступ к общей памяти между разными OS-потоками.",
+        "rescueTerm": "Lock=1 корутина, Semaphore=N, threading.Lock=потоки",
+        "noteId": "К-050",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -9067,10 +9088,10 @@
       },
       {
         "q": "Что использовать для CPU-bound в Python?",
-        "a": "<code>multiprocessing</code>.",
+        "a": "<code>multiprocessing</code> (или <code>ProcessPoolExecutor</code>): каждый процесс получает свой GIL и ядро CPU; учитывайте затраты на IPC и сериализацию (<code>pickle</code>).",
         "noteId": "К-050",
         "noteStepIndex": 4,
-        "rescueTerm": "multiprocessing"
+        "rescueTerm": "multiprocessing (свой GIL на процесс)"
       },
       {
         "q": "На что тратится время в CPU-bound задачах?",
@@ -40471,6 +40492,13 @@
         "noteId": "К-054",
         "noteStepIndex": 5,
         "rescueTerm": "как обычные результаты в списке"
+      },
+      {
+        "q": "<code>asyncio.gather()</code> vs <code>asyncio.TaskGroup</code> (Python 3.11+): что происходит с соседними задачами при ошибке одной из них?",
+        "a": "<code>gather()</code> по умолчанию пробрасывает первую ошибку, но <strong>не отменяет</strong> остальные задачи (риск фоновых утечек); с <code>return_exceptions=True</code> возвращает исключения в списке. <code>TaskGroup</code> реализует structured concurrency: автоматически отменяет все оставшиеся задачи, ждёт их завершения и бросает <code>ExceptionGroup</code>.",
+        "rescueTerm": "TaskGroup отменяет соседей, gather – нет",
+        "noteId": "К-054",
+        "noteStepIndex": 5
       }
     ]
   },
