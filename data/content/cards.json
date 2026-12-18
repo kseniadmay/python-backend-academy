@@ -33,7 +33,7 @@
       },
       {
         "q": "Как в Python создать список квадратов чисел от 0 до 9 через list comprehension?",
-        "a": "<code>[x**2 for x in range(10)]</code>.",
+        "a": "<code>[x**2 for x in range(10)]</code> – компактнее и обычно быстрее цикла <code>for</code> с <code>append()</code> за счёт оптимизации байткода <code>LIST_APPEND</code>.",
         "noteId": "К-007",
         "noteStepIndex": 5,
         "rescueTerm": "[x**2 for x in range(10)]"
@@ -96,7 +96,7 @@
       },
       {
         "q": "Какими скобками создаётся list comprehension?",
-        "a": "Квадратными скобками <code>[...]</code>.",
+        "a": "Квадратными скобками <code>[...]</code> – сразу материализует весь список в памяти (для ленивого перебора бери круглые скобки <code>(...)</code>).",
         "noteId": "К-007",
         "noteStepIndex": 5,
         "rescueTerm": "Квадратными скобками [...]"
@@ -200,7 +200,7 @@
       },
       {
         "q": "Какой тип данных возвращает выражение <code>all(x in a for x in b)</code> в Python?",
-        "a": "<code>bool</code>.",
+        "a": "<code>bool</code> (<code>True</code> или <code>False</code>): <code>all()</code> останавливается на первом ложном элементе (short-circuit) и возвращает <code>True</code> для пустого итерируемого.",
         "noteId": "К-001",
         "noteStepIndex": 5,
         "rescueTerm": "bool"
@@ -221,7 +221,7 @@
       },
       {
         "q": "Какой оператор эквивалентен <code>.issubset()</code>?",
-        "a": "<code>&lt;=</code>; <code>set(b) &lt;= set(a)</code>.",
+        "a": "Оператор <code>&lt;=</code>, например <code>b &lt;= a</code>: проверяет, что все элементы <code>b</code> входят в <code>a</code>. Для строгого подмножества используют <code>&lt;</code>.",
         "noteId": "К-004",
         "noteStepIndex": 2,
         "rescueTerm": "<="
@@ -290,7 +290,7 @@
       },
       {
         "q": "Какая конструкция через <code>len()</code> эквивалентна <code>a[-1]</code>?",
-        "a": "<code>a[len(a) - 1]</code>.",
+        "a": "<code>a[len(a) - 1]</code> (на пустом списке бросит <code>IndexError</code>). В идиоматичном Python пишут просто <code>a[-1]</code>.",
         "noteId": "К-003",
         "noteStepIndex": 1,
         "rescueTerm": "a[len(a) - 1]"
@@ -352,7 +352,7 @@
       },
       {
         "q": "Какую функцию использовать для определения количества элементов последовательности?",
-        "a": "<code>len()</code>.",
+        "a": "<code>len(obj)</code> – работает за <code>O(1)</code> для встроенных контейнеров (<code>list</code>, <code>dict</code>, <code>set</code>, <code>str</code>), так как размер хранится в заголовке объекта.",
         "noteId": "К-001",
         "noteStepIndex": 7,
         "rescueTerm": "len()"
@@ -505,7 +505,7 @@
       },
       {
         "q": "Что вернёт вызов <code>type((1, 2, 3))</code>?",
-        "a": "<code>&lt;class 'tuple'&gt;</code>.",
+        "a": "<code>&lt;class 'tuple'&gt;</code> – неизменяемый упорядоченный кортеж (занимает меньше памяти, чем <code>list</code>, и хешируем, если все элементы хешируемы).",
         "noteId": "К-002",
         "noteStepIndex": 0,
         "rescueTerm": "<class 'tuple'>"
@@ -609,7 +609,7 @@
       },
       {
         "q": "Какой вызов функции <code>slice()</code> полностью эквивалентен синтаксису <code>[::2]</code>?",
-        "a": "<code>slice(None, None, 2)</code>.",
+        "a": "<code>slice(None, None, 2)</code> – объектная форма среза <code>[::2]</code>; удобно сохранять в переменную и переиспользовать на разных последовательностях.",
         "noteId": "К-003",
         "noteStepIndex": 5,
         "rescueTerm": "slice(None, None, 2)"
@@ -636,14 +636,14 @@
     "cards": [
       {
         "q": "Что выступает разделителем при склеивании строк вызовом <code>\" \".join(['Python', 'is', 'cool'])</code>?",
-        "a": "Пробел <code>\" \"</code>.",
+        "a": "Пробел <code>\" \"</code> – строка, на которой вызван <code>.join()</code>, вставляется строго <em>между</em> элементами переданного итерируемого (все элементы должны быть <code>str</code>).",
         "noteId": "К-013",
         "noteStepIndex": 5,
         "rescueTerm": "Пробел \" \""
       },
       {
         "q": "Какой список подстрок вернёт вызов метода <code>'hello world'.split()</code> по умолчанию без аргументов?",
-        "a": "<code>['hello', 'world']</code>.",
+        "a": "<code>['hello', 'world']</code>: <code>.split()</code> без аргументов режет по любым пробельным символам и схлопывает повторные пробелы.",
         "noteId": "К-013",
         "noteStepIndex": 5,
         "rescueTerm": "['hello', 'world']"
@@ -830,7 +830,7 @@
     "cards": [
       {
         "q": "Какова амортизированная временная сложность удаления последнего элемента <code>arr.pop()</code> из конца списка в Python?",
-        "a": "<span class=\"math-formula\">O(1)</span>.",
+        "a": "<span class=\"math-formula\">O(1)</span> амортизированно: <code>pop()</code> с конца лишь сдвигает длину массива без копирования (а вот <code>pop(0)</code> стоит <code>O(N)</code>).",
         "noteId": "К-110",
         "noteStepIndex": 6,
         "rescueTerm": "O(1)"
@@ -942,7 +942,7 @@
       },
       {
         "q": "Какова средняя временная сложность проверки наличия элемента <code>x in s</code> во множестве <code>set</code> в Python?",
-        "a": "<span class=\"math-formula\">O(1)</span> в среднем; хэш-поиск.",
+        "a": "<span class=\"math-formula\">O(1)</span> в среднем для <code>set</code> и <code>dict</code> благодаря хеш-таблице (в отличие от <code>O(N)</code> линейного поиска в <code>list</code>).",
         "noteId": "К-110",
         "noteStepIndex": 5,
         "rescueTerm": "O(1) в среднем"
@@ -1144,7 +1144,7 @@
       },
       {
         "q": "Как создать <code>frozenset</code> из списка <code>[1, 2, 3]</code>?",
-        "a": "<code>frozenset([1, 2, 3])</code>.",
+        "a": "<code>frozenset([1, 2, 3])</code> – создаёт неизменяемое и хешируемое множество, которое можно использовать как ключ <code>dict</code> или элемент другого <code>set</code>.",
         "noteId": "К-004",
         "noteStepIndex": 0,
         "rescueTerm": "frozenset([1, 2, 3])"
@@ -1192,7 +1192,7 @@
       },
       {
         "q": "Чему эквивалентен вызов <code>func(**data)</code> для <code>data = {'a': 1, 'b': 2}</code>?",
-        "a": "<code>func(a=1, b=2)</code>.",
+        "a": "<code>func(a=1, b=2)</code>: двойная звёздочка <code>**</code> при вызове распаковывает пары ключ-значение словаря в именованные аргументы.",
         "noteId": "К-005",
         "noteStepIndex": 2,
         "rescueTerm": "func(a=1, b=2)"
