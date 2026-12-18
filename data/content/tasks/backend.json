@@ -75,7 +75,7 @@
       "Почему диапазон за конкретный месяц удобнее задавать через __gte начала месяца и строгое __lt первого числа следующего месяца?",
       "Проверьте, что в модуле определены непустой класс Article и обе переменные QuerySet: today_qs и sept_qs."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 3
   },
   {
     "id": 17,
@@ -298,7 +298,7 @@
       "Какие два именованных аргумента обязательны у ForeignKey в этой задаче: политика удаления и имя обратной связи?",
       "Убедитесь, что обращение Article.author.related_name даёт 'articles', а экземпляр Article принимает author=u."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 47,
@@ -475,7 +475,7 @@
       "Декомпозиция: 1) Добавьте в очередь pipe нужные команды: set('counter:today', 1), incr('counter:today') и expire('counter:today', 86400). 2) Отправьте весь пакет команд на выполнение одним запросом через results = pipe.execute().",
       "Контракт: итоговое значение должно быть доступно в `pipe`, `results`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 1
   },
   {
     "id": 78,
@@ -1507,7 +1507,7 @@
       "Какое исключение FastAPI и какой HTTP-код нужно выбросить при неверном логине или пароле?",
       "Проверьте два запроса через TestClient: корректный вход возвращает 200 и 'mock-jwt-token', неверный пароль – 401."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 189,
@@ -1723,7 +1723,7 @@
       "Как декоратор @pytest.mark.parametrize с pytest.param(..., id=...) передаёт значения в аргументы raw_input и expected?",
       "Какую проверку assert нужно записать внутри test_parse_age_valid, чтобы верифицировать все три граничных кейса?"
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 1
   },
   {
     "id": 382,
@@ -2978,7 +2978,7 @@
       "Оберни всю обработку после `next(lifespan_gen)` во внешний `try ... finally` (где `finally` завершает `lifespan_gen`), вызов `handler()` – во внутренний `try ... finally` с `reversed(middlewares)`, а каждую фоновую задачу – в отдельный `try ... except Exception as exc`.",
       "Проверь, что при ошибке внутри одной из `bg_tasks` её текст (`str(exc)`) попадает в `bg_errors`, следующая фоновая задача продолжает работу, а `response` возвращается без падения."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 3
   },
   {
     "id": 918,
@@ -5786,7 +5786,7 @@
       "Декомпозиция: 1) Если счётчик >= limit, возвращайте status=429 и Retry-After.",
       "Контракт: реализуйте класс `FixedWindowLimiter` с методами `__init__`, `check`; проверьте точные имена ключей/полей: `allowed`, `status`, `headers`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 2009,
@@ -5822,7 +5822,7 @@
       "Декомпозиция: 1) Вычислите взвешенную оценку estimate и сравните estimate + 1 > self.limit.",
       "Контракт: реализуйте класс `SlidingWindowCounterLimiter` с методами `__init__`, `check`; проверьте точные имена ключей/полей: `allowed`, `status`, `headers`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 2
   },
   {
     "id": 981,

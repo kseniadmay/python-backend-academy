@@ -486,7 +486,7 @@
         "q": "Какое поведение демонстрирует оператор <code>+=</code> для кортежей: <code>t = (1, 2); t += (3,)</code>?",
         "a": "В отличие от списков, где <code>+=</code> мутирует массив in-place, для кортежа <code>+=</code> создаёт совершенно новый объект кортежа и перезаписывает переменную <code>t</code> новой ссылкой.",
         "noteId": "К-002",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "создаёт совершенно новый объект кортежа"
       },
       {
@@ -902,7 +902,7 @@
         "q": "В чём разница в поведении методов множества <code>s.remove(x)</code> и <code>s.discard(x)</code> при отсутствии удаляемого элемента?",
         "a": "<code>remove</code> выбрасывает <code>KeyError</code>, если элемента нет; <code>discard</code> молча игнорирует отсутствие.",
         "noteId": "К-110",
-        "noteStepIndex": 5,
+        "noteStepIndex": 6,
         "rescueTerm": "выбрасывает KeyError"
       },
       {
@@ -3520,7 +3520,7 @@
         "q": "Каким функциям в Python доступна глобальная переменная?",
         "a": "Любой функции данного модуля для чтения; для изменения нужен <code>global</code>.",
         "noteId": "К-017",
-        "noteStepIndex": 1,
+        "noteStepIndex": 2,
         "rescueTerm": "Любой функции данного модуля"
       },
       {
@@ -4942,7 +4942,7 @@
         "q": "Работает ли <code>isinstance()</code> с абстрактными базовыми классами (<code>abc.ABC</code>) и виртуальными подклассами?",
         "a": "Да; если класс зарегистрирован через <code>register()</code> абстрактного класса или проходит его проверку <code>__subclasshook__()</code>, <code>isinstance()</code> вернёт <code>True</code> даже без явного наследования.",
         "noteId": "К-026",
-        "noteStepIndex": 4,
+        "noteStepIndex": 5,
         "rescueTerm": "register()"
       },
       {
@@ -5331,7 +5331,7 @@
         "q": "Может ли дочерний класс иметь методы, которых нет в родительском?",
         "a": "Да; дочерний класс может расширять функциональность родителя.",
         "noteId": "К-037",
-        "noteStepIndex": 1,
+        "noteStepIndex": 4,
         "rescueTerm": "расширять функциональность родителя"
       },
       {
@@ -5380,7 +5380,7 @@
         "q": "Что происходит с функциональностью родителя при расширении дочерним классом?",
         "a": "Родительские методы остаются доступны; дочерний добавляет новые возможности поверх существующих.",
         "noteId": "К-037",
-        "noteStepIndex": 1,
+        "noteStepIndex": 4,
         "rescueTerm": "Родительские методы остаются доступны"
       },
       {
@@ -5449,7 +5449,7 @@
         "q": "В чём разница в назначении магических методов <code>__str__</code> и <code>__repr__</code> и какой из них используется как fallback?",
         "a": "<code>__str__</code> — читаемое представление для пользователя; <code>__repr__</code> — однозначное представление для разработчика и отладки; если <code>__str__</code> не определён, Python использует <code>__repr__</code>.",
         "noteId": "К-029",
-        "noteStepIndex": 0,
+        "noteStepIndex": 2,
         "rescueTerm": "однозначное представление"
       },
       {
@@ -5733,8 +5733,8 @@
       {
         "q": "Что такое MRO в контексте множественного наследования?",
         "a": "Method Resolution Order — порядок поиска методов при множественном наследовании; определяется алгоритмом C3-линеаризации; просмотреть можно через <code>ClassName.__mro__</code>.",
-        "noteId": "К-031",
-        "noteStepIndex": 0,
+        "noteId": "К-036",
+        "noteStepIndex": 1,
         "rescueTerm": "Method Resolution Order"
       },
       {
@@ -5885,7 +5885,7 @@
         "q": "Что произойдёт при попытке присвоить значение атрибуту объекта, объявленному только через <code>@property</code> (без соответствующего сеттера)?",
         "a": "Без определения сеттера (<code>@prop.setter</code>) попытка присваивания выбросит <code>AttributeError</code>.",
         "noteId": "К-034",
-        "noteStepIndex": 4,
+        "noteStepIndex": 3,
         "rescueTerm": "AttributeError"
       },
       {
@@ -5920,7 +5920,7 @@
         "q": "Как <code>@property</code> помогает инкапсуляции?",
         "a": "Скрывает внутреннюю реализацию за простым интерфейсом атрибута; позволяет добавить валидацию без изменения внешнего API.",
         "noteId": "К-034",
-        "noteStepIndex": 4,
+        "noteStepIndex": 5,
         "rescueTerm": "простым интерфейсом атрибута"
       },
       {
@@ -8187,14 +8187,14 @@
         "q": "В чём разница между <code>sys.getrefcount()</code> и модулем <code>gc</code> при управлении памятью в CPython?",
         "a": "<code>sys.getrefcount()</code> мониторит количество ссылок; <code>gc</code> обнаруживает и очищает циклические ссылки.",
         "noteId": "К-047",
-        "noteStepIndex": 2,
+        "noteStepIndex": 0,
         "rescueTerm": "обнаруживает и очищает циклические ссылки"
       },
       {
         "q": "Какую проблему создавал метод <code>__del__</code> при циклических ссылках в старых версиях Python и как она была решена?",
         "a": "Объекты с <code>__del__</code> и циклическими ссылками не могут быть безопасно удалены <code>gc</code> в старых версиях Python; в Python 3.4+ это исправлено через <code>PEP 442</code>.",
         "noteId": "К-047",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "Python 3.4+ это исправлено через PEP 442"
       },
       {
@@ -8334,7 +8334,7 @@
         "q": "Является ли <code>gc</code> основным механизмом удаления объектов?",
         "a": "Нет; основной — reference counting; <code>gc</code> — вспомогательный для циклических ссылок.",
         "noteId": "К-047",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "Нет; основной — reference counting"
       },
       {
@@ -8362,7 +8362,7 @@
         "q": "Что произойдёт если полностью отключить <code>gc</code>?",
         "a": "Циклические ссылки будут накапливаться и вызывать постоянные утечки памяти.",
         "noteId": "К-047",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "постоянные утечки памяти"
       },
       {
@@ -9113,7 +9113,7 @@
         "q": "В чём ключевое различие между <code>asyncio.run()</code> и <code>asyncio.gather()</code> в Python?",
         "a": "<code>asyncio.run()</code> создаёт и запускает event loop; <code>asyncio.gather()</code> запускает группу корутин внутри уже работающего loop.",
         "noteId": "К-049",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "создаёт и запускает event loop"
       },
       {
@@ -9140,7 +9140,7 @@
         "q": "Какие ресурсы обычно инициализируют в обработчике <code>lifespan</code> в FastAPI?",
         "a": "Соединения с БД, Redis, пул соединений — ресурсы живущие всё время работы приложения.",
         "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "Соединения с БД, Redis, пул соединений"
       },
       {
@@ -9209,8 +9209,8 @@
       {
         "q": "Как подключить <code>lifespan</code> к FastAPI?",
         "a": "<code>@asynccontextmanager</code> + <code>yield</code>; передать в <code>app = FastAPI(lifespan=lifespan)</code>.",
-        "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteId": "К-227",
+        "noteStepIndex": 0,
         "rescueTerm": "@asynccontextmanager + yield"
       },
       {
@@ -9231,7 +9231,7 @@
         "q": "Спасает ли объявление эндпоинта через обычный <code>def</code> (Thread Pool) от тяжёлых CPU-bound вычислений на Python?",
         "a": "Нет! Потоки Thread Pool живут в том же процессе и делят общий GIL с потоком Event Loop; для тяжёлых CPU-задач нужен <code>ProcessPoolExecutor</code> или фоновая очередь (<code>Celery</code> / <code>Dramatiq</code>).",
         "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "делят общий GIL с потоком Event Loop"
       },
       {
@@ -9363,7 +9363,7 @@
         "question": "В каких случаях предпочтительнее использовать <code>concurrent.futures.ThreadPoolExecutor</code> вместо ручного создания <code>threading.Thread</code>?",
         "answer": "Когда нужно обработать поток однотипных задач с ограничением пула потоков (max_workers), автоматическим переиспользованием воркеров и получением результатов через <code>executor.map()</code> или объекты <code>Future</code>.",
         "noteId": "К-051",
-        "noteStepIndex": 3,
+        "noteStepIndex": 5,
         "rescueTerm": "ограничением пула потоков (max_workers)"
       },
       {
@@ -9540,7 +9540,7 @@
         "question": "Почему вызов блокирующей синхронной библиотеки (например, <code>requests.get()</code>) внутри <code>async def</code> считается критической ошибкой?",
         "answer": "Потому что блокирующий системный вызов захватывает поток выполнения операционной системы и полностью замораживает Event Loop, лишая другие корутины возможности исполняться.",
         "noteId": "К-053",
-        "noteStepIndex": 1,
+        "noteStepIndex": 5,
         "rescueTerm": "полностью замораживает Event Loop"
       },
       {
@@ -9993,7 +9993,7 @@
         "q": "В чём разница между функциями <code>json.load()</code> и <code>json.loads()</code> в Python?",
         "a": "<code>load</code> читает из файлового объекта; <code>loads</code> принимает строку.",
         "noteId": "К-056",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "читает из файлового объекта"
       },
       {
@@ -10250,7 +10250,7 @@
         "q": "В чём разница между функциями <code>json.dump()</code> / <code>json.load()</code> и <code>json.dumps()</code> / <code>json.loads()</code> в Python?",
         "a": "<code>dump</code> / <code>load</code> работают с файловым объектом; <code>dumps</code> / <code>loads</code> — со строкой.",
         "noteId": "К-056",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "файловым объектом"
       },
       {
@@ -10348,7 +10348,7 @@
         "q": "Входят ли <code>pickle</code> и <code>json</code> в стандартную библиотеку?",
         "a": "Да, оба модуля (json и pickle) входят в стандартную библиотеку Python и доступны без установки внешних пакетов.",
         "noteId": "К-056",
-        "noteStepIndex": 0,
+        "noteStepIndex": 4,
         "rescueTerm": "без установки внешних пакетов"
       },
       {
@@ -10853,7 +10853,7 @@
         "question": "Почему при циклическом импорте верхнего уровня возникает <code>ImportError</code> («cannot import name ... from partially initialized module»)?",
         "answer": "Модуль A импортирует B до завершения собственной инициализации. Модуль B пытается импортировать символ из A, но словарь модуля A ещё не содержит нужного атрибута, так как его тело выполнено не до конца.",
         "noteId": "К-058",
-        "noteStepIndex": 5,
+        "noteStepIndex": 3,
         "rescueTerm": "до завершения собственной инициализации"
       },
       {
@@ -12316,7 +12316,7 @@
         "q": "Как браузер передаёт куки серверу?",
         "a": "Автоматически добавляет заголовок <code>Cookie</code> ко всем запросам на тот же домен.",
         "noteId": "К-071",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "заголовок Cookie"
       },
       {
@@ -12706,7 +12706,7 @@
         "q": "Если одно middleware в Django изменит объект <code>request</code>, увидят ли это следующие middleware в цепочке?",
         "a": "Да — изменения сохраняются при передаче по цепочке.",
         "noteId": "К-086",
-        "noteStepIndex": 1,
+        "noteStepIndex": 2,
         "rescueTerm": "изменения сохраняются"
       },
       {
@@ -13528,7 +13528,7 @@
         "q": "Какой класс Pydantic используется для добавления описания и примеров к полям?",
         "a": "<code>Field</code>; параметры <code>description</code>, <code>examples=[...]</code> (в Pydantic v1 — <code>example</code>), <code>min_length</code>, <code>ge</code>, <code>le</code> и др.",
         "noteId": "К-090",
-        "noteStepIndex": 3,
+        "noteStepIndex": 0,
         "rescueTerm": "Field"
       },
       {
@@ -13542,7 +13542,7 @@
         "q": "Для чего используются классы <code>Path</code> и <code>Query</code> в FastAPI?",
         "a": "<code>Path</code> — документирование и валидация path-параметров; <code>Query</code> — query-параметров; поддерживают <code>ge</code>, <code>le</code>, <code>min_length</code>, <code>description</code>.",
         "noteId": "К-090",
-        "noteStepIndex": 3,
+        "noteStepIndex": 0,
         "rescueTerm": "документирование и валидация"
       },
       {
@@ -13667,7 +13667,7 @@
         "q": "Какой аргумент функции <code>Field</code> в Pydantic ограничивает максимальную длину строки?",
         "a": "<code>max_length</code>.",
         "noteId": "К-079",
-        "noteStepIndex": 2,
+        "noteStepIndex": 0,
         "rescueTerm": "max_length"
       },
       {
@@ -14496,7 +14496,7 @@
         "q": "Какой аргумент обязателен для <code>models.CharField</code>?",
         "a": "<code>max_length</code>.",
         "noteId": "К-082",
-        "noteStepIndex": 0,
+        "noteStepIndex": 3,
         "rescueTerm": "max_length"
       },
       {
@@ -15151,7 +15151,7 @@
         "q": "Как в файле <code>admin.py</code> приложения Django импортировать стандартный объект <code>admin</code> и модели <code>Article</code>, <code>Category</code> из локального <code>models.py</code>?",
         "a": "<code>from django.contrib import admin</code> и <code>from .models import Article, Category</code>.",
         "noteId": "К-085",
-        "noteStepIndex": 1,
+        "noteStepIndex": 0,
         "rescueTerm": "from django.contrib import admin"
       },
       {
@@ -15659,7 +15659,7 @@
         "q": "Какие атрибуты обязательны для <code>ModelViewSet</code>?",
         "a": "<code>queryset</code> — набор данных; <code>serializer_class</code> — сериализатор; <code>permission_classes</code> — опционально.",
         "noteId": "К-091",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "queryset — набор данных"
       }
     ]
@@ -15937,7 +15937,7 @@
         "q": "Как импортировать модуль из файла <code>routers/users.py</code> целиком, чтобы обращаться к роутеру через <code>users.router</code>?",
         "a": "<code>from routers import users</code>.",
         "noteId": "К-092",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "from routers import users"
       },
       {
@@ -16307,7 +16307,7 @@
         "q": "Как передать несколько зависимостей в один эндпоинт в FastAPI?",
         "a": "Объявить их как отдельные аргументы функции каждый с <code>Depends()</code> или <code>Annotated</code>.",
         "noteId": "К-093",
-        "noteStepIndex": 0,
+        "noteStepIndex": 4,
         "rescueTerm": "отдельные аргументы функции"
       },
       {
@@ -16334,8 +16334,8 @@
       {
         "q": "Как применить зависимость (например, проверку авторизации) сразу ко всем эндпоинтам роутера в FastAPI?",
         "a": "```python\nAPIRouter(\n    dependencies=[Depends(get_admin_user)]\n)\n```",
-        "noteId": "К-093",
-        "noteStepIndex": 4
+        "noteId": "К-092",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -17399,7 +17399,7 @@
         "q": "В каком виде безопасно хранить API-ключи пользователей на стороне базы данных?",
         "a": "Только хэш (<code>sha256</code>), никогда открытый ключ; аналогично паролям; ключ показывается пользователю только один раз при создании.",
         "noteId": "К-101",
-        "noteStepIndex": 1,
+        "noteStepIndex": 0,
         "rescueTerm": "Только хэш ( sha256 )"
       },
       {
@@ -18633,7 +18633,7 @@
         "q": "В чём разница между <code>len()</code> списка и его реальной ёмкостью (<code>capacity</code>)?",
         "a": "<code>len()</code> возвращает количество элементов; ёмкость — число фактически выделенных слотов под указатели (всегда &gt;= <code>len()</code>); размер в байтах можно посмотреть через <code>sys.getsizeof</code>.",
         "noteId": "К-111",
-        "noteStepIndex": 2,
+        "noteStepIndex": 3,
         "rescueTerm": "выделенных слотов под указатели"
       },
       {
@@ -18710,7 +18710,7 @@
         "q": "Что происходит при заполнении динамического массива?",
         "a": "Выделяется новый блок памяти большего размера, все элементы копируются туда.",
         "noteId": "К-111",
-        "noteStepIndex": 3,
+        "noteStepIndex": 0,
         "rescueTerm": "новый блок памяти большего размера"
       },
       {
@@ -19838,7 +19838,7 @@
         "q": "Почему список (<code>list</code>) в Python нельзя использовать как ключ словаря <code>dict</code>?",
         "a": "<code>list</code> изменяемый и нехэшируемый — <code>__hash__</code> не определён.",
         "noteId": "К-117",
-        "noteStepIndex": 3,
+        "noteStepIndex": 5,
         "rescueTerm": "__hash__ не определён"
       },
       {
@@ -21001,7 +21001,7 @@
         "q": "С помощью какой функции стандартного модуля <code>sys</code> в Python можно изменить лимит глубины рекурсии?",
         "a": "<code>sys.setrecursionlimit(n)</code>.",
         "noteId": "К-122",
-        "noteStepIndex": 1,
+        "noteStepIndex": 4,
         "rescueTerm": "sys.setrecursionlimit(n)"
       },
       {
@@ -21238,7 +21238,7 @@
         "q": "Почему <code>ORDER BY</code> ставится в конце запроса с группировкой?",
         "a": "Сортировка выполняется на последнем этапе — после вычисления агрегатов и фильтрации групп.",
         "noteId": "К-125",
-        "noteStepIndex": 4,
+        "noteStepIndex": 3,
         "rescueTerm": "после вычисления агрегатов"
       },
       {
@@ -21760,7 +21760,7 @@
         "q": "Для чего используется <code>ORDER BY ... LIMIT 10</code>?",
         "a": "Для получения первых 10 строк в заданном порядке; без <code>ORDER BY</code> результат недетерминирован.",
         "noteId": "К-124",
-        "noteStepIndex": 2,
+        "noteStepIndex": 6,
         "rescueTerm": "первых 10 строк в заданном порядке"
       },
       {
@@ -23527,14 +23527,14 @@
         "q": "Какую оконную функцию SQL использовать для разделения клиентов на 10 децилей по объёму покупок?",
         "a": "<code>NTILE(10)</code>.",
         "noteId": "К-131",
-        "noteStepIndex": 0,
+        "noteStepIndex": 5,
         "rescueTerm": "NTILE(10)"
       },
       {
         "q": "Каков базовый синтаксис оконной функции?",
         "a": "<code>ФУНКЦИЯ() OVER (PARTITION BY ... ORDER BY ...)</code>.",
         "noteId": "К-131",
-        "noteStepIndex": 0,
+        "noteStepIndex": 2,
         "rescueTerm": "OVER (PARTITION BY"
       },
       {
@@ -24417,7 +24417,7 @@
         "q": "Влияет ли сбой питания после <code>COMMIT</code> на сохранённые данные?",
         "a": "Нет; Durability гарантирует их сохранность.",
         "noteId": "К-138",
-        "noteStepIndex": 4,
+        "noteStepIndex": 1,
         "rescueTerm": "Durability гарантирует их сохранность"
       },
       {
@@ -25906,7 +25906,7 @@
         "q": "Как MongoDB хранит вложенные данные?",
         "a": "Как вложенные объекты и массивы внутри документа; не требует отдельных таблиц для связей.",
         "noteId": "К-150",
-        "noteStepIndex": 1,
+        "noteStepIndex": 0,
         "rescueTerm": "вложенные объекты и массивы"
       },
       {
@@ -27528,8 +27528,8 @@
       {
         "q": "Какие встроенные инструменты Python поддерживают функциональную парадигму программирования?",
         "a": "Функции высшего порядка (<code>map()</code>, <code>filter()</code>), списковые включения (list/dict/set comprehensions), генераторы (<code>yield</code>), лямбда-функции (<code>lambda</code>) и модуль <code>functools</code> (<code>reduce</code>, <code>partial</code>, <code>lru_cache</code>).",
-        "noteId": "К-156",
-        "noteStepIndex": 0,
+        "noteId": "К-019",
+        "noteStepIndex": 3,
         "rescueTerm": "Функции высшего порядка"
       },
       {
@@ -27549,8 +27549,8 @@
       {
         "q": "Почему в Python рекомендуется предпочитать списковые включения функциям <code>map()</code> и <code>filter()</code>?",
         "a": "List comprehensions более читаемы (Pythonic), работают быстрее в CPython за счёт оптимизированного байткода <code>LIST_APPEND</code> и не требуют обёртывания в <code>lambda</code>.",
-        "noteId": "К-156",
-        "noteStepIndex": 0,
+        "noteId": "К-007",
+        "noteStepIndex": 5,
         "rescueTerm": "оптимизированного байткода LIST_APPEND"
       },
       {
@@ -27584,8 +27584,8 @@
       {
         "q": "Что такое каррирование (currying) и как его аналог реализуется в Python?",
         "a": "Преобразование функции от нескольких аргументов в цепочку функций от одного аргумента; в Python реализуется через замыкания или <code>functools.partial</code>.",
-        "noteId": "К-156",
-        "noteStepIndex": 0,
+        "noteId": "К-019",
+        "noteStepIndex": 1,
         "rescueTerm": "цепочку функций от одного аргумента"
       },
       {
@@ -28057,7 +28057,7 @@
         "q": "Как принцип Separation of Concerns (SoC) влияет на тестирование приложения?",
         "a": "Бизнес-логика тестируется изолированно без HTTP-сервера или реальной БД; каждый слой тестируется независимо.",
         "noteId": "К-158",
-        "noteStepIndex": 2,
+        "noteStepIndex": 0,
         "rescueTerm": "тестируется изолированно"
       },
       {
@@ -29960,7 +29960,7 @@
         "q": "Каковы типичные сценарии использования <code>git cherry-pick</code>?",
         "a": "Перенос hotfix из <code>main</code> в <code>release</code> -ветку; исправление ситуации «закоммитил не в ту ветку»; выборочный перенос одного фикса из feature-ветки.",
         "noteId": "К-173",
-        "noteStepIndex": 0,
+        "noteStepIndex": 2,
         "rescueTerm": "Перенос hotfix"
       },
       {
@@ -30336,7 +30336,7 @@
         "q": "Какая команда начинает слияние ветки <code>feature/auth</code> в текущую ветку?",
         "a": "<code>git merge feature/auth</code>.",
         "noteId": "К-174",
-        "noteStepIndex": 0,
+        "noteStepIndex": 2,
         "rescueTerm": "git merge feature/auth"
       },
       {
@@ -30579,7 +30579,7 @@
         "q": "Какую роль выполняет файл <code>__init__.py</code> внутри пакетов в директории <code>src/</code>?",
         "a": "Объявляет каталог как Python-пакет, определяет публичный интерфейс модуля через <code>__all__</code> и инициализирует пространство имён.",
         "noteId": "К-178",
-        "noteStepIndex": 0,
+        "noteStepIndex": 2,
         "rescueTerm": "Объявляет каталог как Python-пакет"
       },
       {
@@ -31909,7 +31909,7 @@
         "q": "Как отслеживать логи контейнера в реальном времени?",
         "a": "<code>docker logs -f my-container</code> (<code>-f</code> = follow).",
         "noteId": "К-184",
-        "noteStepIndex": 0,
+        "noteStepIndex": 3,
         "rescueTerm": "docker logs -f"
       },
       {
@@ -31958,7 +31958,7 @@
         "q": "Какая команда выполняет корректную (graceful) остановку контейнера?",
         "a": "<code>docker stop my-container</code> — отправляет <code>SIGTERM</code>, ждёт 10 секунд (по умолчанию), затем отправляет <code>SIGKILL</code>.",
         "noteId": "К-184",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker stop"
       },
       {
@@ -32084,7 +32084,7 @@
         "q": "Какой сигнал отправляет <code>docker stop</code> и что происходит при истечении таймаута?",
         "a": "Сначала <code>SIGTERM</code> (приложение может завершиться корректно); если не остановилось за 10 секунд — принудительный <code>SIGKILL</code>.",
         "noteId": "К-184",
-        "noteStepIndex": 0,
+        "noteStepIndex": 3,
         "rescueTerm": "SIGTERM"
       },
       {
@@ -32383,7 +32383,7 @@
         "q": "Для каких задач лучше всего подходят контейнеры?",
         "a": "Микросервисы, CI/CD-пайплайны, высокая плотность размещения приложений на одном хосте.",
         "noteId": "К-185",
-        "noteStepIndex": 2,
+        "noteStepIndex": 3,
         "rescueTerm": "Микросервисы, CI/CD-пайплайны"
       },
       {
@@ -32690,14 +32690,14 @@
         "q": "Какой командой Docker CLI присвоить локальному образу <code>myapp</code> тег версии <code>1.0</code> для организации <code>myorg</code> в GHCR?",
         "a": "<code>docker tag myapp ghcr.io/myorg/myapp:1.0</code>.",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker tag myapp ghcr.io/myorg/myapp:1.0"
       },
       {
         "q": "Какая команда Docker CLI создаёт новый тег (ссылку) на существующий образ для другого реестра?",
         "a": "<code>docker tag</code>.",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker tag"
       },
       {
@@ -32718,14 +32718,14 @@
         "q": "Какая команда Docker CLI выполняет авторизацию в реестре образов?",
         "a": "<code>docker login</code> — без адреса авторизует на Docker Hub; с адресом — на указанном реестре.",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker login"
       },
       {
         "q": "Какой командой Docker CLI авторизоваться в приватном реестре образов <code>registry.example.com</code>?",
         "a": "<code>docker login registry.example.com</code>.",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker login registry.example.com"
       },
       {
@@ -32774,7 +32774,7 @@
         "q": "Какие теги рекомендуется использовать для Docker-образов в production вместо <code>latest</code>?",
         "a": "Конкретный тег версии (<code>1.2.3</code>) или хэш коммита (<code>git-abc1234</code>).",
         "noteId": "К-188",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "Конкретный тег версии"
       },
       {
@@ -32795,7 +32795,7 @@
         "q": "Верно ли, что <code>docker pull</code> работает только с публичными образами?",
         "a": "Нет; после <code>docker login</code> можно скачивать и приватные образы.",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "docker login"
       },
       {
@@ -32879,7 +32879,7 @@
         "q": "Как пароль от AWS ECR передаётся в <code>docker login</code>?",
         "a": "Через пайп с флагом <code>--password-stdin</code>:\n\n```bash\naws ecr get-login-password \\\n  | docker login --username AWS \\\n    --password-stdin <адрес>\n```",
         "noteId": "К-188",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "--password-stdin"
       },
       {
@@ -33913,7 +33913,7 @@
         "q": "Какой плагин для <code>pytest</code> (и с каким параметром) генерирует XML-отчёт о покрытии кода тестами в Python?",
         "a": "<code>pytest-cov</code> с параметром <code>--cov-report=xml</code>.",
         "noteId": "К-194",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "pytest-cov с параметром --cov-report=xml"
       },
       {
@@ -35404,7 +35404,7 @@
         "q": "Какой декоратор используется для объявления задачи Celery в Django-приложениях и почему он предпочтительнее <code>@app.task</code>?",
         "a": "<code>@shared_task</code>; не привязан к конкретному экземпляру приложения — предпочтителен в Django-приложениях.",
         "noteId": "К-215",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "@shared_task"
       },
       {
@@ -35516,7 +35516,7 @@
         "q": "Что делает вызов <code>task.get()</code> для результата задачи Celery (<code>AsyncResult</code>) и к чему приводит его вызов внутри воркера?",
         "a": "Блокирует текущий поток и ждёт результата задачи; при <code>timeout</code> — бросает <code>TimeoutError</code>; вызов в воркере приводит к дедлоку.",
         "noteId": "К-215",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "Блокирует текущий поток"
       },
       {
@@ -36447,7 +36447,7 @@
         "q": "Какой параметр в Celery ограничивает максимальное количество повторных попыток выполнения упавшей задачи?",
         "a": "<code>max_retries</code>.",
         "noteId": "К-215",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "max_retries"
       },
       {
@@ -36551,7 +36551,7 @@
         "q": "Зачем в файле <code>celery.py</code> выполняется эта строка?\n\n```python\nos.environ.setdefault(\n    'DJANGO_SETTINGS_MODULE',\n    'myproject.settings'\n)\n```",
         "a": "Указывает Celery какой файл настроек Django использовать.",
         "noteId": "К-215",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "файл настроек Django"
       },
       {
@@ -36607,7 +36607,7 @@
         "q": "Зачем в файле <code>__init__.py</code> пакета проекта Django импортируется <code>celery_app</code>?",
         "a": "Гарантирует загрузку приложения Celery при старте Django; делает <code>@shared_task</code> доступным.",
         "noteId": "К-215",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "загрузку приложения Celery при старте"
       },
       {
@@ -36677,7 +36677,7 @@
         "q": "Как вынести тяжелую операцию (например, генерацию PDF на 30 сек) в фоновый режим с помощью Celery?",
         "a": "Оформить как <code>@shared_task</code> и вызвать через <code>.delay()</code>.",
         "noteId": "К-215",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "@shared_task и вызвать через .delay()"
       },
       {
@@ -36719,7 +36719,7 @@
         "q": "Что произойдёт в Celery при вызове <code>result.get(timeout=10)</code>, если задача не завершится за 10 секунд?",
         "a": "Celery выбросит <code>TimeoutError</code>.",
         "noteId": "К-215",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "TimeoutError"
       }
     ]
@@ -37238,7 +37238,7 @@
         "q": "Что делает вызов <code>lst.reverse()</code> со списком в Python?",
         "a": "Разворачивает список на месте (in-place), в отличие от <code>lst[::-1]</code>, который создаёт новый список.",
         "noteId": "К-007",
-        "noteStepIndex": 4,
+        "noteStepIndex": 3,
         "rescueTerm": "Разворачивает список на месте (in-place)"
       },
       {
@@ -37266,7 +37266,7 @@
         "q": "Чем метод <code>sort()</code> отличается от встроенной функции <code>sorted()</code> применительно к спискам?",
         "a": "sort() сортирует на месте и возвращает None; sorted() возвращает новый отсортированный список, не трогая оригинал.",
         "noteId": "К-007",
-        "noteStepIndex": 4,
+        "noteStepIndex": 3,
         "rescueTerm": "сортирует на месте и возвращает None"
       },
       {
@@ -37669,7 +37669,7 @@
         "q": "Какое поведение демонстрирует оператор <code>+=</code> для кортежей: <code>t = (1, 2); t += (3,)</code>?",
         "a": "В отличие от списков, где <code>+=</code> мутирует массив in-place, для кортежа <code>+=</code> создаёт совершенно новый объект кортежа и перезаписывает переменную <code>t</code> новой ссылкой.",
         "noteId": "К-002",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "создаёт совершенно новый объект кортежа"
       },
       {
@@ -38320,7 +38320,7 @@
         "q": "Чем генератор проще, чем ручная реализация класса-итератора?",
         "a": "Автоматически реализует методы <code>__iter__</code> и <code>__next__</code> и сам управляет состоянием, без ручных атрибутов и явного вызова <code>raise StopIteration</code>.",
         "noteId": "К-022",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "методы __iter__ и __next__"
       },
       {
@@ -39528,7 +39528,7 @@
         "q": "В чём практическая опасность поверхностного копирования словаря конфигурации?",
         "a": "Изменение вложенного списка/словаря в копии повлияет на оригинал, если не сделать deepcopy.",
         "noteId": "К-046",
-        "noteStepIndex": 4,
+        "noteStepIndex": 1,
         "rescueTerm": "повлияет на оригинал"
       },
       {
@@ -40588,7 +40588,7 @@
         "q": "Почему прямой запуск файла пакета командой <code>python app/services/auth.py</code> приводит к ошибке относительного импорта в Python?",
         "a": "При прямом запуске файла как скрипта его <code>__name__</code> становится <code>'__main__'</code>, а <code>__package__</code> равен <code>None</code>, поэтому Python не видит родительский пакет <code>app</code> для разрешения относительных точек.",
         "noteId": "К-221",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "__package__ равен None"
       },
       {
@@ -40755,7 +40755,7 @@
         "q": "Как с помощью <code>pathlib</code> вычислить относительный путь одного объекта <code>Path</code> относительно другого базового каталога?",
         "a": "Использовать метод <code>path.relative_to(base_dir)</code> (если путь не лежит внутри <code>base_dir</code>, будет выброшен <code>ValueError</code>).",
         "noteId": "К-222",
-        "noteStepIndex": 1,
+        "noteStepIndex": 0,
         "rescueTerm": "path.relative_to(base_dir)"
       }
     ]
@@ -41046,7 +41046,7 @@
         "q": "Как называются единицы данных (PDU) на уровнях 7, 4, 3, 2 и 1 модели OSI?",
         "a": "Уровень 7: Данные (Data/Message); Уровень 4: Сегмент (TCP) / Датаграмма (UDP); Уровень 3: Пакет (Packet); Уровень 2: Кадр (Frame); Уровень 1: Биты (Bits).",
         "noteId": "К-062",
-        "noteStepIndex": 2,
+        "noteStepIndex": 1,
         "rescueTerm": "Сегмент (TCP) / Датаграмма (UDP)"
       },
       {
@@ -41486,7 +41486,7 @@
         "q": "Зачем вообще нужны стандарты WSGI и ASGI между веб-сервером и Python-фреймворком?",
         "a": "Они задают единый контракт взаимодействия между сервером приложений (<code>Gunicorn</code>, <code>Uvicorn</code>) и фреймворком (<code>Django</code>, <code>Flask</code>, <code>FastAPI</code>), позволяя менять сервер без переписывания кода приложения.",
         "noteId": "К-073",
-        "noteStepIndex": 0,
+        "noteStepIndex": 5,
         "rescueTerm": "единый контракт взаимодействия"
       },
       {
@@ -41922,7 +41922,7 @@
         "q": "Каковы основные этапы обработки входящего HTTP-запроса в Django от веб-сервера через Middleware до View и генерации ответа?",
         "a": "1) Nginx (Reverse Proxy); 2) WSGI/ASGI-сервер (Gunicorn/Uvicorn); 3) <code>WSGIHandler</code> и создание <code>HttpRequest</code>; 4) Цепочка <code>MIDDLEWARE</code> сверху вниз; 5) URL Dispatcher (<code>urls.py</code>); 6) View (ORM/Templates); 7) <code>MIDDLEWARE</code> снизу вверх; 8) Возврат <code>HttpResponse</code>.",
         "noteId": "К-087",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "WSGIHandler и создание HttpRequest"
       },
       {
@@ -42869,7 +42869,7 @@
         "q": "Почему для CPU-bound задач (генерация PDF, обработка изображений, ML-инференс) недостаточно даже <code>run_in_threadpool</code> в Python?",
         "a": "Из-за GIL потоки внутри одного процесса Python не могут параллельно исполнять байткод на нескольких ядрах CPU и всё равно вытесняют поток Event Loop; нужен <code>ProcessPoolExecutor</code> или фоновый воркер Celery.",
         "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "Из-за GIL"
       },
       {
@@ -42889,8 +42889,8 @@
       {
         "q": "Почему создание нового <code>httpx.AsyncClient()</code> внутри каждого <code>async def</code> запроса является антипаттерном?",
         "a": "На каждый запрос заново создаётся пул сокетов и выполняется полный TCP + TLS Handshake со сторонним сервером; клиент нужно создавать один раз в <code>lifespan</code> и переиспользовать.",
-        "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteId": "К-227",
+        "noteStepIndex": 0,
         "rescueTerm": "полный TCP + TLS Handshake"
       },
       {
@@ -42939,7 +42939,7 @@
         "q": "Почему в асинхронном SQLAlchemy (<code>AsyncSession</code>) запрещено использовать один и тот же экземпляр <code>AsyncSession</code> параллельно в нескольких задачах <code>asyncio.gather()</code>?",
         "a": "<code>AsyncSession</code> не корутино-безопасна (single-flight per connection): параллельные запросы на одной сессии вызовут <code>InvalidRequestError</code> («This session is provisioning a new connection»).",
         "noteId": "К-094",
-        "noteStepIndex": 3,
+        "noteStepIndex": 2,
         "rescueTerm": "InvalidRequestError"
       },
       {
@@ -43125,15 +43125,15 @@
       {
         "q": "Какими методами в <code>Pydantic v2</code> были заменены устаревшие методы <code>.dict()</code>, <code>.json()</code> и <code>.parse_obj()</code> из Pydantic v1?",
         "a": "<code>.dict()</code> заменён на <strong><code>model_dump()</code></strong>, <code>.json()</code> — на <strong><code>model_dump_json()</code></strong>, а <code>.parse_obj()</code> и <code>.from_orm()</code> — на <strong><code>model_validate()</code></strong>.",
-        "noteId": "К-236",
+        "noteId": "К-079",
         "noteStepIndex": 1,
         "rescueTerm": "model_dump()"
       },
       {
         "q": "Чем в <code>Pydantic v2</code> отличается декоратор <code>@field_validator</code> от <code>@model_validator(mode='after')</code>?",
         "a": "<code>@field_validator</code> проверяет или нормализует одно конкретное поле, а <code>@model_validator(mode='after')</code> получает уже собранный экземпляр модели и позволяет сверять несколько полей друг с другом.",
-        "noteId": "К-236",
-        "noteStepIndex": 1,
+        "noteId": "К-079",
+        "noteStepIndex": 2,
         "rescueTerm": "уже собранный экземпляр модели"
       },
       {
@@ -43153,15 +43153,15 @@
       {
         "q": "Почему в FastAPI опасно возвращать из эндпоинта объект БД или словарь без указания <code>response_model</code>?",
         "a": "Без выходной схемы <code>response_model</code> в JSON-ответ клиенту могут утечь внутренние поля таблицы БД, такие как <code>password_hash</code> или служебные флаги.",
-        "noteId": "К-236",
-        "noteStepIndex": 1,
+        "noteId": "К-090",
+        "noteStepIndex": 2,
         "rescueTerm": "утечь внутренние поля таблицы БД"
       },
       {
         "q": "Как FastAPI автоматически отличает Path-параметры, Query-параметры и тело запроса (<code>Request Body</code>) в аргументах функции эндпоинта?",
         "a": "Параметры, указанные в <code>{...}</code> маршрута — это <code>Path</code>; примитивные типы (<code>int</code>, <code>str</code>), не указанные в пути — это <code>Query</code>; а классы, унаследованные от <code>pydantic.BaseModel</code> — это JSON <code>Body</code>.",
-        "noteId": "К-236",
-        "noteStepIndex": 1,
+        "noteId": "К-090",
+        "noteStepIndex": 0,
         "rescueTerm": "примитивные типы ( int , str )"
       }
     ]
@@ -43417,7 +43417,7 @@
         "q": "Как во Flask правильно подключать расширения (например, <code>db = SQLAlchemy()</code> из <code>Flask-SQLAlchemy</code>) при использовании паттерна <code>Application Factory</code>?",
         "a": "Создать экземпляр расширения без аргументов в <code>extensions.py</code>, а внутри <code>create_app()</code> привязать его к созданному приложению вызовом <code>db.init_app(app)</code>.",
         "noteId": "К-095",
-        "noteStepIndex": 0,
+        "noteStepIndex": 1,
         "rescueTerm": "db.init_app(app)"
       },
       {
@@ -43465,7 +43465,7 @@
         "q": "Что писать в резюме, если на прошлом проекте не было продуктовых дашбордов с точными процентами?",
         "a": "Опираться на проверяемые инженерные факты: объем затронутого модуля, снятые баги, покрытие тестами <code>pytest</code>, устранение ручной работы или локальные замеры запросов — без выдумывания фейкового <code>RPS</code>.",
         "noteId": "К-239",
-        "noteStepIndex": 1,
+        "noteStepIndex": 2,
         "rescueTerm": "проверяемые инженерные факты"
       },
       {
