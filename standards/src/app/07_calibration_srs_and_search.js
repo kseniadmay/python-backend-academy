@@ -2018,7 +2018,7 @@ function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
     <div class="path-finale-container" id="path-finale-section">
       <div class="path-finale-incoming-beam"></div>
       <div class="path-finale-card ${cardClass}" id="pathFinaleCard">
-        <div class="path-finale-cluster" onclick="handleFinaleClusterClick(${isAllDone ? 1 : 0})">
+        <div class="path-finale-cluster" data-ui-finale-cluster="${isAllDone ? 1 : 0}">
           <div class="path-finale-outer-ring"></div>
           <div class="path-finale-laurel-ring"></div>
           <div class="path-finale-singularity">
@@ -2042,7 +2042,7 @@ function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
               <span>🌀</span> Войти в портал Highload & Senior ➔
             </button>
           ` : `
-            <button type="button" class="path-finale-btn-diploma locked" onclick="openFinaleLockedModal(${completedChaps}, ${totalChaps}, ${masteryPct})">
+            <button type="button" class="path-finale-btn-diploma locked" data-ui-finale-locked="${completedChaps},${totalChaps},${masteryPct}">
               <span>🔒</span> Завершите все главы для получения диплома
             </button>
           `}
@@ -2949,7 +2949,7 @@ function viewProPath(options){
         </div>
 
         <!-- Apple Sheet Triumph Celebration Modal (Вариант 2) -->
-        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" onclick="if(event.target===this)closeEchelonTriumphModal()">
+        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" data-ui-backdrop-close="closeEchelonTriumphModal">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
             <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.title)} закрыт!</h2>
@@ -6897,7 +6897,7 @@ viewDashboard = function(){
 
   const tracksHTML = filteredTracks.length > 0
     ? filteredTracks.map(tr => `
-      <a href="#/map" onclick="if(window.selectKhanTrack) window.selectKhanTrack('${tr.key}');" class="dash-glass dash-track-item">
+      <a href="#/map" data-ui-track="${tr.key}" class="dash-glass dash-track-item">
         <div class="dash-track-item__top">
           <span class="dash-track-item__name">${tr.name}</span>
           <span class="dash-track-item__pct${tr.pct > 0 ? ' is-pos' : ''}">${tr.pct > 0 ? tr.pct + '%' : '—'}</span>

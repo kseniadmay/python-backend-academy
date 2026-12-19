@@ -46651,7 +46651,7 @@ function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey){
     const href = getMatrixSkillHref(s);
     const titleEsc = escapeHtmlStr(cleanTitle);
     const domEsc = escapeHtmlStr(domTitle);
-    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" onmouseenter="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})" onfocus="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})"></a>`;
+    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" data-ui-heat-a="${titleEsc.replace(/'/g, '&#39;')}" data-ui-heat-b="${domEsc.replace(/'/g, '&#39;')}', ${mp}" onfocus="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})"></a>`;
   };
 
   const list = (kmHeatMode === 'all') ? allSkills : (activeGroupSkills || allSkills);
@@ -46757,7 +46757,7 @@ function viewMap(){
           ${groups.map(g => {
             const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
             return `
-              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" onclick="window.selectKhanTrack('${escapeHtmlStr(g.key)}')">
+              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" data-ui-track="${escapeHtmlStr(g.key)}">
                 <div class="mx-domain-card__head">
                   <div class="mx-domain-card__top">
                     <span class="mx-domain-card__name">${escapeHtmlStr(g.title)}</span>
@@ -46792,7 +46792,7 @@ function viewMap(){
           <div class="mx-controls-bar">
             <div class="mx-tablist" id="mx-filter-tablist" role="tablist" aria-label="Фильтр навыков">
               ${filterDefs.map(f => `
-                <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" onclick="window.setMatrixFilter('${f.id}')">
+                <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
                   <span>${f.label}</span>
                   <span class="mx-tab__cnt">${res.counts[f.id]}</span>
                 </button>
@@ -80984,7 +80984,7 @@ function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
     <div class="path-finale-container" id="path-finale-section">
       <div class="path-finale-incoming-beam"></div>
       <div class="path-finale-card ${cardClass}" id="pathFinaleCard">
-        <div class="path-finale-cluster" onclick="handleFinaleClusterClick(${isAllDone ? 1 : 0})">
+        <div class="path-finale-cluster" data-ui-finale-cluster="${isAllDone ? 1 : 0}">
           <div class="path-finale-outer-ring"></div>
           <div class="path-finale-laurel-ring"></div>
           <div class="path-finale-singularity">
@@ -81008,7 +81008,7 @@ function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
               <span>🌀</span> Войти в портал Highload & Senior ➔
             </button>
           ` : `
-            <button type="button" class="path-finale-btn-diploma locked" onclick="openFinaleLockedModal(${completedChaps}, ${totalChaps}, ${masteryPct})">
+            <button type="button" class="path-finale-btn-diploma locked" data-ui-finale-locked="${completedChaps},${totalChaps},${masteryPct}">
               <span>🔒</span> Завершите все главы для получения диплома
             </button>
           `}
@@ -81915,7 +81915,7 @@ function viewProPath(options){
         </div>
 
         <!-- Apple Sheet Triumph Celebration Modal (Вариант 2) -->
-        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" onclick="if(event.target===this)closeEchelonTriumphModal()">
+        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" data-ui-backdrop-close="closeEchelonTriumphModal">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
             <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.title)} закрыт!</h2>
@@ -85863,7 +85863,7 @@ viewDashboard = function(){
 
   const tracksHTML = filteredTracks.length > 0
     ? filteredTracks.map(tr => `
-      <a href="#/map" onclick="if(window.selectKhanTrack) window.selectKhanTrack('${tr.key}');" class="dash-glass dash-track-item">
+      <a href="#/map" data-ui-track="${tr.key}" class="dash-glass dash-track-item">
         <div class="dash-track-item__top">
           <span class="dash-track-item__name">${tr.name}</span>
           <span class="dash-track-item__pct${tr.pct > 0 ? ' is-pos' : ''}">${tr.pct > 0 ? tr.pct + '%' : '—'}</span>
@@ -99802,6 +99802,36 @@ if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
   });
 }
 /* === /SSOT UI EVENT DELEGATION === */
+
+/* === WAVE23_PARAM_DELEGATION === */
+(function() {
+  document.addEventListener('click', function(e) {
+    const raw = e.target;
+    if (!raw || !raw.closest) return;
+    const bc = raw.getAttribute && raw.getAttribute('data-ui-backdrop-close');
+    if (bc && typeof window[bc] === 'function') { window[bc](); return; }
+    const tr = raw.closest('[data-ui-track]');
+    if (tr && typeof window.selectKhanTrack === 'function') { window.selectKhanTrack(tr.getAttribute('data-ui-track')); return; }
+    const mf = raw.closest('[data-ui-mx-filter]');
+    if (mf && typeof window.setMatrixFilter === 'function') { window.setMatrixFilter(mf.getAttribute('data-ui-mx-filter')); return; }
+    const fc = raw.closest('[data-ui-finale-cluster]');
+    if (fc && typeof window.handleFinaleClusterClick === 'function') { window.handleFinaleClusterClick(Number(fc.getAttribute('data-ui-finale-cluster'))); return; }
+    const fl = raw.closest('[data-ui-finale-locked]');
+    if (fl && typeof window.openFinaleLockedModal === 'function') {
+      const p = (fl.getAttribute('data-ui-finale-locked') || '').split(',').map(Number);
+      window.openFinaleLockedModal(p[0], p[1], p[2]);
+    }
+  });
+  document.addEventListener('pointerenter', function(e) {
+    const t = e.target && e.target.closest ? e.target.closest('[data-ui-heat-a]') : null;
+    if (!t || typeof window.previewMatrixHeatTile !== 'function') return;
+    const args = [t.getAttribute('data-ui-heat-a'), t.getAttribute('data-ui-heat-b')];
+    if (t.hasAttribute('data-ui-heat-c')) args.push(t.getAttribute('data-ui-heat-c'));
+    if (t.hasAttribute('data-ui-heat-d')) args.push(t.getAttribute('data-ui-heat-d'));
+    window.previewMatrixHeatTile.apply(window, args);
+  }, true);
+
+})();
 </script>
 
 <!-- === CANONICAL ACADEMY SNOW START === -->

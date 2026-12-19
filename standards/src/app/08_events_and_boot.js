@@ -10780,3 +10780,33 @@ if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
   });
 }
 /* === /SSOT UI EVENT DELEGATION === */
+
+/* === WAVE23_PARAM_DELEGATION === */
+(function() {
+  document.addEventListener('click', function(e) {
+    const raw = e.target;
+    if (!raw || !raw.closest) return;
+    const bc = raw.getAttribute && raw.getAttribute('data-ui-backdrop-close');
+    if (bc && typeof window[bc] === 'function') { window[bc](); return; }
+    const tr = raw.closest('[data-ui-track]');
+    if (tr && typeof window.selectKhanTrack === 'function') { window.selectKhanTrack(tr.getAttribute('data-ui-track')); return; }
+    const mf = raw.closest('[data-ui-mx-filter]');
+    if (mf && typeof window.setMatrixFilter === 'function') { window.setMatrixFilter(mf.getAttribute('data-ui-mx-filter')); return; }
+    const fc = raw.closest('[data-ui-finale-cluster]');
+    if (fc && typeof window.handleFinaleClusterClick === 'function') { window.handleFinaleClusterClick(Number(fc.getAttribute('data-ui-finale-cluster'))); return; }
+    const fl = raw.closest('[data-ui-finale-locked]');
+    if (fl && typeof window.openFinaleLockedModal === 'function') {
+      const p = (fl.getAttribute('data-ui-finale-locked') || '').split(',').map(Number);
+      window.openFinaleLockedModal(p[0], p[1], p[2]);
+    }
+  });
+  document.addEventListener('pointerenter', function(e) {
+    const t = e.target && e.target.closest ? e.target.closest('[data-ui-heat-a]') : null;
+    if (!t || typeof window.previewMatrixHeatTile !== 'function') return;
+    const args = [t.getAttribute('data-ui-heat-a'), t.getAttribute('data-ui-heat-b')];
+    if (t.hasAttribute('data-ui-heat-c')) args.push(t.getAttribute('data-ui-heat-c'));
+    if (t.hasAttribute('data-ui-heat-d')) args.push(t.getAttribute('data-ui-heat-d'));
+    window.previewMatrixHeatTile.apply(window, args);
+  }, true);
+
+})();

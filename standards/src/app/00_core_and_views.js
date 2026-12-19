@@ -4807,7 +4807,7 @@ function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey){
     const href = getMatrixSkillHref(s);
     const titleEsc = escapeHtmlStr(cleanTitle);
     const domEsc = escapeHtmlStr(domTitle);
-    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" onmouseenter="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})" onfocus="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})"></a>`;
+    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" data-ui-heat-a="${titleEsc.replace(/'/g, '&#39;')}" data-ui-heat-b="${domEsc.replace(/'/g, '&#39;')}', ${mp}" onfocus="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})"></a>`;
   };
 
   const list = (kmHeatMode === 'all') ? allSkills : (activeGroupSkills || allSkills);
@@ -4913,7 +4913,7 @@ function viewMap(){
           ${groups.map(g => {
             const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
             return `
-              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" onclick="window.selectKhanTrack('${escapeHtmlStr(g.key)}')">
+              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" data-ui-track="${escapeHtmlStr(g.key)}">
                 <div class="mx-domain-card__head">
                   <div class="mx-domain-card__top">
                     <span class="mx-domain-card__name">${escapeHtmlStr(g.title)}</span>
@@ -4948,7 +4948,7 @@ function viewMap(){
           <div class="mx-controls-bar">
             <div class="mx-tablist" id="mx-filter-tablist" role="tablist" aria-label="Фильтр навыков">
               ${filterDefs.map(f => `
-                <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" onclick="window.setMatrixFilter('${f.id}')">
+                <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
                   <span>${f.label}</span>
                   <span class="mx-tab__cnt">${res.counts[f.id]}</span>
                 </button>
