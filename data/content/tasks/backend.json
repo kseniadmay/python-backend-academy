@@ -914,7 +914,14 @@
         "output": "{'id': 42, 'name': 'Alice'} (возвращено из кэша без запроса к БД)"
       }
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 127,
@@ -988,7 +995,14 @@
       "Как в `__exit__` понять, завершился ли блок `with` штатно или с исключением, и почему метод не должен возвращать `True`?",
       "В `__enter__` создайте `self.session = self.session_factory()` и `self.users = SqlAlchemyUserRepository(self.session)`; в `__exit__` вызовите `rollback()` при `exc_type` иначе `commit()`, затем `close()`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 136,
@@ -1054,7 +1068,14 @@
         "output": "публикует PERSISTENT Message с JSON-телом в default_exchange с routing_key='orders.created'"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 141,
@@ -1384,7 +1405,14 @@
       "Как обернуть одиночный вызов await client.get(url) в async with semaphore и собрать результаты всех URL через asyncio.gather()?",
       "В корутине main() подготовьте список из 6 URL, дождитесь limited_fetch(..., max_concurrent=2) и проверьте статусы."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-049",
+        "stepIndex": 1,
+        "label": "asyncio.gather()"
+      }
+    ]
   },
   {
     "id": 167,
@@ -2235,7 +2263,14 @@
       "Декомпозиция: 1) Как обработать событие scope['type'] == 'lifespan' и отправить ответ 'lifespan.startup.complete'? 2) Как обработать входящий HTTP-запрос при scope['type'] == 'http'?",
       "Контракт: соблюдайте сигнатуру `async def asgi_app(scope, receive, send)`, `async def main()`; Как отправить заголовки через send({'type': 'http.response.start', ...}) и тело ответа через 'http.response.body'?."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 399,
@@ -2269,7 +2304,14 @@
       "Декомпозиция: 1) Что должен делать асинхронный метод connect(room, ws) для подтверждения соединения и сохранения сокета? 2) Как безопасно удалить отключившийся сокет из списка комнаты в disconnect(room, ws)?",
       "Контракт: соблюдайте сигнатуру `async def main()`; проверьте точные имена ключей/полей: `msg1`; Как в методе broadcast(room, message) перебрать клиентов комнаты и отправить им сообщение через await ws.send_text(message)?."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 1,
+        "label": "collections.defaultdict"
+      }
+    ]
   },
   {
     "id": 401,
@@ -2302,7 +2344,14 @@
       "Декомпозиция: 1) В verify_webhook разберите sig_header на пары ключ=значение (разделитель ',', затем '='), извлеките целочисленный ts и подпись v1. 2) Проверьте свежесть метки времени: если abs(int(time.time()) - ts) > tolerance_sec, выбросите ValueError.",
       "Контракт: соблюдайте сигнатуру `sign_webhook(raw_body, timestamp, secret) -> str`, `verify_webhook(raw_body, sig_header, secret, tolerance_sec) -> bool`; Пересчитайте ожидаемую подпись для (raw_body, ts, secret) и сравните её с v1 через hmac.compare_digest; при несовпадении выбросите ValueError, иначе верните True."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 900,
@@ -2747,7 +2796,14 @@
       "Как не сломать корневой путь `'/'` при разбиении по `'/'`, и как не вывести один и тот же конфликт дважды, если маршрут повторился три раза?",
       "Разбейте путь на непустые сегменты, замените сегменты вида `{...}` на `'{}'`, подсчитайте частоты пар `(method.upper(), canon_path)` и верните `sorted(...)` с частотой `> 1`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-055",
+        "stepIndex": 9,
+        "label": "re.compile() и ReDoS"
+      }
+    ]
   },
   {
     "id": 910,
@@ -3029,7 +3085,14 @@
       "Декомпозиция: 1) В step уменьшайте rem и увеличивайте elapsed для каждой активной задачи; при rem <= 0 фиксируйте \"ok\", при elapsed >= timeout – \"timeout\". 2) После удаления завершившихся и отменённых по таймауту задач добирайте новые из self.queue, пока len(self.active) < self.max_workers.",
       "Контракт: реализуйте класс `GuardedPool` с методами `__init__`, `submit`, `step`; проверьте точные имена ключей/полей: `t1`, `t2`, `t3`, `t4`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 2,
+        "label": "collections.deque O(1)"
+      }
+    ]
   },
   {
     "id": 917,
@@ -3107,7 +3170,14 @@
       "Декомпозиция: 1) В handle, если путь найден, но method.upper() нет в списке разрешённых, возвращайте 405 и заголовок Allow со списком методов. 2) При 404, 405 или исключении (500) проверяйте наличие обработчика в self.error_handlers.",
       "Контракт: реализуйте класс `MiniFlask` с методами `__init__`, `route`, `errorhandler`, `get_json`, `handle`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 919,
@@ -3606,7 +3676,14 @@
       "Декомпозиция: 1) В resolve преобразуйте <int:name> и <str:name> в именованные группы регулярного выражения и приведите захваченные значения к int или str. 2) В reverse подставляйте kwargs в шаблон маршрута с проверкой обязательных и лишних аргументов, выбрасывая NoReverseMatch при любом несоответствии.",
       "Контракт: реализуйте класс `NoReverseMatch` с методами ; функция обязана быть генератором (`yield`)."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-055",
+        "stepIndex": 3,
+        "label": "re.findall() и re.finditer()"
+      }
+    ]
   },
   {
     "id": 929,
@@ -4911,7 +4988,14 @@
       "Какие две структуры (словари) удобно хранить в `self`: состояние семей (`revoked`) и реестр выпущенных `jti` (`family_id`, `user_id`, `used`)?",
       "В `refresh` сначала проверьте существование `family_id`/`jti`, их соответствие и флаг `revoked`; затем при `used == True` ставьте `revoked = True` и кидайте `PermissionError`; иначе помечайте `used = True` и выпускайте новый `jti`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация (secrets)"
+      }
+    ]
   },
   {
     "id": 957,
@@ -4947,7 +5031,14 @@
       "Декомпозиция: 1) Для метода S256 вычислите hashlib.sha256(verifier.encode(\"ascii\")).digest() и закодируйте в base64url без символов \"=\". 2) В exchange последовательно проверьте state, существование/одноразовость/TTL кода, привязку к client_id и redirect_uri, и совпадение PKCE challenge.",
       "Контракт: реализуйте класс `OAuthPKCEServer` с методами `__init__`, `authorize`, `exchange`; проверьте точные имена ключей/полей: `code`, `state`, `token_type`, `access_token`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 958,
@@ -4989,7 +5080,14 @@
       "Декомпозиция: 1) В verify_id_claims проверьте claims.get(\"iss\") == self.issuer и наличие self.client_id в claims.get(\"aud\") (учитывая как строку, так и список). 2) Сверьте claims.get(\"nonce\") с expected_nonce через hmac.compare_digest и оставьте проверку срока действия exp > now.",
       "Контракт: реализуйте класс `OIDCClient` с методами `__init__`, `validate_redirect_uri`, `verify_id_claims`; проверьте точные имена ключей/полей: `aud`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 2,
+        "label": "HMAC и ротация"
+      }
+    ]
   },
   {
     "id": 959,
@@ -5487,7 +5585,14 @@
       "Декомпозиция: 1) В UnitOfWork.__exit__ при exc_type is not None вызывайте self.db.rollback(), иначе – self.db.commit(). 2) Измените сигнатуру OrderService.place_order на (self, user_id: str, amount: int) и возвращайте доменный словарь заказа без HTTP-статуса.",
       "Контракт: реализуйте класс `FakeDB` с методами `__init__`, `begin`, `commit`, `rollback`; проверьте точные имена ключей/полей: `u1`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 970,
@@ -5831,7 +5936,14 @@
       "Декомпозиция: 1) Вычислите HMAC-SHA256 от f\"{ts}.\".encode(\"ascii\") + raw_body без повторной сериализации JSON и сравните через hmac.compare_digest. 2) После проверки подписи извлеките event_id: если он уже в множестве _seen, верните status=\"duplicate\", иначе сохраните и обработайте.",
       "Контракт: реализуйте класс `WebhookProcessor` с методами `__init__`, `process`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 978,
@@ -6078,7 +6190,14 @@
       "Декомпозиция: 1) На каждом непустом чанке вызывайте sink.track_buffer(len(chunk)), проверяйте total <= max_bytes, а magic_prefix сверяйте как только накоплено >= len(magic_prefix) байт. 2) Сразу обновляйте hasher.update(chunk) и отправляйте чанк в sink.write(chunk).",
       "Контракт: соблюдайте сигнатуру `stream_upload(chunk_iter, sink, magic_prefix, max_bytes) -> dict`; проверьте точные имена ключей/полей: `size`, `sha256`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 983,
@@ -6204,7 +6323,14 @@
       "Декомпозиция: 1) В JsonLogger.log считывайте correlation_var.get() и сериализуйте запись через json.dumps. 2) В MetricsRegistry.observe инициализируйте бакеты и при каждом наблюдении увеличивайте все бакеты >= value, \"+Inf\", count и sum.",
       "Контракт: соблюдайте сигнатуру `_redact(obj)`; проверьте точные имена ключей/полей: `correlation_id`, `extra`, `Password`, `nested`, `Authorization`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 986,
