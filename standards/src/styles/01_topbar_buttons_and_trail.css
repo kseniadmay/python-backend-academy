@@ -184,40 +184,6 @@
 
   }
 
-  .dots-necklace-wire {
-
-    position: absolute;
-
-    left: 8px;
-
-    right: 28px;
-
-    height: 1.5px;
-
-    background: rgba(255, 255, 255, 0.10);
-
-    z-index: 1;
-
-  }
-
-  .dots-necklace-wire-active {
-
-    position: absolute;
-
-    left: 8px;
-
-    height: 1.5px;
-
-    background: #10b981;
-
-    box-shadow: 0 0 6px #10b981;
-
-    z-index: 2;
-
-    transition: width .3s ease;
-
-  }
-
   .dot-jewel {
 
     width: 10px;
@@ -407,24 +373,6 @@
 
   }
 
-  .dots-necklace-label {
-
-    font-size: 0.72rem;
-
-    font-family: var(--font-m);
-
-    font-weight: 500;
-
-    color: var(--moss);
-
-    margin-left: 2px;
-
-    position: relative;
-
-    z-index: 3;
-
-  }
-
   .echelon-badge{
 
     display:inline-flex;align-items:center;gap:4px;font-size:.73rem;font-weight:700;
@@ -482,8 +430,6 @@
     background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
 
   }
-
-  .stack-branch-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 
   .node-parallel-badge{
 
@@ -596,8 +542,6 @@
     .fc-rate-row{margin-top:8px !important;gap:6px !important;grid-template-columns:1fr 1fr !important;}
 
     .fc-rate-row .btn{min-height:40px !important;padding:6px 8px !important;font-size:.80rem !important;border-radius:12px !important;}
-
-    .fc-rate-row .btn .btn-subtext{font-size:0.68rem !important;margin-top:1px !important;}
 
     .btn-hub-turn-back{padding:6px 12px !important;font-size:0.78rem !important;min-height:32px !important;border-radius:10px !important;}
 
@@ -837,48 +781,12 @@
     gap: 10px;
     box-sizing: border-box;
   }
-  .hero-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-  }
-  .hero-left {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
   .hero-title {
     font-size: 16.5px;
     font-weight: 800;
     color: #ffffff;
     margin: 2px 0 0;
     line-height: 1.25;
-  }
-  .hero-right {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-shrink: 0;
-  }
-  .hero-gamify-badges {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .hero-pill--streak {
-    border-color: rgba(245, 158, 11, 0.38);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.12);
-  }
-  .hero-pill--streak:hover {
-    border-color: rgba(245, 158, 11, 0.65);
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
-  }
-  .hero-flame-icon {
-    font-size: 13.5px;
-    display: inline-block;
-    animation: heroFlameBreath 2.4s infinite ease-in-out;
   }
   @keyframes heroFlameBreath {
     0%, 100% {
@@ -890,11 +798,6 @@
       filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
     }
   }
-  .hero-star-icon {
-    font-size: 13.5px;
-    display: inline-block;
-    animation: heroStarShimmer 2.6s infinite ease-in-out;
-  }
   @keyframes heroStarShimmer {
     0%, 100% {
       transform: rotate(0deg) scale(1);
@@ -904,14 +807,6 @@
       transform: rotate(8deg) scale(1.12);
       filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85));
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-flame-icon, .hero-star-icon {
-      animation: none !important;
-    }
-  }
-  .hero-stat-box {
-    text-align: right;
   }
 
   @media (max-width: 640px) {
@@ -923,12 +818,6 @@
     }
     .hero-title {
       font-size: 13.5px;
-    }
-    .hero-right {
-      gap: 10px;
-    }
-    .hero-gamify-badges {
-      display: none !important;
     }
   }
 
@@ -1041,11 +930,6 @@
     0% { r: 24; opacity: 0.9; stroke-width: 2.5; }
     70% { r: 42; opacity: 0; stroke-width: 1; }
     100% { r: 42; opacity: 0; }
-  }
-  .quantum-wave-ring {
-    animation: quantumWaveRingPulse 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
-    fill: none;
-    stroke: #f59e0b;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1302,10 +1186,6 @@
   }
 
   /* Specific Glowing Halos per status — Zero Jitter: outer SVG transform stays 100% stable */
-  .hex-3d-node.hex-node--completed:hover,
-  .hex-3d-node.hex-node--completed:focus-visible {
-    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 26px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 16px rgba(52, 211, 153, 0.85));
-  }
   .hex-3d-node.hex-node--active:hover,
   .hex-3d-node.hex-node--active:focus-visible {
     filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 35px rgba(254, 240, 138, 1)) drop-shadow(0 0 20px rgba(52, 211, 153, 0.9)) !important;
@@ -1332,15 +1212,9 @@
   .hex-3d-node:hover .path-button-face, .hex-challenge-node:hover .path-button-face { filter: brightness(1.08); }
 
   .hex-3d-node:focus-visible .path-node-face,
-
-  .hex-challenge-node:focus-visible .path-challenge-face,
-
   .hex-3d-node:focus-visible .path-button-face,
-
   .hex-challenge-node:focus-visible .path-button-face,
-
   .hex-3d-node:focus-visible .path-paw-face,
-
   .hex-challenge-node:focus-visible .path-paw-face {
 
     stroke: #ffffff !important;
@@ -1794,30 +1668,6 @@
 
   }
 
-  .path-popover-skills-label {
-
-    margin-bottom: 8px;
-
-    font-size: 0.68rem;
-
-    font-weight: 800;
-
-    letter-spacing: 0.08em;
-
-    text-transform: uppercase;
-
-    color: #8793a4;
-
-  }
-
-  .path-popover-skills-list {
-
-    display: grid;
-
-    gap: 7px;
-
-  }
-
   .path-popover-skill {
 
     position: relative;
@@ -1938,111 +1788,11 @@
 
   }
 
-  .pps-left {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 9px;
-
-    min-width: 0;
-
-  }
-
-  .pps-marker {
-
-    width: 22px;
-
-    height: 22px;
-
-    border-radius: 50%;
-
-    display: grid;
-
-    place-items: center;
-
-    font-size: 0.70rem;
-
-    font-weight: 850;
-
-    flex: 0 0 auto;
-
-  }
-
-  .pps-marker--active {
-
-    background: rgba(245, 158, 11, 0.22);
-
-    color: #fbbf24;
-
-    border: 1px solid rgba(245, 158, 11, 0.55);
-
-    animation: ppsActiveBreathe 2.4s infinite ease-in-out;
-
-  }
-
-  .pps-marker--locked {
-
-    background: rgba(148, 163, 184, 0.12);
-
-    color: #94a3b8;
-
-    border: 1px solid rgba(148, 163, 184, 0.20);
-
-    font-size: 0.62rem;
-
-  }
-
   @keyframes ppsActiveBreathe {
 
     0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
 
     50% { box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.45); }
-
-  }
-
-  .pps-text-wrap {
-
-    display: flex;
-
-    flex-direction: column;
-
-    min-width: 0;
-
-  }
-
-  .pps-title {
-
-    font-size: 0.78rem;
-
-    font-weight: 700;
-
-    color: #f1f5f9;
-
-    white-space: nowrap;
-
-    overflow: hidden;
-
-    text-overflow: ellipsis;
-
-    line-height: 1.3;
-
-  }
-
-  html:not([data-theme="dark"]) .pps-title {
-
-    color: #1e293b;
-
-  }
-
-  .pps-meta {
-
-    font-size: 0.66rem;
-
-    color: var(--ink-muted, #94a3b8);
-
-    line-height: 1.25;
 
   }
 
@@ -2278,20 +2028,6 @@
 
   }
 
-  .path-chapter-banner-top {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    gap: 8px;
-
-    width: 100%;
-
-  }
-
   .path-echelon-pill {
 
     display: inline-flex;
@@ -2318,79 +2054,9 @@
 
   }
 
-  .pep-chevron {
-
-    font-size: 0.65rem;
-
-    margin-left: 2px;
-
-    opacity: 0.8;
-
-    transition: transform 0.2s ease;
-
-  }
-
   /* Unified Segmented Echelon Tabs inside Chapter Banner / Pro Hero Card */
 
   /* Bottom Row of Chapter Banner */
-
-  .path-banner-bottom-row {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    gap: 10px;
-
-    width: 100%;
-
-    min-width: 0;
-
-  }
-
-  .path-banner-lesson-info {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-    min-width: 0;
-
-    flex: 1;
-
-    overflow: hidden;
-
-  }
-
-  .path-banner-desktop-sep {
-
-    color: rgba(255, 255, 255, 0.4);
-
-    font-size: 0.8rem;
-
-  }
-
-  .path-banner-desktop-badge {
-
-    flex-shrink: 0;
-
-  }
-
-  @media (max-width: 640px) {
-
-    .path-banner-desktop-pill,
-    .path-banner-desktop-sep,
-    .path-banner-desktop-badge {
-
-      display: none !important;
-
-    }
-
-  }
 
   /* Echelon / Program Selector Modal & Bottom Sheet (Zen Glassmorphism) */
 
@@ -2930,22 +2596,6 @@
     }
   }
 
-  .path-screening-badge-btn {
-
-    border: 1px solid rgba(52, 211, 153, 0.40);
-
-  }
-
-  .path-screening-badge-btn:hover {
-
-    filter: brightness(1.2);
-
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
-
-    transform: translateY(-1px);
-
-  }
-
   .path-chapter-breadcrumb {
 
     display: flex;
@@ -2988,30 +2638,6 @@
 
   }
 
-  .path-chapter-progress-row {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    gap: 10px;
-
-    width: 100%;
-
-    padding-top: 8px;
-
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-
-  }
-
-  html:not([data-theme="dark"]) .path-chapter-progress-row {
-
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-
-  }
-
   .path-chapter-segments {
 
     display: flex;
@@ -3046,26 +2672,6 @@
 
   }
 
-  .path-chapter-count .pcc-short {
-
-    display: none;
-
-  }
-
-  @media (max-width: 480px) {
-
-    .path-chapter-count .pcc-full { display: none !important; }
-
-    .path-chapter-count .pcc-short { display: inline !important; }
-
-  }
-
-  .path-echelon-pill .pep-short {
-
-    display: none;
-
-  }
-
   @media (max-width: 768px) {
 
     .path-chapter-banner {
@@ -3075,18 +2681,6 @@
       margin-bottom: 14px;
 
       gap: 5px;
-
-    }
-
-    .path-echelon-pill .pep-full {
-
-      display: none !important;
-
-    }
-
-    .path-echelon-pill .pep-short {
-
-      display: inline !important;
 
     }
 
@@ -3251,10 +2845,6 @@
 
   }
 
-  .path-hud-arrow { flex-shrink: 0; }
-
-  .path-hud-label { white-space: nowrap; }
-
   html:not([data-theme="dark"]) .path-jump-btn {
 
     background: rgba(255, 255, 255, 0.94);
@@ -3391,87 +2981,9 @@
 
     }
 
-    .path-jump-btn .path-hud-label {
-
-      display: none !important;
-
-    }
-
-    .path-jump-btn .path-hud-arrow {
-
-      margin: 0 !important;
-
-    }
-
   }
 
   /* Header Console Progress Bar */
-
-  .pcf-top-row {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-    font-size: 0.85rem;
-
-    font-weight: 700;
-
-    color: var(--ink, #f8fafc);
-
-    white-space: nowrap;
-
-    overflow: hidden;
-
-    text-overflow: ellipsis;
-
-  }
-
-  .pcf-progress-row {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-  }
-
-  .pcf-bar-track {
-
-    width: 68px;
-
-    height: 4px;
-
-    border-radius: 999px;
-
-    background: rgba(255, 255, 255, 0.12);
-
-    overflow: hidden;
-
-    flex-shrink: 0;
-
-  }
-
-  html:not([data-theme="dark"]) .pcf-bar-track {
-
-    background: rgba(0, 0, 0, 0.08);
-
-  }
-
-  .pcf-progress-text {
-
-    font-size: 0.72rem;
-
-    font-weight: 600;
-
-    color: var(--ink-muted, #94a3b8);
-
-    white-space: nowrap;
-
-  }
 
   /* Light Theme Locked Nodes & Exam Pill Polish */
 
@@ -3502,14 +3014,6 @@
     fill: #cbd5e1 !important;
 
     stroke: rgba(0, 0, 0, 0.08) !important;
-
-  }
-
-  html:not([data-theme="dark"]) .hex-branch-pill rect {
-
-    fill: rgba(255, 255, 255, 0.94) !important;
-
-    stroke: rgba(0, 0, 0, 0.10) !important;
 
   }
 
@@ -3747,40 +3251,6 @@
 
   }
 
-  .pcm-badge {
-
-    width: 24px;
-
-    height: 24px;
-
-    border-radius: 50%;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    font-size: 0.72rem;
-
-    font-weight: 800;
-
-    flex-shrink: 0;
-
-  }
-
-  .pcm-badge--active { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-
-  .pcm-badge--locked { background: rgba(148, 163, 184, 0.1); color: #94a3b8; }
-
-  .pcm-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-
-  .pcm-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .pcm-meta { font-size: 0.68rem; color: var(--ink-muted, #94a3b8); font-weight: 600; }
-
-  .pcm-arrow { font-size: 0.75rem; color: var(--ink-muted, #94a3b8); opacity: 0.5; }
-
   /* Locked Node Shake Kinetic */
 
   @keyframes hexShake {
@@ -3790,12 +3260,6 @@
     20%, 60% { transform: scale(1.02) translateX(-3px); }
 
     40%, 80% { transform: scale(1.02) translateX(3px); }
-
-  }
-
-  .hex-node--shaking {
-
-    animation: hexShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
 
   }
 

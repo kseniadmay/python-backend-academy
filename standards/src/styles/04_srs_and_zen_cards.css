@@ -740,32 +740,6 @@ html:not([data-theme="dark"]) .code-box-v3 code, html[data-theme="light"] .code-
 
   /* Режим B: Непрерывная шкала */
 
-  .fc-continuous-wrap {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 12px;
-
-    width: 100%;
-
-  }
-
-  .fc-continuous-counter {
-
-    font-family: var(--font-m, monospace);
-
-    font-size: 0.82rem;
-
-    font-weight: 700;
-
-    color: var(--ink-muted);
-
-    white-space: nowrap;
-
-  }
-
   /* Бейдж-счетчик переключателя потоков SRS */
 
   /* Радиальное пятно для пустого состояния карточек */
@@ -871,50 +845,6 @@ html:not([data-theme="dark"]) .code-box-v3 code, html[data-theme="light"] .code-
 
   /* 1. Единая суточная шкала прогресса SRS (Карточки + Конспекты) */
 
-  .srs-daily-progress-wrap {
-
-    position: relative;
-
-    width: 100%;
-
-    margin: 0 auto 16px;
-
-    padding: 0;
-
-    box-sizing: border-box;
-
-  }
-
-  .srs-daily-progress-header {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    margin-bottom: 7px;
-
-    font-size: 0.80rem;
-
-    gap: 8px;
-
-  }
-
-  .srs-daily-progress-title {
-
-    font-weight: 700;
-
-    color: var(--ink);
-
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-  }
-
   /* 2. Интерактивное ожерелье из круглых бусин (.dots-necklace) */
 
   .fc-progress-header {
@@ -1013,8 +943,7 @@ html:not([data-theme="dark"]) .code-box-v3 code, html[data-theme="light"] .code-
 
   /* 3D Perspective Stage */
   .srs-card-stage,
-  .fc-stage,
-  .flip-stage {
+  .fc-stage {
     perspective: 1200px !important;
     margin: 0 auto !important;
     padding: 0 !important;
@@ -1302,7 +1231,6 @@ a:focus:not(:focus-visible),
   /* Управление видимостью подсказок горячих клавиш (по умолчанию выключены) */
   html:not([data-hotkey-hints="on"]) .fc-kbd-hint,
   html:not([data-hotkey-hints="on"]) .fc-kbd-sep,
-  html:not([data-hotkey-hints="on"]) .fc-hotkey-hint,
   html:not([data-hotkey-hints="on"]) [data-hotkey-hint] {
     display: none !important;
   }
@@ -1416,12 +1344,6 @@ a:focus:not(:focus-visible),
   }
 
   /* Notes SRS Rating Triad (Hick's Law) */
-
-  .zen-icon-pulse {
-
-    animation: pulseGentle 3.6s ease-in-out infinite !important;
-
-  }
 
   /* 4. Закон Хика и двухфазный нижний док (.srs-action-dock) */
 
@@ -1779,7 +1701,7 @@ a:focus:not(:focus-visible),
 
     }
 
-    .fc-a, .fc-a-container {
+    .fc-a {
 
       padding: 10px 14px !important;
 
@@ -2358,20 +2280,6 @@ a:focus:not(:focus-visible),
   }
 
     /* 5. Полировка левого Сайдбара (.sidebar) */
-
-  .nav-modules-summary-row {
-
-    display: flex !important;
-
-    justify-content: space-between !important;
-
-    align-items: center !important;
-
-    white-space: nowrap !important;
-
-    width: 100% !important;
-
-  }
 
   .navlink__pct,
 
@@ -3054,28 +2962,6 @@ a:focus:not(:focus-visible),
 
   /* Заголовок шага конспекта (чистый монолитный вид без разделительных линий) */
 
-  .note-step-beads-chain {
-
-    display: flex !important;
-
-    align-items: center !important;
-
-    justify-content: flex-start !important;
-
-    gap: 8px !important;
-
-    background: transparent !important;
-
-    border: none !important;
-
-    padding: 2px 0 !important;
-
-    box-shadow: none !important;
-
-    margin: 0 auto !important;
-
-  }
-
   .note-step-bead {
 
     width: 8px !important;
@@ -3116,109 +3002,7 @@ a:focus:not(:focus-visible),
 
   /* Унифицированные капсулы верхней панели конспекта (28px / 8px) */
 
-  .note-queue-pill {
-
-    height: 28px !important;
-
-    min-height: 28px !important;
-
-    line-height: 26px !important;
-
-    border-radius: 8px !important;
-
-    padding: 0 10px !important;
-
-    font-size: 0.78rem !important;
-
-    font-weight: 600 !important;
-
-    background: rgba(255, 255, 255, 0.04) !important;
-
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-
-    color: var(--ink-soft, #cbd5e1) !important;
-
-    display: inline-flex !important;
-
-    align-items: center !important;
-
-    gap: 6px !important;
-
-    box-sizing: border-box !important;
-
-    text-decoration: none !important;
-
-    cursor: pointer !important;
-
-    white-space: nowrap !important;
-
-    transition: all 0.2s ease !important;
-
-  }
-
-  .note-queue-beads-necklace {
-
-    height: 28px !important;
-
-    min-height: 28px !important;
-
-    border-radius: 8px !important;
-
-    padding: 0 8px !important;
-
-    background: rgba(255, 255, 255, 0.03) !important;
-
-    border: 1px solid rgba(255, 255, 255, 0.07) !important;
-
-    display: inline-flex !important;
-
-    align-items: center !important;
-
-    gap: 6px !important;
-
-    box-sizing: border-box !important;
-
-    white-space: nowrap !important;
-
-  }
-
   /* Чистые кнопки оценки запоминания конспекта (без дней и хоткеев) */
-
-  .note-rate-btn-clean {
-
-    height: 48px !important;
-
-    min-height: 48px !important;
-
-    border-radius: 14px !important;
-
-    display: inline-flex !important;
-
-    align-items: center !important;
-
-    justify-content: center !important;
-
-    padding: 0 16px !important;
-
-    cursor: pointer !important;
-
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-
-    box-sizing: border-box !important;
-
-  }
-
-  .note-rate-btn-clean .srs-btn-title {
-
-    font-size: 0.94rem !important;
-
-    font-weight: 700 !important;
-
-    margin: 0 !important;
-
-    letter-spacing: -0.01em !important;
-
-  }
 
   /* Унифицированные капсулы метрик экрана Дзен-паузы и пустой очереди (28px / 8px) */
 
@@ -3268,16 +3052,6 @@ a:focus:not(:focus-visible),
 
   @media (max-width: 600px) {
 
-    .note-memory-bar {
-
-      flex-direction: column !important;
-
-      align-items: center !important;
-
-      gap: 10px !important;
-
-    }
-
     .note-srs-status-chip {
 
       width: auto !important;
@@ -3293,14 +3067,6 @@ a:focus:not(:focus-visible),
       gap: 8px !important;
 
       justify-content: center !important;
-
-    }
-
-    .note-queue-pill {
-
-      font-size: 0.74rem !important;
-
-      padding: 0 8px !important;
 
     }
 
@@ -3586,8 +3352,6 @@ a:focus:not(:focus-visible),
     font-size: 0.85rem !important;
 
   }
-
-  .srs-deck-bead.srs-bead-active,
 
   .srs-deck-bead.is-current {
 
@@ -4004,11 +3768,6 @@ a:focus:not(:focus-visible),
     color: #fda4af !important;
     opacity: 0.95 !important;
   }
-  .xp-gem-again {
-    background: rgba(225, 29, 72, 0.28) !important;
-    border: 1px solid rgba(244, 63, 94, 0.65) !important;
-    color: #fecdd3 !important;
-  }
 
   /* Кнопка 2: Со скрипом / Трудно (Чистый золотой янтарь 100% Solid, нулевая грязь) */
   .fc-rate-btn--hard,
@@ -4034,11 +3793,6 @@ a:focus:not(:focus-visible),
   .card-rating-btn--hard .srs-btn-sub {
     color: #fde68a !important;
     opacity: 0.95 !important;
-  }
-  .xp-gem-amber {
-    background: rgba(245, 158, 11, 0.32) !important;
-    border: 1px solid rgba(253, 224, 71, 0.75) !important;
-    color: #fef08a !important;
   }
 
   /* Кнопка 3: Помню / Хорошо (Глубокий нефрит 100% Solid — точнейшее совпадение с сайдбар-бэйджем) */
