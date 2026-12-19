@@ -237,7 +237,7 @@ function viewPythonUnitTest(unitId, trackKey){
 
         </div>
 
-        ${rev && state.utShowExplanations ? `<div class="notice" style="margin-top:14px;">${answeredSel===q.correct?'✓ Верно! ':'✗ Обрати внимание: '}${formatRichInlineText(q.explain)}</div>` : ''}
+        ${rev && state.utShowExplanations ? `<div class="notice u-mt-14">${answeredSel===q.correct?'✓ Верно! ':'✗ Обрати внимание: '}${formatRichInlineText(q.explain)}</div>` : ''}
 
       </div>
 
@@ -1165,7 +1165,7 @@ function viewSrsToday(){
             <h1 class="srs-today-title">План на день</h1>
           </div>
         </div>
-        <div class="prac-review-card" style="margin-top:8px;">
+        <div class="prac-review-card u-mt-8">
           <div class="prac-review-spark" aria-hidden="true">✨</div>
           <h2 class="prac-review-card-h2">Очередь наполнится после первого урока</h2>
           <p class="prac-review-card-p">Пройдите первый конспект, колоду карточек и задачу – платформа сама распределит повторения по оптимальному графику.</p>
@@ -1306,7 +1306,7 @@ function viewSrsToday(){
               <span class="srs-today-card__name">Практика</span>
               ${pracBadge}
             </div>
-            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(pracDesc)}</div>
+            <div class="srs-today-card__desc u-mt-8">${escapeHtmlStr(pracDesc)}</div>
           </div>
           <div class="srs-today-card__foot">
             <span>${daily.practiceDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
@@ -1319,7 +1319,7 @@ function viewSrsToday(){
               <span class="srs-today-card__name">Карточки</span>
               ${cardsBadge}
             </div>
-            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(cardsDesc)}</div>
+            <div class="srs-today-card__desc u-mt-8">${escapeHtmlStr(cardsDesc)}</div>
           </div>
           <div class="srs-today-card__foot">
             <span>${daily.cardsDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
@@ -1332,7 +1332,7 @@ function viewSrsToday(){
               <span class="srs-today-card__name">Конспекты</span>
               ${notesBadge}
             </div>
-            <div class="srs-today-card__desc" style="margin-top:8px;">${escapeHtmlStr(notesDesc)}</div>
+            <div class="srs-today-card__desc u-mt-8">${escapeHtmlStr(notesDesc)}</div>
           </div>
           <div class="srs-today-card__foot">
             <span>${daily.notesDueRemaining > 0 ? 'Открыть' : 'Проверить'}</span>
@@ -1655,7 +1655,7 @@ function buildSrsRatingDockHTML(srsInfo, isFlipped, rateAttr = 'data-hub-rate', 
 
   return `
 
-    <footer class="srs-action-dock" style="margin-top:14px;">
+    <footer class="srs-action-dock u-mt-14">
 
       ${topSlotHTML || ''}
 
@@ -2298,7 +2298,7 @@ function buildFlashcardTopFrontHTML(cardKey, idx, total, rescueAttrName, isRescu
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>` : '';
   return `
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-vopros-chip">Вопрос</span>
                   ${statusHTML}
@@ -2337,7 +2337,7 @@ function buildFlashcardTopBackHTML(cardKey, idx, total, backBtnAttrs, showEscKbd
   const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
   const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
   return `
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                   ${statusHTML}
@@ -2390,8 +2390,8 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
               Ровный темп микрообучения без перегрузки.
             </p>
             <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
-              <span class="cocoon-pill" style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
-              <span class="cocoon-pill" style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
             </div>
             <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;">
               <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="width:100%;">Следующий спринт (15 карточек)</button>
@@ -2638,9 +2638,9 @@ function viewCardsHub(){
 
             <div style="display:flex;gap:10px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;">
 
-              <span class="cocoon-pill" style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
 
-              <span class="cocoon-pill" style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
 
             </div>
 
@@ -2747,7 +2747,7 @@ function viewCardsHub(){
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -2861,7 +2861,7 @@ function viewCardsHub(){
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -3105,7 +3105,7 @@ function viewCardsHub(){
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -4290,9 +4290,9 @@ function viewModuleBoss(trackKey){
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
 
-          <span class="topic-badge" style="margin:0;">${boss.tier} · ${boss.topic}</span>
+          <span class="topic-badge u-m0">${boss.tier} · ${boss.topic}</span>
 
-          ${isPassed ? `<span class="state-tag state-tag--mastered" style="margin:0;">👑 Босс взят</span>` : `<span class="state-tag state-tag--available" style="margin:0;">Финальное испытание модуля</span>`}
+          ${isPassed ? `<span class="state-tag state-tag--mastered u-m0">👑 Босс взят</span>` : `<span class="state-tag state-tag--available u-m0">Финальное испытание модуля</span>`}
 
         </div>
 
@@ -4314,7 +4314,7 @@ function viewModuleBoss(trackKey){
 
         <h1 style="margin-bottom:10px;">👑 ${boss.title}</h1>
 
-        <div class="lesson-theory" style="margin-bottom:14px;">${formatTaskRichHTML(boss.desc)}</div>
+        <div class="lesson-theory u-mb-14">${formatTaskRichHTML(boss.desc)}</div>
 
         ${buildCodeEditorWithGutterHTML('boss-code-editor', bossViewState.codeDraft, 'min-height:240px;', 'boss-code-editor')}
 

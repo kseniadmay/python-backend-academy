@@ -1989,7 +1989,7 @@ function viewPythonSkill(sid){
 
         <div class="echelon-clean-meta" style="font-size: 0.78rem; justify-content: flex-start; gap: 6px; align-items: center;">
 
-          <span class="echelon-clean-title-group" style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="echelon-clean-title-group u-inline-center-6">
 
             <span class="echelon-bordeaux-title">Эшелон ${curEchTier}</span>
 
@@ -2436,7 +2436,7 @@ function viewPythonSkill(sid){
                 <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
                   <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
                   <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
-                  <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                  <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
                 </div>
               </div>
 

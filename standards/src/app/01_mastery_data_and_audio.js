@@ -4146,7 +4146,7 @@ function buildTapToFillExerciseHTML(activeK, skillId){
 
     <div class="tap-chip-card" style="margin-top:10px;">
 
-      <div class="topic-badge" style="margin-bottom:6px;">Zero-Keyboard Scaffolding · Интерактив</div>
+      <div class="topic-badge u-mb-6">Zero-Keyboard Scaffolding · Интерактив</div>
 
       <p style="font-size:.88rem;line-height:1.48;margin-bottom:8px;color:var(--ink);">${ex.prompt}</p>
 

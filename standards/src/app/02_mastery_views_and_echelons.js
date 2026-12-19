@@ -560,7 +560,7 @@ function viewPythonMastery(trackKey){
 
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
 
-              <span class="topic-badge" style="margin:0;">Урок ${u.id} · ${uMp}/${uMax} MP · ${uPct}%</span>
+              <span class="topic-badge u-m0">Урок ${u.id} · ${uMp}/${uMax} MP · ${uPct}%</span>
 
             </div>
 
@@ -580,7 +580,7 @@ function viewPythonMastery(trackKey){
 
         </div>
 
-        <div class="mp-progress-track" style="margin-bottom:10px;"><div class="mp-progress-fill" style="width:${uPct}%;"></div></div>
+        <div class="mp-progress-track u-mb-10"><div class="mp-progress-fill" style="width:${uPct}%;"></div></div>
 
         ${skillsRows}
 
@@ -612,7 +612,7 @@ function viewPythonMastery(trackKey){
 
     <div class="container">
 
-      <div class="cd-box" style="margin-bottom:10px;">
+      <div class="cd-box u-mb-10">
 
         <div class="cd-top">
 
@@ -626,7 +626,7 @@ function viewPythonMastery(trackKey){
 
       </div>
 
-      <div class="cocoon-focus-card" style="margin-bottom:10px;">
+      <div class="cocoon-focus-card u-mb-10">
 
         <div class="cocoon-focus-eyebrow">✨ Фокус модуля · ${tr.courseUnitRange}<span class="sr-only"> ${tr.badge}</span></div>
 
@@ -2537,7 +2537,7 @@ function buildSprintFinishCelebrationHTML(cel){
 
         <div class="sprint-finish-orb" style="font-size:2.2rem;margin-bottom:6px;">✨</div>
 
-        <div class="cocoon-focus-eyebrow" style="margin-bottom:6px;">Конспект закреплён${xpBadge}</div>
+        <div class="cocoon-focus-eyebrow u-mb-6">Конспект закреплён${xpBadge}</div>
 
         <h2 style="font-size:1.35rem;margin-bottom:8px;">«${escapeHtmlStr(cleanTitle)}» ${isAlreadyRead ? 'повторён' : 'усвоен'}!</h2>
 

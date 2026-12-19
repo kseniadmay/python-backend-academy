@@ -4868,15 +4868,15 @@ function viewMap(){
         <div class="mx-summary__top">
           <div>
             <h1 class="mx-summary__title">Матрица навыков</h1>
-            <p class="mx-summary__sub">Карта зрелости Python Backend · <b class="mx-num" style="color:var(--ink);">${totalMastered}</b> из <b class="mx-num" style="color:var(--ink);">${allSkills.length}</b> освоено</p>
+            <p class="mx-summary__sub">Карта зрелости Python Backend · <b class="mx-num u-ink">${totalMastered}</b> из <b class="mx-num u-ink">${allSkills.length}</b> освоено</p>
           </div>
           <div class="mx-summary__kpi">
             <span class="mx-summary__pct">${totalPct}<span class="mx-summary__pct-sign">%</span></span>
             <div class="mx-kpi-dock" role="group" aria-label="Сводка статусов навыков">
-              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--emerald" style="margin:0;"></span><b>${totalMastered}</b> освоено</span>
-              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--amber" style="margin:0;"></span><b>${totalInProg}</b> в работе</span>
-              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--graphite" style="margin:0;"></span><b>${totalAhead}</b> впереди</span>
-              ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" onclick="window.focusMatrixSrs()"><span class="mx-st-dot mx-st-dot--ruby" style="margin:0;"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--emerald u-m0"></span><b>${totalMastered}</b> освоено</span>
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--amber u-m0"></span><b>${totalInProg}</b> в работе</span>
+              <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--graphite u-m0"></span><b>${totalAhead}</b> впереди</span>
+              ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" onclick="window.focusMatrixSrs()"><span class="mx-st-dot mx-st-dot--ruby u-m0"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
             </div>
           </div>
         </div>
@@ -5360,7 +5360,7 @@ function diagQuestionHTML(list, answers, badge){
 
     <div class="notice" style="margin-top:14px;white-space:pre-line;">${sel===q.correct?'Верно. ':'Не совсем. '}${q.explain}</div>
 
-    <button class="btn btn-primary" style="margin-top:14px;" data-diag-next>${nextLabel}</button>` : '';
+    <button class="btn btn-primary u-mt-14" data-diag-next>${nextLabel}</button>` : '';
 
   return `
 
@@ -5528,7 +5528,7 @@ function lessonTheoryHTML(){
 
       ${l.theory}
 
-      <button class="btn btn-primary" style="margin-top:8px;" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
+      <button class="btn btn-primary u-mt-8" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
 
     </div>`;
 
@@ -5572,9 +5572,9 @@ function lessonCheckHTML(){
 
   const feedback = revealed ? `
 
-    <div class="notice" style="margin-top:14px;">${sel===c.correct?'Верно. ':'Не совсем. '}${c.explain}</div>
+    <div class="notice u-mt-14">${sel===c.correct?'Верно. ':'Не совсем. '}${c.explain}</div>
 
-    <button class="btn btn-primary" style="margin-top:14px;" data-lesson-next="${nextTarget}">${nextLabel} ${ICONS.arrowRight}</button>` : '';
+    <button class="btn btn-primary u-mt-14" data-lesson-next="${nextTarget}">${nextLabel} ${ICONS.arrowRight}</button>` : '';
 
   return `
 

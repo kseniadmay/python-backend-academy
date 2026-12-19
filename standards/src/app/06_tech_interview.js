@@ -5234,7 +5234,7 @@ function buildTechTurboSrsBannerHTML(tiState){
       <section class="ti-srs-due-card ti-srs-due-card--calm" aria-label="Статус Турбо SRS">
         <div class="ti-srs-due-top">
           <div class="ti-srs-due-title">✓ Турбо SRS · На сейчас всё повторено</div>
-          <div class="ti-srs-due-sub" style="margin:0;">В графике: ${info.totalScheduled} · ближайший повтор через ${waitText}</div>
+          <div class="ti-srs-due-sub u-m0">В графике: ${info.totalScheduled} · ближайший повтор через ${waitText}</div>
         </div>
       </section>
     `;
@@ -5243,7 +5243,7 @@ function buildTechTurboSrsBannerHTML(tiState){
     <section class="ti-srs-due-card ti-srs-due-card--calm" aria-label="Статус Турбо SRS">
       <div class="ti-srs-due-top">
         <div class="ti-srs-due-title">Турбо SRS</div>
-        <div class="ti-srs-due-sub" style="margin:0;">Оценивайте карточки и задачи в уроках — созревшие появятся здесь, а конспекты добавятся после ошибок</div>
+        <div class="ti-srs-due-sub u-m0">Оценивайте карточки и задачи в уроках — созревшие появятся здесь, а конспекты добавятся после ошибок</div>
       </div>
     </section>
   `;
@@ -7846,7 +7846,7 @@ function renderTechInterviewLessonHTML(){
         <main class="srs-card-stage fc-stage" style="width:100%;max-width:700px;margin:10px auto 0;padding:0;perspective:1200px;box-sizing:border-box;">
           <div class="fc-card demo-card ti-card-rich ${isFlipped ? 'is-flipped fc-card--flipped' : ''}" id="ti-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-ti-flip="true" style="width:100%;max-width:700px;box-sizing:border-box;">
             <div class="card-face card-front fc-card-front">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 10px;height:24px;border-radius:999px;background:${isLight ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.14)'};border:1px solid ${isLight ? 'rgba(124,58,237,0.34)' : 'rgba(16,185,129,0.35)'};color:${isLight ? '#5b21b6' : '#34d399'};font-size:0.72rem;font-weight:700;white-space:nowrap;">${statusLabel}</span>
                 </div>
@@ -7858,7 +7858,7 @@ function renderTechInterviewLessonHTML(){
             </div>
 
             <div class="card-face card-back fc-card-back">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                 </div>
@@ -7882,7 +7882,7 @@ function renderTechInterviewLessonHTML(){
           </div>
         </main>
 
-        <footer class="srs-action-dock" style="margin-top:14px;">
+        <footer class="srs-action-dock u-mt-14">
           <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
             ${tiCardBeadsRowHTML}
             <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="width:100%;${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
@@ -8224,7 +8224,7 @@ function renderTechInterviewCardsHTML(){
           <div class="fc-card demo-card ti-card-rich ${isFlipped ? 'is-flipped fc-card--flipped' : ''}" id="ti-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-ti-flip="true" style="width:100%;max-width:700px;box-sizing:border-box;">
 
             <div class="card-face card-front fc-card-front">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
                   <span class="srs-card-vopros-chip">Вопрос</span>
                 </div>
@@ -8236,7 +8236,7 @@ function renderTechInterviewCardsHTML(){
             </div>
 
             <div class="card-face card-back fc-card-back">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                 </div>
@@ -8261,7 +8261,7 @@ function renderTechInterviewCardsHTML(){
           </div>
         </main>
 
-        <footer class="srs-action-dock" style="margin-top:14px;">
+        <footer class="srs-action-dock u-mt-14">
           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" style="${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
             <span>Показать ответ</span>
           </button>
@@ -8580,7 +8580,7 @@ function renderTechInterviewTasksHTML(){
     : `<div style="padding:14px 8px;text-align:center;font-size:0.82rem;color:var(--ink-muted);">По этому фильтру задач нет.</div>`;
 
   const filterDrawerHTML = filtersOpen ? `
-    <div class="ti-cards-filter-drawer" style="margin-bottom:14px;">
+    <div class="ti-cards-filter-drawer u-mb-14">
       <div class="ti-cards-filter-quick" style="grid-template-columns:repeat(3,minmax(0,1fr));">
         <button type="button" class="ti-cards-filter-seg ${filter === 'all' ? 'active' : ''}" data-ti-tasks-filter="all">
           <span>Все</span><span class="ti-cards-filter-seg-cnt">${allMeta.length}</span>
@@ -9742,7 +9742,7 @@ function renderHrTermsTabHTML(){
 
             <!-- Лицевая грань: Вопрос (1:1 как в интервалках) -->
             <div class="card-face card-front fc-card-front">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 10px;height:24px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:0.72rem;font-weight:700;color:var(--ink-soft);white-space:nowrap;">
                     ${escapeHtmlStr(card.catLabel)}
@@ -9782,7 +9782,7 @@ function renderHrTermsTabHTML(){
 
             <!-- Оборотная грань: Ответ (Mastery Emerald, 1:1 как в интервалках) -->
             <div class="card-face card-back fc-card-back">
-              <div class="fc-top-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+              <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
                   <span class="srs-card-otvet-chip" style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;font-weight:800;color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.20)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.36)' : 'rgba(16,185,129,0.50)'};padding:0 10px;height:26px;min-height:26px;line-height:24px;border-radius:999px;box-shadow:${isLightThemeActive() ? 'none' : '0 0 12px rgba(16,185,129,0.28)'};white-space:nowrap;flex-shrink:0;box-sizing:border-box;">✓ Ответ</span>
                   ${cardStatusBadge}
@@ -9797,7 +9797,7 @@ function renderHrTermsTabHTML(){
               <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
                 <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${formattedQ}</div>
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
-                <div class="fc-a-mastery" style="font-size:1.06rem;line-height:1.6;color:${isLightThemeActive() ? '#0f172a' : '#ffffff'};font-weight:500;">${formattedIdeal}</div>
+                <div class="fc-a-mastery" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${formattedIdeal}</div>
               </div>
             </div>
 
@@ -9805,7 +9805,7 @@ function renderHrTermsTabHTML(){
         </main>
 
         <!-- Нижний док действий под карточкой: 1 кнопка на вопросе, 2 кнопки (Плохо / Хорошо) на ответе -->
-        <footer class="srs-action-dock" style="margin-top:14px;">
+        <footer class="srs-action-dock u-mt-14">
           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? 'srs-hidden' : ''}" id="btn-show-answer" data-hr-flip="true" style="${isFlipped ? 'display:none !important;' : 'display:flex !important;'}">
             <span>Показать ответ</span>
           </button>
@@ -9855,13 +9855,13 @@ function renderUnifiedStarSplitHTML(){
     if(Array.isArray(ev.checks)){
       const rows = ev.checks.map(c => `<div style="margin:4px 0;">${c.ok ? '✓' : '✗'} ${c.label}</div>`).join('');
       evalBlock = `
-        <div class="mock-glass-box ${passFlag ? 'mock-glass-box--emerald' : 'mock-glass-box--carmine'}" style="margin-top:14px;">
+        <div class="mock-glass-box ${passFlag ? 'mock-glass-box--emerald' : 'mock-glass-box--carmine'} u-mt-14">
           <strong style="color:${passFlag ? 'var(--emerald)' : '#fda4af'};">Оценка STAR-ответа: ${ev.score} из ${ev.total} критериев</strong>
           <div style="margin-top:6px;">${rows}</div>
         </div>`;
     } else {
       evalBlock = `
-        <div class="mock-glass-box ${passFlag ? 'mock-glass-box--emerald' : 'mock-glass-box--carmine'}" style="margin-top:14px;">
+        <div class="mock-glass-box ${passFlag ? 'mock-glass-box--emerald' : 'mock-glass-box--carmine'} u-mt-14">
           <div style="font-weight:800;color:${passFlag ? 'var(--emerald)' : '#fda4af'};margin-bottom:6px;">
             ${passFlag ? '✓ Отличный STAR-ответ (все 4 фазы раскрыты)' : '⚠️ Ответ не полон:'}
           </div>
@@ -10012,7 +10012,7 @@ function renderHrOfferTabHTML(){
   const offerSafeAnswer = ui.offerSafeAnswer || '«Подходит как оформление в штат, так и B2B-формат. Подскажите, какой вариант принят в вашей команде?»';
 
   const uncomfortableHTML = HR_UNCOMFORTABLE_QUESTIONS.map(uq => `
-    <div class="mock-glass-box" style="margin-bottom:10px;">
+    <div class="mock-glass-box u-mb-10">
       <h4 style="margin:0 0 6px 0;font-size:0.95rem;font-weight:700;color:#fbbf24;">${escapeHtmlStr(uq.q)}</h4>
       <div style="font-size:0.80rem;color:#fda4af;margin-bottom:5px;"><b>Ловушка:</b> ${escapeHtmlStr(uq.trap)}</div>
       <div style="font-size:0.80rem;color:var(--emerald);margin-bottom:8px;"><b>Формула:</b> ${escapeHtmlStr(uq.formula)}</div>
@@ -10061,11 +10061,11 @@ function renderHrOfferTabHTML(){
               style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:12px;padding:9px 13px;color:var(--ink);font-size:1.05rem;font-weight:700;">
           </div>
 
-          <div id="hr-tax-breakdown-box" class="mock-glass-box" style="margin-bottom:12px;">
+          <div id="hr-tax-breakdown-box" class="mock-glass-box u-mb-12">
             ${buildHrOfferTaxBreakdownHTML(salary)}
           </div>
 
-          <div class="mock-glass-box mock-glass-box--emerald" style="margin-bottom:10px;">
+          <div class="mock-glass-box mock-glass-box--emerald u-mb-10">
             <div style="font-family:var(--font-m);font-size:0.72rem;font-weight:800;color:var(--emerald);text-transform:uppercase;margin-bottom:4px;letter-spacing:0.04em;">Готовая фраза для HR:</div>
             <div id="hr-salary-phrase-text" style="font-size:0.88rem;line-height:1.55;color:var(--ink);">${escapeHtmlStr(phraseText)}</div>
           </div>
@@ -10267,7 +10267,7 @@ function viewMockInterview(){
       : resolveEchelonId(mockInterviewState.echelonFilter);
 
     const mockStageBadgeHTML = `
-      <span class="topic-badge" style="margin:0;">Live-Coding #${curTask.id} · ${curTask.tier} · ${curTask.topic}</span>
+      <span class="topic-badge u-m0">Live-Coding #${curTask.id} · ${curTask.tier} · ${curTask.topic}</span>
       <span class="echelon-badge ${curEchMeta.badgeClass}">${curEchMeta.shortLabel}</span>
     `;
     const mockInterviewerBubbleHTML = `

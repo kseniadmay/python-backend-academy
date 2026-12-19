@@ -325,7 +325,7 @@ diagIntroHTML = function(){
 
         <div style="font-weight:700;margin-bottom:6px;">4 волны готовности к рынку:</div>
 
-        <p class="meta" style="margin:0;">Программа ведёт последовательно через 4 эшелона: <b>🌱 Старт</b> (первый сервис и отклики) → <b>⚡ Junior</b> (боевой стек и оффер) → <b>🚀 Junior+</b> (продакшен и глубина) → <b>🏛️ Middle и BigTech</b> (System Design, графы/DP и второй стек).</p>
+        <p class="meta u-m0">Программа ведёт последовательно через 4 эшелона: <b>🌱 Старт</b> (первый сервис и отклики) → <b>⚡ Junior</b> (боевой стек и оффер) → <b>🚀 Junior+</b> (продакшен и глубина) → <b>🏛️ Middle и BigTech</b> (System Design, графы/DP и второй стек).</p>
 
       </div>
 
@@ -499,7 +499,7 @@ diagQuestionHTML = function(pool, label){
 
         ${diagState.idx > 0 ? `<button class="btn btn-ghost" style="padding:12px 16px;color:var(--ink-soft);" data-diag-prev>← Назад</button>` : ''}
 
-        <button class="${isCorrect ? 'btn-action-emerald' : 'btn-action-ruby'} btn-sprint-cta" style="flex:1;" data-diag-next>
+        <button class="${isCorrect ? 'btn-action-emerald' : 'btn-action-ruby'} btn-sprint-cta u-flex-1" data-diag-next>
 
           ${diagState.idx+1 < pool.length ? 'Следующий вопрос ➔' : 'Завершить блок ➔'}
 
@@ -709,7 +709,7 @@ diagResultsHTML = function(){
 
       <h3 style="margin-bottom:6px;">Зачтено базовое знакомство (50 MP): ${cal.passedSkills.length} · Пробелов в Очереди №1: ${cal.gaps.length}</h3>
 
-      <p class="meta" style="margin-bottom:10px;">${cal.gaps.length > 0 ? 'Темы с ошибками или ответом «Не знаю» НЕ зачтены и поставлены в приоритет №1:' : 'Все проверенные навыки скрининга получили базовые 50 MP! Для полного мастерства (100 MP) нужно пройти практику кода и тесты.'}</p>
+      <p class="meta u-mb-10">${cal.gaps.length > 0 ? 'Темы с ошибками или ответом «Не знаю» НЕ зачтены и поставлены в приоритет №1:' : 'Все проверенные навыки скрининга получили базовые 50 MP! Для полного мастерства (100 MP) нужно пройти практику кода и тесты.'}</p>
 
       ${gapButtons ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${gapButtons}</div>` : ''}
 
@@ -2084,7 +2084,7 @@ function viewPathSerpentine(options){
           </header>
           <div style="max-width:540px;margin:28px auto;padding:28px 24px;border-radius:24px;background:${isLightThemeActive() ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.72)'};backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.12)'};box-shadow:${isLightThemeActive() ? '0 14px 36px rgba(15,23,42,0.08)' : '0 16px 40px rgba(0,0,0,0.45)'};text-align:center;">
             <div style="font-size:2.4rem;margin-bottom:10px;">${curEchMeta ? curEchMeta.icon : '🛠️'}</div>
-            <div class="topic-badge" style="margin-bottom:10px;">В разработке</div>
+            <div class="topic-badge u-mb-10">В разработке</div>
             <h2 style="margin:0 0 10px;font-size:1.3rem;">${devTitle}</h2>
             <p class="meta" style="margin:0 auto 18px;max-width:440px;line-height:1.55;">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
@@ -2881,7 +2881,7 @@ function viewProPath(options){
   if(dueTasksCnt > 0) proSrsParts.push(`${dueTasksCnt} ${typeof pluralizeRu === 'function' ? pluralizeRu(dueTasksCnt, 'задача', 'задачи', 'задач') : 'зад.'}`);
   const proSrsHref = '#/srs';
   const proHybridSrsHTML = totalProSrsDue > 0 ? `
-    <section class="ti-bento-srs" style="margin-bottom:14px;" aria-label="Очередь повторения СРС">
+    <section class="ti-bento-srs u-mb-14" aria-label="Очередь повторения СРС">
       <div>
         <div class="ti-bento-srs__title"><span class="srs-live-status-dot"></span><span>Повторить · ${totalProSrsDue}</span></div>
         <div class="ti-bento-srs__sub">${proSrsParts.join(' · ')}</div>
@@ -3055,7 +3055,7 @@ viewOldStagesMap = function(){
 
       <h1 style="margin-bottom:6px;">Карта навыков: Матрица компетенций и Эшелоны собеседования</h1>
 
-      <p class="meta" style="margin-bottom:14px;">Единая архитектура: 4 сквозных эшелона приоритета (от 100% обязательного тех-скрининга до архитектурного резерва) синхронизированы с 18 узлами дерева навыков и 45 уроками в 7 модулях.</p>
+      <p class="meta u-mb-14">Единая архитектура: 4 сквозных эшелона приоритета (от 100% обязательного тех-скрининга до архитектурного резерва) синхронизированы с 18 узлами дерева навыков и 45 уроками в 7 модулях.</p>
 
       ${modeSwitcherHTML}
 
@@ -3431,15 +3431,15 @@ lessonTheoryHTML = function(){
 
   if(hasMoreChunks){
 
-    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta" style="flex:1;" data-chunk-more="lesson">Понятно, дальше (+5°C) ➔</button>`;
+    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta u-flex-1" data-chunk-more="lesson">Понятно, дальше (+5°C) ➔</button>`;
 
   } else if(sIdx + 1 < steps.length){
 
-    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta" style="flex:1;" data-lstep-jump="${sIdx+1}">Следующий шаг (${sIdx+2}/${steps.length}) (+5°C)</button>`;
+    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta u-flex-1" data-lstep-jump="${sIdx+1}">Следующий шаг (${sIdx+2}/${steps.length}) (+5°C)</button>`;
 
   } else {
 
-    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta" style="flex:1;" data-lesson-next="check">Дальше: мини-проверка (+5°C) ${ICONS.arrowRight}</button>`;
+    primaryActionHTML = `<button type="button" class="btn-glass-emerald btn-sprint-cta u-flex-1" data-lesson-next="check">Дальше: мини-проверка (+5°C) ${ICONS.arrowRight}</button>`;
 
   }
 
