@@ -4614,13 +4614,13 @@ function applyRemNoteCardRating(cardKey, grade){
         }
       }
     }
-  } catch(_deckSyncErr){}
+  } catch(_deckSyncErr){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', _deckSyncErr); }
 
   // Адаптивная синхронизация очереди конспектов по результатам ответа на карточку
   if(typeof syncNoteSrsFromCardRating === 'function'){
     try {
       syncNoteSrsFromCardRating(cardKey, g);
-    } catch(_e){}
+    } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', _e); }
   }
 
   saveState(state);
@@ -6993,7 +6993,7 @@ viewDashboard = function(){
 
       <!-- 4a. Темы модуля (компактный блок на 12 колонок) -->
       ${hasSpoiler ? `
-        <details class="dash-glass dash-spoiler" ${state.dashAccordionOpen ? 'open' : ''} ontoggle="state.dashAccordionOpen = this.open; try{saveState(state);}catch(e){}">
+        <details class="dash-glass dash-spoiler" ${state.dashAccordionOpen ? 'open' : ''} ontoggle="state.dashAccordionOpen = this.open; try{saveState(state);}catch(e){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', e); }">
           <summary>
             <span class="dash-spoiler__title">
               <span class="dash-spoiler__chev" aria-hidden="true">▸</span>
@@ -8482,7 +8482,7 @@ window.openSettingsModal = openSettingsModal;
 
     window.state = state;
 
-    try { saveState(state); } catch(err){}
+    try { saveState(state); } catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
 
     const sum = acc.querySelector('.dash-accordion-summary');
 
@@ -9897,7 +9897,7 @@ render = function(){
 
   markActiveNav(isSprintFocus ? null : navRoute);
   if(typeof renderNav === 'function'){
-    try { renderNav(); } catch(_e) {}
+    try { renderNav(); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', _e); }
   }
 
   // V8: экспресс-песочница навыка растёт по контенту синхронно — без скачка высоты через 60мс

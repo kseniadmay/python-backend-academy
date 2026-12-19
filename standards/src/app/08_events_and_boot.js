@@ -562,8 +562,8 @@ document.addEventListener('click', async function(e){
     const chunks = (typeof getStepChunks === 'function') ? getStepChunks(curStep, pureStepTitle) : (typeof splitStepHtmlIntoChunks === 'function' ? splitStepHtmlIntoChunks(curStep.html, pureStepTitle) : [curStep.html || '']);
     const nextCIdx = (Number(cardsHubState.noteChunkIdx) || 0) + 1;
 
-    try{ awardXp(10); }catch(err){}
-    try{ if(typeof playSound === 'function') playSound('tick'); else if(typeof SoundFx !== 'undefined' && SoundFx.playTick) SoundFx.playTick(); }catch(err){}
+    try{ awardXp(10); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
+    try{ if(typeof playSound === 'function') playSound('tick'); else if(typeof SoundFx !== 'undefined' && SoundFx.playTick) SoundFx.playTick(); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
 
     cardsHubState.noteChunkIdx = nextCIdx;
     saveCardsHubPosState();
@@ -636,9 +636,9 @@ document.addEventListener('click', async function(e){
 
     cardsHubState.noteCompleted = true;
 
-    try{ awardXp(15); }catch(err){}
+    try{ awardXp(15); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
 
-    try{ if(typeof playSound === 'function') playSound('fanfare'); else if(typeof SoundFx !== 'undefined' && SoundFx.playSuccess) SoundFx.playSuccess(); }catch(err){}
+    try{ if(typeof playSound === 'function') playSound('fanfare'); else if(typeof SoundFx !== 'undefined' && SoundFx.playSuccess) SoundFx.playSuccess(); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
 
     saveCardsHubPosState();
 
@@ -710,8 +710,8 @@ document.addEventListener('click', async function(e){
     if(!cardsHubState.reviewedNoteSteps) cardsHubState.reviewedNoteSteps = {};
     cardsHubState.reviewedNoteSteps[`${nId}:${cardsHubState.noteStepIdx || 0}`] = true;
 
-    try{ awardXp(10); }catch(err){}
-    try{ if(typeof playSound === 'function') playSound('tick'); else if(typeof SoundFx !== 'undefined' && SoundFx.playTick) SoundFx.playTick(); }catch(err){}
+    try{ awardXp(10); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
+    try{ if(typeof playSound === 'function') playSound('tick'); else if(typeof SoundFx !== 'undefined' && SoundFx.playTick) SoundFx.playTick(); }catch(err){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', err); }
 
     cardsHubState.noteStepIdx = nextIdx;
     cardsHubState.noteChunkIdx = 0;

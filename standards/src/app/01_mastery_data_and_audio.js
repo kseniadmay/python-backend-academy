@@ -41,7 +41,7 @@ function applyLoadedIdeTasks(merged){
     }
   }
   if(typeof renderNav === 'function'){
-    try { renderNav(); } catch(_e){}
+    try { renderNav(); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', _e); }
   }
   return IDE_TASKS;
 }
@@ -2782,7 +2782,7 @@ window.addEventListener('pagehide', function(){
 
     fetch(PROGRESS_SYNC_ENDPOINT, {method:'POST', headers:Object.assign({'Content-Type':'application/json'}, token ? {Authorization:'Bearer ' + token} : {}), body, keepalive:true}).catch(function(){});
 
-  }catch(e){}
+  }catch(e){ if(typeof console!=='undefined'&&console.warn) console.warn('[academy]', e); }
 
 });
 
