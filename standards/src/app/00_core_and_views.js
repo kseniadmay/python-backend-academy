@@ -4877,7 +4877,7 @@ function viewMap(){
               <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--emerald u-m0"></span><b>${totalMastered}</b> освоено</span>
               <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--amber u-m0"></span><b>${totalInProg}</b> в работе</span>
               <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--graphite u-m0"></span><b>${totalAhead}</b> впереди</span>
-              ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" onclick="window.focusMatrixSrs()"><span class="mx-st-dot mx-st-dot--ruby u-m0"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
+              ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" data-ui-click="focus-matrix-srs"><span class="mx-st-dot mx-st-dot--ruby u-m0"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
             </div>
           </div>
         </div>
@@ -4892,9 +4892,9 @@ function viewMap(){
         <div class="mx-heat-wrap">
           <div class="mx-heat-head">
             <div class="mx-seg" id="mx-heat-seg" role="tablist" aria-label="Срез тепловой карты">
-              <button type="button" class="mx-seg__btn ${kmHeatMode === 'all' ? 'is-active' : ''}" data-mx-heatmode="all" onclick="window.setMatrixHeatMode('all')">Общая</button>
-              <button type="button" class="mx-seg__btn ${kmHeatMode === 'domains' ? 'is-active' : ''}" data-mx-heatmode="domains" onclick="window.setMatrixHeatMode('domains')">Направления</button>
-              <button type="button" class="mx-seg__btn ${kmHeatMode === 'echelons' ? 'is-active' : ''}" data-mx-heatmode="echelons" onclick="window.setMatrixHeatMode('echelons')">Эшелоны</button>
+              <button type="button" class="mx-seg__btn ${kmHeatMode === 'all' ? 'is-active' : ''}" data-mx-heatmode="all" data-ui-click="set-matrix-heat" data-ui-arg="all">Общая</button>
+              <button type="button" class="mx-seg__btn ${kmHeatMode === 'domains' ? 'is-active' : ''}" data-mx-heatmode="domains" data-ui-click="set-matrix-heat" data-ui-arg="domains">Направления</button>
+              <button type="button" class="mx-seg__btn ${kmHeatMode === 'echelons' ? 'is-active' : ''}" data-mx-heatmode="echelons" data-ui-click="set-matrix-heat" data-ui-arg="echelons">Эшелоны</button>
             </div>
           </div>
           <div id="mx-heat-body">
@@ -4941,7 +4941,7 @@ function viewMap(){
             </div>
             <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="u-d-39a65b" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" oninput="window.searchMatrixSkills(this.value)" placeholder="Найти навык...">
+              <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" data-ui-input="search-matrix-skills" placeholder="Найти навык...">
             </label>
           </div>
 

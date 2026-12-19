@@ -10742,3 +10742,41 @@ if (!window._zenBeaconBound) {
 
 })();
 
+/* === SSOT UI EVENT DELEGATION === */
+if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
+  window.__uiDelegationBound = true;
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const stopEl = t.closest('[data-ui-stop="1"]');
+    if (stopEl && !t.closest('[data-ui-click]')) {
+      e.stopPropagation();
+      return;
+    }
+    const el = t.closest('[data-ui-click]');
+    if (!el) return;
+    const act = el.getAttribute('data-ui-click');
+    const arg = el.getAttribute('data-ui-arg') || '';
+    if (act === 'close-settings-modal' && typeof closeSettingsModal === 'function') closeSettingsModal();
+    else if (act === 'close-finale-modal' && typeof closeFinaleModal === 'function') closeFinaleModal();
+    else if (act === 'close-mobile-drawer' && typeof closeMobileDrawer === 'function') closeMobileDrawer();
+    else if (act === 'close-mobile-drawer-force' && typeof closeMobileDrawer === 'function') closeMobileDrawer(true);
+    else if (act === 'toggle-theme' && typeof toggleTheme === 'function') toggleTheme();
+    else if (act === 'reload-page') location.reload();
+    else if (act === 'goto-mock') location.hash = '#/mock';
+    else if (act === 'focus-matrix-srs' && window.focusMatrixSrs) window.focusMatrixSrs();
+    else if (act === 'set-matrix-heat' && window.setMatrixHeatMode) window.setMatrixHeatMode(arg);
+    else if (act === 'set-dash-track-filter' && window.setDashTrackFilter) window.setDashTrackFilter(arg);
+    else if (act === 'close-echelon-triumph' && typeof closeEchelonTriumphModal === 'function') closeEchelonTriumphModal();
+    else if (act === 'open-finale-diploma' && typeof openFinaleDiplomaModal === 'function') openFinaleDiplomaModal();
+    else if (act === 'open-finale-portal' && typeof openFinalePortalModal === 'function') openFinalePortalModal();
+  });
+  document.addEventListener('input', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-ui-input]') : null;
+    if (!el) return;
+    if (el.getAttribute('data-ui-input') === 'search-matrix-skills' && window.searchMatrixSkills) {
+      window.searchMatrixSkills(el.value);
+    }
+  });
+}
+/* === /SSOT UI EVENT DELEGATION === */

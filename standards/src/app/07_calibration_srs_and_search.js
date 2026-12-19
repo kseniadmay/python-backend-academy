@@ -1915,7 +1915,7 @@ function openFinaleDiplomaModal(){
       <div><div style="font-size:15px;font-weight:800;color:var(--ink);">5 / 5</div><div class="u-d-3ed29b">Аттестаций</div></div>
       <div><div style="font-size:15px;font-weight:800;color:${isLightThemeActive() ? '#b45309' : '#fef08a'};">${xpCount}</div><div class="u-d-3ed29b">Баллов XP</div></div>
     </div>
-    <button type="button" class="path-finale-btn-diploma" onclick="closeFinaleModal()" class="u-d-98543e">
+    <button type="button" class="path-finale-btn-diploma" data-ui-click="close-finale-modal" class="u-d-98543e">
       <span>💾</span> Скачать диплом инженера (PDF)
     </button>
   `;
@@ -1948,7 +1948,7 @@ function openFinalePortalModal(){
         <div class="u-d-4390bb">gRPC, параллелизм, zero-copy оптимизации</div>
       </div>
     </div>
-    <button type="button" class="path-finale-btn-portal" onclick="closeFinaleModal()" class="u-d-98543e">
+    <button type="button" class="path-finale-btn-portal" data-ui-click="close-finale-modal" class="u-d-98543e">
       Погрузиться в исследования ➔
     </button>
   `;
@@ -1972,7 +1972,7 @@ function openFinaleLockedModal(completedChaps, totalChaps, masteryPct){
         <div style="width:${masteryPct}%;height:100%;background:linear-gradient(90deg,#d97706,${isLightThemeActive() ? '#7c3aed' : '#10b981'});border-radius:3px;"></div>
       </div>
     </div>
-    <button type="button" class="path-finale-btn-diploma" onclick="closeFinaleModal()" style="font-size:13px;padding:10px 18px;">
+    <button type="button" class="path-finale-btn-diploma" data-ui-click="close-finale-modal" style="font-size:13px;padding:10px 18px;">
       Продолжить обучение ➔
     </button>
   `;
@@ -2035,10 +2035,10 @@ function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
         </div>
         <div class="path-finale-actions">
           ${isAllDone ? `
-            <button type="button" class="path-finale-btn-diploma" onclick="openFinaleDiplomaModal()">
+            <button type="button" class="path-finale-btn-diploma" data-ui-click="open-finale-diploma">
               <span>📜</span> Получить диплом и портфолио ➔
             </button>
-            <button type="button" class="path-finale-btn-portal" onclick="openFinalePortalModal()">
+            <button type="button" class="path-finale-btn-portal" data-ui-click="open-finale-portal">
               <span>🌀</span> Войти в портал Highload & Senior ➔
             </button>
           ` : `
@@ -2464,7 +2464,7 @@ function viewPathSerpentine(options){
               <div class="u-d-9317e8">🏆</div>
               <h3 class="u-d-682b11">Финальный рубеж подготовки</h3>
               <p class="u-d-e46d53">Проверьте готовность в симуляторе технического собеседования.</p>
-              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" onclick="location.hash='#/mock';" class="u-w100">
+              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" data-ui-click="goto-mock" class="u-w100">
                 Открыть симулятор собеседования
               </button>
             </div>`;
@@ -2959,10 +2959,10 @@ function viewProPath(options){
               <div class="echelon-triumph-metric"><div class="echelon-triumph-metric-num">${echelonProg.totalSkills}</div><div class="echelon-triumph-metric-lbl">Навыков MP</div></div>
               <div class="echelon-triumph-metric"><div class="echelon-triumph-metric-num">${echelonProg.pct}%</div><div class="echelon-triumph-metric-lbl">Готовность</div></div>
             </div>
-            <button type="button" class="pro-hero-cta" data-select-echelon="${nextEchMetaPro.id}" onclick="closeEchelonTriumphModal()" style="width:100%;height:48px;border-radius:14px;background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, #10b981 0%, #059669 100%)'};color:#fff;font-weight:700;box-shadow:0 4px 18px ${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(16,185,129,0.35)'};margin-bottom:12px;">
+            <button type="button" class="pro-hero-cta" data-select-echelon="${nextEchMetaPro.id}" data-ui-click="close-echelon-triumph" style="width:100%;height:48px;border-radius:14px;background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, #10b981 0%, #059669 100%)'};color:#fff;font-weight:700;box-shadow:0 4px 18px ${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(16,185,129,0.35)'};margin-bottom:12px;">
               <span>${nextEchMetaPro.icon} Открыть Эшелон ${nextEchMetaPro.tier}: ${escapeHtmlStr(nextEchMetaPro.shortTitle)} ➔</span>
             </button>
-            <button type="button" class="btn-ghost" onclick="closeEchelonTriumphModal()" style="color:#94a3b8;font-size:0.85rem;cursor:pointer;background:transparent;border:none;">
+            <button type="button" class="btn-ghost" data-ui-click="close-echelon-triumph" style="color:#94a3b8;font-size:0.85rem;cursor:pointer;background:transparent;border:none;">
               Остаться на этом экране
             </button>
           </div>
@@ -7001,7 +7001,7 @@ viewDashboard = function(){
             </span>
             <span class="dash-spoiler__meta">
               <span>${d.unitDoneCount} из ${d.unitTotal}</span>
-              <a href="#/path" class="dash-spoiler__path" onclick="event.stopPropagation();">Путь обучения</a>
+              <a href="#/path" class="dash-spoiler__path" data-ui-stop="1">Путь обучения</a>
             </span>
           </summary>
           <div class="dash-spoiler__list">${moduleRowsHTML}</div>
@@ -7012,9 +7012,9 @@ viewDashboard = function(){
         <div class="dash-tracks-head">
           <span class="dash-tracks__title">Направления бэкенда</span>
           <div class="dash-tabs" role="group" aria-label="Фильтр направлений">
-            <button type="button" class="dash-tab-btn${curFilter === 'all' ? ' is-active' : ''}" aria-pressed="${curFilter === 'all' ? 'true' : 'false'}" onclick="window.setDashTrackFilter('all')">Все (7)</button>
-            <button type="button" class="dash-tab-btn${curFilter === 'high' ? ' is-active' : ''}" aria-pressed="${curFilter === 'high' ? 'true' : 'false'}" onclick="window.setDashTrackFilter('high')">Освоено &gt; 60%</button>
-            <button type="button" class="dash-tab-btn${curFilter === 'active' ? ' is-active' : ''}" aria-pressed="${curFilter === 'active' ? 'true' : 'false'}" onclick="window.setDashTrackFilter('active')">В процессе</button>
+            <button type="button" class="dash-tab-btn${curFilter === 'all' ? ' is-active' : ''}" aria-pressed="${curFilter === 'all' ? 'true' : 'false'}" data-ui-click="set-dash-track-filter" data-ui-arg="all">Все (7)</button>
+            <button type="button" class="dash-tab-btn${curFilter === 'high' ? ' is-active' : ''}" aria-pressed="${curFilter === 'high' ? 'true' : 'false'}" data-ui-click="set-dash-track-filter" data-ui-arg="high">Освоено &gt; 60%</button>
+            <button type="button" class="dash-tab-btn${curFilter === 'active' ? ' is-active' : ''}" aria-pressed="${curFilter === 'active' ? 'true' : 'false'}" data-ui-click="set-dash-track-filter" data-ui-arg="active">В процессе</button>
           </div>
         </div>
         <div class="dash-tracks">${tracksHTML}</div>
@@ -7026,7 +7026,7 @@ window.viewDashboard = viewDashboard;
 
 function renderDominantHeroCard(isMobile){
   const d = getDominantHeroCardData();
-  const clickAttr = isMobile ? 'onclick="closeMobileDrawer();"' : '';
+  const clickAttr = isMobile ? 'data-ui-click="close-mobile-drawer"' : '';
   const marginStyle = isMobile ? 'margin-bottom:8px;padding:9px 12px;display:block;height:auto;min-height:auto;overflow:visible;box-sizing:border-box;' : '';
   const btnStyle = isMobile ? 'padding:6px 10px;font-size:0.8rem;min-height:34px;height:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;width:100%;' : '';
   const titleStyle = isMobile ? 'font-size:0.84rem;margin-bottom:7px;line-height:1.25;' : '';
@@ -7366,7 +7366,7 @@ function renderUnifiedNavLinks(isMobile, curRoute){
       const cls = isMobile
         ? `drawer-nav-link ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`
         : `navlink ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`;
-      const clickAttr = isMobile ? 'onclick="closeMobileDrawer();"' : '';
+      const clickAttr = isMobile ? 'data-ui-click="close-mobile-drawer"' : '';
 
       let dotHtml = '';
       if(it.route === '/srs'){
@@ -7482,18 +7482,18 @@ function buildUnifiedSidebarFootHTML(isMobile){
 
   return `
     <div class="sidebar-hud-deck" id="${prefix}-hud-capsule">
-      <button class="sidebar-hud-search-btn" id="${prefix}-quick-search-btn" data-open-quick-search="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);"' : ''} type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
+      <button class="sidebar-hud-search-btn" id="${prefix}-quick-search-btn" data-open-quick-search="" ${isMobile ? 'data-ui-click="close-mobile-drawer-force"' : ''} type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
         ${ICONS.search}
         <span>Поиск...</span>
       </button>
-      <button class="theme-pill-toggle" id="${isMobile ? 'drawer-theme-btn' : 'theme-toggle-d'}" ${isMobile ? 'onclick="toggleTheme();"' : ''} role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
+      <button class="theme-pill-toggle" id="${isMobile ? 'drawer-theme-btn' : 'theme-toggle-d'}" ${isMobile ? 'data-ui-click="toggle-theme"' : ''} role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
         <span class="theme-pill-track">
           <span class="theme-pill-icon theme-pill-sun" aria-hidden="true">${ICONS.sun}</span>
           <span class="theme-pill-icon theme-pill-moon" aria-hidden="true">${ICONS.moon}</span>
           <span class="theme-pill-thumb" aria-hidden="true"></span>
         </span>
       </button>
-      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'onclick="if(typeof closeMobileDrawer === \'function\') closeMobileDrawer(true);"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
+      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'data-ui-click="close-mobile-drawer-force"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
       <div class="cooldown-pill sidebar-deck-cell ${cdData.cssClass}" id="${prefix}-cooldown-pill" style="cursor:default;${cdData.pillStyle || ''}">
         <span id="${prefix}-cooldown-label">${cdData.labelHtml}</span>
         <div class="glass-hud-tooltip">
@@ -7792,7 +7792,7 @@ function openMobileDrawer(){
           </div>
         </div>
         <div class="u-d-42e4ac">
-          <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:34px;height:34px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--ink-soft);transition:all 0.15s;" onclick="closeMobileDrawer();" aria-label="Закрыть меню" title="Закрыть меню">
+          <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:34px;height:34px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--ink-soft);transition:all 0.15s;" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -7949,21 +7949,21 @@ function openSettingsModal(){
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;margin-top:10px;">
 
-          <a href="#/" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🏠 Дашборд</a>
+          <a href="#/" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">🏠 Дашборд</a>
 
-          <a href="#/path" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🗺️ Путь</a>
+          <a href="#/path" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">🗺️ Путь</a>
 
-          <a href="#/map" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">📚 Карта модулей</a>
+          <a href="#/map" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">📚 Карта модулей</a>
 
-          <a href="#/practice" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">💻 Практика IDE</a>
+          <a href="#/practice" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">💻 Практика IDE</a>
 
-          <a href="#/cards" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🃏 Карточки</a>
+          <a href="#/cards" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">🃏 Карточки</a>
 
-          <a href="#/mock" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">💼 Собеседование</a>
+          <a href="#/mock" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">💼 Собеседование</a>
 
-          <a href="#/docs" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">📖 Справочник</a>
+          <a href="#/docs" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">📖 Справочник</a>
 
-          <a href="#/sandbox" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🧪 Песочница</a>
+          <a href="#/sandbox" class="btn btn-ghost" data-ui-click="close-settings-modal" class="u-nav-chip-link">🧪 Песочница</a>
 
         </div>
 
@@ -9669,7 +9669,7 @@ render = function(){
 
           <p style="color:var(--ink-muted);margin-bottom:20px;">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
 
-          <a href="#/cards" onclick="location.reload()" class="btn-cta-dominant btn-glass-emerald btn-style-glass" style="padding:12px 24px;text-decoration:none;display:inline-flex;">Обновить экран ➔</a>
+          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass" style="padding:12px 24px;text-decoration:none;display:inline-flex;">Обновить экран ➔</a>
 
         </div>`;
 

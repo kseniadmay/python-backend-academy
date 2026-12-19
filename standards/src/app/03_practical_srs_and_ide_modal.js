@@ -1851,7 +1851,7 @@ function buildUnifiedZenIdeHTML(params){
 
   const mobileProblemSheetHTML = `
     <div class="zen-problem-sheet-backdrop" id="zen-problem-sheet" data-close-zen-problem-sheet role="dialog" aria-modal="true" aria-label="Условие задачи">
-      <div class="zen-problem-sheet" onclick="event.stopPropagation();">
+      <div class="zen-problem-sheet" data-ui-stop="1">
         <div class="zen-problem-sheet-head">
           <span>📋 Условие задачи</span>
           <button type="button" class="btn btn-ghost zen-problem-sheet-close" data-close-zen-problem-sheet aria-label="Закрыть">✕ Закрыть</button>
