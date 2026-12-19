@@ -687,7 +687,14 @@
         "output": "'inside\\n'"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 3,
+        "label": "@contextmanager"
+      }
+    ]
   },
   {
     "id": 177,
@@ -1575,7 +1582,14 @@
       "Декомпозиция: 1) В методе to_json(self) миксина SerializableMixin сериализуйте словарь self.__dict__ через json.dumps. 2) В классовом методе from_json(cls, json_str) распарсите строку через json.loads и верните cls(**data).",
       "Контракт: реализуйте класс `SerializableMixin` с методами `to_json`, `from_json`; Унаследуйте User(SerializableMixin) и протестируйте цикл сериализации/десериализации."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 252,
@@ -2475,7 +2489,14 @@
       "Декомпозиция: 1) Как использовать асинхронный контекстный менеджер async with sem: для автоматического захвата (acquire) и освобождения (release) слота? 2) Как создать список корутин fetch_with_semaphore(sem, u) и распаковать их в вызов await asyncio.gather(*tasks)?",
       "Контракт: соблюдайте сигнатуру `async def fetch_with_semaphore(sem, url) -> str`, `async def crawl_urls(urls, max_concurrency) -> list[str]`; Почему семафор предотвращает перегрузку базы данных и блокировку по Rate Limit со стороны внешних API?."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-049",
+        "stepIndex": 1,
+        "label": "asyncio.gather()"
+      }
+    ]
   },
   {
     "id": 278,
@@ -2508,7 +2529,14 @@
       "Какая высокоуровневая функция `asyncio` (начиная с Python 3.9) запускает синхронную функцию в пуле потоков без ручного создания `ThreadPoolExecutor`?",
       "В `async_process_data` передайте саму функцию и её аргумент раздельно: `return await asyncio.to_thread(blocking_hash, data)`."
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 6,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 280,
@@ -2548,7 +2576,14 @@
       "Декомпозиция: 1) Как в цикле по строкам сопоставлять каждую строку через pattern.match(line)? 2) Как проверить условие match.group('level') == 'ERROR' для фильтрации только ошибочных логов?",
       "Контракт: соблюдайте сигнатуру `parse_errors(lines)`; функция обязана быть генератором (`yield`); проверьте точные имена ключей/полей: `message`; Как вернуть словарь именованных групп с помощью генератора yield match.groupdict()?."
     ],
-    "noteStepIndex": 8
+    "noteStepIndex": 8,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 282,
@@ -3027,7 +3062,14 @@
         "output": "'2'"
       }
     ],
-    "noteStepIndex": 9
+    "noteStepIndex": 9,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 296,
@@ -4540,7 +4582,14 @@
       "Декомпозиция: 1) Реализуйте метод increment(self), увеличивающий счетчик self.count на 1. 2) Создайте два независимых объекта c1 и c2, вызовите c1.increment() дважды и c2.increment() один раз.",
       "Контракт: реализуйте класс `Counter` с методами `__init__`, `increment`; Выведите c1.count и c2.count, чтобы убедиться в изолированности состояния экземпляров."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 0,
+        "label": "collections.Counter"
+      }
+    ]
   },
   {
     "id": 343,
@@ -4955,7 +5004,14 @@
       "В методе is_final(self) проверьте принадлежность self к кортежу или множеству финальных элементов перечисления и верните логический результат.",
       "Проверьте работу на OrderStatus(\"paid\"): объект должен быть идентичен OrderStatus.PAID, равен строке \"paid\" и давать False из is_final()."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 369,
@@ -5029,7 +5085,14 @@
         "note": "Краевой случай с ошибкой"
       }
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-046",
+        "stepIndex": 2,
+        "label": "Глубокое копирование (copy.deepcopy)"
+      }
+    ]
   },
   {
     "id": 371,
@@ -6365,7 +6428,14 @@
       "Декомпозиция: 1) Какие методы `deque` добавляют и удаляют элементы с левого края за O(1)? 2) В `drain(n)` ограничьте количество итераций `min(n, len(self._q))` и обработайте `n <= 0`.",
       "Контракт: реализуйте класс `CommandQueue` с методами `__init__`, `enqueue`, `prepend_urgent`, `dequeue`, `drain`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 2,
+        "label": "collections.deque O(1)"
+      }
+    ]
   },
   {
     "id": 711,
@@ -8301,7 +8371,14 @@
       "Декомпозиция: 1) В `open_all_lifo` создайте `with ExitStack() as stack:` и регистрируйте каждый ресурс через `stack.enter_context(...)`. 2) При выходе из `with ExitStack()` стек автоматически закроет все контексты в порядке LIFO.",
       "Контракт: соблюдайте сигнатуру `managed_resource(name, log)`, `open_all_lifo(names, log) -> list[str]`; функция обязана быть генератором (`yield`)."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 3,
+        "label": "@contextmanager"
+      }
+    ]
   },
   {
     "id": 736,
@@ -8554,7 +8631,14 @@
       "Декомпозиция: 1) Проверьте наличие метода `to_json` в `__dict__` классов из `subclass.__mro__` и верните `True` или `NotImplemented`. 2) Вызовите `LegacyExportable.register(CsvExporter)` после объявления обоих классов.",
       "Контракт: реализуйте класс `Serializable` с методами `to_json`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 740,
@@ -8937,7 +9021,14 @@
       "Декомпозиция: 1) Храните `_total` и `_count` в экземпляре за O(1) памяти (без сохранения всего списка чисел). 2) В `__exit__` вызовите `self.reset()` и верните `False`, чтобы не подавлять исключения.",
       "Контракт: реализуйте класс `MovingAverageCalculator` с методами `__init__`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 747,
@@ -9072,7 +9163,14 @@
       "Декомпозиция: 1) В `__init__` инициализируйте поля и добавьте `'init'`. 2) В `execute` проверяйте `if self._closed:` перед выполнением команды и кидайте `RuntimeError`.",
       "Контракт: реализуйте класс `ManagedSession` с методами `__new__`, `__init__`, `execute`, `close`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-024",
+        "stepIndex": 1,
+        "label": "Протокол __enter__/__exit__"
+      }
+    ]
   },
   {
     "id": 750,
@@ -9654,7 +9752,14 @@
       "Декомпозиция: 1) Создайте `class CombinedMeta(MetaA, ABCMeta): pass` и укажите `metaclass=CombinedMeta` в `SmartEntity`. 2) Для `SimpleRegistry` используйте `__init_subclass__`, который не создаёт собственного метакласса и не конфликтует с `ABC`.",
       "Контракт: реализуйте класс `MetaA` с методами `__new__`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 762,
@@ -9950,7 +10055,14 @@
       "Декомпозиция: 1) Обычный `Enum` не равен своему `.value` (`OrderStatus.PAID != 'paid'`), а `IntEnum` является подклассом `int` и сравнивается с числами. 2) В `json.dumps` передайте `status.value` (обычный `str`), так как обычный `Enum` не сериализуется в JSON напрямую.",
       "Контракт: соблюдайте сигнатуру `serialize_order(status, code) -> str`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 769,
@@ -10473,7 +10585,14 @@
       "Декомпозиция: 1) Затем посчитайте количество входящих рёбер для каждого узла в graph. 2) Недостижимые узлы разделите на два множества: с входящей степенью 0 и больше 0.",
       "Контракт: соблюдайте сигнатуру `analyze_gc_graph(roots, graph)`; проверьте точные имена ключей/полей: `a`, `b`, `c2`, `c1`, `r`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 2,
+        "label": "collections.deque O(1)"
+      }
+    ]
   },
   {
     "id": 779,
@@ -10694,7 +10813,14 @@
       "Декомпозиция: 1) Выполняйте по одному шагу next(gen) для текущей волны задач в ready. 2) При StopIteration записывайте exc.value в results[name], а при (\"sleep\", k) кладите задачу в sleeping.",
       "Контракт: реализуйте класс `MiniLoop` с методами `__init__`, `create_task`, `run`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-008",
+        "stepIndex": 2,
+        "label": "collections.deque O(1)"
+      }
+    ]
   },
   {
     "id": 784,
@@ -10743,7 +10869,14 @@
       "Декомпозиция: 1) Для моделирования пула из k воркеров держите min-кучу из k времён освобождения. 2) На каждом шаге доставайте минимальное время через heapq.heappop, прибавляйте d и возвращайте обратно.",
       "Контракт: соблюдайте сигнатуру `estimate_wall_clock(durations, workers)`; проверьте точные имена ключей/полей: `sequential`, `unbounded`, `pooled`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-116",
+        "stepIndex": 3,
+        "label": "Модуль heapq (min-heap)"
+      }
+    ]
   },
   {
     "id": 785,
@@ -10973,7 +11106,14 @@
       "Декомпозиция: 1) Владелец задачи (создавший её) должен удалять ключ в блоке finally после await. 2) Остальные ожидающие могут просто делать await asyncio.shield(task) или await task.",
       "Контракт: реализуйте класс `CoalescingClient` с методами `__init__`, `get`; проверьте точные имена ключей/полей: `k2`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-049",
+        "stepIndex": 3,
+        "label": "asyncio.create_task()"
+      }
+    ]
   },
   {
     "id": 789,
@@ -11010,7 +11150,14 @@
       "Декомпозиция: 1) В spawn сохраните задачу в self.active и привяжите task.add_done_callback(self.active.discard). 2) В drain сделайте снимок list(self.active) и дождитесь задач через asyncio.gather.",
       "Контракт: соблюдайте сигнатуру `async def resolve_maybe(value)`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-049",
+        "stepIndex": 1,
+        "label": "asyncio.gather()"
+      }
+    ]
   },
   {
     "id": 790,
@@ -11620,7 +11767,14 @@
       "Декомпозиция: 1) Отступ выделяйте сравнением len(line) и len(line.lstrip(\" \\t\")). 2) Имена классов и функций извлекайте простым регулярным выражением после class и def.",
       "Контракт: соблюдайте сигнатуру `lint_pep8(source)`; проверьте точные имена ключей/полей: `line`, `code`."
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-055",
+        "stepIndex": 9,
+        "label": "re.compile() и ReDoS"
+      }
+    ]
   },
   {
     "id": 803,
@@ -11792,7 +11946,14 @@
       "Декомпозиция: 1) В build_safe_logger установите logger.propagate = False и очистите logger.handlers перед добавлением. 2) В log_auth передайте шаблон \"user=%s token=%s\" и аргументы отдельно в logger.info.",
       "Контракт: соблюдайте сигнатуру `build_safe_logger(name, stream)`, `log_auth(logger, user, token)`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-055",
+        "stepIndex": 9,
+        "label": "re.compile() и ReDoS"
+      }
+    ]
   },
   {
     "id": 807,

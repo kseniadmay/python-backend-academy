@@ -156,7 +156,14 @@
       "Декомпозиция: 1) В функции generate_session_token вызовите метод token_urlsafe(nbytes) для получения безопасной строки. 2) Убедитесь, что каждый вызов функции возвращает уникальное случайное значение.",
       "Контракт: соблюдайте сигнатуру `generate_session_token(nbytes) -> str`."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 0,
+        "label": "Криптостойкая генерация (secrets)"
+      }
+    ]
   },
   {
     "id": 74,
@@ -275,7 +282,14 @@
       "Декомпозиция: 1) Вычислите точный размер тела ответа через len(body_bytes) для заголовка Content-Length. 2) Соберите строковые HTTP-заголовки со статусной строкой (HTTP/1.1 {status}) и разделителями \\r\\n.",
       "Контракт: соблюдайте сигнатуру `build_http_json_response(data, status) -> bytes`; Соедините закодированные заголовки с байтовым телом и верните полученную байтовую строку."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 142,
@@ -464,7 +478,14 @@
       "Декомпозиция: 1) Извлеките токен из cookies по ключу 'csrf_token'. 2) Если один из токенов пуст или отсутствует, верните False.",
       "Контракт: реализуйте класс `CSRFMiddleware` с методами `__init__`, `validate_request`; Сравните токены за константное время с помощью функции hmac.compare_digest(hdr, cookie)."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 2,
+        "label": "HMAC и ротация"
+      }
+    ]
   },
   {
     "id": 272,
@@ -569,7 +590,14 @@
       "Декомпозиция: 1) Вычислите SHA-256 хеш от json.dumps(payload, sort_keys=True). 2) При наличии ключа проверьте совпадение хеша: при совпадении верните сохранённый dict, при несовпадении – dict со статусом 'error'.",
       "Контракт: реализуйте класс `IdempotentPaymentService` с методами `__init__`, `process_payment`; проверьте точные имена ключей/полей: `tx_id`; Для нового ключа сгенерируйте ответ со статусом 'success', сохраните в память и верните."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 385,
@@ -2329,7 +2357,14 @@
       "Декомпозиция: 1) Вычислите HMAC-SHA256 от f\"{ts}.\".encode() + body и сравните подписи через hmac.compare_digest (защита от timing attack). 2) Проверьте event_id в self.processed для обеспечения идемпотентности доставки (at-least-once).",
       "Контракт: реализуйте класс `WebhookReceiver` с методами `__init__`, `receive`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 1,
+        "label": "Хэширование SHA-256 (hashlib)"
+      }
+    ]
   },
   {
     "id": 438,
@@ -2501,7 +2536,14 @@
       "Декомпозиция: 1) Проверьте совпадение Origin (или схему+хост из Referer) с allowed_origin. 2) Убедитесь, что оба токена (X-CSRF-Token и cookie csrf_token) непустые, и сравните их через hmac.compare_digest.",
       "Контракт: соблюдайте сигнатуру `verify_csrf(method, headers, cookies, allowed_origin) -> bool`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-101",
+        "stepIndex": 2,
+        "label": "HMAC и ротация"
+      }
+    ]
   },
   {
     "id": 442,
@@ -2663,7 +2705,14 @@
       "Декомпозиция: 1) Замените <, > и & на их unicode-escape последовательности \\u003c, \\u003e, \\u0026.",
       "Контракт: соблюдайте сигнатуру `safe_json_for_script(data) -> str`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 444,

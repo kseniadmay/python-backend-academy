@@ -931,7 +931,14 @@
         "output": "[(1, 6)]"
       }
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-125",
+        "stepIndex": 0,
+        "label": "WHERE против HAVING"
+      }
+    ]
   },
   {
     "id": 130,
@@ -1531,7 +1538,14 @@
       "Декомпозиция: 1) Добавьте секцию фильтрации WHERE NOT EXISTS (...). 2) Внутри подзапроса обратитесь к таблице orders: SELECT 1 FROM orders o.",
       "Контракт: итоговое значение должно быть доступно в `sql`; проверьте точные имена ключей/полей: `email`; Свяжите внешний запрос с подзапросом по идентификатору пользователя: WHERE o.user_id = u.id."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-129",
+        "stepIndex": 3,
+        "label": "WHERE NOT EXISTS"
+      }
+    ]
   },
   {
     "id": 212,
@@ -2540,7 +2554,14 @@
       "Декомпозиция: 1) Чтобы не упасть с IntegrityError на внешнем ключе refresh_tokens.session_id, добавьте AND NOT EXISTS (SELECT 1 FROM refresh_tokens rt WHERE rt.session_id = sessions.id). 2) В конце запроса допишите RETURNING id, user_id.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-129",
+        "stepIndex": 3,
+        "label": "WHERE NOT EXISTS"
+      }
+    ]
   },
   {
     "id": 517,
@@ -2800,7 +2821,14 @@
       "Декомпозиция: 1) Оставьте только дубликаты через HAVING COUNT(*) > 1. 2) Чтобы ID внутри GROUP_CONCAT(id, ',') шли строго по возрастанию, предварительно отсортируйте их в подзапросе или CTE.",
       "Контракт: итоговое значение должно быть доступно в `sql`."
     ],
-    "noteStepIndex": 5
+    "noteStepIndex": 5,
+    "noteRefs": [
+      {
+        "noteId": "К-125",
+        "stepIndex": 0,
+        "label": "WHERE против HAVING"
+      }
+    ]
   },
   {
     "id": 524,
@@ -3257,7 +3285,14 @@
       "Декомпозиция: 1) Оберните SUM(ol.qty * ol.price) в COALESCE(..., 0.0), чтобы пустые заказы давали 0.0 вместо NULL. 2) Сравнивайте значения с допуском 1e-6 через ABS(o.cached_total - real_total) > 1e-6.",
       "Контракт: соблюдайте сигнатуру `reconcile_cached_totals(conn) -> list[int]`; Обновите только попавшие в выборку строки и верните их отсортированные id."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-125",
+        "stepIndex": 0,
+        "label": "WHERE против HAVING"
+      }
+    ]
   },
   {
     "id": 536,
@@ -3518,7 +3553,14 @@
       "Декомпозиция: 1) Чтобы проверить наличие ВСЕХ тегов (реляционное деление), сгруппируйте результат по товару GROUP BY i.id, i.name. 2) В секции HAVING сравните количество найденных уникальных тегов COUNT(DISTINCT t.slug) с длиной очищенного от дублей списка тегов.",
       "Контракт: соблюдайте сигнатуру `find_items_with_all_tags(conn, required_slugs) -> list[tuple[int, str]]`; проверьте точные имена ключей/полей: `ssd`; Уберите дубликаты из required_slugs до подстановки в запрос, иначе len() будет завышен."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-125",
+        "stepIndex": 0,
+        "label": "WHERE против HAVING"
+      }
+    ]
   },
   {
     "id": 542,
@@ -4619,7 +4661,14 @@
       "Декомпозиция: 1) В `compile()` получите список полей через `dataclasses.fields(self.model_cls)` и соберите строку `SELECT ... FROM ...` с параметрами в кортеже. 2) В `scalars(conn)` выполните `conn.execute(sql, params).fetchall()` и распакуйте каждую строку в `self.model_cls(*row)`.",
       "Контракт: соблюдайте сигнатуру `select(model_cls) -> SelectQuery`."
     ],
-    "noteStepIndex": 6
+    "noteStepIndex": 6,
+    "noteRefs": [
+      {
+        "noteId": "К-042",
+        "stepIndex": 1,
+        "label": "@dataclass"
+      }
+    ]
   },
   {
     "id": 567,
@@ -4729,7 +4778,14 @@
       "Декомпозиция: 1) В `batch_upsert()` используйте `executemany` с `ON CONFLICT(id) DO UPDATE`, а затем обновите атрибуты уже закэшированных объектов в `identity_map` без пересоздания экземпляра. 2) В `commit()` сбросьте dirty-объекты в БД и обновите `_snapshots`; в `rollback()` вызовите `conn.rollback()` и восстановите поля объектов из `_snapshots`.",
       "Контракт: реализуйте класс `UserRecord` с методами ."
     ],
-    "noteStepIndex": 0
+    "noteStepIndex": 0,
+    "noteRefs": [
+      {
+        "noteId": "К-042",
+        "stepIndex": 1,
+        "label": "@dataclass"
+      }
+    ]
   },
   {
     "id": 569,
@@ -5841,7 +5897,14 @@
       "Декомпозиция: 1) При переносе извлеките `customer_id`, `status`, `total` через `.pop()`, а оставшиеся ключи сериализуйте в `meta_json`. 2) В `total_revenue_by_status` используйте чистый SQL `SELECT status, SUM(total) FROM orders_v2 GROUP BY status`.",
       "Контракт: соблюдайте сигнатуру `migrate_to_hybrid_schema(conn)`, `total_revenue_by_status(conn) -> dict[str, float]`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 586,
@@ -6434,7 +6497,14 @@
       "Декомпозиция: 1) Сериализуйте `args` и `kwargs` с `sort_keys=True`, чтобы порядок именованных аргументов не плодил дубликаты ключей. 2) Сериализуйте результат функции в JSON-строку в `store[key]` и при Cache Hit десериализуйте обратно.",
       "Контракт: соблюдайте сигнатуру `cached(store, namespace, version)`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 598,

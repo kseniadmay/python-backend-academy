@@ -432,7 +432,14 @@
       "Как в функции `process_payment(method, amount)` получить нужный объект стратегии из словаря `PROCESSORS` без `if/elif`?",
       "Какой метод нужно вызвать у извлечённой стратегии, передав ей сумму `amount`?"
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 81,
@@ -583,7 +590,14 @@
       "Какой единственный параметр принимает `Square.__init__(self, side)` и по какой формуле вычисляется его площадь?",
       "Проверьте, что и `Rectangle`, и `Square` наследуются от `Shape` и реализуют абстрактный метод `area()`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 102,
@@ -753,7 +767,14 @@
       "Что нужно сохранить в `NotificationService.__init__(self, senders)` для последующей рассылки?",
       "Как в `notify_all(self, recipient, msg)` обойти все каналы и вызвать у каждого `send(recipient, msg)`?"
     ],
-    "noteStepIndex": 1
+    "noteStepIndex": 1,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 154,
@@ -792,7 +813,14 @@
       "Какие согласованные продукты светлой темы должна возвращать `LightThemeFactory`?",
       "Почему клиентский код, работая только с интерфейсом `GUIFactory`, не сможет случайно смешать кнопку из одной темы с чекбоксом из другой?"
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 156,
@@ -870,7 +898,14 @@
       "Как реализовать `PayPalGateway.charge` с той же сигнатурой и предсказуемым строковым результатом?",
       "Почему любой код, ожидающий `IPaymentGateway`, сможет без правок переключаться между `StripeGateway` и `PayPalGateway`?"
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 183,
@@ -1060,7 +1095,14 @@
       "Какое исключение нужно выбросить при нарушении инварианта `amount <= 0`?",
       "Какой атрибут экземпляра обновляется при валидном пополнении счёта?"
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-042",
+        "stepIndex": 1,
+        "label": "@dataclass"
+      }
+    ]
   },
   {
     "id": 214,
@@ -1126,7 +1168,14 @@
       "Как в `async def publish(self, event_name, data)` обойти обработчики нужного события, не ломаясь на несуществующем имени события?",
       "Почему при обходе в `publish` стоит итерироваться по отсортированной копии списка обработчиков, не опустошая подписки для будущих публикаций?"
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-116",
+        "stepIndex": 3,
+        "label": "Модуль heapq (min-heap)"
+      }
+    ]
   },
   {
     "id": 226,
@@ -1225,7 +1274,14 @@
       "Декомпозиция: 1) В ActiveUserSpec унаследуйтесь от Specification и верните булево значение атрибута user.is_active. 2) В PremiumUserSpec аналогично верните булево значение user.is_premium.",
       "Контракт: реализуйте класс `Specification` с методами `is_satisfied_by`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-040",
+        "stepIndex": 5,
+        "label": "Абстрактные классы (abc.ABC)"
+      }
+    ]
   },
   {
     "id": 269,
@@ -1577,7 +1633,14 @@
       "Декомпозиция: 1) Сформируйте словарь с базовыми ключами 'service', 'level', 'message', 'timestamp'. 2) Объедините словарь с context и сериализуйте через json.dumps(..., sort_keys=True).",
       "Контракт: реализуйте класс `JsonEventLogger` с методами `__init__`, `log`; проверьте точные имена ключей/полей: `service`, `level`, `message`, `timestamp`, `request_id`."
     ],
-    "noteStepIndex": 4
+    "noteStepIndex": 4,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 1305,
@@ -3037,7 +3100,14 @@
       "Декомпозиция: 1) Реализуйте DataSyncWorker, наследующий только JsonExportable, и CustomerStatementGenerator, поддерживающий как JSON, так и PDF. 2) Функция serialize_for_api должна зависеть только от JsonExportable, вызывая export_json без знания о других форматах.",
       "Контракт: соблюдайте сигнатуру `serialize_for_api(exporter, data)`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 1338,
@@ -3461,7 +3531,14 @@
       "Декомпозиция: 1) В PayloadSerializerFactory создайте реестр классов и метод register для регистрации форматов в нижнем регистре. 2) Метод create должен инстанцировать зарегистрированный класс с передачей параметров или возбуждать ValueError при неизвестном формате.",
       "Контракт: реализуйте класс `PayloadSerializerFactory` с методами `create`."
     ],
-    "noteStepIndex": 2
+    "noteStepIndex": 2,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 1348,
@@ -3593,7 +3670,14 @@
       "Декомпозиция: 1) Реализуйте ZlibCompressedJsonStrategy, выполняющую сжатие байт JSON через zlib.compress и декомпрессию через zlib.decompress. 2) В PayloadPacker обеспечьте делегирование методов encode и decode текущей установленной стратегии.",
       "Контракт: реализуйте класс `PayloadPacker` с методами `__init__`, `encode`, `decode`."
     ],
-    "noteStepIndex": 3
+    "noteStepIndex": 3,
+    "noteRefs": [
+      {
+        "noteId": "К-056",
+        "stepIndex": 1,
+        "label": "json.dumps() и json.loads()"
+      }
+    ]
   },
   {
     "id": 1351,
