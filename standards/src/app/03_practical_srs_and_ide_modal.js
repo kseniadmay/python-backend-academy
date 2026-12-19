@@ -1155,12 +1155,20 @@ function viewPracticeReview(){
   const curDomain = practiceReviewState.domain || 'all';
   const stats = getPracticeSrsStats(curDomain);
 
+  const _curPrTask = (practiceReviewState.active && practiceReviewState.queue)
+    ? practiceReviewState.queue[practiceReviewState.idx]
+    : null;
+  const _isCurTaskSurrendered = Boolean(
+    _curPrTask &&
+    typeof window !== 'undefined' &&
+    window.__zenSurrenderedTasks &&
+    window.__zenSurrenderedTasks[String(_curPrTask.id)]
+  );
   const isHoldingSolvedTask = Boolean(
     practiceReviewState.active &&
-    practiceReviewState.runStatus === 'pass' &&
+    (practiceReviewState.runStatus === 'pass' || _isCurTaskSurrendered) &&
     practiceReviewState._activeDomain === curDomain &&
-    practiceReviewState.queue &&
-    practiceReviewState.queue[practiceReviewState.idx]
+    _curPrTask
   );
 
   if(!isHoldingSolvedTask){
@@ -1744,15 +1752,13 @@ function buildUnifiedZenIdeHTML(params){
 
   const _surrenderedMap = (typeof window !== 'undefined' && window.__zenSurrenderedTasks && typeof window.__zenSurrenderedTasks === 'object') ? window.__zenSurrenderedTasks : {};
   const isZenSurrendered = (params.context !== 'mock' && !!_surrenderedMap[String(tObj.id)]);
-  const surrenderBtnHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2)
+  const surrenderBtnHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && !isZenSurrendered)
     ? `<button type="button" class="btn btn-zen-surrender" data-zen-surrender-task="${tObj.id}" data-zen-surrender-skill="${escapeHtmlStr(tObj.skillId || '')}" data-zen-surrender-fails="${failedAttempts}">Сдаюсь</button>`
     : '';
-  const twoFailBannerHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2)
+  const twoFailBannerHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && !isZenSurrendered)
     ? `
-      <div class="ide-note-ref-banner" role="region" aria-label="Освежить теорию">
-        <span>${taskNoteId ? `📖 Освежить теорию: <strong>${escapeHtmlStr(taskNoteTitle || 'Конспект по теме')}</strong>` : 'Можно свериться с эталонным решением'}</span>
+      <div class="ide-note-ref-banner ide-note-ref-banner--minimal" role="region" aria-label="Показать эталонное решение">
         <div class="ide-note-ref-actions">
-          ${taskNoteId ? `<button type="button" class="btn btn-ghost" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" style="min-height:44px;font-weight:700;">Открыть конспект</button>` : ''}
           ${surrenderBtnHTML}
         </div>
       </div>
@@ -1773,15 +1779,27 @@ function buildUnifiedZenIdeHTML(params){
   const highlightedSolution = cleanSolution
     ? (typeof highlightPythonTokens === 'function' ? highlightPythonTokens(escapeHtmlStr(cleanSolution)) : escapeHtmlStr(cleanSolution))
     : '';
+  const _solNextMatch = (params.context === 'sprint') ? String(nextBtnAttr || '').match(/data-py-next-task-btn="([^"]+)"/) : null;
+  const _solNextHintAttr = _solNextMatch ? `data-rate-next-tid="${escapeHtmlStr(_solNextMatch[1])}"` : '';
+  const _solNextLabel = (params.nextBtnLabel && String(params.nextBtnLabel).trim()) ? String(params.nextBtnLabel).trim() : 'Следующая задача';
+  const _solFooterHTML = (isZenSurrendered && runStatus !== 'pass')
+    ? `
+        <div class="zen-solution-actions">
+          <button type="button" class="btn btn-zen-sol-again" data-rate-task-srs="${tObj.id}:again" data-rate-ctx="${escapeHtmlStr(params.context || 'sprint')}" ${_solNextHintAttr}>Не знаю</button>
+          <button type="button" class="btn btn-zen-sol-next" ${nextBtnAttr}>${escapeHtmlStr(_solNextLabel)}</button>
+        </div>
+      `
+    : '';
   const solutionCardHTML = (params.context !== 'mock' && (runStatus === 'pass' || isZenSurrendered) && (cleanSolution || explanationText))
     ? `
       <div class="snippet-wrap zen-solution-card" role="region" aria-label="Эталонное решение">
         <div class="code-run-bar zen-solution-bar">
-          <span class="zen-solution-title"><span aria-hidden="true">✦</span><span>Эталон решения</span></span>
+          <span class="zen-solution-title"><span>Эталон решения</span></span>
           ${cleanSolution ? `<button type="button" class="btn-copy-code" data-copy-code="1" title="Скопировать эталон">Копировать</button>` : ''}
         </div>
         ${cleanSolution ? `<pre class="zen-solution-pre" data-code-decorated="1"><code>${highlightedSolution}</code></pre>` : ''}
         ${explanationText ? `<div class="zen-solution-explain">${formatTaskRichHTML(explanationText)}</div>` : ''}
+        ${_solFooterHTML}
       </div>
     `
     : '';
@@ -3842,6 +3860,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.
   document.addEventListener('click', function(ev) {
     const btn = ev.target && ev.target.closest ? ev.target.closest('[data-zen-surrender-task]') : null;
     if (!btn) return;
+    ev.preventDefault();
     const tidRaw = btn.getAttribute('data-zen-surrender-task');
     const tid = Number(tidRaw);
     if (!tidRaw || Number.isNaN(tid)) return;
@@ -3853,16 +3872,17 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.
     window.__zenSurrenderedTasks[String(tid)] = true;
     if (typeof recordTaskSrsReview === 'function') {
       try {
-        recordTaskSrsReview(tid, { skillId: skillId, failedAttempts: fails, usedHelp: true, outcome: 'again', explicitRating: true });
-      } catch (_e) {}
-    }
-    if (typeof syncNoteSrsFromTaskFailure === 'function') {
-      try {
-        syncNoteSrsFromTaskFailure(tid, { skillId: skillId, outcome: 'again', failedAttempts: fails, usedHelp: true });
-      } catch (_e) {}
+        recordTaskSrsReview(tid, { skillId: skillId, failedAttempts: fails, usedHelp: true, outcome: 'again', explicitRating: true, fromPracticeReview: (typeof practiceReviewState !== 'undefined' && practiceReviewState && !!practiceReviewState.active) });
+      } catch (err) {
+        console.error('[zen-surrender] recordTaskSrsReview failed:', err);
+      }
     }
     if (typeof render === 'function') {
-      try { render(); } catch (_e) {}
+      try { render(); } catch (err) { console.error('[zen-surrender] render failed:', err); }
     }
+    requestAnimationFrame(() => {
+      const card = document.querySelector('.zen-solution-card');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   });
 }
