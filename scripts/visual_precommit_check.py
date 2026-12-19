@@ -291,5 +291,27 @@ def run_checks() -> int:
     return 0
 
 
+
+# === PLATINUM_RATCHETS ===
+def _check_platinum_ratchets():
+    import re as _re
+    from collections import Counter as _Counter
+    _app = _ROOT / "standards" / "src" / "app"
+    _pat_ev = _re.compile(r'on(click|input|change|keydown|keyup|submit|mouseenter|mouseleave|mouseover|mouseout|focus|blur)="', _re.I)
+    _ev_cnt = 0
+    _st_cnt = _Counter()
+    for _p in sorted(_app.glob("*.js")):
+        _t = _p.read_text("utf-8")
+        _ev_cnt += len(_pat_ev.findall(_t))
+        for _m in _re.findall(r'style="([^"${}]+)"', _t):
+            _n = _re.sub(r'\s+', ' ', _m.strip().rstrip(';'))
+            if _n:
+                _st_cnt[_n] += 1
+    _dupes = sum(1 for _v in _st_cnt.values() if _v >= 2)
+    assert _ev_cnt == 0, f"Platinum ratchet: inline HTML handlers = {_ev_cnt} (max 0)"
+    assert _dupes <= 3, f"Platinum ratchet: static style= dupes = {_dupes} (max 3)"
+    print(f"  [Platinum Ratchet] inline_handlers={_ev_cnt}/0, style_dupes={_dupes}/3 OK")
+
 if __name__ == "__main__":
+    _check_platinum_ratchets()
     sys.exit(run_checks())

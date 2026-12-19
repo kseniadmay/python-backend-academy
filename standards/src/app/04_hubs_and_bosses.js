@@ -1928,9 +1928,9 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
 
   return `
 
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:28px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
+    <header class="srs-unified-header-bar u-plat-10">
 
-      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
+      <div class="u-plat-05">
 
         <span class="srs-header-mode-title u-d-e69218"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : (isPractice ? 'Практика SRS' : 'Карточки SRS')}</span>
 
@@ -1940,19 +1940,19 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
 
         ${isPractice ? `
           ${pracTotal > 0 ? `
-          <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
+          <div class="zen-counter-3a u-plat-11" title="${goalTitle}">
             <span class="zen-counter-cur u-d-7f9192">${pracStep}</span>
             <span class="zen-counter-sep u-d-98d50e">/</span>
             <span class="zen-counter-tot u-d-7d2a26">${pracTotal}</span>
           </div>
           ` : ''}
-          <a href="#/srs" class="srs-header-close-btn zen-vector-btn" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="К плану на день" aria-label="К плану на день">
+          <a href="#/srs" class="srs-header-close-btn zen-vector-btn u-plat-01" title="К плану на день" aria-label="К плану на день">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
         ` : (isNotes ? `
           ${!isForcedNote ? `
           ${(noteProgress && typeof noteProgress.total === 'number' && noteProgress.total > 0) ? `
-          <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
+          <div class="zen-counter-3a u-plat-11" title="${goalTitle}">
             <span class="zen-counter-cur u-d-7f9192">${noteStep}</span>
             <span class="zen-counter-sep u-d-98d50e">/</span>
             <span class="zen-counter-tot u-d-7d2a26">${noteTotal}</span>
@@ -1961,29 +1961,29 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(noteProgress && noteProgress.isFullMode) ? 'is-active' : ''}" data-srs-note-toggle-full style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(noteProgress && noteProgress.isFullMode) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${(noteProgress && noteProgress.isFullMode) ? ((noteProgress && noteProgress.hasFocusTarget) ? 'Вернуться к нужному параграфу' : 'Свернуть в пошаговый режим') : 'Показать весь конспект'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
           </button>
-          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01" ${isForcedNote ? 'data-srs-exit-force-note' : ''} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           ` : `
-          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01" ${isForcedNote ? 'data-srs-exit-force-note' : ''} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           `}
           ` : `
-          <a href="#/cards" class="srs-header-close-btn zen-vector-btn" data-srs-exit-force-note style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="Вернуться к текущей карточке">
+          <a href="#/cards" class="srs-header-close-btn zen-vector-btn u-plat-01" data-srs-exit-force-note title="Вернуться к текущей карточке">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           `}
         ` : `
           ${!isForcedNote ? `
-          <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="${goalTitle}">
+          <div class="zen-counter-3a u-plat-06" title="${goalTitle}">
             <span class="srs-emoji-kern srs-header-bolt-icon u-d-508f18">${String(iconStr || '').includes('⚡') ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>' : iconStr}</span>
             <span class="zen-counter-cur u-d-7b6ed4">${displaySprintNum}</span>
             <span class="zen-counter-sep u-d-42a925">/</span>
             <span class="zen-counter-tot u-d-bd1dd6">${totalSprintsToday}</span>
           </div>
           ` : ''}
-          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
+          <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01" ${isForcedNote ? 'data-srs-exit-force-note' : ''} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
         `)}
@@ -2345,7 +2345,7 @@ function buildFlashcardTopBackHTML(cardKey, idx, total, backBtnAttrs, showEscKbd
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   ${theoryBtnHTML}
                   ${showCounter ? `<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" ${backBtnAttrs} style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" ${backBtnAttrs}>${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
                 </div>
               </div>`;
 }

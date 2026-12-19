@@ -6053,7 +6053,7 @@ function getNoteSrsBadgeHTML(noteId){
 
       <div class="note-srs-status-badge note-srs-fresh" title="После завершения конспект автоматически встанет на график повторения 1/3/7/21/30 дней">
 
-        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="note-srs-badge-icon">🌱</span><span class="note-srs-badge-text">График памяти Эббингауза (встанет на учёт после прочтения)</span></span>
+        <span class="u-plat-04"><span class="note-srs-badge-icon">🌱</span><span class="note-srs-badge-text">График памяти Эббингауза (встанет на учёт после прочтения)</span></span>
 
         <div class="note-srs-ladder">${initialLadder}</div>
 
@@ -6079,7 +6079,7 @@ function getNoteSrsBadgeHTML(noteId){
 
       <div class="note-srs-status-badge note-srs-due" title="По графику 1/3/7/21/30 конспект подошёл к повторению сегодня">
 
-        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="note-srs-badge-icon">🔥</span><span class="note-srs-badge-text">Пора повторить сегодня (Ступень ${info.step + 1}: ${info.interval} дн)</span></span>
+        <span class="u-plat-04"><span class="note-srs-badge-icon">🔥</span><span class="note-srs-badge-text">Пора повторить сегодня (Ступень ${info.step + 1}: ${info.interval} дн)</span></span>
 
         <div class="u-d-9d69c1">
 
@@ -6099,7 +6099,7 @@ function getNoteSrsBadgeHTML(noteId){
 
       <div class="note-srs-status-badge note-srs-mastered" title="Конспект усвоен на 30+ дней">
 
-        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="note-srs-badge-icon">👑</span><span class="note-srs-badge-text">Закреплено в памяти (${info.interval} дн · след.: ${info.dueDate})</span></span>
+        <span class="u-plat-04"><span class="note-srs-badge-icon">👑</span><span class="note-srs-badge-text">Закреплено в памяти (${info.interval} дн · след.: ${info.dueDate})</span></span>
 
         <div class="note-srs-ladder">${ladderHTML}</div>
 
@@ -6111,7 +6111,7 @@ function getNoteSrsBadgeHTML(noteId){
 
     <div class="note-srs-status-badge note-srs-scheduled" title="Следующее повторение: ${info.dueDate}">
 
-      <span style="display:inline-flex;align-items:center;gap:6px;"><span class="note-srs-badge-icon">📅</span><span class="note-srs-badge-text">Повторение через ${Math.max(1, info.daysDiff)} дн (${info.dueDate})</span></span>
+      <span class="u-plat-04"><span class="note-srs-badge-icon">📅</span><span class="note-srs-badge-text">Повторение через ${Math.max(1, info.daysDiff)} дн (${info.dueDate})</span></span>
 
       <div class="note-srs-ladder">${ladderHTML}</div>
 

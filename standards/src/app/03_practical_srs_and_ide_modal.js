@@ -1704,14 +1704,14 @@ function buildUnifiedZenIdeHTML(params){
     if(showUnit || shortSkill){
       taskBreadcrumbsHTML = `
         <nav class="srs-note-breadcrumbs zen-task-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0 0 10px;padding:0;">
-          <a href="${taskUnitsHref}" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
+          <a href="${taskUnitsHref}" class="srs-breadcrumb-track u-plat-07" title="К юнитам">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
           ${showUnit ? `
             <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
-            <a href="${taskUnitsHref}" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>
+            <a href="${taskUnitsHref}" class="srs-breadcrumb-topic u-plat-08" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>
           ` : ''}
           ${shortSkill ? `
             <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
-            <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>
+            <span class="srs-breadcrumb-skill u-plat-09" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>
           ` : ''}
         </nav>`;
     }
@@ -2231,13 +2231,13 @@ function viewPythonSkill(sid){
           ${dotsNecklaceHTML}
         </div>
         <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
-          <a href="#/path" class="srs-breadcrumb-track" title="На Путь обучения" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
+          <a href="#/path" class="srs-breadcrumb-track u-plat-07" title="На Путь обучения">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
           <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
           ${showUnitInBreadcrumb ? `
-            <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
+            <a href="#/path" class="srs-breadcrumb-topic u-plat-08" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
             <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
           ` : ''}
-          <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
+          <span class="srs-breadcrumb-skill u-plat-09" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
         </nav>
       </div>
     </div>`;

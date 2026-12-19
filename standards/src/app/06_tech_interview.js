@@ -4855,10 +4855,10 @@ function buildTechTheoryErrorReasonText(entry){
 function buildTechTheoryReviewDockHTML(theoryKey){
   return `
     <div class="srs-rating-grid card-rating-grid hr-rating-grid" id="ti-theory-review-dock" style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;width:100%;">
-      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn" data-ti-theory-review="again" data-ti-theory-key="${escapeHtmlStr(theoryKey)}" style="min-height:46px;border-radius:10px;">
+      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn u-plat-12" data-ti-theory-review="again" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
         <span class="srs-btn-title">Не помню</span>
       </button>
-      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn" data-ti-theory-review="done" data-ti-theory-key="${escapeHtmlStr(theoryKey)}" style="min-height:46px;border-radius:10px;">
+      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn u-plat-12" data-ti-theory-review="done" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
         <span class="srs-btn-title">✓ Понятно, закреплено</span>
       </button>
     </div>
@@ -7864,7 +7864,7 @@ function renderTechInterviewLessonHTML(){
                 </div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   <span class="fc-card-counter-badge">${cardClusterIdx + 1} / ${cardClusterTotal}</span>
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span></button>
                 </div>
               </div>
               <div class="fc-card-body u-card-pad-y">
@@ -8046,12 +8046,12 @@ function renderTechInterviewCardsHTML(){
     : { bg: isLight ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)' : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 100%)' };
 
   const headerBarHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:28px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
-      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
+    <header class="srs-unified-header-bar u-plat-10">
+      <div class="u-plat-05">
         <span class="srs-header-mode-title u-d-e69218"><span class="srs-live-status-dot"></span>Карточки техсобеса</span>
       </div>
       <div class="srs-header-right-cluster u-d-44641d">
-        <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="Освоено: ${knownCount} из ${allCards.length} (${pct}%)">
+        <div class="zen-counter-3a u-plat-06" title="Освоено: ${knownCount} из ${allCards.length} (${pct}%)">
           <span class="srs-emoji-kern srs-header-bolt-icon u-d-508f18"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg></span>
           <span class="zen-counter-cur u-d-7b6ed4">${knownCount}</span>
           <span class="zen-counter-sep u-d-42a925">/</span>
@@ -8060,7 +8060,7 @@ function renderTechInterviewCardsHTML(){
         <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(filtersOpen || hasActiveFilter) ? 'is-active' : ''}" data-ti-toggle-filters="true" aria-expanded="${filtersOpen ? 'true' : 'false'}" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(filtersOpen || hasActiveFilter) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;" title="Фильтры этапов и перемешивание" aria-label="Фильтры этапов">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
         </button>
-        <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;" title="Закрыть (К этапам)" aria-label="Закрыть">
+        <button type="button" class="srs-header-close-btn zen-vector-btn u-plat-13" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -8241,7 +8241,7 @@ function renderTechInterviewCardsHTML(){
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                 </div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-ti-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLight ? '#334155' : '#fff'};">Esc</kbd></span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLight ? '#334155' : '#fff'};">Esc</kbd></span></button>
                 </div>
               </div>
 
@@ -8531,11 +8531,11 @@ function renderTechInterviewTasksHTML(){
 
   const headerBarHTML = `
     <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:24px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
-      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
+      <div class="u-plat-05">
         <span class="srs-header-mode-title u-d-e69218"><span class="srs-live-status-dot"></span>Задачи техсобеса</span>
       </div>
       <div class="srs-header-right-cluster u-d-44641d">
-        <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="Решено: ${solvedCount} из ${allMeta.length} (${pct}%)">
+        <div class="zen-counter-3a u-plat-06" title="Решено: ${solvedCount} из ${allMeta.length} (${pct}%)">
           <span class="zen-counter-cur u-d-7b6ed4">${solvedCount}</span>
           <span class="zen-counter-sep u-d-42a925">/</span>
           <span class="zen-counter-tot u-d-bd1dd6">${allMeta.length}</span>
@@ -8543,7 +8543,7 @@ function renderTechInterviewTasksHTML(){
         <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(filtersOpen || hasActiveFilter) ? 'is-active' : ''}" data-ti-tasks-toggle-filters="true" aria-expanded="${filtersOpen ? 'true' : 'false'}" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(filtersOpen || hasActiveFilter) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;" title="Фильтры и выбор задачи" aria-label="Фильтры и выбор задачи">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
         </button>
-        <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;" title="Закрыть (К этапам)" aria-label="Закрыть">
+        <button type="button" class="srs-header-close-btn zen-vector-btn u-plat-13" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -9790,7 +9790,7 @@ function renderHrTermsTabHTML(){
                 </div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   <span class="fc-card-counter-badge">${curIdx + 1} / ${filteredCards.length}</span>
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" data-hr-flip="true" style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">← К вопросу <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLightThemeActive() ? '#334155' : '#fff'};">Esc</kbd></span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" data-hr-flip="true">← К вопросу <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint" style="font-size:0.68rem;padding:1px 5px;background:${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.12)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.2)'};border-radius:4px;color:${isLightThemeActive() ? '#334155' : '#fff'};">Esc</kbd></span></button>
                 </div>
               </div>
 
@@ -9951,7 +9951,7 @@ function buildHrOfferTaxBreakdownHTML(salary){
       <div class="u-d-e57380">
         📊 Налоговые режимы для ${sal.toLocaleString('ru-RU')} ₽ на руки:
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:0.78rem;">
+      <div class="u-plat-14">
         <div class="mock-glass-box mock-glass-box--cyan u-pad-9">
           <b style="color:${isLightThemeActive() ? '#6d28d9' : '#38bdf8'};display:block;margin-bottom:2px;">НПД (Самозан.)</b>
           <div class="u-meta-xs">Налог 6%</div>
@@ -9977,7 +9977,7 @@ function buildHrOfferTaxBreakdownHTML(salary){
     <div class="u-d-e57380">
       📊 Пересчёт вилки для ${sal.toLocaleString('ru-RU')} ₽ на руки:
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:0.78rem;">
+    <div class="u-plat-14">
       <div class="mock-glass-box mock-glass-box--cyan u-pad-9">
         <b style="color:${isLightThemeActive() ? '#6d28d9' : '#38bdf8'};display:block;margin-bottom:2px;">Net (на руки)</b>
         <div class="u-meta-xs">Чистая сумма</div>
@@ -10151,25 +10151,25 @@ function renderEventsModalHTML(){
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
           <div>
             <label class="u-d-b48b12">Тип события:</label>
-            <select id="new-ev-type" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r-sm);padding:8px;color:var(--text);font-size:0.85rem;">
+            <select class="u-plat-03" id="new-ev-type">
               <option value="hr">HR-скрининг (Первичное)</option>
               <option value="tech">Технический скрининг (Эшелон 1)</option>
             </select>
           </div>
           <div>
             <label class="u-d-b48b12">Компания:</label>
-            <input type="text" id="new-ev-company" placeholder="Например: Яндекс, Ozon..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r-sm);padding:8px;color:var(--text);font-size:0.85rem;">
+            <input class="u-plat-03" type="text" id="new-ev-company" placeholder="Например: Яндекс, Ozon...">
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
           <div>
             <label class="u-d-b48b12">Название:</label>
-            <input type="text" id="new-ev-title" value="HR-скрининг" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r-sm);padding:8px;color:var(--text);font-size:0.85rem;">
+            <input class="u-plat-03" type="text" id="new-ev-title" value="HR-скрининг">
           </div>
           <div>
             <label class="u-d-b48b12">Дедлайн:</label>
-            <select id="new-ev-time-preset" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r-sm);padding:8px;color:var(--text);font-size:0.85rem;">
+            <select class="u-plat-03" id="new-ev-time-preset">
               <option value="48">Послезавтра (+48 часов)</option>
               <option value="24">Завтра (+24 часа)</option>
               <option value="72">Через 3 дня (+72 часа)</option>
