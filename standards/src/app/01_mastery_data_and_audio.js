@@ -3343,10 +3343,6 @@ function spawnXpParticle(amount, anchorEl){
 }
 window.spawnXpParticle = spawnXpParticle;
 
-function dateIsoKey(d){
-  const dt = d ? (d instanceof Date ? d : new Date(d)) : ((typeof getEffectiveDate === 'function') ? getEffectiveDate() : new Date());
-  return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
-}
 
 function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent){
   try{

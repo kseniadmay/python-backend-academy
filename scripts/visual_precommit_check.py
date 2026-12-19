@@ -326,8 +326,8 @@ def _check_js_logic_ratchet():
         for _m in _re.finditer(r'(?m)^[ \t]*(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(', _t):
             _locs[_m.group(1)].append(_p.name)
     _dup = sum(1 for _v in _locs.values() if len(_v) >= 2)
-    assert _dup <= 1, f"JS ratchet: duplicate function decls = {_dup} (max 1)"
-    print(f"  [JS Logic Ratchet] dup_fn_decls={_dup}/1 OK")
+    assert _dup <= 0, f"JS ratchet: duplicate function decls = {_dup} (max 0)"
+    print(f"  [JS Logic Ratchet] dup_fn_decls={_dup}/0 OK")
 
 if __name__ == "__main__":
     _check_platinum_ratchets()
