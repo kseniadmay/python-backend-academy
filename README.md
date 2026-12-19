@@ -3,6 +3,7 @@
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)](https://fastapi.tiangolo.com/)
 [![PWA: offline-ready](https://img.shields.io/badge/PWA-offline--ready-brightgreen)](#возможности)
+[![CI](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml/badge.svg)](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 Личная EdTech-платформа и система управления знаниями и практикой по Python Backend.  
@@ -161,6 +162,12 @@ node tests/test_cards_inline_code_consistency.js
 # Сборка эталона и синхронизация SPA
 python scripts/build.py
 ```
+
+## Ключевые решения
+
+- **Модульный SSOT вместо дублирования** – интерфейс, данные и стили собираются из `standards/src/` в единый `academy.html` без ручной рассинхронизации.
+- **Локальное исполнение Python (Brython)** – задачи работают прямо в браузере без серверного `exec()` в публичном доступе.
+- **Офлайн-first и SRS** – Service Worker позволяет учиться без сети, а прогресс SuperMemo-2 / FSRS синхронизируется с FastAPI-бэкендом.
 
 ## Архитектура
 
