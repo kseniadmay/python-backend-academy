@@ -17,7 +17,6 @@
 |---|---|
 | [`DESCRIPTOR_DECISIONS.md`](DESCRIPTOR_DECISIONS.md) | **Журнал решений Дескриптора**: детальный лог архитектурных и UX-решений |
 | [`TEMPLATE_ENGINE_SPECIFICATION.md`](TEMPLATE_ENGINE_SPECIFICATION.md) | **Спецификация движка шаблонов**: архитектура 4 шагов навыка (Конспект ➔ Карточки ➔ Практика ➔ Тест) |
-| [`HANDOVER_DESCRIPTOR.md`](HANDOVER_DESCRIPTOR.md) | **Регламент хэндовера**: чек-лист экранов для аудита и команды верификации |
 | [`UI_VISUALIZATION_IMPROVEMENTS_CATALOG.md`](UI_VISUALIZATION_IMPROVEMENTS_CATALOG.md) | **Каталог визуализации UI**: исторический аналитический аудит улучшений интерфейса по итогам CDP-проверки |
 | [`FEEDBACK_BACKLOG.md`](FEEDBACK_BACKLOG.md) | **Бэклог обратной связи**: результаты тестирования на мобильных устройствах и статус замечаний |
 
