@@ -169,7 +169,7 @@ function recordTaskSrsReview(taskId, opts){
   // Защита оценивания: повторная сдача задачи в тот же день не накручивает дни поверх уже выставленного интервала
   if(isSameDay && !o.explicitRating && !(o.fromPracticeReview && prev.neededHelp)){
     if(outcome === 'good' || outcome === 'easy'){
-      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
     }
     if(o.skillId && !prev.skillId){
       prev.skillId = o.skillId;
@@ -190,16 +190,16 @@ function recordTaskSrsReview(taskId, opts){
       if(typeof syncNoteSrsFromTaskFailure === 'function'){
         try {
           syncNoteSrsFromTaskFailure(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '', outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
-        } catch(_e){}
+        } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
       }
-      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
+      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
     } else if(outcome === 'good' || outcome === 'easy'){
       if(typeof healNoteSrsFromTaskSuccess === 'function'){
         try {
           healNoteSrsFromTaskSuccess(taskId, { skillId: prev.skillId || o.skillId || tObj.skillId || '' });
-        } catch(_e){}
+        } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
       }
-      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
     }
     if(touched){
       state.updatedAt = Date.now();
@@ -275,19 +275,19 @@ function recordTaskSrsReview(taskId, opts){
       if(typeof syncNoteSrsFromTaskFailure === 'function'){
         try {
           syncNoteSrsFromTaskFailure(taskId, { skillId: entry.skillId, outcome: outcome, failedAttempts: failedAttempts, usedHelp: usedHelp });
-        } catch(_e){}
+        } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
       }
-      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){}
+      try { _boostPeekedNoteRefsForTask(taskId, true); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
     } else if(outcome === 'good' || outcome === 'easy'){
       if(typeof healNoteSrsFromTaskSuccess === 'function'){
         try {
           healNoteSrsFromTaskSuccess(taskId, { skillId: entry.skillId });
-        } catch(_e){}
+        } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
       }
-      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
+      try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
     }
   } else if(outcome === 'good' || outcome === 'easy'){
-    try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){}
+    try { _clearOpenedNoteRefsForTask(taskId); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
   }
   state.updatedAt = Date.now();
   if(typeof window !== 'undefined'){
@@ -1089,7 +1089,7 @@ function _boostPeekedNoteRefsForTask(taskId, clearAfter){
     if(idx <= 0) return;
     const nid = entry.slice(0, idx);
     const si = Number(entry.slice(idx + 1));
-    try { total += boostNoteCardsIntoSrsQueue(nid, null, Number.isInteger(si) && si >= 0 ? si : 0); } catch(_e){}
+    try { total += boostNoteCardsIntoSrsQueue(nid, null, Number.isInteger(si) && si >= 0 ? si : 0); } catch(_e){ if(typeof console!=='undefined'&&console.warn) console.warn('[zen-srs]', _e); }
   });
   if(clearAfter) delete store[key];
   return total;
