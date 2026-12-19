@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 visual_precommit_check.py
@@ -36,7 +36,7 @@ REQUIRED_TOKENS = (
     ("Dark Obsidian bg (#0d1016)", r"#0d1016"),
     ("Emerald accent (#10b981)", r"#10b981"),
     ("Amber accent (#f59e0b)", r"#f59e0b"),
-    ("Light bg (#f7f7fc)", r"#f7f7fc"),
+    ("Light bg (#faf8f5)", r"#faf8f5"),
     ("Light amethyst (#6d28d9 / #7c3aed)", r"#(?:6d28d9|7c3aed)"),
     ("Light amber (#b45309 / #d97706)", r"#(?:b45309|d97706)"),
     ("backdrop-filter: none !important", r"backdrop-filter\s*:\s*none\s*!important"),
@@ -226,7 +226,7 @@ def run_checks() -> int:
         combined_clean_css = "\n".join(clean_parts)
 
     # 2. Проверка модульных CSS-файлов и бандла
-    css_files = sorted((_ROOT / "frontend" / "css").glob("*.css")) if (_ROOT / "frontend" / "css").is_dir() else []
+    css_files = sorted((_ROOT / "frontend" / "css").rglob("*.css")) if (_ROOT / "frontend" / "css").is_dir() else []
     bundle_path = _ROOT / "frontend" / "dist" / "bundle.css"
     if bundle_path.is_file():
         css_files.append(bundle_path)

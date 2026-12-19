@@ -1742,11 +1742,19 @@ function buildUnifiedZenIdeHTML(params){
     dataAttr: `data-zen-drawer="${editorId}"`
   });
 
-  const twoFailBannerHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && taskNoteId)
+  const _surrenderedMap = (typeof window !== 'undefined' && window.__zenSurrenderedTasks && typeof window.__zenSurrenderedTasks === 'object') ? window.__zenSurrenderedTasks : {};
+  const isZenSurrendered = (params.context !== 'mock' && !!_surrenderedMap[String(tObj.id)]);
+  const surrenderBtnHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2)
+    ? `<button type="button" class="btn btn-zen-surrender" data-zen-surrender-task="${tObj.id}" data-zen-surrender-skill="${escapeHtmlStr(tObj.skillId || '')}" data-zen-surrender-fails="${failedAttempts}">Сдаюсь</button>`
+    : '';
+  const twoFailBannerHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2)
     ? `
       <div class="ide-note-ref-banner" role="region" aria-label="Освежить теорию">
-        <span>📖 Освежить теорию: <strong>${escapeHtmlStr(taskNoteTitle || 'Конспект по теме')}</strong></span>
-        <button type="button" class="btn btn-ghost" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" style="min-height:44px;font-weight:700;">Открыть конспект</button>
+        <span>${taskNoteId ? `📖 Освежить теорию: <strong>${escapeHtmlStr(taskNoteTitle || 'Конспект по теме')}</strong>` : 'Можно свериться с эталонным решением'}</span>
+        <div class="ide-note-ref-actions">
+          ${taskNoteId ? `<button type="button" class="btn btn-ghost" data-open-ide-note-modal="${escapeHtmlStr(taskNoteId)}" data-note-task-id="${tObj.id}" style="min-height:44px;font-weight:700;">Открыть конспект</button>` : ''}
+          ${surrenderBtnHTML}
+        </div>
       </div>
     `
     : '';
@@ -1765,7 +1773,7 @@ function buildUnifiedZenIdeHTML(params){
   const highlightedSolution = cleanSolution
     ? (typeof highlightPythonTokens === 'function' ? highlightPythonTokens(escapeHtmlStr(cleanSolution)) : escapeHtmlStr(cleanSolution))
     : '';
-  const solutionCardHTML = (params.context !== 'mock' && runStatus === 'pass' && (cleanSolution || explanationText))
+  const solutionCardHTML = (params.context !== 'mock' && (runStatus === 'pass' || isZenSurrendered) && (cleanSolution || explanationText))
     ? `
       <div class="snippet-wrap zen-solution-card" role="region" aria-label="Эталонное решение">
         <div class="code-run-bar zen-solution-bar">
@@ -3828,3 +3836,33 @@ except Exception:
 
 }
 
+// === Zen IDE 2-fail surrender handler (no XP, no solved flag) ===
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.__zenSurrenderHandlerBound) {
+  window.__zenSurrenderHandlerBound = true;
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-zen-surrender-task]') : null;
+    if (!btn) return;
+    const tidRaw = btn.getAttribute('data-zen-surrender-task');
+    const tid = Number(tidRaw);
+    if (!tidRaw || Number.isNaN(tid)) return;
+    const skillId = btn.getAttribute('data-zen-surrender-skill') || '';
+    const fails = Math.max(2, Number(btn.getAttribute('data-zen-surrender-fails')) || 2);
+    if (!window.__zenSurrenderedTasks || typeof window.__zenSurrenderedTasks !== 'object') {
+      window.__zenSurrenderedTasks = {};
+    }
+    window.__zenSurrenderedTasks[String(tid)] = true;
+    if (typeof recordTaskSrsReview === 'function') {
+      try {
+        recordTaskSrsReview(tid, { skillId: skillId, failedAttempts: fails, usedHelp: true, outcome: 'again', explicitRating: true });
+      } catch (_e) {}
+    }
+    if (typeof syncNoteSrsFromTaskFailure === 'function') {
+      try {
+        syncNoteSrsFromTaskFailure(tid, { skillId: skillId, outcome: 'again', failedAttempts: fails, usedHelp: true });
+      } catch (_e) {}
+    }
+    if (typeof render === 'function') {
+      try { render(); } catch (_e) {}
+    }
+  });
+}
