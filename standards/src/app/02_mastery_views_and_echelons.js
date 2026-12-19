@@ -319,7 +319,7 @@ function buildPriorityRoadmapWidgetHTML(opts){
 
           <div class="topic-badge" style="margin-bottom:4px;">🎯 4 волны готовности к рынку</div>
 
-          <h3 style="margin:0;">От первого рабочего сервиса до уровня Middle и BigTech</h3>
+          <h3 class="u-m0">От первого рабочего сервиса до уровня Middle и BigTech</h3>
 
         </div>
 

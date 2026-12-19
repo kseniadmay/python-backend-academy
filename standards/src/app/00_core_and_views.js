@@ -5154,7 +5154,7 @@ function viewOldStagesMap(){
 
     <div class="container">
 
-      <h1 style="margin-bottom:6px;">Карта навыков</h1>
+      <h1 class="u-mb-6">Карта навыков</h1>
 
       <p class="meta" style="margin-bottom:26px;">Порядок задаётся зависимостями, а не номерами модулей. Нажми на открытую тему, чтобы посмотреть, что внутри.</p>
 
@@ -5258,7 +5258,7 @@ function viewTopic(id){
 
       <div class="topic-badge">${stageTitle} · ${n.bonus?'бонус':'модуль № '+n.num}</div>
 
-      <h1 style="margin-bottom:12px;">${n.title}</h1>
+      <h1 class="u-mb-12">${n.title}</h1>
 
       ${tag}
 
@@ -5306,7 +5306,7 @@ function diagIntroHTML(){
 
       <div class="topic-badge">Диагностика</div>
 
-      <h1 style="margin-bottom:12px;">Прежде чем начать</h1>
+      <h1 class="u-mb-12">Прежде чем начать</h1>
 
       <p>${CORE_QUESTIONS.length} вопросов по основам — Python, git, SQL и HTTP, где-то 15–20 минут. Сразу видно правильный ответ и короткое объяснение. В конце можно по желанию пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы, для тех, кто уже что-то знает.</p>
 
@@ -5392,7 +5392,7 @@ function diagOfferHTML(){
 
       <div class="topic-badge">Диагностика · развилка</div>
 
-      <h1 style="margin-bottom:12px;">Основная часть готова</h1>
+      <h1 class="u-mb-12">Основная часть готова</h1>
 
       <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
 
@@ -5440,7 +5440,7 @@ function diagResultsHTML(){
 
       <div class="topic-badge">Диагностика · результат</div>
 
-      <h1 style="margin-bottom:6px;">Готово: ${totalScore} из ${totalQ}</h1>
+      <h1 class="u-mb-6">Готово: ${totalScore} из ${totalQ}</h1>
 
       <p class="meta" style="margin-bottom:18px;">Это не экзамен, а ориентир — вот что можно сделать с каждой веткой.</p>
 
@@ -5524,7 +5524,7 @@ function lessonTheoryHTML(){
 
       <div class="topic-badge">Урок · теория</div>
 
-      <h1 style="margin-bottom:14px;">${l.title}</h1>
+      <h1 class="u-mb-14">${l.title}</h1>
 
       ${l.theory}
 
@@ -5584,7 +5584,7 @@ function lessonCheckHTML(){
 
       <div class="topic-badge">Урок · мини-проверка ${idx+1} из ${checks.length}</div>
 
-      <h2 style="margin-bottom:16px;">${c.q}</h2>
+      <h2 class="u-mb-16">${c.q}</h2>
 
       <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>
 
@@ -5718,7 +5718,7 @@ function lessonDoneHTML(){
 
       <div class="topic-badge">Урок пройден</div>
 
-      <h1 style="margin-bottom:12px;">${ICONS.check} «${l.title}» — готово!</h1>
+      <h1 class="u-mb-12">${ICONS.check} «${l.title}» — готово!</h1>
 
       <p>Теория, мини-проверка, практика и итоговое задание — всё пройдено.</p>
 
@@ -5748,7 +5748,7 @@ function viewSandbox(){
 
     <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide sandbox-aura-shell" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
 
-      <h1 style="margin-bottom:6px;">Песочница</h1>
+      <h1 class="u-mb-6">Песочница</h1>
 
       <p class="meta" style="margin-bottom:18px;">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
 

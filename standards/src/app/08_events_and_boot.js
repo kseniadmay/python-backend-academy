@@ -3537,10 +3537,10 @@ function patchSrsActiveCardInPlace(isDueStream){
 
   backFace.innerHTML =
     buildFlashcardTopBackHTML(curCardKey, curIdx, total, 'data-action="flip-card"', true, showCounter) +
-    `<div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">` +
+    `<div class="fc-card-body u-card-pad-y">` +
     `<div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${qHTML}</div>` +
     `<div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>` +
-    `<div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${aHTML}</div>` +
+    `<div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${aHTML}</div>` +
     `</div>`;
 
   // Фиксируем мгновенный сброс переворота и видимости граней до снятия .srs-instant-reset
@@ -3678,10 +3678,10 @@ function patchPySkillCardInPlace(){
 
   backFace.innerHTML =
     buildFlashcardTopBackHTML(pyCardKey, qPos, qLen, 'data-py-flip-card', true, true, false) +
-    `<div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">` +
+    `<div class="fc-card-body u-card-pad-y">` +
     `<div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${qHTML}</div>` +
     `<div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>` +
-    `<div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${aHTML}</div>` +
+    `<div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${aHTML}</div>` +
     `</div>`;
 
   const cardBeadsEl = document.getElementById('py-card-quanta-beads');
@@ -6540,7 +6540,7 @@ window.advancePySkillFromTask = advancePySkillFromTask;
     if(statsEl){
       const wc = newText.trim().split(/\s+/).length;
       const sec = Math.round((wc / 120) * 60);
-      statsEl.innerHTML = `<span>Слов: <b style="color:var(--ink);">${wc}</b></span> · <span>~<b style="color:var(--ink);">${sec}</b> сек</span>`;
+      statsEl.innerHTML = `<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`;
     }
     render();
     return;
@@ -8780,7 +8780,7 @@ document.addEventListener('input', function(e){
     if(statsEl){
       const wc = e.target.value.trim().length ? e.target.value.trim().split(/\s+/).length : 0;
       const sec = Math.round((wc / 120) * 60);
-      statsEl.innerHTML = `<span>Слов: <b style="color:var(--ink);">${wc}</b></span> · <span>~<b style="color:var(--ink);">${sec}</b> сек</span>`;
+      statsEl.innerHTML = `<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`;
     }
   }
   if(e.target && e.target.id === 'hr-salary-input'){

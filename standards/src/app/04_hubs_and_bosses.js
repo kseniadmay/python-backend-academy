@@ -225,7 +225,7 @@ function viewPythonUnitTest(unitId, trackKey){
 
       <div class="microstep-card">
 
-        <h2 style="margin-bottom:16px;">${formatQuizQuestionPromptHTML(q.q)}</h2>
+        <h2 class="u-mb-16">${formatQuizQuestionPromptHTML(q.q)}</h2>
 
         <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>
 
@@ -1947,7 +1947,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           </div>
           ` : ''}
           <a href="#/srs" class="srs-header-close-btn zen-vector-btn" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="К плану на день" aria-label="К плану на день">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
         ` : (isNotes ? `
           ${!isForcedNote ? `
@@ -1959,19 +1959,19 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           </div>
           
           <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(noteProgress && noteProgress.isFullMode) ? 'is-active' : ''}" data-srs-note-toggle-full style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(noteProgress && noteProgress.isFullMode) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${(noteProgress && noteProgress.isFullMode) ? ((noteProgress && noteProgress.hasFocusTarget) ? 'Вернуться к нужному параграфу' : 'Свернуть в пошаговый режим') : 'Показать весь конспект'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
           </button>
           <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           ` : `
           <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           `}
           ` : `
           <a href="#/cards" class="srs-header-close-btn zen-vector-btn" data-srs-exit-force-note style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="Вернуться к текущей карточке">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
           `}
         ` : `
@@ -1984,7 +1984,7 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           </div>
           ` : ''}
           <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </a>
         `)}
 
@@ -2294,21 +2294,21 @@ function buildFlashcardTopFrontHTML(cardKey, idx, total, rescueAttrName, isRescu
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid ? `
                   <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${escapeHtmlStr(cleanNoteTitle)}" aria-label="Открыть конспект «${escapeHtmlStr(cleanNoteTitle)}»">
-                    <span class="theory-icon" style="line-height:1;display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:middle;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
+                    <span class="theory-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>` : '';
   return `
               <div class="fc-top-row u-flex-between-8">
-                <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <div class="fc-badge-group u-flex-1-min0-8">
                   <span class="srs-card-vopros-chip">Вопрос</span>
                   ${statusHTML}
                 </div>
-                <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   <div class="fc-actions-dock">
                     ${theoryBtnHTML}
                     ${linkedKid ? `<div class="fc-action-divider hide-on-mobile"></div>` : ''}
                     <button type="button" class="fc-top-rescue-btn ${isRescueOpen ? 'is-active' : ''}" ${rescueAttrName}="${safeKey}" title="💡 Зацепка (H)" aria-pressed="${isRescueOpen ? 'true' : 'false'}">
-                      <span class="rescue-icon" style="line-height:1;display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:middle;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg></span>
+                      <span class="rescue-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg></span>
                       <span class="rescue-text hide-on-mobile">Зацепка</span>
                     </button>
                   </div>
@@ -2331,18 +2331,18 @@ function buildFlashcardTopBackHTML(cardKey, idx, total, backBtnAttrs, showEscKbd
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid ? `
                   <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${escapeHtmlStr(cleanNoteTitle)}" aria-label="Открыть конспект «${escapeHtmlStr(cleanNoteTitle)}»">
-                    <span class="theory-icon" style="line-height:1;display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;flex-shrink:0;vertical-align:middle;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
+                    <span class="theory-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>` : '';
-  const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
+  const checkIconSvg = '<svg class="fc-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="u-block-shrink0"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const flipIconSvg = '<svg class="fc-pill-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="u-block-shrink0"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
   return `
               <div class="fc-top-row u-flex-between-8">
-                <div class="fc-badge-group" style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <div class="fc-badge-group u-flex-1-min0-8">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
                   ${statusHTML}
                 </div>
-                <div class="fc-top-actions-cluster" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   ${theoryBtnHTML}
                   ${showCounter ? `<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
                   <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn" ${backBtnAttrs} style="background:transparent;border:none;box-shadow:none;color:var(--ink-soft);font-size:0.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:26px;line-height:1;letter-spacing:0.01em;padding:0 4px;border-radius:6px;box-sizing:border-box;transition:opacity .15s ease, color .15s ease;">${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
@@ -2375,7 +2375,7 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
               Сделайте глубокий вдох и переведите взгляд вдаль. Короткий отдых помогает перевести разобранные 15 карточек в долговременную память.
             </p>
             <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;">
-              <button type="button" data-action="skip-srs-zen-pause" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="width:100%;">Перейти к итогам спринта</button>
+              <button type="button" data-action="skip-srs-zen-pause" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Перейти к итогам спринта</button>
               <button type="button" data-action="start-next-srs-sprint" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;">Следующий спринт без паузы</button>
             </div>
           </div>
@@ -2390,11 +2390,11 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
               Ровный темп микрообучения без перегрузки.
             </p>
             <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
-              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
-              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
             </div>
             <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;">
-              <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="width:100%;">Следующий спринт (15 карточек)</button>
+              <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Следующий спринт (15 карточек)</button>
               <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">К плану на день</a>
             </div>
           </div>
@@ -2638,9 +2638,9 @@ function viewCardsHub(){
 
             <div style="display:flex;gap:10px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;">
 
-              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
 
-              <span class="cocoon-pill u-inline-center-6"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
+              <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
 
             </div>
 
@@ -2650,7 +2650,7 @@ function viewCardsHub(){
 
               <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;">К плану на день</a>
 
-              <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;"><span style="display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px);flex-shrink:0;">🔄</span><span>Повторить ещё раз</span></button>
+              <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;"><span class="u-inline-icon-adj">🔄</span><span>Повторить ещё раз</span></button>
 
             </div>
 
@@ -2717,11 +2717,11 @@ function viewCardsHub(){
 
       }, 'data-hub-goto-card', echelonOpts, unitOpts, deckOpts) : '')}
 
-      <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
+      <div class="cards-hub-content u-w100-700-c">
 
-        <main class="srs-card-stage fc-stage" style="width:100%;max-width:700px;margin:0 auto;padding:0;perspective:1200px;box-sizing:border-box;">
+        <main class="srs-card-stage fc-stage u-w100-700-3d">
 
-          <div class="fc-card demo-card ${isFlipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" style="width:100%;max-width:700px;box-sizing:border-box;">
+          <div class="fc-card demo-card ${isFlipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" class="u-w100-700">
 
             <!-- Лицевая грань: Вопрос (Liquid Obsidian Glass) -->
 
@@ -2741,13 +2741,13 @@ function viewCardsHub(){
 
               ${buildFlashcardTopBackHTML(curKey, freeIdx, freeCards.length, 'data-action="flip-card"', true, false)}
 
-              <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
+              <div class="fc-card-body u-card-pad-y">
 
                 <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -2829,11 +2829,11 @@ function viewCardsHub(){
 
       ${(typeof buildSrsDeckContextBarHTML === 'function' ? buildSrsDeckContextBarHTML(cleanDeckName, qLen, duePos, cardsHubState.dueQueue || [], 'data-hub-goto-due', echelonOpts, unitOpts, deckOpts) : '')}
 
-      <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
+      <div class="cards-hub-content u-w100-700-c">
 
-        <main class="srs-card-stage fc-stage" style="width:100%;max-width:700px;margin:0 auto;padding:0;perspective:1200px;box-sizing:border-box;">
+        <main class="srs-card-stage fc-stage u-w100-700-3d">
 
-          <div class="fc-card demo-card ${cardsHubState.flipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${cardsHubState.flipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" style="width:100%;max-width:700px;box-sizing:border-box;">
+          <div class="fc-card demo-card ${cardsHubState.flipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${cardsHubState.flipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" class="u-w100-700">
 
             
 
@@ -2855,13 +2855,13 @@ function viewCardsHub(){
 
               ${buildFlashcardTopBackHTML(curCardKey, duePos, qLen, 'data-action="flip-card"', true, false)}
 
-              <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
+              <div class="fc-card-body u-card-pad-y">
 
                 <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -3073,11 +3073,11 @@ function viewCardsHub(){
 
       }, 'data-hub-goto-card', echelonOpts, unitOpts, deckOpts) : '')}
 
-      <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
+      <div class="cards-hub-content u-w100-700-c">
 
-        <main class="srs-card-stage fc-stage" style="width:100%;max-width:700px;margin:0 auto;padding:0;perspective:1200px;box-sizing:border-box;">
+        <main class="srs-card-stage fc-stage u-w100-700-3d">
 
-          <div class="fc-card demo-card ${cardsHubState.flipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${cardsHubState.flipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" style="width:100%;max-width:700px;box-sizing:border-box;">
+          <div class="fc-card demo-card ${cardsHubState.flipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${cardsHubState.flipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card" class="u-w100-700">
 
             
 
@@ -3099,13 +3099,13 @@ function viewCardsHub(){
 
               ${buildFlashcardTopBackHTML(curCardKey, cIdx, cards.length, 'data-action="flip-card"', true, false)}
 
-              <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
+              <div class="fc-card-body u-card-pad-y">
 
                 <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
                 <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
 
-                <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                <div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
 
               </div>
 
@@ -4258,7 +4258,7 @@ function viewModuleBoss(trackKey){
 
   let runFeedback = '';
 
-  if(bossViewState.runStatus === 'running') runFeedback = `<div class="test-running-shimmer" style="margin-top:10px;">⚔️ Атака на Босса: прогоняю боевые тесты модуля…</div>`;
+  if(bossViewState.runStatus === 'running') runFeedback = `<div class="test-running-shimmer u-mt-10">⚔️ Атака на Босса: прогоняю боевые тесты модуля…</div>`;
 
   else if(bossViewState.runStatus === 'pass') runFeedback = `<div class="result-box--pass correct-pulse-anim">${ICONS.check} 👑 Босс модуля «${tr.title}» повержен! Все навыки модуля повышены до 100 MP!\n${bossViewState.runOutput||''}</div>`;
 
@@ -4312,7 +4312,7 @@ function viewModuleBoss(trackKey){
 
         ${victoryBannerHTML}
 
-        <h1 style="margin-bottom:10px;">👑 ${boss.title}</h1>
+        <h1 class="u-mb-10">👑 ${boss.title}</h1>
 
         <div class="lesson-theory u-mb-14">${formatTaskRichHTML(boss.desc)}</div>
 

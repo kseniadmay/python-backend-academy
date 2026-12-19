@@ -307,7 +307,7 @@ diagIntroHTML = function(){
 
       </div>
 
-      <h1 style="margin-bottom:10px;">Калибровка приоритетов перед стартом</h1>
+      <h1 class="u-mb-10">Калибровка приоритетов перед стартом</h1>
 
       <p>${CORE_QUESTIONS.length} вопросов по ключевым темам <b>⚡ Техскрининга</b> — Python Core, словари/хеширование, типизация/GIL, Git, базовый SQL/JOIN, HTTP/REST и Big-O. Это не экзамен, а умная калибровка твоего маршрута:</p>
 
@@ -707,7 +707,7 @@ diagResultsHTML = function(){
 
       <div class="topic-badge">Калибровка Матрицы Мастерства выполнена</div>
 
-      <h3 style="margin-bottom:6px;">Зачтено базовое знакомство (50 MP): ${cal.passedSkills.length} · Пробелов в Очереди №1: ${cal.gaps.length}</h3>
+      <h3 class="u-mb-6">Зачтено базовое знакомство (50 MP): ${cal.passedSkills.length} · Пробелов в Очереди №1: ${cal.gaps.length}</h3>
 
       <p class="meta u-mb-10">${cal.gaps.length > 0 ? 'Темы с ошибками или ответом «Не знаю» НЕ зачтены и поставлены в приоритет №1:' : 'Все проверенные навыки скрининга получили базовые 50 MP! Для полного мастерства (100 MP) нужно пройти практику кода и тесты.'}</p>
 
@@ -729,7 +729,7 @@ diagResultsHTML = function(){
 
       </div>
 
-      <h1 style="margin-bottom:6px;">Результат: ${totalScore} из ${totalQ} верно</h1>
+      <h1 class="u-mb-6">Результат: ${totalScore} из ${totalQ} верно</h1>
 
       <p class="meta" style="margin-bottom:18px;">Честная калибровка: зачтены только темы со 100% верными ответами (на базовый уровень 50 MP), а все ошибки вынесены в очередь изучения.</p>
 
@@ -2454,7 +2454,7 @@ function viewPathSerpentine(options){
               <div style="font-size:26px; margin-bottom:8px;">${nMeta.icon}</div>
               <h3 style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px;">Следующий этап: ${escapeHtmlStr(nMeta.title)}</h3>
               <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px; line-height:1.45;">После завершения «${escapeHtmlStr(curTitle)}» переходите к Эшелону ${nMeta.tier}.</p>
-              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" data-select-echelon="${nMeta.id}" style="width:100%;">
+              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" data-select-echelon="${nMeta.id}" class="u-w100">
                 Перейти к Эшелону ${nMeta.tier} · ${escapeHtmlStr(nMeta.shortTitle)}
               </button>
             </div>`;
@@ -2464,7 +2464,7 @@ function viewPathSerpentine(options){
               <div style="font-size:26px; margin-bottom:8px;">🏆</div>
               <h3 style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px;">Финальный рубеж подготовки</h3>
               <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px; line-height:1.45;">Проверьте готовность в симуляторе технического собеседования.</p>
-              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" onclick="location.hash='#/mock';" style="width:100%;">
+              <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" onclick="location.hash='#/mock';" class="u-w100">
                 Открыть симулятор собеседования
               </button>
             </div>`;
@@ -3027,7 +3027,7 @@ viewOldStagesMap = function(){
 
   const modeSwitcherHTML = `
 
-    <div class="subtabs subtabs--compact" style="margin-bottom:16px;">
+    <div class="subtabs subtabs--compact u-mb-16">
 
       <button class="subtab ${mode==='path'?'active':''}" data-map-mode="path">🏔 Путь курса (Serpentine)</button>
 
@@ -3053,7 +3053,7 @@ viewOldStagesMap = function(){
 
     <div class="container">
 
-      <h1 style="margin-bottom:6px;">Карта навыков: Матрица компетенций и Эшелоны собеседования</h1>
+      <h1 class="u-mb-6">Карта навыков: Матрица компетенций и Эшелоны собеседования</h1>
 
       <p class="meta u-mb-14">Единая архитектура: 4 сквозных эшелона приоритета (от 100% обязательного тех-скрининга до архитектурного резерва) синхронизированы с 18 узлами дерева навыков и 45 уроками в 7 модулях.</p>
 
@@ -3459,7 +3459,7 @@ lessonTheoryHTML = function(){
 
       <div class="sprint-finish-orb">👑</div>
 
-      <h3 style="margin-bottom:6px;">Минус 1 тема до скрининга!</h3>
+      <h3 class="u-mb-6">Минус 1 тема до скрининга!</h3>
 
       <div class="daily-activity-strip">
 
@@ -3579,7 +3579,7 @@ lessonTheoryHTML = function(){
 
     : `<div class="card interactive-step-card" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between;min-height:280px;">
 
-        <div style="flex:1;">${feedHTML}</div>
+        <div class="u-flex-1">${feedHTML}</div>
 
         ${primaryLessonActionHTML}
 
@@ -3797,7 +3797,7 @@ lessonCheckHTML = function(){
 
     questionBodyHTML = `
 
-      <h2 style="margin-bottom:16px;">${formatRichInlineText(c.q)}</h2>
+      <h2 class="u-mb-16">${formatRichInlineText(c.q)}</h2>
 
       <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>`;
 
@@ -7949,21 +7949,21 @@ function openSettingsModal(){
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;margin-top:10px;">
 
-          <a href="#/" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">🏠 Дашборд</a>
+          <a href="#/" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🏠 Дашборд</a>
 
-          <a href="#/path" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">🗺️ Путь</a>
+          <a href="#/path" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🗺️ Путь</a>
 
-          <a href="#/map" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">📚 Карта модулей</a>
+          <a href="#/map" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">📚 Карта модулей</a>
 
-          <a href="#/practice" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">💻 Практика IDE</a>
+          <a href="#/practice" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">💻 Практика IDE</a>
 
-          <a href="#/cards" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">🃏 Карточки</a>
+          <a href="#/cards" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🃏 Карточки</a>
 
-          <a href="#/mock" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">💼 Собеседование</a>
+          <a href="#/mock" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">💼 Собеседование</a>
 
-          <a href="#/docs" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">📖 Справочник</a>
+          <a href="#/docs" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">📖 Справочник</a>
 
-          <a href="#/sandbox" class="btn btn-ghost" onclick="closeSettingsModal();" style="text-decoration:none;justify-content:flex-start;font-size:0.82rem;padding:9px 12px;border-radius:12px;">🧪 Песочница</a>
+          <a href="#/sandbox" class="btn btn-ghost" onclick="closeSettingsModal();" class="u-nav-chip-link">🧪 Песочница</a>
 
         </div>
 
@@ -8154,7 +8154,7 @@ function openSettingsModal(){
           <!-- Информационный статус-плашка -->
           <div id="settings-cutoff-status-info" style="margin-top:4px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);font-size:0.76rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
             <span style="color:var(--ink-muted);">
-              🗓 Учебный день: <strong style="color:var(--ink);">${formatEffectiveDateHuman()}</strong>
+              🗓 Учебный день: <strong class="u-ink">${formatEffectiveDateHuman()}</strong>
             </span>
             <span style="color:var(--emerald);font-weight:700;">
               ⏳ До смены дня: ${formatTimeUntilCutoff(cutoff)}
@@ -8356,7 +8356,7 @@ function updateCutoffInSettingsModal(h, updateSlider){
   if(statusEl){
     statusEl.innerHTML = `
       <span style="color:var(--ink-muted);">
-        🗓 Учебный день: <strong style="color:var(--ink);">${formatEffectiveDateHuman()}</strong>
+        🗓 Учебный день: <strong class="u-ink">${formatEffectiveDateHuman()}</strong>
       </span>
       <span style="color:var(--emerald);font-weight:700;">
         ⏳ До смены дня: ${formatTimeUntilCutoff(hour)}
@@ -8423,7 +8423,7 @@ function openStreakModal(){
       </div>
 
       <div style="margin-bottom:20px;font-size:0.75rem;color:var(--ink-muted);display:flex;align-items:center;justify-content:center;gap:6px;">
-        <span>🌙 Окончание суток: <strong style="color:var(--ink);">${String((typeof getDayCutoffHour === 'function') ? getDayCutoffHour() : 4).padStart(2,'0')}:00</strong></span>
+        <span>🌙 Окончание суток: <strong class="u-ink">${String((typeof getDayCutoffHour === 'function') ? getDayCutoffHour() : 4).padStart(2,'0')}:00</strong></span>
         <span>·</span>
         <button type="button" data-open-settings-from-streak style="background:none;border:none;padding:0;color:#f59e0b;font-weight:700;font-size:0.75rem;cursor:pointer;text-decoration:underline;">
           настроить
@@ -9266,7 +9266,7 @@ function openHandoverModal(){
 
       </div>
 
-      <h3 style="margin-bottom:6px;">Экспорт / Импорт прогресса (JSON · безопасное слияние без потери данных)</h3>
+      <h3 class="u-mb-6">Экспорт / Импорт прогресса (JSON · безопасное слияние без потери данных)</h3>
 
       <textarea id="handover-json-box" class="code-editor" style="min-height:80px;font-size:.78rem;">${escapeHtmlStr(jsonStr)}</textarea>
 
@@ -9964,7 +9964,7 @@ viewSandbox = function(){
 
     <div class="container">
 
-      <h1 style="margin-bottom:6px;">Песочница</h1>
+      <h1 class="u-mb-6">Песочница</h1>
 
       <p class="meta" style="margin-bottom:18px;">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
 

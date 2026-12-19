@@ -1490,7 +1490,7 @@ function buildCanonicalIdeDockHTML(opts){
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
         ${passedTopHTML}
         <div class="ti-ide-dock" ${!nextBtnHTML ? 'style="grid-template-columns:1fr;"' : ''}>
-          <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${runAttr} style="flex:1;">
+          <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${runAttr} class="u-flex-1">
             <span>${isRunning ? 'Проверяю...' : 'Проверить снова'}</span>
           </button>
           ${nextBtnHTML}
@@ -2417,9 +2417,9 @@ function viewPythonSkill(sid){
         : '';
 
       bodyHTML = `
-        <div class="cards-hub-content" style="width:100%;max-width:700px;margin:0 auto;box-sizing:border-box;">
+        <div class="cards-hub-content u-w100-700-c">
           <!-- Уровень 3: Интерактивная карточка (Лицо: Чистый вопрос / Оборот: Чистый ответ) -->
-          <main class="srs-card-stage fc-stage" style="width:100%;max-width:700px;margin:0 auto;padding:0;perspective:1200px;box-sizing:border-box;">
+          <main class="srs-card-stage fc-stage u-w100-700-3d">
             <div class="fc-card demo-card ${pySkillViewState.cardFlipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${pySkillViewState.cardFlipped ? 'true' : 'false'}" data-py-flip-card style="width:100%;max-width:700px;box-sizing:border-box;cursor:pointer;">
               
               <!-- Лицевая грань: Вопрос (Liquid Obsidian Glass) -->
@@ -2433,10 +2433,10 @@ function viewPythonSkill(sid){
               <div class="card-face card-back fc-card-back">
                 ${buildFlashcardTopBackHTML(pyCardKey, qPos, qLen, 'data-py-flip-card', true, true, false)}
 
-                <div class="fc-card-body" style="margin:auto 0;padding:12px 0;width:100%;">
+                <div class="fc-card-body u-card-pad-y">
                   <div class="fc-q-sub" style="font-size:0.88rem;font-weight:600;line-height:1.4;color:${isLightThemeActive() ? '#5b21b6' : '#a7f3d0'};opacity:${isLightThemeActive() ? '1' : '0.85'};margin-bottom:6px;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
                   <div class="fc-divider" style="height:1px;background:linear-gradient(90deg, transparent, ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(52,211,153,0.30)'}, transparent);margin:6px 0 10px;"></div>
-                  <div class="fc-a-mastery" id="srs-card-answer" style="font-size:1.06rem;line-height:1.6;color:var(--ink);font-weight:500;">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
+                  <div class="fc-a-mastery" id="srs-card-answer" class="u-prompt-body">${typeof formatCardAnswerHTML === 'function' ? formatCardAnswerHTML(curCard.a) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.a) : curCard.a)}</div>
                 </div>
               </div>
 
@@ -2507,7 +2507,7 @@ function viewPythonSkill(sid){
         const dTitle = (st.title || ('Шаг ' + (i+1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
         const dTitleHtml = (typeof formatRichInlineText === 'function') ? formatRichInlineText(dTitle) : escapeHtmlStr(dTitle);
         const dBodyHtml = (typeof decorateCodeBlocksWithRunBtn === 'function') ? decorateCodeBlocksWithRunBtn(st.html || '') : (st.html || '');
-        return `<div style="margin-bottom:14px;">
+        return `<div class="u-mb-14">
           <h4 style="font-size:0.95rem;font-weight:700;color:var(--ink-soft, #cbd5e1);margin:0 0 6px;">${dTitleHtml}</h4>
           <div>${dBodyHtml}</div>
         </div>`;
