@@ -301,6 +301,13 @@
         "noteId": "К-003",
         "noteStepIndex": 1,
         "rescueTerm": "-1"
+      },
+      {
+        "q": "Чем отличаются <code>reversed(lst)</code> и <code>lst[::-1]</code> для большого списка?",
+        "a": "<code>lst[::-1]</code> сразу выделяет память <code>O(N)</code> и создаёт новую перевёрнутую копию списка. <code>reversed(lst)</code> возвращает ленивый итератор за <code>O(1)</code> памяти, идеально подходящий для простого обхода с конца в цикле <code>for</code>.",
+        "noteId": "К-003",
+        "noteStepIndex": 1,
+        "rescueTerm": "[::-1] = копия O(N) RAM; reversed = ленивый O(1)"
       }
     ]
   },
@@ -3385,6 +3392,13 @@
         "noteId": "К-026",
         "noteStepIndex": 2,
         "rescueTerm": "isinstance = объект; issubclass = класс; bool наследник int"
+      },
+      {
+        "q": "Чем отличается <code>isinstance(obj, Base)</code> от сравнения <code>type(obj) == Base</code>?",
+        "a": "<code>type(obj) == Base</code> проверяет только точное совпадение класса и возвращает <code>False</code> для наследников (ломает полиморфизм). <code>isinstance(obj, Base)</code> учитывает наследование, виртуальные подклассы <code>ABC</code> и принимает кортеж классов.",
+        "noteId": "К-026",
+        "noteStepIndex": 1,
+        "rescueTerm": "type == строго класс; isinstance учитывает наследование"
       }
     ]
   },
@@ -3846,7 +3860,7 @@
       },
       {
         "q": "К какому уровню LEGB относится переменная, объявленная на уровне модуля?",
-        "a": "Global (G).",
+        "a": "Global (G) – область уровня модуля (файла) в правиле <code>LEGB</code>. Чтение из функции работает сразу, а для перепривязки нужно явное <code>global</code>.",
         "noteId": "К-017",
         "noteStepIndex": 0,
         "rescueTerm": "Global (G)"
@@ -3915,7 +3929,7 @@
     "cards": [
       {
         "q": "Что выведет <code>square(5)</code> при <code>square = partial(power, exp=2)</code> для <code>power(base, exp): return base ** exp</code>?",
-        "a": "<code>25</code> (вызов <code>power(5, exp=2)</code>).",
+        "a": "<code>25</code> (вызов <code>power(5, exp=2)</code>): <code>functools.partial</code> фиксирует часть аргументов и возвращает новую функцию с упрощённой сигнатурой.",
         "noteId": "К-019",
         "noteStepIndex": 1,
         "rescueTerm": "25"
@@ -4180,7 +4194,7 @@
       },
       {
         "q": "Какую инструкцию в Python необходимо использовать внутри функции, чтобы переменная ссылалась на глобальную область видимости?",
-        "a": "<code>global</code>.",
+        "a": "<code>global</code> – разрешает перепривязать имя из области модуля внутри функции (иначе присваивание создаст локальную переменную).",
         "noteId": "К-017",
         "noteStepIndex": 2,
         "rescueTerm": "global"
@@ -4235,7 +4249,7 @@
       },
       {
         "q": "Чему равно <code>__name__</code> при прямом запуске?",
-        "a": "<code>'__main__'</code>.",
+        "a": "<code>'__main__'</code>: при импорте модуля <code>__name__</code> равен имени файла/модуля, поэтому защита <code>if __name__ == '__main__':</code> не запускает код при импорте.",
         "noteId": "К-021",
         "noteStepIndex": 0,
         "rescueTerm": "'__main__'"
@@ -4366,7 +4380,7 @@
       },
       {
         "q": "Что происходит в <code>__next__()</code>, когда элементы закончились?",
-        "a": "Выбрасывается <code>StopIteration</code>.",
+        "a": "Выбрасывается <code>StopIteration</code> – стандартный сигнал протокола итерации, который цикл <code>for</code> перехватывает автоматически и завершает обход.",
         "noteId": "К-022",
         "noteStepIndex": 2,
         "rescueTerm": "StopIteration"
@@ -4470,7 +4484,7 @@
     "cards": [
       {
         "q": "Сколько раз вызывается функция <code>iter()</code> перед началом цикла <code>for x in my_list</code>?",
-        "a": "Один раз.",
+        "a": "Один раз в самом начале цикла <code>for</code> для получения итератора; затем на каждой итерации вызывается <code>next()</code> до <code>StopIteration</code>.",
         "noteId": "К-022",
         "noteStepIndex": 1,
         "rescueTerm": "Один раз"
@@ -4608,7 +4622,7 @@
     "cards": [
       {
         "q": "Что происходит, когда генераторная функция завершает выполнение и в ней больше нет выражений <code>yield</code>?",
-        "a": "Выбрасывается <code>StopIteration</code>.",
+        "a": "Выбрасывается <code>StopIteration</code> (а если в генераторе был <code>return val</code>, значение попадает в атрибут <code>exc.value</code>).",
         "noteId": "К-023",
         "noteStepIndex": 6,
         "rescueTerm": "StopIteration"
@@ -4852,7 +4866,7 @@
       },
       {
         "q": "В какой момент вызывается <code>__enter__</code>?",
-        "a": "При входе в блок <code>with</code>.",
+        "a": "При входе в блок <code>with</code>; возвращённое из <code>__enter__</code> значение связывается с переменной после ключевого слова <code>as</code>.",
         "noteId": "К-024",
         "noteStepIndex": 1,
         "rescueTerm": "При входе в блок with"
@@ -4912,6 +4926,13 @@
         "rescueTerm": "True подавляет ошибку, нужен try/finally",
         "noteId": "К-024",
         "noteStepIndex": 1
+      },
+      {
+        "q": "В чём разница между <code>__enter__</code> и <code>__exit__</code> в контекстном менеджере и что означает <code>return True</code> из <code>__exit__</code>?",
+        "a": "<code>__enter__</code> выполняет подготовку и возвращает ресурс для переменной после <code>as</code>. <code>__exit__(exc_type, exc, tb)</code> всегда вызывается при выходе (даже при исключении) для очистки; возврат <code>True</code> <strong>подавляет</strong> исключение, а <code>False/None</code> пропускает его дальше.",
+        "noteId": "К-039",
+        "noteStepIndex": 0,
+        "rescueTerm": "enter = вход/ресурс; exit = очистка; True = подавить ошибку"
       }
     ]
   },
@@ -4949,7 +4970,7 @@
       },
       {
         "q": "Как преобразовать <code>range(5)</code> в список?",
-        "a": "<code>list(range(5))</code>.",
+        "a": "<code>list(range(5))</code> – материализует ленивый объект <code>range</code> (который хранит лишь <code>start/stop/step</code> за <code>O(1)</code> памяти) в список.",
         "noteId": "К-022",
         "noteStepIndex": 4,
         "rescueTerm": "list(range(5))"
@@ -5039,7 +5060,7 @@
       },
       {
         "q": "Какую встроенную функцию Python используют для проверки, является ли объект экземпляром класса или его подкласса?",
-        "a": "<code>isinstance(obj, cls)</code>.",
+        "a": "<code>isinstance(obj, cls)</code> – проверяет принадлежность экземпляра классу с учётом наследования и виртуальных подклассов <code>ABC</code>.",
         "noteId": "К-026",
         "noteStepIndex": 1,
         "rescueTerm": "isinstance(obj, cls)"
@@ -5171,7 +5192,7 @@
       },
       {
         "q": "Каким по счёту аргументом Python передаёт экземпляр в метод?",
-        "a": "Первым.",
+        "a": "Первым аргументом (по соглашению его называют <code>self</code>) Python автоматически подставляет ссылку на сам экземпляр объекта при вызове метода.",
         "noteId": "К-025",
         "noteStepIndex": 2,
         "rescueTerm": "Первым"
@@ -5275,7 +5296,7 @@
       },
       {
         "q": "Какой первый аргумент принимает <code>__new__</code>?",
-        "a": "<code>cls</code> — ссылка на сам класс.",
+        "a": "<code>cls</code> – ссылка на сам класс: <code>__new__</code> создаёт и возвращает экземпляр, а затем Python передаёт его в <code>__init__</code>.",
         "noteId": "К-027",
         "noteStepIndex": 1,
         "rescueTerm": "cls"
@@ -5398,6 +5419,13 @@
         "rescueTerm": "__init__ зовётся только для экземпляра cls",
         "noteId": "К-027",
         "noteStepIndex": 2
+      },
+      {
+        "q": "В чём разница между <code>__new__</code> и <code>__init__</code> в Python?",
+        "a": "<code>__new__(cls, ...)</code> – конструктор, который <strong>создаёт</strong> и возвращает новый экземпляр (используется для неизменяемых типов вроде <code>tuple</code>/<code>str</code> и паттерна Singleton). <code>__init__(self, ...)</code> – инициализатор, который лишь заполняет атрибуты уже созданного объекта и ничего не возвращает.",
+        "noteId": "К-029",
+        "noteStepIndex": 0,
+        "rescueTerm": "new = создаёт объект; init = заполняет поля"
       }
     ]
   },
@@ -5428,7 +5456,7 @@
       },
       {
         "q": "Как называется изменение метода родителя в дочернем классе?",
-        "a": "Переопределение (override).",
+        "a": "Переопределение (override): дочерний класс заменяет реализацию родительского метода, а для вызова оригинала используют <code>super()</code>.",
         "noteId": "К-037",
         "noteStepIndex": 0,
         "rescueTerm": "Переопределение (override)"
@@ -5553,7 +5581,7 @@
       },
       {
         "q": "Что передаётся аргументом в <code>__add__(self, b)</code>?",
-        "a": "Правый операнд <code>b</code>.",
+        "a": "Правый операнд <code>b</code> в выражении <code>a + b</code>; если тип <code>a</code> не умеет складываться с <code>b</code>, он возвращает <code>NotImplemented</code>, и Python пробует <code>b.__radd__(a)</code>.",
         "noteId": "К-029",
         "noteStepIndex": 1,
         "rescueTerm": "Правый операнд b"
