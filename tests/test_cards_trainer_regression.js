@@ -155,7 +155,7 @@ function testNoDuplicateCheatSheetInCompletedHub(){
 function testMobileSelectEllipsisNoOverflow(){
   assert(
     academyHtml.includes('.cards-hub-subfilters select{') &&
-    academyHtml.includes('min-width:0 !important;width:100% !important;box-sizing:border-box !important;'),
+    academyHtml.includes('min-width:0;width:100%;box-sizing:border-box;'),
     'Defect 10: .cards-hub-subfilters select must have min-width:0 and width:100% to prevent overflow on mobile'
   );
 }
@@ -248,13 +248,13 @@ function testDailyDueMobileCardFitsScreen(){
     'Defect 16: .fc-stage must not have redundant 92px bottom padding that pushes mobile buttons off screen'
   );
   assert(
-    academyHtml.includes('.fc-stage{margin:4px 0 !important;padding-bottom:0 !important;}'),
+    academyHtml.includes('.fc-stage{margin:4px 0;padding-bottom:0;}'),
     'Defect 16: .fc-stage must reset padding-bottom to 0 on mobile'
   );
   assert(
-    academyHtml.includes('min-height:240px !important;') &&
-    academyHtml.includes('overflow:visible !important;') &&
-    academyHtml.includes('max-width:100% !important;'),
+    academyHtml.includes('min-height:240px;') &&
+    academyHtml.includes('overflow:visible;') &&
+    academyHtml.includes('max-width:100%;'),
     'Defect 16: mobile .fc-card must enforce Zero-Jitter 240px min-height, full width, and visible overflow'
   );
 }
@@ -273,8 +273,8 @@ function testDailyDueSlidingWindowNoHorizontalOverflow(){
   );
   // 2. Проверяем flex-shrink и overflow для .fc-stories-bar и сегментов
   assert(
-    academyHtml.includes('.fc-stories-bar{gap:2px !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;overflow:hidden !important;}') &&
-    academyHtml.includes('.fc-story-seg{flex:1 1 0 !important;min-width:0 !important;box-sizing:border-box !important;}'),
+    academyHtml.includes('.fc-stories-bar{gap:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;}') &&
+    academyHtml.includes('.fc-story-seg{flex:1 1 0;min-width:0;box-sizing:border-box;}'),
     'Defect 17: .fc-stories-bar and .fc-story-seg must have overflow:hidden and flex:1 1 0 with min-width:0 on mobile'
   );
   // 3. Проверяем кнопку «Показать ответ» (#btn-show-answer) и защиту .btn-sprint-cta от переполнения

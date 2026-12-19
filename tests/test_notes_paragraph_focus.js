@@ -391,7 +391,7 @@ for(const fid of Object.keys(cardsJson)){
 }
 assert(rescueCount >= 5990, `Ожидалось >= 5990 карточек с явным rescueTerm, найдено ${rescueCount}`);
 const sampleRescueHtml = vm.runInContext(`
-  window.__rescueMaskRevealed = { 'Ф-009:31': true };
+  if (typeof uiSession !== 'undefined') uiSession.rescueMaskRevealed = { 'Ф-009:31': true };
   buildActiveRescueScaffoldHTML(ALL_DECKS_COMBINED['Ф-009'].cards[31].a, ALL_DECKS_COMBINED['Ф-009'].cards[31].q, 'Ф-009:31');
 `, ctx);
 assert(sampleRescueHtml.includes('✓ ' + cardsJson['Ф-009'].cards[31].rescueTerm), 'Active Rescue обязан использовать явный card.rescueTerm');
