@@ -1696,6 +1696,14 @@
         "rescueTerm": "Counter и most_common(k)",
         "noteId": "К-008",
         "noteStepIndex": 4
+      },
+      {
+        "q": "Почему для очереди выгоднее <code>deque.appendleft()/popleft()</code>, чем <code>list.insert(0, x)/pop(0)</code>?",
+        "a": "<code>list</code> – динамический массив указателей, поэтому вставка и удаление в начале сдвигают все остальные элементы за <em>O(n)</em>. <code>collections.deque</code> реализован как двусвязный список блоков фиксированного размера, поэтому операции с обоих концов выполняются за <em>O(1)</em>.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "list[0] = сдвиг O(N); deque слева = O(1)",
+        "noteId": "К-007",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -5734,7 +5742,7 @@
       },
       {
         "q": "Как называется механизм, когда Python использует <code>__repr__</code> при отсутствии <code>__str__</code>?",
-        "a": "Механизм отката (<code>fallback</code>).",
+        "a": "Механизм отката (<code>fallback</code>): <code>str(obj)</code> и <code>print(obj)</code> вызывают <code>__repr__</code>, если <code>__str__</code> не переопределён.",
         "noteId": "К-028",
         "noteStepIndex": 4,
         "rescueTerm": "Механизм отката ( fallback )"
@@ -5845,7 +5853,7 @@
       },
       {
         "q": "Какой из четырёх принципов ООП реализуется через <code>ABC</code>?",
-        "a": "Абстракция.",
+        "a": "Абстракция: <code>ABC</code> и <code>@abstractmethod</code> задают обязательный контракт интерфейса и не дают создать экземпляр класса без реализации методов.",
         "noteId": "К-031",
         "noteStepIndex": 0,
         "rescueTerm": "Абстракция"
@@ -6150,7 +6158,7 @@
       },
       {
         "q": "Какие обязательные аргументы получает <code>@staticmethod</code>?",
-        "a": "Никаких; ни <code>self</code>, ни <code>cls</code>.",
+        "a": "Никаких – ни <code>self</code>, ни <code>cls</code>: метод ведёт себя как обычная функция, логически сгруппированная внутри пространства имён класса.",
         "noteId": "К-034",
         "noteStepIndex": 2,
         "rescueTerm": "Никаких; ни self , ни cls"
@@ -6175,6 +6183,14 @@
         "noteId": "К-034",
         "noteStepIndex": 3,
         "rescueTerm": "атрибут защищённый (внутренний)"
+      },
+      {
+        "q": "В чём отличие <code>@staticmethod</code> от <code>@classmethod</code> в Python?",
+        "a": "<code>@staticmethod</code> не получает ни <code>self</code>, ни <code>cls</code> – это обычная функция в пространстве имён класса. <code>@classmethod</code> получает сам класс <code>cls</code> и нужен для альтернативных конструкторов/фабрик, корректно работающих с наследованием (<code>SubClass.from_str(...)</code> вернёт именно <code>SubClass</code>).",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "staticmethod = без self/cls; classmethod = получает cls (фабрики)",
+        "noteId": "К-034",
+        "noteStepIndex": 1
       }
     ]
   },
@@ -6191,7 +6207,7 @@
       },
       {
         "q": "Как называется возможность наследоваться от нескольких классов одновременно?",
-        "a": "Множественное наследование.",
+        "a": "Множественное наследование: класс может иметь несколько родителей, а порядок разрешения методов определяется алгоритмом C3 (MRO).",
         "noteId": "К-033",
         "noteStepIndex": 0,
         "rescueTerm": "Множественное наследование"
@@ -6288,7 +6304,7 @@
       },
       {
         "q": "Через какой атрибут класса можно получить цепочку MRO (Method Resolution Order)?",
-        "a": "<code>ClassName.__mro__</code>.",
+        "a": "<code>ClassName.__mro__</code> (возвращает кортеж классов) или метод <code>ClassName.mro()</code> (возвращает список).",
         "noteId": "К-036",
         "noteStepIndex": 1,
         "rescueTerm": "ClassName.__mro__"
@@ -6490,7 +6506,7 @@
       },
       {
         "q": "Что вернёт <code>type(MyClass)</code> без явного метакласса?",
-        "a": "<code>&lt;class 'type'&gt;</code>.",
+        "a": "<code>&lt;class 'type'&gt;</code> – встроенный метакласс по умолчанию, который создаёт все обычные классы в Python.",
         "noteId": "К-038",
         "noteStepIndex": 0,
         "rescueTerm": "<class 'type'>"
@@ -6601,7 +6617,7 @@
       },
       {
         "q": "Как выглядит современный синтаксис <code>super()</code> в Python 3 при вызове родительского конструктора?",
-        "a": "<code>super().__init__(args)</code>.",
+        "a": "<code>super().__init__(args)</code> – вызывает следующий класс по цепочке MRO без явного указания имени текущего класса и <code>self</code>.",
         "noteId": "К-037",
         "noteStepIndex": 3,
         "rescueTerm": "super().__init__(args)"
@@ -6864,7 +6880,7 @@
       },
       {
         "q": "Какой PEP ввёл аннотации типов?",
-        "a": "PEP 484.",
+        "a": "PEP 484 – стандарт синтаксиса аннотаций типов (не проверяются в рантайме, используются mypy, pyright и IDE).",
         "noteId": "К-040",
         "noteStepIndex": 0,
         "rescueTerm": "PEP 484"
@@ -6968,7 +6984,7 @@
       },
       {
         "q": "Как выглядит стандартная аннотация типов для словаря <code>dict</code> со строковыми ключами и целочисленными значениями в Python 3.9+?",
-        "a": "<code>dict[str, int]</code>.",
+        "a": "<code>dict[str, int]</code> – встроенный дженерик PEP 585 (в Python 3.8 и ниже требовался <code>typing.Dict[str, int]</code>).",
         "noteId": "К-040",
         "noteStepIndex": 2,
         "rescueTerm": "dict[str, int]"
@@ -7267,7 +7283,7 @@
       },
       {
         "q": "Что означает «статический» в статических анализаторах?",
-        "a": "Анализ кода без его запуска.",
+        "a": "Анализ кода без его запуска: линтеры и тайпчекеры разбирают AST и выявляют ошибки типов, стиля и потенциальные баги до рантайма.",
         "noteId": "К-040",
         "noteStepIndex": 4,
         "rescueTerm": "без его запуска"
@@ -7378,7 +7394,7 @@
       },
       {
         "q": "Какое значение получит <code>status</code> при <code>age = 20</code> в тернарном выражении <code>status = 'adult' if age &gt;= 18 else 'minor'</code>?",
-        "a": "<code>'adult'</code>.",
+        "a": "<code>'adult'</code>: так как условие <code>age &gt;= 18</code> истинно при <code>age = 20</code>, возвращается выражение слева от <code>if</code>.",
         "noteId": "К-041",
         "noteStepIndex": 6,
         "rescueTerm": "'adult'"
@@ -7524,7 +7540,7 @@
       },
       {
         "q": "Как запустить <code>pydocstyle</code>?",
-        "a": "<code>pydocstyle myapp/</code>.",
+        "a": "<code>pydocstyle myapp/</code> – проверяет соответствие docstrings стилям PEP 257 (или NumPy/Google через флаги).",
         "noteId": "К-043",
         "noteStepIndex": 4,
         "rescueTerm": "pydocstyle myapp/"
@@ -7677,7 +7693,7 @@
       },
       {
         "q": "Как получить <code>docstring</code> функции <code>sum</code> напрямую?",
-        "a": "<code>sum.__doc__</code>.",
+        "a": "<code>sum.__doc__</code> – атрибут хранит строку документации объекта, которую также выводит <code>help(sum)</code>.",
         "noteId": "К-043",
         "noteStepIndex": 0,
         "rescueTerm": "sum.__doc__"
@@ -37480,6 +37496,14 @@
         "rescueTerm": "acks_late=True = at-least-once + идемпотентность",
         "noteId": "К-215",
         "noteStepIndex": 3
+      },
+      {
+        "q": "В чём преимущество <code>create_autospec(Obj)</code> перед обычным <code>MagicMock()</code>?",
+        "a": "<code>MagicMock()</code> молча принимает любой атрибут и любое число аргументов, поэтому при изменении реального API тест остаётся ложно-зелёным. <code>create_autospec(Obj)</code> копирует реальную сигнатуру методов и сразу падает с <code>TypeError</code>/<code>AttributeError</code> при опечатке или неверных аргументах.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "MagicMock глотает всё; autospec проверяет сигнатуру",
+        "noteId": "К-207",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -43351,6 +43375,14 @@
         "noteId": "К-229",
         "noteStepIndex": 1,
         "rescueTerm": "VACUUM FULL лочит SELECT, transaction mode без cache"
+      },
+      {
+        "q": "Когда выбирать оптимистическую блокировку (<code>version</code>), а когда пессимистическую (<code>SELECT ... FOR UPDATE</code>)?",
+        "a": "<code>SELECT ... FOR UPDATE</code> блокирует строку сразу до конца транзакции – надёжно при высокой конкуренции за одну строку, но снижает пропускную способность и грозит deadlock. Оптимистическая блокировка (<code>WHERE version = :v</code>) не держит локи и ловит конфликт при записи (<code>rowcount == 0</code> → <code>409 Conflict</code>) – лучше при редких конфликтах.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "FOR UPDATE = блок заранее; version = проверка при записи (409)",
+        "noteId": "К-139",
+        "noteStepIndex": 4
       }
     ]
   },
