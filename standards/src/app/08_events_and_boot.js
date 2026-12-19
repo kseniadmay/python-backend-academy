@@ -10800,7 +10800,7 @@ if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
       window.openFinaleLockedModal(p[0], p[1], p[2]);
     }
   });
-  document.addEventListener('pointerenter', function(e) {
+  function _handleHeatPreview(e) {
     const t = e.target && e.target.closest ? e.target.closest('[data-ui-heat-title]') : null;
     if (!t || typeof window.previewMatrixHeatTile !== 'function') return;
     window.previewMatrixHeatTile(
@@ -10808,6 +10808,8 @@ if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
       t.getAttribute('data-ui-heat-dom') || '',
       Number(t.getAttribute('data-ui-heat-pct') || 0)
     );
-  }, true);
+  }
+  document.addEventListener('pointerenter', _handleHeatPreview, true);
+  document.addEventListener('focusin', _handleHeatPreview, true);
 
 })();

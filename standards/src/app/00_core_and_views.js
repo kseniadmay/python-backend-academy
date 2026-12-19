@@ -4807,7 +4807,7 @@ function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey){
     const href = getMatrixSkillHref(s);
     const titleEsc = escapeHtmlStr(cleanTitle);
     const domEsc = escapeHtmlStr(domTitle);
-    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" data-ui-heat-title="${titleEsc}" data-ui-heat-dom="${domEsc}" data-ui-heat-pct="${mp}" onfocus="window.previewMatrixHeatTile('${titleEsc.replace(/'/g, '&#39;')}', '${domEsc.replace(/'/g, '&#39;')}', ${mp})"></a>`;
+    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" data-ui-heat-title="${titleEsc}" data-ui-heat-dom="${domEsc}" data-ui-heat-pct="${mp}"></a>`;
   };
 
   const list = (kmHeatMode === 'all') ? allSkills : (activeGroupSkills || allSkills);
