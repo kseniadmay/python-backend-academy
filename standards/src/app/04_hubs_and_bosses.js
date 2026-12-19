@@ -2170,7 +2170,7 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
       </div>
 
-      <div style="display:none;">
+      <div class="u-hidden">
 
         ${echelonOpts ? `<select id="cards-echelon-filter">${echelonOpts}</select>` : ''}
 

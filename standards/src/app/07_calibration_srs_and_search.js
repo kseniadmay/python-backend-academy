@@ -1375,9 +1375,9 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
 
     <aside class="coddy-right-rail path-right-rail" aria-label="Панель фокуса и прогресса">
 
-      <span style="display:none;" aria-hidden="true">${echUnits.length} тем</span>
+      <span class="u-hidden" aria-hidden="true">${echUnits.length} тем</span>
 
-      <span style="display:none;" aria-hidden="true">✨ Первые 5 карточек откроются сразу после сдачи Урока 1.</span>
+      <span class="u-hidden" aria-hidden="true">✨ Первые 5 карточек откроются сразу после сдачи Урока 1.</span>
 
       <!-- Hidden SVG Gradients for glowing vector badges -->
 
@@ -1662,7 +1662,7 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
 
       </div>
 
-      <div style="display:none;" aria-hidden="true"><span>Набрано: <strong>${dailyXp} XP</strong></span></div>
+      <div class="u-hidden" aria-hidden="true"><span>Набрано: <strong>${dailyXp} XP</strong></span></div>
 
     </aside>`;
 
@@ -2092,8 +2092,8 @@ function viewPathSerpentine(options){
               <button type="button" class="btn btn-ghost" data-open-echelon-modal="1">Все эшелоны</button>
             </div>
           </div>
-          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-          <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+          <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
             <div class="path-echelon-modal-handle"></div>
             <div class="path-echelon-modal-head">
               <div>
@@ -2487,7 +2487,7 @@ function viewPathSerpentine(options){
               <div class="sheet-tag" id="sheetTag">Тема в работе</div>
               <h3 class="sheet-title" id="sheetTitle">Название темы</h3>
             </div>
-            <div class="sheet-pct-badge" id="sheetPct" style="display:none;" aria-label="Прогресс темы"></div>
+            <div class="sheet-pct-badge" id="sheetPct" class="u-hidden" aria-label="Прогресс темы"></div>
           </div>
           <div id="sheetTechChips" class="sheet-syllabus-list"></div>
           <p class="sheet-desc" id="sheetDesc"></p>
@@ -2497,8 +2497,8 @@ function viewPathSerpentine(options){
         </div>
 
         <!-- Echelon / Program Selector Bottom Sheet & Modal -->
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
           <div class="path-echelon-modal-handle"></div>
           <div class="path-echelon-modal-head">
             <div>
@@ -2561,8 +2561,8 @@ function viewProPath(options){
               <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
             </div>
           </div>
-          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-          <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+          <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
             <div class="path-echelon-modal-handle"></div>
             <div class="path-echelon-modal-head">
               <div>
@@ -2912,7 +2912,7 @@ function viewProPath(options){
 
         <!-- Floating Navigation Beacon (Apple HIG Return to Focus) -->
 
-        <button type="button" id="pro-floating-beacon" class="pro-floating-beacon" style="display:none;" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
+        <button type="button" id="pro-floating-beacon" class="pro-floating-beacon u-hidden" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
 
           <span>⚡</span> <span>К уроку ${activeChap.units.findIndex(x => x.id === curActiveUnit.id) + 1}</span>
 
@@ -2920,9 +2920,9 @@ function viewProPath(options){
 
         <!-- Echelon / Program Selector Bottom Sheet & Modal -->
 
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
+        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
 
-        <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
 
           <div class="path-echelon-modal-handle"></div>
 
@@ -2949,7 +2949,7 @@ function viewProPath(options){
         </div>
 
         <!-- Apple Sheet Triumph Celebration Modal (Вариант 2) -->
-        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop" style="display:none;" onclick="if(event.target===this)closeEchelonTriumphModal()">
+        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" onclick="if(event.target===this)closeEchelonTriumphModal()">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
             <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.title)} закрыт!</h2>
@@ -8230,7 +8230,7 @@ function openSettingsModal(){
           <button type="button" class="btn btn-ghost" data-open-bug-modal class="u-d-4b435b">
             <span>🐞</span> <span>Журнал замечаний</span>
           </button>
-          <input type="file" id="settings-file-input" accept=".json,application/json" style="display:none;">
+          <input type="file" id="settings-file-input" accept=".json,application/json" class="u-hidden">
         </div>
       </div>
 
@@ -9280,7 +9280,7 @@ function openHandoverModal(){
 
         <button class="btn btn-ghost" data-upload-backup-btn>📂 Загрузить .json файл</button>
 
-        <input type="file" id="handover-file-input" accept=".json,application/json" style="display:none;">
+        <input type="file" id="handover-file-input" accept=".json,application/json" class="u-hidden">
 
         ${hasPreReset ? `<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>` : ''}
 

@@ -729,7 +729,7 @@ function openFloatingTheoryModal(opts){
   const bodyInitialHtml = showExcerptFirst
     ? `<div class="ide-note-excerpt-pill">${escapeHtmlStr(pillText)}</div>` +
       `<div data-ti-cheat-view="excerpt">${cfg.excerptHtml}</div>` +
-      `<div data-ti-cheat-view="full" style="display:none;">${cfg.fullHtml}</div>` +
+      `<div data-ti-cheat-view="full" class="u-hidden">${cfg.fullHtml}</div>` +
       `<button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>${escapeHtmlStr(expandLabel)}</span><span>▾</span></button>`
     : (cfg.fullHtml || '');
 
@@ -926,7 +926,7 @@ function openIdeNoteModal(noteId, taskId){
     const refPanels = validNoteRefs.map((r, idx) => {
       const rn = ALL_NOTES_COMBINED[r.noteId];
       const rs = rn.steps[r.stepIndex];
-      return `<div class="ide-note-ref-panel" data-note-ref-panel="${idx}" style="display:none;"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rs, decorateFn)}</div></div>`;
+      return `<div class="ide-note-ref-panel" data-note-ref-panel="${idx}" class="u-hidden"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rs, decorateFn)}</div></div>`;
     }).join('');
     refTabsHtml = `<div class="ide-note-ref-tabs" role="tablist">${tabBtns.join('')}</div>${refPanels}`;
   }

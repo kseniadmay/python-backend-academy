@@ -259,8 +259,9 @@
       line-height: 1;
     }
   }
-
-  /* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
+html:not([data-theme="dark"]) /* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
+  :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::before,
+/* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
   :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::before {
     content: '';
     position: absolute;
@@ -274,8 +275,8 @@
     pointer-events: none;
     z-index: 0;
   }
-
-  :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after,
+:root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after {
     content: '';
     position: absolute;
     bottom: -40px;

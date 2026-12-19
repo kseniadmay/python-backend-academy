@@ -1269,10 +1269,10 @@
     *{animation:none !important;transition:none !important;}
 
   }
+/* ---------- Ephemeral UI (60/30/10 Light & Evening Obsidian Dark) & Cocoon Redesign ---------- */
 
-  /* ---------- Ephemeral UI (60/30/10 Light & Evening Obsidian Dark) & Cocoon Redesign ---------- */
-
-  :root, :root[data-theme="light"]{
+  :root,
+:root[data-theme="light"] {
 
     --paper:#faf8f5;
 
@@ -5726,6 +5726,7 @@
 .u-card-h-sm { font-size: 0.92rem; font-weight: 800; color: var(--ink); margin: 3px 0; }
 .u-prompt-body { font-size: 1.06rem; line-height: 1.6; color: var(--ink); font-weight: 500; }
 .u-cta-wide { width: 100%; padding: 11px 22px; font-weight: 700; border-radius: 14px; }
+.u-hidden { display: none; }
 /* === /SSOT DRY UTILITIES === */
 
 /* === SSOT PALETTE EXT === */
@@ -19260,9 +19261,13 @@ a:focus:not(:focus-visible),
   .srs-card-vopros-chip { color: #7dd3fc; }
   .srs-card-otvet-chip { color: var(--pal-emerald-400); }
   html:not([data-theme="dark"]) .srs-card-vopros-chip,
-  html:not([data-theme="dark"]) .srs-card-vopros-chip { color: var(--pal-x-0284c7); }, html[data-theme="light"] .srs-card-vopros-chip { color: var(--pal-x-0284c7); }
+  html:not([data-theme="dark"]) .srs-card-vopros-chip { color: var(--pal-x-0284c7); }
+html:not([data-theme="dark"]) .srs-card-vopros-chip,
+html[data-theme="light"] .srs-card-vopros-chip { color: var(--pal-x-0284c7); }
   html:not([data-theme="dark"]) .srs-card-otvet-chip,
-  html:not([data-theme="dark"]) .srs-card-otvet-chip { color: var(--pal-violet-800); }, html[data-theme="light"] .srs-card-otvet-chip { color: var(--pal-violet-800); }
+  html:not([data-theme="dark"]) .srs-card-otvet-chip { color: var(--pal-violet-800); }
+html:not([data-theme="dark"]) .srs-card-otvet-chip,
+html[data-theme="light"] .srs-card-otvet-chip { color: var(--pal-violet-800); }
   html:not([data-theme="dark"]) .fc-flip-back-btn,
   html:not([data-theme="dark"]) .fc-flip-back-btn, html[data-theme="light"] .fc-flip-back-btn {
     background: transparent;
@@ -23434,8 +23439,9 @@ a:focus:not(:focus-visible),
       line-height: 1;
     }
   }
-
-  /* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
+html:not([data-theme="dark"]) /* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
+  :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::before,
+/* Естественные мягкие каустики / рассеянные рефлексы от шкалы накала и CTA */
   :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::before {
     content: '';
     position: absolute;
@@ -23449,8 +23455,8 @@ a:focus:not(:focus-visible),
     pointer-events: none;
     z-index: 0;
   }
-
-  :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after,
+:root:not([data-theme="light"]):not(.theme-light) .srs-notes-container::after {
     content: '';
     position: absolute;
     bottom: -40px;
@@ -26876,33 +26882,44 @@ html:not([data-theme="dark"]) .mx-skill-link:hover .mx-skill-link__go, [data-the
 
   /* Мобильная адаптация: глубокий 100% Solid премиальный тон кнопок SRS для тёмной темы (светлая тема сохраняет свой высокий контраст) */
   @media (max-width: 640px), (hover: none) {
-    :root:not([data-theme="light"]) .card-rating-btn--again,
-    :root:not([data-theme="light"]) .fc-rate-btn--again {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--again,
+:root:not([data-theme="light"]) .card-rating-btn--again,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--again,
+:root:not([data-theme="light"]) .fc-rate-btn--again {
       background: linear-gradient(180deg, var(--pal-x-350f18) 0%, var(--pal-x-1e070e) 100%);
       border: 1.5px solid var(--pal-x-d9435e);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.36), 0 3px 12px -2px rgba(244, 63, 94, 0.22);
     }
-    :root:not([data-theme="light"]) .card-rating-btn--hard,
-    :root:not([data-theme="light"]) .fc-rate-btn--hard {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--hard,
+:root:not([data-theme="light"]) .card-rating-btn--hard,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--hard,
+:root:not([data-theme="light"]) .fc-rate-btn--hard {
       background: linear-gradient(180deg, var(--pal-x-52350b) 0%, var(--pal-x-2c1a04) 100%);
       border: 1.5px solid var(--pal-amber-500);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.20), 0 4px 12px rgba(0, 0, 0, 0.36), 0 3px 12px -2px rgba(245, 158, 11, 0.22);
     }
-    :root:not([data-theme="light"]) .card-rating-btn--good,
-    :root:not([data-theme="light"]) .fc-rate-btn--good,
-    :root:not([data-theme="light"]) .action-accent {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--good,
+:root:not([data-theme="light"]) .card-rating-btn--good,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--good,
+:root:not([data-theme="light"]) .fc-rate-btn--good,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .action-accent,
+:root:not([data-theme="light"]) .action-accent {
       background: linear-gradient(180deg, var(--pal-x-103326) 0%, var(--pal-x-091f17) 100%);
       border: 1.5px solid var(--pal-x-2ea77d);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.36), 0 3px 12px -2px rgba(16, 185, 129, 0.22);
     }
-    :root:not([data-theme="light"]) .card-rating-btn--easy,
-    :root:not([data-theme="light"]) .fc-rate-btn--easy {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--easy,
+:root:not([data-theme="light"]) .card-rating-btn--easy,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--easy,
+:root:not([data-theme="light"]) .fc-rate-btn--easy {
       background: linear-gradient(180deg, var(--pal-x-0d2a38) 0%, var(--pal-x-071922) 100%);
       border: 1.5px solid var(--pal-x-1fa3c7);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.36), 0 3px 12px -2px rgba(6, 182, 212, 0.22);
     }
-    :root:not([data-theme="light"]) .btn-cta-dominant.btn-glass-emerald,
-    :root:not([data-theme="light"]) .btn-dominant-cta.btn-glass-emerald {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .btn-cta-dominant.btn-glass-emerald,
+:root:not([data-theme="light"]) .btn-cta-dominant.btn-glass-emerald,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .btn-dominant-cta.btn-glass-emerald,
+:root:not([data-theme="light"]) .btn-dominant-cta.btn-glass-emerald {
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.26) 0%, rgba(6, 78, 59, 0.25) 100%);
       border: 1.5px solid rgba(52, 211, 153, 0.65);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -29506,11 +29523,11 @@ html:not([data-theme="dark"]) .ti-card-rich pre, [data-theme="light"] .ti-card-r
   border-color: rgba(15, 23, 42, 0.12);
   color: var(--pal-slate-900);
 }
-
-  /* =========================================================================
+/* =========================================================================
      [DESIGN.md v2 System Overrides] Approved Stands 1-13
      ========================================================================= */
-  :root, :root[data-theme="light"] {
+  :root,
+:root[data-theme="light"] {
     --r-xs: 4px; --r-sm: 8px; --r-md: 10px; --r-lg: 16px; --r-xl: 22px;
     --font-d: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-b: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -31149,26 +31166,35 @@ html:not([data-theme="dark"]) .ti-card-rich pre, [data-theme="light"] .ti-card-r
       max-width: 480px;
     }
   }
-
-  /* 4. Кнопка «Легко» — Аметист (Тёмная тема, Десктоп + Мобилка) */
+/* 4. Кнопка «Легко» — Аметист (Тёмная тема,
+html:not([data-theme="dark"]) Десктоп + Мобилка) */
   :root:not([data-theme="light"]) .fc-rate-btn--easy,
-  :root:not([data-theme="light"]) .card-rating-btn--easy {
+Десктоп + Мобилка) */
+  :root:not([data-theme="light"]) .fc-rate-btn--easy,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--easy,
+:root:not([data-theme="light"]) .card-rating-btn--easy {
     background: linear-gradient(180deg, #271748 0%, #150b29 100%);
     border: 1.5px solid var(--pal-x-a78bfa);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.36), 0 3px 12px -2px rgba(139, 92, 246, 0.24);
   }
-  :root:not([data-theme="light"]) .fc-rate-btn--easy:hover,
-  :root:not([data-theme="light"]) .card-rating-btn--easy:hover {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--easy:hover,
+:root:not([data-theme="light"]) .fc-rate-btn--easy:hover,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--easy:hover,
+:root:not([data-theme="light"]) .card-rating-btn--easy:hover {
     background: linear-gradient(180deg, #321d5c 0%, #1c0f38 100%);
     border-color: var(--pal-x-c4b5fd);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 4px 16px -2px rgba(139, 92, 246, 0.34);
   }
-  :root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-title,
-  :root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-title {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-title,
+:root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-title,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-title,
+:root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-title {
     color: var(--pal-white);
   }
-  :root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-sub,
-  :root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-sub {
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-sub,
+:root:not([data-theme="light"]) .fc-rate-btn--easy .srs-btn-sub,
+html:not([data-theme="dark"]) :root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-sub,
+:root:not([data-theme="light"]) .card-rating-btn--easy .srs-btn-sub {
     color: var(--pal-x-ddd6fe);
   }
 
@@ -36311,9 +36337,13 @@ html:not([data-theme="dark"]) .dash-track-item:hover, html[data-theme="light"] .
   .dash-horizon__node:nth-child(even) { border-left: 1px solid rgba(255, 255, 255, 0.05); }
   .dash-horizon__node:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.05); }
   html:not([data-theme="dark"]) .dash-horizon__node:nth-child(even),
-  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(even) { border-left-color: rgba(88, 66, 122, 0.06); }, html[data-theme="light"] .dash-horizon__node:nth-child(even) { border-left-color: rgba(88, 66, 122, 0.06); }
+  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(even) { border-left-color: rgba(88, 66, 122, 0.06); }
+html:not([data-theme="dark"]) .dash-horizon__node:nth-child(even),
+html[data-theme="light"] .dash-horizon__node:nth-child(even) { border-left-color: rgba(88, 66, 122, 0.06); }
   html:not([data-theme="dark"]) .dash-horizon__node:nth-child(n+3),
-  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(n+3) { border-top-color: rgba(88, 66, 122, 0.06); }, html[data-theme="light"] .dash-horizon__node:nth-child(n+3) { border-top-color: rgba(88, 66, 122, 0.06); }
+  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(n+3) { border-top-color: rgba(88, 66, 122, 0.06); }
+html:not([data-theme="dark"]) .dash-horizon__node:nth-child(n+3),
+html[data-theme="light"] .dash-horizon__node:nth-child(n+3) { border-top-color: rgba(88, 66, 122, 0.06); }
   .dash-dock__col { padding: 16px 14px; }
   .dash-dock__col + .dash-dock__col {
     padding-left: 14px;
@@ -58256,7 +58286,7 @@ function openFloatingTheoryModal(opts){
   const bodyInitialHtml = showExcerptFirst
     ? `<div class="ide-note-excerpt-pill">${escapeHtmlStr(pillText)}</div>` +
       `<div data-ti-cheat-view="excerpt">${cfg.excerptHtml}</div>` +
-      `<div data-ti-cheat-view="full" style="display:none;">${cfg.fullHtml}</div>` +
+      `<div data-ti-cheat-view="full" class="u-hidden">${cfg.fullHtml}</div>` +
       `<button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>${escapeHtmlStr(expandLabel)}</span><span>▾</span></button>`
     : (cfg.fullHtml || '');
 
@@ -58453,7 +58483,7 @@ function openIdeNoteModal(noteId, taskId){
     const refPanels = validNoteRefs.map((r, idx) => {
       const rn = ALL_NOTES_COMBINED[r.noteId];
       const rs = rn.steps[r.stepIndex];
-      return `<div class="ide-note-ref-panel" data-note-ref-panel="${idx}" style="display:none;"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rs, decorateFn)}</div></div>`;
+      return `<div class="ide-note-ref-panel" data-note-ref-panel="${idx}" class="u-hidden"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rs, decorateFn)}</div></div>`;
     }).join('');
     refTabsHtml = `<div class="ide-note-ref-tabs" role="tablist">${tabBtns.join('')}</div>${refPanels}`;
   }
@@ -63585,7 +63615,7 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
       </div>
 
-      <div style="display:none;">
+      <div class="u-hidden">
 
         ${echelonOpts ? `<select id="cards-echelon-filter">${echelonOpts}</select>` : ''}
 
@@ -80335,9 +80365,9 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
 
     <aside class="coddy-right-rail path-right-rail" aria-label="Панель фокуса и прогресса">
 
-      <span style="display:none;" aria-hidden="true">${echUnits.length} тем</span>
+      <span class="u-hidden" aria-hidden="true">${echUnits.length} тем</span>
 
-      <span style="display:none;" aria-hidden="true">✨ Первые 5 карточек откроются сразу после сдачи Урока 1.</span>
+      <span class="u-hidden" aria-hidden="true">✨ Первые 5 карточек откроются сразу после сдачи Урока 1.</span>
 
       <!-- Hidden SVG Gradients for glowing vector badges -->
 
@@ -80622,7 +80652,7 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
 
       </div>
 
-      <div style="display:none;" aria-hidden="true"><span>Набрано: <strong>${dailyXp} XP</strong></span></div>
+      <div class="u-hidden" aria-hidden="true"><span>Набрано: <strong>${dailyXp} XP</strong></span></div>
 
     </aside>`;
 
@@ -81052,8 +81082,8 @@ function viewPathSerpentine(options){
               <button type="button" class="btn btn-ghost" data-open-echelon-modal="1">Все эшелоны</button>
             </div>
           </div>
-          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-          <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+          <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
             <div class="path-echelon-modal-handle"></div>
             <div class="path-echelon-modal-head">
               <div>
@@ -81447,7 +81477,7 @@ function viewPathSerpentine(options){
               <div class="sheet-tag" id="sheetTag">Тема в работе</div>
               <h3 class="sheet-title" id="sheetTitle">Название темы</h3>
             </div>
-            <div class="sheet-pct-badge" id="sheetPct" style="display:none;" aria-label="Прогресс темы"></div>
+            <div class="sheet-pct-badge" id="sheetPct" class="u-hidden" aria-label="Прогресс темы"></div>
           </div>
           <div id="sheetTechChips" class="sheet-syllabus-list"></div>
           <p class="sheet-desc" id="sheetDesc"></p>
@@ -81457,8 +81487,8 @@ function viewPathSerpentine(options){
         </div>
 
         <!-- Echelon / Program Selector Bottom Sheet & Modal -->
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
           <div class="path-echelon-modal-handle"></div>
           <div class="path-echelon-modal-head">
             <div>
@@ -81521,8 +81551,8 @@ function viewProPath(options){
               <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
             </div>
           </div>
-          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
-          <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+          <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
+          <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
             <div class="path-echelon-modal-handle"></div>
             <div class="path-echelon-modal-head">
               <div>
@@ -81872,7 +81902,7 @@ function viewProPath(options){
 
         <!-- Floating Navigation Beacon (Apple HIG Return to Focus) -->
 
-        <button type="button" id="pro-floating-beacon" class="pro-floating-beacon" style="display:none;" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
+        <button type="button" id="pro-floating-beacon" class="pro-floating-beacon u-hidden" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
 
           <span>⚡</span> <span>К уроку ${activeChap.units.findIndex(x => x.id === curActiveUnit.id) + 1}</span>
 
@@ -81880,9 +81910,9 @@ function viewProPath(options){
 
         <!-- Echelon / Program Selector Bottom Sheet & Modal -->
 
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop" style="display:none;" aria-hidden="true"></div>
+        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
 
-        <div id="path-echelon-modal" class="path-echelon-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
+        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
 
           <div class="path-echelon-modal-handle"></div>
 
@@ -81909,7 +81939,7 @@ function viewProPath(options){
         </div>
 
         <!-- Apple Sheet Triumph Celebration Modal (Вариант 2) -->
-        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop" style="display:none;" onclick="if(event.target===this)closeEchelonTriumphModal()">
+        <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" onclick="if(event.target===this)closeEchelonTriumphModal()">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
             <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.title)} закрыт!</h2>
@@ -87190,7 +87220,7 @@ function openSettingsModal(){
           <button type="button" class="btn btn-ghost" data-open-bug-modal class="u-d-4b435b">
             <span>🐞</span> <span>Журнал замечаний</span>
           </button>
-          <input type="file" id="settings-file-input" accept=".json,application/json" style="display:none;">
+          <input type="file" id="settings-file-input" accept=".json,application/json" class="u-hidden">
         </div>
       </div>
 
@@ -88240,7 +88270,7 @@ function openHandoverModal(){
 
         <button class="btn btn-ghost" data-upload-backup-btn>📂 Загрузить .json файл</button>
 
-        <input type="file" id="handover-file-input" accept=".json,application/json" style="display:none;">
+        <input type="file" id="handover-file-input" accept=".json,application/json" class="u-hidden">
 
         ${hasPreReset ? `<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>` : ''}
 
