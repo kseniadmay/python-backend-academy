@@ -2249,23 +2249,23 @@ document.addEventListener('click', async function(e){
 
     const correct = tc.getAttribute('data-tap-chip-correct');
 
-    if(!window.__tapExState) window.__tapExState = {};
+    if(!uiSession.tapExState) uiSession.tapExState = {};
 
-    const prevVal = window.__tapExState[key];
+    const prevVal = uiSession.tapExState[key];
 
     const newVal = (prevVal === val) ? null : val;
 
-    window.__tapExState[key] = newVal;
+    uiSession.tapExState[key] = newVal;
 
     const isNowCorrect = (newVal === correct);
 
     if(navigator && navigator.vibrate) try{ navigator.vibrate(isNowCorrect ? [15] : [30, 40, 30]); }catch(e){}
 
-    if(!window.__tapExSolved) window.__tapExSolved = {};
+    if(!uiSession.tapExSolved) uiSession.tapExSolved = {};
 
-    if(isNowCorrect && !window.__tapExSolved[key]){
+    if(isNowCorrect && !uiSession.tapExSolved[key]){
 
-      window.__tapExSolved[key] = true;
+      uiSession.tapExSolved[key] = true;
 
       awardXp(10);
 
@@ -3517,7 +3517,7 @@ function patchSrsActiveCardInPlace(isDueStream){
 
   const showRescue = !!(
     cardsHubState.rescueCardKey === curCardKey ||
-    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[curCardKey]))
+    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[curCardKey]))
   );
   const rescueHTML = (showRescue && typeof buildActiveRescueScaffoldHTML === 'function')
     ? buildActiveRescueScaffoldHTML(curCard.a, curCard.q, curCardKey)
@@ -3647,7 +3647,7 @@ function patchPySkillCardInPlace(){
   const pyCardKey = activeF + ':' + curCardRealIdx;
   const pyRescueOpen = !!(
     pySkillViewState.rescueCardKey === pyCardKey ||
-    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(pyCardKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[pyCardKey]))
+    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(pyCardKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[pyCardKey]))
   );
   const pyRescueHTML = (pyRescueOpen && typeof buildActiveRescueScaffoldHTML === 'function')
     ? buildActiveRescueScaffoldHTML(curCard.a, curCard.q, pyCardKey)
@@ -3849,7 +3849,7 @@ function followNoteChunkScroll(el){
 window.followNoteChunkScroll = followNoteChunkScroll;
 
   if(e.target.closest('[data-py-flip-card]')){
-    if(e.isTrusted && Date.now() < (window.__cardRateFlipGuardUntil || 0)){
+    if(e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)){
       return;
     }
     if(e.target.closest('[data-py-rescue-card], [data-hub-rescue], [data-reveal-rescue-mask], .active-rescue-box, [data-srs-force-note], .srs-card-note-link-btn, .srs-card-top-note-btn')){
@@ -4099,7 +4099,7 @@ window.followNoteChunkScroll = followNoteChunkScroll;
 
   if(prc){
 
-    window.__cardRateFlipGuardUntil = Date.now() + 35;
+    uiSession.cardRateFlipGuardUntil = Date.now() + 35;
 
     pySkillViewState.sprintCelebration = null;
 
@@ -7252,7 +7252,7 @@ window.advancePySkillFromTask = advancePySkillFromTask;
   }
 
   if(e.target.closest('[data-hub-flip], [data-action="flip-card"]')){
-    if(e.isTrusted && Date.now() < (window.__cardRateFlipGuardUntil || 0)){
+    if(e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)){
       return;
     }
     if(e.target.closest('[data-hub-rescue], [data-py-rescue-card], [data-reveal-rescue-mask], .active-rescue-box, [data-srs-force-note], .srs-card-theory-anchor')){
@@ -7314,7 +7314,7 @@ window.advancePySkillFromTask = advancePySkillFromTask;
 
   if(hRate){
 
-    window.__cardRateFlipGuardUntil = Date.now() + 35;
+    uiSession.cardRateFlipGuardUntil = Date.now() + 35;
 
     const rawRate = hRate.getAttribute('data-hub-rate');
 

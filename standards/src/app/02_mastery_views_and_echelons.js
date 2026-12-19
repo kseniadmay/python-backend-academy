@@ -3609,7 +3609,7 @@ function findOwnerNoteForTask(tid, sk){
 
 function buildSocraticDiffHTML(rawOutput){
   const runReport = arguments.length > 1 ? arguments[1] : null;
-  const rep = runReport || (window.__ideRunReportsByOutput && rawOutput ? window.__ideRunReportsByOutput[String(rawOutput).trim()] : null) || null;
+  const rep = runReport || (uiSession.ideRunReportsByOutput && rawOutput ? uiSession.ideRunReportsByOutput[String(rawOutput).trim()] : null) || null;
   if(rep && rep.error){
     const er = rep.error;
     const passedCases = Array.isArray(rep.cases) ? rep.cases.filter(c => c && c.status === 'pass') : [];

@@ -4585,11 +4585,11 @@ function applyRemNoteCardRating(cardKey, grade){
 
   };
 
-  if(!window.__rescuePrimedCards) window.__rescuePrimedCards = {};
+  if(!uiSession.rescuePrimedCards) uiSession.rescuePrimedCards = {};
 
   if (uiSession.rescueMaskRevealed) delete uiSession.rescueMaskRevealed[cardKey];
 
-  delete window.__rescuePrimedCards[cardKey];
+  delete uiSession.rescuePrimedCards[cardKey];
 
   // Поддерживаем совместимость с cardRatings (фиксируем актуальную оценку сессии)
 

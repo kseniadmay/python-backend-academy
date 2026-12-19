@@ -1,4 +1,4 @@
-const uiSession = { zenSurrenderedTasks: Object.create(null), rescueMaskRevealed: Object.create(null) };
+const uiSession = { zenSurrenderedTasks: Object.create(null), rescueMaskRevealed: Object.create(null), rescuePrimedCards: null, tapExState: null, tapExSolved: null, cardRateFlipGuardUntil: null, snippetOutputs: null, ideRunReportsByOutput: null };
 
 
 (function(){

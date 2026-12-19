@@ -2680,7 +2680,7 @@ function viewCardsHub(){
 
       const showFreeRescue = !isFlipped && (
         cardsHubState.rescueCardKey === curKey ||
-        (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[curKey]))
+        (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[curKey]))
       );
 
       const freeRescueHTML = (showFreeRescue && typeof buildActiveRescueScaffoldHTML === 'function')
@@ -2807,7 +2807,7 @@ function viewCardsHub(){
 
       cardsHubState.rescueCardKey === curCardKey ||
 
-      (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[curCardKey]))
+      (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[curCardKey]))
 
     );
 
@@ -3039,7 +3039,7 @@ function viewCardsHub(){
 
     cardsHubState.rescueCardKey === curCardKey ||
 
-    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[curCardKey]))
+    (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(curCardKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[curCardKey]))
 
   );
 

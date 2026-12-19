@@ -4124,7 +4124,7 @@ function buildTapToFillExerciseHTML(activeK, skillId){
 
   const exKey = 'tap_ex_' + skillId;
 
-  const curVal = window.__tapExState ? window.__tapExState[exKey] : null;
+  const curVal = uiSession.tapExState ? uiSession.tapExState[exKey] : null;
 
   const isDone = (curVal === ex.correct);
 
@@ -5646,11 +5646,11 @@ async function getFastPythonRunner(opts){
 
 // Snippet Output Cache & Restoration (prevents premature disappearance of code output)
 
-window.__snippetOutputs = window.__snippetOutputs || {};
+uiSession.snippetOutputs = uiSession.snippetOutputs || {};
 
 function restoreSnippetOutputs(){
 
-  if(!window.__snippetOutputs) return;
+  if(!uiSession.snippetOutputs) return;
 
   try {
 
@@ -5662,7 +5662,7 @@ function restoreSnippetOutputs(){
 
       const key = (codeEl.textContent || '').trim();
 
-      if(window.__snippetOutputs[key]){
+      if(uiSession.snippetOutputs[key]){
 
         let outEl = wrap.querySelector('.snippet-out');
 
@@ -5686,7 +5686,7 @@ function restoreSnippetOutputs(){
 
           outEl.classList.remove('hidden');
 
-          outEl.textContent = window.__snippetOutputs[key];
+          outEl.textContent = uiSession.snippetOutputs[key];
 
         }
 
@@ -5864,13 +5864,13 @@ async function runInlineSnippet(btnEl){
 
     }
 
-    window.__snippetOutputs = window.__snippetOutputs || {};
+    uiSession.snippetOutputs = uiSession.snippetOutputs || {};
 
     const codeKeyToCache = (codeEl.textContent || '').trim();
 
     if(codeKeyToCache){
 
-      window.__snippetOutputs[codeKeyToCache] = outEl.textContent;
+      uiSession.snippetOutputs[codeKeyToCache] = outEl.textContent;
 
     }
 
@@ -5880,13 +5880,13 @@ async function runInlineSnippet(btnEl){
 
     outEl.textContent = 'Ошибка: ' + String(err);
 
-    window.__snippetOutputs = window.__snippetOutputs || {};
+    uiSession.snippetOutputs = uiSession.snippetOutputs || {};
 
     const codeKeyToCache = (codeEl.textContent || '').trim();
 
     if(codeKeyToCache){
 
-      window.__snippetOutputs[codeKeyToCache] = outEl.textContent;
+      uiSession.snippetOutputs[codeKeyToCache] = outEl.textContent;
 
     }
 

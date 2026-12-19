@@ -1322,8 +1322,8 @@ function buildZenTerminalDrawerHTML(opts){
     : (runStatus === 'fail' ? (isLight ? '#be123c' : '#fb7185') : 'inherit');
 
   const cachedRep = opts.runReport
-    || (window.__ideRunReportsByOutput && runOutput ? window.__ideRunReportsByOutput[runOutput.trim()] : null)
-    || (runStatus === 'pass' && window.__ideRunReportsByOutput ? window.__ideRunReportsByOutput['__PASS__'] : null)
+    || (uiSession.ideRunReportsByOutput && runOutput ? uiSession.ideRunReportsByOutput[runOutput.trim()] : null)
+    || (runStatus === 'pass' && uiSession.ideRunReportsByOutput ? uiSession.ideRunReportsByOutput['__PASS__'] : null)
     || null;
 
   let drawerBody = '';
@@ -2410,7 +2410,7 @@ function viewPythonSkill(sid){
       const pyCardKey = activeF + ':' + curCardRealIdx;
       const pyRescueOpen = !pySkillViewState.cardFlipped && (
         pySkillViewState.rescueCardKey === pyCardKey ||
-        (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(pyCardKey) : !!(window.__rescuePrimedCards && window.__rescuePrimedCards[pyCardKey]))
+        (typeof isCardRescuePrimed === 'function' ? isCardRescuePrimed(pyCardKey) : !!(uiSession.rescuePrimedCards && uiSession.rescuePrimedCards[pyCardKey]))
       );
       const pyRescueHTML = (pyRescueOpen && typeof buildActiveRescueScaffoldHTML === 'function')
         ? buildActiveRescueScaffoldHTML(curCard.a, curCard.q, pyCardKey)
@@ -3832,11 +3832,11 @@ except Exception:
     }
 
     if(reportObj){
-      window.__ideRunReportsByOutput = window.__ideRunReportsByOutput || {};
+      uiSession.ideRunReportsByOutput = uiSession.ideRunReportsByOutput || {};
       const cacheKey = buf.trim() || (passed ? '__PASS__' : '__FAIL__');
-      const keys = Object.keys(window.__ideRunReportsByOutput);
-      if(keys.length > 30) delete window.__ideRunReportsByOutput[keys[0]];
-      window.__ideRunReportsByOutput[cacheKey] = reportObj;
+      const keys = Object.keys(uiSession.ideRunReportsByOutput);
+      if(keys.length > 30) delete uiSession.ideRunReportsByOutput[keys[0]];
+      uiSession.ideRunReportsByOutput[cacheKey] = reportObj;
       window.__lastIdeRunReport = reportObj;
     }
 
