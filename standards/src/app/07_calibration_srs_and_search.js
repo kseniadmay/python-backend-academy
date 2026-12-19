@@ -329,7 +329,7 @@ diagIntroHTML = function(){
 
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+      <div class="u-d-a57c32">
 
         <button class="btn btn-primary" data-diag-start>Начать калибровку (${CORE_QUESTIONS.length} вопросов)</button>
 
@@ -459,7 +459,7 @@ diagQuestionHTML = function(pool, label){
 
   const actionRowHTML = hasSelection
 
-    ? `<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    ? `<div class="u-d-e414c5">
 
         ${prevBtnHTML}
 
@@ -473,7 +473,7 @@ diagQuestionHTML = function(pool, label){
 
       </div>`
 
-    : `<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    : `<div class="u-d-e414c5">
 
         ${prevBtnHTML}
 
@@ -677,9 +677,9 @@ diagResultsHTML = function(){
 
     let action;
 
-    if(c.perfect && isMastered(c.id)) action = `<p class="meta" style="color:var(--moss-deep);">${ICONS.check} Подтверждено (100% без ошибок)</p>`;
+    if(c.perfect && isMastered(c.id)) action = `<p class="meta u-d-0b596a">${ICONS.check} Подтверждено (100% без ошибок)</p>`;
 
-    else if(c.perfect) action = `<p class="meta" style="color:var(--moss-deep);">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
+    else if(c.perfect) action = `<p class="meta u-d-0b596a">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
 
     else if(c.score === 0) action = `<p class="meta" style="color:var(--Danger);">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
 
@@ -687,7 +687,7 @@ diagResultsHTML = function(){
 
     else action = `<p class="meta">Есть пробелы (${c.score}/${c.total}) — добавлено в персональный маршрут Эшелона 1.</p>`;
 
-    return `<div class="panel" style="margin-bottom:0;"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно (${pctCat}%)</p>${action}</div>`;
+    return `<div class="panel u-d-ef0b7a"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно (${pctCat}%)</p>${action}</div>`;
 
   }).join('');
 
@@ -731,13 +731,13 @@ diagResultsHTML = function(){
 
       <h1 class="u-mb-6">Результат: ${totalScore} из ${totalQ} верно</h1>
 
-      <p class="meta" style="margin-bottom:18px;">Честная калибровка: зачтены только темы со 100% верными ответами (на базовый уровень 50 MP), а все ошибки вынесены в очередь изучения.</p>
+      <p class="meta u-d-905d8b">Честная калибровка: зачтены только темы со 100% верными ответами (на базовый уровень 50 MP), а все ошибки вынесены в очередь изучения.</p>
 
       <div class="node-grid">${catsHTML}</div>
 
       ${calibratedNotice}
 
-      <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;">
+      <div class="u-d-3fe145">
 
         <a href="#/" class="btn btn-primary">К результатам ${ICONS.arrowRight}</a>
 
@@ -992,7 +992,7 @@ function renderEchelonCardsModalHTML(curEchelon){
 
         <div class="echelon-prog-card-desc">${escapeHtmlStr(em.desc)}</div>
 
-        <div class="cd-bar cd-bar-track" style="height:5px;margin:2px 0;"><div class="cd-fill cd-bar-fill" style="width:${isDev ? 0 : Math.max(5, tPct)}%;background:${em.gradient || em.color};"></div></div>
+        <div class="cd-bar cd-bar-track u-d-fe8713"><div class="cd-fill cd-bar-fill" style="width:${isDev ? 0 : Math.max(5, tPct)}%;background:${em.gradient || em.color};"></div></div>
 
         <div class="echelon-prog-card-meta-row">
 
@@ -1040,7 +1040,7 @@ function renderEchelonCardsModalHTML(curEchelon){
 
       <div class="echelon-prog-card-desc">Единый непрерывный маршрут через все ${allUnitsTotal} доступных уроков от первого сервиса до уровня Middle и BigTech.</div>
 
-      <div class="cd-bar cd-bar-track" style="height:5px;margin:2px 0;"><div class="cd-fill cd-bar-fill" style="width:${Math.max(5, allPct)}%;"></div></div>
+      <div class="cd-bar cd-bar-track u-d-fe8713"><div class="cd-fill cd-bar-fill" style="width:${Math.max(5, allPct)}%;"></div></div>
 
       <div class="echelon-prog-card-meta-row">
 
@@ -1151,7 +1151,7 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
     return `
       <aside class="path-right-rail" aria-label="Панель фокуса (в разработке)">
         <div class="panel" style="padding:18px;border-radius:20px;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div class="u-d-866cd5">
             <span style="font-size:1.35rem;">${devMeta.icon}</span>
             <div style="font-weight:800;font-size:0.95rem;color:var(--ink);">Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.title)}</div>
           </div>
@@ -1620,7 +1620,7 @@ function renderCoddyRightRail(totalCompletedUnits, streakText, activeChapterNum,
 
             <!-- Chapter Exam Milestone with Honest Distance -->
 
-            <div class="coddy-rail-stream" style="margin-top:6px;">
+            <div class="coddy-rail-stream u-d-fe7b49">
 
               <div class="coddy-rail-stream-item is-exam ${examUnlocked ? 'coddy-rail-stream-item--clickable' : ''}" data-rail-jump-exam="${chNum}" title="${examUnlocked ? 'Сдать рубежный зачёт главы' : 'Рубежный зачёт (откроется после завершения всех уроков главы)'}">
 
@@ -1907,15 +1907,15 @@ function openFinaleDiplomaModal(){
   body.innerHTML = `
     <div style="display:inline-block;padding:3px 12px;background:rgba(245,158,11,0.15);border:1px solid rgba(217,119,6,0.45);border-radius:9999px;color:${isLightThemeActive() ? '#92400e' : '#fef08a'};font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Академический диплом инженера</div>
     <div style="font-size:48px;filter:drop-shadow(0 0 18px rgba(245,158,11,0.55));margin-bottom:8px;">🏆</div>
-    <h3 style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:6px;">Поздравляем с триумфом!</h3>
+    <h3 class="u-d-e43e5a">Поздравляем с триумфом!</h3>
     <div style="font-size:11px;color:var(--ink-muted);font-family:monospace;margin-bottom:14px;letter-spacing:0.04em;">ID СЕРТИФИКАТА: PBA-2026-ENG-84920</div>
     <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:18px;">Вы успешно завершили все главы программы подготовки и аттестационные испытания. Статус квалифицированного специалиста Python Backend подтвержден в реестре выпускников (${xpCount} XP).</p>
     <div style="background:${isLightThemeActive() ? 'rgba(15,23,42,0.04)' : 'rgba(0,0,0,0.4)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};border-radius:12px;padding:12px;margin-bottom:18px;display:flex;justify-content:space-around;">
-      <div><div style="font-size:15px;font-weight:800;color:var(--emerald);">100%</div><div style="font-size:9px;color:var(--ink-muted);text-transform:uppercase;">Мастерство</div></div>
-      <div><div style="font-size:15px;font-weight:800;color:var(--ink);">5 / 5</div><div style="font-size:9px;color:var(--ink-muted);text-transform:uppercase;">Аттестаций</div></div>
-      <div><div style="font-size:15px;font-weight:800;color:${isLightThemeActive() ? '#b45309' : '#fef08a'};">${xpCount}</div><div style="font-size:9px;color:var(--ink-muted);text-transform:uppercase;">Баллов XP</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:var(--emerald);">100%</div><div class="u-d-3ed29b">Мастерство</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:var(--ink);">5 / 5</div><div class="u-d-3ed29b">Аттестаций</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:${isLightThemeActive() ? '#b45309' : '#fef08a'};">${xpCount}</div><div class="u-d-3ed29b">Баллов XP</div></div>
     </div>
-    <button type="button" class="path-finale-btn-diploma" onclick="closeFinaleModal()" style="font-size:13px;padding:11px 18px;">
+    <button type="button" class="path-finale-btn-diploma" onclick="closeFinaleModal()" class="u-d-98543e">
       <span>💾</span> Скачать диплом инженера (PDF)
     </button>
   `;
@@ -1932,23 +1932,23 @@ function openFinalePortalModal(){
   body.innerHTML = `
     <div style="display:inline-block;padding:3px 12px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.35)' : 'rgba(52,211,153,0.4)'};border-radius:9999px;color:var(--emerald);font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Квантовый переход · Высшая лига</div>
     <div style="font-size:46px;filter:drop-shadow(0 0 18px ${isLightThemeActive() ? 'rgba(124,58,237,0.45)' : 'rgba(16,185,129,0.8)'});margin-bottom:8px;">🌀</div>
-    <h3 style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:6px;">Врата Highload & Senior открыты</h3>
+    <h3 class="u-d-e43e5a">Врата Highload & Senior открыты</h3>
     <p style="font-size:13px;color:var(--ink-muted);line-height:1.5;margin-bottom:16px;">Фундамент заложен. Выберите специализацию для перехода на продвинутый уровень распределенных и высоконагруженных систем:</p>
     <div style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:18px;">
       <div style="background:${isLightThemeActive() ? 'rgba(124,58,237,0.06)' : 'rgba(255,255,255,0.04)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(52,211,153,0.3)'};border-radius:10px;padding:10px 14px;cursor:pointer;">
         <div style="font-size:13px;font-weight:700;color:${isLightThemeActive() ? '#5b21b6' : '#6ee7b7'};">1. Distributed SQL & ClickHouse</div>
-        <div style="font-size:11px;color:var(--ink-muted);">Шардирование, репликация, колоночные хранилища</div>
+        <div class="u-d-4390bb">Шардирование, репликация, колоночные хранилища</div>
       </div>
       <div style="background:${isLightThemeActive() ? 'rgba(124,58,237,0.06)' : 'rgba(255,255,255,0.04)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(52,211,153,0.3)'};border-radius:10px;padding:10px 14px;cursor:pointer;">
         <div style="font-size:13px;font-weight:700;color:${isLightThemeActive() ? '#5b21b6' : '#6ee7b7'};">2. Event-driven: Apache Kafka & RabbitMQ</div>
-        <div style="font-size:11px;color:var(--ink-muted);">Потоковая обработка, гарантии доставки, Saga pattern</div>
+        <div class="u-d-4390bb">Потоковая обработка, гарантии доставки, Saga pattern</div>
       </div>
       <div style="background:${isLightThemeActive() ? 'rgba(124,58,237,0.06)' : 'rgba(255,255,255,0.04)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(52,211,153,0.3)'};border-radius:10px;padding:10px 14px;cursor:pointer;">
         <div style="font-size:13px;font-weight:700;color:${isLightThemeActive() ? '#5b21b6' : '#6ee7b7'};">3. Highload Microservices & Go/Rust</div>
-        <div style="font-size:11px;color:var(--ink-muted);">gRPC, параллелизм, zero-copy оптимизации</div>
+        <div class="u-d-4390bb">gRPC, параллелизм, zero-copy оптимизации</div>
       </div>
     </div>
-    <button type="button" class="path-finale-btn-portal" onclick="closeFinaleModal()" style="font-size:13px;padding:11px 18px;">
+    <button type="button" class="path-finale-btn-portal" onclick="closeFinaleModal()" class="u-d-98543e">
       Погрузиться в исследования ➔
     </button>
   `;
@@ -1964,7 +1964,7 @@ function openFinaleLockedModal(completedChaps, totalChaps, masteryPct){
   body.innerHTML = `
     <div style="display:inline-block;padding:3px 12px;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.25);border-radius:9999px;color:#94a3b8;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Заблокировано</div>
     <div style="font-size:44px;opacity:0.8;margin-bottom:8px;">🔒</div>
-    <h3 style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:6px;">Путь инженера продолжается</h3>
+    <h3 class="u-d-e43e5a">Путь инженера продолжается</h3>
     <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:16px;">Финальный пьедестал и переход в квантовые врата откроются при 100% прохождении программы.</p>
     <div style="background:${isLightThemeActive() ? 'rgba(15,23,42,0.04)' : 'rgba(0,0,0,0.4)'};border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};border-radius:12px;padding:12px;margin-bottom:18px;">
       <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">Текущий прогресс: <b>${completedChaps} из ${totalChaps} глав (${masteryPct}%)</b></div>
@@ -2071,10 +2071,10 @@ function viewPathSerpentine(options){
       <div class="path-screen-layout">
         <div class="container path-serpentine-wrap">
           <header class="trail-slim-hud" style="position:sticky; top:10px; z-index:35; width:100%; max-width:580px; margin: 0 auto 24px; background:${isLightThemeActive() ? 'rgba(255,255,255,0.94)' : 'rgba(13,20,34,0.94)'}; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)'}; border-radius:999px; padding:6px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:${isLightThemeActive() ? '0 8px 24px rgba(15,23,42,0.08)' : '0 8px 24px rgba(0,0,0,0.5)'};">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" style="cursor:pointer;">
+            <div class="u-d-42e4ac">
+              <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" class="u-d-3b6a3a">
                 <span>${echelonLabel}</span>
-                <span style="font-size:0.6rem;opacity:0.8;margin-left:2px;">▼</span>
+                <span class="u-d-b57937">▼</span>
               </span>
               <span style="font-size:11.5px; font-weight:700; color:#94a3b8;">В разработке</span>
             </div>
@@ -2083,7 +2083,7 @@ function viewPathSerpentine(options){
             </button>
           </header>
           <div style="max-width:540px;margin:28px auto;padding:28px 24px;border-radius:24px;background:${isLightThemeActive() ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.72)'};backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.12)'};box-shadow:${isLightThemeActive() ? '0 14px 36px rgba(15,23,42,0.08)' : '0 16px 40px rgba(0,0,0,0.45)'};text-align:center;">
-            <div style="font-size:2.4rem;margin-bottom:10px;">${curEchMeta ? curEchMeta.icon : '🛠️'}</div>
+            <div class="u-d-41c449">${curEchMeta ? curEchMeta.icon : '🛠️'}</div>
             <div class="topic-badge u-mb-10">В разработке</div>
             <h2 style="margin:0 0 10px;font-size:1.3rem;">${devTitle}</h2>
             <p class="meta" style="margin:0 auto 18px;max-width:440px;line-height:1.55;">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
@@ -2403,10 +2403,10 @@ function viewPathSerpentine(options){
 
         <!-- Sleek Sticky Slim Capsule HUD (44px) с интерактивным эшелоном и свитчером -->
         <header class="trail-slim-hud" style="position:sticky; top:10px; z-index:35; width:100%; max-width:580px; margin: 0 auto 16px; background:${isLightThemeActive() ? 'rgba(255,255,255,0.94)' : 'rgba(13,20,34,0.94)'}; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)'}; border-radius:999px; padding:6px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:${isLightThemeActive() ? '0 8px 24px rgba(15,23,42,0.08)' : '0 8px 24px rgba(0,0,0,0.5)'};">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" style="cursor:pointer;">
+          <div class="u-d-42e4ac">
+            <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" class="u-d-3b6a3a">
               <span>${echelonLabel}</span>
-              <span style="font-size:0.6rem;opacity:0.8;margin-left:2px;">▼</span>
+              <span class="u-d-b57937">▼</span>
             </span>
             <span style="font-size:11.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">Глава ${activeChapterNum}: ${curChapterCompletedCount}/${curChapterTotalCount} ✓</span>
           </div>
@@ -2451,9 +2451,9 @@ function viewPathSerpentine(options){
           if(nMeta){
             return `
             <div class="next-echelons-bridge" id="finale-section" style="width:100%; max-width:480px; margin: 30px auto 20px; background:${isLightThemeActive() ? 'radial-gradient(circle at 50% 0%, rgba(124,58,237,0.08) 0%, rgba(255,255,255,0.96) 72%)' : 'radial-gradient(circle at 50% 0%, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.88) 70%)'}; border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(52,211,153,0.32)'}; border-radius:22px; padding:22px 18px; text-align:center; box-shadow:${isLightThemeActive() ? '0 12px 32px rgba(15,23,42,0.08)' : '0 12px 36px rgba(0,0,0,0.55)'};">
-              <div style="font-size:26px; margin-bottom:8px;">${nMeta.icon}</div>
-              <h3 style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px;">Следующий этап: ${escapeHtmlStr(nMeta.title)}</h3>
-              <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px; line-height:1.45;">После завершения «${escapeHtmlStr(curTitle)}» переходите к Эшелону ${nMeta.tier}.</p>
+              <div class="u-d-9317e8">${nMeta.icon}</div>
+              <h3 class="u-d-682b11">Следующий этап: ${escapeHtmlStr(nMeta.title)}</h3>
+              <p class="u-d-e46d53">После завершения «${escapeHtmlStr(curTitle)}» переходите к Эшелону ${nMeta.tier}.</p>
               <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" data-select-echelon="${nMeta.id}" class="u-w100">
                 Перейти к Эшелону ${nMeta.tier} · ${escapeHtmlStr(nMeta.shortTitle)}
               </button>
@@ -2461,9 +2461,9 @@ function viewPathSerpentine(options){
           }
           return `
             <div class="next-echelons-bridge" id="finale-section" style="width:100%; max-width:480px; margin: 30px auto 20px; background:${isLightThemeActive() ? 'radial-gradient(circle at 50% 0%, rgba(124,58,237,0.08) 0%, rgba(255,255,255,0.96) 72%)' : 'radial-gradient(circle at 50% 0%, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.88) 70%)'}; border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(52,211,153,0.32)'}; border-radius:22px; padding:22px 18px; text-align:center; box-shadow:${isLightThemeActive() ? '0 12px 32px rgba(15,23,42,0.08)' : '0 12px 36px rgba(0,0,0,0.55)'};">
-              <div style="font-size:26px; margin-bottom:8px;">🏆</div>
-              <h3 style="font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px;">Финальный рубеж подготовки</h3>
-              <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px; line-height:1.45;">Проверьте готовность в симуляторе технического собеседования.</p>
+              <div class="u-d-9317e8">🏆</div>
+              <h3 class="u-d-682b11">Финальный рубеж подготовки</h3>
+              <p class="u-d-e46d53">Проверьте готовность в симуляторе технического собеседования.</p>
               <button type="button" class="btn-next-echelon sheet-action-btn sheet-action-btn--primary" onclick="location.hash='#/mock';" class="u-w100">
                 Открыть симулятор собеседования
               </button>
@@ -2541,12 +2541,12 @@ function viewProPath(options){
         <div class="container path-pro-wrap">
           <div class="pro-hero-card">
             <div class="pro-hero-top">
-              <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;">
+              <div class="pro-hero-breadcrumb-line u-d-fff579">
                 <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
                   <span>${devMeta.icon} Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.shortTitle)}</span>
                   <span style="font-size:0.6rem;opacity:0.8;">▼</span>
                 </span>
-                <span style="opacity:0.35;">•</span>
+                <span class="u-d-f76fbb">•</span>
                 <span>В разработке</span>
               </div>
               <button type="button" class="path-mode-btn" data-set-path-mode="game" style="display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:${isLightThemeActive() ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'}; border:1px solid ${isLightThemeActive() ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.14)'}; color:var(--ink-soft); font-size:10.5px; font-weight:800; cursor:pointer; transition:all 0.18s ease;">
@@ -2673,12 +2673,12 @@ function viewProPath(options){
   const heroCardHTML = isEchelonFullyMastered ? `
     <div class="pro-hero-card" style="border-color:${isLightThemeActive() ? 'rgba(124,58,237,0.38)' : 'rgba(52,211,153,0.45)'};box-shadow:${isLightThemeActive() ? '0 12px 34px rgba(15,23,42,0.08)' : '0 16px 40px rgba(0,0,0,0.50), inset 0 1px 1px 0 rgba(255,255,255,0.20), 0 0 32px rgba(16,185,129,0.14)'};">
       <div class="pro-hero-top">
-        <div class="pro-hero-breadcrumb-line" style="font-family:var(--font-m,monospace);font-size:0.72rem;font-weight:600;color:#64748b;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;">
+        <div class="pro-hero-breadcrumb-line u-d-fff579">
           <span class="echelon-interactive-pill pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон" style="background:${isLightThemeActive() ? 'linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(180deg, rgba(16,185,129,0.35) 0%, rgba(5,150,105,0.55) 100%)'};border-color:${isLightThemeActive() ? '#5b21b6' : 'rgba(52,211,153,0.50)'};${isLightThemeActive() ? 'color:#ffffff;' : ''}box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 8px ${isLightThemeActive() ? 'rgba(124,58,237,0.28)' : 'rgba(16,185,129,0.25)'};">
             <span>${curEchelonMeta.icon} Эшелон ${curTierNum}</span>
             <span style="color:${isLightThemeActive() ? '#ede9fe' : '#a7f3d0'};margin-left:2px;">100% ✓</span>
           </span>
-          <span style="color:var(--emerald);font-weight:700;">ВСЕ ${allUnits.length} УРОКОВ СДАНЫ</span>
+          <span class="u-d-9e0ea0">ВСЕ ${allUnits.length} УРОКОВ СДАНЫ</span>
         </div>
       </div>
 
@@ -3119,9 +3119,9 @@ viewTopic = function(id){
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
 
-          ${firstSkill ? `<button class="btn btn-primary" style="padding:6px 10px;font-size:.78rem;" data-py-open-skill="${firstSkill.id}">Открыть урок ${u.id}</button>` : ''}
+          ${firstSkill ? `<button class="btn btn-primary u-d-204019" data-py-open-skill="${firstSkill.id}">Открыть урок ${u.id}</button>` : ''}
 
-          <a href="#${tr.routePrefix}/unittest/${u.id}" class="btn btn-ghost" style="padding:6px 10px;font-size:.78rem;">Unit Test ${u.id}</a>
+          <a href="#${tr.routePrefix}/unittest/${u.id}" class="btn btn-ghost u-d-204019">Unit Test ${u.id}</a>
 
         </div>
 
@@ -3131,11 +3131,11 @@ viewTopic = function(id){
 
   const bridgeBlock = `
 
-    <div class="panel" style="margin-top:18px;">
+    <div class="panel u-d-86de7a">
 
       <div class="topic-badge">Двусторонняя синхронизация с 7 модулями Мастерства</div>
 
-      <h3 style="margin-bottom:8px;">Связанные уроки (теория, флеш-карточки и задачи в IDE)</h3>
+      <h3 class="u-d-fdf33f">Связанные уроки (теория, флеш-карточки и задачи в IDE)</h3>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
 
@@ -3455,7 +3455,7 @@ lessonTheoryHTML = function(){
 
   const finishSprintBanner = isLastStepAndChunk ? `
 
-    <div class="sprint-finish-card" style="margin-top:12px;">
+    <div class="sprint-finish-card u-d-56f435">
 
       <div class="sprint-finish-orb">👑</div>
 
@@ -3547,7 +3547,7 @@ lessonTheoryHTML = function(){
 
   const navDrawerHTML = `
 
-    <details class="cocoon-details cocoon-details--compact" style="margin-top:12px;">
+    <details class="cocoon-details cocoon-details--compact u-d-56f435">
 
       <summary><span>🧭 Навигация: ${escapeHtmlStr(NODES_BY_ID[l.nodeId].title)}</span><span class="meta">Все шаги (${steps.length}) ▾</span></summary>
 
@@ -3567,7 +3567,7 @@ lessonTheoryHTML = function(){
 
         <button class="link-quiet" data-lstep-toggle-full>${lessonMicroState.fullMode ? 'По шагам' : 'Показать весь текст'}</button>
 
-        <button class="btn btn-primary" style="padding:7px 12px;font-size:.82rem;" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
+        <button class="btn btn-primary u-d-6dd722" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
 
       </div>
 
@@ -3623,7 +3623,7 @@ lessonTheoryHTML = function(){
 
         <span class="audio-status-text">Аудио-компаньон</span>
 
-        <button type="button" class="theory-audio-btn" data-audio-close style="margin-left:auto;" title="Скрыть аудио-бар">✕</button>
+        <button type="button" class="theory-audio-btn" data-audio-close class="u-d-6d0006" title="Скрыть аудио-бар">✕</button>
 
       </div>
 
@@ -3685,7 +3685,7 @@ function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel){
 
       <span class="audio-status-text">Аудио-компаньон</span>
 
-      <button type="button" class="theory-audio-btn" data-audio-close style="margin-left:auto;" title="Скрыть аудио-бар">✕</button>
+      <button type="button" class="theory-audio-btn" data-audio-close class="u-d-6d0006" title="Скрыть аудио-бар">✕</button>
 
     </div>`;
 
@@ -3799,7 +3799,7 @@ lessonCheckHTML = function(){
 
       <h2 class="u-mb-16">${formatRichInlineText(c.q)}</h2>
 
-      <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>`;
+      <div class="u-d-26af12">${optsHTML}</div>`;
 
   }
 
@@ -3893,7 +3893,7 @@ lessonDoneHTML = function(){
 
   const finishCard = `
 
-    <div class="sprint-finish-card" style="margin-top:16px;">
+    <div class="sprint-finish-card u-d-1b0f49">
 
       <div class="sprint-finish-orb">👑</div>
 
@@ -5216,7 +5216,7 @@ function viewNotesSrsHub(noteSrsStats){
 
     return `
 
-    <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
+    <div class="container cards-hub-container u-d-ea94ce">
 
       ${headerBarHTML}
 
@@ -5235,7 +5235,7 @@ function viewNotesSrsHub(noteSrsStats){
 
         </p>
 
-        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
+        <div class="u-d-1adf79">
 
           <span class="cocoon-pill">📖 Прочитано: <b>${stats.totalRead || 0} консп.</b></span>
 
@@ -5243,7 +5243,7 @@ function viewNotesSrsHub(noteSrsStats){
 
         </div>
 
-        <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
+        <div class="u-d-3ee730">
 
           <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;text-decoration:none;">${escapeHtmlStr(notesDonePrimaryText)}</a>
 
@@ -5352,15 +5352,15 @@ function viewNotesSrsHub(noteSrsStats){
 
     actionAreaHTML = `
       <div class="finish-rating-panel" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;">
-        <div class="fc-rate-row note-rate-row rating-buttons-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;">
-          <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-srs-note-reset="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #d9435e;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Сложно</span>
+        <div class="fc-rate-row note-rate-row rating-buttons-grid u-d-492527">
+          <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-srs-note-reset="${curItem.noteId}" class="u-d-25ee16">
+            <span class="srs-btn-title rate-label u-d-a51c80">Сложно</span>
           </button>
-          <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-srs-note-pass="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #2ea77d;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Нормально</span>
+          <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-srs-note-pass="${curItem.noteId}" class="u-d-5bc7ef">
+            <span class="srs-btn-title rate-label u-d-a51c80">Нормально</span>
           </button>
           <button type="button" class="btn-solid-easy fc-rate-btn card-rating-btn card-rating-btn--easy rate-btn rate-btn-easy" data-srs-note-easy="${curItem.noteId}" style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid ${isLightThemeActive() ? '#7c3aed' : '#1fa3c7'};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Легко</span>
+            <span class="srs-btn-title rate-label u-d-a51c80">Легко</span>
           </button>
         </div>
       </div>
@@ -5391,9 +5391,9 @@ function viewNotesSrsHub(noteSrsStats){
       : '';
 
     actionAreaHTML = `
-      <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+      <div class="srs-dock-action-wrapper u-d-630727">
         ${srsChunkBeadsRowHTML}
-        <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${finishBtnAttr}>
+        <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single u-d-836ac3" ${finishBtnAttr}>
           <span>${finishBtnText}</span>
         </button>
       </div>
@@ -5430,7 +5430,7 @@ function viewNotesSrsHub(noteSrsStats){
         </div>` : '';
   return `
 
-  <div class="container srs-notes-container" style="max-width:760px;margin:0 auto;width:100%;box-sizing:border-box;">
+  <div class="container srs-notes-container u-d-f44e4a">
 
     ${headerBarHTML}
 
@@ -5468,7 +5468,7 @@ function viewNotesSrsHub(noteSrsStats){
       }
       return `
         <div class="srs-deck-beads-bar srs-beads-pure-floating" style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;padding:0;background:transparent;border:none;box-shadow:none;width:100%;">
-          <div class="srs-beads-necklace fc-beads-necklace" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:2px 0;background:transparent;border:none;box-shadow:none;">
+          <div class="srs-beads-necklace fc-beads-necklace u-d-f8eb4a">
             ${beadsHTML.join('')}
           </div>
         </div>
@@ -5476,7 +5476,7 @@ function viewNotesSrsHub(noteSrsStats){
     })() : ''}
     <!-- Уровень 3: Контент конспекта (бесшовный внутри внешней плашки) -->
 
-    <main class="srs-card-stage" style="margin-top:0;perspective:none;margin-bottom:0;width:100%;max-width:760px;margin-left:auto;margin-right:auto;">
+    <main class="srs-card-stage u-d-d6ccdc">
 
       <div class="srs-note-card">
 
@@ -5488,16 +5488,16 @@ function viewNotesSrsHub(noteSrsStats){
 
           <nav class="srs-note-breadcrumbs" aria-label="Путь конспекта" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-b, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
             <a href="#/path" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${noteShieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
-            <span class="srs-breadcrumb-sep" style="color:var(--ink-muted);opacity:0.45;font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-b, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-sep u-d-b2e732">/</span>
             ${(displayLessonTitle && displayLessonTitle !== cleanTitle) ? `
               <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a>
-              <span class="srs-breadcrumb-sep" style="color:var(--ink-muted);opacity:0.45;font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-b, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+              <span class="srs-breadcrumb-sep u-d-b2e732">/</span>
             ` : ''}
             <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
           </nav>
 
           ${forcedId ? `
-          <div class="srs-top-right-group" style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+          <div class="srs-top-right-group u-d-f5c643">
             <button type="button" class="btn btn-ghost srs-return-to-card-btn" data-srs-exit-force-note style="display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.11)' : 'rgba(16,185,129,0.14)'};border:1px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.34)' : 'rgba(16,185,129,0.35)'};color:${isLightThemeActive() ? '#5b21b6' : '#34d399'};font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s ease;" title="Вернуться к текущей карточке">← К карточке</button>
           </div>
         ` : ''}
@@ -5562,7 +5562,7 @@ function viewNotesSrsHub(noteSrsStats){
 
             <div class="scroll-feed feed-container" id="srs-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;overflow:visible;">
               ${chunks.slice(0, curChunkIdx + 1).map((ch, ci) => `
-                <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" style="overflow:visible;">${decorateFn(ch || '')}</div>
+                <div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}" class="u-d-5b89f6">${decorateFn(ch || '')}</div>
               `).join('')}
             </div>
 
@@ -6081,7 +6081,7 @@ function getNoteSrsBadgeHTML(noteId){
 
         <span style="display:inline-flex;align-items:center;gap:6px;"><span class="note-srs-badge-icon">🔥</span><span class="note-srs-badge-text">Пора повторить сегодня (Ступень ${info.step + 1}: ${info.interval} дн)</span></span>
 
-        <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="u-d-9d69c1">
 
           <div class="note-srs-ladder">${ladderHTML}</div>
 
@@ -6295,9 +6295,9 @@ function viewDocsHub(){
 
       <div class="topic-badge">Инженерный справочник · Шпаргалка по структурам данных, Big-O, SQL и Git</div>
 
-      <h1 style="margin-bottom:8px;">📚 Справочник Python Backend</h1>
+      <h1 class="u-d-fdf33f">📚 Справочник Python Backend</h1>
 
-      <p class="meta" style="margin-bottom:18px;">Полные таблицы операций, асимптотики <span class="math-formula">O(1)</span> / <span class="math-formula">O(n)</span> и синтаксиса, чтобы всегда держать под рукой во время практики и повторения карточек.</p>
+      <p class="meta u-d-905d8b">Полные таблицы операций, асимптотики <span class="math-formula">O(1)</span> / <span class="math-formula">O(n)</span> и синтаксиса, чтобы всегда держать под рукой во время практики и повторения карточек.</p>
 
       <div class="panel">
 
@@ -6305,7 +6305,7 @@ function viewDocsHub(){
 
         <p class="meta">Хеш-таблица уникальных элементов: проверка <code>x in s</code> работает за <span class="math-formula">O(1)</span> в среднем.</p>
 
-        <div style="overflow-x:auto;">
+        <div class="u-d-0ddf06">
 
           <table>
 
@@ -6341,7 +6341,7 @@ function viewDocsHub(){
 
         <h2>2. Сравнение <code>list</code>, <code>dict</code>, <code>set</code> и <code>collections.deque</code></h2>
 
-        <div style="overflow-x:auto;">
+        <div class="u-d-0ddf06">
 
           <table>
 
@@ -6373,7 +6373,7 @@ function viewDocsHub(){
 
         <h2>3. Генераторы коллекций (Comprehensions) vs Generator Expression</h2>
 
-        <div style="overflow-x:auto;">
+        <div class="u-d-0ddf06">
 
           <table>
 
@@ -7376,7 +7376,7 @@ function renderUnifiedNavLinks(isMobile, curRoute){
         const isUpcomingEv = !!(activeEv && !activeEv.completed && Number(activeEv.date) > Date.now());
         if(isUpcomingEv){
           const mockDotTitle = (window.PRIVATE_PROFILE_DATA && window.PRIVATE_PROFILE_DATA.ui && window.PRIVATE_PROFILE_DATA.ui.sidebarMockDotTitle) || 'Активна подготовка к собеседованию';
-          dotHtml = `<span class="swr-pulse-dot" style="margin-left:auto;" title="${escapeHtmlStr(mockDotTitle)}"></span>`;
+          dotHtml = `<span class="swr-pulse-dot u-d-6d0006" title="${escapeHtmlStr(mockDotTitle)}"></span>`;
         }
       }
 
@@ -7449,7 +7449,7 @@ function renderUnifiedNavLinks(isMobile, curRoute){
       if(isMobile){
         return `
           <a href="#${it.route}" class="${cls}" ${clickAttr}>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div class="u-d-b87ca3">
               ${ICONS[it.icon] || ''}
               <span>${it.label}</span>
             </div>
@@ -7720,15 +7720,15 @@ function openBugReportModal(){
 
     <div class="modal-card">
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="u-d-ba5de7">
 
         <h2>🐞 Журнал замечаний и багов (${state.bugReports.length})</h2>
 
-        <button class="btn btn-ghost" style="padding:6px 12px;" data-close-bug-modal>✕ Закрыть</button>
+        <button class="btn btn-ghost u-d-5e33ef" data-close-bug-modal>✕ Закрыть</button>
 
       </div>
 
-      <p class="meta" style="margin-bottom:8px;">Текущий экран зафиксирован автоматически: <code>${escapeHtmlStr(ctxStr)}</code></p>
+      <p class="meta u-d-fdf33f">Текущий экран зафиксирован автоматически: <code>${escapeHtmlStr(ctxStr)}</code></p>
 
       <textarea id="bug-report-input" class="code-editor" style="min-height:88px;font-family:var(--font-b);" placeholder="Опиши ошибку, опечатку или неудобство на этом экране…"></textarea>
 
@@ -7791,7 +7791,7 @@ function openMobileDrawer(){
             <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:500;">Python Backend</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div class="u-d-42e4ac">
           <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:34px;height:34px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--ink-soft);transition:all 0.15s;" onclick="closeMobileDrawer();" aria-label="Закрыть меню" title="Закрыть меню">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
@@ -7937,7 +7937,7 @@ function openSettingsModal(){
 
         </h2>
 
-        <button class="btn btn-ghost" style="padding:6px 12px;" data-close-settings-modal aria-label="Закрыть">✕ Закрыть</button>
+        <button class="btn btn-ghost u-d-5e33ef" data-close-settings-modal aria-label="Закрыть">✕ Закрыть</button>
 
       </div>
 
@@ -8027,41 +8027,41 @@ function openSettingsModal(){
 
       <!-- Тема и звук -->
 
-      <div class="settings-section" style="margin-top:20px;">
+      <div class="settings-section u-d-a26bda">
 
         <div class="settings-section-title">🎨 Интерфейс и звук</div>
 
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+        <div class="u-d-134fd6">
 
-          <button type="button" class="btn btn-ghost" id="settings-theme-toggle" style="flex:1;min-width:140px;">
+          <button type="button" class="btn btn-ghost" id="settings-theme-toggle" class="u-d-aae040">
 
             🌓 Тема: ${document.documentElement.getAttribute('data-theme') === 'light' ? 'Пергамент (Светлая)' : 'Обсидиан (Тёмная)'}
 
           </button>
 
-          <button type="button" class="btn btn-ghost" id="settings-lang-toggle" style="flex:1;min-width:140px;">
+          <button type="button" class="btn btn-ghost" id="settings-lang-toggle" class="u-d-aae040">
 
             🌐 Язык: ${state.lang === 'en' ? 'English (EN)' : 'Русский (RU)'}
 
           </button>
 
-          <button type="button" class="btn btn-ghost" id="settings-sound-toggle" style="flex:1;min-width:140px;">
+          <button type="button" class="btn btn-ghost" id="settings-sound-toggle" class="u-d-aae040">
 
             ${state.soundEnabled ? '🔊 Звук: Включён' : '🔇 Звук: Выключен'}
 
           </button>
 
-          <button type="button" class="btn btn-ghost" id="settings-snow-toggle" style="flex:1;min-width:140px;">
+          <button type="button" class="btn btn-ghost" id="settings-snow-toggle" class="u-d-aae040">
             ${(window.isAcademySnowEnabled && window.isAcademySnowEnabled()) ? '❄️ Снег: Включён' : '❄️ Снег: Выключен'}
           </button>
 
-          <button type="button" class="btn btn-ghost" data-action="toggle-srs-finish-mode" style="flex:1;min-width:170px;" title="Переключить режим завершения спринта (Дзен-пауза для глаз)">
+          <button type="button" class="btn btn-ghost" data-action="toggle-srs-finish-mode" class="u-d-a17b2f" title="Переключить режим завершения спринта (Дзен-пауза для глаз)">
 
             ${((state.srsSprintFinishMode || 'zen') === 'zen') ? '🧘 Дзен-пауза: Вкл' : '🧘 Дзен-пауза: Выкл'}
 
           </button>
 
-          <button type="button" class="btn btn-ghost" id="settings-hotkeys-toggle" data-toggle-hotkey-hints style="flex:1;min-width:170px;" title="Отображать подсказки горячих клавиш на карточках">
+          <button type="button" class="btn btn-ghost" id="settings-hotkeys-toggle" data-toggle-hotkey-hints class="u-d-a17b2f" title="Отображать подсказки горячих клавиш на карточках">
 
             ${state.showHotkeyHints ? '⌨️ Подсказки клавиш: Вкл' : '⌨️ Подсказки клавиш: Выкл'}
 
@@ -8075,14 +8075,14 @@ function openSettingsModal(){
       </div>
 
       <!-- Интервальное повторение (SRS) -->
-      <div class="settings-section" style="margin-top:20px;">
+      <div class="settings-section u-d-a26bda">
         <div class="settings-section-title">🃏 Интервальное повторение (SRS)</div>
         <div class="sidebar-srs-settings" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
-            <div style="font-size:0.85rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;">
+            <div class="u-d-687e2e">
               <span>🧘</span> <span>Дзен-пауза при завершении спринта</span>
             </div>
-            <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">Передышка и осмысление после повторения карточек</div>
+            <div class="u-d-36b8d5">Передышка и осмысление после повторения карточек</div>
           </div>
           <button type="button" class="btn btn-ghost" data-action="toggle-srs-finish-mode" style="padding:5px 12px;font-size:0.78rem;font-weight:700;border-radius:8px;background:var(--surface);color:${((state.srsSprintFinishMode || 'zen') === 'zen') ? 'var(--emerald)' : 'var(--ink-muted)'};border:1px solid var(--line);cursor:pointer;">
             ${((state.srsSprintFinishMode || 'zen') === 'zen') ? 'ВКЛ' : 'ВЫКЛ'}
@@ -8090,10 +8090,10 @@ function openSettingsModal(){
         </div>
         <div class="sidebar-srs-settings" style="margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
-            <div style="font-size:0.85rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;">
+            <div class="u-d-687e2e">
               <span>⚡</span> <span>Режим «Интенсив» (до скрининга)</span>
             </div>
-            <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">«Не знаю» возвращает карточку через 2–3 шага, короткие интервалы (0/1/1–2/2–3 дн)</div>
+            <div class="u-d-36b8d5">«Не знаю» возвращает карточку через 2–3 шага, короткие интервалы (0/1/1–2/2–3 дн)</div>
           </div>
           <button type="button" class="btn btn-ghost" data-action="toggle-srs-intensive-mode" style="padding:5px 12px;font-size:0.78rem;font-weight:700;border-radius:8px;background:var(--surface);color:${state.srsIntensiveMode ? '#fbbf24' : 'var(--ink-muted)'};border:1px solid var(--line);cursor:pointer;">
             ${state.srsIntensiveMode ? 'ВКЛ' : 'ВЫКЛ'}
@@ -8102,8 +8102,8 @@ function openSettingsModal(){
       </div>
 
       <!-- Окончание суток (смена учебного дня) -->
-      <div class="settings-section" style="margin-top:20px;">
-        <div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="settings-section u-d-a26bda">
+        <div class="settings-section-title u-d-69be37">
           <span style="display:flex;align-items:center;gap:6px;">
             <span>🌙</span> <span>Окончание суток (смена учебного дня)</span>
           </span>
@@ -8118,7 +8118,7 @@ function openSettingsModal(){
         <div class="settings-cutoff-controller" style="display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <button type="button" class="btn btn-ghost" data-action="adjust-cutoff" data-delta="-1" title="Уменьшить на 1 час" style="width:38px;height:38px;min-width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:1.15rem;font-weight:700;">
+              <button type="button" class="btn btn-ghost" data-action="adjust-cutoff" data-delta="-1" title="Уменьшить на 1 час" class="u-d-73ea8b">
                 −
               </button>
               <div style="display:flex;flex-direction:column;">
@@ -8130,16 +8130,16 @@ function openSettingsModal(){
                 </span>
               </div>
             </div>
-            <button type="button" class="btn btn-ghost" data-action="adjust-cutoff" data-delta="1" title="Увеличить на 1 час" style="width:38px;height:38px;min-width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:1.15rem;font-weight:700;">
+            <button type="button" class="btn btn-ghost" data-action="adjust-cutoff" data-delta="1" title="Увеличить на 1 час" class="u-d-73ea8b">
               +
             </button>
           </div>
 
           <!-- Плавный ползунок от 00:00 до 23:00 -->
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:0.72rem;font-family:var(--font-m);color:var(--ink-muted);flex-shrink:0;">00:00</span>
+          <div class="u-d-b87ca3">
+            <span class="u-d-678979">00:00</span>
             <input type="range" id="settings-cutoff-slider" min="0" max="23" step="1" value="${cutoff}" style="flex:1;accent-color:#f59e0b;cursor:pointer;height:6px;border-radius:999px;">
-            <span style="font-size:0.72rem;font-family:var(--font-m);color:var(--ink-muted);flex-shrink:0;">23:00</span>
+            <span class="u-d-678979">23:00</span>
           </div>
 
           <!-- Быстрые пресеты -->
@@ -8153,10 +8153,10 @@ function openSettingsModal(){
 
           <!-- Информационный статус-плашка -->
           <div id="settings-cutoff-status-info" style="margin-top:4px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);font-size:0.76rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-            <span style="color:var(--ink-muted);">
+            <span class="u-d-938939">
               🗓 Учебный день: <strong class="u-ink">${formatEffectiveDateHuman()}</strong>
             </span>
-            <span style="color:var(--emerald);font-weight:700;">
+            <span class="u-d-9e0ea0">
               ⏳ До смены дня: ${formatTimeUntilCutoff(cutoff)}
             </span>
           </div>
@@ -8165,19 +8165,19 @@ function openSettingsModal(){
 
       <!-- Рубежные тесты: разбор и стартовая модалка -->
 
-      <div class="settings-section" style="margin-top:20px;">
+      <div class="settings-section u-d-a26bda">
 
         <div class="settings-section-title">🧪 Рубежные тесты</div>
 
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+        <div class="u-d-134fd6">
 
-          <button type="button" class="btn btn-ghost" data-ut-toggle-explain style="flex:1;min-width:170px;">
+          <button type="button" class="btn btn-ghost" data-ut-toggle-explain class="u-d-a17b2f">
 
             ${state.utShowExplanations ? '📝 Разбор после ответа: Вкл' : '📝 Разбор после ответа: Выкл'}
 
           </button>
 
-          <button type="button" class="btn btn-ghost" data-ut-toggle-skipmodal style="flex:1;min-width:170px;">
+          <button type="button" class="btn btn-ghost" data-ut-toggle-skipmodal class="u-d-a17b2f">
 
             ${state.utSkipStartModal ? '⏭️ Открывать тест без модалки: Вкл' : '⏭️ Открывать тест без модалки: Выкл'}
 
@@ -8209,8 +8209,8 @@ function openSettingsModal(){
       </div>
 
       <!-- Данные и сброс -->
-      <div class="settings-section" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px;">
-        <div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="settings-section u-d-252aeb">
+        <div class="settings-section-title u-d-69be37">
           <span>💾 Управление данными и сохранение</span>
           <span id="settings-save-feedback" style="font-size:0.78rem;font-weight:700;color:var(--emerald);opacity:0;transition:opacity 0.25s ease;">✓ Прогресс сохранён</span>
         </div>
@@ -8221,13 +8221,13 @@ function openSettingsModal(){
           <button type="button" class="btn btn-primary" id="btn-settings-quick-save" data-action="quick-save-backup" style="font-size:0.86rem;font-weight:700;padding:9px 18px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 14px ${isLightThemeActive() ? 'rgba(124,58,237,0.30)' : 'rgba(16,185,129,0.28)'};">
             <span>💾</span> <span>Сохраниться</span>
           </button>
-          <button type="button" class="btn btn-ghost" id="btn-settings-quick-upload" data-action="quick-upload-backup" style="font-size:0.84rem;padding:9px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-ghost" id="btn-settings-quick-upload" data-action="quick-upload-backup" class="u-d-4b435b">
             <span>📂</span> <span>Загрузить бэкап</span>
           </button>
-          <button type="button" class="btn btn-ghost" data-open-handover style="font-size:0.84rem;padding:9px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-ghost" data-open-handover class="u-d-4b435b">
             <span>🔄</span> <span>Перенос контекста</span>
           </button>
-          <button type="button" class="btn btn-ghost" data-open-bug-modal style="font-size:0.84rem;padding:9px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-ghost" data-open-bug-modal class="u-d-4b435b">
             <span>🐞</span> <span>Журнал замечаний</span>
           </button>
           <input type="file" id="settings-file-input" accept=".json,application/json" style="display:none;">
@@ -8238,7 +8238,7 @@ function openSettingsModal(){
       <!-- Сессия -->
       <div class="settings-section" id="settings-auth-section" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px;">
         <div class="settings-section-title">🔐 Сессия</div>
-        <p class="meta" style="margin:4px 0 10px;font-size:0.78rem;color:var(--ink-muted);">
+        <p class="meta u-d-3c841d">
           ${(window.AUTH_STATUS && window.AUTH_STATUS.authenticated) ? 'Завершить текущую сессию доступа на этом устройстве.' : 'Войти для доступа к личному профилю и синхронизации.'}
         </p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -8260,7 +8260,7 @@ function openSettingsModal(){
 
         </div>
 
-        <p class="meta" style="margin:4px 0 10px;font-size:0.78rem;color:var(--ink-muted);">
+        <p class="meta u-d-3c841d">
 
           Сброс обнулит пройденные микро-шаги, карточки и решения. Резервная копия будет сохранена автоматически.
 
@@ -8355,10 +8355,10 @@ function updateCutoffInSettingsModal(h, updateSlider){
   const statusEl = document.getElementById('settings-cutoff-status-info');
   if(statusEl){
     statusEl.innerHTML = `
-      <span style="color:var(--ink-muted);">
+      <span class="u-d-938939">
         🗓 Учебный день: <strong class="u-ink">${formatEffectiveDateHuman()}</strong>
       </span>
-      <span style="color:var(--emerald);font-weight:700;">
+      <span class="u-d-9e0ea0">
         ⏳ До смены дня: ${formatTimeUntilCutoff(hour)}
       </span>
     `;
@@ -9248,11 +9248,11 @@ function openHandoverModal(){
 
     <div class="modal-card">
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="u-d-ba5de7">
 
         <h2>🔄 Контекст для переноса в новый чат и бэкап</h2>
 
-        <button class="btn btn-ghost" style="padding:6px 12px;" data-close-handover>✕ Закрыть</button>
+        <button class="btn btn-ghost u-d-5e33ef" data-close-handover>✕ Закрыть</button>
 
       </div>
 
@@ -9966,7 +9966,7 @@ viewSandbox = function(){
 
       <h1 class="u-mb-6">Песочница</h1>
 
-      <p class="meta" style="margin-bottom:18px;">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
+      <p class="meta u-d-905d8b">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
 
       <div class="sandbox-grid">
 
@@ -9974,7 +9974,7 @@ viewSandbox = function(){
 
           ${buildCodeEditorWithGutterHTML('code-input', savedCode, 'min-height:240px;', '')}
 
-          <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
+          <div class="u-d-704243">
 
             <button class="btn btn-primary" id="run-btn">${ICONS.play} Запустить</button>
 

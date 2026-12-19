@@ -3532,7 +3532,7 @@ function patchSrsActiveCardInPlace(isDueStream){
   // 2. Точечное обновление граней
   frontFace.innerHTML =
     buildFlashcardTopFrontHTML(curCardKey, curIdx, total, 'data-hub-rescue', showRescue, showCounter) +
-    `<div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${qHTML}</div>` +
+    `<div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-358cbf">${qHTML}</div>` +
     rescueHTML;
 
   backFace.innerHTML =
@@ -3673,7 +3673,7 @@ function patchPySkillCardInPlace(){
 
   frontFace.innerHTML =
     buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false) +
-    `<div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${qHTML}</div>` +
+    `<div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-9a42c3">${qHTML}</div>` +
     pyRescueHTML;
 
   backFace.innerHTML =

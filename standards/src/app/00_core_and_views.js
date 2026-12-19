@@ -4794,7 +4794,7 @@ function updateMatrixSkillsSectionDOM(){
 window.previewMatrixHeatTile = function(title, domTitle, mp){
   const el = document.getElementById('mx-heat-preview');
   if(!el) return;
-  el.innerHTML = `<span style="font-weight:600;color:var(--ink);">${escapeHtmlStr(title)}</span><span class="mx-num" style="color:var(--ink-muted);flex-shrink:0;">${escapeHtmlStr(domTitle)} · ${mp}%</span>`;
+  el.innerHTML = `<span style="font-weight:600;color:var(--ink);">${escapeHtmlStr(title)}</span><span class="mx-num u-d-39a65b">${escapeHtmlStr(domTitle)} · ${mp}%</span>`;
 };
 
 function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey){
@@ -4900,8 +4900,8 @@ function viewMap(){
             ${heatBodyHTML}
           </div>
           <div class="mx-heat-preview" id="mx-heat-preview">
-            <span class="mx-heat-hint--desktop" style="color:var(--ink-muted);">Наведите на квадратик для просмотра темы</span>
-            <span class="mx-heat-hint--touch" style="color:var(--ink-muted);">Нажмите на ячейку, чтобы открыть навык</span>
+            <span class="mx-heat-hint--desktop u-d-938939">Наведите на квадратик для просмотра темы</span>
+            <span class="mx-heat-hint--touch u-d-938939">Нажмите на ячейку, чтобы открыть навык</span>
           </div>
         </div>
       </section>
@@ -4939,7 +4939,7 @@ function viewMap(){
               <p class="mx-skills-head__sub" id="mx-focus-sub">${res.isGlobalSearch ? ('Найдено навыков: ' + res.filtered.length) : ('Показано ' + res.filtered.length + ' из ' + res.counts.all + ' навыков')}</p>
             </div>
             <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-muted);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="u-d-39a65b" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" oninput="window.searchMatrixSkills(this.value)" placeholder="Найти навык...">
             </label>
           </div>
@@ -5208,11 +5208,11 @@ function viewTopic(id){
 
     } else if(st==='mastered'){
 
-      masteryBlock = `<div class="mastery-box"><p class="meta" style="margin-bottom:8px;">Отмечено как известная тема.</p><button class="btn btn-ghost" data-unmaster="${n.id}">Отменить отметку</button></div>`;
+      masteryBlock = `<div class="mastery-box"><p class="meta u-d-fdf33f">Отмечено как известная тема.</p><button class="btn btn-ghost" data-unmaster="${n.id}">Отменить отметку</button></div>`;
 
     } else {
 
-      masteryBlock = `<div class="mastery-box"><p class="meta" style="margin-bottom:8px;">Можно пройти по урокам ниже, а если тема и так знакома целиком — отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
+      masteryBlock = `<div class="mastery-box"><p class="meta u-d-fdf33f">Можно пройти по урокам ниже, а если тема и так знакома целиком — отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
 
     }
 
@@ -5274,7 +5274,7 @@ function viewTopic(id){
 
       ${lockedBlock}
 
-      <div class="notice" style="margin-top:16px;">${contentNotice}</div>
+      <div class="notice u-d-1b0f49">${contentNotice}</div>
 
       ${masteryBlock}
 
@@ -5310,7 +5310,7 @@ function diagIntroHTML(){
 
       <p>${CORE_QUESTIONS.length} вопросов по основам — Python, git, SQL и HTTP, где-то 15–20 минут. Сразу видно правильный ответ и короткое объяснение. В конце можно по желанию пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы, для тех, кто уже что-то знает.</p>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+      <div class="u-d-a57c32">
 
         <button class="btn btn-primary" data-diag-start>Начать</button>
 
@@ -5374,7 +5374,7 @@ function diagQuestionHTML(list, answers, badge){
 
       <h2 style="margin-bottom:16px;white-space:pre-line;">${q.text}</h2>
 
-      <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>
+      <div class="u-d-26af12">${optsHTML}</div>
 
       ${feedback}
 
@@ -5396,7 +5396,7 @@ function diagOfferHTML(){
 
       <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+      <div class="u-d-a57c32">
 
         <button class="btn btn-primary" data-diag-goadv>Давай, посложнее</button>
 
@@ -5420,15 +5420,15 @@ function diagResultsHTML(){
 
     let action;
 
-    if(c.perfect && isMastered(c.id)) action = `<p class="meta" style="color:var(--moss-deep);">${ICONS.check} отмечено как известная</p>`;
+    if(c.perfect && isMastered(c.id)) action = `<p class="meta u-d-0b596a">${ICONS.check} отмечено как известная</p>`;
 
-    else if(c.perfect) action = `<button class="btn btn-clay" data-diag-mark="${c.id}" style="margin-top:6px;">Отметить как известную</button>`;
+    else if(c.perfect) action = `<button class="btn btn-clay" data-diag-mark="${c.id}" class="u-d-fe7b49">Отметить как известную</button>`;
 
     else if(c.optional) action = `<p class="meta">Не страшно — эта тема ещё впереди по программе.</p>`;
 
     else action = `<p class="meta">Стоит пройти по плану.</p>`;
 
-    return `<div class="panel" style="margin-bottom:0;"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно</p>${action}</div>`;
+    return `<div class="panel u-d-ef0b7a"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно</p>${action}</div>`;
 
   }).join('');
 
@@ -5442,11 +5442,11 @@ function diagResultsHTML(){
 
       <h1 class="u-mb-6">Готово: ${totalScore} из ${totalQ}</h1>
 
-      <p class="meta" style="margin-bottom:18px;">Это не экзамен, а ориентир — вот что можно сделать с каждой веткой.</p>
+      <p class="meta u-d-905d8b">Это не экзамен, а ориентир — вот что можно сделать с каждой веткой.</p>
 
       <div class="node-grid">${catsHTML}</div>
 
-      <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;">
+      <div class="u-d-3fe145">
 
         <a href="#/map" class="btn btn-primary">К карте навыков ${ICONS.arrowRight}</a>
 
@@ -5586,7 +5586,7 @@ function lessonCheckHTML(){
 
       <h2 class="u-mb-16">${c.q}</h2>
 
-      <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>
+      <div class="u-d-26af12">${optsHTML}</div>
 
       ${feedback}
 
@@ -5642,7 +5642,7 @@ function lessonStageHTML(stage){
 
   let resultHTML = '';
 
-  if(status==='running') resultHTML = `<p class="meta" style="margin-top:12px;">Загружаю Python и проверяю…</p>`;
+  if(status==='running') resultHTML = `<p class="meta u-d-56f435">Загружаю Python и проверяю…</p>`;
 
   else if(status==='pass') resultHTML = `<div class="result-box--pass">${ICONS.check} Готово, тест пройден!${output?'\n\n'+output:''}</div>`;
 
@@ -5696,7 +5696,7 @@ function lessonStageHTML(stage){
 
       ${hintsHTML}
 
-      <div style="margin-top:18px;">${nextBtn}</div>
+      <div class="u-d-86de7a">${nextBtn}</div>
 
     </div>`;
 
@@ -5722,7 +5722,7 @@ function lessonDoneHTML(){
 
       <p>Теория, мини-проверка, практика и итоговое задание — всё пройдено.</p>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+      <div class="u-d-a57c32">
 
         ${nextId ? `<a href="#/lesson/${nextId}" class="btn btn-primary">Следующий урок ${ICONS.arrowRight}</a>` : ''}
 
@@ -5746,11 +5746,11 @@ function viewSandbox(){
 
   return `
 
-    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide sandbox-aura-shell" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
+    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide sandbox-aura-shell u-d-859690">
 
       <h1 class="u-mb-6">Песочница</h1>
 
-      <p class="meta" style="margin-bottom:18px;">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
+      <p class="meta u-d-905d8b">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
 
       <div class="sandbox-grid">
 
@@ -5758,7 +5758,7 @@ function viewSandbox(){
 
           <textarea id="code-input" spellcheck="false">${SANDBOX_DEFAULT}</textarea>
 
-          <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
+          <div class="u-d-704243">
 
             <button class="btn-cta-dominant btn-glass-emerald" id="run-btn" style="height:42px;padding:0 18px;border-radius:10px;width:auto;">${ICONS.play} Запустить</button>
 

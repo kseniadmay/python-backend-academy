@@ -317,15 +317,15 @@ function buildPriorityRoadmapWidgetHTML(opts){
 
         <div>
 
-          <div class="topic-badge" style="margin-bottom:4px;">🎯 4 волны готовности к рынку</div>
+          <div class="topic-badge u-d-c81ce4">🎯 4 волны готовности к рынку</div>
 
           <h3 class="u-m0">От первого рабочего сервиса до уровня Middle и BigTech</h3>
 
         </div>
 
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="u-d-36764d">
 
-          ${nextSk ? `<button class="btn btn-clay" style="padding:6px 12px;font-size:.78rem;" data-priority-next-skill="${nextSk.id}">🚀 Следующий приоритетный шаг</button>` : ''}
+          ${nextSk ? `<button class="btn btn-clay u-d-bc5817" data-priority-next-skill="${nextSk.id}">🚀 Следующий приоритетный шаг</button>` : ''}
 
         </div>
 
@@ -443,29 +443,29 @@ function viewPythonMastery(trackKey){
 
   const priorityBarHTML = `
 
-    <div class="panel" style="padding:14px 16px;margin-bottom:16px;">
+    <div class="panel u-d-96183f">
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div class="u-d-d4645e">
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <div class="u-d-b5711a">
 
-          <span class="meta" style="font-weight:600;">Порядок изучения:</span>
+          <span class="meta u-d-eed0f8">Порядок изучения:</span>
 
-          <button class="btn ${sortMode==='priority'?'btn-primary':'btn-ghost'}" style="padding:6px 12px;font-size:.8rem;" data-unit-sort="priority">🎯 По приоритету собеседования (Эшелон 1 → 6)</button>
+          <button class="btn ${sortMode==='priority'?'btn-primary':'btn-ghost'} u-d-bf9a18" data-unit-sort="priority">🎯 По приоритету собеседования (Эшелон 1 → 6)</button>
 
-          <button class="btn ${sortMode==='number'?'btn-primary':'btn-ghost'}" style="padding:6px 12px;font-size:.8rem;" data-unit-sort="number">📚 По порядку номеров (${tr.courseUnitRange})</button>
+          <button class="btn ${sortMode==='number'?'btn-primary':'btn-ghost'} u-d-bf9a18" data-unit-sort="number">📚 По порядку номеров (${tr.courseUnitRange})</button>
 
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <div class="u-d-b5711a">
 
-          <span class="meta" style="font-weight:600;">Фильтр эшелона:</span>
+          <span class="meta u-d-eed0f8">Фильтр эшелона:</span>
 
-          <button class="btn ${trackTierFilter==='all'?'btn-primary':'btn-ghost'}" style="padding:5px 10px;font-size:.78rem;" data-track-tier-filter="all">Все</button>
+          <button class="btn ${trackTierFilter==='all'?'btn-primary':'btn-ghost'} u-d-9e2614" data-track-tier-filter="all">Все</button>
 
           ${orderedEchelons.map(ech => `
 
-          <button class="btn ${activeTierId===ech.id?'btn-primary':'btn-ghost'}" style="padding:5px 10px;font-size:.78rem;" data-track-tier-filter="${ech.id}">${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</button>`).join('')}
+          <button class="btn ${activeTierId===ech.id?'btn-primary':'btn-ghost'} u-d-9e2614" data-track-tier-filter="${ech.id}">${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</button>`).join('')}
 
         </div>
 
@@ -477,23 +477,23 @@ function viewPythonMastery(trackKey){
 
   const backendPartsBarHTML = tr.key === 'backend' ? `
 
-    <div class="panel" style="padding:14px 16px;margin-bottom:16px;">
+    <div class="panel u-d-96183f">
 
       <div class="meta" style="margin-bottom:8px;font-weight:600;">Навигация по 8 частям Модуля 03 · ⚙️ Backend (от фреймворков с нуля до продакшен-архитектуры):</div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
 
-        <button class="btn ${backendPartFilter==='all'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="all">Все 8 частей (3.1–3.8)</button>
+        <button class="btn ${backendPartFilter==='all'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="all">Все 8 частей (3.1–3.8)</button>
 
-        <button class="btn ${backendPartFilter==='3.1'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="3.1">⚡ Часть I: FastAPI и Pydantic v2 (3.1)</button>
+        <button class="btn ${backendPartFilter==='3.1'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="3.1">⚡ Часть I: FastAPI и Pydantic v2 (3.1)</button>
 
-        <button class="btn ${backendPartFilter==='3.2'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="3.2">🎸 Часть II: Django и ORM (3.2)</button>
+        <button class="btn ${backendPartFilter==='3.2'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="3.2">🎸 Часть II: Django и ORM (3.2)</button>
 
-        <button class="btn ${backendPartFilter==='3.3'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="3.3">🛡️ Часть III: Django REST Framework (3.3)</button>
+        <button class="btn ${backendPartFilter==='3.3'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="3.3">🛡️ Часть III: Django REST Framework (3.3)</button>
 
-        <button class="btn ${backendPartFilter==='3.4'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="3.4">🌶️ Часть IV: Flask (3.4)</button>
+        <button class="btn ${backendPartFilter==='3.4'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="3.4">🌶️ Часть IV: Flask (3.4)</button>
 
-        <button class="btn ${backendPartFilter==='prod'?'btn-primary':'btn-ghost'}" style="padding:7px 12px;font-size:.82rem;" data-backend-part-filter="prod">🏛️ Части V–VIII: Auth, Архитектура и Production (3.5–3.8)</button>
+        <button class="btn ${backendPartFilter==='prod'?'btn-primary':'btn-ghost'} u-d-6dd722" data-backend-part-filter="prod">🏛️ Части V–VIII: Auth, Архитектура и Production (3.5–3.8)</button>
 
       </div>
 
@@ -526,7 +526,7 @@ function viewPythonMastery(trackKey){
 
             <button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="${mpLabel(mp)}">${mp>=100?'👑':mp}</button>
 
-            <div style="min-width:0;flex:1;">
+            <div class="u-d-19fb48">
 
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;">
 
@@ -542,7 +542,7 @@ function viewPythonMastery(trackKey){
 
           <div class="skill-row__badges">
 
-            <a href="#${tr.routePrefix}/skill/${s.id}" class="btn btn-ghost skill-row__open-btn" style="padding:6px 12px;font-size:.8rem;">Открыть →</a>
+            <a href="#${tr.routePrefix}/skill/${s.id}" class="btn btn-ghost skill-row__open-btn u-d-bf9a18">Открыть →</a>
 
           </div>
 
@@ -556,7 +556,7 @@ function viewPythonMastery(trackKey){
 
         <div class="unit-card__head">
 
-          <div style="min-width:0;flex:1;">
+          <div class="u-d-19fb48">
 
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
 
@@ -646,11 +646,11 @@ function viewPythonMastery(trackKey){
             <a href="#${tr.routePrefix}/unittest/course" class="btn-glass-ruby" style="flex:1;padding:8px 12px;font-size:.8rem;">🏆 Вызов (${tr.courseUnitRange})</a>
 
             ${tr.key === 'hr'
-              ? `<a href="#/path" class="btn btn-ghost" style="padding:8px 12px;font-size:.8rem;">🗺️ Путь обучения</a>`
-              : `<a href="#${tr.routePrefix}/boss" class="btn ${(state.passedBosses||[]).includes(tr.key)?'btn-primary':'btn-ghost'}" style="padding:8px 12px;font-size:.8rem;">👑 ${(state.passedBosses||[]).includes(tr.key)?'Босс взят':'Босс модуля'}</a>`
+              ? `<a href="#/path" class="btn btn-ghost u-d-50e82e">🗺️ Путь обучения</a>`
+              : `<a href="#${tr.routePrefix}/boss" class="btn ${(state.passedBosses||[]).includes(tr.key)?'btn-primary':'btn-ghost'} u-d-50e82e">👑 ${(state.passedBosses||[]).includes(tr.key)?'Босс взят':'Босс модуля'}</a>`
             }
 
-            <a href="#/docs" class="btn btn-ghost" style="padding:8px 12px;font-size:.8rem;">📚 Справочник Python</a>
+            <a href="#/docs" class="btn btn-ghost u-d-50e82e">📚 Справочник Python</a>
 
           </div>
 
@@ -682,11 +682,11 @@ function viewPythonMastery(trackKey){
 
               <span><i class="m-sq m-sq--100" style="width:14px;height:14px;font-size:.55rem;">👑</i> Мастерство 100 MP (${masteredSkills})</span>
 
-              <span><i class="m-sq m-sq--80" style="width:14px;height:14px;"></i> Практика 80 MP (${proficientSkills})</span>
+              <span><i class="m-sq m-sq--80 u-d-53d332"></i> Практика 80 MP (${proficientSkills})</span>
 
-              <span><i class="m-sq m-sq--50" style="width:14px;height:14px;"></i> Знакомство 50 MP (${familiarSkills})</span>
+              <span><i class="m-sq m-sq--50 u-d-53d332"></i> Знакомство 50 MP (${familiarSkills})</span>
 
-              <span><i class="m-sq m-sq--0" style="width:14px;height:14px;"></i> Не начато 0 MP (${trackSkills.length - masteredSkills - proficientSkills - familiarSkills})</span>
+              <span><i class="m-sq m-sq--0 u-d-53d332"></i> Не начато 0 MP (${trackSkills.length - masteredSkills - proficientSkills - familiarSkills})</span>
 
             </div>
 
@@ -1027,7 +1027,7 @@ function formatCardQuestionHTML(rawText){
       ? highlightSyntax(escaped, lang)
       : ((typeof highlightPythonTokens === 'function') ? highlightPythonTokens(escaped) : escaped);
 
-    const leadHTML = leadText ? `<div class="fc-q-statement" style="font-size:1.05rem;font-weight:600;margin-bottom:10px;line-height:1.45;">${formatRichInlineText(leadText)}</div>` : '';
+    const leadHTML = leadText ? `<div class="fc-q-statement u-d-9d3bba">${formatRichInlineText(leadText)}</div>` : '';
 
     const trailHTML = trailText ? `<div class="fc-q-statement" style="font-size:1.05rem;font-weight:600;margin-top:10px;line-height:1.45;">${formatRichInlineText(trailText)}</div>` : '';
 
@@ -1053,7 +1053,7 @@ function formatCardQuestionHTML(rawText){
 
     const highlighted = safeHighlight(codeLines);
 
-    return `<div style="font-size:1.05rem;font-weight:600;margin-bottom:10px;line-height:1.45;">${formatRichInlineText(questionText)}</div><pre class="quiz-question-code fc-code-block" style="margin:8px 0 12px;text-align:left;line-height:1.5;"><code>${highlighted}</code></pre>`;
+    return `<div class="u-d-9d3bba">${formatRichInlineText(questionText)}</div><pre class="quiz-question-code fc-code-block u-d-18d3eb"><code>${highlighted}</code></pre>`;
 
   }
 
@@ -1077,7 +1077,7 @@ function formatCardQuestionHTML(rawText){
 
       const highlighted = safeHighlight(codeLines);
 
-      return `<div style="font-size:1.05rem;font-weight:600;margin-bottom:10px;line-height:1.45;">${formatRichInlineText(promptText)}</div><pre class="quiz-question-code fc-code-block" style="margin:8px 0 12px;text-align:left;line-height:1.5;"><code>${highlighted}</code></pre>`;
+      return `<div class="u-d-9d3bba">${formatRichInlineText(promptText)}</div><pre class="quiz-question-code fc-code-block u-d-18d3eb"><code>${highlighted}</code></pre>`;
 
     }
 
@@ -1101,7 +1101,7 @@ function formatCardQuestionHTML(rawText){
 
       const highlighted = safeHighlight(codeLines);
 
-      return `<div style="font-size:1.05rem;font-weight:600;margin-bottom:10px;line-height:1.45;">${formatRichInlineText(lead)}</div><pre class="quiz-question-code fc-code-block" style="margin:8px 0 12px;text-align:left;line-height:1.5;"><code>${highlighted}</code></pre>`;
+      return `<div class="u-d-9d3bba">${formatRichInlineText(lead)}</div><pre class="quiz-question-code fc-code-block u-d-18d3eb"><code>${highlighted}</code></pre>`;
 
     }
 
@@ -2522,11 +2522,11 @@ function buildSprintFinishCelebrationHTML(cel){
 
     <button type="button" class="btn-glass-emerald btn-lg" style="width:100%;max-width:380px;justify-content:center;margin-bottom:8px;" data-py-select-k="${nextKid}" data-dismiss-celebration>📖 Продолжить чтение конспектов ➔</button>
 
-    <button type="button" class="btn btn-ghost" style="width:100%;max-width:380px;justify-content:center;" data-py-tab="cards" data-dismiss-celebration>🃏 Перейти к карточкам</button>
+    <button type="button" class="btn btn-ghost u-d-be7b9e" data-py-tab="cards" data-dismiss-celebration>🃏 Перейти к карточкам</button>
 
   ` : `
 
-    <button type="button" class="btn-glass-emerald btn-lg" style="width:100%;max-width:380px;justify-content:center;" data-py-tab="cards" data-dismiss-celebration>🃏 Закрепить на карточках ➔</button>
+    <button type="button" class="btn-glass-emerald btn-lg u-d-be7b9e" data-py-tab="cards" data-dismiss-celebration>🃏 Закрепить на карточках ➔</button>
 
   `;
 
@@ -3694,7 +3694,7 @@ function buildSocraticDiffHTML(rawOutput){
     const userVal = assertMatch[1].trim();
     const expVal = assertMatch[2].trim();
     return `
-      <div class="ide-diff-grid" style="margin-top:6px;">
+      <div class="ide-diff-grid u-d-fe7b49">
         <div class="ide-diff-col ide-diff-col--user">
           <div class="ide-diff-k"><span>− Ваш результат</span></div>
           <code class="ide-diff-v">${escapeHtmlStr(userVal)}</code>

@@ -227,7 +227,7 @@ function viewPythonUnitTest(unitId, trackKey){
 
         <h2 class="u-mb-16">${formatQuizQuestionPromptHTML(q.q)}</h2>
 
-        <div style="display:flex;flex-direction:column;gap:9px;">${optsHTML}</div>
+        <div class="u-d-26af12">${optsHTML}</div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
 
@@ -1932,18 +1932,18 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
 
       <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:28px;">
 
-        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:28px;line-height:28px;font-size:0.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : (isPractice ? 'Практика SRS' : 'Карточки SRS')}</span>
+        <span class="srs-header-mode-title u-d-e69218"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : (isPractice ? 'Практика SRS' : 'Карточки SRS')}</span>
 
       </div>
 
-      <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:28px;flex-shrink:0;">
+      <div class="srs-header-right-cluster u-d-44641d">
 
         ${isPractice ? `
           ${pracTotal > 0 ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
-            <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;">${pracStep}</span>
-            <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;">/</span>
-            <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;">${pracTotal}</span>
+            <span class="zen-counter-cur u-d-7f9192">${pracStep}</span>
+            <span class="zen-counter-sep u-d-98d50e">/</span>
+            <span class="zen-counter-tot u-d-7d2a26">${pracTotal}</span>
           </div>
           ` : ''}
           <a href="#/srs" class="srs-header-close-btn zen-vector-btn" style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="К плану на день" aria-label="К плану на день">
@@ -1953,9 +1953,9 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
           ${!isForcedNote ? `
           ${(noteProgress && typeof noteProgress.total === 'number' && noteProgress.total > 0) ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-height:28px;line-height:28px;padding:0 2px;background:transparent;border:none;box-shadow:none;box-sizing:border-box;" title="${goalTitle}">
-            <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;">${noteStep}</span>
-            <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;">/</span>
-            <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;">${noteTotal}</span>
+            <span class="zen-counter-cur u-d-7f9192">${noteStep}</span>
+            <span class="zen-counter-sep u-d-98d50e">/</span>
+            <span class="zen-counter-tot u-d-7d2a26">${noteTotal}</span>
           </div>
           
           <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn ${(noteProgress && noteProgress.isFullMode) ? 'is-active' : ''}" data-srs-note-toggle-full style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:6px;background:transparent;border:none;box-shadow:none;color:${(noteProgress && noteProgress.isFullMode) ? 'var(--emerald)' : 'var(--ink-muted)'};padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${(noteProgress && noteProgress.isFullMode) ? ((noteProgress && noteProgress.hasFocusTarget) ? 'Вернуться к нужному параграфу' : 'Свернуть в пошаговый режим') : 'Показать весь конспект'}">
@@ -1977,10 +1977,10 @@ function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProg
         ` : `
           ${!isForcedNote ? `
           <div class="zen-counter-3a" style="font-family:var(--font-m);font-size:0.82rem;display:inline-flex;align-items:center;gap:3px;line-height:1;height:24px;padding:0 2px;background:transparent;border:none;box-shadow:none;" title="${goalTitle}">
-            <span class="srs-emoji-kern srs-header-bolt-icon" style="color:var(--ink);display:inline-flex;align-items:center;line-height:1;">${String(iconStr || '').includes('⚡') ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>' : iconStr}</span>
-            <span class="zen-counter-cur" style="color:var(--ink);font-weight:800;line-height:1;display:inline-block;">${displaySprintNum}</span>
-            <span class="zen-counter-sep" style="color:var(--ink-muted);opacity:0.35;font-size:0.74rem;margin:0 1px;line-height:1;display:inline-block;">/</span>
-            <span class="zen-counter-tot" style="color:var(--ink-muted);font-weight:600;font-size:0.78rem;line-height:1;display:inline-block;">${totalSprintsToday}</span>
+            <span class="srs-emoji-kern srs-header-bolt-icon u-d-508f18">${String(iconStr || '').includes('⚡') ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>' : iconStr}</span>
+            <span class="zen-counter-cur u-d-7b6ed4">${displaySprintNum}</span>
+            <span class="zen-counter-sep u-d-42a925">/</span>
+            <span class="zen-counter-tot u-d-bd1dd6">${totalSprintsToday}</span>
           </div>
           ` : ''}
           <a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn" ${isForcedNote ? 'data-srs-exit-force-note' : ''} style="width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:6px;background:transparent;border:none;box-shadow:none;color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;transition:all .18s cubic-bezier(0.16,1,0.3,1);" title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">
@@ -2160,11 +2160,11 @@ function buildSrsDeckContextBarHTML(deckTitle, total, currentIdx, getRatingOrIte
 
   return `
 
-    <div class="srs-deck-beads-bar srs-beads-pure-floating" style="display:flex;align-items:center;justify-content:center;margin:0 auto 16px;padding:0;background:transparent;border:none;box-shadow:none;">
+    <div class="srs-deck-beads-bar srs-beads-pure-floating u-d-f52df1">
 
       <!-- Скользящее ожерелье бусин строго по центру оси экрана БЕЗ подложки -->
 
-      <div class="srs-beads-necklace fc-beads-necklace" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:2px 0;background:transparent;border:none;box-shadow:none;">
+      <div class="srs-beads-necklace fc-beads-necklace u-d-f8eb4a">
 
         ${jewels.join('')}
 
@@ -2357,7 +2357,7 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
   const safeRem = Math.max(0, Number(remainingCount) || 0);
   const sprintXpBonus = Math.max(12, Math.min(24, Math.round(15 * 0.85 + safeSprintNum * 0.5)));
   return `
-        <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
+        <div class="container cards-hub-container u-d-ea94ce">
           ${buildSrsHeaderBarHTML('cards', dueCountForHeader, noteDueCount)}
           ${isZenPhase ? `
           <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;">
@@ -2380,16 +2380,16 @@ function buildSrsSprintFinishHTML(isZenPhase, sprintNumVal, remainingCount, rema
             </div>
           </div>
           ` : `
-          <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border-radius:28px;position:relative;overflow:hidden;">
+          <div class="card srs-empty-glow-card srs-zen-rest-screen u-d-188bd6">
             <div style="font-size:3.2rem;margin-bottom:12px;animation:pulseGentle 3.6s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 14px ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.45)'});">✨</div>
             <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLightThemeActive() ? '#5b21b6' : '#10b981'};font-size:0.75rem;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">
               Спринт ${safeSprintNum} завершён · Память в тонусе
             </div>
-            <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 8px;">15 карточек закреплены в памяти</h2>
+            <h2 class="u-d-e6fb07">15 карточек закреплены в памяти</h2>
             <p style="font-size:0.92rem;color:var(--ink-muted);max-width:460px;margin:0 auto 20px;line-height:1.6;">
               Ровный темп микрообучения без перегрузки.
             </p>
-            <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
+            <div class="u-d-1adf79">
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
             </div>
@@ -2618,17 +2618,17 @@ function viewCardsHub(){
 
         return `
 
-        <div class="container cards-hub-container" style="padding-bottom:60px;max-width:700px;margin:0 auto;">
+        <div class="container cards-hub-container u-d-ea94ce">
 
           ${(typeof buildSrsHeaderBarHTML === 'function' ? buildSrsHeaderBarHTML('cards', 0, noteSrsStats.dueCount || 0) : '')}
 
-          <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border-radius:28px;position:relative;overflow:hidden;">
+          <div class="card srs-empty-glow-card srs-zen-rest-screen u-d-188bd6">
 
             <div style="font-size:3.4rem;margin-bottom:12px;animation:pulseGentle 3.6s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 14px ${isLightThemeActive() ? 'rgba(124,58,237,0.32)' : 'rgba(16,185,129,0.45)'});">✨</div>
 
             <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.15)'};color:${isLightThemeActive() ? '#5b21b6' : '#10b981'};font-size:0.75rem;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Дзен-пауза · Память в тонусе</div>
 
-            <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 8px;">Очередь повторений чиста</h2>
+            <h2 class="u-d-e6fb07">Очередь повторений чиста</h2>
 
             <p style="font-size:0.92rem;color:var(--ink-muted);max-width:480px;margin:0 auto 20px;line-height:1.6;">
 
@@ -2644,7 +2644,7 @@ function viewCardsHub(){
 
             </div>
 
-            <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
+            <div class="u-d-3ee730">
 
               <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;">${escapeHtmlStr(cardsDonePrimaryText)}</a>
 
@@ -2697,7 +2697,7 @@ function viewCardsHub(){
 
       return `
 
-    <div class="container cards-hub-container" style="max-width:700px;margin:0 auto;">
+    <div class="container cards-hub-container u-d-475785">
 
       ${(typeof buildSrsHeaderBarHTML === 'function' ? buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0) : '')}
 
@@ -2729,7 +2729,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curKey, freeIdx, freeCards.length, 'data-hub-rescue', showFreeRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-5ac762">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
               ${freeRescueHTML}
 
@@ -2821,7 +2821,7 @@ function viewCardsHub(){
 
     return `
 
-    <div class="container cards-hub-container" style="max-width:700px;margin:0 auto;">
+    <div class="container cards-hub-container u-d-475785">
 
       ${buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0)}
 
@@ -2843,7 +2843,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, duePos, qLen, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-5ac762">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
               ${rescueHTML}
 
@@ -2975,21 +2975,21 @@ function viewCardsHub(){
 
             const srsStats = typeof getSpacedRepetitionStats === 'function' ? getSpacedRepetitionStats() : {dueTodayCardsCount:0, masteredCardsCount:0};
 
-            const dueBtn = srsStats.dueTodayCardsCount > 0 ? `<button type="button" class="btn btn-burgundy" data-hub-review-due style="padding:6px 12px;font-size:.78rem;font-weight:700;" title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsStats.dueTodayCardsCount}</b>)</button>` : `<button type="button" class="btn btn-ghost" data-hub-review-due style="padding:6px 12px;font-size:.78rem;" title="Вернуться к суточной очереди повторения">⚡ Суточная очередь</button>`;
+            const dueBtn = srsStats.dueTodayCardsCount > 0 ? `<button type="button" class="btn btn-burgundy" data-hub-review-due style="padding:6px 12px;font-size:.78rem;font-weight:700;" title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsStats.dueTodayCardsCount}</b>)</button>` : `<button type="button" class="btn btn-ghost" data-hub-review-due class="u-d-bc5817" title="Вернуться к суточной очереди повторения">⚡ Суточная очередь</button>`;
 
             const revPill = state.reviewedDecks.length > 0
 
-              ? `<span class="cocoon-pill" style="font-size:0.78rem;">Изучено: <b>${state.reviewedDecks.length} / ${allDeckIds.length}</b></span>`
+              ? `<span class="cocoon-pill u-d-ca0c64">Изучено: <b>${state.reviewedDecks.length} / ${allDeckIds.length}</b></span>`
 
-              : `<span class="cocoon-pill" style="font-size:0.78rem;">🌱 <b>0 изучено</b> · Старт повторения</span>`;
+              : `<span class="cocoon-pill u-d-ca0c64">🌱 <b>0 изучено</b> · Старт повторения</span>`;
 
             return `${dueBtn}${revPill}`;
 
           })()}
 
-          <a href="#/docs" class="btn btn-ghost" data-hub-cheatsheet style="padding:6px 11px;font-size:.78rem;" title="Открыть инженерный справочник">💡 Шпаргалка</a>
+          <a href="#/docs" class="btn btn-ghost" data-hub-cheatsheet class="u-d-7221e1" title="Открыть инженерный справочник">💡 Шпаргалка</a>
 
-          ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn btn-ghost" style="padding:6px 11px;font-size:.78rem;">💻 К практике темы</a>` : ''}
+          ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn btn-ghost u-d-7221e1">💻 К практике темы</a>` : ''}
 
           <a href="#/" class="btn btn-ghost" style="padding:6px 11px;font-size:.78rem;text-decoration:none;" title="Вернуться к карте обучения">🗺️ На Путь</a>
 
@@ -3001,9 +3001,9 @@ function viewCardsHub(){
 
         <div class="cards-hub-subfilters">
 
-          <select id="cards-echelon-filter" class="srs-deck-filter-select" style="min-height:auto;padding:8px 10px;font-size:.82rem;">${echelonOpts}</select>
+          <select id="cards-echelon-filter" class="srs-deck-filter-select u-d-a17026">${echelonOpts}</select>
 
-          <select id="cards-unit-select" class="srs-deck-filter-select" style="min-height:auto;padding:8px 10px;font-size:.82rem;">${unitOpts}</select>
+          <select id="cards-unit-select" class="srs-deck-filter-select u-d-a17026">${unitOpts}</select>
 
         </div>
 
@@ -3023,9 +3023,9 @@ function viewCardsHub(){
 
           ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:300px;">💻 Перейти к практике темы</a>` : ''}
 
-          ${nextDeckId ? `<button class="btn btn-clay btn-lg" data-hub-next-deck="${nextDeckId}" style="border-radius:12px;">Следующая колода: ${cleanNextDeckTitle}</button>` : ''}
+          ${nextDeckId ? `<button class="btn btn-clay btn-lg" data-hub-next-deck="${nextDeckId}" class="u-d-cc1df6">Следующая колода: ${cleanNextDeckTitle}</button>` : ''}
 
-          <button class="btn btn-ghost btn-lg" data-hub-restart-deck style="border-radius:12px;">🔄 Повторить колоду сначала</button>
+          <button class="btn btn-ghost btn-lg" data-hub-restart-deck class="u-d-cc1df6">🔄 Повторить колоду сначала</button>
 
         </div>
 
@@ -3087,7 +3087,7 @@ function viewCardsHub(){
 
               ${buildFlashcardTopFrontHTML(curCardKey, cIdx, cards.length, 'data-hub-rescue', showActiveRescue, false)}
 
-              <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:16px 0 12px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
+              <div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-5ac762">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(cur.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(cur.q) : cur.q)}</div>
 
               ${rescueHTML}
 
@@ -3313,11 +3313,11 @@ function viewPracticeHub(){
 
       <div style="display:inline-flex;gap:4px;align-items:center;" class="prac-inline-swiper">
 
-        <button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:.74rem;" data-prac-step="-1" ${filtered.length<=1?'disabled':''} title="Предыдущая задача">‹</button>
+        <button type="button" class="btn btn-ghost u-d-4f81ce" data-prac-step="-1" ${filtered.length<=1?'disabled':''} title="Предыдущая задача">‹</button>
 
         <span style="font-size:.75rem;font-weight:700;color:var(--ink-muted);">${filtered.length>0 ? `${curFilteredIdx + 1}/${filtered.length}` : '0/0'}</span>
 
-        <button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:.74rem;" data-prac-step="1" ${filtered.length<=1?'disabled':''} title="Следующая задача">›</button>
+        <button type="button" class="btn btn-ghost u-d-4f81ce" data-prac-step="1" ${filtered.length<=1?'disabled':''} title="Следующая задача">›</button>
 
       </div>`;
 
@@ -3383,9 +3383,9 @@ function viewPracticeHub(){
 
       <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide practice-hub-ide-wrap" style="max-width:1180px;">
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="u-d-02dd14">
 
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="u-d-b87ca3">
 
             <button type="button" class="btn btn-ghost" data-prac-back-catalog style="padding:6px 12px;font-size:0.82rem;font-weight:700;">← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
 
@@ -3537,7 +3537,7 @@ function viewPracticeHub(){
 
             <span class="badge" style="background:rgba(217,119,6,0.15);color:var(--amber);font-size:0.72rem;padding:2px 7px;border-radius:6px;font-weight:700;">${escapeHtmlStr(t.tier)}</span>
 
-            ${solved ? '<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>' : `<span style="font-size:0.72rem;color:var(--ink-muted);">Эшелон ${ech}</span>`}
+            ${solved ? '<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>' : `<span class="u-d-9fc363">Эшелон ${ech}</span>`}
 
           </div>
 

@@ -1450,7 +1450,7 @@ const HR_KEYWORD_CARDS = [
       'Isolation — параллельные транзакции не мешают друг другу',
       'Durability — сохранность на диске после COMMIT'
     ],
-    ideal: '<ul style="margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;text-align:left;list-style-type:disc;"><li>`Atomicity` (атомарность) — всё или ничего: либо транзакция прошла целиком, либо полностью откатилась.</li><li>`Consistency` (согласованность) — данные остаются корректными и не нарушают правила и ограничения базы.</li><li>`Isolation` (изоляция) — параллельные запросы не мешают друг другу и не видят чужих незавершённых изменений.</li><li>`Durability` (надёжность) — подтверждённые данные (`COMMIT`) уже сохранены и не пропадут после сбоя.</li></ul>'
+    ideal: '<ul class="u-d-ffd16b"><li>`Atomicity` (атомарность) — всё или ничего: либо транзакция прошла целиком, либо полностью откатилась.</li><li>`Consistency` (согласованность) — данные остаются корректными и не нарушают правила и ограничения базы.</li><li>`Isolation` (изоляция) — параллельные запросы не мешают друг другу и не видят чужих незавершённых изменений.</li><li>`Durability` (надёжность) — подтверждённые данные (`COMMIT`) уже сохранены и не пропадут после сбоя.</li></ul>'
   },
   {
     id: 'hr-db-5',
@@ -1730,7 +1730,7 @@ const HR_KEYWORD_CARDS = [
       'Starlette отвечает за маршруты, запросы, middleware и WebSocket',
       'FastAPI сверху добавляет Pydantic, Swagger и Depends'
     ],
-    ideal: '<ul style="margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;text-align:left;list-style-type:disc;"><li>`ASGI` — это стандарт общения между сервером (например, Uvicorn) и асинхронным Python-приложением, современная замена `WSGI` для работы с `async`/`await` и WebSocket.</li><li>`Starlette` — лёгкий асинхронный фреймворк в основе FastAPI: берёт на себя маршруты, запросы, middleware и WebSocket, а FastAPI сверху добавляет Pydantic, Swagger и `Depends`.</li></ul>'
+    ideal: '<ul class="u-d-ffd16b"><li>`ASGI` — это стандарт общения между сервером (например, Uvicorn) и асинхронным Python-приложением, современная замена `WSGI` для работы с `async`/`await` и WebSocket.</li><li>`Starlette` — лёгкий асинхронный фреймворк в основе FastAPI: берёт на себя маршруты, запросы, middleware и WebSocket, а FastAPI сверху добавляет Pydantic, Swagger и `Depends`.</li></ul>'
   },
   {
     id: 'hr-fa-2',

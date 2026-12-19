@@ -3474,7 +3474,7 @@ function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent){
         // Кластер из главной и спутниковой звезды, в точности как эмодзи ✨
         const sSize = 16 + Math.round(Math.random() * 8);
         spark.innerHTML = `
-          <svg viewBox="0 0 32 32" width="${sSize}" height="${sSize}" style="overflow:visible;">
+          <svg viewBox="0 0 32 32" width="${sSize}" height="${sSize}" class="u-d-5b89f6">
             <path d="M16,2 Q16,16 30,16 Q16,16 16,30 Q16,16 2,16 Q16,16 16,2 Z" fill="${color}"/>
             <circle cx="16" cy="16" r="2.2" fill="#ffffff"/>
             <path d="M26,2 Q26,6 30,6 Q26,6 26,10 Q26,6 22,6 Q26,6 26,2 Z" fill="#ffffff"/>
@@ -3484,7 +3484,7 @@ function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent){
         // Одиночная сияющая 4-конечная звезда ✨ с ярким белым ядром
         const sSize = isBigSparkle ? (14 + Math.round(Math.random() * 6)) : (9 + Math.round(Math.random() * 4));
         spark.innerHTML = `
-          <svg viewBox="0 0 24 24" width="${sSize}" height="${sSize}" style="overflow:visible;">
+          <svg viewBox="0 0 24 24" width="${sSize}" height="${sSize}" class="u-d-5b89f6">
             <path d="M12,0 Q12,12 24,12 Q12,12 12,24 Q12,12 0,12 Q12,12 12,0 Z" fill="${color}"/>
             <circle cx="12" cy="12" r="${isBigSparkle ? 2 : 1.4}" fill="#ffffff"/>
           </svg>
@@ -3896,7 +3896,7 @@ function buildFcStoriesBarHTML(deckId, totalCards, curIdx){
 
     const previewQ = rawQ ? ` · ${rawQ.slice(0, 50)}${rawQ.length > 50 ? '…' : ''}` : '';
 
-    segs.push(`<div class="${cls}" data-hub-goto-card="${i}" style="cursor:pointer;" title="Карточка ${i+1}${previewQ.replace(/"/g, '&quot;')}"></div>`);
+    segs.push(`<div class="${cls}" data-hub-goto-card="${i}" class="u-d-3b6a3a" title="Карточка ${i+1}${previewQ.replace(/"/g, '&quot;')}"></div>`);
 
   }
 

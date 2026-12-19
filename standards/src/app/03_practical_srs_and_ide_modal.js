@@ -684,7 +684,7 @@ function openTechCheatModal(stageId, theoryIdx, taskId){
         const isFocus = (idx === focusStepIdx);
         return `
           <div ${isFocus ? 'id="ide-note-modal-focus-step" class="ide-note-focus-step"' : ''} style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
-            <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${steps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
+            <div class="u-d-238d1b">Шаг ${idx + 1} из ${steps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
             <div class="lesson-theory">${formatWholeStepHtml(s, decorateFn)}</div>
           </div>
         `;
@@ -899,7 +899,7 @@ function openIdeNoteModal(noteId, taskId){
     const isFocus = (idx === focusStepIdx);
     return `
       <div ${isFocus ? 'id="ide-note-modal-focus-step" class="ide-note-focus-step"' : ''} style="padding:12px 0;${idx > 0 ? 'border-top:1px solid rgba(255,255,255,0.08);' : ''}">
-        <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;font-weight:700;">Шаг ${idx + 1} из ${allSteps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
+        <div class="u-d-238d1b">Шаг ${idx + 1} из ${allSteps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div>
         <div class="lesson-theory">${formatWholeStepHtml(st, decorateFn)}</div>
       </div>
     `;
@@ -1209,7 +1209,7 @@ function viewPracticeReview(){
         : '';
       const solvedMap = (typeof getIdeSolvedMap === 'function') ? getIdeSolvedMap() : {};
       return `
-        <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
+        <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide u-d-859690">
           ${headerBarHTML}
           ${buildUnifiedZenIdeHTML({
             task: curTask,
@@ -1489,7 +1489,7 @@ function buildCanonicalIdeDockHTML(opts){
     return `
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
         ${passedTopHTML}
-        <div class="ti-ide-dock" ${!nextBtnHTML ? 'style="grid-template-columns:1fr;"' : ''}>
+        <div class="ti-ide-dock" ${!nextBtnHTML ? 'class="u-d-6384e3"' : ''}>
           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec" ${runAttr} class="u-flex-1">
             <span>${isRunning ? 'Проверяю...' : 'Проверить снова'}</span>
           </button>
@@ -1498,8 +1498,8 @@ function buildCanonicalIdeDockHTML(opts){
       </div>`;
   }
   return `
-    <div class="ti-ide-dock" ${!nextBtnHTML ? 'style="grid-template-columns:1fr;"' : ''}>
-      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" ${runAttr} style="width:100%;display:flex;align-items:center;justify-content:center;">
+    <div class="ti-ide-dock" ${!nextBtnHTML ? 'class="u-d-6384e3"' : ''}>
+      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn" ${runAttr} class="u-d-4df1a4">
         <span>${isRunning ? 'Проверяю...' : 'Проверить решение'}</span>
       </button>
       ${nextBtnHTML}
@@ -1518,8 +1518,8 @@ function buildCanonicalIdeSplitHTML(opts){
   const topRightExtraHTML = cfg.topRightExtraHTML || '';
   const topRowHTML = (isSolved || stageBadgeHTML || topRightExtraHTML)
     ? `<div class="ti-ide-spec-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">${stageBadgeHTML}</div>
-         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+         <div class="u-d-9d69c1">${stageBadgeHTML}</div>
+         <div class="u-d-9d69c1">
            ${isSolved ? '<span class="ti-ide-spec-badge">✓ Решена</span>' : ''}
            ${topRightExtraHTML}
          </div>
@@ -1706,11 +1706,11 @@ function buildUnifiedZenIdeHTML(params){
         <nav class="srs-note-breadcrumbs zen-task-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0 0 10px;padding:0;">
           <a href="${taskUnitsHref}" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${shieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
           ${showUnit ? `
-            <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
             <a href="${taskUnitsHref}" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>
           ` : ''}
           ${shortSkill ? `
-            <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
             <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>
           ` : ''}
         </nav>`;
@@ -1822,15 +1822,15 @@ function buildUnifiedZenIdeHTML(params){
           <span>${ratePromptText}</span>
           <button type="button" class="zen-rate-retry-btn" ${runBtnAttr}>Проверить снова</button>
         </div>
-        <div class="fc-rate-row note-rate-row rating-buttons-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;">
-          <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-rate-task-srs="${tid}:again" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #d9435e;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Сложно</span>
+        <div class="fc-rate-row note-rate-row rating-buttons-grid u-d-492527">
+          <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again" data-rate-task-srs="${tid}:again" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} class="u-d-25ee16">
+            <span class="srs-btn-title rate-label u-d-a51c80">Сложно</span>
           </button>
-          <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-rate-task-srs="${tid}:good" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid #2ea77d;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Нормально</span>
+          <button type="button" class="btn-solid-good fc-rate-btn card-rating-btn card-rating-btn--good action-accent rate-btn rate-btn-good" data-rate-task-srs="${tid}:good" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} class="u-d-5bc7ef">
+            <span class="srs-btn-title rate-label u-d-a51c80">Нормально</span>
           </button>
           <button type="button" class="btn-solid-easy fc-rate-btn card-rating-btn card-rating-btn--easy rate-btn rate-btn-easy" data-rate-task-srs="${tid}:easy" data-rate-ctx="${escapeHtmlStr(context)}" ${nextHintAttr} style="min-height:44px;border-radius:12px;padding:6px 10px;border:1px solid ${isLightMode ? '#7c3aed' : '#1fa3c7'};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s ease;">
-            <span class="srs-btn-title rate-label" style="font-size:0.88rem;font-weight:700;line-height:1;">Легко</span>
+            <span class="srs-btn-title rate-label u-d-a51c80">Легко</span>
           </button>
         </div>
       </div>
@@ -1872,7 +1872,7 @@ function buildUnifiedZenIdeHTML(params){
   return buildCanonicalIdeSplitHTML({
     mobileSheetHTML: mobileProblemSheetHTML,
     breadcrumbsHTML: taskBreadcrumbsHTML,
-    stageBadgeHTML: isPracticeReviewCtx ? '' : `${backBtnHTML}<span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);">${escapeHtmlStr(cleanTierLabel)}</span>`,
+    stageBadgeHTML: isPracticeReviewCtx ? '' : `${backBtnHTML}<span class="u-d-9bdbb0">${escapeHtmlStr(cleanTierLabel)}</span>`,
     isSolved: isPracticeReviewCtx ? false : isSolved,
     topRightExtraHTML: swiperHTML,
     title: tObj.title || 'Задание',
@@ -2019,9 +2019,9 @@ function viewPythonSkill(sid){
 
         <a href="#/docs" class="topbar-help-btn" style="padding:6px 12px;border-radius:10px;" title="Справочник синтаксиса и методов Python"><span class="topbar-help-icon">📖</span><span class="topbar-help-text">&nbsp;Справка</span></a>
 
-        <button type="button" class="topbar-help-btn" data-toggle-audio data-audio-toggle style="padding:6px 12px;border-radius:10px;cursor:pointer;" title="Слушать аудио / Аудио-компаньон"><span class="topbar-audio-icon">🎧</span><span class="topbar-audio-text">&nbsp;Озвучить</span></button>
+        <button type="button" class="topbar-help-btn" data-toggle-audio data-audio-toggle class="u-d-9c79ef" title="Слушать аудио / Аудио-компаньон"><span class="topbar-audio-icon">🎧</span><span class="topbar-audio-text">&nbsp;Озвучить</span></button>
 
-        <button type="button" class="topbar-help-btn topbar-bug-action" data-open-bug-modal style="padding:6px 12px;border-radius:10px;cursor:pointer;" title="Сообщить об ошибке или опечатке (🐞)" aria-label="Сообщить об ошибке"><span class="topbar-bug-icon">🐞</span><span class="topbar-bug-text">&nbsp;Баг</span></button>
+        <button type="button" class="topbar-help-btn topbar-bug-action" data-open-bug-modal class="u-d-9c79ef" title="Сообщить об ошибке или опечатке (🐞)" aria-label="Сообщить об ошибке"><span class="topbar-bug-icon">🐞</span><span class="topbar-bug-text">&nbsp;Баг</span></button>
 
       </div>
 
@@ -2037,7 +2037,7 @@ function viewPythonSkill(sid){
 
       <span class="audio-status-text">Аудио-компаньон</span>
 
-      <button type="button" class="theory-audio-btn" data-audio-close style="margin-left:auto;" title="Скрыть аудио-бар">✕</button>
+      <button type="button" class="theory-audio-btn" data-audio-close class="u-d-6d0006" title="Скрыть аудио-бар">✕</button>
 
     </div>`;
 
@@ -2194,14 +2194,14 @@ function viewPythonSkill(sid){
     <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;min-height:30px;gap:12px;margin-bottom:20px;padding:0 2px;background:transparent !important;border:none !important;box-shadow:none !important;box-sizing:border-box;">
       <div class="srs-header-left-spacer" style="width:28px;height:28px;display:none;flex-shrink:0;"></div>
 
-      <div class="srs-header-title-wrap" style="min-width:0;flex:1;display:flex;align-items:center;gap:10px;height:30px;justify-content:flex-start;">
-        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:8px;font-size:0.76rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.04em;text-transform:uppercase;box-sizing:border-box;">
+      <div class="srs-header-title-wrap u-d-1ee332">
+        <span class="srs-header-mode-title u-d-93e97a">
           <span class="srs-live-status-dot"></span>
           <span class="srs-header-mode-label">Урок курса</span>
         </span>
       </div>
 
-      <div class="srs-header-right-cluster" style="display:flex;align-items:center;gap:6px;height:30px;flex-shrink:0;">
+      <div class="srs-header-right-cluster u-d-afec7f">
         <a href="#/path" class="srs-header-close-btn" style="width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border-radius:50%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-top:1px solid rgba(255,255,255,0.20);color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;text-decoration:none;box-sizing:border-box;transition:all .15s ease;" title="Закрыть (На Путь)" aria-label="Закрыть (На Путь)">✕</a>
       </div>
 
@@ -2232,10 +2232,10 @@ function viewPythonSkill(sid){
         </div>
         <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
           <a href="#/path" class="srs-breadcrumb-track" title="На Путь обучения" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
-          <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+          <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
           ${showUnitInBreadcrumb ? `
             <a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
-            <span class="srs-breadcrumb-sep" style="color:rgba(255,255,255,0.22);font-size:0.72rem;margin:0 4px;user-select:none;font-family:var(--font-d, 'Onest', sans-serif);white-space:nowrap;flex-shrink:0;">/</span>
+            <span class="srs-breadcrumb-sep u-d-0bd9e5">/</span>
           ` : ''}
           <span class="srs-breadcrumb-skill" style="color:var(--emerald, #10b981);font-weight:700;font-size:0.78rem;font-family:var(--font-d, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
         </nav>
@@ -2281,9 +2281,9 @@ function viewPythonSkill(sid){
       : '';
 
     const primaryActionHTML = `
-      <div class="srs-dock-action-wrapper" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;">
+      <div class="srs-dock-action-wrapper u-d-630727">
         ${theoryBeadsRowHTML}
-        <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single" style="height:48px;border-radius:10px;font-size:0.96rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;letter-spacing:0.01em;" ${finishBtnAttr}>
+        <button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single u-d-836ac3" ${finishBtnAttr}>
           <span>${finishBtnText}</span>
         </button>
       </div>`;
@@ -2292,7 +2292,7 @@ function viewPythonSkill(sid){
 
     bodyHTML = `
       <!-- Уровень 3: Лаконичный конспект без внутренней плашки (Book Mode) -->
-      <main class="srs-card-stage srs-stage-seamless" style="margin-top:0;perspective:none;margin-bottom:0;width:100%;max-width:760px;margin-left:auto;margin-right:auto;">
+      <main class="srs-card-stage srs-stage-seamless u-d-d6ccdc">
         <div class="srs-note-content-area srs-note-card-clean" style="width:100%;background:transparent;border:none;box-shadow:none;padding:0;">
           <h2 style="font-size:1.42rem;font-weight:800;color:var(--ink);letter-spacing:-0.02em;margin:0 0 16px;line-height:1.35;text-align:left;">
             <span style="color:var(--ink);font-weight:800;letter-spacing:-0.02em;">${typeof formatRichInlineText === 'function' ? formatRichInlineText(pureStepTitle || cleanStepTitle || cleanNoteTitle) : escapeHtmlStr(pureStepTitle || cleanStepTitle || cleanNoteTitle)}</span>
@@ -2385,8 +2385,8 @@ function viewPythonSkill(sid){
       }
 
       const emptyCardsNotice = (cards.length === 0)
-        ? `<div style="font-size:32px;margin-bottom:12px;">🗂</div><h2 style="font-size:1.35rem;font-weight:800;color:var(--ink);margin:0 0 6px;">Карточки в разработке</h2><p style="font-size:0.90rem;color:var(--ink-muted);line-height:1.5;margin:0 auto 20px;max-width:440px;">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
-        : `<div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.18)'};color:var(--emerald);display:flex;align-items:center;justify-content:center;font-size:26px;border:1.5px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.42)' : 'rgba(16,185,129,0.45)'};box-shadow:0 0 18px ${isLightThemeActive() ? 'rgba(124,58,237,0.20)' : 'rgba(16,185,129,0.25)'};">✓</div><h2 style="font-size:1.35rem;font-weight:800;color:var(--ink);margin:0 0 6px;">Колода освоена</h2><p style="font-size:0.90rem;color:var(--ink-muted);line-height:1.5;margin:0 auto 20px;max-width:440px;">Все карточки темы изучены. Материал перенесён в график интервальных повторений.</p>`;
+        ? `<div style="font-size:32px;margin-bottom:12px;">🗂</div><h2 class="u-d-2463dd">Карточки в разработке</h2><p class="u-d-126211">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
+        : `<div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:${isLightThemeActive() ? 'rgba(124,58,237,0.12)' : 'rgba(16,185,129,0.18)'};color:var(--emerald);display:flex;align-items:center;justify-content:center;font-size:26px;border:1.5px solid ${isLightThemeActive() ? 'rgba(124,58,237,0.42)' : 'rgba(16,185,129,0.45)'};box-shadow:0 0 18px ${isLightThemeActive() ? 'rgba(124,58,237,0.20)' : 'rgba(16,185,129,0.25)'};">✓</div><h2 class="u-d-2463dd">Колода освоена</h2><p class="u-d-126211">Все карточки темы изучены. Материал перенесён в график интервальных повторений.</p>`;
 
   bodyHTML = `
         <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:0;padding:36px 24px;text-align:center;border-radius:28px;position:relative;overflow:hidden;max-width:700px;margin-left:auto;margin-right:auto;">
@@ -2425,7 +2425,7 @@ function viewPythonSkill(sid){
               <!-- Лицевая грань: Вопрос (Liquid Obsidian Glass) -->
               <div class="card-face card-front fc-card-front">
                 ${buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false)}
-                <div class="fc-card-body fc-q" id="srs-card-prompt" style="margin:auto 0;padding:12px 0 16px;font-size:clamp(1.15rem, 2.1vw, 1.35rem);line-height:1.55;font-weight:600;color:var(--ink);letter-spacing:-0.01em;">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
+                <div class="fc-card-body fc-q" id="srs-card-prompt" class="u-d-9a42c3">${typeof formatCardQuestionHTML === 'function' ? formatCardQuestionHTML(curCard.q) : (typeof formatRichInlineText === 'function' ? formatRichInlineText(curCard.q) : curCard.q)}</div>
                 ${pyRescueHTML}
               </div>
 
@@ -2560,7 +2560,7 @@ function viewPythonSkill(sid){
     bodyHTML = `
       <div class="card srs-empty-glow-card" style="margin-top:0;padding:34px 24px;text-align:center;border-radius:28px;max-width:700px;margin-left:auto;margin-right:auto;">
         <div style="font-size:32px;margin-bottom:10px;">${isExamPassed ? '👑' : '🏆'}</div>
-        <h2 style="font-size:1.35rem;font-weight:800;color:var(--ink);margin:0 0 8px;">Рубежный зачёт: ${escapeHtmlStr(cleanUnitTitleVal)}</h2>
+        <h2 class="u-d-2ba788">Рубежный зачёт: ${escapeHtmlStr(cleanUnitTitleVal)}</h2>
         <p style="font-size:0.92rem;color:var(--ink-muted);line-height:1.5;margin:0 auto 20px;max-width:480px;">${examDescText}</p>
         <a href="#${tr.routePrefix}/unittest/${sk.unitId}" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta" style="max-width:360px;width:100%;text-decoration:none;display:inline-flex;justify-content:center;">
           <span>${isExamPassed ? 'Пройти зачёт ещё раз' : 'Начать рубежный зачёт'}</span>
@@ -2571,7 +2571,7 @@ function viewPythonSkill(sid){
 
   if(pySkillViewState.tab === 'theory' || pySkillViewState.tab === 'exam'){
     return `
-      <div class="container cards-hub-container cards-hub-theory lesson-monolith-shell" style="max-width:760px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div class="container cards-hub-container cards-hub-theory lesson-monolith-shell u-d-f44e4a">
         ${srsHeaderHTML}
         ${eyebrowDotsHTML}
         ${bodyHTML}
@@ -2591,7 +2591,7 @@ function viewPythonSkill(sid){
   }
 
   return `
-    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide" style="max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;">
+    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide u-d-859690">
       ${srsHeaderHTML}
       ${eyebrowDotsHTML}
       ${bodyHTML}
