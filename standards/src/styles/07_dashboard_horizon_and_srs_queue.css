@@ -280,8 +280,8 @@
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 10px;
     text-decoration: none;
     color: inherit;
     transition: background 0.18s ease;
@@ -308,9 +308,10 @@
   }
   .dash-dock__top {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+    min-height: 30px;
   }
   .dash-dock__label {
     font-family: var(--font-d);
@@ -318,6 +319,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    line-height: 1.25;
     color: var(--dash-muted);
   }
   .dash-dock__val {
@@ -343,18 +345,22 @@
     color: var(--dash-warn);
   }
   .dash-dock__sub {
+    margin-top: auto;
     font-size: 0.76rem;
     color: var(--dash-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .dash-dock__col > .dash-progress {
+    height: 6px;
+  }
   .dash-rhythm-strip {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 5px;
     align-items: center;
-    height: 10px;
+    height: 6px;
   }
   .dash-rhythm-cell {
     height: 5px;
@@ -363,7 +369,7 @@
   }
   html:not([data-theme="dark"]) .dash-rhythm-cell,
   [data-theme="light"] .dash-rhythm-cell {
-    background: rgba(15, 23, 42, 0.10);
+    background: rgba(15, 23, 42, 0.14);
   }
   .dash-rhythm-cell.is-hit {
     background: rgba(245, 158, 11, 0.62);
@@ -372,6 +378,16 @@
   .dash-rhythm-cell.is-goal {
     background: linear-gradient(90deg, #f59e0b, #fbbf24);
     box-shadow: 0 0 9px rgba(245, 158, 11, 0.52);
+  }
+  html:not([data-theme="dark"]) .dash-rhythm-cell.is-hit,
+  [data-theme="light"] .dash-rhythm-cell.is-hit {
+    background: rgba(181, 108, 24, 0.85);
+    box-shadow: 0 0 6px rgba(181, 108, 24, 0.25);
+  }
+  html:not([data-theme="dark"]) .dash-rhythm-cell.is-goal,
+  [data-theme="light"] .dash-rhythm-cell.is-goal {
+    background: linear-gradient(90deg, #b56c18, #d97706);
+    box-shadow: 0 0 8px rgba(181, 108, 24, 0.35);
   }
 
   /* Block 3: Hero Card (.mx-crystal + Specular Rim) */
@@ -606,18 +622,18 @@
   }
   html:not([data-theme="dark"]) .dash-stage .dash-cta.dominant-btn,
   :root[data-theme="light"] .dash-stage .dash-cta.dominant-btn {
-    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
-    border: 1.5px solid #5b21b6 !important;
-    color: #ffffff !important;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.14) 0%, rgba(109, 40, 217, 0.08) 100%) !important;
+    border: 1.5px solid #7c3aed !important;
+    color: #4c1d95 !important;
     text-shadow: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 6px 18px -4px rgba(124, 58, 237, 0.34) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 16px -4px rgba(109, 40, 217, 0.22) !important;
   }
   html:not([data-theme="dark"]) .dash-stage .dash-cta.dominant-btn:hover,
   :root[data-theme="light"] .dash-stage .dash-cta.dominant-btn:hover {
-    background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%) !important;
-    border-color: #4c1d95 !important;
-    color: #ffffff !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 8px 22px -4px rgba(124, 58, 237, 0.42) !important;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.22) 0%, rgba(109, 40, 217, 0.14) 100%) !important;
+    border-color: #6d28d9 !important;
+    color: #3b0764 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px -4px rgba(109, 40, 217, 0.32) !important;
   }
 
   .dash-secondary {
@@ -802,6 +818,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
+  @media (min-width: 901px) {
+    .dash-tracks > .dash-track-item:last-child:nth-child(3n + 1) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 900px) and (min-width: 521px) {
+    .dash-tracks > .dash-track-item:last-child:nth-child(2n + 1) {
+      grid-column: 1 / -1;
+    }
+  }
   .dash-track-item {
     padding: 14px 16px;
     border-radius: var(--r-lg, 16px);
@@ -917,6 +943,26 @@
     }
     .dash-horizon {
       padding: 2px 0 4px;
+    }
+    .dash-horizon__rail {
+      gap: 6px;
+    }
+    .dash-horizon__node {
+      padding: 10px 9px;
+      min-width: 0;
+    }
+    .dash-horizon__node-top {
+      gap: 4px;
+      font-size: 0.68rem;
+      align-items: flex-start;
+    }
+    .dash-horizon__node-name {
+      gap: 4px;
+      min-width: 0;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.18;
     }
     .dash-card {
       padding: 20px 18px;
@@ -6434,5 +6480,579 @@ html[data-theme="light"] .fc-top-rescue-btn:hover {
   }
 
   /* Режим «Без CTA»: скрываем дублирующую кнопку в шапках этапов/глав */
-  
 
+/* === DASHBOARD LUXURY FINAL === */
+/* 1. Корневая светлая аура (строго аметист + янтарь, без рубина и изумруда) */
+html:not([data-theme="dark"]) .ambient-orb--burgundy,
+html[data-theme="light"] .ambient-orb--burgundy {
+  background: radial-gradient(circle, rgba(109, 71, 217, 0.10) 0%, transparent 70%) !important;
+}
+html:not([data-theme="dark"]) .ambient-orb--emerald,
+html[data-theme="light"] .ambient-orb--emerald {
+  background: radial-gradient(circle, rgba(201, 130, 30, 0.09) 0%, transparent 70%) !important;
+}
+html:not([data-theme="dark"]) body #view-root > .dashboard-container,
+html[data-theme="light"] body #view-root > .dashboard-container,
+html:not([data-theme="dark"]) body #view-root .path-pro-wrap,
+html[data-theme="light"] body #view-root .path-pro-wrap,
+html:not([data-theme="dark"]) body #view-root > .mx-page,
+html[data-theme="light"] body #view-root > .mx-page,
+html:not([data-theme="dark"]) body #view-root > .container.cards-hub-container,
+html[data-theme="light"] body #view-root > .container.cards-hub-container,
+html:not([data-theme="dark"]) body #view-root > .srs-notes-container,
+html[data-theme="light"] body #view-root > .srs-notes-container,
+html:not([data-theme="dark"]) body #view-root > .sandbox-aura-shell,
+html[data-theme="light"] body #view-root > .sandbox-aura-shell {
+  --orb-burgundy: rgba(109, 71, 217, 0.085) !important;
+  --orb-emerald: rgba(201, 130, 30, 0.075) !important;
+  background-image:
+    radial-gradient(62% 50% at 8% 4%, rgba(109, 71, 217, 0.085), transparent 68%),
+    radial-gradient(56% 48% at 96% 96%, rgba(201, 130, 30, 0.075), transparent 68%) !important;
+}
+
+/* 2. Плёночное зерно (убирает бандинг градиентов, 0 внешних запросов) */
+.dash-glass {
+  background-image: none !important;
+}
+.dash-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  opacity: 0.42;
+  z-index: 0;
+}
+.dash-glass > * {
+  position: relative;
+  z-index: 1;
+}
+html:not([data-theme="dark"]) .dash-glass::before,
+html[data-theme="light"] .dash-glass::before {
+  opacity: 0.24;
+}
+
+/* 3. Шапка и иерархия H1 > H2 */
+.dash-horizon__head {
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  align-items: baseline;
+}
+.dash-title {
+  font-size: clamp(28px, 2.5vw, 33px) !important;
+  font-weight: 600 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.032em !important;
+}
+.dash-rhythm__ech-pill,
+.dash-horizon__remaining,
+.dash-stage-pill,
+.dash-top-pills > * {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+/* 4. Эшелоны: единая hairline-лента */
+.dash-horizon {
+  margin-bottom: 24px;
+}
+.dash-stage .dash-horizon__rail {
+  gap: 0;
+  background: transparent !important;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  box-shadow: none !important;
+  padding: 0;
+}
+.dash-horizon__node {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 13px 16px 16px;
+  transition: background-color .22s ease, opacity .22s ease;
+}
+.dash-horizon__node::before,
+.dash-horizon__node::after {
+  display: none !important;
+  content: none !important;
+}
+.dash-horizon__node + .dash-horizon__node {
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dash-horizon__node:hover {
+  background: rgba(255, 255, 255, 0.028);
+}
+.dash-horizon__node.is-active,
+.dash-horizon__node.is-current,
+.dash-horizon__node[aria-current="true"] {
+  background: rgba(255, 255, 255, 0.024) !important;
+  box-shadow: inset 0 -1.5px 0 rgba(47, 211, 154, 0.72) !important;
+}
+.dash-horizon__node .dash-progress,
+.dash-horizon__node .dash-progress-row {
+  margin-top: 10px;
+  height: 2px;
+}
+.dash-horizon__node-pct {
+  color: rgba(235, 241, 238, 0.76) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html:not([data-theme="dark"]) .dash-stage .dash-horizon__rail,
+html[data-theme="light"] .dash-stage .dash-horizon__rail {
+  border-top-color: rgba(88, 66, 122, 0.065);
+  border-bottom-color: rgba(88, 66, 122, 0.065);
+}
+html:not([data-theme="dark"]) .dash-horizon__node + .dash-horizon__node,
+html[data-theme="light"] .dash-horizon__node + .dash-horizon__node {
+  border-left-color: rgba(88, 66, 122, 0.06);
+}
+html:not([data-theme="dark"]) .dash-horizon__node:hover,
+html[data-theme="light"] .dash-horizon__node:hover {
+  background: rgba(28, 22, 44, 0.025);
+}
+html:not([data-theme="dark"]) .dash-horizon__node.is-active,
+html[data-theme="light"] .dash-horizon__node.is-active,
+html:not([data-theme="dark"]) .dash-horizon__node.is-current,
+html[data-theme="light"] .dash-horizon__node.is-current,
+html:not([data-theme="dark"]) .dash-horizon__node[aria-current="true"],
+html[data-theme="light"] .dash-horizon__node[aria-current="true"] {
+  background: rgba(109, 71, 217, 0.032) !important;
+  box-shadow: inset 0 -1.5px 0 rgba(109, 71, 217, 0.68) !important;
+}
+html:not([data-theme="dark"]) .dash-horizon__node-pct,
+html[data-theme="light"] .dash-horizon__node-pct {
+  color: rgba(28, 22, 44, 0.72) !important;
+}
+
+/* 5. Телеметрия: лейбл над цифрой, tabular-nums, 2px */
+.dash-stage .dash-dock {
+  margin-bottom: 26px;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 0;
+}
+.dash-dock__col {
+  min-width: 0;
+  padding: 20px 18px 22px 0;
+}
+.dash-dock__col + .dash-dock__col {
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.048);
+}
+.dash-dock__top {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 0;
+}
+.dash-dock__label {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.dash-dock__val {
+  font-size: clamp(26px, 2.2vw, 31px);
+  line-height: 1.02;
+  letter-spacing: -0.036em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dash-dock__val small,
+.dash-dock__val span {
+  vertical-align: baseline !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+}
+.dash-rhythm-cell {
+  height: 3.5px;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+html:not([data-theme="dark"]) .dash-stage .dash-dock,
+html[data-theme="light"] .dash-stage .dash-dock {
+  border-bottom-color: rgba(88, 66, 122, 0.065) !important;
+}
+html:not([data-theme="dark"]) .dash-dock__col + .dash-dock__col,
+html[data-theme="light"] .dash-dock__col + .dash-dock__col {
+  border-left-color: rgba(88, 66, 122, 0.055);
+}
+html:not([data-theme="dark"]) .dash-rhythm-cell,
+html[data-theme="light"] .dash-rhythm-cell {
+  background: #c9821e;
+  opacity: 0.92;
+}
+
+/* 6. Герой-блок дня: единственная приподнятая карточка (стекло + блик) */
+.dash-card--srs::before,
+.dash-card--srs::after {
+  display: none !important;
+  content: none !important;
+}
+.dash-stage .dash-card--srs {
+  margin-bottom: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(229, 164, 59, 0.48);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(229, 164, 59, 0.048) 0%, rgba(16, 20, 20, 0.50) 42%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 24px 56px rgba(0, 0, 0, 0.30);
+  padding: 28px 30px;
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+.dash-stage .dash-card--srs:hover {
+  border-top-color: rgba(229, 164, 59, 0.72);
+}
+.dash-card--srs h2,
+.dash-card--srs h3,
+.dash-card-title {
+  font-size: clamp(21px, 1.9vw, 25px) !important;
+  font-weight: 500 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.025em !important;
+}
+.dash-card--srs .dash-eyebrow {
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.10em !important;
+  line-height: 1.3;
+}
+.dash-card--srs .dash-sub {
+  font-size: 13.5px !important;
+  line-height: 1.48 !important;
+  font-weight: 400 !important;
+  margin-top: 6px !important;
+}
+.dash-cta-row {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+.dash-card--srs .dash-cta.dominant-btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), border-color .22s ease, background-color .22s ease;
+}
+.dash-card--srs .dash-cta.dominant-btn:hover {
+  transform: translateY(-1.5px);
+}
+.dash-card--srs .dash-cta.dominant-btn:active {
+  transform: translateY(0) scale(.985);
+}
+html:not([data-theme="dark"]) .dash-stage .dash-card--srs,
+html[data-theme="light"] .dash-stage .dash-card--srs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.28) 100%) !important;
+  border: 1px solid rgba(109, 71, 217, 0.12) !important;
+  border-top: 1px solid rgba(109, 71, 217, 0.30) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 14px 34px rgba(58, 38, 96, 0.045) !important;
+}
+html:not([data-theme="dark"]) .dash-cta-row,
+html[data-theme="light"] .dash-cta-row {
+  border-top-color: rgba(88, 66, 122, 0.055);
+}
+html:not([data-theme="dark"]) .dash-card--srs .dash-cta.dominant-btn,
+html[data-theme="light"] .dash-card--srs .dash-cta.dominant-btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(109, 71, 217, 0.10);
+}
+
+/* 7. Аккордеон (2 колонки без "...") и тонкие шкалы 2px */
+.dash-stage .dash-spoiler,
+.dash-stage .dash-accordion,
+.dash-stage .dash-accordion-summary {
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+.dash-spoiler,
+.dash-accordion {
+  margin-bottom: 26px;
+}
+.dash-spoiler__list,
+.dash-accordion-content {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 18px !important;
+}
+.dash-accordion-theme-row--active-focus {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(47, 211, 154, 0.28) !important;
+  box-shadow: none !important;
+}
+.dash-progress,
+.dash-progress__fill,
+.dash-progress-fill,
+.dash-progress-track {
+  height: 2px;
+  border-radius: 999px;
+}
+.dash-progress__fill,
+.dash-progress-fill {
+  transition: width .55s cubic-bezier(.22, 1, .36, 1);
+}
+html:not([data-theme="dark"]) .dash-stage .dash-spoiler,
+html[data-theme="light"] .dash-stage .dash-spoiler,
+html:not([data-theme="dark"]) .dash-stage .dash-accordion,
+html[data-theme="light"] .dash-stage .dash-accordion,
+html:not([data-theme="dark"]) .dash-stage .dash-accordion-summary,
+html[data-theme="light"] .dash-stage .dash-accordion-summary {
+  border-top-color: rgba(88, 66, 122, 0.06);
+  border-bottom-color: rgba(88, 66, 122, 0.06);
+}
+html:not([data-theme="dark"]) .dash-accordion-theme-row--active-focus,
+html[data-theme="light"] .dash-accordion-theme-row--active-focus {
+  background: rgba(109, 71, 217, 0.04) !important;
+  border-color: rgba(109, 71, 217, 0.24) !important;
+  box-shadow: none !important;
+}
+
+/* 8. Тихий сайдбар (родное сияние бусин сохранено) */
+.sidebar {
+  border-right-color: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.sidebar .navlink.active,
+.sidebar .navlink.is-active {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.sidebar .sidebar-pomo-pill,
+.sidebar .topbar-pomo-pill {
+  box-shadow: none !important;
+  border-radius: 8px !important;
+}
+html:not([data-theme="dark"]) .sidebar,
+html[data-theme="light"] .sidebar {
+  border-right-color: rgba(88, 66, 122, 0.055);
+}
+html:not([data-theme="dark"]) .sidebar .navlink.active,
+html[data-theme="light"] .sidebar .navlink.active,
+html:not([data-theme="dark"]) .sidebar .navlink.is-active,
+html[data-theme="light"] .sidebar .navlink.is-active {
+  background: rgba(109, 71, 217, 0.055);
+  border-color: rgba(109, 71, 217, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 9. Контраст WCAG AA (обе темы) */
+.dash-dock__sub,
+.dash-dock__label,
+.dash-sub,
+.dash-eyebrow,
+.dash-track-item__role,
+.dash-track-item__count,
+.dash-horizon__remaining {
+  color: rgba(235, 241, 238, 0.72);
+  opacity: 1;
+}
+.dash-progress,
+.dash-progress-track {
+  background: rgba(255, 255, 255, 0.14);
+  min-height: 2px;
+}
+html:not([data-theme="dark"]) .dash-dock__sub,
+html[data-theme="light"] .dash-dock__sub,
+html:not([data-theme="dark"]) .dash-dock__label,
+html[data-theme="light"] .dash-dock__label,
+html:not([data-theme="dark"]) .dash-sub,
+html[data-theme="light"] .dash-sub,
+html:not([data-theme="dark"]) .dash-eyebrow,
+html[data-theme="light"] .dash-eyebrow,
+html:not([data-theme="dark"]) .dash-track-item__role,
+html[data-theme="light"] .dash-track-item__role,
+html:not([data-theme="dark"]) .dash-track-item__count,
+html[data-theme="light"] .dash-track-item__count,
+html:not([data-theme="dark"]) .dash-horizon__remaining,
+html[data-theme="light"] .dash-horizon__remaining {
+  color: rgba(28, 22, 44, 0.72);
+  opacity: 1;
+}
+html:not([data-theme="dark"]) .dash-progress,
+html[data-theme="light"] .dash-progress,
+html:not([data-theme="dark"]) .dash-progress-track,
+html[data-theme="light"] .dash-progress-track {
+  background: rgba(28, 22, 44, 0.13);
+  min-height: 2.5px;
+}
+
+/* 10. Направления бэкенда: Editorial ledger (без сироты) */
+.dash-tracks-head {
+  margin-bottom: 16px;
+}
+.dash-tracks__title {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+}
+.dash-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.dash-track-item {
+  grid-column: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(150px, 1.35fr) minmax(90px, 1fr) minmax(100px, 0.75fr) 96px 48px;
+  grid-template-areas: "name bar role count pct";
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 8px;
+  min-height: 0;
+  transition: background-color .22s ease, padding-left .2s ease;
+}
+.dash-track-item:hover {
+  background: rgba(255, 255, 255, 0.028);
+  padding-left: 14px;
+}
+.dash-track-item__top,
+.dash-track-item__sub {
+  display: contents;
+}
+.dash-track-item__name { grid-area: name; font-weight: 500; font-size: 13.5px; }
+.dash-track-item .dash-progress { grid-area: bar; margin: 0; height: 2px; }
+.dash-track-item__role { grid-area: role; font-size: 11px; white-space: nowrap; }
+.dash-track-item__count { grid-area: count; font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash-track-item__pct { grid-area: pct; text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+html:not([data-theme="dark"]) .dash-tracks,
+html[data-theme="light"] .dash-tracks {
+  border-top-color: rgba(88, 66, 122, 0.065);
+}
+html:not([data-theme="dark"]) .dash-track-item,
+html[data-theme="light"] .dash-track-item {
+  border-bottom-color: rgba(88, 66, 122, 0.055);
+}
+html:not([data-theme="dark"]) .dash-track-item:hover,
+html[data-theme="light"] .dash-track-item:hover {
+  background: rgba(28, 22, 44, 0.028);
+}
+
+/* 11. Адаптив (единая вертикаль на десктопе, чистый 360px на телефоне) */
+@media (min-width: 721px) {
+  .dash-horizon__node:first-child { padding-left: 0 !important; }
+  .dash-horizon__node:last-child { padding-right: 0 !important; }
+}
+@media (max-width: 720px) {
+  .dash-horizon__head { flex-wrap: wrap !important; gap: 4px 12px !important; }
+  .dash-horizon__node { padding: 12px 14px !important; border-left: 0 !important; }
+  .dash-horizon__node:nth-child(even) { border-left: 1px solid rgba(255, 255, 255, 0.05) !important; }
+  .dash-horizon__node:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.05) !important; }
+  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(even),
+  html[data-theme="light"] .dash-horizon__node:nth-child(even) { border-left-color: rgba(88, 66, 122, 0.06) !important; }
+  html:not([data-theme="dark"]) .dash-horizon__node:nth-child(n+3),
+  html[data-theme="light"] .dash-horizon__node:nth-child(n+3) { border-top-color: rgba(88, 66, 122, 0.06) !important; }
+  .dash-dock__col { padding: 16px 14px !important; }
+  .dash-dock__col + .dash-dock__col {
+    padding-left: 14px !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.048) !important;
+  }
+  html:not([data-theme="dark"]) .dash-dock__col + .dash-dock__col,
+  html[data-theme="light"] .dash-dock__col + .dash-dock__col {
+    border-top-color: rgba(88, 66, 122, 0.055) !important;
+  }
+  .dash-spoiler__list,
+  .dash-accordion-content {
+    grid-template-columns: 1fr !important;
+  }
+  .dash-track-item {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "name pct" "bar bar" "role count";
+    gap: 6px 12px;
+    padding: 13px 4px;
+  }
+  .dash-track-item:hover { padding-left: 4px; }
+}
+@media (max-width: 420px) {
+  .dash-card--srs .dash-eyebrow {
+    letter-spacing: 0.04em !important;
+    font-size: 9.5px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-horizon__node,
+  .dash-rhythm-cell,
+  .dash-card--srs,
+  .dash-cta.dominant-btn,
+  .dash-progress__fill,
+  .dash-progress-fill,
+  .dash-track-item {
+    transition: none;
+  }
+}
+
+/* === FINAL 4 PIXELS === */
+/* Цифры дока в Onest (без перечёркнутого терминального нуля) */
+.dash-dock__val {
+  font-family: var(--font-d) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+/* Невесомая активная строка в раскрытом аккордеоне */
+.dash-accordion-theme-row--active-focus,
+.dash-spoiler__row.is-cur {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-color: rgba(47, 211, 154, 0.16) !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .dash-accordion-theme-row--active-focus,
+html[data-theme="light"] .dash-accordion-theme-row--active-focus,
+html:not([data-theme="dark"]) .dash-spoiler__row.is-cur,
+html[data-theme="light"] .dash-spoiler__row.is-cur {
+  background: rgba(109, 71, 217, 0.028) !important;
+  border-color: rgba(109, 71, 217, 0.14) !important;
+  box-shadow: none !important;
+}
+/* Чистый таб "Все (7)" без грубой рамки */
+.dash-tabs .dash-tab-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.dash-tabs .dash-tab-btn.is-active,
+.dash-tabs .dash-tab-btn[aria-selected="true"] {
+  border-bottom: 1.5px solid rgba(47, 211, 154, 0.72) !important;
+  border-radius: 0 !important;
+}
+html:not([data-theme="dark"]) .dash-tabs .dash-tab-btn.is-active,
+html[data-theme="light"] .dash-tabs .dash-tab-btn.is-active,
+html:not([data-theme="dark"]) .dash-tabs .dash-tab-btn[aria-selected="true"],
+html[data-theme="light"] .dash-tabs .dash-tab-btn[aria-selected="true"] {
+  border-bottom-color: rgba(109, 71, 217, 0.68) !important;
+}
+/* Прозрачный квадратик темы в футере сайдбара */
+html:not([data-theme="dark"]) .sidebar .sidebar-hud-cell button:not(:last-child),
+html[data-theme="light"] .sidebar .sidebar-hud-cell button:not(:last-child),
+html:not([data-theme="dark"]) .sidebar [id*="theme"],
+html[data-theme="light"] .sidebar [id*="theme"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* === /DASHBOARD LUXURY FINAL === */
