@@ -10801,12 +10801,13 @@ if (typeof document !== 'undefined' && !window.__uiDelegationBound) {
     }
   });
   document.addEventListener('pointerenter', function(e) {
-    const t = e.target && e.target.closest ? e.target.closest('[data-ui-heat-a]') : null;
+    const t = e.target && e.target.closest ? e.target.closest('[data-ui-heat-title]') : null;
     if (!t || typeof window.previewMatrixHeatTile !== 'function') return;
-    const args = [t.getAttribute('data-ui-heat-a'), t.getAttribute('data-ui-heat-b')];
-    if (t.hasAttribute('data-ui-heat-c')) args.push(t.getAttribute('data-ui-heat-c'));
-    if (t.hasAttribute('data-ui-heat-d')) args.push(t.getAttribute('data-ui-heat-d'));
-    window.previewMatrixHeatTile.apply(window, args);
+    window.previewMatrixHeatTile(
+      t.getAttribute('data-ui-heat-title') || '',
+      t.getAttribute('data-ui-heat-dom') || '',
+      Number(t.getAttribute('data-ui-heat-pct') || 0)
+    );
   }, true);
 
 })();
