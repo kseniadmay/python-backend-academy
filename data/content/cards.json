@@ -6803,6 +6803,20 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "__slots__ = экономия RAM и фикс полей; __dict__ = динамика"
+      },
+      {
+        "q": "Функция <code>def add_tag(tag, tags=[])</code> начинает отдавать пользователю чужие теги из предыдущих запросов. Что проверишь первым и как починишь?",
+        "a": "Проверь сигнатуру функции на изменяемые значения по умолчанию (например, <code>list</code>, <code>dict</code>, <code>set</code> в сигнатуре): Python вычисляет их один раз при определении функции (в момент импорта модуля), а не при каждом вызове. Все вызовы без аргумента мутируют один и тот же объект в <code>__defaults__</code>. Фикс – заменить дефолт на <code>None</code> и создавать новый контейнер внутри тела функции: <code>tags = [] if tags is None else tags</code>.",
+        "noteId": "К-010",
+        "noteStepIndex": 0,
+        "rescueTerm": "Mutable default = только None"
+      },
+      {
+        "q": "В биллинге периодически не сходится баланс на 0.01 рубля/доллара, а тесты ловят <code>0.1 + 0.2 != 0.3</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь типы денежных полей в Python, JSON-сериализации и БД: двоичный <code>float</code> (IEEE 754) не может точно представить большинство десятичных дробей и копит ошибку округления. Фикс – хранить деньги в БД как <code>NUMERIC(12, 2)</code> или целые минимальные единицы (копейки/центы), в Python считать через <code>Decimal('0.10')</code> (передавая строку вместо <code>float</code> как аргумент) и явно задавать правило <code>quantize</code> с <code>ROUND_HALF_UP</code> или банковским округлением.",
+        "noteId": "К-055",
+        "noteStepIndex": 0,
+        "rescueTerm": "Деньги = Decimal('str') или центы"
       }
     ]
   },
@@ -6944,7 +6958,7 @@
       },
       {
         "q": "Как в аннотациях типов Python указать, что аргумент может иметь тип <code>int</code> или <code>str</code>?",
-        "a": "<code>Union[int, str]</code> из <code>typing</code>; в Python 3.10+ можно <code>int | str</code>.",
+        "a": "В Python 3.10+ стандарт – <code>int | str</code> (PEP 604). Устаревшая запись для старых версий – <code>Union[int, str]</code> из <code>typing</code>.",
         "noteId": "К-040",
         "noteStepIndex": 0,
         "rescueTerm": "Union[int, str]"
@@ -6958,7 +6972,7 @@
       },
       {
         "q": "Как в аннотациях типов Python указать, что аргумент может иметь тип <code>int</code> или <code>None</code>?",
-        "a": "<code>Optional[int]</code> из <code>typing</code>; в Python 3.10+ можно <code>int | None</code>.",
+        "a": "В Python 3.10+ стандарт – <code>int | None</code> (PEP 604). Устаревшая запись для старых версий – <code>Optional[int]</code> из <code>typing</code>.",
         "noteId": "К-040",
         "noteStepIndex": 0,
         "rescueTerm": "Optional[int]"
@@ -7020,7 +7034,7 @@
       },
       {
         "q": "Что означает <code>Optional[T]</code> в аннотациях типов Python (из модуля <code>typing</code>)?",
-        "a": "Значение может быть указанного типа или <code>None</code>.",
+        "a": "Значение может быть типа <code>T</code> или <code>None</code>. В Python 3.10+ вместо <code>Optional[T]</code> рекомендуют <code>T | None</code> (PEP 604).",
         "noteId": "К-040",
         "noteStepIndex": 0,
         "rescueTerm": "указанного типа или None"
@@ -7104,7 +7118,7 @@
       },
       {
         "q": "Как в Python аннотировать кортеж, состоящий ровно из двух <code>int</code>, с помощью модуля <code>typing</code>?",
-        "a": "<code>Tuple[int, int]</code>; <code>Tuple[int, ...]</code> означает кортеж произвольной длины из <code>int</code>.",
+        "a": "В Python 3.9+ используют встроенный дженерик <code>tuple[int, int]</code> (а <code>tuple[int, ...]</code> задаёт произвольную длину). Legacy-вариант из <code>typing</code> – <code>Tuple[int, int]</code> и <code>Tuple[int, ...]</code>.",
         "noteId": "К-040",
         "noteStepIndex": 2,
         "rescueTerm": "Tuple[int, int]"
@@ -7901,6 +7915,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "dataclass = объект; NamedTuple = кортеж; TypedDict = схема dict"
+      },
+      {
+        "q": "При старте сервиса падает <code>ImportError: cannot import name 'X' from partially initialized module</code>. Что проверишь первым и как починишь?",
+        "a": "Прочитай цепочку модулей в traceback сверху вниз – это циклический импорт, когда модуль A импортирует B до завершения собственного выполнения. Временный обход – перенести импорт внутрь функции или спрятать типы только для анализатора под <code>if TYPE_CHECKING:</code>. Чистый фикс – вынести общие модели, схемы или интерфейсы в отдельный нижний модуль, чтобы граф зависимостей снова стал ацикличным.",
+        "noteId": "К-097",
+        "noteStepIndex": 0,
+        "rescueTerm": "Выноси общее вниз + TYPE_CHECKING"
       }
     ]
   },
@@ -8249,6 +8270,13 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "== проверяет значение; is проверяет один и тот же объект"
+      },
+      {
+        "q": "Список обработчиков, созданный в цикле через <code>[lambda: process(i) for i in range(5)]</code>, всегда вызывает <code>process(4)</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь захват переменной цикла внутри <code>lambda</code> или вложенной функции: в Python замыкания работают с поздним связыванием (late binding) и читают текущее значение <code>i</code> только в момент вызова. К этому моменту цикл уже завершился, и <code>i == 4</code>. Фикс – зафиксировать значение на итерации через аргумент по умолчанию <code>lambda i=i: process(i)</code> или через <code>functools.partial(process, i)</code>.",
+        "noteId": "К-016",
+        "noteStepIndex": 1,
+        "rescueTerm": "Late binding → lambda i=i / partial"
       }
     ]
   },
@@ -8403,6 +8431,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "copy = общие вложенные ссылки; deepcopy = полный клон"
+      },
+      {
+        "q": "RSS Python-воркера медленно растёт на 50 MiB в час без всплесков трафика. Что проверишь первым и как починишь?",
+        "a": "Сними два снимка через <code>tracemalloc.take_snapshot()</code> с интервалом и сравни <code>compare_to(..., 'lineno')</code>, чтобы увидеть конкретные строки-источники роста. Обычные причины – глобальные кеши без ограничения размера, замыкания или циклические ссылки, которые не может быстро убрать refcounting. Фикс – ограничить кеш через <code>lru_cache(maxsize=...)</code> или TTL, разорвать цикл через <code>weakref</code> и при необходимости включить <code>gc.collect()</code> в диагностике.",
+        "noteId": "К-048",
+        "noteStepIndex": 2,
+        "rescueTerm": "tracemalloc diff → maxsize / weakref"
       }
     ]
   },
@@ -9194,6 +9229,48 @@
         "noteStepIndex": 3,
         "kind": "comparison_tradeoff",
         "rescueTerm": "TaskGroup = автоотмена соседей; gather = гибкий сбор ошибок"
+      },
+      {
+        "q": "В асинхронном сервисе при 50 RPS все эндпоинты синхронно ловят скачки латенси по 2 секунды, даже лёгкий <code>/health</code>. Что проверишь первым и как починишь?",
+        "a": "Включи <code>PYTHONASYNCIODEBUG=1</code> или <code>loop.set_debug(True)</code> в коде и проверь логи на предупреждения <code>Executing ... took X seconds</code> – это главный сигнал блокировки event loop. Обычно внутри <code>async def</code> затесался <code>time.sleep</code>, <code>requests.get</code>, синхронный парсинг большого JSON или тяжёлый CPU-цикл. Фикс – заменить библиотеку на асинхронную, либо вынести блокирующую функцию в <code>asyncio.to_thread</code> (для I/O) или <code>ProcessPoolExecutor</code> (для CPU).",
+        "noteId": "К-054",
+        "noteStepIndex": 0,
+        "rescueTerm": "Тормозит /health = стоит event loop"
+      },
+      {
+        "q": "Фоновые задачи <code>asyncio.create_task()</code> иногда молча исчезают без логов, а память процесса постепенно растёт. Что проверишь первым и как починишь?",
+        "a": "Проверь предупреждения <code>Task exception was never retrieved</code>, <code>coroutine was never awaited</code> и наличие ссылок на созданные задачи. Event loop хранит лишь слабую ссылку на <code>Task</code>, поэтому сборщик мусора может уничтожить её на полпути, а неперехваченные исключения теряются без <code>await</code>. Фикс – складывать задачи в <code>set</code> и удалять в <code>add_done_callback(tasks.discard)</code>, логировать ошибки внутри задачи и завершать их через <code>TaskGroup</code> или graceful shutdown.",
+        "noteId": "К-049",
+        "noteStepIndex": 0,
+        "rescueTerm": "Слабая ссылка → храни set задач"
+      },
+      {
+        "q": "При таймауте <code>asyncio.wait_for</code> или остановке сервера корутина не отменяется и продолжает выполнять запросы. Что проверишь первым и как починишь?",
+        "a": "Поищи по коду <code>except BaseException</code> или широкий <code>except:</code> внутри корутины – перехват без повторного проброса проглатывает <code>asyncio.CancelledError</code>. Также проверь, не стоит ли вокруг критичного вызова лишний <code>asyncio.shield()</code>, из-за которого отмена не доходит до задачи. Фикс – ловить только <code>Exception</code>, а если нужен cleanup при отмене, перехватить <code>CancelledError</code>, освободить ресурсы и обязательно сделать <code>raise</code>.",
+        "noteId": "К-049",
+        "noteStepIndex": 0,
+        "rescueTerm": "CancelledError всегда re-raise"
+      },
+      {
+        "q": "После короткого сбоя бэкенд поднялся, но через секунду снова лёг от синхронного пика запросов от своих же клиентов и воркеров. Что проверишь первым и как починишь?",
+        "a": "Проверь логи доступа по миллисекундам: если волны запросов приходят ровно через 1, 2, 4 секунды, это эффект thundering herd от синхронных повторов или одновременного сброса кеша. Сними давление временным rate limit или circuit breaker на входе. Системный фикс – добавить exponential backoff с полным случайным джиттером (random jitter) на клиентах и ограничить число попыток.",
+        "noteId": "К-231",
+        "noteStepIndex": 0,
+        "rescueTerm": "Синхронные волны = backoff + jitter"
+      },
+      {
+        "q": "При параллельном опросе 5 сервисов через <code>asyncio.gather()</code> падает один, а остальные 4 продолжают грузить сеть и базу впустую. Что проверишь первым и как починишь?",
+        "a": "Проверь вызов <code>asyncio.gather(..., return_exceptions=...)</code>: по умолчанию <code>gather</code> пробрасывает первую ошибку, но не отменяет оставшиеся задачи, и они становятся сиротами. Если нужно fail-fast с чистой отменой всех соседей, замени <code>gather</code> на <code>async with asyncio.TaskGroup() as tg:</code> (Python 3.11+). Если же частичный результат допустим, используй <code>return_exceptions=True</code> и явно отфильтруй объекты <code>BaseException</code>.",
+        "noteId": "К-049",
+        "noteStepIndex": 4,
+        "rescueTerm": "Fail-fast = TaskGroup вместо gather"
+      },
+      {
+        "q": "Батч-джоб запустил 50 000 задач через <code>asyncio.create_task()</code> сразу, и воркер упал по памяти и задушил внешний API. Что проверишь первым и как починишь?",
+        "a": "Проверь метрики активных корутин, открытых сокетов и RSS памяти: без backpressure все 50 000 запросов буферизуются в памяти одновременно. Фикс – ограничить параллелизм через <code>asyncio.Semaphore(N)</code> (например, 20–50 одновременных запросов) или обрабатывать поток через ограниченную <code>asyncio.Queue(maxsize=...)</code> с пулом воркеров. Такое ограничение защищает и собственный RAM, и лимиты внешнего сервиса.",
+        "noteId": "К-049",
+        "noteStepIndex": 4,
+        "rescueTerm": "Semaphore / Queue = backpressure"
       }
     ]
   },
@@ -9355,6 +9432,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "asyncio = один поток и await; threading = вытеснение ОС и локи"
+      },
+      {
+        "q": "Разработчик распараллелил обработку изображений на 8 потоков <code>ThreadPoolExecutor</code>, но задача стала выполняться даже медленнее, чем в 1 поток. Что проверишь первым и как починишь?",
+        "a": "Проверь профиль нагрузки (CPU vs I/O): для чистого Python-кода в потоках срабатывает <code>GIL</code> – одновременно байткод исполняет только один поток, а переключения добавляют оверхед. Сними CPU-профиль (инструменты <code>py-spy</code> или <code>cProfile</code> на проде), чтобы подтвердить, что время уходит в вычисления, а не в ожидание сети. Фикс – перенести CPU-bound работу в <code>ProcessPoolExecutor</code>, отдельный воркер Celery или C-расширение, освобождающее GIL.",
+        "noteId": "К-050",
+        "noteStepIndex": 0,
+        "rescueTerm": "CPU + потоки = GIL → процессы"
       }
     ]
   },
@@ -13738,7 +13822,7 @@
       },
       {
         "q": "Как пометить поле Pydantic как необязательное?",
-        "a": "<code>field: Optional[str] = None</code>; в Pydantic v2 также <code>field: str | None = None</code>.",
+        "a": "В Python 3.10+ и Pydantic v2 стандарт – <code>field: str | None = None</code>. В старом коде писали <code>field: Optional[str] = None</code>.",
         "noteId": "К-090",
         "noteStepIndex": 3,
         "rescueTerm": "Optional[str] = None"
@@ -15987,7 +16071,7 @@
       },
       {
         "q": "Что делает <code>db.Column(db.Integer, primary_key=True)</code>?",
-        "a": "Создаёт целочисленный первичный ключ; автоинкремент включён по умолчанию.",
+        "a": "Создаёт целочисленный первичный ключ с автоинкрементом по умолчанию. В SQLAlchemy 2.0 и Flask-SQLAlchemy 3.x вместо legacy <code>Column(...)</code> предпочитают <code>id: Mapped[int] = mapped_column(primary_key=True)</code>.",
         "noteId": "К-089",
         "noteStepIndex": 1,
         "rescueTerm": "целочисленный первичный ключ"
@@ -16377,7 +16461,7 @@
       },
       {
         "q": "Какую операцию выполняет <code>first()</code> в запросе <code>db.query(User).first()</code>?",
-        "a": "Возвращает первую найденную запись или <code>None</code>.",
+        "a": "Возвращает первую найденную запись или <code>None</code>. В SQLAlchemy 2.0 вместо legacy <code>db.query(User).first()</code> используют <code>db.scalars(select(User)).first()</code>.",
         "noteId": "К-093",
         "noteStepIndex": 4,
         "rescueTerm": "первую найденную запись или None"
@@ -18451,11 +18535,11 @@
         "rescueTerm": "нарушает принцип Stateless"
       },
       {
-        "q": "Почему JWT сложно инвалидировать досрочно?",
-        "a": "Токен валиден до истечения <code>exp</code>; без blacklist досрочный отзыв невозможен — сервер не хранит состояние.",
+        "q": "Какие три практических способа используют для досрочного отзыва JWT в stateless-архитектуре?",
+        "a": "Короткий TTL access-токена в паре с ротируемым refresh-токеном в БД; denylist по идентификатору <code>jti</code> в Redis с автоудалением по TTL; либо поле <code>token_version</code> у пользователя, проверяемое на сервере.",
         "noteId": "К-074",
         "noteStepIndex": 1,
-        "rescueTerm": "валиден до истечения exp"
+        "rescueTerm": "denylist по идентификатору jti в Redis"
       },
       {
         "q": "В чём состоит главный недостаток архитектуры Stateless с точки зрения сетевого трафика?",
@@ -20651,6 +20735,27 @@
         "noteStepIndex": 3,
         "kind": "comparison_tradeoff",
         "rescueTerm": "BFS = очередь и кратчайший путь; DFS = стек и циклы"
+      },
+      {
+        "q": "Пользователи получают <code>502 Bad Gateway</code> или <code>504 Gateway Timeout</code>, хотя приложение в контейнере вроде живо. Что проверишь первым и как починишь?",
+        "a": "Раздели симптомы по логам reverse proxy (Nginx/ALB): <code>502</code> означает разрыв соединения или падение воркера (часто OOM/рестарт gunicorn), а <code>504</code> – upstream не успел ответить за <code>proxy_read_timeout</code>. Сверь цепочку таймаутов и keep-alive (idle timeout балансировщика должен быть меньше keep-alive приложения, а таймаут воркера – короче таймаута прокси). Фикс – выровнять таймауты, убрать долгие синхронные операции в фоновые очереди и проверить health/OOM воркеров.",
+        "noteId": "К-203",
+        "noteStepIndex": 2,
+        "rescueTerm": "502 = умер, 504 = не успел"
+      },
+      {
+        "q": "Запрос из <code>curl</code> проходит со статусом 200, а фронтенд в браузере получает ошибку CORS на <code>POST</code> с заголовком <code>Authorization</code>. Что проверишь первым и как починишь?",
+        "a": "Открой DevTools Network и проверь предварительный запрос <code>OPTIONS</code> (preflight): браузер шлёт его при кастомных заголовках или JSON, а <code>curl</code> CORS не проверяет. Частая причина – auth-middleware отклоняет <code>OPTIONS</code> с 401/403, либо в ответе нет <code>Access-Control-Allow-Origin</code>, <code>Allow-Headers</code> или <code>Allow-Methods</code> и помни, что нельзя сочетать <code>*</code> с <code>Allow-Credentials: true</code>. Фикс – разрешить preflight до проверки авторизации и явно перечислить доверенные origins и заголовки.",
+        "noteId": "К-066",
+        "noteStepIndex": 4,
+        "rescueTerm": "Смотри OPTIONS до auth middleware"
+      },
+      {
+        "q": "При тормозах стороннего API весь твой бэкенд перестаёт отвечать даже на эндпоинты, которые этот API вообще не трогают. Что проверишь первым и как починишь?",
+        "a": "Проверь исходящие вызовы <code>requests</code>/<code>httpx</code> на отсутствие явного <code>timeout</code> и проверь занятость воркеров/потоков. В <code>requests</code> таймаут по умолчанию бесконечный: зависший внешний сервис забирает все воркеры твоего приложения. Фикс – всегда задавать раздельные <code>connect</code>/<code>read</code> таймауты (например, <code>timeout=(2.0, 5.0)</code> для клиента), переиспользовать клиентский пул и добавить circuit breaker.",
+        "noteId": "К-224",
+        "noteStepIndex": 0,
+        "rescueTerm": "requests без timeout = висят воркеры"
       }
     ]
   },
@@ -22522,6 +22627,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "DELETE = строки по WHERE; TRUNCATE = вся таблица; DROP = схема"
+      },
+      {
+        "q": "После ротации ключей или рассинхронизации серверов часть пользователей с валидными JWT внезапно получает 401. Что проверишь первым и как починишь?",
+        "a": "Сначала сверь точную причину отказа в логах auth-слоя (ошибки <code>ImmatureSignatureError</code>, <code>ExpiredSignatureError</code>, <code>InvalidSignature</code> в коде), время на серверах через NTP и поле <code>kid</code> в заголовке токена. Рассинхрон часов ломает проверку <code>iat</code>/<code>nbf</code>/<code>exp</code>, а резкая смена ключа инвалидирует ещё живые токены. Фикс – добавить допуск <code>leeway=30</code> секунд, поддерживать список активных ключей по <code>kid</code> (JWKS) и делать grace-период при ротации.",
+        "noteId": "К-098",
+        "noteStepIndex": 0,
+        "rescueTerm": "NTP + leeway + список kid"
       }
     ]
   },
@@ -22830,6 +22942,20 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "INNER = только пары; LEFT = всё слева + NULL"
+      },
+      {
+        "q": "При нестабильной сети клиенты делают ретрай <code>POST /payments</code> и создают двойные списания. Что проверишь первым и как починишь?",
+        "a": "Проверь логи на дублирующиеся запросы с одинаковым телом/заголовками в интервале нескольких секунд и убедись, что обработчик <code>POST</code> не проверяет уникальность операции. Если таймаут сработал на ответе, платёж уже прошёл на сервере, а повтор создаст новый. Фикс – ввести заголовок <code>Idempotency-Key</code>, сохранять его с <code>UNIQUE</code>-ограничением в БД и при повторе возвращать уже сохранённый результат без повторного списания.",
+        "noteId": "К-080",
+        "noteStepIndex": 3,
+        "rescueTerm": "POST + retry = Idempotency-Key"
+      },
+      {
+        "q": "Платёжный провайдер повторно присылает один и тот же webhook, и сервис дважды активирует подписку пользователю. Что проверишь первым и как починишь?",
+        "a": "Проверь логи входящих webhook на одинаковый <code>event_id</code> и посмотри, сколько времени занимает твой ответ: если больше таймаута провайдера, он честно повторяет доставку (at-least-once). Фикс – проверять подпись запроса, сохранять <code>event_id</code> в таблице с <code>UNIQUE</code>-индексом (дедупликация), быстро отвечать <code>200 OK</code> и выполнять тяжёлую бизнес-логику асинхронно в фоновой очереди.",
+        "noteId": "К-231",
+        "noteStepIndex": 0,
+        "rescueTerm": "UNIQUE(event_id) + быстрый 200 OK"
       }
     ]
   },
@@ -23773,6 +23899,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "UNION = дедупликация; UNION ALL = быстрая склейка"
+      },
+      {
+        "q": "В FastAPI ручка объявлена как <code>async def</code>, внутри вызывается синхронная сессия SQLAlchemy, и под нагрузкой RPS обрушивается до 10. Что проверишь первым и как починишь?",
+        "a": "Проверь сигнатуру эндпоинта и драйвер БД: FastAPI запускает обычные <code>def</code> в threadpool, а <code>async def</code> – прямо в главном event loop. Синхронный I/O внутри <code>async def</code> замораживает весь воркер uvicorn на время каждого SQL-запроса. Фикс – либо перевести ручку на обычный <code>def</code> (временное решение), либо полноценно перейти на асинхронный движок связку <code>AsyncSession</code> и <code>asyncpg</code>.",
+        "noteId": "К-094",
+        "noteStepIndex": 0,
+        "rescueTerm": "async def + sync DB = стоп-воркер"
       }
     ]
   },
@@ -25160,6 +25293,20 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "RC = снимок запроса; RR = снимок транзакции; SER = полный порядок"
+      },
+      {
+        "q": "В PostgreSQL создан B-tree индекс на колонку, но <code>EXPLAIN ANALYZE</code> всё равно показывает <code>Seq Scan</code>. Что проверишь первым и как починишь?",
+        "a": "Первым делом проверь селективность фильтра, актуальность статистики через <code>ANALYZE table_name</code> и совпадение типа/функции в <code>WHERE</code>. Планировщик выбирает <code>Seq Scan</code>, если запрос возвращает большую долю таблицы, колонка обёрнута в функцию, используется <code>LIKE '%abc'</code> или тип параметра не совпадает с типом колонки. Фикс – переписать предикат в sargable-вид, добавить функциональный или частичный индекс, либо обновить статистику и <code>autovacuum</code>.",
+        "noteId": "К-142",
+        "noteStepIndex": 3,
+        "rescueTerm": "Sargable + ANALYZE + селективность"
+      },
+      {
+        "q": "Первая страница ленты открывается за 12 ms, а запрос с <code>LIMIT 20 OFFSET 500000</code> длится 4 секунды. Что проверишь первым и как починишь?",
+        "a": "Запусти <code>EXPLAIN ANALYZE</code> и убедись, что СУБД всё равно читает, сортирует и отбрасывает первые 500 000 строк перед выдачей 20. При большом смещении <code>OFFSET</code> даёт линейную деградацию и дубли/пропуски при вставках. Фикс – перейти на keyset-пагинацию по индексу вида <code>WHERE (created_at, id) &lt; (:ts, :id) ORDER BY created_at DESC, id DESC LIMIT 20</code>.",
+        "noteId": "К-225",
+        "noteStepIndex": 1,
+        "rescueTerm": "OFFSET сканирует всё → keyset"
       }
     ]
   },
@@ -25363,6 +25510,13 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "B-Tree = диапазоны; GIN = JSONB/массивы; Hash = только ="
+      },
+      {
+        "q": "Таблица в PostgreSQL занимает 40 GiB при живых данных на 3 GiB, а запросы стабильно деградируют. Что проверишь первым и как починишь?",
+        "a": "Сначала проверь <code>pg_stat_user_tables</code> по колонкам <code>n_dead_tup</code>, <code>last_autovacuum</code> и найди в <code>pg_stat_activity</code> долгие транзакции, которые не дают вакууму поднять горизонт xmin. Причина раздувания (bloat) – массовые <code>UPDATE</code>/<code>DELETE</code> при отстающем <code>autovacuum</code>. Фикс – завершить долгие транзакции, подкрутить <code>autovacuum_vacuum_scale_factor</code> для горячей таблицы и вернуть место на диск через <code>pg_repack</code> без долгой блокировки.",
+        "noteId": "К-147",
+        "noteStepIndex": 1,
+        "rescueTerm": "n_dead_tup → xmin → pg_repack"
       }
     ]
   },
@@ -25670,6 +25824,20 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "EXPLAIN = оценка; ANALYZE = реальный запуск"
+      },
+      {
+        "q": "PostgreSQL периодически падает с ошибкой <code>deadlock detected</code> при параллельных обновлениях заказов. Что проверишь первым и как починишь?",
+        "a": "Открой логи БД с деталями <code>Process A waits for ShareLock</code> – там прямо указаны обе транзакции, SQL и порядок захвата строк. Типичная причина – два воркера блокируют одни и те же строки в разном порядке или удерживают транзакцию слишком долго во время внешних I/O-вызовов. Фикс – всегда обновлять строки в детерминированном порядке (например, <code>ORDER BY id</code> в запросе), сузить размер транзакции и добавить bounded retry с джиттером на код <code>40P01</code>.",
+        "noteId": "К-229",
+        "noteStepIndex": 3,
+        "rescueTerm": "Единый порядок + retry 40P01"
+      },
+      {
+        "q": "После запуска миграции <code>ALTER TABLE</code> весь сервис замер, хотя сама команда ещё не завершилась. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>pg_locks</code> в связке с <code>pg_stat_activity</code>: <code>ALTER TABLE</code> ждёт <code>ACCESS EXCLUSIVE</code>, а за ним в очереди блокируются даже обычные <code>SELECT</code>. Сначала сними зависшую миграцию через <code>pg_cancel_backend</code> или заверши долгий запрос, который держит старую транзакцию. На будущее ставь <code>SET lock_timeout = '2s'</code>, выноси создание индексов в <code>CREATE INDEX CONCURRENTLY</code> и используй паттерн expand-and-contract.",
+        "noteId": "К-084",
+        "noteStepIndex": 0,
+        "rescueTerm": "lock_timeout + очередь блокировок"
       }
     ]
   },
@@ -25909,6 +26077,13 @@
         "noteStepIndex": 4,
         "kind": "comparison_tradeoff",
         "rescueTerm": "VACUUM = онлайн без сжатия; FULL = сжимает с полной блокировкой"
+      },
+      {
+        "q": "В проде внезапно посыпались ошибки <code>FATAL: sorry, too many clients already</code> и запросы висят в ожидании коннекта. Что проверишь первым и как починишь?",
+        "a": "Сначала посмотри <code>pg_stat_activity</code> с группировкой по <code>state</code> и <code>application_name</code> – чаще всего видны десятки <code>idle in transaction</code> или утечка незакрытых сессий. Затем сверь <code>max_connections</code> со суммой лимитов всех воркеров (<code>pool_size + max_overflow</code> на каждый процесс). Фикс – гарантированно закрывать сессии через контекстный менеджер, задать <code>idle_in_transaction_session_timeout</code> и поставить <code>PgBouncer</code> в режиме <code>transaction</code>.",
+        "noteId": "К-094",
+        "noteStepIndex": 0,
+        "rescueTerm": "pg_stat_activity → idle → PgBouncer"
       }
     ]
   },
@@ -26057,8 +26232,8 @@
         "rescueTerm": "Core (SQL-конструктор)"
       },
       {
-        "q": "Какая функция в SQLAlchemy создаёт базовый класс (<code>Base</code>) для декларативных моделей?",
-        "a": "<code>declarative_base()</code>; все модели наследуются от <code>Base</code>.",
+        "q": "Как в SQLAlchemy 2.0 и legacy 1.x создать базовый класс <code>Base</code> для декларативных моделей?",
+        "a": "В SQLAlchemy 2.0 объявляют <code>class Base(DeclarativeBase): pass</code> из <code>sqlalchemy.orm</code> с полями <code>Mapped[...]</code> и <code>mapped_column(...)</code>. В legacy 1.x использовали <code>declarative_base()</code>.",
         "noteId": "К-144",
         "noteStepIndex": 6,
         "rescueTerm": "declarative_base()"
@@ -26091,6 +26266,13 @@
         "noteStepIndex": 6,
         "kind": "comparison_tradeoff",
         "rescueTerm": "flush = SQL без фиксации; commit = финальная фиксация"
+      },
+      {
+        "q": "Пользователь создаёт запись, получает 201 Created, но следующий <code>GET</code> сразу отвечает 404. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>replication lag</code> на read-реплике через <code>pg_stat_replication</code> или <code>pg_last_wal_replay_lsn()</code> и убедись, что <code>GET</code> не уходит на отстающую реплику. Причина – асинхронная репликация: запись уже закоммичена на primary, но ещё не применилась на standby. Фикс – для read-after-write критичных экранов читать с primary (или привязать сессию на пару секунд после записи), либо вернуть созданный объект прямо в ответе <code>POST</code>.",
+        "noteId": "К-143",
+        "noteStepIndex": 2,
+        "rescueTerm": "lag WAL → read-after-write с primary"
       }
     ]
   },
@@ -27555,6 +27737,13 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "Memcached = простой строковый кэш; Redis = структуры и диск"
+      },
+      {
+        "q": "Эндпоинт списка из 100 заказов внезапно делает 101 SQL-запрос и тормозит на ровном месте. Что проверишь первым и как починишь?",
+        "a": "Включи логирование SQL в ORM включив <code>echo=True</code> в SQLAlchemy или <code>django-debug-toolbar</code> и найди повторяющийся запрос внутри цикла сериализации. Причина – ленивая подгрузка связей (N+1) при обращении к атрибуту каждой записи. Фикс – жадная загрузка через <code>selectinload</code>/<code>joinedload</code> в SQLAlchemy или <code>select_related</code>/<code>prefetch_related</code> в Django, а в тестах добавить проверку лимита количества запросов.",
+        "noteId": "К-088",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 список + N связей = eager load"
       }
     ]
   },
@@ -29416,7 +29605,7 @@
       },
       {
         "q": "Как обычно устроено хранение подписчиков в классе <code>EventEmitter</code> при реализации паттерна Observer на Python?",
-        "a": "Словарь <code>dict[str, List[Observer]]</code>; ключи — имена событий, значения — списки наблюдателей.",
+        "a": "Словарь <code>dict[str, list[Observer]]</code> – ключи хранят имена событий, а значения содержат списки наблюдателей.",
         "noteId": "К-164",
         "noteStepIndex": 3,
         "rescueTerm": "dict[str, List[Observer]]"
@@ -29715,7 +29904,7 @@
       },
       {
         "q": "Почему <code>get_by_id</code> возвращает <code>Optional[User]</code>, а не <code>User</code>?",
-        "a": "Пользователь с данным ID может не существовать; <code>None</code> — явный способ обозначить отсутствие объекта.",
+        "a": "Пользователь с данным ID может не существовать, и <code>None</code> явно обозначает отсутствие объекта. В Python 3.10+ вместо <code>Optional[User]</code> рекомендуют писать <code>User | None</code>.",
         "noteId": "К-166",
         "noteStepIndex": 3,
         "rescueTerm": "обозначить отсутствие объекта"
@@ -30270,6 +30459,48 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "RabbitMQ = push и удаление; Kafka = лог и повторное чтение"
+      },
+      {
+        "q": "Раз в час в момент истечения популярного ключа Redis нагрузка на PostgreSQL подскакивает в 10 раз на пару секунд. Что проверишь первым и как починишь?",
+        "a": "Сверь графики CPU базы с моментом TTL ключа и проверь логи медленных запросов – сотни потоков одновременно получили cache miss и пошли пересчитывать один и тот же результат (cache stampede). Фикс – применить распределённый lock (single-flight) с <code>SET key val NX EX</code> для пересчёта только одним воркером, либо мягкий TTL с фоновым обновлением (early expiration / stale-while-revalidate). Дополнительно добавь короткий случайный разброс к TTL.",
+        "noteId": "К-230",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 пересчитывает, остальные ждут"
+      },
+      {
+        "q": "В Redis Cluster один шард упёрся в 100% CPU и таймауты, а остальные узлы почти простаивают. Что проверишь первым и как починишь?",
+        "a": "Запусти <code>redis-cli --hotkeys</code> (при политике LFU) или <code>INFO commandstats</code> и <code>MONITOR</code> на короткое окно с аккуратной выборкой, чтобы найти горячий ключ (hot key). Один популярный ключ всегда живёт на одном шарде и создаёт перекос трафика. Фикс – добавить короткий локальный in-memory кеш на воркерах (5–15 секунд) или разбить ключ на реплики с суффиксом <code>key:{0..N}</code> для распределения чтения.",
+        "noteId": "К-019",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 шард в потолок = local cache"
+      },
+      {
+        "q": "Redis начал отвечать ошибкой <code>OOM command not allowed when used memory превышает maxmemory</code>, либо внезапно вытесняет свежие ключи сессий. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>INFO memory</code>, <code>INFO stats</code> (счётчик <code>evicted_keys</code> в статистике) и текущую политику <code>CONFIG GET maxmemory-policy</code>. При <code>noeviction</code> любая запись падает с OOM, а общая политика <code>allkeys-lru</code> на одном инстансе вместе с сессиями/очередями вымывает критичные данные. Фикс – разделить кеш и постоянные ключи (очереди, сессии) по разным Redis-инстансам, найти жирные ключи через <code>--bigkeys</code> и задать <code>TTL</code> всем кешируемым записям.",
+        "noteId": "К-153",
+        "noteStepIndex": 1,
+        "rescueTerm": "Разделяй кеш и state в Redis"
+      },
+      {
+        "q": "После обновления профиля пользователь иногда снова видит старые данные вплоть до истечения TTL в кеше. Что проверишь первым и как починишь?",
+        "a": "Проверь порядок операций в коде записи: гонка часто возникает, когда читатель успевает взять старое значение из БД, а писатель обновляет БД и удаляет ключ до того, как читатель запишет старьё обратно в Redis. Также убедись, что при любом обновлении (включая фоновые задачи) действительно вызывается <code>DELETE</code> ключа, а не дублирующая запись с другим префиксом. Фикс – паттерн cache-aside (сначала <code>UPDATE</code> в БД, потом <code>DEL</code> ключа в кеше), обязательный TTL как страховка и версионирование ключа при критичной консистентности.",
+        "noteId": "К-230",
+        "noteStepIndex": 1,
+        "rescueTerm": "Cache-aside: UPDATE БД → DEL кеш"
+      },
+      {
+        "q": "После массового прогрева кеша ночью ровно через 24 часа весь сайт синхронно проседает по времени ответа. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>TTL</code> у ключей одного префикса – скорее всего им всем задано одно и то же круглое значение вроде <code>86400</code> секунд (TTL avalanche). Одновременное истечение тысячи ключей превращает весь трафик в промахи кеша и удар по базе. Фикс – добавлять случайный TTL jitter (например, <code>base_ttl + random.randint(0, int(base_ttl * 0.15))</code> в секундах), чтобы ключи обновлялись равномерно во времени.",
+        "noteId": "К-151",
+        "noteStepIndex": 3,
+        "rescueTerm": "Одинаковый TTL = лавина → jitter"
+      },
+      {
+        "q": "Запуск админ-скрипта инвалидации по маске повесил весь Redis и все зависимые сервисы на 15 секунд. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>SLOWLOG GET 20</code> и поищи по коду вызовы <code>KEYS pattern*</code> или огромные <code>HGETALL</code>/<code>SMEMBERS</code>. Основной поток Redis однопоточный, поэтому команда <code>KEYS *</code> со сложностью O(N) блокирует обработку абсолютно всех запросов до конца обхода. Фикс – заменить <code>KEYS</code> на курсорный <code>SCAN</code> небольшими батчами с паузами, а для групп ключей использовать тегирование или отдельный Set индексов.",
+        "noteId": "К-152",
+        "noteStepIndex": 2,
+        "rescueTerm": "Никакого KEYS * в проде → SCAN"
       }
     ]
   },
@@ -32404,14 +32635,14 @@
       },
       {
         "q": "Какая команда Docker Compose останавливает и удаляет контейнеры проекта?",
-        "a": "<code>docker-compose down</code> останавливает и удаляет контейнеры и сети проекта, сохраняя именованные тома с данными БД.",
+        "a": "<code>docker compose down</code> останавливает и удаляет контейнеры и сети проекта, сохраняя именованные тома с данными БД.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose down"
       },
       {
         "q": "Какая команда Docker Compose запускает сервисы в фоновом режиме с пересборкой образов?",
-        "a": "<code>docker-compose up -d --build</code> пересобирает образы при изменениях в Dockerfile/коде и поднимает все сервисы в фоне (detached).",
+        "a": "<code>docker compose up -d --build</code> пересобирает образы при изменениях в Dockerfile/коде и поднимает все сервисы в фоне (detached).",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose up -d --build"
@@ -32424,8 +32655,8 @@
         "rescueTerm": "command"
       },
       {
-        "q": "Какой флаг <code>docker-compose down</code> удаляет и тома вместе с контейнерами?",
-        "a": "Флаг <code>-v</code> (<code>--volumes</code>) в <code>docker-compose down -v</code> вместе с контейнерами удаляет и именованные тома, стирая данные БД.",
+        "q": "Какой флаг <code>docker compose down</code> удаляет и тома вместе с контейнерами?",
+        "a": "Флаг <code>-v</code>, или <code>--volumes</code>, в <code>docker compose down -v</code> вместе с контейнерами удаляет и именованные тома, стирая данные БД.",
         "noteId": "К-190",
         "noteStepIndex": 2,
         "rescueTerm": "-v ( --volumes )"
@@ -32446,7 +32677,7 @@
       },
       {
         "q": "Какой командой Docker Compose перезапустить конкретный сервис без остановки всего проекта?",
-        "a": "<code>docker-compose restart &lt;service_name&gt;</code>.",
+        "a": "<code>docker compose restart &lt;service_name&gt;</code>.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose restart <service_name>"
@@ -32467,7 +32698,7 @@
       },
       {
         "q": "Какая команда Docker Compose пересобирает образы сервисов?",
-        "a": "<code>docker-compose build</code> пересобирает образы сервисов с ключом <code>build</code> без автоматического перезапуска контейнеров.",
+        "a": "<code>docker compose build</code> пересобирает образы сервисов с ключом <code>build</code> без автоматического перезапуска контейнеров.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose build"
@@ -32516,7 +32747,7 @@
       },
       {
         "q": "Какой командой Docker Compose запустить в фоновом режиме только сервис <code>web</code>?",
-        "a": "<code>docker-compose up -d web</code> поднимает в фоне только сервис <code>web</code> (и его зависимости из <code>depends_on</code>).",
+        "a": "<code>docker compose up -d web</code> поднимает в фоне только сервис <code>web</code> и его зависимости из <code>depends_on</code>.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose up -d web"
@@ -32529,7 +32760,7 @@
         "rescueTerm": "env_file"
       },
       {
-        "q": "Что произойдёт при <code>docker-compose down</code> без флага <code>-v</code>?",
+        "q": "Что произойдёт при <code>docker compose down</code> без флага <code>-v</code>?",
         "a": "Контейнеры удалятся, именованные тома сохранятся.",
         "noteId": "К-183",
         "noteStepIndex": 1,
@@ -32551,7 +32782,7 @@
       },
       {
         "q": "Какая команда Docker Compose показывает текущий статус и порты запущенных сервисов?",
-        "a": "<code>docker-compose ps</code> показывает список контейнеров проекта, их состояние (<code>Up</code>/<code>healthy</code>) и проброшенные порты.",
+        "a": "<code>docker compose ps</code> показывает список контейнеров проекта, их состояние вроде <code>Up</code> или <code>healthy</code> и проброшенные порты.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose ps"
@@ -32593,7 +32824,7 @@
       },
       {
         "q": "Какой командой Docker Compose открыть оболочку <code>bash</code> внутри работающего сервиса <code>web</code>?",
-        "a": "<code>docker-compose exec web bash</code> запускает интерактивный <code>bash</code> внутри уже работающего контейнера сервиса <code>web</code>.",
+        "a": "<code>docker compose exec web bash</code> запускает интерактивный <code>bash</code> внутри уже работающего контейнера сервиса <code>web</code>.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose exec web bash"
@@ -32621,7 +32852,7 @@
       },
       {
         "q": "Какая команда Docker Compose выводит логи сервиса <code>web</code> в реальном времени?",
-        "a": "<code>docker-compose logs -f web</code> потоково выводит свежие логи сервиса <code>web</code> (флаг <code>-f</code> аналогичен <code>tail -f</code>).",
+        "a": "<code>docker compose logs -f web</code> потоково выводит свежие логи сервиса <code>web</code> – флаг <code>-f</code> аналогичен <code>tail -f</code>.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose logs -f web"
@@ -32642,7 +32873,7 @@
       },
       {
         "q": "Какая команда Docker Compose запускает все сервисы в фоновом режиме?",
-        "a": "<code>docker-compose up -d</code> (или <code>docker compose up -d</code> в v2).",
+        "a": "<code>docker compose up -d</code> – в устаревшем Compose v1 писали <code>docker-compose up -d</code>.",
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "docker-compose up -d"
@@ -33987,7 +34218,7 @@
         "rescueTerm": "docker network connect"
       },
       {
-        "q": "Как сервисы в <code>docker-compose</code> обращаются друг к другу?",
+        "q": "Как сервисы в <code>Docker Compose</code> обращаются друг к другу?",
         "a": "По имени сервиса из <code>docker-compose.yml</code>; DNS работает автоматически, так как создаётся user-defined bridge-сеть.",
         "noteId": "К-189",
         "noteStepIndex": 1,
@@ -34001,7 +34232,7 @@
         "rescueTerm": "через встроенный DNS Docker"
       },
       {
-        "q": "Как создаются сети при использовании <code>docker-compose</code>?",
+        "q": "Как создаются сети при использовании <code>Docker Compose</code>?",
         "a": "Автоматически; по умолчанию создаётся одна общая user-defined bridge-сеть для всех сервисов файла.",
         "noteId": "К-189",
         "noteStepIndex": 1,
@@ -34015,7 +34246,7 @@
         "rescueTerm": "Именем контейнера базы данных"
       },
       {
-        "q": "Где по умолчанию находятся все сервисы одного <code>docker-compose</code> файла?",
+        "q": "Где по умолчанию находятся все сервисы одного файла <code>Docker Compose</code>?",
         "a": "В одной общей автоматически созданной user-defined bridge-сети.",
         "noteId": "К-189",
         "noteStepIndex": 1,
@@ -34050,7 +34281,7 @@
         "rescueTerm": "docker network ls"
       },
       {
-        "q": "К какому типу сети относится сеть, создаваемая <code>docker-compose</code> по умолчанию?",
+        "q": "К какому типу сети относится сеть, создаваемая <code>Docker Compose</code> по умолчанию?",
         "a": "User-defined bridge; именно поэтому сервисы сразу общаются по именам без дополнительной настройки.",
         "noteId": "К-189",
         "noteStepIndex": 1,
@@ -34385,7 +34616,7 @@
         "rescueTerm": "мгновенно отражаются в контейнере"
       },
       {
-        "q": "Если в <code>docker-compose</code> под <code>volumes</code> указано только <code>/app/node_modules</code>, какой это тип тома?",
+        "q": "Если в <code>Docker Compose</code> под <code>volumes</code> указано только <code>/app/node_modules</code>, какой это тип тома?",
         "a": "Анонимный том (anonymous volume) — Docker генерирует ему случайный ID.",
         "noteId": "К-190",
         "noteStepIndex": 1,
@@ -34393,7 +34624,7 @@
       },
       {
         "q": "Обязательно ли указывать абсолютный путь в Bind Mount при <code>docker run</code>?",
-        "a": "Да; относительные пути не поддерживаются в <code>docker run</code>, используют <code>$(pwd):/app</code>; в <code>docker-compose</code> относительные пути (<code>.:/app</code>) допустимы.",
+        "a": "Да – относительные пути не поддерживаются в <code>docker run</code>, поэтому используют <code>$(pwd):/app</code>. В <code>Docker Compose</code> относительные пути вроде <code>.:/app</code> допустимы.",
         "noteId": "К-190",
         "noteStepIndex": 1,
         "rescueTerm": "относительные пути не поддерживаются"
@@ -34420,7 +34651,7 @@
         "rescueTerm": "Named Volumes"
       },
       {
-        "q": "Для чего используется запись <code>- /app/node_modules</code> без источника в <code>docker-compose</code>?",
+        "q": "Для чего используется запись <code>- /app/node_modules</code> без источника в <code>Docker Compose</code>?",
         "a": "Создаёт анонимный том для <code>node_modules</code> внутри контейнера, предотвращая перезапись содержимого контейнера локальной папкой при bind mount всего проекта.",
         "noteId": "К-190",
         "noteStepIndex": 1,
@@ -34496,6 +34727,27 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "bind mount = код с хоста; named volume = данные БД"
+      },
+      {
+        "q": "Контейнер с Python-сервисом циклично перезапускается с кодом выхода <code>137</code> без traceback в логах. Что проверишь первым и как починишь?",
+        "a": "Выполни <code>docker inspect &lt;id&gt;</code> (поле <code>State.OOMKilled</code> в выводе) и <code>dmesg | grep -i oom</code> – код <code>137</code> (128 + сигнал <code>SIGKILL</code> от ядра) чаще всего означает убийство процесса OOM-killer из-за лимита памяти cgroup. Сразу проверь число воркеров gunicorn/uvicorn: каждый воркер держит свою копию Python и загруженных моделей. Фикс – снизить число воркеров или включить <code>max_requests</code>, профилировать утечку через <code>tracemalloc</code> и корректно настроить лимит памяти контейнера.",
+        "noteId": "К-181",
+        "noteStepIndex": 0,
+        "rescueTerm": "137 = SIGKILL → смотри OOMKilled"
+      },
+      {
+        "q": "Docker-образ Python-приложения весит 1.8 GiB, а CI переустанавливает все зависимости при каждом изменении одной строки кода. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>Dockerfile</code>, файл <code>.dockerignore</code> и размеры слоёв через <code>docker history &lt;image&gt;</code> или утилитой <code>dive</code>. Кеш ломается, когда <code>COPY . .</code> стоит раньше <code>pip install</code>, а вес раздувают <code>gcc</code>, кеш <code>pip</code>/<code>apt</code>, тяжёлый базовый образ и локальный <code>.venv</code>/<code>.git</code>. Фикс – перейти на <code>python:slim</code> и multi-stage build, копировать <code>requirements.txt</code>/<code>pyproject.toml</code> до исходников, добавить <code>--no-cache-dir</code> и заполнить <code>.dockerignore</code>.",
+        "noteId": "К-182",
+        "noteStepIndex": 0,
+        "rescueTerm": "Зависимости до COPY . . + slim"
+      },
+      {
+        "q": "В Docker Compose приложение падает с <code>Connection refused</code> при подключении к <code>localhost:5432</code>, хотя контейнер с PostgreSQL запущен. Что проверишь первым и как починишь?",
+        "a": "Проверь переменную <code>DATABASE_URL</code>, секцию <code>networks</code> в <code>compose.yaml</code> и готовность БД (настройку <code>healthcheck</code> в compose). Внутри контейнера <code>localhost</code> указывает на сам контейнер приложения, а не на хост или соседний контейнер. Фикс – указывать имя сервиса как хост (например, <code>postgres:5432</code> в URL) в одной bridge-сети и добавить <code>depends_on</code> с <code>condition: service_healthy</code>.",
+        "noteId": "К-183",
+        "noteStepIndex": 2,
+        "rescueTerm": "В Compose хост = имя сервиса"
       }
     ]
   },
@@ -34887,7 +35139,7 @@
         "rescueTerm": "Авторизует раннер в Docker Registry"
       },
       {
-        "q": "Для чего в команде деплоя используется флаг <code>-T</code> (<code>docker-compose exec -T</code>)?",
+        "q": "Для чего в команде деплоя используется флаг <code>-T</code> в <code>docker compose exec -T</code>?",
         "a": "Отключает выделение псевдо-терминала (TTY); без него команда зависает в CI-окружении, где TTY недоступен.",
         "noteId": "К-194",
         "noteStepIndex": 2,
@@ -34993,7 +35245,7 @@
       },
       {
         "q": "В каком порядке выполняют шаги при обновлении Django-сервиса, развёрнутого через Docker Compose, на сервере по SSH?",
-        "a": "<code>docker pull</code> (скачать новый образ) → <code>docker-compose up -d</code> (перезапустить контейнеры) → <code>python manage.py migrate</code> (применить миграции).",
+        "a": "<code>docker pull</code> (скачать новый образ) → <code>docker compose up -d</code> (перезапустить контейнеры) → <code>python manage.py migrate</code> (применить миграции).",
         "noteId": "К-194",
         "noteStepIndex": 2,
         "rescueTerm": "python manage.py migrate"
@@ -35779,6 +36031,20 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "SIGTERM = мягкий выход; SIGKILL = мгновенное убийство ядром"
+      },
+      {
+        "q": "Под нагрузкой сервис начинает падать с <code>OSError: [Errno 24] Too many open files</code> – код ошибки <code>EMFILE</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь текущий лимит <code>ulimit -n</code> и список открытых дескрипторов процесса через <code>ls /proc/&lt;pid&gt;/fd | wc -l</code> или <code>lsof -p &lt;pid&gt;</code>. Нужно понять, это легитимный пик соединений или утечка незакрытых файлов/HTTP-сессий/сокетов (число fd монотонно растёт). Фикс – закрывать все ресурсы через контекстный менеджер <code>with</code>/<code>async with</code> и поднять <code>nofile</code> в systemd или Docker только после исключения утечки.",
+        "noteId": "К-065",
+        "noteStepIndex": 0,
+        "rescueTerm": "fd растёт = утечка, стоит = ulimit"
+      },
+      {
+        "q": "В контейнере копятся сотни процессов в состоянии <code>Z</code> – статус <code>defunct</code>, и вскоре заканчиваются PID. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>ps aux</code> (со статусом <code>Z</code> в выводе) и посмотри, кто работает как PID 1 внутри контейнера (часто приложение запущено напрямую в shell-форме или без init-процесса). Когда дочерний процесс завершается, а родитель не вызывает <code>wait()</code>, запись остаётся висеть в таблице процессов как зомби. Фикс – запускать контейнер через <code>tini</code> или флаг <code>docker run --init</code> (в Compose это опция <code>init: true</code> в сервисе), а в коде всегда дожидаться завершения <code>subprocess</code>.",
+        "noteId": "К-200",
+        "noteStepIndex": 0,
+        "rescueTerm": "defunct в контейнере = init/tini"
       }
     ]
   },
@@ -38693,130 +38959,130 @@
     "title": "list vs tuple: когда что выбрать",
     "cards": [
       {
-        "q": "В чём принципиальное различие между <code>list</code> и <code>tuple</code> с точки зрения мутабельности?",
-        "a": "<code>list</code> — изменяемый (<code>mutable</code>) тип, его элементы можно добавлять, удалять и перезаписывать in-place. <code>tuple</code> — неизменяемый (<code>immutable</code>) тип: после создания его структура и ссылки на элементы зафиксированы.",
+        "q": "Почему для возврата фиксированной записи из БД (id, email, created_at) в Python выбирают <code>tuple</code>, а не <code>list</code>?",
+        "a": "Фиксированная схема и защита от случайной мутации: кортеж компактнее, быстрее аллоцируется и явно сигнализирует читателю о гетерогенной записи постоянной длины.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "изменяемый ( mutable ) тип"
+        "rescueTerm": "защита от случайной мутации"
       },
       {
-        "q": "Что произойдёт при попытке перезаписать элемент кортежа: <code>t = (1, 2); t[0] = 100</code>?",
-        "a": "Возникнет <code>TypeError</code> («'tuple' object does not support item assignment»).",
+        "q": "Какую ошибку и когда вызывает попытка передать <code>list</code> в качестве аргумента функции с декоратором <code>@functools.lru_cache</code>?",
+        "a": "<code>TypeError: unhashable type: 'list'</code> во время вызова – кэш строит ключ словаря из аргументов, поэтому вместо списка нужно передавать <code>tuple</code>.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "TypeError"
-      },
-      {
-        "q": "Почему <code>tuple</code> можно использовать в качестве ключа словаря <code>dict</code>, а <code>list</code> нельзя?",
-        "a": "Ключи словаря обязаны быть хэшируемыми (<code>hashable</code>). Неизменяемый <code>tuple</code> вычисляет стабильный хэш от своих элементов, тогда как мутабельный <code>list</code> не имеет стабильного хэша и выбрасывает <code>TypeError: unhashable type: 'list'</code>.",
-        "noteId": "К-002",
-        "noteStepIndex": 1,
-        "rescueTerm": "хэшируемыми ( hashable )"
-      },
-      {
-        "q": "Останется ли кортеж хэшируемым, если он содержит вложенный список, например <code>t = (1, [2, 3])</code>?",
-        "a": "Нет. Наличие изменяемого элемента внутри кортежа делает весь кортеж нехэшируемым — вызов <code>hash(t)</code> выбросит <code>TypeError: unhashable type: 'list'</code>.",
-        "noteId": "К-002",
-        "noteStepIndex": 1,
         "rescueTerm": "TypeError: unhashable type: 'list'"
       },
       {
-        "q": "Что произойдёт при изменении вложенного списка внутри кортежа: <code>t = (1, [2, 3]); t[1].append(4)</code>?",
-        "a": "Операция успешно выполнится. Сам кортеж неизменяем (он хранит неизменную ссылку на объект списка), но сам внутренний объект списка мутирует in-place.",
+        "q": "Как безопасно использовать составной ключ <code>(user_id, date)</code> в словаре кэша вместо вложенных <code>dict</code>?",
+        "a": "Хранить кортеж неизменяемых значений как прямой ключ: <code>cache[(user_id, dt)] = val</code> – это экономит память на лишние хеш-таблицы и даёт поиск за O(1).",
+        "noteId": "К-002",
+        "noteStepIndex": 1,
+        "rescueTerm": "cache[(user_id, dt)]"
+      },
+      {
+        "q": "В какой момент возникает <code>TypeError</code> для кортежа <code>t = (1, [2, 3])</code>: при создании объекта или при вызове <code>hash(t)</code>?",
+        "a": "При вызове <code>hash(t)</code> или при вставке в <code>dict</code>/<code>set</code> – само создание кортежа проходит успешно, потому что хэшируемость проверяется лениво.",
+        "noteId": "К-002",
+        "noteStepIndex": 1,
+        "rescueTerm": "хэшируемость проверяется лениво"
+      },
+      {
+        "q": "Почему выражение <code>t = ([1],); t[0] += [2]</code> одновременно выбрасывает <code>TypeError</code> и всё же изменяет список внутри кортежа?",
+        "a": "Метод <code>list.__iadd__</code> сначала мутирует список на месте, а затем Python пытается перезаписать ссылку <code>t[0]</code> в неизменяемом кортеже, что и вызывает <code>TypeError</code>.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "успешно выполнится"
+        "rescueTerm": "сначала мутирует список на месте"
       },
       {
-        "q": "Какая структура эффективнее по памяти и почему: <code>list</code> или <code>tuple</code> с одинаковым набором элементов?",
-        "a": "<code>tuple</code>. Список <code>list</code> динамически резервирует дополнительный буфер памяти (over-allocation) под будущий вызов <code>append()</code>, а кортеж создаётся фиксированного размера ровно под переданные элементы без оверхеда.",
+        "q": "На сколько байт примерно отличается <code>sys.getsizeof</code> для пустого <code>()</code> и пустого <code>[]</code> в 64-битном CPython 3.12?",
+        "a": "Пустой <code>tuple</code> занимает около 40 байт, а пустой <code>list</code> – около 56 байт: списку дополнительно нужен указатель на динамический буфер и поле его вместимости.",
         "noteId": "К-002",
         "noteStepIndex": 3,
-        "rescueTerm": "резервирует дополнительный буфер памяти"
+        "rescueTerm": "указатель на динамический буфер"
       },
       {
-        "q": "Что быстрее создаётся в CPython — <code>list</code> или <code>tuple</code> с одинаковым содержимым?",
-        "a": "<code>tuple</code> создаётся заметно быстрее благодаря оптимизации CPython (аллокация памяти фиксированного размера и внутреннее кэширование пустых и малых кортежей free list).",
+        "q": "Почему литерал <code>(1, 2, 3)</code> в теле функции создаётся за O(1) как константа, а <code>[1, 2, 3]</code> строится заново при каждом вызове?",
+        "a": "Компилятор байткода сохраняет неизменяемый кортеж констант в <code>co_consts</code> и загружает одной инструкцией <code>LOAD_CONST</code>, тогда как изменяемый список нужно аллоцировать каждый раз.",
         "noteId": "К-002",
         "noteStepIndex": 3,
-        "rescueTerm": "фиксированного размера"
+        "rescueTerm": "LOAD_CONST"
       },
       {
-        "q": "Есть ли разница в скорости последовательной итерации (цикл <code>for</code>) по <code>list</code> и <code>tuple</code> одинаковой длины?",
-        "a": "Практически нет. Скорость итерации идентична, так как обе структуры представляют собой непрерывный массив указателей на объекты в памяти.",
+        "q": "Когда выгодно конвертировать большой <code>list</code> в <code>tuple</code> перед хранением миллионов записей в памяти сервиса?",
+        "a": "Когда коллекция больше не меняется: <code>tuple</code> убирает резервный буфер over-allocation списка и снижает потребление RAM при хранении большого числа коротких записей.",
         "noteId": "К-002",
         "noteStepIndex": 4,
-        "rescueTerm": "Практически нет"
+        "rescueTerm": "убирает резервный буфер over-allocation"
       },
       {
-        "q": "Какова общепринятая архитектурная семантика использования <code>list</code> против <code>tuple</code>?",
-        "a": "<code>list</code> используется для однородных коллекций переменной длины (список заказов, сообщений). <code>tuple</code> — для гетерогенных записей фиксированной структуры (координаты <code>(x, y)</code>, RGB-цвет, запись БД с полями разных типов).",
+        "q": "Чем отличается аннотация типа <code>tuple[int, str]</code> от <code>tuple[int, ...]</code> в современном Python 3.10+?",
+        "a": "<code>tuple[int, str]</code> задаёт фиксированную длину из двух элементов конкретных типов, а <code>tuple[int, ...]</code> описывает кортеж произвольной длины с однородными элементами <code>int</code>.",
         "noteId": "К-002",
         "noteStepIndex": 2,
-        "rescueTerm": "однородных коллекций переменной длины"
+        "rescueTerm": "фиксированную длину из двух элементов"
       },
       {
-        "q": "Объект какого типа фактически возвращает инструкция <code>return x, y</code> из функции в Python?",
-        "a": "Кортеж <code>tuple</code>. В Python запятая образует кортеж, поэтому запись <code>return x, y</code> полностью эквивалентна <code>return (x, y)</code>.",
+        "q": "В каком случае вместо обычного <code>tuple</code> для возврата 3+ полей из функции лучше выбрать <code>NamedTuple</code> или <code>@dataclass(frozen=True)</code>?",
+        "a": "Когда позиционные индексы <code>res[1]</code>, <code>res[2]</code> ухудшают читаемость и легко перепутать порядок полей – именованные атрибуты сохраняют неизменяемость и самодокументируемость.",
         "noteId": "К-002",
         "noteStepIndex": 4,
-        "rescueTerm": "tuple"
+        "rescueTerm": "именованные атрибуты сохраняют неизменяемость"
       },
       {
-        "q": "Как синтаксически правильно создать кортеж из одного элемента?",
-        "a": "Обязательно с завершающей запятой: <code>(x,)</code> или <code>x,</code>. Выражение <code>(x)</code> без запятой — это просто математические скобки вокруг значения <code>x</code>.",
+        "q": "Что произойдёт при распаковке <code>x, = seq</code>, если в <code>seq</code> окажется 0 или 2 элемента?",
+        "a": "Выбросит <code>ValueError</code> – одноэлементная распаковка с запятой служит строгой проверкой контракта, что коллекция содержит ровно один элемент.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "с завершающей запятой: (x,)"
+        "rescueTerm": "строгой проверкой контракта"
       },
       {
-        "q": "Что возвращает операция <code>tuple(list_obj)</code> — глубокую копию или поверхностную структуру?",
-        "a": "Поверхностное создание (shallow): создаётся новый кортеж, но он содержит те же самые ссылки на исходные элементы, глубокое копирование не происходит.",
+        "q": "Почему вызов <code>tuple(t)</code> для уже существующего объекта <code>tuple</code> в CPython возвращает сам объект <code>t</code> без копирования?",
+        "a": "Так как кортеж неизменяем, CPython безопасно переиспользует ту же ссылку: <code>tuple(t) is t</code> равно <code>True</code>, экономя время и память (для обычного <code>list(lst)</code> всегда создаётся копия).",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "Поверхностное создание (shallow)"
+        "rescueTerm": "tuple(t) is t"
       },
       {
-        "q": "Можно ли применить к кортежу <code>tuple</code> срезы и операцию проверки вхождения <code>in</code>?",
-        "a": "Да. Кортеж является полноценной последовательностью (<code>Sequence</code>), поддерживает индексацию, срезы (возвращающие новый кортеж), <code>len()</code> и оператор <code>in</code>.",
+        "q": "Какую сложность имеет проверка вхождения <code>x in t</code> для кортежа и на что её заменить при частых поисках?",
+        "a": "O(n) линейный перебор – при многократных проверках принадлежности кортеж лучше преобразовать в <code>frozenset</code> или <code>set</code> для поиска за O(1) в среднем.",
         "noteId": "К-002",
         "noteStepIndex": 4,
-        "rescueTerm": "полноценной последовательностью"
+        "rescueTerm": "frozenset"
       },
       {
-        "q": "Какая функция преобразует генератор или итератор в неизменяемую последовательность элементов в памяти?",
-        "a": "<code>tuple(generator)</code> — моментально исчерпывает генератор и материализует все его значения в компактный кортеж.",
+        "q": "Почему выражение <code>(x for x in seq)</code> создаёт генератор, а не кортеж, и как материализовать его в <code>tuple</code>?",
+        "a": "Круглые скобки с <code>for</code> в Python зарезервированы под generator expression – для материализации кортежа нужно явно вызвать <code>tuple(x for x in seq)</code>.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "tuple(generator)"
+        "rescueTerm": "generator expression"
       },
       {
-        "q": "Можно ли удалить отдельный элемент из кортежа через <code>del t[0]</code>?",
-        "a": "Нет, выбросит <code>TypeError</code> («'tuple' object doesn't support item deletion») из-за неизменяемости кортежа.",
+        "q": "Какова временная сложность накопления результата в цикле через <code>acc += (item,)</code> для кортежа и почему это антипаттерн?",
+        "a": "O(n^2) – на каждой итерации создаётся новый кортеж и копируются все накопленные элементы; правильно собирать в <code>list</code> через <code>append()</code> и в конце вызвать <code>tuple(items)</code>.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "TypeError"
+        "rescueTerm": "собирать в list через append()"
       },
       {
-        "q": "Какое поведение демонстрирует оператор <code>+=</code> для кортежей: <code>t = (1, 2); t += (3,)</code>?",
-        "a": "В отличие от списков, где <code>+=</code> мутирует массив in-place, для кортежа <code>+=</code> создаёт совершенно новый объект кортежа и перезаписывает переменную <code>t</code> новой ссылкой.",
+        "q": "Почему <code>list.copy()</code> и <code>list.clear()</code> существуют, а у <code>tuple</code> из методов есть только <code>count()</code> и <code>index()</code>?",
+        "a": "Кортеж неизменяем и не поддерживает операции мутации на месте; для большинства сценариев копия не нужна, а поиск сводится к методам протокола <code>Sequence</code>.",
         "noteId": "К-002",
         "noteStepIndex": 1,
-        "rescueTerm": "создаёт совершенно новый объект кортежа"
+        "rescueTerm": "count() и index()"
       },
       {
-        "q": "Что произойдёт при попытке добавить <code>tuple</code> в множество <code>set.add(t)</code>?",
-        "a": "Сработает успешно при условии, что все элементы внутри кортежа также являются хэшируемыми. Если внутри есть <code>list</code>, возникнет <code>TypeError</code>.",
+        "q": "Почему в качестве значения аргумента по умолчанию в функции безопасно писать <code>tags=()</code>, но опасно писать <code>tags=[]</code>?",
+        "a": "Кортеж <code>()</code> неизменяем, поэтому общий объект по умолчанию нельзя случайно мутировать между вызовами функции; список <code>[]</code> сохраняет накопленные изменения между всеми вызовами.",
         "noteId": "К-002",
         "noteStepIndex": 1,
-        "rescueTerm": "являются хэшируемыми"
+        "rescueTerm": "общий объект по умолчанию нельзя случайно мутировать"
       },
       {
-        "q": "Что вернёт вызов <code>type((1, 2, 3))</code>?",
-        "a": "<code>&lt;class 'tuple'&gt;</code>.",
+        "q": "В чём отличие обычной конструкции <code>(1, 2, 3)</code> от <code>(1)</code> при проверке через <code>type(...)</code>?",
+        "a": "<code>type((1, 2, 3))</code> вернёт <code>&lt;class 'tuple'&gt;</code>, а <code>type((1))</code> вернёт <code>&lt;class 'int'&gt;</code>, так как скобки без запятой лишь группируют выражение.",
         "noteId": "К-002",
         "noteStepIndex": 0,
-        "rescueTerm": "<class 'tuple'>"
+        "rescueTerm": "скобки без запятой лишь группируют выражение"
       }
     ]
   },
@@ -38950,116 +39216,116 @@
     "title": "Срезы в Python: slice и синтаксис start-stop-step",
     "cards": [
       {
-        "q": "Каков общий синтаксис среза последовательности и что означает каждый из параметров?",
-        "a": "<code>sequence[start:stop:step]</code>: <code>start</code> — начальный индекс (включительно), <code>stop</code> — конечный индекс (не включительно), <code>step</code> — шаг выборки.",
+        "q": "Что возвращает метод <code>s.indices(length)</code> у объекта <code>slice</code> в Python?",
+        "a": "Кортеж нормализованных неотрицательных границ <code>(start, stop, step)</code>, уже усечённых под заданную длину <code>length</code> – его удобно использовать при реализации <code>__getitem__</code>.",
         "noteId": "К-003",
         "noteStepIndex": 0,
-        "rescueTerm": "sequence[start:stop:step]"
+        "rescueTerm": "нормализованных неотрицательных границ"
       },
       {
-        "q": "Какой синтаксис среза выполняет разворот последовательности в обратном порядке?",
-        "a": "<code>a[::-1]</code> — отрицательный шаг <code>-1</code> без указания границ обходит последовательность от конца к началу.",
+        "q": "В чём практическое преимущество <code>reversed(seq)</code> перед срезом <code>seq[::-1]</code> для большого списка?",
+        "a": "<code>reversed(seq)</code> возвращает ленивый итератор за O(1) по памяти, а <code>seq[::-1]</code> сразу аллоцирует полную перевёрнутую копию списка за O(n) по памяти.",
         "noteId": "К-003",
         "noteStepIndex": 1,
-        "rescueTerm": "a[::-1]"
+        "rescueTerm": "ленивый итератор за O(1) по памяти"
       },
       {
-        "q": "Какой тип копии создаёт взятие среза списка <code>sub = a[1:4]</code>?",
-        "a": "Поверхностную копию (<code>shallow copy</code>). Создаётся новый список, но его элементы ссылаются на те же самые объекты, что и оригинал.",
+        "q": "Чем отличается <code>a[:] = new_items</code> от обычного присваивания <code>a = new_items</code> при работе со ссылками на список?",
+        "a": "<code>a[:] = new_items</code> меняет содержимое существующего списка на месте, поэтому изменения видны по всем ссылкам на него; <code>a = new_items</code> просто перевязывает локальное имя.",
         "noteId": "К-003",
         "noteStepIndex": 3,
-        "rescueTerm": "Поверхностную копию"
+        "rescueTerm": "меняет содержимое существующего списка на месте"
       },
       {
-        "q": "Что произойдёт при обращении по срезу за границы длины списка, например <code>[1, 2, 3][1:100]</code>?",
-        "a": "Ошибки не будет. Срезы в Python не выбрасывают <code>IndexError</code> при выходе за границы, а автоматически усекаются до фактической длины (вернёт <code>[2, 3]</code>).",
+        "q": "Что вернёт срез с положительным шагом <code>[10, 20, 30, 40][3:1]</code>, где <code>start &gt; stop</code>?",
+        "a": "Пустой список <code>[]</code> – при положительном шаге направление обхода идёт вправо, поэтому позиция <code>3</code> уже находится правее границы <code>1</code>.",
         "noteId": "К-003",
         "noteStepIndex": 2,
-        "rescueTerm": "Ошибки не будет"
-      },
-      {
-        "q": "Что произойдёт при попытке указать нулевой шаг в срезе: <code>lst[::0]</code>?",
-        "a": "Возникнет исключение <code>ValueError: slice step cannot be zero</code>.",
-        "noteId": "К-003",
-        "noteStepIndex": 0,
-        "rescueTerm": "ValueError: slice step cannot be zero"
-      },
-      {
-        "q": "Что такое присваивание срезу (slice assignment), например <code>lst[1:3] = [20, 30, 40]</code>?",
-        "a": "Замена диапазона элементов на месте (in-place). Список автоматически меняет длину, если количество вставляемых элементов не совпадает с длиной среза.",
-        "noteId": "К-003",
-        "noteStepIndex": 4,
-        "rescueTerm": "Замена диапазона элементов на месте"
-      },
-      {
-        "q": "Что произойдёт при присваивании срезу пустого списка: <code>lst[1:4] = []</code> или <code>del lst[1:4]</code>?",
-        "a": "Удаление элементов диапазона на месте (in-place) со сдвигом последующих элементов влево за время <span class=\"math-formula\">O(n)</span>.",
-        "noteId": "К-003",
-        "noteStepIndex": 4,
-        "rescueTerm": "Удаление элементов диапазона на месте"
-      },
-      {
-        "q": "Какой встроенный тип создаёт явный объект среза и как его применить к объекту <code>a</code>?",
-        "a": "Тип <code>slice(start, stop, step)</code>. Применяется стандартно: <code>a[s]</code>, где <code>s = slice(1, 4)</code>. Это синтаксический аналог <code>a[1:4]</code>.",
-        "noteId": "К-003",
-        "noteStepIndex": 5,
-        "rescueTerm": "slice(start, stop, step)"
-      },
-      {
-        "q": "Какой результат вернёт взятие среза с шагом два <code>a[::2]</code> для списка <code>a = [0, 1, 2, 3, 4, 5]</code>?",
-        "a": "<code>[0, 2, 4]</code> — выборка каждого второго элемента начиная с нулевого индекса.",
-        "noteId": "К-003",
-        "noteStepIndex": 0,
-        "rescueTerm": "[0, 2, 4]"
-      },
-      {
-        "q": "В чём принципиальное отличие доступа по единичному отрицательному индексу <code>lst[-1]</code> от среза <code>lst[-1:]</code>?",
-        "a": "<code>lst[-1]</code> возвращает сам последний элемент (скалярное значение), а <code>lst[-1:]</code> возвращает список из одного последнего элемента.",
-        "noteId": "К-003",
-        "noteStepIndex": 1,
-        "rescueTerm": "список из одного последнего элемента"
-      },
-      {
-        "q": "Что вернёт срез, если параметры <code>start</code> и <code>stop</code> совпадают, например <code>lst[2:2]</code>?",
-        "a": "Пустой список <code>[]</code>, так как интервал <code>[start, stop)</code> не содержит ни одного элемента.",
-        "noteId": "К-003",
-        "noteStepIndex": 0,
         "rescueTerm": "Пустой список []"
       },
       {
-        "q": "Что означает <code>None</code> на месте аргументов в <code>slice(None, stop)</code> или <code>a[:stop]</code>?",
-        "a": "<code>None</code> указывает брать значение по умолчанию: с начала последовательности для <code>start</code> или до конца для <code>stop</code>.",
-        "noteId": "К-003",
-        "noteStepIndex": 5,
-        "rescueTerm": "значение по умолчанию"
-      },
-      {
-        "q": "Работают ли срезы со строками <code>str</code> и создают ли они новый объект?",
-        "a": "Да. Срезы поддерживаются всеми последовательностями. Поскольку строки неизменяемы, срез строки всегда возвращает новую строку.",
+        "q": "Почему расширенное присваивание срезу с шагом <code>lst[::2] = [1]</code> вызывает <code>ValueError</code>?",
+        "a": "При шаге, отличном от <code>1</code>, длина присваиваемой последовательности обязана строго совпадать с длиной заменяемого среза – иначе вставка или удаление нарушили бы шаг.",
         "noteId": "К-003",
         "noteStepIndex": 0,
-        "rescueTerm": "всеми последовательностями"
+        "rescueTerm": "длина присваиваемой последовательности обязана строго совпадать"
       },
       {
-        "q": "Какой вызов функции <code>slice()</code> полностью эквивалентен синтаксису <code>[::2]</code>?",
-        "a": "<code>slice(None, None, 2)</code>.",
+        "q": "Как вставить элементы в конец списка через присваивание срезу без создания нового объекта списка?",
+        "a": "Использовать пустой срез на границе длины: <code>lst[len(lst):] = [4, 5]</code> – работает аналогично <code>lst.extend([4, 5])</code> и мутирует список на месте.",
+        "noteId": "К-003",
+        "noteStepIndex": 4,
+        "rescueTerm": "lst[len(lst):] = [4, 5]"
+      },
+      {
+        "q": "Что произойдёт при выполнении <code>del lst[::2]</code> на списке <code>lst = [0, 1, 2, 3, 4]</code>?",
+        "a": "Удалятся элементы на чётных индексах, и останется <code>[1, 3]</code> – удаление по срезу с шагом допустимо без требования совпадения длин.",
+        "noteId": "К-003",
+        "noteStepIndex": 4,
+        "rescueTerm": "останется [1, 3]"
+      },
+      {
+        "q": "Можно ли использовать объект <code>slice(1, 5)</code> как ключ словаря или элемент множества в Python 3.12+?",
+        "a": "Да – начиная с Python 3.12, объекты <code>slice</code> стали хэшируемыми при хэшируемых <code>start</code>, <code>stop</code> и <code>step</code>; в Python 3.11 и ниже возникал <code>TypeError</code>.",
         "noteId": "К-003",
         "noteStepIndex": 5,
-        "rescueTerm": "slice(None, None, 2)"
+        "rescueTerm": "начиная с Python 3.12"
       },
       {
-        "q": "Какова временная и пространственная сложность операции взятия среза <code>a[start:stop]</code> длины <code>k</code> для списка <code>list</code> в Python?",
-        "a": "<span class=\"math-formula\">O(k)</span> по времени и по памяти, так как создаётся новый список и копируются <code>k</code> указателей на элементы.",
+        "q": "Какой результат вернёт срез <code>a[::-2]</code> для списка <code>a = [0, 1, 2, 3, 4, 5]</code>?",
+        "a": "<code>[5, 3, 1]</code> – при отрицательном шаге и пропущенных границах обход начинается с последнего элемента и идёт к началу с шагом -2.",
+        "noteId": "К-003",
+        "noteStepIndex": 0,
+        "rescueTerm": "[5, 3, 1]"
+      },
+      {
+        "q": "Почему выражение <code>lst[-1:]</code> безопасно для пустого списка <code>[]</code>, а <code>lst[-1]</code> приводит к ошибке?",
+        "a": "Срез <code>lst[-1:]</code> на пустом списке вернёт <code>[]</code> без исключения, тогда как индексация <code>lst[-1]</code> выбросит <code>IndexError</code>.",
+        "noteId": "К-003",
+        "noteStepIndex": 1,
+        "rescueTerm": "lst[-1:] на пустом списке вернёт []"
+      },
+      {
+        "q": "Что вернёт срез <code>[0, 1, 2, 3, 4][3:1:-1]</code> и почему элемент с индексом 1 не попадает в результат?",
+        "a": "<code>[3, 2]</code> – граница <code>stop</code> всегда исключается независимо от знака шага, поэтому обход идёт от индекса <code>3</code> вниз и останавливается перед <code>1</code>.",
+        "noteId": "К-003",
+        "noteStepIndex": 0,
+        "rescueTerm": "stop всегда исключается"
+      },
+      {
+        "q": "Как в собственном классе реализовать поддержку срезов в методе <code>__getitem__(self, key)</code>?",
+        "a": "Проверить <code>isinstance(key, slice)</code>: для объекта <code>slice</code> вернуть подколлекцию с учётом <code>key.indices(len(self))</code>, а для целого <code>int</code> – один элемент.",
+        "noteId": "К-003",
+        "noteStepIndex": 5,
+        "rescueTerm": "isinstance(key, slice)"
+      },
+      {
+        "q": "Почему срезы больших буферов <code>bytes</code> через <code>memoryview(buf)[offset:end]</code> эффективнее обычного <code>buf[offset:end]</code>?",
+        "a": "<code>memoryview</code> создаёт нуль-копирующий вид (zero-copy view) за O(1) без аллокации и копирования байтов, тогда как обычный срез <code>bytes</code> копирует диапазон за O(k).",
+        "noteId": "К-003",
+        "noteStepIndex": 0,
+        "rescueTerm": "нуль-копирующий вид (zero-copy view)"
+      },
+      {
+        "q": "Почему прямой срез <code>dq[1:4]</code> не работает для <code>collections.deque</code> и чем его заменить?",
+        "a": "<code>deque</code> реализована как двусвязный список блоков и не поддерживает срезы – при срезе выбрасывается <code>TypeError</code>; для выборки диапазона используют <code>itertools.islice(dq, 1, 4)</code>.",
+        "noteId": "К-003",
+        "noteStepIndex": 5,
+        "rescueTerm": "itertools.islice"
+      },
+      {
+        "q": "Почему частая пагинация или рекурсивный обход вида <code>def f(lst): return f(lst[1:])</code> ухудшают сложность до O(n^2)?",
+        "a": "Каждый вызов <code>lst[1:]</code> копирует почти весь оставшийся список за O(n); вместо срезов следует передавать целочисленный индекс <code>idx</code> за O(1) по времени и памяти.",
         "noteId": "К-003",
         "noteStepIndex": 6,
-        "rescueTerm": "O(k) по времени и по памяти"
+        "rescueTerm": "передавать целочисленный индекс"
       },
       {
-        "q": "Что вернёт выражение <code>\"Python\"[1:4]</code>?",
-        "a": "<code>\"yth\"</code> — символы с индексов 1, 2, 3 (индекс 4 не входит).",
+        "q": "В чём отличие результата среза <code>bytearray(b'abc')[:2]</code> от среза <code>b'abc'[:2]</code> по изменяемости?",
+        "a": "Оба среза создают новый объект-копию: срез от <code>bytearray</code> возвращает изменяемый <code>bytearray</code>, а срез от <code>bytes</code> – неизменяемый <code>bytes</code>.",
         "noteId": "К-003",
         "noteStepIndex": 0,
-        "rescueTerm": "\"yth\""
+        "rescueTerm": "возвращает изменяемый bytearray"
       }
     ]
   },
@@ -40519,7 +40785,7 @@
       },
       {
         "q": "Чем Optional[X] отличается от Union[X, None]?",
-        "a": "Ничем, Optional[X] — это просто сокращение для Union[X, None].",
+        "a": "Ничем – <code>Optional[X]</code> является псевдонимом для <code>Union[X, None]</code>. В Python 3.10+ вместо обоих рекомендуют <code>X | None</code>.",
         "noteId": "К-040",
         "noteStepIndex": 0,
         "rescueTerm": "Ничем"
@@ -40601,6 +40867,20 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "ABC = явное наследование; Protocol = структурное совпадение"
+      },
+      {
+        "q": "Во время <code>git rebase</code> возникла серия конфликтов, и ветка оказалась в непонятном detached-состоянии. Что проверишь первым и как починишь?",
+        "a": "Сначала выполни <code>git status</code>: он покажет список файлов с конфликтами и безопасные команды выхода. Если нужно просто вернуться в исходную точку без потерь, запусти <code>git rebase --abort</code> (а после завершённого rebase помогает <code>git reflog</code> в истории). Если продолжаешь, реши маркеры конфликтов, выполни <code>git add &lt;файл&gt;</code> и <code>git rebase --continue</code>; после переписывания истории пушь только через <code>--force-with-lease</code>.",
+        "noteId": "К-171",
+        "noteStepIndex": 4,
+        "rescueTerm": "abort → статус → reflog страховка"
+      },
+      {
+        "q": "В одном из старых коммитов, уже запушенных в общий Git-репозиторий, обнаружили боевой API-ключ. Что сделаешь первым и как починишь?",
+        "a": "Первым делом немедленно отзови и перевыпусти (rotate) ключ у провайдера – удаление из истории не отменяет того, что секрет уже скомпрометирован и мог быть скопирован. Затем вычисти файл/строку из всей истории через <code>git filter-repo</code> (не просто новым коммитом удаления), сделай <code>git push --force-with-lease</code> и предупреди команду переклонировать ветку. На будущее включи pre-commit сканер секретов вроде <code>gitleaks</code>.",
+        "noteId": "К-180",
+        "noteStepIndex": 0,
+        "rescueTerm": "Сначала rotate, потом filter-repo"
       }
     ]
   },
