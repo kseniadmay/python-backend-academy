@@ -43,86 +43,86 @@ const content = academyBytes.toString('utf8').replace(/\r\n/g, '\n');
 
 // 2. Инвариант стабильности сцены: сбалансированное вертикальное позиционирование
 assert(content.includes('main:has(.cards-hub-container)'), 'main:has(.cards-hub-container) должен быть определен в стилях');
-assert(content.includes('justify-content: center !important;\n    align-items: center !important;\n    min-height: calc(100vh - 56px) !important;'), 
+assert(content.includes('justify-content: center;\n    align-items: center;\n    min-height: calc(100vh - 56px);'), 
   'main:has(.cards-hub-container) должен центрировать сцену сбалансированно (justify-content: center)');
 console.log('✓ [2/12] [Zero-Jitter] Сбалансированное вертикальное центрирование сцены SRS соблюдено.');
 
 // 3. Инвариант монолитного слота сцены карточки на десктопе (min-height: 280px)
-assert(content.includes('.fc-stage {\n    min-height: 280px !important;\n    display: flex !important;\n    flex-direction: column !important;\n    justify-content: flex-start !important;\n    margin: 0 auto !important;\n    box-sizing: border-box !important;\n    contain: layout style !important;\n  }'),
+assert(content.includes('.fc-stage {\n    min-height: 280px;\n    display: flex;\n    flex-direction: column;\n    justify-content: flex-start;\n    margin: 0 auto;\n    box-sizing: border-box;\n    contain: layout style;\n  }'),
   '❌ ZERO-JITTER VIOLATION: .fc-stage обязан иметь стабильный слот min-height: 280px и contain: layout style на десктопе.');
-assert(content.includes('.fc-card {\n    min-height: 280px !important;\n    box-sizing: border-box !important;\n  }'),
+assert(content.includes('.fc-card {\n    min-height: 280px;\n    box-sizing: border-box;\n  }'),
   '❌ ZERO-JITTER VIOLATION: .fc-card обязана иметь min-height: 280px для исключения дельты высоты при перевороте.');
-assert(content.includes('.fc-card .card-face,\n  .fc-card .fc-card-face,\n  .fc-card-front,\n  .fc-card-back {\n    min-height: 280px !important;\n    box-sizing: border-box !important;\n    display: flex !important;\n    flex-direction: column !important;\n    justify-content: space-between !important;\n  }'),
+assert(content.includes('.fc-card .card-face,\n  .fc-card .fc-card-face,\n  .fc-card-front,\n  .fc-card-back {\n    min-height: 280px;\n    box-sizing: border-box;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n  }'),
   '❌ ZERO-JITTER VIOLATION: Обе стороны карточки обязаны иметь min-height: 280px и justify-content: space-between.');
 console.log('✓ [3/12] [Zero-Jitter] Монолитный слот сцены карточки на десктопе (280px, contain: layout style) соблюдён.');
 
 // 4. Инвариант строгого запрета плавающего margin: auto для .cards-hub-container на десктопе
-assert(!content.includes('.cards-hub-container {\n    width: 100% !important;\n    max-width: 740px !important;\n    min-height: auto !important;\n    height: auto !important;\n    margin: auto !important;'),
-  '❌ ZERO-JITTER VIOLATION: .cards-hub-container не должен иметь плавающего margin: auto (делящего дельту высоты карточки пополам). Обязан быть margin: 0 auto !important.');
-assert(content.includes('margin: 0 auto !important;\n    padding: 22px 28px 24px !important;'),
-  '❌ ZERO-JITTER VIOLATION: .cards-hub-container обязан иметь margin: 0 auto !important.');
+assert(!content.includes('.cards-hub-container {\n    width: 100%;\n    max-width: 740px;\n    min-height: auto;\n    height: auto;\n    margin: auto;'),
+  '❌ ZERO-JITTER VIOLATION: .cards-hub-container не должен иметь плавающего margin: auto (делящего дельту высоты карточки пополам). Обязан быть margin: 0 auto.');
+assert(content.includes('margin: 0 auto;\n    padding: 22px 28px 24px;'),
+  '❌ ZERO-JITTER VIOLATION: .cards-hub-container обязан иметь margin: 0 auto.');
 console.log('✓ [4/12] [Zero-Jitter] Плавающий margin: auto контейнера SRS устранён (строго margin: 0 auto).');
 
 // 5. Инвариант монолитного слота сцены карточки на мобильных устройствах (min-height: 240px)
-assert(content.includes('.fc-stage {\n    display: flex !important;\n    flex-direction: column !important;\n    justify-content: flex-start !important;\n    flex: 0 0 auto !important;\n    margin: 0 auto !important;\n    min-height: 240px !important;\n    box-sizing: border-box !important;\n    contain: layout style !important;\n  }'),
+assert(content.includes('.fc-stage {\n    display: flex;\n    flex-direction: column;\n    justify-content: flex-start;\n    flex: 0 0 auto;\n    margin: 0 auto;\n    min-height: 240px;\n    box-sizing: border-box;\n    contain: layout style;\n  }'),
   '❌ ZERO-JITTER VIOLATION: Мобильный .fc-stage обязан иметь min-height: 240px и contain: layout style.');
 console.log('✓ [5/12] [Zero-Jitter] Мобильная геометрия сцены карточки стабильно зафиксирована (240px).');
 
 // 6. Инвариант единого оптического свечения всех точек активности (Deep Neon Breath, 0 маяков)
-assert(content.includes('.pulse-dot {\n    width: 7px !important;\n    height: 7px !important;\n    min-width: 7px !important;\n    min-height: 7px !important;\n    max-width: 7px !important;\n    max-height: 7px !important;\n    border-radius: 50% !important;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%) !important;') &&
-       content.includes('border: 0.8px solid #6ee7b7 !important;'),
+assert(content.includes('.pulse-dot {\n    width: 7px;\n    height: 7px;\n    min-width: 7px;\n    min-height: 7px;\n    max-width: 7px;\n    max-height: 7px;\n    border-radius: 50%;') &&
+       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
+       content.includes('border: 0.8px solid #6ee7b7;'),
   '❌ ZERO-JITTER VIOLATION: .pulse-dot в Hero-карточке сайдбара обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
-assert(content.includes('.activity-dot{\n    width:7px !important;\n    height:7px !important;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%) !important;') &&
-       content.includes('border: 0.8px solid #6ee7b7 !important;'),
+assert(content.includes('.activity-dot{\n    width:7px;\n    height:7px;') &&
+       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
+       content.includes('border: 0.8px solid #6ee7b7;'),
   '❌ ZERO-JITTER VIOLATION: .activity-dot обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
-assert(content.includes('.srs-live-status-dot {\n    width: 7px !important;\n    height: 7px !important;\n    min-width: 7px !important;\n    min-height: 7px !important;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%) !important;') &&
-       content.includes('border: 0.8px solid #6ee7b7 !important;'),
+assert(content.includes('.srs-live-status-dot {\n    width: 7px;\n    height: 7px;\n    min-width: 7px;\n    min-height: 7px;') &&
+       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
+       content.includes('border: 0.8px solid #6ee7b7;'),
   '❌ ZERO-JITTER VIOLATION: .srs-live-status-dot обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
 console.log('✓ [6/12] [Zero-Jitter] Полная оптическая идентичность всех точек активности (7px, #34d399, единый ореол) соблюдена.');
 
 // 7. Инвариант строгого запрета 2-секундного зацикленного подёргивания и масштабирования бусин
-assert(!content.includes('transform: scale(1.15) !important;\n\n    position: relative !important;\n\n    z-index: 3 !important;\n\n    animation: bead-pulse-emerald 2s'),
+assert(!content.includes('transform: scale(1.15);\n\n    position: relative;\n\n    z-index: 3;\n\n    animation: bead-pulse-emerald 2s'),
   '❌ ZERO-JITTER VIOLATION: В .dot-jewel.active категорически запрещён transform: scale(1.15) и 2s анимация (вызывает 2-секундный всплеск инвалидации).');
-assert(!content.includes('#radar-dots-necklace .dot-jewel.active {\n\n    width: 8px !important;\n\n    height: 8px !important;\n\n    background: #ffffff !important;\n\n    border: 1.5px solid #10b981 !important;\n\n    border-radius: 50% !important;\n\n    flex-shrink: 0 !important;\n\n    box-sizing: border-box !important;\n\n    position: relative !important;\n\n    z-index: 5 !important;\n\n    transform: none !important;\n\n    animation: pulse-ring 2s infinite !important;'),
+assert(!content.includes('#radar-dots-necklace .dot-jewel.active {\n\n    width: 8px;\n\n    height: 8px;\n\n    background: #ffffff;\n\n    border: 1.5px solid #10b981;\n\n    border-radius: 50%;\n\n    flex-shrink: 0;\n\n    box-sizing: border-box;\n\n    position: relative;\n\n    z-index: 5;\n\n    transform: none;\n\n    animation: pulse-ring 2s infinite;'),
   '❌ ZERO-JITTER VIOLATION: Запрещена анимация pulse-ring 2s для активных бусин. Обязана использоваться bead-pulse-emerald 2.8s.');
 console.log('✓ [7/12] [Zero-Jitter] 2-секундный зацикленный всплеск и масштабирование бусин scale(1.15) ликвидированы.');
 
 // 8. Инвариант Квантового маяка активной бусины (Quantum Beacon SSOT Lock)
-assert(content.includes('animation: bead-pulse-emerald 2.8s infinite ease-in-out !important;'), 
+assert(content.includes('animation: bead-pulse-emerald 2.8s infinite ease-in-out;'), 
   '❌ BEACON VIOLATION: Активная бусина обязана дышать через bead-pulse-emerald 2.8s');
-assert(content.includes('animation: bead-ping-wave 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite !important;'), 
+assert(content.includes('animation: bead-ping-wave 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;'), 
   '❌ BEACON VIOLATION: Волна маяка активной бусины обязана анимироваться через bead-ping-wave 2.8s');
-assert(content.includes('.dot-jewel.active::after') && content.includes('border: 1.2px solid rgba(52, 211, 153, 0.90) !important;'),
+assert(content.includes('.dot-jewel.active::after') && content.includes('border: 1.2px solid rgba(52, 211, 153, 0.90);'),
   '❌ BEACON VIOLATION: Псевдоэлемент волны маяка .dot-jewel.active::after обязан быть активен и иметь изумрудный контур.');
 console.log('✓ [8/14] [Zero-Jitter] Квантовый маяк активной бусины (ядро + расходящаяся кольцевая волна 2.8s) аппаратно зафиксирован.');
 
 // 9. Инвариант Сквозной каскадной волны сияния (Staggered Wave SSOT Lock)
-assert(content.includes('animation: bead-done-glow-surge 2.8s infinite ease-in-out !important;'),
+assert(content.includes('animation: bead-done-glow-surge 2.8s infinite ease-in-out;'),
   '❌ STAGGERED WAVE VIOLATION: Пройденные бусины обязаны дышать сиянием через bead-done-glow-surge 2.8s.');
-assert(content.includes('animation: bead-future-glow-blink 2.8s infinite ease-in-out !important;'),
+assert(content.includes('animation: bead-future-glow-blink 2.8s infinite ease-in-out;'),
   '❌ STAGGERED WAVE VIOLATION: Будущие бусины обязаны деликатно дышать контуром через bead-future-glow-blink 2.8s.');
-assert(content.includes('.dot-jewel:nth-child(2) { animation-delay: 0.16s !important; }') &&
-       content.includes('.dot-jewel:nth-child(3) { animation-delay: 0.32s !important; }'),
+assert(content.includes('.dot-jewel:nth-child(2) { animation-delay: 0.16s; }') &&
+       content.includes('.dot-jewel:nth-child(3) { animation-delay: 0.32s; }'),
   '❌ STAGGERED WAVE VIOLATION: Бусины обязаны иметь каскадный сдвиг animation-delay (0.16s, 0.32s...) для сквозной волны.');
 console.log('✓ [9/14] [Zero-Jitter] Сквозной каскадный шлейф сияния ожерелья (Staggered Wave 0.16s) аппаратно заблокирован от регрессий.');
 
 // 10. Инвариант строгой фиксации геометрии ожерелья бусин (Zero Layout Shift)
-assert(content.includes('height: 28px !important;\n\n    min-height: 28px !important;\n\n    max-height: 28px !important;') ||
-       content.includes('height: 28px !important;\n    min-height: 28px !important;\n    max-height: 28px !important;'), 
+assert(content.includes('height: 28px;\n\n    min-height: 28px;\n\n    max-height: 28px;') ||
+       content.includes('height: 28px;\n    min-height: 28px;\n    max-height: 28px;'), 
   'Ожерелье бусин обязано иметь жесткую высоту 28px, чтобы дыхание не передавалось на лейаут');
-assert(content.includes('contain: layout !important;'), 
+assert(content.includes('contain: layout;'), 
   'Ожерелье бусин обязано иметь contain: layout для изоляции анимаций');
 console.log('✓ [10/14] [Zero-Jitter] Высота ожерелья бусин строго зафиксирована (28px, contain: layout) — 0px смещения.');
 
 // 11. Инвариант монолитности кнопок ответа
-assert(content.includes('height: 52px !important;') &&
-       content.includes('min-height: 52px !important;') &&
-       content.includes('max-height: 52px !important;') &&
-       content.includes('contain: layout style !important;') &&
-       content.includes('-webkit-tap-highlight-color: transparent !important;'),
+assert(content.includes('height: 52px;') &&
+       content.includes('min-height: 52px;') &&
+       content.includes('max-height: 52px;') &&
+       content.includes('contain: layout style;') &&
+       content.includes('-webkit-tap-highlight-color: transparent;'),
   '❌ ZERO-JITTER VIOLATION: Кнопки .fc-rate-btn обязаны иметь жесткую высоту 52px, contain: layout style и -webkit-tap-highlight-color: transparent.');
 console.log('✓ [11/14] [Zero-Jitter] Кнопки ответов .fc-rate-btn аппаратно монолитны (52px, contain: layout style).');
 
@@ -148,9 +148,9 @@ assert(navlinkMatch &&
 console.log('✓ [13/14] [Zero-Jitter] Симметричные рамки кнопок сайдбара соблюдены (0px border jump).');
 
 // 14. Инвариант защиты бусин активности в сайдбаре и хэдере
-assert(content.includes('.activity-dot{\n    width:7px !important;\n    height:7px !important;') &&
-       content.includes('.nav-sub-breath-dot {\n    width: 7px !important;\n    height: 7px !important;') &&
-       content.includes('.srs-live-status-dot {\n    width: 7px !important;\n    height: 7px !important;'),
+assert(content.includes('.activity-dot{\n    width:7px;\n    height:7px;') &&
+       content.includes('.nav-sub-breath-dot {\n    width: 7px;\n    height: 7px;') &&
+       content.includes('.srs-live-status-dot {\n    width: 7px;\n    height: 7px;'),
   '❌ NAV DOTS VIOLATION: Точки активности в сайдбаре и хэдере обязаны иметь унифицированные габариты 7px и оптическое дыхание.');
 console.log('✓ [14/15] [Zero-Jitter] Бусины активности сайдбара и хэдера надёжно зафиксированы.');
 
@@ -159,7 +159,7 @@ const zenChunkMatch = content.match(/@keyframes zenChunkReveal\s*\{([\s\S]*?)\}/
 assert(zenChunkMatch, '@keyframes zenChunkReveal обязан быть определён в CSS');
 assert(!zenChunkMatch[1].includes('translateY'),
   '❌ ZERO-JITTER VIOLATION: В @keyframes zenChunkReveal категорически запрещён translateY! Появление квантов обязательно должно быть 0px layout shift (transform: none).');
-assert(content.includes('zenChunkReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;') &&
+assert(content.includes('zenChunkReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;') &&
        content.includes('filter: blur(4px);'),
   '❌ ZERO-JITTER VIOLATION: .feed-chunk.feed-chunk-new обязан иметь кинематографичную анимацию zenChunkReveal без сдвигов верстки.');
 console.log('✓ [15/16] [Zero-Jitter] Отсутствие подскакивания и сдвигов при появлении квантов конспекта (0 translateY) аппаратно зафиксировано.');
@@ -183,7 +183,7 @@ console.log('✓ [17/22] [Tech Zero-Jitter] Паразитные переигр�
 
 // 18. Инвариант Техсобеса: подавление transition в is-silent-rerender и CSS-изоляция виджетов
 assert(content.includes(':is(html.is-booting, html.is-silent-rerender) #app,') &&
-       content.includes(':is(html.is-booting, html.is-silent-rerender) #app *::after{\n    transition-duration:0s !important;\n    transition-delay:0s !important;\n  }'),
+       content.includes(':is(html.is-booting, html.is-silent-rerender) #app *::after{\n    transition-duration:0s;\n    transition-delay:0s;\n  }'),
   '❌ TECH-JITTER VIOLATION: html.is-silent-rerender обязан подавлять transition-duration и transition-delay внутри #app.');
 const tiContainMatch = content.match(/\.ti-ide-split,\s*\.ti-cards-shell,\s*\.ti-bento-srs\s*\{([^}]*)\}/);
 assert(tiContainMatch && /contain:\s*layout\s+style/.test(tiContainMatch[1]) && !tiContainMatch[1].includes('paint'),
@@ -255,10 +255,10 @@ console.log('✓ [22/22] [Tech Zero-Jitter] Фоновые и двойные р�
 // 23. Инвариант геометрии кнопки «Повторить» в .ti-bento-srs__foot (0 смещения в центр и 0 раздутия высоты)
 const tiBentoCtaMatch = content.match(/\.ti-bento-srs__foot\s+\.ti-bento-srs__cta\s*\{([^}]*)\}/);
 assert(tiBentoCtaMatch &&
-       /margin:\s*0\s*!important/.test(tiBentoCtaMatch[1]) &&
-       /min-height:\s*36px\s*!important/.test(tiBentoCtaMatch[1]) &&
-       /height:\s*36px\s*!important/.test(tiBentoCtaMatch[1]),
-  '❌ TECH-LAYOUT VIOLATION: .ti-bento-srs__foot .ti-bento-srs__cta обязан сбрасывать margin: 0 !important и min-height: 36px !important (иначе .btn-cta-dominant уводит кнопку в центр и раздувает до 50px).');
+       /margin:\s*0\s*/.test(tiBentoCtaMatch[1]) &&
+       /min-height:\s*36px\s*/.test(tiBentoCtaMatch[1]) &&
+       /height:\s*36px\s*/.test(tiBentoCtaMatch[1]),
+  '❌ TECH-LAYOUT VIOLATION: .ti-bento-srs__foot .ti-bento-srs__cta обязан сбрасывать margin: 0 и min-height: 36px (иначе .btn-cta-dominant уводит кнопку в центр и раздувает до 50px).');
 console.log('✓ [23/23] [Tech Layout] Кнопка «Повторить» в .ti-bento-srs прижата влево и имеет компактную высоту 36px.');
 
 console.log('\n>>> ВСЕ 23 ИНВАРИАНТА ZERO-JITTER, КВАНТОВОГО МАЯКА, ТЕХСОБЕСА И МОНОЛИТНОСТИ SRS УСПЕШНО ПРОЙДЕНЫ (100%) <<<\n');

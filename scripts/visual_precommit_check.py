@@ -7,7 +7,7 @@ visual_precommit_check.py
 1. Баланс скобок {}, незакрытых комментариев /* */ и строк во всех <style> и frontend/css/*.css.
 2. Invariant 0: побайтовый паритет standards/standards.html == academy.html.
 3. Инварианты визуального движка (Onest, JetBrains Mono, tabular-nums, палитры Dark/Light,
-   backdrop-filter: none !important, contain: layout style, парная светлая тема матрицы #/map).
+   backdrop-filter: none, contain: layout style, парная светлая тема матрицы #/map).
 4. Ratchet-потолок на исторический CSS-долг (не даёт расти числу непарных light-селекторов,
    non-none backdrop-filter и scale()).
 5. Staged-diff guard: блокирует добавление новых одиночных [data-theme="light"] без пары
@@ -39,7 +39,7 @@ REQUIRED_TOKENS = (
     ("Light bg (#faf8f5)", r"#faf8f5"),
     ("Light amethyst (#6d28d9 / #7c3aed)", r"#(?:6d28d9|7c3aed)"),
     ("Light amber (#b45309 / #d97706)", r"#(?:b45309|d97706)"),
-    ("backdrop-filter: none !important", r"backdrop-filter\s*:\s*none\s*!important"),
+    ("backdrop-filter: none", r"backdrop-filter\s*:\s*none\s*"),
     ("contain: layout style", r"contain\s*:\s*layout\s+style"),
 )
 
@@ -140,7 +140,7 @@ def analyze_css_metrics(clean_css: str) -> dict:
     non_none_bf = 0
     for m in re.finditer(r"(?:-webkit-)?backdrop-filter\s*:\s*([^;}\n]+)", clean_css, re.I):
         val = m.group(1).strip()
-        if not re.match(r"^none(?:\s*!important)?$", val, re.I):
+        if not re.match(r"^none(?:\s*)?$", val, re.I):
             non_none_bf += 1
 
     scale_hits = len(re.findall(r"\bscale[XYZ3d]*\s*\([^)]*\)", clean_css, re.I))

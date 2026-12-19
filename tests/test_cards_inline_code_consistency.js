@@ -34,7 +34,7 @@ console.log('--- Запуск теста консистентности инла
 
   // А) Мобильный таббар скрыт на десктопе
   assert(content.includes('@media (min-width: 881px)'), `${fileName}: должно быть медиа-правило для десктопа`);
-  assert(content.includes('.tabbar,\n    #tabbar {\n      display: none !important;\n      pointer-events: none !important;'), `${fileName}: таббар должен быть полностью скрыт на десктопе`);
+  assert(content.includes('.tabbar,\n    #tabbar {\n      display: none;\n      pointer-events: none;'), `${fileName}: таббар должен быть полностью скрыт на десктопе`);
 
   // Б) Троеточие с доп. настройками убрано из хедера карточек
   assert(!content.includes('<details class="srs-more-details" style="position:relative;display:inline-flex;align-items:center;height:30px;'), `${fileName}: details.srs-more-details должно быть убрано из хедера`);
@@ -49,7 +49,7 @@ console.log('--- Запуск теста консистентности инла
 
   // Д) Пульсация активной ведущей бусины
   assert(content.includes('srs-active-bead-pulse'), `${fileName}: активная бусина должна анимироваться через srs-active-bead-pulse`);
-  assert(!content.includes('box-shadow: 0 0 12px #10b981, 0 0 22px rgba(52, 211, 153, 0.85) !important;\n\n    animation: none !important;'), `${fileName}: анимация активной бусины не должна блокироваться animation: none`);
+  assert(!content.includes('box-shadow: 0 0 12px #10b981, 0 0 22px rgba(52, 211, 153, 0.85);\n\n    animation: none;'), `${fileName}: анимация активной бусины не должна блокироваться animation: none`);
 
   // Е) Кнопка "Не знаю" чистая от визуального шума градусов и без "Сброс"
   assert(!content.includes('xp-gem-again">Сброс</span>'), `${fileName}: подпись на кнопке Не знаю не должна быть 'Сброс'`);
