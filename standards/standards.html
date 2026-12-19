@@ -47345,28 +47345,6 @@ function viewLesson(id){
   return `<div class="container"><p>Урок не найден.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
 }
 
-function _legacyViewLessonInner(id){
-  ensureLessonState(id);
-
-  const stage = lessonState.stage;
-
-  if(stage==='theory') return lessonTheoryHTML();
-
-  if(stage==='check') return lessonCheckHTML();
-
-  if(stage==='practice') return lessonStageHTML('practice');
-
-  if(stage==='task') return lessonStageHTML('task');
-
-  if(stage==='practice2') return lessonStageHTML('practice2');
-
-  if(stage==='task2') return lessonStageHTML('task2');
-
-  if(stage==='debug') return lessonStageHTML('debug');
-
-  return lessonDoneHTML();
-
-}
 
 function lessonBackLink(){
 
@@ -73192,9 +73170,6 @@ function computeTiTurboNext(entry, grade, itemType){
   return { intervalMs: goodLadder[idx], reps: Math.min(goodLadder.length, idx + 1) };
 }
 
-function computeTiTurboNextIntervalMs(entry, grade, itemType){
-  return computeTiTurboNext(entry, grade, itemType).intervalMs;
-}
 
 function isTechTurboSrsLocked(entry, now){
   const ts = (typeof now === 'number' && now > 0) ? now : Date.now();
@@ -73793,101 +73768,7 @@ function buildTechInterviewBentoHubHTML(ti, tiStats){
   `;
 }
 
-function buildTechTurboSrsHubStripHTML(kind){
-  const tiState = (typeof techInterviewState !== 'undefined' && techInterviewState)
-    ? techInterviewState
-    : (typeof loadTechInterviewState === 'function' ? loadTechInterviewState() : null);
-  const info = collectTechTurboSrsDue(tiState);
-  const items = info.due.filter(x => x.kind === kind);
-  if(items.length === 0) return '';
 
-  const first = items[0];
-  const titles = {
-    task: 'Техсобес · Задачи к повторению',
-    card: 'Техсобес · Карточки к повторению',
-    theory: 'Техсобес · Конспекты к повторению'
-  };
-  const listHTML = items.slice(0, 8).map(item => `
-    <button type="button" class="ti-srs-due-item ti-touch-btn" data-ti-jump-due="${item.stageId}:${item.stepIdx}">
-      <span class="ti-srs-due-item__text"><strong>Этап ${item.stageNum}</strong> · ${escapeHtmlStr(item.title)}</span>
-      <span class="ti-srs-kind-pill ti-srs-kind-pill--muted">Открыть</span>
-    </button>
-  `).join('');
-
-  return `
-    <section class="ti-srs-due-card" style="margin:0 auto 14px;width:100%;box-sizing:border-box;" aria-label="${titles[kind] || 'Турбо SRS техсобеса'}">
-      <div class="ti-srs-due-top">
-        <div class="ti-srs-due-title"><span class="srs-live-status-dot"></span><span>${titles[kind] || 'Турбо SRS'}: ${items.length}</span></div>
-        <button type="button" class="btn-glass-emerald ti-touch-btn" data-ti-jump-due="${first.stageId}:${first.stepIdx}" style="height:34px;padding:0 14px;border-radius:10px;font-size:0.78rem;font-weight:700;cursor:pointer;">
-          Повторить
-        </button>
-      </div>
-      ${items.length > 1 ? `
-        <details class="u-m0">
-          <summary style="font-size:0.74rem;color:var(--ink-muted);cursor:pointer;user-select:none;">Список (${items.length})</summary>
-          <div class="ti-srs-due-list">${listHTML}</div>
-        </details>
-      ` : ''}
-    </section>
-  `;
-}
-
-function buildTechTurboSrsBannerHTML(tiState){
-  const info = collectTechTurboSrsDue(tiState);
-  if(info.due.length > 0){
-    const cntTheory = info.due.filter(x => x.kind === 'theory').length;
-    const cntCard = info.due.filter(x => x.kind === 'card').length;
-    const cntTask = info.due.filter(x => x.kind === 'task').length;
-    const parts = [];
-    if(cntTheory > 0) parts.push(`конспектов: ${cntTheory}`);
-    if(cntCard > 0) parts.push(`карточек: ${cntCard}`);
-    if(cntTask > 0) parts.push(`задач: ${cntTask}`);
-    const first = info.due[0];
-    const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
-    const listHTML = info.due.slice(0, 8).map(item => `
-      <button type="button" class="ti-srs-due-item ti-touch-btn" data-ti-start-lesson="${item.stageId}" data-ti-step-idx="${item.stepIdx}">
-        <span class="ti-srs-due-item__text"><strong>Этап ${item.stageNum}</strong> · ${escapeHtmlStr(item.title)}</span>
-        <span class="ti-srs-kind-pill">${kindLabels[item.kind] || ''}</span>
-      </button>
-    `).join('');
-    return `
-      <section class="ti-srs-due-card" aria-label="Очередь повторения Турбо SRS">
-        <div class="ti-srs-due-top">
-          <div>
-            <div class="ti-srs-due-title"><span class="srs-live-status-dot"></span><span>Турбо SRS · К повторению: ${info.due.length}</span></div>
-            <div class="ti-srs-due-sub">${parts.join(' · ')}</div>
-          </div>
-          <button type="button" class="btn-glass-emerald ti-touch-btn" data-ti-start-lesson="${first.stageId}" data-ti-step-idx="${first.stepIdx}" style="height:36px;padding:0 14px;border-radius:10px;font-size:0.80rem;font-weight:700;cursor:pointer;">
-            Повторить сейчас
-          </button>
-        </div>
-        <details class="u-m0">
-          <summary style="font-size:0.76rem;color:var(--ink-muted);cursor:pointer;user-select:none;">Показать список (${info.due.length})</summary>
-          <div class="ti-srs-due-list">${listHTML}</div>
-        </details>
-      </section>
-    `;
-  }
-  if(info.totalScheduled > 0){
-    const waitText = info.nextUpcoming > info.now ? formatTiTurboInterval(info.nextUpcoming - info.now) : 'скоро';
-    return `
-      <section class="ti-srs-due-card ti-srs-due-card--calm" aria-label="Статус Турбо SRS">
-        <div class="ti-srs-due-top">
-          <div class="ti-srs-due-title">✓ Турбо SRS · На сейчас всё повторено</div>
-          <div class="ti-srs-due-sub u-m0">В графике: ${info.totalScheduled} · ближайший повтор через ${waitText}</div>
-        </div>
-      </section>
-    `;
-  }
-  return `
-    <section class="ti-srs-due-card ti-srs-due-card--calm" aria-label="Статус Турбо SRS">
-      <div class="ti-srs-due-top">
-        <div class="ti-srs-due-title">Турбо SRS</div>
-        <div class="ti-srs-due-sub u-m0">Оценивайте карточки и задачи в уроках — созревшие появятся здесь, а конспекты добавятся после ошибок</div>
-      </div>
-    </section>
-  `;
-}
 
 function renderTechInterviewSrsHTML(){
   const ti = techInterviewState || loadTechInterviewState();
@@ -78576,9 +78457,6 @@ function renderUnifiedStarSplitHTML(){
   `;
 }
 
-function renderHrStarTabHTML(){
-  return renderUnifiedStarSplitHTML();
-}
 
 function buildHrOfferTaxBreakdownHTML(salary){
   const ui = (window.PRIVATE_PROFILE_DATA && window.PRIVATE_PROFILE_DATA.ui) || {};
@@ -80699,19 +80577,6 @@ function trailPawShape(x, y, fill, stroke, strokeWidth){
 
 }
 
-function trailLockIcon(x, y, color){
-
-  return `<g class="path-lock-icon" pointer-events="none">
-
-    <rect x="${x - 7}" y="${y - 4}" width="14" height="11" rx="2.5" fill="${color}" opacity="0.85"/>
-
-    <path d="M${x - 4.5} ${y - 4} v-3.5 a4.5 4.5 0 0 1 9 0 v3.5" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
-
-    <circle cx="${x}" cy="${y + 1.5}" r="1.3" fill="rgba(10, 14, 20, 0.9)"/>
-
-  </g>`;
-
-}
 
 function trailIsometricButton(x, y, fill, stroke, strokeWidth, isCompleted, isActive){
 
@@ -80981,61 +80846,6 @@ function handleFinaleClusterClick(isUnlocked){
   }
 }
 
-function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
-  ensureExtendedState();
-  const totalUnits = (allUnits && allUnits.length) || 1;
-  const completedCount = (allUnits || []).filter(isUnitCompleted).length;
-  const isAllDone = completedCount >= totalUnits;
-  
-  const completedChaps = (chapterBreakpoints || []).filter(cb => cb.units && cb.units.length > 0 && cb.units.every(isUnitCompleted)).length;
-  const totalChaps = (chapterBreakpoints && chapterBreakpoints.length) || 5;
-  const masteryPct = Math.round((completedCount / totalUnits) * 100);
-  const xpCount = Number(state.xp) || 0;
-  const formattedXp = xpCount >= 1000 ? (xpCount.toLocaleString('ru-RU') + ' XP') : (xpCount + ' XP');
-  
-  const cardClass = isAllDone ? '' : 'is-locked';
-  const badgeClass = isAllDone ? '' : 'locked';
-  const badgeText = isAllDone ? '⚡ ПОЛЯРНАЯ ЗВЕЗДА · КУЛЬМИНАЦИЯ И КВАНТОВЫЙ ПЕРЕХОД' : '🔒 ФИНАЛ ПРОГРАММЫ · ДОСТУПНО ПОСЛЕ ВСЕХ ГЛАВ';
-  const trophyIcon = isAllDone ? '🏆' : '🔒';
-  const subText = isAllDone ? 'Certified Python Backend Engineer' : 'Откроется после завершения всех глав';
-  
-  return `
-    <div class="path-finale-container" id="path-finale-section">
-      <div class="path-finale-incoming-beam"></div>
-      <div class="path-finale-card ${cardClass}" id="pathFinaleCard">
-        <div class="path-finale-cluster" data-ui-finale-cluster="${isAllDone ? 1 : 0}">
-          <div class="path-finale-outer-ring"></div>
-          <div class="path-finale-laurel-ring"></div>
-          <div class="path-finale-singularity">
-            <span class="path-finale-trophy" id="pathFinaleTrophy">${trophyIcon}</span>
-          </div>
-        </div>
-        <div class="path-finale-badge ${badgeClass}" id="pathFinaleBadge">${badgeText}</div>
-        <h2 class="path-finale-title">Выпускник Академии</h2>
-        <div class="path-finale-sub">${subText}</div>
-        <div class="path-finale-stats">
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val">${completedChaps} / ${totalChaps}</span><span class="path-finale-stat-lbl">Глав</span></div>
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val gold">${masteryPct}%</span><span class="path-finale-stat-lbl">Мастерство</span></div>
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val">${formattedXp}</span><span class="path-finale-stat-lbl">Опыт XP</span></div>
-        </div>
-        <div class="path-finale-actions">
-          ${isAllDone ? `
-            <button type="button" class="path-finale-btn-diploma" data-ui-click="open-finale-diploma">
-              <span>📜</span> Получить диплом и портфолио ➔
-            </button>
-            <button type="button" class="path-finale-btn-portal" data-ui-click="open-finale-portal">
-              <span>🌀</span> Войти в портал Highload & Senior ➔
-            </button>
-          ` : `
-            <button type="button" class="path-finale-btn-diploma locked" data-ui-finale-locked="${completedChaps},${totalChaps},${masteryPct}">
-              <span>🔒</span> Завершите все главы для получения диплома
-            </button>
-          `}
-        </div>
-      </div>
-    </div>
-  `;
-}
 
 function viewPathSerpentine(options){
   options = options || {};

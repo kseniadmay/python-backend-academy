@@ -312,6 +312,24 @@ def _check_platinum_ratchets():
     assert _dupes <= 0, f"Platinum ratchet: static style= dupes = {_dupes} (max 0)"
     print(f"  [Platinum Ratchet] inline_handlers={_ev_cnt}/0, style_dupes={_dupes}/0 OK")
 
+
+# === JS_LOGIC_PLATINUM_RATCHET ===
+def _check_js_logic_ratchet():
+    import re as _re
+    from collections import defaultdict as _dd, Counter as _C
+    _app = _ROOT / "standards" / "src" / "app"
+    _locs = _dd(list)
+    _js = ""
+    for _p in sorted(_app.glob("*.js")):
+        _t = _p.read_text("utf-8")
+        _js += "\n" + _t
+        for _m in _re.finditer(r'(?m)^[ \t]*(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(', _t):
+            _locs[_m.group(1)].append(_p.name)
+    _dup = sum(1 for _v in _locs.values() if len(_v) >= 2)
+    assert _dup <= 1, f"JS ratchet: duplicate function decls = {_dup} (max 1)"
+    print(f"  [JS Logic Ratchet] dup_fn_decls={_dup}/1 OK")
+
 if __name__ == "__main__":
     _check_platinum_ratchets()
+    _check_js_logic_ratchet()
     sys.exit(run_checks())

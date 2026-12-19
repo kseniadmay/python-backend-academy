@@ -5482,28 +5482,6 @@ function viewLesson(id){
   return `<div class="container"><p>Урок не найден.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
 }
 
-function _legacyViewLessonInner(id){
-  ensureLessonState(id);
-
-  const stage = lessonState.stage;
-
-  if(stage==='theory') return lessonTheoryHTML();
-
-  if(stage==='check') return lessonCheckHTML();
-
-  if(stage==='practice') return lessonStageHTML('practice');
-
-  if(stage==='task') return lessonStageHTML('task');
-
-  if(stage==='practice2') return lessonStageHTML('practice2');
-
-  if(stage==='task2') return lessonStageHTML('task2');
-
-  if(stage==='debug') return lessonStageHTML('debug');
-
-  return lessonDoneHTML();
-
-}
 
 function lessonBackLink(){
 

@@ -1714,19 +1714,6 @@ function trailPawShape(x, y, fill, stroke, strokeWidth){
 
 }
 
-function trailLockIcon(x, y, color){
-
-  return `<g class="path-lock-icon" pointer-events="none">
-
-    <rect x="${x - 7}" y="${y - 4}" width="14" height="11" rx="2.5" fill="${color}" opacity="0.85"/>
-
-    <path d="M${x - 4.5} ${y - 4} v-3.5 a4.5 4.5 0 0 1 9 0 v3.5" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
-
-    <circle cx="${x}" cy="${y + 1.5}" r="1.3" fill="rgba(10, 14, 20, 0.9)"/>
-
-  </g>`;
-
-}
 
 function trailIsometricButton(x, y, fill, stroke, strokeWidth, isCompleted, isActive){
 
@@ -1996,61 +1983,6 @@ function handleFinaleClusterClick(isUnlocked){
   }
 }
 
-function renderPathGrandFinaleHTML(allUnits, chapterBreakpoints){
-  ensureExtendedState();
-  const totalUnits = (allUnits && allUnits.length) || 1;
-  const completedCount = (allUnits || []).filter(isUnitCompleted).length;
-  const isAllDone = completedCount >= totalUnits;
-  
-  const completedChaps = (chapterBreakpoints || []).filter(cb => cb.units && cb.units.length > 0 && cb.units.every(isUnitCompleted)).length;
-  const totalChaps = (chapterBreakpoints && chapterBreakpoints.length) || 5;
-  const masteryPct = Math.round((completedCount / totalUnits) * 100);
-  const xpCount = Number(state.xp) || 0;
-  const formattedXp = xpCount >= 1000 ? (xpCount.toLocaleString('ru-RU') + ' XP') : (xpCount + ' XP');
-  
-  const cardClass = isAllDone ? '' : 'is-locked';
-  const badgeClass = isAllDone ? '' : 'locked';
-  const badgeText = isAllDone ? '⚡ ПОЛЯРНАЯ ЗВЕЗДА · КУЛЬМИНАЦИЯ И КВАНТОВЫЙ ПЕРЕХОД' : '🔒 ФИНАЛ ПРОГРАММЫ · ДОСТУПНО ПОСЛЕ ВСЕХ ГЛАВ';
-  const trophyIcon = isAllDone ? '🏆' : '🔒';
-  const subText = isAllDone ? 'Certified Python Backend Engineer' : 'Откроется после завершения всех глав';
-  
-  return `
-    <div class="path-finale-container" id="path-finale-section">
-      <div class="path-finale-incoming-beam"></div>
-      <div class="path-finale-card ${cardClass}" id="pathFinaleCard">
-        <div class="path-finale-cluster" data-ui-finale-cluster="${isAllDone ? 1 : 0}">
-          <div class="path-finale-outer-ring"></div>
-          <div class="path-finale-laurel-ring"></div>
-          <div class="path-finale-singularity">
-            <span class="path-finale-trophy" id="pathFinaleTrophy">${trophyIcon}</span>
-          </div>
-        </div>
-        <div class="path-finale-badge ${badgeClass}" id="pathFinaleBadge">${badgeText}</div>
-        <h2 class="path-finale-title">Выпускник Академии</h2>
-        <div class="path-finale-sub">${subText}</div>
-        <div class="path-finale-stats">
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val">${completedChaps} / ${totalChaps}</span><span class="path-finale-stat-lbl">Глав</span></div>
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val gold">${masteryPct}%</span><span class="path-finale-stat-lbl">Мастерство</span></div>
-          <div class="path-finale-stat-item"><span class="path-finale-stat-val">${formattedXp}</span><span class="path-finale-stat-lbl">Опыт XP</span></div>
-        </div>
-        <div class="path-finale-actions">
-          ${isAllDone ? `
-            <button type="button" class="path-finale-btn-diploma" data-ui-click="open-finale-diploma">
-              <span>📜</span> Получить диплом и портфолио ➔
-            </button>
-            <button type="button" class="path-finale-btn-portal" data-ui-click="open-finale-portal">
-              <span>🌀</span> Войти в портал Highload & Senior ➔
-            </button>
-          ` : `
-            <button type="button" class="path-finale-btn-diploma locked" data-ui-finale-locked="${completedChaps},${totalChaps},${masteryPct}">
-              <span>🔒</span> Завершите все главы для получения диплома
-            </button>
-          `}
-        </div>
-      </div>
-    </div>
-  `;
-}
 
 function viewPathSerpentine(options){
   options = options || {};
