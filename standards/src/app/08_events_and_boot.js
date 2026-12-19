@@ -819,9 +819,9 @@ document.addEventListener('click', async function(e){
 
     if(ck){
 
-      if(!window.__rescueMaskRevealed) window.__rescueMaskRevealed = {};
+      if (!uiSession.rescueMaskRevealed) uiSession.rescueMaskRevealed = Object.create(null);
 
-      window.__rescueMaskRevealed[ck] = true;
+      uiSession.rescueMaskRevealed[ck] = true;
 
       try{ playSound('tick'); }catch(err){}
 

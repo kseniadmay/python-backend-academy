@@ -4315,9 +4315,9 @@ window.buildUnifiedMicroStepperHTML = buildUnifiedMicroStepperHTML;
 
 function buildActiveRescueScaffoldHTML(rawAnswer, rawQuestion, cardKey, explicitRescueTerm){
 
-  if(!window.__rescueMaskRevealed) window.__rescueMaskRevealed = {};
+  const _rescueUi = (typeof uiSession !== 'undefined' && uiSession) ? uiSession : { rescueMaskRevealed: Object.create(null) }; if (!_rescueUi.rescueMaskRevealed) _rescueUi.rescueMaskRevealed = Object.create(null);
 
-  const isMaskOpen = !!(cardKey && window.__rescueMaskRevealed[cardKey]);
+  const isMaskOpen = !!(cardKey && _rescueUi.rescueMaskRevealed[cardKey]);
 
   const decodeEntities = function(str){
     return (typeof _decodeCodeEntities === 'function')
@@ -4587,7 +4587,7 @@ function applyRemNoteCardRating(cardKey, grade){
 
   if(!window.__rescuePrimedCards) window.__rescuePrimedCards = {};
 
-  if(window.__rescueMaskRevealed) delete window.__rescueMaskRevealed[cardKey];
+  if (uiSession.rescueMaskRevealed) delete uiSession.rescueMaskRevealed[cardKey];
 
   delete window.__rescuePrimedCards[cardKey];
 

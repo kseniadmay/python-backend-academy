@@ -1,3 +1,4 @@
+const uiSession = { zenSurrenderedTasks: Object.create(null), rescueMaskRevealed: Object.create(null) };
 
 
 (function(){

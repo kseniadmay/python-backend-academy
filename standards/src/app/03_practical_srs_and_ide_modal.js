@@ -1161,8 +1161,8 @@ function viewPracticeReview(){
   const _isCurTaskSurrendered = Boolean(
     _curPrTask &&
     typeof window !== 'undefined' &&
-    window.__zenSurrenderedTasks &&
-    window.__zenSurrenderedTasks[String(_curPrTask.id)]
+    uiSession.zenSurrenderedTasks &&
+    uiSession.zenSurrenderedTasks[String(_curPrTask.id)]
   );
   const isHoldingSolvedTask = Boolean(
     practiceReviewState.active &&
@@ -1750,7 +1750,7 @@ function buildUnifiedZenIdeHTML(params){
     dataAttr: `data-zen-drawer="${editorId}"`
   });
 
-  const _surrenderedMap = (typeof window !== 'undefined' && window.__zenSurrenderedTasks && typeof window.__zenSurrenderedTasks === 'object') ? window.__zenSurrenderedTasks : {};
+  const _surrenderedMap = (uiSession && uiSession.zenSurrenderedTasks) ? uiSession.zenSurrenderedTasks : {};
   const isZenSurrendered = (params.context !== 'mock' && !!_surrenderedMap[String(tObj.id)]);
   const surrenderBtnHTML = (params.context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && !isZenSurrendered)
     ? `<button type="button" class="btn btn-zen-surrender" data-zen-surrender-task="${tObj.id}" data-zen-surrender-skill="${escapeHtmlStr(tObj.skillId || '')}" data-zen-surrender-fails="${failedAttempts}">Сдаюсь</button>`
@@ -3866,10 +3866,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.
     if (!tidRaw || Number.isNaN(tid)) return;
     const skillId = btn.getAttribute('data-zen-surrender-skill') || '';
     const fails = Math.max(2, Number(btn.getAttribute('data-zen-surrender-fails')) || 2);
-    if (!window.__zenSurrenderedTasks || typeof window.__zenSurrenderedTasks !== 'object') {
-      window.__zenSurrenderedTasks = {};
+    if (!uiSession.zenSurrenderedTasks) {
+      uiSession.zenSurrenderedTasks = {};
     }
-    window.__zenSurrenderedTasks[String(tid)] = true;
+    uiSession.zenSurrenderedTasks[String(tid)] = true;
     if (typeof recordTaskSrsReview === 'function') {
       try {
         recordTaskSrsReview(tid, { skillId: skillId, failedAttempts: fails, usedHelp: true, outcome: 'again', explicitRating: true, fromPracticeReview: (typeof practiceReviewState !== 'undefined' && practiceReviewState && !!practiceReviewState.active) });
