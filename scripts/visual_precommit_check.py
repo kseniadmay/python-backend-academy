@@ -309,8 +309,8 @@ def _check_platinum_ratchets():
                 _st_cnt[_n] += 1
     _dupes = sum(1 for _v in _st_cnt.values() if _v >= 2)
     assert _ev_cnt == 0, f"Platinum ratchet: inline HTML handlers = {_ev_cnt} (max 0)"
-    assert _dupes <= 3, f"Platinum ratchet: static style= dupes = {_dupes} (max 3)"
-    print(f"  [Platinum Ratchet] inline_handlers={_ev_cnt}/0, style_dupes={_dupes}/3 OK")
+    assert _dupes <= 0, f"Platinum ratchet: static style= dupes = {_dupes} (max 0)"
+    print(f"  [Platinum Ratchet] inline_handlers={_ev_cnt}/0, style_dupes={_dupes}/0 OK")
 
 if __name__ == "__main__":
     _check_platinum_ratchets()

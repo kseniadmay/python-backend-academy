@@ -7692,7 +7692,7 @@ function renderTechInterviewLessonHTML(){
     : '';
 
   const headerHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;min-height:30px;gap:12px;margin-bottom:20px;padding:0 2px;background:transparent !important;border:none !important;box-shadow:none !important;box-sizing:border-box;">
+    <header class="srs-unified-header-bar u-plat-15">
       <div class="srs-header-title-wrap u-d-1ee332">
         <span class="srs-header-mode-title u-d-93e97a">
           <span class="srs-live-status-dot"></span>
@@ -8132,7 +8132,7 @@ function renderTechInterviewCardsHTML(){
         <div class="card srs-empty-glow-card u-d-9df4fb">
           <h3 style="margin:0 0 8px 0;font-size:1.24rem;font-weight:800;color:var(--emerald);">Карточек на повторение нет</h3>
           <p class="u-d-7aaadd">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь к этапам.</p>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="all" style="width:100%;max-width:300px;margin:0 auto;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">Показать все карточки (${allCards.length})</button>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-16" data-ti-filter="all">Показать все карточки (${allCards.length})</button>
         </div>
       </div>
     `;
@@ -8146,7 +8146,7 @@ function renderTechInterviewCardsHTML(){
         <div class="card srs-empty-glow-card u-d-9df4fb">
           <h3 class="u-d-b62873">Все карточки здесь уже знакомы по Пути</h3>
           <p class="u-d-7aaadd">Отключите фильтр, чтобы потренировать устную подачу даже по знакомым темам.</p>
-          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-toggle-hide-path="true" style="width:100%;max-width:300px;margin:0 auto;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">Показать все карточки</button>
+          <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-16" data-ti-toggle-hide-path="true">Показать все карточки</button>
         </div>
       </div>
     `;
@@ -8171,11 +8171,11 @@ function renderTechInterviewCardsHTML(){
           </p>
           <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;box-sizing:border-box;">
             ${nextStage ? `
-              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-filter="${nextStage.id}" style="width:100%;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-17" data-ti-filter="${nextStage.id}">
                 К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)}
               </button>
             ` : `
-              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" data-ti-subview="path" style="width:100%;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;box-sizing:border-box;">
+              <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-17" data-ti-subview="path">
                 Вернуться к этапам
               </button>
             `}
@@ -9114,7 +9114,7 @@ function renderHrNotesTabHTML(){
   `).join('');
 
   const hrNoteHeaderHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;min-height:30px;gap:12px;margin-bottom:20px;padding:0 2px;background:transparent !important;border:none !important;box-shadow:none !important;box-sizing:border-box;">
+    <header class="srs-unified-header-bar u-plat-15">
       <div class="srs-header-title-wrap u-d-1ee332">
         <span class="srs-header-mode-title u-d-93e97a">
           <span class="srs-live-status-dot"></span>

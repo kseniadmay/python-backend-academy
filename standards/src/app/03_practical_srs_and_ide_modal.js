@@ -2191,7 +2191,7 @@ function viewPythonSkill(sid){
 
   // Деликатный заголовок: верхний статус «Урок курса» + 30px кнопка + шкала эшелона
   const srsHeaderHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;min-height:30px;gap:12px;margin-bottom:20px;padding:0 2px;background:transparent !important;border:none !important;box-shadow:none !important;box-sizing:border-box;">
+    <header class="srs-unified-header-bar u-plat-15">
       <div class="srs-header-left-spacer" style="width:28px;height:28px;display:none;flex-shrink:0;"></div>
 
       <div class="srs-header-title-wrap u-d-1ee332">
