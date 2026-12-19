@@ -25,6 +25,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 
 # Ratchet-потолки для standards/standards.html (исторический хвост может только уменьшаться)
 MAX_LEGACY_ONLY_LIGHT = 4
+MAX_IMPORTANT = 17
 MAX_LEGACY_ONLY_NOT_DARK = 111
 MAX_LEGACY_NON_NONE_BACKDROP = 222
 MAX_LEGACY_SCALE_HITS = 162
@@ -248,6 +249,9 @@ def run_checks() -> int:
 
     # 4. Метрики, ratchet-потолки и парность матрицы #/map
     metrics = analyze_css_metrics(combined_clean_css)
+    imp_cnt = sum(len(re.findall(r"!important", re.sub(r"/\*[\s\S]*?\*/", "", f.read_text(encoding="utf-8")))) for f in (_ROOT / "standards" / "src" / "styles").glob("*.css"))
+    if imp_cnt > MAX_IMPORTANT:
+        errors.append(f"Рост !important: {imp_cnt} > {MAX_IMPORTANT}")
     if metrics["only_light"] > MAX_LEGACY_ONLY_LIGHT:
         errors.append(
             f"Рост непарных [data-theme=\"light\"] селекторов: {metrics['only_light']} > {MAX_LEGACY_ONLY_LIGHT}. Используйте парный селектор html:not([data-theme=\"dark\"]), html[data-theme=\"light\"]"
