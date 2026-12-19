@@ -7776,7 +7776,7 @@
       },
       {
         "q": "Какой метод позволяет сравнивать два объекта <code>@dataclass</code> по значениям полей?",
-        "a": "<code>__eq__</code>.",
+        "a": "<code>__eq__</code> – сравнивает два экземпляра по кортежу значений всех полей (<code>eq=True</code>).",
         "noteId": "К-042",
         "noteStepIndex": 1,
         "rescueTerm": "__eq__"
@@ -7797,7 +7797,7 @@
       },
       {
         "q": "Какие три метода <code>@dataclass</code> генерирует по умолчанию?",
-        "a": "<code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>.",
+        "a": "<code>__init__</code>, <code>__repr__</code>, <code>__eq__</code> – создаются автоматически при <code>@dataclass</code>.",
         "noteId": "К-042",
         "noteStepIndex": 1,
         "rescueTerm": "__init__ , __repr__ , __eq__"
@@ -7825,7 +7825,7 @@
       },
       {
         "q": "Как сделать экземпляр <code>@dataclass</code> неизменяемым?",
-        "a": "<code>@dataclass(frozen=True)</code>.",
+        "a": "<code>@dataclass(frozen=True)</code> – запрещает перезапись полей (<code>FrozenInstanceError</code>) и включает хеширование.",
         "noteId": "К-042",
         "noteStepIndex": 3,
         "rescueTerm": "@dataclass(frozen=True)"
@@ -7874,7 +7874,7 @@
       },
       {
         "q": "Из какого модуля импортируется декоратор <code>dataclass</code>?",
-        "a": "Из модуля <code>dataclasses</code>.",
+        "a": "Из стандартного модуля <code>dataclasses</code> (Python 3.7+, без сторонних зависимостей).",
         "noteId": "К-042",
         "noteStepIndex": 1,
         "rescueTerm": "dataclasses"
@@ -7901,14 +7901,14 @@
       },
       {
         "q": "Каков порядок выполнения конструкции <code>try-except-else-finally</code>, если в <code>try</code> НЕ возникло ошибок?",
-        "a": "<code>try</code> → <code>else</code> → <code>finally</code>.",
+        "a": "<code>try</code> → <code>else</code> → <code>finally</code>: <code>else</code> запускается только если в <code>try</code> не было ошибок.",
         "noteId": "К-044",
         "noteStepIndex": 1,
         "rescueTerm": "try → else → finally"
       },
       {
         "q": "Каков строгий порядок выполнения блоков <code>try-except-else-finally</code>, если внутри <code>try</code> возникло исключение?",
-        "a": "<code>try</code> → <code>except</code> → <code>finally</code>.",
+        "a": "<code>try</code> → <code>except</code> → <code>finally</code>: <code>finally</code> выполнится всегда, даже при <code>return</code>.",
         "noteId": "К-044",
         "noteStepIndex": 1,
         "rescueTerm": "try → except → finally"
@@ -8061,7 +8061,7 @@
       },
       {
         "q": "Что указывать в <code>except</code> чтобы поймать почти всё не затрагивая системные?",
-        "a": "<code>Exception</code>.",
+        "a": "<code>Exception</code> – ловит прикладные ошибки, не перехватывая <code>KeyboardInterrupt</code> и <code>SystemExit</code>.",
         "noteId": "К-044",
         "noteStepIndex": 0,
         "rescueTerm": "Exception"
@@ -8082,7 +8082,7 @@
       },
       {
         "q": "Какое исключение возникнет в Python при изменении размера словаря или множества (<code>dict</code> или <code>set</code>) во время итерации по нему в цикле <code>for</code>?",
-        "a": "<code>RuntimeError</code>.",
+        "a": "<code>RuntimeError</code> – размер <code>dict</code>/<code>set</code> нельзя менять во время обхода; обходите копию ключей.",
         "noteId": "К-044",
         "noteStepIndex": 0,
         "rescueTerm": "RuntimeError"
@@ -8110,7 +8110,7 @@
       },
       {
         "q": "Какое исключение возникает при попытке получить элемент из исчерпанного генератора через next()?",
-        "a": "Исключение StopIteration.",
+        "a": "<code>StopIteration</code> – сигнал исчерпания итератора, который цикл <code>for</code> перехватывает автоматически.",
         "noteId": "К-044",
         "noteStepIndex": 0,
         "rescueTerm": "StopIteration"
@@ -8145,7 +8145,7 @@
       },
       {
         "q": "Какой класс находится на вершине иерархии исключений в Python?",
-        "a": "<code>BaseException</code>.",
+        "a": "<code>BaseException</code> – корень иерархии, включающий системные исключения выхода и прерывания.",
         "noteId": "К-044",
         "noteStepIndex": 0,
         "rescueTerm": "BaseException"
@@ -8193,7 +8193,7 @@
       },
       {
         "q": "Какой оператор в Python следует использовать для сравнения значений переменных?",
-        "a": "<code>==</code>.",
+        "a": "<code>==</code> – сравнивает значения через <code>__eq__</code>, тогда как <code>is</code> проверяет идентичность адресов.",
         "noteId": "К-045",
         "noteStepIndex": 3,
         "rescueTerm": "=="
@@ -8353,7 +8353,7 @@
       },
       {
         "q": "Какая функция стандартной библиотеки Python создаёт полную независимую копию составного объекта?",
-        "a": "<code>copy.deepcopy()</code>.",
+        "a": "<code>copy.deepcopy()</code> – рекурсивно копирует объект и все вложенные изменяемые структуры.",
         "noteId": "К-046",
         "noteStepIndex": 2,
         "rescueTerm": "copy.deepcopy()"
@@ -8394,7 +8394,7 @@
       },
       {
         "q": "Какая функция в CPython показывает количество ссылок на объект?",
-        "a": "<code>sys.getrefcount(obj)</code>.",
+        "a": "<code>sys.getrefcount(obj)</code> – возвращает счётчик на 1 больше из-за временного аргумента самого вызова.",
         "noteId": "К-047",
         "noteStepIndex": 0,
         "rescueTerm": "sys.getrefcount(obj)"
@@ -9130,6 +9130,14 @@
         "rescueTerm": "Lock=1 корутина, Semaphore=N, threading.Lock=потоки",
         "noteId": "К-050",
         "noteStepIndex": 4
+      },
+      {
+        "q": "В чём разница между <code>asyncio.gather()</code> с <code>return_exceptions=False</code> и <code>True</code>?",
+        "a": "При <code>False</code> (по умолчанию) первая ошибка сразу пробрасывается наружу, а остальные задачи продолжают работу в фоне. При <code>True</code> исключения возвращаются в списке результатов наряду со значениями.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "False = падает сразу; True = ошибки в списке",
+        "noteId": "К-054",
+        "noteStepIndex": 5
       }
     ]
   },
@@ -21723,6 +21731,14 @@
         "rescueTerm": "COUNT(*) все строки, COUNT(col) без NULL",
         "noteId": "К-125",
         "noteStepIndex": 4
+      },
+      {
+        "q": "В чём отличие <code>WHERE</code> от <code>HAVING</code> в SQL?",
+        "a": "<code>WHERE</code> отбрасывает отдельные строки до <code>GROUP BY</code> и может использовать индексы. <code>HAVING</code> фильтрует уже готовые группы и допускает агрегаты вроде <code>COUNT(*)</code> и <code>SUM(...)</code>.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "WHERE = строки до группировки; HAVING = группы после",
+        "noteId": "К-125",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -23486,6 +23502,14 @@
         "q": "<code>NOT IN</code> vs <code>NOT EXISTS</code> vs <code>LEFT JOIN ... IS NULL</code>: что выбрать, если в подзапросе возможен <code>NULL</code>?",
         "a": "<code>NOT IN</code> опасен: из-за трёхзначной логики SQL (<code>x &lt;&gt; NULL</code> → <code>UNKNOWN</code>) один <code>NULL</code> в подзапросе заставит весь запрос вернуть <strong>0 строк</strong>. Выбирайте <code>NOT EXISTS</code> (или <code>LEFT JOIN ... WHERE right.id IS NULL</code>) – они безопасны к <code>NULL</code> и хорошо оптимизируются в <em>Hash Anti Join</em>.",
         "rescueTerm": "NOT EXISTS безопасен к NULL",
+        "noteId": "К-129",
+        "noteStepIndex": 3
+      },
+      {
+        "q": "Чем <code>NOT EXISTS</code> безопаснее <code>NOT IN</code> при наличии <code>NULL</code> в подзапросе?",
+        "a": "<code>NOT IN</code> проверяет равенство и при любом <code>NULL</code> возвращает <code>UNKNOWN</code> – в итоге 0 строк. <code>NOT EXISTS</code> проверяет только факт наличия строки и работает корректно даже с <code>NULL</code>.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "NOT IN + NULL = 0 строк; NOT EXISTS = безопасно",
         "noteId": "К-129",
         "noteStepIndex": 3
       }
@@ -31086,6 +31110,14 @@
         "noteId": "К-176",
         "noteStepIndex": 3,
         "rescueTerm": "новые чужие коммиты"
+      },
+      {
+        "q": "Чем отличаются режимы <code>git reset --soft</code>, <code>--mixed</code> и <code>--hard</code>?",
+        "a": "<code>--soft</code> двигает только <code>HEAD</code> (файлы остаются в index). <code>--mixed</code> (по умолчанию) сбрасывает ещё и index, сохраняя рабочее дерево. <code>--hard</code> сбрасывает и index, и рабочее дерево.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "soft = HEAD; mixed = +index; hard = +файлы",
+        "noteId": "К-176",
+        "noteStepIndex": 1
       }
     ]
   },
