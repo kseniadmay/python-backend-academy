@@ -326,6 +326,9 @@ export function ensureEventsModal() {
     el = document.createElement('div');
     el.id = 'events-modal-overlay';
     el.className = 'modal-overlay';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', 'Управление собеседованиями');
     el.style.display = 'none';
     document.body.appendChild(el);
   }

@@ -422,15 +422,15 @@ function runUnifiedInitialBoot() {
     } finally {
       runtimeCache.isInitialBootRender = false;
     }
+    if (globalThis.__bootRevealFallback) {
+      clearTimeout(globalThis.__bootRevealFallback);
+      globalThis.__bootRevealFallback = null;
+    }
     const scheduleReveal = () => {
-      if ('requestAnimationFrame' in globalThis) requestAnimationFrame(() => requestAnimationFrame(revealApp));
+      if ('requestAnimationFrame' in globalThis) requestAnimationFrame(revealApp);
       else revealApp();
     };
-    if (document.fonts && document.fonts.ready) {
-      Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 180))]).then(scheduleReveal, scheduleReveal);
-    } else {
-      scheduleReveal();
-    }
+    scheduleReveal();
     prefetchActiveTrackInBackground();
   };
 
@@ -448,11 +448,15 @@ function runUnifiedInitialBoot() {
       _bootH.indexOf('/practice') !== -1 ||
       _bootH.indexOf('/skill/') !== -1 ||
       _bootH.indexOf('/lesson/') !== -1;
-    const bootWaitTimeout = new Promise((resolve) =>
-      setTimeout(resolve, missingBootTracks.length > 0 ? 1800 : _needsTasksForBoot ? 1100 : 450)
-    );
-    const bootReadyPromise = Promise.all([tasksPromise, tracksPromise]);
-    Promise.race([bootReadyPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
+    if (!_needsTasksForBoot && missingBootTracks.length === 0) {
+      doFirstRender();
+    } else {
+      const bootWaitTimeout = new Promise((resolve) =>
+        setTimeout(resolve, missingBootTracks.length > 0 ? 1800 : _needsTasksForBoot ? 1100 : 450)
+      );
+      const bootReadyPromise = Promise.all([tasksPromise, tracksPromise]);
+      Promise.race([bootReadyPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
+    }
     tasksPromise
       .then(() => {
         if (!renderedBeforeTasksReady) return;

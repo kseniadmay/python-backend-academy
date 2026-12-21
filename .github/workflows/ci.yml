@@ -73,9 +73,10 @@ jobs:
           node tests/test_notes_paragraph_focus.js
           node tests/test_closed_loop_coverage.js
 
-      - name: Run Full Line-by-Line E2E Click Walkthrough (Desktop + Mobile)
+      - name: Run Full Line-by-Line E2E Click Walkthrough & a11y/CWV Audit (Desktop + Mobile)
         run: |
           npm install --no-save playwright-core@1.49.0
+          node tests/test_a11y_and_cwv.js
           node tests/test_e2e_click_walkthrough.js --full
 
   deploy:

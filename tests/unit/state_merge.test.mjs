@@ -104,4 +104,13 @@ describe('core/state_merge.js — монотонное слияние прогр
     const sig2 = canonicalProgressSignature({ a: 1, b: 2, updatedAt: 999, lastRoute: '/b' });
     assert.equal(sig1, sig2);
   });
+
+  it('mergeProgressStates сохраняет более свежие UI-настройки pathViewMode и theme', () => {
+    const newerLocal = { updatedAt: 5000, pathViewMode: 'pro', theme: 'light', pathNodeStyle: 'paw' };
+    const olderBackup = { updatedAt: 1000, pathViewMode: 'game', theme: 'dark', pathNodeStyle: 'button' };
+    const merged = mergeProgressStates(newerLocal, olderBackup);
+    assert.equal(merged.pathViewMode, 'pro');
+    assert.equal(merged.theme, 'light');
+    assert.equal(merged.pathNodeStyle, 'paw');
+  });
 });

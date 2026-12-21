@@ -118,6 +118,9 @@ export function openBugReportModal() {
   modal.id = 'bug-report-modal';
 
   modal.className = 'modal-backdrop';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Журнал замечаний и багов');
 
   renderHtml(
     modal,

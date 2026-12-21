@@ -198,6 +198,8 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
   if (Object.prototype.hasOwnProperty.call(merged, 'stackBranch')) delete merged.stackBranch;
   merged.selectedEchelon = bNewer ? b.selectedEchelon || a.selectedEchelon : a.selectedEchelon || b.selectedEchelon;
   merged.unitSortMode = bNewer ? b.unitSortMode || a.unitSortMode : a.unitSortMode || b.unitSortMode;
+  merged.pathViewMode = bNewer ? b.pathViewMode || a.pathViewMode : a.pathViewMode || b.pathViewMode;
+  merged.pathNodeStyle = bNewer ? b.pathNodeStyle || a.pathNodeStyle : a.pathNodeStyle || b.pathNodeStyle;
   merged.celebratedEchelons = { ...(a.celebratedEchelons || {}), ...(b.celebratedEchelons || {}) };
   const srsFloor = typeof SRS_QUEUE_RESET_EPOCH_TS === 'number' ? SRS_QUEUE_RESET_EPOCH_TS : 1796922700000;
   merged.srsQueueResetAt = Math.max(Number(a.srsQueueResetAt) || 0, Number(b.srsQueueResetAt) || 0, srsFloor);

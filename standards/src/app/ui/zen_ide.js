@@ -269,7 +269,7 @@ export function buildSprintFinishCelebrationHTML(cel) {
 
   return `
 
-    <div class="celebration-modal-overlay c-cel-modal-overlay">
+    <div class="celebration-modal-overlay c-cel-modal-overlay" role="dialog" aria-modal="true" aria-label="Конспект закреплён">
       <div class="sprint-finish-card c-sprint-finish-card">
 
         <div class="sprint-finish-orb s-zid-5">✨</div>

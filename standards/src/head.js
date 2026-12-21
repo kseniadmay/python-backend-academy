@@ -9,8 +9,6 @@
       if (st && (st.theme === 'light' || st.theme === 'dark')) {
         theme = st.theme;
       }
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      theme = 'light';
     }
     root.setAttribute('data-theme', theme);
     root.classList.toggle('theme-light', theme === 'light');

@@ -483,7 +483,7 @@ export function renderEventsModalHTML() {
         <div class="s-ttv-14">
           ${!ev.active && !ev.completed ? html`<button class="btn btn-ghost s-ttv-13" data-set-active-event="${ev.id}">Сделать активным</button>` : ''}
           ${!ev.completed ? html`<button class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--md" data-complete-event="${ev.id}">✓ Пройдено</button>` : ''}
-          <button class="btn btn-ghost s-ttv-12" data-delete-event="${ev.id}" title="Удалить">✕</button>
+          <button type="button" class="btn btn-ghost s-ttv-12" data-delete-event="${ev.id}" title="Удалить" aria-label="Удалить событие">✕</button>
         </div>
       </div>
     `;
@@ -493,7 +493,7 @@ export function renderEventsModalHTML() {
     <div class="modal-card s-ttv-11">
       <div class="s-ttv-10">
         <h3 class="s-ttv-9">📅 Управление собеседованиями</h3>
-        <button class="btn btn-ghost s-ttv-8" data-close-events-modal>✕</button>
+        <button type="button" class="btn btn-ghost s-ttv-8" data-close-events-modal aria-label="Закрыть">✕</button>
       </div>
 
       <div class="s-ttv-7">

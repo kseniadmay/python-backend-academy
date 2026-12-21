@@ -423,6 +423,9 @@ export function openHandoverModal() {
   modal.id = 'handover-modal';
 
   modal.className = 'modal-backdrop';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Контекст и резервная копия прогресса');
 
   renderHtml(
     modal,

@@ -128,9 +128,14 @@ function serve() {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
       let u = decodeURIComponent(req.url.split('?')[0]);
-      if (u === '/api/sync') {
+      if (u === '/api/sync' || u === '/api/v1/sync') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, revision: 0 }));
+        return;
+      }
+      if (u === '/api/v1/auth/me') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ authenticated: false, username: null, site_lock_enabled: false, has_private_profile: false }));
         return;
       }
       if (u === '/favicon.ico') {
@@ -275,6 +280,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
     headless: true,
     args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage']
   });
+  const fontCssCache = new Map();
   const results = [];
   let failures = 0;
 
@@ -288,6 +294,31 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
         deviceScaleFactor: vp.dpr,
         isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch
       });
+      // Детерминированные веб-шрифты: заменяем font-display:optional на block, чтобы
+      // document.fonts.ready всегда дожидался Onest / JetBrains Mono без 100мс гонки.
+      await ctx.route('https://fonts.googleapis.com/**', async route => {
+        try {
+          const url = route.request().url();
+          let cached = fontCssCache.get(url);
+          if (!cached) {
+            const resp = await route.fetch();
+            const raw = await resp.text();
+            cached = {
+              status: resp.status(),
+              contentType: resp.headers()['content-type'] || 'text/css; charset=utf-8',
+              body: raw.replace(/font-display:\s*optional/gi, 'font-display: block')
+            };
+            fontCssCache.set(url, cached);
+          }
+          await route.fulfill({
+            status: cached.status,
+            contentType: cached.contentType,
+            body: cached.body
+          });
+        } catch (_e) {
+          await route.abort().catch(() => {});
+        }
+      });
 
       for (const shot of shots) {
         if (!!shot.seed !== seeded) continue; // кадр относится к другому состоянию (без seed = новичок)
@@ -297,9 +328,15 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
         // hash'ем — same-document навигация в Playwright с waitUntil:'load' зависает до таймаута.
         const page = await ctx.newPage();
 
-        await page.addInitScript(seeded
-          ? `try{localStorage.setItem('academy_state_v1', ${JSON.stringify(JSON.stringify(SEED_STATE))});}catch(e){}`
-          : `try{localStorage.removeItem('academy_state_v1');}catch(e){}`);
+        const initStateObj = Object.assign(
+          { schemaVersion: 3, theme: shot.theme || 'dark', pathViewMode: shot.action === 'pro' ? 'pro' : 'game' },
+          seeded ? SEED_STATE : {},
+          shot.action === 'pro' ? { pathViewMode: 'pro' } : {},
+          shot.theme ? { theme: shot.theme } : {}
+        );
+        await page.addInitScript(
+          `try{if(typeof indexedDB!=='undefined'&&indexedDB.deleteDatabase){indexedDB.deleteDatabase('AcademyProgressDB');}}catch(e){}try{localStorage.clear();localStorage.setItem('academy-obsidian-v2','1');const _st=${JSON.stringify(initStateObj)};_st.updatedAt=Date.now();localStorage.setItem('academy_state_v1',JSON.stringify(_st));}catch(e){}`
+        );
         await page.addInitScript(`
           try {
             const _origScroll = Element.prototype.scrollIntoView;
@@ -330,6 +367,10 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
           await page.close().catch(() => {});
           continue;
         }
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('is-booting'),
+          { timeout: 15000 }
+        ).catch(() => {});
         await page.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => {});
         await page.addStyleTag({
           content: `
@@ -340,35 +381,15 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
               transition-delay: 0s !important;
               caret-color: transparent !important;
             }
+            #academy-snow-canvas {
+              display: none !important;
+            }
           `
         }).catch(() => {});
 
-        if (shot.theme) {
-          await page.evaluate(t => {
-            document.documentElement.setAttribute('data-theme', t);
-            try {
-              const st = JSON.parse(localStorage.getItem('py_backend_academy_v1') || '{}');
-              st.theme = t;
-              localStorage.setItem('py_backend_academy_v1', JSON.stringify(st));
-            } catch(e) {}
-          }, shot.theme).catch(() => {});
-        }
+        // Тема (dark/light) уже задана детерминированно до загрузки страницы через initScript (head.js)
 
-        if (shot.action === 'pro') {
-          await page.evaluate(() => {
-            const btn = document.querySelector('.path-mode-btn[data-set-path-mode="pro"]');
-            if (btn) {
-              btn.click();
-            } else {
-              const gear = document.querySelector('.topbar [data-open-settings-modal]') || document.querySelector('[data-open-settings-modal]');
-              if (gear) gear.click();
-              const m = document.getElementById('settings-modal');
-              const card = m && m.querySelector('[data-set-path-mode="pro"]');
-              if (card) card.click();
-            }
-          }).catch(() => {});
-          await page.keyboard.press('Escape').catch(() => {});
-        }
+        // Для shot.action === 'pro' режим pathViewMode='pro' уже задан детерминированно в initScript (без гонок модалки и тоста)
 
         if (shot.action === 'open_popover') {
           await page.evaluate(() => {
