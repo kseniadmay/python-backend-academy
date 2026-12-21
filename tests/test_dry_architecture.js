@@ -37,26 +37,28 @@ console.log('================================================================\n'
 // 1. СЛОЙ ДОКУМЕНТАЦИИ: Регламенты и ссылочные шлюзы
 // -----------------------------------------------------------------------------
 console.log('▶ [1/6] Проверка DRY в документации и архитектурных манифестах...');
-assert(fs.existsSync(PROJECT_CONTEXT_PATH), 'PROJECT_CONTEXT.md должен существовать');
-assert(fs.existsSync(HANDOVER_PATH), 'HANDOVER_CONTEXT.md должен существовать');
-assert(fs.existsSync(AGENTS_PATH), 'AGENTS.md должен существовать');
+const hasInternalWorkspaceDocs =
+  fs.existsSync(PROJECT_CONTEXT_PATH) && fs.existsSync(HANDOVER_PATH) && fs.existsSync(AGENTS_PATH);
+if (hasInternalWorkspaceDocs) {
+  const projectContext = fs.readFileSync(PROJECT_CONTEXT_PATH, 'utf8');
+  const handoverContext = fs.readFileSync(HANDOVER_PATH, 'utf8');
+  const agentsMd = fs.readFileSync(AGENTS_PATH, 'utf8');
 
-const projectContext = fs.readFileSync(PROJECT_CONTEXT_PATH, 'utf8');
-const handoverContext = fs.readFileSync(HANDOVER_PATH, 'utf8');
-const agentsMd = fs.readFileSync(AGENTS_PATH, 'utf8');
+  // PROJECT_CONTEXT.md обязан содержать полный свод регламентов (> 30 КБ)
+  assert(projectContext.length > 30000, `PROJECT_CONTEXT.md слишком короткий (${projectContext.length} байт), ожидается полный свод >30КБ`);
+  assert(projectContext.includes('Single Source of Truth'), 'PROJECT_CONTEXT.md обязан быть обозначен как Single Source of Truth');
 
-// PROJECT_CONTEXT.md обязан содержать полный свод регламентов (> 30 КБ)
-assert(projectContext.length > 30000, `PROJECT_CONTEXT.md слишком короткий (${projectContext.length} байт), ожидается полный свод >30КБ`);
-assert(projectContext.includes('Single Source of Truth'), 'PROJECT_CONTEXT.md обязан быть обозначен как Single Source of Truth');
+  // HANDOVER_CONTEXT.md обязан быть компактным ссылочным шлюзом (< 5 КБ) и ссылаться на PROJECT_CONTEXT.md
+  assert(handoverContext.length < 5000, `HANDOVER_CONTEXT.md нарушает DRY (${handoverContext.length} байт) — дублирование текста вместо ссылки!`);
+  assert(handoverContext.includes('DRY (Don\'t Repeat Yourself)'), 'HANDOVER_CONTEXT.md обязан явно фиксировать принцип DRY');
+  assert(handoverContext.includes('PROJECT_CONTEXT.md'), 'HANDOVER_CONTEXT.md обязан ссылаться на PROJECT_CONTEXT.md');
 
-// HANDOVER_CONTEXT.md обязан быть компактным ссылочным шлюзом (< 5 КБ) и ссылаться на PROJECT_CONTEXT.md
-assert(handoverContext.length < 5000, `HANDOVER_CONTEXT.md нарушает DRY (${handoverContext.length} байт) — дублирование текста вместо ссылки!`);
-assert(handoverContext.includes('DRY (Don\'t Repeat Yourself)'), 'HANDOVER_CONTEXT.md обязан явно фиксировать принцип DRY');
-assert(handoverContext.includes('PROJECT_CONTEXT.md'), 'HANDOVER_CONTEXT.md обязан ссылаться на PROJECT_CONTEXT.md');
-
-// AGENTS.md обязан ссылаться на PROJECT_CONTEXT.md как на единый источник истины
-assert(agentsMd.includes('PROJECT_CONTEXT.md'), 'AGENTS.md обязан указывать PROJECT_CONTEXT.md как единый источник истины');
-console.log('  ✓ Документация строго подчинена DRY: регламенты централизованы в PROJECT_CONTEXT.md');
+  // AGENTS.md обязан ссылаться на PROJECT_CONTEXT.md как на единый источник истины
+  assert(agentsMd.includes('PROJECT_CONTEXT.md'), 'AGENTS.md обязан указывать PROJECT_CONTEXT.md как единый источник истины');
+  console.log('  ✓ Документация строго подчинена DRY: регламенты централизованы в PROJECT_CONTEXT.md');
+} else {
+  console.log('  ↷ Пропущено (чистый checkout без gitignored внутренних заметок workspace)');
+}
 
 
 // -----------------------------------------------------------------------------

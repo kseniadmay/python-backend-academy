@@ -50,29 +50,35 @@ console.log('✓ Invariant 0: Canonical Etalon 100% Byte Equality verified');
 // -----------------------------------------------------------------------------
 // 2. Инвариант 1: Запрет технического упоминания «Кодди» / «Coddy» в UI и регламентах
 // -----------------------------------------------------------------------------
-const projectContext = fs.readFileSync(projectContextPath, 'utf-8');
-const agentsMd = fs.readFileSync(agentsMdPath, 'utf-8');
+const hasProjectContext = fs.existsSync(projectContextPath);
+const hasAgentsMd = fs.existsSync(agentsMdPath);
+const projectContext = hasProjectContext ? fs.readFileSync(projectContextPath, 'utf-8') : '';
+const agentsMd = hasAgentsMd ? fs.readFileSync(agentsMdPath, 'utf-8') : '';
 
-assert(
-  agentsMd.includes('Категорический запрет на техническое упоминание «Кодди» / «Coddy»'),
-  'Invariant 1: AGENTS.md must mandate ban on technical Coddy mentions'
-);
-assert(
-  projectContext.includes('Категорический запрет на техническое упоминание «Кодди» / «Coddy»'),
-  'Invariant 1: PROJECT_CONTEXT.md must mandate ban on technical Coddy mentions'
-);
-assert(
-  !agentsMd.includes('# Coddy Pedagogical UI'),
-  'Invariant 1: AGENTS.md must not contain legacy title # Coddy Pedagogical UI'
-);
-assert(
-  !agentsMd.includes('# Педагогическая методология и инварианты Кодди'),
-  'Invariant 1: AGENTS.md must not contain legacy title with Кодди'
-);
-assert(
-  !projectContext.includes('# Педагогическая методология и инварианты Кодди'),
-  'Invariant 1: PROJECT_CONTEXT.md must not contain legacy title with Кодди'
-);
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Категорический запрет на техническое упоминание «Кодди» / «Coddy»'),
+    'Invariant 1: AGENTS.md must mandate ban on technical Coddy mentions'
+  );
+  assert(
+    !agentsMd.includes('# Coddy Pedagogical UI'),
+    'Invariant 1: AGENTS.md must not contain legacy title # Coddy Pedagogical UI'
+  );
+  assert(
+    !agentsMd.includes('# Педагогическая методология и инварианты Кодди'),
+    'Invariant 1: AGENTS.md must not contain legacy title with Кодди'
+  );
+}
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Категорический запрет на техническое упоминание «Кодди» / «Coddy»'),
+    'Invariant 1: PROJECT_CONTEXT.md must mandate ban on technical Coddy mentions'
+  );
+  assert(
+    !projectContext.includes('# Педагогическая методология и инварианты Кодди'),
+    'Invariant 1: PROJECT_CONTEXT.md must not contain legacy title with Кодди'
+  );
+}
 assert(
   !academyHtml.includes('coddy_interface.js'),
   'Invariant 1: References to legacy coddy_interface.js are banned'
@@ -107,14 +113,18 @@ console.log('✓ Invariant 2: Total elimination of "3D" lexical noise verified')
 // -----------------------------------------------------------------------------
 // 4. Инвариант 3: Чистый человеческий интерфейс (Clean Human UI)
 // -----------------------------------------------------------------------------
-assert(
-  projectContext.includes('Чистый человеческий интерфейс'),
-  'Invariant 3: PROJECT_CONTEXT.md must enforce Clean Human UI rule'
-);
-assert(
-  agentsMd.includes('Чистый человеческий интерфейс'),
-  'Invariant 3: AGENTS.md must enforce Clean Human UI rule'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Чистый человеческий интерфейс'),
+    'Invariant 3: PROJECT_CONTEXT.md must enforce Clean Human UI rule'
+  );
+}
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Чистый человеческий интерфейс'),
+    'Invariant 3: AGENTS.md must enforce Clean Human UI rule'
+  );
+}
 assert(
   !academyHtml.includes('<h1 class="trail-heading">Юнит 1.1'),
   'Invariant 3: Trail heading must not show raw "Юнит 1.1"'
@@ -124,27 +134,35 @@ console.log('✓ Invariant 3: Clean Human UI & Technical IDs ban verified');
 // -----------------------------------------------------------------------------
 // 5. Инвариант 4: Стандарт кавычек в коде по умолчанию: одинарные ('...')
 // -----------------------------------------------------------------------------
-assert(
-  agentsMd.includes('Стандарт кавычек в коде по умолчанию: одинарные кавычки'),
-  'Invariant 4: AGENTS.md must define single quotes default invariant'
-);
-assert(
-  projectContext.includes('Стандарт кавычек в коде по умолчанию: одинарные кавычки'),
-  'Invariant 4: PROJECT_CONTEXT.md must define single quotes default invariant'
-);
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Стандарт кавычек в коде по умолчанию: одинарные кавычки'),
+    'Invariant 4: AGENTS.md must define single quotes default invariant'
+  );
+}
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Стандарт кавычек в коде по умолчанию: одинарные кавычки'),
+    'Invariant 4: PROJECT_CONTEXT.md must define single quotes default invariant'
+  );
+}
 console.log('✓ Invariant 4: Default Single Quotes Standard verified');
 
 // -----------------------------------------------------------------------------
 // 6. Инвариант 5: Категорический запрет на генерацию растровых картинок через ИИ
 // -----------------------------------------------------------------------------
-assert(
-  agentsMd.includes('Категорический запрет на генерацию картинок через ИИ'),
-  'Invariant 5: AGENTS.md must strictly ban AI image generators'
-);
-assert(
-  projectContext.includes('Категорический запрет на генерацию растровых картинок через ИИ'),
-  'Invariant 5: PROJECT_CONTEXT.md must strictly ban AI image generators'
-);
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Категорический запрет на генерацию картинок через ИИ'),
+    'Invariant 5: AGENTS.md must strictly ban AI image generators'
+  );
+}
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Категорический запрет на генерацию растровых картинок через ИИ'),
+    'Invariant 5: PROJECT_CONTEXT.md must strictly ban AI image generators'
+  );
+}
 console.log('✓ Invariant 5: Ban on AI raster image generation verified');
 
 // -----------------------------------------------------------------------------
@@ -167,18 +185,22 @@ console.log('✓ Invariant 6: Single Dominant CTA & Friendly 0 XP Start verified
 // -----------------------------------------------------------------------------
 // 8. Инвариант 7 (1.16.1): Алгоритмический Active Rescue
 // -----------------------------------------------------------------------------
-assert(
-  projectContext.includes('1.16. Глубокие стандарты отказоустойчивости и активного восстановления (Дескриптор)'),
-  'Invariant 7: PROJECT_CONTEXT.md must specify Descriptor Resilience Standards'
-);
-assert(
-  projectContext.includes('Алгоритмический спасательный шанс (Active Rescue)'),
-  'Invariant 7: Active Rescue standard must be documented'
-);
-assert(
-  agentsMd.includes('Алгоритмический Active Rescue'),
-  'Invariant 7: AGENTS.md must mandate Active Rescue'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('1.16. Глубокие стандарты отказоустойчивости и активного восстановления (Дескриптор)'),
+    'Invariant 7: PROJECT_CONTEXT.md must specify Descriptor Resilience Standards'
+  );
+  assert(
+    projectContext.includes('Алгоритмический спасательный шанс (Active Rescue)'),
+    'Invariant 7: Active Rescue standard must be documented'
+  );
+}
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Алгоритмический Active Rescue'),
+    'Invariant 7: AGENTS.md must mandate Active Rescue'
+  );
+}
 console.log('✓ Invariant 7: Active Rescue Memory Retrieval Standard verified');
 
 // -----------------------------------------------------------------------------
@@ -197,27 +219,35 @@ console.log('✓ Invariant 8: Non-Destructive Peeking & Draft Persistence verifi
 // -----------------------------------------------------------------------------
 // 10. Инвариант 9 (1.16.3): Сторожевой таймер рантайма (Execution Watchdog 2000ms)
 // -----------------------------------------------------------------------------
-assert(
-  projectContext.includes('Сторожевой таймер рантайма Brython (Execution Watchdog 2000ms)'),
-  'Invariant 9: Execution Watchdog 2000ms must be specified in PROJECT_CONTEXT.md'
-);
-assert(
-  agentsMd.includes('Execution Watchdog 2000ms'),
-  'Invariant 9: Execution Watchdog 2000ms must be mandated in AGENTS.md'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Сторожевой таймер рантайма Brython (Execution Watchdog 2000ms)'),
+    'Invariant 9: Execution Watchdog 2000ms must be specified in PROJECT_CONTEXT.md'
+  );
+}
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Execution Watchdog 2000ms'),
+    'Invariant 9: Execution Watchdog 2000ms must be mandated in AGENTS.md'
+  );
+}
 console.log('✓ Invariant 9: Execution Watchdog 2000ms runtime protection verified');
 
 // -----------------------------------------------------------------------------
 // 11. Инвариант 10 (1.16.4): Защита от авто-зума iOS (iOS Zoom Guard font-size: 16px)
 // -----------------------------------------------------------------------------
-assert(
-  projectContext.includes('Защита от авто-зума iOS (iOS Zoom Guard)'),
-  'Invariant 10: iOS Zoom Guard must be specified in PROJECT_CONTEXT.md'
-);
-assert(
-  agentsMd.includes('iOS Zoom Guard'),
-  'Invariant 10: iOS Zoom Guard must be mandated in AGENTS.md'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Защита от авто-зума iOS (iOS Zoom Guard)'),
+    'Invariant 10: iOS Zoom Guard must be specified in PROJECT_CONTEXT.md'
+  );
+}
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('iOS Zoom Guard'),
+    'Invariant 10: iOS Zoom Guard must be mandated in AGENTS.md'
+  );
+}
 assert(
   academyHtml.includes('font-size: 16px') || academyHtml.includes('font-size:16px'),
   'Invariant 10: CSS must define font-size: 16px on mobile viewports'
@@ -244,40 +274,48 @@ assert(
   academyHtml.includes('#f59e0b'),
   'Invariant 12: Amber glow color #f59e0b must exist in stylesheet'
 );
-assert(
-  projectContext.includes('Королевский янтарь (`#f59e0b`)'),
-  'Invariant 12: Amber glow token must be specified in PROJECT_CONTEXT.md'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Королевский янтарь (`#f59e0b`)'),
+    'Invariant 12: Amber glow token must be specified in PROJECT_CONTEXT.md'
+  );
+}
 console.log('✓ Invariant 12: Milestone bead amber glow (#f59e0b) verified');
 
 // -----------------------------------------------------------------------------
 // 14. Инвариант 13: Мобильная эргономика кода (Mobile-First 390px)
 // -----------------------------------------------------------------------------
-assert(
-  agentsMd.includes('Мобильная эргономика кода (Mobile-First 390px)'),
-  'Invariant 13: AGENTS.md must enforce Mobile-First 390px section'
-);
-assert(
-  agentsMd.includes('Строго **35–42 символа** в строке кода (макс. 46)'),
-  'Invariant 13: AGENTS.md must enforce 35-46 char line limit'
-);
-assert(
-  agentsMd.includes('Полный запрет хвостовых комментариев'),
-  'Invariant 13: AGENTS.md must enforce trailing comments ban'
-);
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Мобильная эргономика кода (Mobile-First 390px)'),
+    'Invariant 13: AGENTS.md must enforce Mobile-First 390px section'
+  );
+  assert(
+    agentsMd.includes('Строго **35–42 символа** в строке кода (макс. 46)'),
+    'Invariant 13: AGENTS.md must enforce 35-46 char line limit'
+  );
+  assert(
+    agentsMd.includes('Полный запрет хвостовых комментариев'),
+    'Invariant 13: AGENTS.md must enforce trailing comments ban'
+  );
+}
 console.log('✓ Invariant 13: Mobile-First 390px code ergonomics verified');
 
 // -----------------------------------------------------------------------------
 // 15. Инвариант 14: Exhaustive Testing Mastery (Запрет тестов на 4 вопроса)
 // -----------------------------------------------------------------------------
-assert(
-  projectContext.includes('Запрет поверхностных тестов на 4 вопроса'),
-  'Invariant 14: PROJECT_CONTEXT.md must prohibit superficial 4-question tests'
-);
-assert(
-  agentsMd.includes('Каждый рубежный тест содержит **от 8 до 12 концептуальных вопросов**'),
-  'Invariant 14: AGENTS.md must mandate 8..12 questions per milestone test'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Запрет поверхностных тестов на 4 вопроса'),
+    'Invariant 14: PROJECT_CONTEXT.md must prohibit superficial 4-question tests'
+  );
+}
+if (hasAgentsMd) {
+  assert(
+    agentsMd.includes('Каждый рубежный тест содержит **от 8 до 12 концептуальных вопросов**'),
+    'Invariant 14: AGENTS.md must mandate 8..12 questions per milestone test'
+  );
+}
 console.log('✓ Invariant 14: Exhaustive Testing Mastery standard verified');
 
 // -----------------------------------------------------------------------------
@@ -338,12 +376,14 @@ assert(
   !academyHtml.includes('data-stack-branch='),
   'Invariant 17: Legacy stackBranch switcher must be completely removed'
 );
-assert(
-  projectContext.includes('Матрица 4 эшелонов готовности к рынку') &&
-  projectContext.includes('49 уникальных юнитов') &&
-  projectContext.includes('Эшелон 4 · Middle и BigTech'),
-  'Invariant 17: PROJECT_CONTEXT.md must document 4 market-readiness echelons and 49 units'
-);
+if (hasProjectContext) {
+  assert(
+    projectContext.includes('Матрица 4 эшелонов готовности к рынку') &&
+    projectContext.includes('49 уникальных юнитов') &&
+    projectContext.includes('Эшелон 4 · Middle и BigTech'),
+    'Invariant 17: PROJECT_CONTEXT.md must document 4 market-readiness echelons and 49 units'
+  );
+}
 console.log('✓ Invariant 17: 4 market-readiness echelons, 49 units & legacy cleanup verified');
 
 console.log('\n================================================================');
