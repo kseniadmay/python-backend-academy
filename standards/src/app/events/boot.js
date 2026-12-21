@@ -25,14 +25,12 @@ import {
   verifyLessonStage,
 } from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
-import { syncDynamicEchelonLabels } from '../domain/tracks.js';
+import { syncDynamicEchelonLabels } from '../domain/tracks_echelon_meta.js';
 import { showTactileToast } from '../ui/effects.js';
-import { closeMobileDrawer } from '../ui/navigation.js';
-import { _initReviewedDue, _isSameDay, _savedDueQueue } from '../views/cards_hub.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { render } from '../views/router.js';
 import { runSandbox } from '../views/sandbox.js';
 import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './touch_gestures.js';
-
 export function bindLanguageToggleClicks() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.ru-en-btn');
@@ -211,13 +209,6 @@ export function bindZenSurrenderClickHandler() {
       requestAnimationFrame(() => {
         document.querySelector('.zen-solution-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       });
-    });
-  }
-  if (_isSameDay && Array.isArray(_savedDueQueue)) {
-    _savedDueQueue.forEach((item, idx) => {
-      if (item && (item.reviewed === true || item.answered === true)) {
-        _initReviewedDue[idx] = true;
-      }
     });
   }
 }

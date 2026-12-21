@@ -6,17 +6,22 @@ import { techInterviewState } from '../core/store.js';
 import { runSilentUiRerender } from '../core/sync.js';
 import { isLightThemeActive } from '../core/theme.js';
 import {
-  collectTechTurboSrsDue,
-  getRouteBeadsMaxWindow,
-  getTechInterviewPoolCards,
-  getTechInterviewStats,
+  buildTechTheoryErrorReasonText,
   getTechLessonSteps,
   getTechStageCards,
-  hasTechTheoryErrorTrigger,
   isTechIdeTaskSolved,
+} from '../domain/tech_interview_helpers.js';
+import { getRouteBeadsMaxWindow } from '../domain/tech_interview_lessons.js';
+import {
+  hasTechTheoryErrorTrigger,
   isTechTheoryBaseReadOnPath,
   loadTechInterviewState,
 } from '../domain/tech_interview_srs.js';
+import {
+  collectTechTurboSrsDue,
+  getTechInterviewPoolCards,
+  getTechInterviewStats,
+} from '../domain/tech_interview_sync.js';
 import {
   buildDockQuantaRowHTML,
   buildNoteParagraphBeadsRowHTML,
@@ -24,15 +29,12 @@ import {
   buildThermoProgressTrackHTML,
   getThermodynamicProgressStyle,
 } from '../ui/beads_and_srs_ui.js';
+import { formatTechCardRichHTML } from '../ui/card_answer_format.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
-import { formatRichInlineText, formatTechCardRichHTML } from '../ui/code_format.js';
+import { formatRichInlineText } from '../ui/code_format.js';
 import { splitTechStageHeading } from './tech_interview_path_view.js';
 import { buildMockBeadsBarHTML, buildTechIdeTaskSplitHTML } from './tech_interview_tasks_view.js';
-import {
-  buildTechTheoryErrorReasonText,
-  buildTechTheoryReviewDockHTML,
-  buildTechTurboSrsGridHTML,
-} from './tech_interview_view.js';
+import { buildTechTheoryReviewDockHTML, buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 
 function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, lastTopicIdx, isLastTopicInStage) {
   const knownMap = ti.knownCards || {};

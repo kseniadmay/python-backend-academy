@@ -1,3 +1,4 @@
+import { requestRender } from '../core/app_bus.js';
 import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeDraft, getIdeSolvedMap } from '../core/persistence.js';
@@ -5,15 +6,16 @@ import { ensureIdeTasksLoaded, IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_run
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { practiceHubState, practiceReviewState, state } from '../core/store.js';
-import { getEchelonMeta, resolveEchelonId } from '../domain/echelons.js';
+import { getEchelonMeta, getOrderedEchelons, resolveEchelonId } from '../domain/echelons.js';
 import { savePracticeHubPosState } from '../domain/lesson_engine.js';
 import { collectDuePracticeTasksQueue, getPracticeSrsStats } from '../domain/practical_srs.js';
-import { getNextSrsStream } from '../domain/srs.js';
-import { getOrderedEchelons, getTaskEchelonId, getTaskInterviewTier, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getNextSrsStream } from '../domain/srs_thermo.js';
+import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getTaskEchelonId, getTaskInterviewTier } from '../domain/tracks_echelon_meta.js';
 import { buildSrsHeaderBarHTML } from '../ui/beads_and_srs_ui.js';
 import { renderNav } from '../ui/navigation.js';
-import { _loadPracticeReviewTaskAt, buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide.js';
-import { render } from './router.js';
+import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
+import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide_shell.js';
 
 function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
   const socraticHints = buildSocraticHintsForTask(curTask);
@@ -121,7 +123,7 @@ export function viewPracticeReview() {
           practiceReviewState._tasksLoadingTriggered = false;
           runtimeCache.srsDailyMemo = null;
           renderNav();
-          render();
+          requestRender();
         })
         .catch(() => {
           practiceReviewState._tasksLoadingTriggered = false;

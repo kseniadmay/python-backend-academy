@@ -1,18 +1,9 @@
-import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
-import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
-import {
-  _hasDrainedSavedQueue,
-  _initCardsPos,
-  _initPracPos,
-  _initReviewedCard,
-  _initReviewedDue,
-  _isSameDay,
-  _savedDueQueue,
-  _todayKey,
-} from '../views/cards_hub.js';
+import { registerStateGetter } from './app_bus.js';
+import { dateIsoKeyFromDate } from './date_utils.js';
 import { loadState } from './state_sanitize.js';
 
 export let state = loadState();
+registerStateGetter(() => state);
 
 export function set_state(nextVal) {
   state = nextVal;
@@ -165,67 +156,75 @@ export function set_unitTestState(nextVal) {
   return unitTestState;
 }
 
+const _rawInitCardsPos = state && state.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
+const _rawInitPracPos =
+  state && state.practiceHubPos && typeof state.practiceHubPos === 'object' ? state.practiceHubPos : {};
+const _storeCutoff =
+  state && typeof state.dayCutoffHour === 'number' && state.dayCutoffHour >= 0 && state.dayCutoffHour <= 23
+    ? Math.floor(state.dayCutoffHour)
+    : 4;
+const _storeTodayKey = dateIsoKeyFromDate(new Date(Date.now() - _storeCutoff * 3600000));
+const _storeIsSameDay = _rawInitCardsPos.savedDate === _storeTodayKey;
+
 export const cardsHubState = {
-  hubTab: _initCardsPos.hubTab === 'notes' ? 'notes' : 'cards',
-  echelonFilter: _initCardsPos.echelonFilter || 'all',
-  unitFilter: _initCardsPos.unitFilter || 'all',
-  deckId:
-    typeof _initCardsPos.deckId === 'string' && ALL_DECKS_COMBINED[_initCardsPos.deckId]
-      ? _initCardsPos.deckId
-      : 'Ф-001',
-  cardIdx: typeof _initCardsPos.cardIdx === 'number' ? _initCardsPos.cardIdx : 0,
-  flipped: !!_initCardsPos.flipped,
+  hubTab: _rawInitCardsPos.hubTab === 'notes' ? 'notes' : 'cards',
+  echelonFilter: _rawInitCardsPos.echelonFilter || 'all',
+  unitFilter: _rawInitCardsPos.unitFilter || 'all',
+  deckId: typeof _rawInitCardsPos.deckId === 'string' && _rawInitCardsPos.deckId ? _rawInitCardsPos.deckId : 'Ф-001',
+  cardIdx: typeof _rawInitCardsPos.cardIdx === 'number' ? _rawInitCardsPos.cardIdx : 0,
+  flipped: !!_rawInitCardsPos.flipped,
   rescueCardKey: null,
-  completed: _isSameDay ? !!_initCardsPos.completed || _hasDrainedSavedQueue : false,
-  dueMode: _initCardsPos.dueMode !== false,
-  dueQueue: _savedDueQueue,
-  // _savedDueQueue уже очищен от всех повторённых сегодня карточек, поэтому стартуем строго с индекса 0
+  completed: _storeIsSameDay ? !!_rawInitCardsPos.completed : false,
+  dueMode: _rawInitCardsPos.dueMode !== false,
+  dueQueue: [],
   duePos: 0,
-  reviewedDueIndices: _initReviewedDue,
-  reviewedCardIndices: _initReviewedCard,
+  reviewedDueIndices: {},
+  reviewedCardIndices: {},
   reviewedNoteSteps:
-    _isSameDay && _initCardsPos.reviewedNoteSteps && typeof _initCardsPos.reviewedNoteSteps === 'object'
-      ? Object.assign({}, _initCardsPos.reviewedNoteSteps)
+    _storeIsSameDay && _rawInitCardsPos.reviewedNoteSteps && typeof _rawInitCardsPos.reviewedNoteSteps === 'object'
+      ? Object.assign({}, _rawInitCardsPos.reviewedNoteSteps)
       : {},
-  notePos: typeof _initCardsPos.notePos === 'number' ? _initCardsPos.notePos : 0,
-  noteStepIdx: typeof _initCardsPos.noteStepIdx === 'number' ? _initCardsPos.noteStepIdx : 0,
-  noteFullMode: !!_initCardsPos.noteFullMode,
-  forcedNoteId: _initCardsPos.forcedNoteId || null,
-  forcedCardKey: _initCardsPos.forcedCardKey || null,
-  savedDate: _todayKey,
+  notePos: typeof _rawInitCardsPos.notePos === 'number' ? _rawInitCardsPos.notePos : 0,
+  noteStepIdx: typeof _rawInitCardsPos.noteStepIdx === 'number' ? _rawInitCardsPos.noteStepIdx : 0,
+  noteFullMode: !!_rawInitCardsPos.noteFullMode,
+  forcedNoteId: _rawInitCardsPos.forcedNoteId || null,
+  forcedCardKey: _rawInitCardsPos.forcedCardKey || null,
+  savedDate: _storeTodayKey,
   hubDoneToday: (function () {
-    const savedHubDone = _isSameDay && typeof _initCardsPos.hubDoneToday === 'number' ? _initCardsPos.hubDoneToday : 0;
+    const savedHubDone =
+      _storeIsSameDay && typeof _rawInitCardsPos.hubDoneToday === 'number' ? _rawInitCardsPos.hubDoneToday : 0;
     const repeatedTodayCount = Object.values((state && state.cardSrs) || {}).filter(
       (it) =>
         it &&
-        it.lastReview === _todayKey &&
+        it.lastReview === _storeTodayKey &&
         it.syncedFrom !== 'interview' &&
         ((Number(it.reps) || 0) >= 2 || (Number(it.lapses) || 0) >= 1)
     ).length;
     return Math.max(savedHubDone, repeatedTodayCount);
   })(),
-  sprintNum: _isSameDay && typeof _initCardsPos.sprintNum === 'number' ? _initCardsPos.sprintNum : 1,
+  sprintNum: _storeIsSameDay && typeof _rawInitCardsPos.sprintNum === 'number' ? _rawInitCardsPos.sprintNum : 1,
   sprintStep:
-    _isSameDay && typeof _initCardsPos.sprintStep === 'number'
-      ? Math.max(0, Math.min(14, _initCardsPos.sprintStep))
+    _storeIsSameDay && typeof _rawInitCardsPos.sprintStep === 'number'
+      ? Math.max(0, Math.min(14, _rawInitCardsPos.sprintStep))
       : 0,
   sprintStartPos:
-    _isSameDay && !_initCardsPos.sprintFinished && typeof _initCardsPos.sprintStep === 'number'
-      ? -Math.max(0, Math.min(14, _initCardsPos.sprintStep))
+    _storeIsSameDay && !_rawInitCardsPos.sprintFinished && typeof _rawInitCardsPos.sprintStep === 'number'
+      ? -Math.max(0, Math.min(14, _rawInitCardsPos.sprintStep))
       : 0,
-  sprintFinished: _isSameDay && !!_initCardsPos.sprintFinished,
-  sprintPhase: _isSameDay && typeof _initCardsPos.sprintPhase === 'string' ? _initCardsPos.sprintPhase : null,
+  sprintFinished: _storeIsSameDay && !!_rawInitCardsPos.sprintFinished,
+  sprintPhase:
+    _storeIsSameDay && typeof _rawInitCardsPos.sprintPhase === 'string' ? _rawInitCardsPos.sprintPhase : null,
 };
 
 export const practiceHubState = {
-  echelonFilter: _initPracPos.echelonFilter || 'all',
-  tierFilter: _initPracPos.tierFilter || 'all',
-  catFilter: _initPracPos.catFilter || 'all',
-  statusFilter: _initPracPos.statusFilter || 'all',
-  search: _initPracPos.search || '',
-  taskId: typeof _initPracPos.taskId === 'number' ? _initPracPos.taskId : 240,
+  echelonFilter: _rawInitPracPos.echelonFilter || 'all',
+  tierFilter: _rawInitPracPos.tierFilter || 'all',
+  catFilter: _rawInitPracPos.catFilter || 'all',
+  statusFilter: _rawInitPracPos.statusFilter || 'all',
+  search: _rawInitPracPos.search || '',
+  taskId: typeof _rawInitPracPos.taskId === 'number' ? _rawInitPracPos.taskId : 240,
   codeDraft: '',
-  hintLevel: typeof _initPracPos.hintLevel === 'number' ? _initPracPos.hintLevel : 0,
+  hintLevel: typeof _rawInitPracPos.hintLevel === 'number' ? _rawInitPracPos.hintLevel : 0,
   runStatus: null,
   runOutput: '',
   mobileFiltersOpen: false,
@@ -268,7 +267,7 @@ export const mockInterviewState = {
   starEval: null,
 };
 
-export let techInterviewState = loadTechInterviewState();
+export let techInterviewState = null;
 
 export function set_techInterviewState(nextVal) {
   techInterviewState = nextVal;

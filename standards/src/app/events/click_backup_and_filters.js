@@ -5,13 +5,8 @@ import { getIdeSolvedMap, performFullProgressSave, saveState } from '../core/per
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import {
-  ensureExtendedState,
-  mergeIdeDraftMaps,
-  mergeIdeStatusMaps,
-  mergeProgressStates,
-  safeParseJsonObj,
-} from '../core/state_sanitize.js';
+import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJsonObj } from '../core/state_merge.js';
+import { ensureExtendedState } from '../core/state_sanitize.js';
 import {
   lessonMicroState,
   pySkillViewState,
@@ -30,18 +25,14 @@ import {
   saveUnitTestDraftState,
 } from '../domain/lesson_engine.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
-import {
-  ALL_PY_SKILLS,
-  awardXp,
-  getFirstUnmasteredSkillInEchelon,
-  getTrackForSkill,
-  startTwoMinuteMicroStep,
-} from '../domain/tracks.js';
+import { ALL_PY_SKILLS, getTrackForSkill } from '../domain/tracks.js';
+import { getFirstUnmasteredSkillInEchelon, startTwoMinuteMicroStep } from '../domain/tracks_echelon_meta.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast, showToast } from '../ui/effects.js';
-import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
+import { importAndMergeBackupJsonString, openHandoverModal } from '../views/quick_search_and_handover.js';
 import { render } from '../views/router.js';
-import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/settings_and_search.js';
-
+import { renderQuizModal } from '../views/settings_and_search.js';
 export function handleTapChipAndChunkRevealClick(e) {
   const tc = e.target.closest('[data-tap-chip-val]');
   if (tc) {

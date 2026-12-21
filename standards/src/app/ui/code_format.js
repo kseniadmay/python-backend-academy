@@ -379,14 +379,6 @@ export function formatCardQuestionHTML(rawText) {
 // Lightweight client-side Python syntax highlighter (keywords, strings, comments, numbers, built-in calls)
 
 export {
-  _decodeCodeHtmlEntities,
-  _resolveCardObjectByKey,
-  buildActiveRescueScaffoldHTML,
-  formatCardAnswerHTML,
-  formatTaskRichHTML,
-  formatTechCardRichHTML,
-} from './card_answer_format.js';
-export {
   _decodeCodeEntities,
   _escCodeHtml,
   detectCodeLang,

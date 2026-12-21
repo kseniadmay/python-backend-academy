@@ -1,8 +1,9 @@
 import { HR_SCREENING_PATH } from '../../data/hr_screening_data.js';
+import { requestRender } from '../core/app_bus.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state } from '../core/store.js';
-import { getHrStageCards, getHrStageFilterKey } from '../domain/tech_interview_srs.js';
+import { getHrStageCards, getHrStageFilterKey } from '../domain/tech_interview_helpers.js';
 import {
   ALL_UNITS_COMBINED,
   getSkillCompletionBreakdown,
@@ -10,7 +11,6 @@ import {
   getTrackForUnit,
   getUnitCompletionSummary,
 } from '../domain/tracks.js';
-import { render } from '../views/router.js';
 import { _currentSilkData, getSilkSheetContext, positionSilkPopover, set__currentSilkData } from './effects.js';
 
 // Декомпозированный контроллер Silk Sheet и Horizon Beacon
@@ -415,7 +415,7 @@ export function handleSilkActionClick() {
     mockInterviewState.hrSubTab = 'rehearsal';
     mockInterviewState.hrRehearsalSubTab = 'pitch';
     window.location.hash = '#mock';
-    render();
+    requestRender();
     return;
   }
 
@@ -448,7 +448,7 @@ export function handleSilkActionClick() {
         mockInterviewState.hrSubTab = 'notes';
         mockInterviewState.hrNoteId = hrStageObj.noteIds[0];
       }
-      render();
+      requestRender();
       return;
     }
   }
@@ -456,7 +456,7 @@ export function handleSilkActionClick() {
   if (d.customRoute === '#mock' || d.type === 'hr_exam') {
     mockInterviewState.hrSubTab = 'rehearsal';
     mockInterviewState.hrRehearsalSubTab = 'pitch';
-    render();
+    requestRender();
     return;
   }
 

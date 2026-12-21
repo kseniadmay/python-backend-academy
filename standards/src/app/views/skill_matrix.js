@@ -1,4 +1,5 @@
 import { LESSON_ORDER, NODES_BY_ID, STAGES } from '../../data/curriculum_core.js';
+import { requestRender } from '../core/app_bus.js';
 import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
@@ -29,43 +30,22 @@ import {
   nodeState,
   unmetPrereqs,
 } from '../domain/echelons.js';
-import {
-  cleanUnitTitle,
-  getEffectiveUnitTier,
-  getSkillMP,
-  getTrackForUnit,
-  MASTERY_TRACKS,
-  PY_SKILLS_BY_ID,
-  resolveSkillOrUnit,
-  UNITS_BY_ID,
-} from '../domain/tracks.js';
-import { renderDashProgressBarHTML } from './dashboard.js';
+import { getSkillMP, getTrackForUnit, MASTERY_TRACKS, PY_SKILLS_BY_ID, resolveSkillOrUnit } from '../domain/tracks.js';
+import { getEffectiveUnitTier } from '../domain/tracks_echelon_meta.js';
+import { cleanUnitTitle, UNITS_BY_ID } from '../domain/tracks_utils.js';
 import { viewDiagnostic } from './diagnostic_view.js';
 import {
+  getAllTrackSkills,
   getMatrixFilteredSkills,
   getMatrixGroups,
   getMatrixSkillHref,
   getMatrixSkillStatus,
   getMatrixTodayKey,
-  render,
+  renderDashProgressBarHTML,
   renderMatrixHeatBodyHTML,
   renderMatrixSkillRowsHTML,
   updateMatrixSkillsSectionDOM,
-} from './router.js';
-
-export function getAllTrackSkills() {
-  const res = [];
-  const seen = new Set();
-  Object.values(MASTERY_TRACKS).forEach((tr) => {
-    (tr.skills || []).forEach((s) => {
-      if (!seen.has(s.id)) {
-        seen.add(s.id);
-        res.push(s);
-      }
-    });
-  });
-  return res;
-}
+} from './matrix_helpers.js';
 
 export function getKhanTrackSkills(targetKey) {
   if (targetKey === 'all') {
@@ -547,7 +527,7 @@ export function previewMatrixHeatTile(title, domTitle, mp) {
 export function setMatrixHeatMode(mode) {
   set_kmHeatMode(mode === 'domains' || mode === 'echelons' ? mode : 'all');
   set_kmGroupBy(kmHeatMode === 'echelons' ? 'echelons' : 'domains');
-  render();
+  requestRender();
 }
 
 export function selectKhanTrack(trackKey) {
@@ -565,13 +545,13 @@ export function selectKhanTrack(trackKey) {
     location.hash.startsWith('#/matrix') ||
     location.hash.startsWith('#/skills')
   ) {
-    render();
+    requestRender();
   }
 }
 
 export function setMatrixGroupBy(mode) {
   set_kmGroupBy(mode === 'echelons' ? 'echelons' : 'domains');
-  render();
+  requestRender();
 }
 
 export function setMatrixFilter(flt) {
@@ -595,7 +575,7 @@ export function focusMatrixSrs() {
     const withSrs = groups.find((g) => g.srsCount > 0);
     if (withSrs) {
       set_kmActiveTrack(withSrs.key);
-      render();
+      requestRender();
       setTimeout(() => {
         document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       }, 40);

@@ -1,8 +1,10 @@
 import { escapeHtmlStr } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
-import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
+import { _resolveCardObjectByKey } from '../domain/note_resolvers.js';
 import { formatRichInlineText } from './code_format.js';
 import { _decodeCodeEntities, highlightSyntax } from './code_highlight.js';
+
+export { _resolveCardObjectByKey };
 
 export function _decodeCodeHtmlEntities(str) {
   return String(str || '')
@@ -11,16 +13,6 @@ export function _decodeCodeHtmlEntities(str) {
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;|&apos;/g, "'");
-}
-
-export function _resolveCardObjectByKey(cardKey) {
-  const rawKey = String(cardKey || '');
-  const cIdx = rawKey.indexOf(':');
-  if (cIdx <= 0 || ALL_DECKS_COMBINED === undefined) return null;
-  const dId = rawKey.slice(0, cIdx);
-  const idx = parseInt(rawKey.slice(cIdx + 1), 10);
-  const deck = ALL_DECKS_COMBINED[dId];
-  return deck && Array.isArray(deck.cards) && !isNaN(idx) ? deck.cards[idx] || null : null;
 }
 
 // 4-Level Socratic Scaffolding (Zero -> Conceptual -> Structural -> Tactical, strictly 0 solution code, <=70 words, 1 question per turn)

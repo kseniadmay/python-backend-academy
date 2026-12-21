@@ -1,7 +1,63 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState } from '../core/store.js';
-import { getSrsDailyProgressData, getThermodynamicCooldownData } from '../domain/srs.js';
+import { getSrsDailyProgressData } from '../domain/srs.js';
+import { getThermodynamicCooldownData } from '../domain/srs_thermo.js';
 import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
+import { todayXp } from '../domain/tracks_gamification.js';
+
+export function updateThermodynamicPills() {
+  if (!getThermodynamicCooldownData) return;
+  const cdData = getThermodynamicCooldownData();
+  ['sidebar', 'drawer'].forEach((pfx) => {
+    const cdLabel = document.getElementById(`${pfx}-cooldown-label`);
+    const cdPill = document.getElementById(`${pfx}-cooldown-pill`);
+    if (cdLabel && cdPill) {
+      const nextClass = cdData.cssClass
+        ? `cooldown-pill sidebar-deck-cell ${cdData.cssClass}`
+        : 'cooldown-pill sidebar-deck-cell';
+      const nextTipHtml =
+        `<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>` +
+        (cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : '');
+      const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
+      if (cdPill.__lastThermoStyleKey !== styleKey) {
+        cdPill.__lastThermoStyleKey = styleKey;
+        cdPill.className = nextClass;
+        cdPill.style.background = cdData.bgGrad;
+        cdPill.style.borderColor = cdData.borderCol;
+        cdPill.style.boxShadow = cdData.shadowGlow;
+        cdPill.style.color = cdData.textCol;
+        cdPill.style.opacity = '1';
+        cdPill.style.cursor = 'default';
+      }
+      if (cdLabel.__lastHtml !== cdData.labelHtml) {
+        cdLabel.__lastHtml = cdData.labelHtml;
+        renderTrustedHtml(cdLabel, cdData.labelHtml);
+      }
+      let tipEl = cdPill.querySelector('.glass-hud-tooltip');
+      if (!tipEl) {
+        tipEl = document.createElement('div');
+        tipEl.className = 'glass-hud-tooltip';
+        cdPill.appendChild(tipEl);
+      }
+      if (tipEl.__lastHtml !== nextTipHtml) {
+        tipEl.__lastHtml = nextTipHtml;
+        renderTrustedHtml(tipEl, nextTipHtml);
+      }
+    }
+  });
+  try {
+    ensureExtendedState();
+    const dayVal = todayXp();
+    document.querySelectorAll('.sprint-xp-pill').forEach(function (el) {
+      renderTrustedHtml(el, `🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
+      el.title = `Прогрев горна за сутки: ${dayVal}°C`;
+    });
+  } catch (_e) {
+    logRuntimeWarning('ui/srs_header_ui', _e);
+  }
+}
 
 export function getThermodynamicProgressStyle(pct) {
   const p = Math.max(0, Math.min(100, Number(pct) || 0));

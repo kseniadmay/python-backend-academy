@@ -1,6 +1,8 @@
+import { getActiveState } from './app_bus.js';
 import { ACADEMY_SCHEMA_VERSION, SRS_QUEUE_RESET_EPOCH_TS } from './constants.js';
+import { parseVisitTimestamp } from './date_utils.js';
+import { runtimeCache } from './runtime_cache.js';
 import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
-import { parseVisitTimestamp } from './time_and_streak.js';
 
 export function uniqueArrayUnion(a, b) {
   const out = [];
@@ -239,5 +241,44 @@ export function safeParseJsonObj(raw) {
     return p && typeof p === 'object' && !Array.isArray(p) ? p : null;
   } catch (_e) {
     return null;
+  }
+}
+
+export function canonicalProgressSignature(val) {
+  const isMainState = val === getActiveState();
+  const curRev = runtimeCache.stateRevision || 1;
+  if (
+    isMainState &&
+    runtimeCache.stateCanonSigMemo &&
+    runtimeCache.stateCanonSigMemo.rev === curRev &&
+    runtimeCache.stateCanonSigMemo.ref === val
+  ) {
+    return runtimeCache.stateCanonSigMemo.sig;
+  }
+  const SKIP_KEYS = { updatedAt: true, lastRoute: true };
+  function normalize(node) {
+    if (node === null || node === undefined) return node;
+    if (Array.isArray(node)) return node.map(normalize);
+    if (typeof node === 'object') {
+      const out = {};
+      Object.keys(node)
+        .sort()
+        .forEach((k) => {
+          if (SKIP_KEYS[k]) return;
+          const v = node[k];
+          if (v !== undefined) out[k] = normalize(v);
+        });
+      return out;
+    }
+    return node;
+  }
+  try {
+    const sig = JSON.stringify(normalize(val));
+    if (isMainState) {
+      runtimeCache.stateCanonSigMemo = { rev: curRev, ref: val, sig: sig };
+    }
+    return sig;
+  } catch (_e) {
+    return '';
   }
 }

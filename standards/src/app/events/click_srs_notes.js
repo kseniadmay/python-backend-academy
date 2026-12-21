@@ -5,27 +5,19 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, pySkillViewState } from '../core/store.js';
 import { getDayCutoffHour, setDayCutoffHour } from '../core/time_and_streak.js';
 import { saveReadingPosition } from '../domain/lesson_engine.js';
-import { applyNoteReview } from '../domain/note_srs.js';
+import { _resolveCardObjectByKey, selectBestNoteStepForCard } from '../domain/note_resolvers.js';
+import { applyNoteReview, computeNoteThermodynamicDelta } from '../domain/note_srs.js';
+import { advanceToNextSrsNote, resolveSrsNoteSessionContext, scrollSrsNoteToTop } from '../domain/note_srs_sync.js';
 import { collectDueNotesQueue, saveCardsHubPosState } from '../domain/srs.js';
-import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED, awardXp, triggerSrsDegreeToast } from '../domain/tracks.js';
+import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
+import { awardXp, triggerSrsDegreeToast } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
-import { _resolveCardObjectByKey } from '../ui/code_format.js';
 import { showTactileToast, triggerSparksBurst } from '../ui/effects.js';
-import { closeMobileDrawer } from '../ui/navigation.js';
-import { selectBestNoteStepForCard } from '../ui/zen_ide.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { render } from '../views/router.js';
-import {
-  advanceToNextSrsNote,
-  closeSettingsModal,
-  computeNoteThermodynamicDelta,
-  openSettingsModal,
-  resolveSrsNoteSessionContext,
-  scrollSrsNoteToTop,
-  updateCutoffInSettingsModal,
-} from '../views/settings_and_search.js';
+import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/settings_and_search.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-
 export function handleSrsNoteSelectClick(e) {
   const srsGotoNoteBtn = e.target.closest('[data-srs-goto-note]');
   if (srsGotoNoteBtn) {

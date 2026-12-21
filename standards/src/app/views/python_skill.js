@@ -5,24 +5,25 @@ import { pySkillViewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { getEchelonProgress } from '../domain/echelons.js';
 import { ensurePySkillState } from '../domain/lesson_engine.js';
+import { getSkillBeadsPlan } from '../domain/note_matching.js';
 import {
   findOwnerNoteForTask,
   getMatchingDecksForNote,
   getMatchingTasksForNote,
   isDeckCompleted,
 } from '../domain/note_srs.js';
-import { isCardRescuePrimed } from '../domain/srs.js';
-import { getRouteBeadsMaxWindow } from '../domain/tech_interview_srs.js';
+import { isCardRescuePrimed } from '../domain/srs_thermo.js';
+import { getRouteBeadsMaxWindow } from '../domain/tech_interview_lessons.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
   ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getEffectiveSkillTier,
-  getSkillBeadsPlan,
+  getCleanSkillTids,
   getTrackForSkill,
   getUnitCompletionSummary,
 } from '../domain/tracks.js';
+import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
+import { cleanUnitTitle, getCleanSkillFids } from '../domain/tracks_utils.js';
 import {
   buildDockQuantaRowHTML,
   buildFlashcardTopFrontHTML,
@@ -31,22 +32,14 @@ import {
   buildSrsRatingDockHTML,
   buildThermoProgressTrackHTML,
 } from '../ui/beads_and_srs_ui.js';
+import { buildActiveRescueScaffoldHTML, formatCardAnswerHTML } from '../ui/card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
-import {
-  buildActiveRescueScaffoldHTML,
-  formatCardAnswerHTML,
-  formatCardQuestionHTML,
-  formatRichInlineText,
-} from '../ui/code_format.js';
-import {
-  buildSocraticHintsForTask,
-  buildSprintFinishCelebrationHTML,
-  buildUnifiedZenIdeHTML,
-  getNoteCompletionCta,
-} from '../ui/zen_ide.js';
+import { formatCardQuestionHTML, formatRichInlineText } from '../ui/code_format.js';
+import { buildSprintFinishCelebrationHTML } from '../ui/zen_ide.js';
+import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML, getNoteCompletionCta } from '../ui/zen_ide_shell.js';
 import { buildFlashcardTopBackHTML } from './cards_hub.js';
-import { findOwnerNoteForDeck, getCleanSkillFids, getCleanSkillTids } from './python_mastery.js';
-import { buildMockBeadsBarHTML } from './tech_interview_view.js';
+import { findOwnerNoteForDeck } from './python_mastery.js';
+import { buildMockBeadsBarHTML } from './tech_interview_tasks_view.js';
 
 function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitleVal, solvedMap, beadsPlan) {
   const necklaceMeta = [];

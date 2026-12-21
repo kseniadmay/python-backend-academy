@@ -4,21 +4,16 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import {
+  getDefaultActiveEchelonId,
   getEchelonMeta,
   getEchelonUnitsAndChapters,
   getOrderedEchelonIds,
   isUnitCompleted,
   resolveEchelonId,
 } from '../domain/echelons.js';
-import {
-  ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getDefaultActiveEchelonId,
-  getTrackForUnit,
-  getUnitCompletionSummary,
-} from '../domain/tracks.js';
+import { ALL_UNITS_COMBINED, getTrackForUnit, getUnitCompletionSummary } from '../domain/tracks.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { renderEchelonCardsModalHTML } from './path_echelon_modal.js';
-
 export function trailIconCenter(x, y, name, size, color) {
   const d = TRAIL_ICON_PATHS[name] || TRAIL_ICON_PATHS.star;
 

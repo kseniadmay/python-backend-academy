@@ -14,6 +14,8 @@ import {
   PY_MASTERY,
   WEB_MASTERY,
 } from '../../data/tracks_bridge.js';
+import { registerIdeTasksLoadedHook } from '../core/app_bus.js';
+import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, state, techInterviewState } from '../core/store.js';
@@ -22,8 +24,10 @@ import {
   ALL_NOTES_COMBINED,
   ALL_UNIT_TESTS_COMBINED,
   ALL_UNITS_COMBINED,
+  PY_SKILLS_BY_ID,
   resolveSkillOrUnit,
 } from './tracks.js';
+import { TASK_TO_SKILLS_MAP } from './tracks_utils.js';
 
 export const TRACK_OBJECTS_BY_ID = {
   hr: HR_MASTERY,
@@ -352,3 +356,53 @@ export function prefetchActiveTrackInBackground() {
     setTimeout(runPrefetch, 350);
   }
 }
+
+export function syncIdeTasksToSkills() {
+  if (IDE_TASKS === undefined || !Array.isArray(IDE_TASKS) || IDE_TASKS.length === 0) return;
+  const skillById = {};
+  const masteryObjects = [
+    HR_MASTERY !== undefined ? HR_MASTERY : null,
+    PY_MASTERY !== undefined ? PY_MASTERY : null,
+    WEB_MASTERY !== undefined ? WEB_MASTERY : null,
+    BACKEND_MASTERY !== undefined ? BACKEND_MASTERY : null,
+    ALGO_MASTERY !== undefined ? ALGO_MASTERY : null,
+    DB_MASTERY !== undefined ? DB_MASTERY : null,
+    ARCH_MASTERY !== undefined ? ARCH_MASTERY : null,
+    INFRA_MASTERY !== undefined ? INFRA_MASTERY : null,
+  ];
+  for (let m = 0; m < masteryObjects.length; m++) {
+    const mo = masteryObjects[m];
+    if (!mo || !Array.isArray(mo.units)) continue;
+    for (let u = 0; u < mo.units.length; u++) {
+      const unit = mo.units[u];
+      if (!unit || !Array.isArray(unit.skills)) continue;
+      for (let s = 0; s < unit.skills.length; s++) {
+        const sk = unit.skills[s];
+        if (sk && sk.id) skillById[sk.id] = sk;
+      }
+    }
+  }
+  if (PY_SKILLS_BY_ID) {
+    Object.keys(PY_SKILLS_BY_ID).forEach(function (k) {
+      if (!skillById[k]) skillById[k] = PY_SKILLS_BY_ID[k];
+    });
+  }
+  for (let i = 0; i < IDE_TASKS.length; i++) {
+    const t = IDE_TASKS[i];
+    if (!t || !t.skillId || t.id === undefined || t.id === null) continue;
+    const sk = skillById[t.skillId];
+    if (!sk) continue;
+    if (!Array.isArray(sk.taskIds)) sk.taskIds = [];
+    if (!sk.taskIds.some((id) => String(id) === String(t.id))) {
+      sk.taskIds.push(t.id);
+    }
+    if (TASK_TO_SKILLS_MAP) {
+      if (!Array.isArray(TASK_TO_SKILLS_MAP[t.id])) TASK_TO_SKILLS_MAP[t.id] = [];
+      if (!TASK_TO_SKILLS_MAP[t.id].some((item) => item && item.id === sk.id)) {
+        TASK_TO_SKILLS_MAP[t.id].push(sk);
+      }
+    }
+  }
+}
+
+registerIdeTasksLoadedHook(syncIdeTasksToSkills);

@@ -3,17 +3,11 @@ import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { runIdeTaskVerification } from '../core/py_runtime.js';
 import { mockInterviewState, state } from '../core/store.js';
-import {
-  ensureScheduledEventsState,
-  getHrNotesOrderedList,
-  getHrTermPoolCards,
-  propagateHrNoteReadToAcademy,
-  propagateInterviewKnownToPath,
-  resetInterviewToPathRoot,
-} from '../domain/tech_interview_srs.js';
+import { ensureScheduledEventsState, getHrTermPoolCards } from '../domain/tech_interview_lessons.js';
+import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
+import { propagateInterviewKnownToPath, resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { render } from '../views/router.js';
-import { formatDatetimeLocal } from '../views/tech_interview_view.js';
-
+import { formatDatetimeLocal } from '../views/tech_interview_path_view.js';
 export function handleHrNoteStepSwitchClick(e) {
   const hrNoteStepBtn = e.target.closest('[data-hr-note-step-idx]');
   if (hrNoteStepBtn) {

@@ -2,6 +2,7 @@
  * Обработчики клавиатуры, change/input/scroll, первичная загрузка SPA и делегирование UI.
  */
 import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { currentRoute } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { getIdeDraft, saveIdeDraft, saveState } from '../core/persistence.js';
@@ -20,16 +21,14 @@ import {
   state,
   techInterviewState,
 } from '../core/store.js';
-import { loadAuthAndPrivateProfile, runSilentUiRerender } from '../core/sync.js';
+import { runSilentUiRerender } from '../core/sync.js';
 import { isLightThemeActive, toggleTheme } from '../core/theme.js';
+import { hydrateCachedPrivateProfileSync, loadAuthAndPrivateProfile } from '../domain/auth_profile.js';
 import { saveLessonDraftState, savePracticeHubPosState } from '../domain/lesson_engine.js';
-import { resetCardsHubDeckRescueState, saveCardsHubPosState } from '../domain/srs.js';
-import {
-  getHrOfferSalaryPhrase,
-  getTechInterviewPoolCards,
-  hydrateCachedPrivateProfileSync,
-  saveTechInterviewState,
-} from '../domain/tech_interview_srs.js';
+import { saveCardsHubPosState } from '../domain/srs.js';
+import { resetCardsHubDeckRescueState } from '../domain/srs_thermo.js';
+import { saveTechInterviewState } from '../domain/tech_interview_srs.js';
+import { getHrOfferSalaryPhrase, getTechInterviewPoolCards } from '../domain/tech_interview_sync.js';
 import {
   ensureTracksLoaded,
   isTrackLoaded,
@@ -37,20 +36,20 @@ import {
   resolveRequiredTracksForRoute,
 } from '../domain/track_loader.js';
 import { closeFinaleModal, openFinaleDiplomaModal, openFinalePortalModal } from '../ui/effects.js';
-import { closeMobileDrawer, renderNav } from '../ui/navigation.js';
+import { renderNav } from '../ui/navigation.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { checkHorizonBeacon, closeSilkSheet } from '../ui/silk_sheet.js';
-import { getMockCandidateTasks, syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { getMockCandidateTasks, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { closeEchelonTriumphModal, setDashTrackFilter } from '../views/dashboard.js';
-import { currentRoute, render } from '../views/router.js';
 import {
   closeQuickSearchModal,
-  closeSettingsModal,
   importAndMergeBackupJsonString,
   openQuickSearchModal,
-} from '../views/settings_and_search.js';
+} from '../views/quick_search_and_handover.js';
+import { render } from '../views/router.js';
+import { closeSettingsModal } from '../views/settings_and_search.js';
 import { focusMatrixSrs, searchMatrixSkills, setMatrixHeatMode } from '../views/skill_matrix.js';
-import { buildHrOfferTaxBreakdownHTML } from '../views/tech_interview_view.js';
-
+import { buildHrOfferTaxBreakdownHTML } from '../views/tech_interview_tasks_view.js';
 import { handleGlobalKeydown } from './keyboard_shortcuts.js';
 
 function handleTechCardsKeydown(e) {

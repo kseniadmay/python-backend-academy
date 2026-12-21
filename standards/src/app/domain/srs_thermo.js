@@ -4,17 +4,13 @@ import { runtimeCache, uiSession } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, state } from '../core/store.js';
 import { addDaysToDateKey, addDaysToIsoKey, dateIsoKey } from '../core/time_and_streak.js';
-import { syncNoteSrsFromCardRating } from '../views/settings_and_search.js';
 import { getNoteSpacedRepetitionStats } from './note_srs.js';
+import { syncNoteSrsFromCardRating } from './note_srs_sync.js';
 import { isTaskAllowedInSrsQueue } from './practical_srs.js';
-import {
-  getEffectiveSrsQueueResetAt,
-  getSrsDailyProgressData,
-  isDeckAllowedInSrsQueue,
-  syncStage1LessonsToSrs,
-} from './srs.js';
-import { hasDeckCardAt } from './track_loader.js';
-import { ALL_DECKS_COMBINED, pluralizeRu } from './tracks.js';
+import { getSrsDailyProgressData } from './srs.js';
+import { getEffectiveSrsQueueResetAt, isDeckAllowedInSrsQueue, syncStage1LessonsToSrs } from './srs_filters.js';
+import { ALL_DECKS_COMBINED } from './tracks.js';
+import { pluralizeRu } from './tracks_utils.js';
 
 export function getNextSrsStream(excludeKey) {
   const d = getSrsDailyProgressData();
@@ -350,132 +346,6 @@ export function applyRemNoteCardRating(cardKey, grade) {
   }
 
   saveState(state);
-}
-
-// Compute Spaced Repetition Queue (SRS: weak cards rated 1..2 + RemNote calendar schedule due today)
-
-export function getSpacedRepetitionStats() {
-  ensureExtendedState();
-
-  const ratings = state.cardRatings || {};
-
-  syncStage1LessonsToSrs();
-  const srsMap = state.cardSrs || {};
-
-  const today = dateIsoKey();
-
-  const resetAt = getEffectiveSrsQueueResetAt();
-
-  const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':' + resetAt;
-  if (runtimeCache.srsStatsMemo && runtimeCache.srsStatsMemo.key === memoKey) {
-    return runtimeCache.srsStatsMemo.val;
-  }
-
-  const weakDecks = new Set();
-
-  const dueTodayDecks = new Set();
-
-  let weakCardsCount = 0;
-
-  let dueTodayCardsCount = 0;
-
-  let masteredCardsCount = 0;
-
-  const countedDueKeys = new Set();
-
-  // 1. Календарные повторения по FSRS / SuperMemo-2
-
-  Object.keys(srsMap).forEach((k) => {
-    {
-      const item = srsMap[k];
-
-      if (item && item.dueDate) {
-        if (item.interval >= 21) masteredCardsCount++;
-
-        if (item.dueDate <= today) {
-          if (resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt) return;
-
-          if (item.lastReview === today) return;
-
-          const parts = k.split(':');
-
-          const did = parts[0];
-
-          const cIdx = parseInt(parts[1], 10);
-
-          if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
-            dueTodayCardsCount++;
-
-            dueTodayDecks.add(did);
-
-            countedDueKeys.add(k);
-          }
-        }
-      }
-    }
-  });
-
-  // 2. Карточки со слабой оценкой (1..2), ещё не имеющие календарной записи в cardSrs
-
-  Object.keys(ratings).forEach((k) => {
-    {
-      const r = Number(ratings[k]);
-
-      if (r >= 1 && r <= 2) {
-        weakCardsCount++;
-
-        const srsEntry = srsMap[k];
-
-        if (!countedDueKeys.has(k) && (!srsEntry || !srsEntry.dueDate)) {
-          if (resetAt > 0 && (!srsEntry || (Number(srsEntry.reviewedAt) || 0) < resetAt)) return;
-
-          if (srsEntry && srsEntry.lastReview === today) return;
-
-          const parts = k.split(':');
-
-          const did = parts[0];
-
-          const cIdx = parseInt(parts[1], 10);
-
-          if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
-            dueTodayCardsCount++;
-
-            dueTodayDecks.add(did);
-
-            countedDueKeys.add(k);
-          }
-        }
-      }
-    }
-  });
-
-  const reviewed = (state.reviewedDecks || []).filter((did) => ALL_DECKS_COMBINED[did]);
-
-  const dueDecks = Array.from(new Set([...dueTodayDecks, ...weakDecks])).filter((did) => isDeckAllowedInSrsQueue(did));
-
-  reviewed.forEach((did) => {
-    if (dueDecks.length < 4 && isDeckAllowedInSrsQueue(did) && !dueDecks.includes(did)) dueDecks.push(did);
-  });
-
-  if (dueDecks.length === 0 && Object.keys(ALL_DECKS_COMBINED).length > 0) {
-    dueDecks.push('Ф-001');
-  }
-
-  const srsStatsRes = {
-    weakCardsCount: weakCardsCount,
-
-    reviewedDecksCount: reviewed.length,
-
-    dueTodayCardsCount: dueTodayCardsCount,
-
-    dueTodayDecksCount: dueTodayDecks.size,
-
-    masteredCardsCount: masteredCardsCount,
-
-    dueDecks: dueDecks,
-  };
-  runtimeCache.srsStatsMemo = { key: memoKey, val: srsStatsRes };
-  return srsStatsRes;
 }
 
 // Непрерывная физическая шкала накала памяти и прогрева горна (предвычисленный PCHIP Spline)

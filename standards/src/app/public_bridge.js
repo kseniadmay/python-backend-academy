@@ -1,7 +1,15 @@
 /**
- * Единый публичный мост для внешнего окружения, тестов и снежинок/скриптов (<= 15 window.*).
+ * Единый публичный мост для внешнего окружения, тестов и скриптов (<= 15 window.*).
+ * Слой верхнего уровня (рядом с index.js): легально агрегирует экспорты всех слоёв.
  */
 
+import { SRS_QUEUE_RESET_EPOCH_TS } from './core/constants.js';
+import { IDE_TASKS_BY_ID } from './core/py_runtime.js';
+import { runtimeCache, uiSession } from './core/runtime_cache.js';
+import { mergeProgressStates } from './core/state_merge.js';
+import { sanitizeAcademyState } from './core/state_sanitize.js';
+import { cardsHubState, set_state, state } from './core/store.js';
+import { dateIsoKey } from './core/time_and_streak.js';
 import {
   ECHELONS_BY_ID,
   getEchelonDisplayNum,
@@ -9,31 +17,43 @@ import {
   getEchelonUnits,
   getEchelonUnitsAndChapters,
   getOrderedEchelonIds,
+  getOrderedEchelons,
   resolveEchelonId,
-} from '../domain/echelons.js';
-import { applyNoteReview, buildNoteRemediationContext, findOwnerNoteForDeckId } from '../domain/note_srs.js';
+} from './domain/echelons.js';
+import {
+  _resolveCardObjectByKey,
+  boostNoteCardsIntoSrsQueue,
+  selectBestNoteStepForCard,
+} from './domain/note_resolvers.js';
+import { applyNoteReview, buildNoteRemediationContext, findOwnerNoteForDeckId } from './domain/note_srs.js';
+import {
+  healNoteSrsFromTaskSuccess,
+  resolveSrsNoteSessionContext,
+  syncNoteSrsFromCardRating,
+  syncNoteSrsFromTaskFailure,
+} from './domain/note_srs_sync.js';
 import {
   collectDueCardsQueue,
   getEffectiveSrsQueueResetAt,
   getSpacedRepetitionStats,
   resetSrsQueueKeepHistory,
-} from '../domain/srs.js';
-import { ensureAllTracksLoaded, ensureTrackLoaded, ensureTracksLoaded, isTrackLoaded } from '../domain/track_loader.js';
+} from './domain/srs.js';
+import { ensureAllTracksLoaded, ensureTrackLoaded, ensureTracksLoaded, isTrackLoaded } from './domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
   ALL_UNITS_COMBINED,
-  getOrderedEchelons,
   getTrackForUnit,
   PY_SKILLS_BY_ID,
   skillHasIdeTasks,
-} from '../domain/tracks.js';
+} from './domain/tracks.js';
 import {
   patchPySkillCardInPlace,
   patchPySkillTheoryStepInPlace,
   patchSrsActiveCardInPlace,
-} from '../events/in_place_patches.js';
-import { buildFcProgressHeaderHTML } from '../ui/beads_and_srs_ui.js';
+} from './events/in_place_patches.js';
+import { buildFcProgressHeaderHTML } from './ui/beads_and_srs_ui.js';
+import { buildActiveRescueScaffoldHTML } from './ui/card_answer_format.js';
 import {
   decorateCodeBlocksWithRunBtn,
   extractConsoleOutputs,
@@ -43,42 +63,22 @@ import {
   splitLongCodeSnippets,
   splitLongParagraphs,
   splitStepHtmlIntoChunks,
-} from '../ui/chunking.js';
-import {
-  _resolveCardObjectByKey,
-  buildActiveRescueScaffoldHTML,
-  highlightPythonTokens,
-  highlightSyntax,
-} from '../ui/code_format.js';
+} from './ui/chunking.js';
+import { highlightPythonTokens, highlightSyntax } from './ui/code_format.js';
 import {
   checkHorizonBeacon,
   closeSilkSheet,
   handleSilkActionClick,
   openChapterSheet,
   openSilkSheet,
-} from '../ui/silk_sheet.js';
-import { boostNoteCardsIntoSrsQueue, selectBestNoteStepForCard } from '../ui/zen_ide.js';
-import { viewNotesSrsHub } from '../views/notes_srs_hub.js';
-import { viewPathSerpentine } from '../views/path_serpentine.js';
-import { viewProPath } from '../views/pro_path.js';
-import { viewPythonSkill } from '../views/python_skill.js';
-import { render } from '../views/router.js';
-import {
-  closeQuickSearchModal,
-  healNoteSrsFromTaskSuccess,
-  openQuickSearchModal,
-  openSettingsModal,
-  resolveSrsNoteSessionContext,
-  syncNoteSrsFromCardRating,
-  syncNoteSrsFromTaskFailure,
-} from '../views/settings_and_search.js';
-import { SRS_QUEUE_RESET_EPOCH_TS } from './constants.js';
-import { IDE_TASKS_BY_ID } from './py_runtime.js';
-import { runtimeCache, uiSession } from './runtime_cache.js';
-import { mergeProgressStates, sanitizeAcademyState } from './state_sanitize.js';
-import { cardsHubState, set_state, state } from './store.js';
-import { dateIsoKey } from './time_and_streak.js';
-
+} from './ui/silk_sheet.js';
+import { viewNotesSrsHub } from './views/notes_srs_hub.js';
+import { viewPathSerpentine } from './views/path_serpentine.js';
+import { viewProPath } from './views/pro_path.js';
+import { viewPythonSkill } from './views/python_skill.js';
+import { closeQuickSearchModal, openQuickSearchModal } from './views/quick_search_and_handover.js';
+import { render } from './views/router.js';
+import { openSettingsModal } from './views/settings_and_search.js';
 export function installPublicBridge() {
   if (!globalThis.window) return;
   Object.assign(window, {

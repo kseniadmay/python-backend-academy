@@ -8,41 +8,35 @@ import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { getHrStageCards, getHrStageFilterKey } from '../domain/tech_interview_helpers.js';
+import { getHrNoteFinalActionMeta, getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
 import {
-  getHrNoteFinalActionMeta,
   getHrNotesOrderedList,
-  getHrOfferSalary,
-  getHrOverallSprintStats,
-  getHrStageCards,
-  getHrStageFilterKey,
   isTechTheoryBaseReadOnPath,
   loadTechInterviewState,
 } from '../domain/tech_interview_srs.js';
-import { pluralizeRu } from '../domain/tracks.js';
+import { getHrOfferSalary } from '../domain/tech_interview_sync.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 import { buildNoteParagraphBeadsRowHTML, buildThermoProgressTrackHTML } from '../ui/beads_and_srs_ui.js';
+import { formatTaskRichHTML } from '../ui/card_answer_format.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
-import { formatRichInlineText, formatTaskRichHTML } from '../ui/code_format.js';
+import { formatRichInlineText } from '../ui/code_format.js';
+import { buildCanonicalExamplesHTML } from '../ui/zen_ide.js';
 import {
-  buildCanonicalExamplesHTML,
   buildCanonicalIdeSplitHTML,
   buildSocraticHintsListHTML,
   buildZenTerminalDrawerHTML,
-} from '../ui/zen_ide.js';
+} from '../ui/zen_ide_shell.js';
 import {
   renderHrOfferTabHTML,
   renderHrPitchTabHTML,
   renderHrQuestionsTabHTML,
   renderHrTermsTabHTML,
 } from './hr_interview_tabs.js';
-import {
-  buildBentoTrainersCapsHTML,
-  buildMockBeadsBarHTML,
-  buildMockProPathHTML,
-  renderScreeningModeSwitcherHTML,
-  renderTechInterviewRoomHTML,
-  renderUnifiedStarSplitHTML,
-} from './tech_interview_view.js';
-
+import { buildMockProPathHTML, renderScreeningModeSwitcherHTML } from './tech_interview_path_view.js';
+import { renderTechInterviewRoomHTML } from './tech_interview_room.js';
+import { buildMockBeadsBarHTML, renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
+import { buildBentoTrainersCapsHTML } from './tech_interview_view.js';
 export function renderHrSprintRoomHTML() {
   const ti = techInterviewState ? techInterviewState : loadTechInterviewState();
   const activeMode = ti && ti.activeMode === 'tech' ? 'tech' : 'hr';

@@ -1,5 +1,4 @@
-import { awardXp } from '../domain/tracks.js';
-import { render } from '../views/router.js';
+import { emitAwardXp, requestRender } from './app_bus.js';
 import { renderTrustedHtml } from './html.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { pomoState, state } from './store.js';
@@ -374,13 +373,13 @@ export function togglePomodoro(mins) {
         pomoState.intervalId = null;
         pomoState.running = false;
         playSound('timerComplete');
-        awardXp(25);
-        render();
+        emitAwardXp(25);
+        requestRender();
       }
     }, 1000);
   }
   syncPomoDisplays();
-  render();
+  requestRender();
 }
 
 export function formatPomo(sec) {

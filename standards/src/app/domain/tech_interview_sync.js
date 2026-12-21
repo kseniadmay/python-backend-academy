@@ -1,5 +1,6 @@
 import { HR_KEYWORD_CARDS, HR_PITCH_TEMPLATE, HR_PITCH_TEMPLATE_MALE } from '../../data/hr_screening_data.js';
 import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/tech_interview_data.js';
+import { notifyToast } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { TECH_INTERVIEW_THEORY_REV, TI_TURBO_SRS_MS } from '../core/constants.js';
 import { saveState } from '../core/persistence.js';
@@ -9,9 +10,13 @@ import { ensureExtendedState, sanitizeCardKey } from '../core/state_sanitize.js'
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
 import { renderTiTopInstant } from '../core/sync.js';
 import { addDaysToDateKey, dateIsoKey } from '../core/time_and_streak.js';
-import { showToast } from '../ui/effects.js';
-import { buildTechTheoryErrorReasonText, resolveTechTheoryTarget } from '../views/tech_interview_view.js';
-import { getTechLessonSteps, isTechIdeTaskSolved } from './tech_interview_lessons.js';
+import {
+  buildTechTheoryErrorReasonText,
+  getTechLessonSteps,
+  getTechStageCards,
+  isTechIdeTaskSolved,
+  resolveTechTheoryTarget,
+} from './tech_interview_helpers.js';
 import {
   hasTechTheoryErrorTrigger,
   loadTechInterviewState,
@@ -162,7 +167,7 @@ export function advanceTechSrsStream(tiState) {
     ti.lessonChunkIdx = 0;
     ti.cardFlipped = false;
     saveTechInterviewState(ti);
-    showToast('Вся очередь повторения пройдена', 'success');
+    notifyToast('Вся очередь повторения пройдена', 'success');
     playSound('success');
     renderTiTopInstant();
     return;
@@ -299,26 +304,6 @@ export function resetInterviewToPathRoot(nextMode) {
     mockInterviewState.tab = 'hr';
     mockInterviewState.hrSubTab = 'path';
   }
-}
-
-export function getHrStageCardCats(st) {
-  return st && Array.isArray(st.cardCats) && st.cardCats.length ? st.cardCats : st && st.cardCat ? [st.cardCat] : [];
-}
-
-export function getHrStageCards(st) {
-  if (st && Array.isArray(st.cardIds) && st.cardIds.length) {
-    return HR_KEYWORD_CARDS.filter((c) => st.cardIds.includes(c.id));
-  }
-  const cats = getHrStageCardCats(st);
-  return HR_KEYWORD_CARDS.filter((c) => cats.includes(c.cat));
-}
-
-export function getHrStageFilterKey(st) {
-  return getHrStageCardCats(st).join(',');
-}
-
-export function getTechStageCards(stageId) {
-  return TECH_INTERVIEW_CARDS.filter((c) => c.stageId === stageId);
 }
 
 export function getTechInterviewStats() {

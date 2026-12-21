@@ -9,15 +9,10 @@ import {
   writeWindowNameBackup,
 } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import {
-  mergeIdeDraftMaps,
-  mergeIdeStatusMaps,
-  mergeProgressStates,
-  safeParseJsonObj,
-  sanitizeAcademyState,
-} from '../core/state_sanitize.js';
+import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJsonObj } from '../core/state_merge.js';
+import { sanitizeAcademyState } from '../core/state_sanitize.js';
 import { dashStage, set_state, set_techInterviewState, state, techInterviewState } from '../core/store.js';
-import { getEchelonProgress } from '../domain/echelons.js';
+import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import {
   saveLessonDraftState,
   savePracticeHubPosState,
@@ -25,18 +20,13 @@ import {
   saveUnitTestDraftState,
 } from '../domain/lesson_engine.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
-import {
-  loadTechInterviewState,
-  mergeTechInterviewStates,
-  saveTechInterviewState,
-} from '../domain/tech_interview_srs.js';
+import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
+import { mergeTechInterviewStates } from '../domain/tech_interview_sync.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
   ALL_PY_SKILLS,
   ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getOrderedEchelons,
   getSkillMP,
   getTrackForSkill,
   getTrackForUnit,
@@ -57,8 +47,9 @@ import {
   totalPythonMP,
   totalWebMP,
 } from '../domain/tracks.js';
-import { escapeHtml } from '../ui/zen_ide.js';
-import { syncActiveEditorDrafts } from './cards_hub.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
+import { escapeHtml } from '../ui/zen_ide_shell.js';
+import { syncActiveEditorDrafts } from './cards_hub_modes.js';
 
 function collectQuickSearchMatches(q) {
   const matches = [];

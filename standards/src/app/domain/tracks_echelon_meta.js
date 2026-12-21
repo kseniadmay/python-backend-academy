@@ -1,18 +1,14 @@
+import { requestRender } from '../core/app_bus.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { pySkillViewState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { getCleanSkillFids, getCleanSkillTids } from '../views/python_mastery.js';
-import { render } from '../views/router.js';
 import {
+  buildDynamicEchelonMeta,
   ECHELON_ORDER,
-  ECHELON_STYLE_TOKENS,
-  ECHELONS_BY_ID,
   getEchelonDisplayNum,
   getEchelonMeta,
   getEchelonUnits,
@@ -23,56 +19,8 @@ import {
   UNIT_TO_ECHELON_ID,
 } from './echelons.js';
 import { ensurePySkillState } from './lesson_engine.js';
-import { getMatchingDecksForNote, getMatchingTasksForNote } from './note_srs.js';
 import { ALL_PY_SKILLS, ALL_UNITS_COMBINED, getSkillMP, MASTERY_TRACKS, PY_SKILLS_BY_ID } from './tracks.js';
-
-export function buildDynamicEchelonMeta(echId) {
-  const base = ECHELONS_BY_ID[echId] || ECHELONS_BY_ID.start;
-  const idx = ECHELON_ORDER.indexOf(base.id);
-  const tierNum = idx >= 0 ? idx + 1 : 1;
-  const st = ECHELON_STYLE_TOKENS[tierNum] || ECHELON_STYLE_TOKENS[1];
-  const _isLightEch = isLightThemeActive();
-  const _echColor = _isLightEch && tierNum === 1 ? '#6d28d9' : st.color;
-  const _echGrad = _isLightEch && tierNum === 1 ? 'linear-gradient(90deg, #6d28d9, #8b5cf6)' : st.gradient;
-  return {
-    id: base.id,
-    tier: tierNum,
-    icon: base.icon,
-    title: base.title,
-    shortTitle: base.shortTitle,
-    badgeClass: 'echelon-badge--t' + tierNum,
-    pillClass: 'echelon-pill--t' + tierNum,
-    label: base.icon + ' Эшелон ' + tierNum + ' · ' + base.title,
-    shortLabel: base.icon + ' Эшелон ' + tierNum + ' · ' + base.shortTitle,
-    optionLabel: base.icon + ' Эшелон ' + tierNum + ' · ' + base.shortTitle,
-    focus: base.focus,
-    targetLabel: base.targetLabel,
-    desc: base.desc,
-    units: base.units.slice(),
-    color: _echColor,
-    gradient: _echGrad,
-  };
-}
-
-export function getOrderedEchelons() {
-  return ECHELON_ORDER.map((id) => buildDynamicEchelonMeta(id));
-}
-
-export const UNITS_BY_ID = {};
-
-export const TASK_TO_SKILLS_MAP = {};
-
-export const DECK_TO_SKILLS_MAP = {};
-
-export function getDefaultActiveEchelonId() {
-  for (let i = 0; i < ECHELON_ORDER.length; i++) {
-    const ech = ECHELONS_BY_ID[ECHELON_ORDER[i]];
-    if (ech && ech.units.some((uid) => Boolean(UNITS_BY_ID[uid]))) {
-      return ech.id;
-    }
-  }
-  return 'start';
-}
+import { DECK_TO_SKILLS_MAP, getCleanSkillFids, TASK_TO_SKILLS_MAP } from './tracks_utils.js';
 
 export function syncDynamicEchelonLabels() {
   ECHELON_ORDER.forEach((echId, idx) => {
@@ -233,7 +181,7 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
 
     pySkillViewState.sprintCelebration = null;
 
-    if (location.hash === targetHash) render();
+    if (location.hash === targetHash) requestRender();
     else location.hash = targetHash;
   }
 
@@ -309,92 +257,6 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
   const firstSk = (fallbackTr.skills && fallbackTr.skills[0]) || ALL_PY_SKILLS[0];
 
   if (firstSk) goToSkillSprint(firstSk);
-}
-
-export function fallbackCopyText(text) {
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  } catch (e) {
-    logRuntimeWarning('domain/tracks', e);
-  }
-}
-
-export function pluralRuTopics(n) {
-  const abs = Math.abs(n || 0) % 100;
-
-  const n1 = abs % 10;
-
-  if (abs > 10 && abs < 20) return 'тем';
-
-  if (n1 > 1 && n1 < 5) return 'темы';
-
-  if (n1 === 1) return 'тема';
-
-  return 'тем';
-}
-
-export function getSkillBeadsPlan(sk) {
-  if (!sk) return [];
-  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((k) => typeof k === 'string' && k) : [];
-  const fIds = getCleanSkillFids(sk);
-  const tIds = getCleanSkillTids(sk);
-  const usedFids = new Set();
-  const usedTids = new Set();
-
-  const plan = kIds.map((kId, idx) => {
-    const rawDecks = getMatchingDecksForNote(kId, sk);
-    const deckIds = [];
-    rawDecks.forEach((fid) => {
-      if (typeof fid === 'string' && fIds.includes(fid) && !usedFids.has(fid)) {
-        usedFids.add(fid);
-        deckIds.push(fid);
-      }
-    });
-
-    const rawTasks = getMatchingTasksForNote(kId, sk);
-    const taskIds = [];
-    rawTasks.forEach((tid) => {
-      {
-        const key = String(tid);
-        if (tIds.some((t) => String(t) === key) && !usedTids.has(key)) {
-          usedTids.add(key);
-          taskIds.push(tid);
-        }
-      }
-    });
-
-    return { kId, idx, deckIds, taskIds };
-  });
-
-  if (plan.length > 0) {
-    const lastCluster = plan[plan.length - 1];
-    fIds.forEach((fid) => {
-      if (!usedFids.has(fid)) {
-        usedFids.add(fid);
-        lastCluster.deckIds.push(fid);
-      }
-    });
-    tIds.forEach((tid) => {
-      {
-        const key = String(tid);
-        if (!usedTids.has(key)) {
-          usedTids.add(key);
-          lastCluster.taskIds.push(tid);
-        }
-      }
-    });
-  }
-
-  return plan;
 }
 
 export function getSkillFreshnessStatus(skillId) {
@@ -504,28 +366,4 @@ export function getSkillFreshnessStatus(skillId) {
     label = 'Освежить теорию';
   }
   return { skillId, pct, theoryScore, practiceScore, foundationOk, status, label };
-}
-
-export const cleanUnitTitle = function (id, title) {
-  if (!title) return '';
-
-  return String(title)
-
-    .replace(/^(?:Юнит|Урок|Модуль)\s+[\d.]+\s*[:·•\-–—]?\s*/i, '')
-
-    .replace(
-      new RegExp(`^(?:(?:Юнит|Урок|Модуль)\\s*)?${String(id || '').replace('.', '\\.')}\\s*[:·•\\-–—]?\\s*`, 'i'),
-      ''
-    )
-
-    .trim();
-};
-
-export function pluralizeRuCards(n) {
-  const rem = Math.abs(Number(n) || 0) % 100;
-  const last = rem % 10;
-  if (rem >= 11 && rem <= 19) return 'карточек';
-  if (last === 1) return 'карточка';
-  if (last >= 2 && last <= 4) return 'карточки';
-  return 'карточек';
 }

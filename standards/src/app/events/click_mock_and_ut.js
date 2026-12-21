@@ -6,8 +6,9 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { isSettingsModalOpen, mockInterviewState, set_unitTestState, state, unitTestState } from '../core/store.js';
 import { saveUnitTestDraftState } from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
-import { getHrPitchTemplate } from '../domain/tech_interview_srs.js';
-import { ALL_UNIT_TESTS_COMBINED, awardXp, getTrackForUnit } from '../domain/tracks.js';
+import { getHrPitchTemplate } from '../domain/tech_interview_sync.js';
+import { ALL_UNIT_TESTS_COMBINED, getTrackForUnit } from '../domain/tracks.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { renderNav } from '../ui/navigation.js';
 import {
   evaluateStarResponse,
@@ -17,10 +18,9 @@ import {
   syncActiveEditorDrafts,
   toggleMockTimer,
   toggleStarPitchTimer,
-} from '../views/cards_hub.js';
+} from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
 import { openSettingsModal } from '../views/settings_and_search.js';
-
 export function handleMockTabAndTimerClick(e) {
   if (e.target.closest('[data-paste-pitch-template]')) {
     const tpl = getHrPitchTemplate(false);

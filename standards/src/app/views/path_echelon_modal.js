@@ -1,8 +1,14 @@
 import { escapeHtmlStr } from '../core/html.js';
 import { state } from '../core/store.js';
-import { getEchelonMeta, getEchelonProgress, isUnitCompleted, resolveEchelonId } from '../domain/echelons.js';
-import { ALL_UNITS_COMBINED, getOrderedEchelons, pluralizeRu } from '../domain/tracks.js';
-
+import {
+  getEchelonMeta,
+  getEchelonProgress,
+  getOrderedEchelons,
+  isUnitCompleted,
+  resolveEchelonId,
+} from '../domain/echelons.js';
+import { ALL_UNITS_COMBINED } from '../domain/tracks.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 export function renderPathModeSwitcherHTML() {
   const mode = state && state.pathViewMode === 'pro' ? 'pro' : 'game';
 

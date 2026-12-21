@@ -1,7 +1,17 @@
+import {
+  addDaysToDateKeyPure as _addDaysToDateKeyRaw,
+  addDaysToIsoKeyPure as _addDaysToIsoKeyRaw,
+  formatDurationHuman,
+  getCutoffDescription,
+  normalizeLegacyDateToVisitStr,
+  parseVisitTimestamp,
+} from './date_utils.js';
 import { saveState } from './persistence.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { ensureExtendedState } from './state_sanitize.js';
 import { state } from './store.js';
+
+export { formatDurationHuman, getCutoffDescription, normalizeLegacyDateToVisitStr, parseVisitTimestamp };
 
 export function getDayCutoffHour() {
   try {
@@ -60,16 +70,6 @@ export function formatTimeUntilCutoff(cutoffHour) {
   return `${t.hours} ч. ${t.minutes} мин.`;
 }
 
-export function getCutoffDescription(h) {
-  const hour = Math.floor(Number(h) || 0);
-  if (hour === 0) return 'Календарная полночь (00:00)';
-  if (hour >= 1 && hour <= 3) return 'Глубокая ночь (для полуночников)';
-  if (hour === 4) return 'Классический стандарт Anki (рекомендуется)';
-  if (hour >= 5 && hour <= 7) return 'Раннее утро (до восхода)';
-  if (hour >= 8 && hour <= 12) return 'Утренний / дневной ритм';
-  return 'Индивидуальное расписание';
-}
-
 export function formatEffectiveDateHuman() {
   const eff = getEffectiveDate();
   const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -88,31 +88,6 @@ export function formatEffectiveDateHuman() {
     'декабря',
   ];
   return `${days[eff.getDay()]}, ${eff.getDate()} ${months[eff.getMonth()]} ${eff.getFullYear()}`;
-}
-
-export function parseVisitTimestamp(v) {
-  if (!v || typeof v !== 'string') return 0;
-  const s = v.trim();
-  const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (isoM) {
-    const d = new Date(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3]));
-    return isNaN(d.getTime()) ? 0 : d.getTime();
-  }
-  const t = Date.parse(s);
-  return isNaN(t) ? 0 : t;
-}
-
-export function normalizeLegacyDateToVisitStr(v) {
-  if (!v || typeof v !== 'string') return null;
-  const s = v.trim();
-  const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (isoM) {
-    const d = new Date(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3]));
-    if (!isNaN(d.getTime())) return d.toDateString();
-  }
-  const t = Date.parse(s);
-  if (!isNaN(t)) return new Date(t).toDateString();
-  return s;
 }
 
 // Upgrade bumpStreak so it runs AFTER multi-source hydration, consumes streakFreezes on missed days, and never resets a student's streak on update
@@ -154,27 +129,11 @@ export function bumpStreak() {
 }
 
 export function addDaysToIsoKey(isoKey, days) {
-  const parts = String(isoKey || dateIsoKey())
-    .split('-')
-    .map(Number);
-  const dt = new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
-  dt.setDate(dt.getDate() + Math.round(Number(days) || 0));
-  return (
-    dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
-  );
+  return _addDaysToIsoKeyRaw(isoKey || dateIsoKey(), days);
 }
 
 // ================= REMNOTE SPACED REPETITION ENGINE (SRS) =================
 
 export function addDaysToDateKey(baseDateKey, days) {
-  try {
-    const base = String(baseDateKey || dateIsoKey());
-    const parts = base.split('-').map(Number);
-    const dt = new Date(parts[0], parts[1] - 1, parts[2] + (Number(days) || 0));
-    return (
-      dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
-    );
-  } catch (_e) {
-    return dateIsoKey();
-  }
+  return _addDaysToDateKeyRaw(baseDateKey || dateIsoKey(), days);
 }

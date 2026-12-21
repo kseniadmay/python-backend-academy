@@ -8,29 +8,24 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { mapViewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import {
+  getDefaultActiveEchelonId,
   getEchelonDisplayNum,
   getEchelonMeta,
   getEchelonProgress,
   getEchelonUnitsAndChapters,
+  getOrderedEchelons,
   isUnitCompleted,
   resolveEchelonId,
 } from '../domain/echelons.js';
 import { collectDuePracticeTasksQueue } from '../domain/practical_srs.js';
 import { collectDueCardsQueue, collectDueNotesQueue } from '../domain/srs.js';
-import {
-  ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getDefaultActiveEchelonId,
-  getOrderedEchelons,
-  getSkillCompletionBreakdown,
-  getUnitCompletionSummary,
-  pluralizeRu,
-} from '../domain/tracks.js';
+import { ALL_UNITS_COMBINED, getSkillCompletionBreakdown, getUnitCompletionSummary } from '../domain/tracks.js';
+import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
 import { showEchelonTriumphModal } from './dashboard.js';
 import { renderEchelonCardsModalHTML, viewPathSerpentine } from './path_serpentine.js';
 import { buildPriorityRoadmapWidgetHTML } from './python_mastery.js';
 import { nodeCardHTML } from './skill_matrix.js';
-import { buildRouteChaptersHTML, buildSpectralProgressBarHTML } from './tech_interview_view.js';
+import { buildRouteChaptersHTML, buildSpectralProgressBarHTML } from './tech_interview_path_view.js';
 
 function renderProPathEmptyEchelon(curEchId) {
   const devMeta = getEchelonMeta(curEchId === 'all' ? getDefaultActiveEchelonId() : curEchId);

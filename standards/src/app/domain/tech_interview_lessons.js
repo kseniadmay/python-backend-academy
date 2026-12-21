@@ -1,84 +1,21 @@
 import { HR_KEYWORD_CARDS, HR_NOTES, HR_PRACTICE_TASKS, HR_SCREENING_PATH } from '../../data/hr_screening_data.js';
-import {
-  TECH_INTERVIEW_STAGES,
-  TECH_STAGE_LESSON_PLAN,
-  TECH_STAGE_TASK_IDS,
-  TECH_STAGE_TASK_TITLES,
-} from '../../data/tech_interview_data.js';
-import { PRIVATE_PROFILE_SESSION_KEY } from '../core/constants.js';
+import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS, TECH_STAGE_TASK_TITLES } from '../../data/tech_interview_data.js';
+import { requestRender } from '../core/app_bus.js';
 import { renderTrustedHtml } from '../core/html.js';
-import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
-import { applyPrivateProfile } from '../core/sync.js';
-import { render } from '../views/router.js';
-import { buildTiBudgetNudgeHTML, formatTiTimerClock } from '../views/tech_interview_view.js';
+import {
+  buildTiBudgetNudgeHTML,
+  formatTiTimerClock,
+  getHrStageCards,
+  getHrStageFilterKey,
+  getTechLessonSteps,
+  getTechStageCards,
+  isTechIdeTaskSolved,
+} from './tech_interview_helpers.js';
 import { loadTechInterviewState, propagateTechNoteReadToAcademy } from './tech_interview_srs.js';
-import { getHrStageCards, getHrStageFilterKey, getTechStageCards, isCardKnownViaPath } from './tech_interview_sync.js';
-
-export function updateAuthButtonsUI() {
-  const isHttp = Boolean(globalThis.location) && (location.protocol === 'http:' || location.protocol === 'https:');
-  const isAuth = !!(runtimeCache.authStatus && runtimeCache.authStatus.authenticated);
-  const label = isAuth ? 'Выйти из сессии' : 'Войти';
-  const sec = document.getElementById('settings-auth-section');
-  if (sec) sec.style.display = isHttp ? '' : 'none';
-  document.querySelectorAll('[data-auth-action="toggle"]').forEach((btn) => {
-    if (!isHttp) {
-      btn.style.display = 'none';
-      return;
-    }
-    const lblEl = btn.querySelector('.auth-btn-label');
-    if (lblEl) {
-      lblEl.textContent = label;
-    } else {
-      btn.textContent = label;
-    }
-  });
-}
-
-export function hydrateCachedPrivateProfileSync() {
-  if (!globalThis.sessionStorage) return false;
-  try {
-    const raw = sessionStorage.getItem(PRIVATE_PROFILE_SESSION_KEY);
-    if (!raw) return false;
-    if (runtimeCache.appliedPrivateProfileSig === raw) return true;
-    const profData = JSON.parse(raw);
-    if (!profData || typeof profData !== 'object') return false;
-    applyPrivateProfile(profData);
-    runtimeCache.appliedPrivateProfileSig = raw;
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
-
-export async function handleAuthToggleAction() {
-  if (!globalThis.location || location.protocol === 'file:') return;
-  if (runtimeCache.authStatus && runtimeCache.authStatus.authenticated) {
-    try {
-      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
-    } catch (_) {
-      logRuntimeWarning('domain/tech_interview_srs', _);
-    }
-    try {
-      sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY);
-    } catch (_) {
-      logRuntimeWarning('domain/tech_interview_srs', _);
-    }
-    runtimeCache.appliedPrivateProfileSig = null;
-    runtimeCache.authStatus.authenticated = false;
-    runtimeCache.privateProfileData = null;
-    if (runtimeCache.authStatus.site_lock_enabled) {
-      window.location.href = '/login';
-    } else {
-      window.location.reload();
-    }
-  } else {
-    window.location.href = '/login';
-  }
-}
+import { isCardKnownViaPath } from './tech_interview_sync.js';
 
 export function ensureScheduledEventsState() {
   if (!state.scheduledEvents || !Array.isArray(state.scheduledEvents) || state.scheduledEvents.length === 0) {
@@ -134,152 +71,6 @@ export function getHrOverallSprintStats() {
 
 export function getRouteBeadsMaxWindow() {
   return 0;
-}
-
-export function isTechIdeTaskSolved(tid) {
-  if (getIdeSolvedMap) {
-    const sm = getIdeSolvedMap();
-    if (sm && (sm[tid] === 'solved' || sm[String(tid)] === 'solved')) return true;
-  }
-  if (state) {
-    if (
-      Array.isArray(state.completedTasks) &&
-      (state.completedTasks.includes(tid) ||
-        state.completedTasks.includes(Number(tid)) ||
-        state.completedTasks.includes(String(tid)))
-    )
-      return true;
-    if (state.ideSolved && state.ideSolved[tid]) return true;
-    if (state.solvedTasks && state.solvedTasks[tid]) return true;
-  }
-  return false;
-}
-
-export function getTechStageTasks(stageId) {
-  const ids = TECH_STAGE_TASK_IDS[stageId] || [];
-  return ids.map((id, idx) => {
-    if (IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[id]) {
-      return IDE_TASKS_BY_ID[id];
-    }
-    const fallbackTitle = TECH_STAGE_TASK_TITLES[id] ? TECH_STAGE_TASK_TITLES[id] : `Задача ${idx + 1}`;
-    return { id, title: fallbackTitle, topic: '', desc: '', initialCode: '', _unavailable: true };
-  });
-}
-
-export function getTechLessonSteps(stage) {
-  if (!stage) return [];
-  const steps = [];
-  const cheats = stage.cheatsheet || [];
-  const theoryTotal = cheats.length;
-  const stCards = getTechStageCards(stage.id);
-  const stTasks = getTechStageTasks(stage.id);
-  const cardsById = {};
-  stCards.forEach((c) => {
-    if (c && c.id) cardsById[c.id] = c;
-  });
-  const tasksById = {};
-  stTasks.forEach((t) => {
-    if (t && t.id !== undefined) tasksById[Number(t.id)] = t;
-  });
-
-  const plan = TECH_STAGE_LESSON_PLAN[stage.id] || [];
-  const usedCards = new Set();
-  const usedTasks = new Set();
-  let cardCursor = 0;
-  let taskCursor = 0;
-
-  cheats.forEach((item, idx) => {
-    steps.push({
-      type: 'theory',
-      theoryIdx: idx,
-      theoryTotal,
-      title: item.title,
-      detail: item.detail,
-      steps: Array.isArray(item.steps) ? item.steps : null,
-      syncNoteIds: Array.isArray(item.syncNoteIds) ? item.syncNoteIds : null,
-    });
-    const slot = plan[idx] || null;
-    if (slot && Array.isArray(slot.cards)) {
-      const slotValidCards = [];
-      slot.cards.forEach((cid) => {
-        if (cardsById[cid] && !usedCards.has(cid)) {
-          usedCards.add(cid);
-          slotValidCards.push(cardsById[cid]);
-        }
-      });
-      slotValidCards.forEach((cardObj, cIdx) => {
-        steps.push({
-          type: 'card',
-          cardIdx: cardCursor++,
-          cardTotal: stCards.length,
-          clusterCardIdx: cIdx,
-          clusterCardTotal: slotValidCards.length,
-          card: cardObj,
-          deckTitle: item.title,
-          stageId: stage.id,
-          theoryIdx: idx,
-        });
-      });
-    }
-    if (slot && Array.isArray(slot.tasks)) {
-      slot.tasks.forEach((rawTid) => {
-        const tid = Number(rawTid);
-        if (tasksById[tid] && !usedTasks.has(tid)) {
-          usedTasks.add(tid);
-          steps.push({
-            type: 'ide_task',
-            taskIdx: taskCursor++,
-            taskTotal: stTasks.length,
-            task: tasksById[tid],
-            stageId: stage.id,
-            theoryIdx: idx,
-          });
-        }
-      });
-    }
-  });
-
-  // Fallback: если в профиле появились новые карточки или задачи вне плана, не теряем их
-  const extraCards = [];
-  stCards.forEach((card) => {
-    if (card && card.id && !usedCards.has(card.id)) {
-      usedCards.add(card.id);
-      extraCards.push(card);
-    }
-  });
-  extraCards.forEach((card, cIdx) => {
-    steps.push({
-      type: 'card',
-      cardIdx: cardCursor++,
-      cardTotal: stCards.length,
-      clusterCardIdx: cIdx,
-      clusterCardTotal: extraCards.length,
-      card,
-      stageId: stage.id,
-      theoryIdx: -1,
-    });
-  });
-  stTasks.forEach((task) => {
-    const tid = Number(task && task.id);
-    if (task && !Number.isNaN(tid) && !usedTasks.has(tid)) {
-      usedTasks.add(tid);
-      steps.push({
-        type: 'ide_task',
-        taskIdx: taskCursor++,
-        taskTotal: stTasks.length,
-        task,
-        stageId: stage.id,
-        theoryIdx: -1,
-      });
-    }
-  });
-
-  steps.push({
-    type: 'practice',
-    isProjectDefense: stage.id === 'project_defense',
-    title: stage.id === 'project_defense' ? 'Практика: STAR и защита проектов' : 'Этап завершён',
-  });
-  return steps;
 }
 
 export function getTechLessonResumeStepIdx(stage, ti) {
@@ -558,7 +349,7 @@ export function bindTechInterviewBeadsResize() {
             techInterviewState && techInterviewState.activeMode === 'tech' && techInterviewState.subView === 'lesson';
           const isSkillLesson = Boolean(document.getElementById('radar-dots-necklace'));
           if (isTiLesson || isSkillLesson) {
-            render();
+            requestRender();
           }
         }
       },

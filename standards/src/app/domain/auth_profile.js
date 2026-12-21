@@ -9,20 +9,15 @@ import {
   HR_UNCOMFORTABLE_QUESTIONS,
 } from '../../data/hr_screening_data.js';
 import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
-import { isDeckAllowedInSrsQueue, saveCardsHubPosState } from '../domain/srs.js';
-import {
-  ensureScheduledEventsState,
-  invalidateInterviewSyncIndex,
-  reconcileTechTheoryRevision,
-  updateAuthButtonsUI,
-} from '../domain/tech_interview_srs.js';
-import { renderNav } from '../ui/navigation.js';
-import { render } from '../views/router.js';
-import { PRIVATE_PROFILE_SESSION_KEY } from './constants.js';
-import { runtimeCache } from './runtime_cache.js';
-import { logRuntimeWarning } from './safe_runtime.js';
-import { cardsHubState, mockInterviewState, state, techInterviewState } from './store.js';
-import { runSilentUiRerender } from './sync.js';
+import { hasRegisteredRenderer, requestRenderNav, runSilentUiRerender } from '../core/app_bus.js';
+import { PRIVATE_PROFILE_SESSION_KEY } from '../core/constants.js';
+import { runtimeCache } from '../core/runtime_cache.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { cardsHubState, mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { isDeckAllowedInSrsQueue, saveCardsHubPosState } from './srs.js';
+import { ensureScheduledEventsState } from './tech_interview_lessons.js';
+import { reconcileTechTheoryRevision } from './tech_interview_srs.js';
+import { invalidateInterviewSyncIndex } from './tech_interview_sync.js';
 
 export let _authProfileFetchPromise = null;
 
@@ -152,6 +147,68 @@ export function applyPrivateProfile(profile) {
   }
 }
 
+export function updateAuthButtonsUI() {
+  const isHttp = Boolean(globalThis.location) && (location.protocol === 'http:' || location.protocol === 'https:');
+  const isAuth = !!(runtimeCache.authStatus && runtimeCache.authStatus.authenticated);
+  const label = isAuth ? 'Выйти из сессии' : 'Войти';
+  const sec = document.getElementById('settings-auth-section');
+  if (sec) sec.style.display = isHttp ? '' : 'none';
+  document.querySelectorAll('[data-auth-action="toggle"]').forEach((btn) => {
+    if (!isHttp) {
+      btn.style.display = 'none';
+      return;
+    }
+    const lblEl = btn.querySelector('.auth-btn-label');
+    if (lblEl) {
+      lblEl.textContent = label;
+    } else {
+      btn.textContent = label;
+    }
+  });
+}
+
+export async function handleAuthToggleAction() {
+  if (!globalThis.location || location.protocol === 'file:') return;
+  if (runtimeCache.authStatus && runtimeCache.authStatus.authenticated) {
+    try {
+      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
+    } catch (_) {
+      logRuntimeWarning('domain/auth_profile', _);
+    }
+    try {
+      sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY);
+    } catch (_) {
+      logRuntimeWarning('domain/auth_profile', _);
+    }
+    runtimeCache.appliedPrivateProfileSig = null;
+    runtimeCache.authStatus.authenticated = false;
+    runtimeCache.privateProfileData = null;
+    if (runtimeCache.authStatus.site_lock_enabled) {
+      window.location.href = '/login';
+    } else {
+      window.location.reload();
+    }
+  } else {
+    window.location.href = '/login';
+  }
+}
+
+export function hydrateCachedPrivateProfileSync() {
+  if (!globalThis.sessionStorage) return false;
+  try {
+    const raw = sessionStorage.getItem(PRIVATE_PROFILE_SESSION_KEY);
+    if (!raw) return false;
+    const prof = JSON.parse(raw);
+    if (!prof || typeof prof !== 'object') return false;
+    runtimeCache.appliedPrivateProfileSig = raw;
+    applyPrivateProfile(prof);
+    return true;
+  } catch (err) {
+    logRuntimeWarning('domain/auth_profile', err);
+    return false;
+  }
+}
+
 export async function loadAuthAndPrivateProfile(forceReload) {
   if (!globalThis.location || location.protocol === 'file:' || typeof fetch !== 'function') {
     return runtimeCache.authStatus;
@@ -173,7 +230,7 @@ export async function loadAuthAndPrivateProfile(forceReload) {
         try {
           sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY);
         } catch (_) {
-          logRuntimeWarning('core/sync', _);
+          logRuntimeWarning('domain/auth_profile', _);
         }
       }
       if (
@@ -188,13 +245,13 @@ export async function loadAuthAndPrivateProfile(forceReload) {
           try {
             nextSig = JSON.stringify(profData);
           } catch (_) {
-            logRuntimeWarning('core/sync', _);
+            logRuntimeWarning('domain/auth_profile', _);
           }
           if (nextSig) {
             try {
               sessionStorage.setItem(PRIVATE_PROFILE_SESSION_KEY, nextSig);
             } catch (_) {
-              logRuntimeWarning('core/sync', _);
+              logRuntimeWarning('domain/auth_profile', _);
             }
           }
           const profileChanged = !nextSig || nextSig !== runtimeCache.appliedPrivateProfileSig;
@@ -215,8 +272,8 @@ export async function loadAuthAndPrivateProfile(forceReload) {
                       document.getElementById('ti-active-card'))
                 );
               if (_inEditor) {
-                renderNav();
-              } else if (render) {
+                requestRenderNav();
+              } else if (hasRegisteredRenderer()) {
                 const h = (globalThis.location ? location.hash : '') || '#/';
                 if (
                   h === '#/' ||
@@ -246,7 +303,7 @@ export async function loadAuthAndPrivateProfile(forceReload) {
                 ) {
                   runSilentUiRerender();
                 } else {
-                  renderNav();
+                  requestRenderNav();
                 }
               }
             }

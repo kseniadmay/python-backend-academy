@@ -1,3 +1,4 @@
+import { registerToastHandlers } from '../core/app_bus.js';
 import { SoundFx } from '../core/audio.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -490,3 +491,5 @@ export function getSilkSheetContext() {
 }
 
 export const showTactileToast = showToast;
+
+registerToastHandlers({ showToast, showTactileToast, triggerSparksBurst });

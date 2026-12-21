@@ -1,5 +1,10 @@
-import { renderNav } from '../ui/navigation.js';
-import { render } from '../views/router.js';
+import {
+  hasRegisteredRenderer,
+  registerProgressSyncHooks,
+  requestRender,
+  requestRenderNav,
+  runSilentUiRerender,
+} from './app_bus.js';
 import {
   IDE_DRAFTS_KEY,
   PROGRESS_SYNC_DEVICE_KEY,
@@ -12,8 +17,16 @@ import { flushSaveState, getIdeSolvedMap, localSaveState, writeWindowNameBackup 
 import { restoreSnippetOutputs } from './py_runtime.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
-import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJsonObj } from './state_sanitize.js';
+import {
+  canonicalProgressSignature,
+  mergeIdeDraftMaps,
+  mergeIdeStatusMaps,
+  mergeProgressStates,
+  safeParseJsonObj,
+} from './state_merge.js';
 import { set_state, state } from './store.js';
+
+export { canonicalProgressSignature, runSilentUiRerender };
 
 export let progressSyncTimer = null;
 
@@ -56,77 +69,6 @@ export function progressSyncBundle() {
 
     ideDrafts: safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {},
   };
-}
-
-export function canonicalProgressSignature(val) {
-  const isMainState = val === state;
-  const curRev = runtimeCache.stateRevision || 1;
-  if (
-    isMainState &&
-    runtimeCache.stateCanonSigMemo &&
-    runtimeCache.stateCanonSigMemo.rev === curRev &&
-    runtimeCache.stateCanonSigMemo.ref === val
-  ) {
-    return runtimeCache.stateCanonSigMemo.sig;
-  }
-  const SKIP_KEYS = { updatedAt: true, lastRoute: true };
-  function normalize(node) {
-    if (node === null || node === undefined) return node;
-    if (Array.isArray(node)) return node.map(normalize);
-    if (typeof node === 'object') {
-      const out = {};
-      Object.keys(node)
-        .sort()
-        .forEach((k) => {
-          if (SKIP_KEYS[k]) return;
-          const v = node[k];
-          if (v !== undefined) out[k] = normalize(v);
-        });
-      return out;
-    }
-    return node;
-  }
-  try {
-    const sig = JSON.stringify(normalize(val));
-    if (isMainState) {
-      runtimeCache.stateCanonSigMemo = { rev: curRev, ref: val, sig: sig };
-    }
-    return sig;
-  } catch (_e) {
-    return '';
-  }
-}
-
-export function runSilentUiRerender() {
-  if (typeof render !== 'function') return;
-  const rootEl = document.documentElement;
-  const prevScrollY = globalThis.window && typeof window.scrollY === 'number' ? window.scrollY : 0;
-  try {
-    if (rootEl) rootEl.classList.add('is-silent-rerender');
-  } catch (_e) {
-    logRuntimeWarning('core/sync', _e);
-  }
-  try {
-    render();
-    if (prevScrollY > 0 && globalThis.window && globalThis.window?.scrollTo) {
-      window.scrollTo({ top: prevScrollY, behavior: 'instant' });
-    }
-  } finally {
-    const clearSilent = function () {
-      try {
-        if (rootEl) rootEl.classList.remove('is-silent-rerender');
-      } catch (_e) {
-        logRuntimeWarning('core/sync', _e);
-      }
-    };
-    if (globalThis.requestAnimationFrame) {
-      requestAnimationFrame(function () {
-        requestAnimationFrame(clearSilent);
-      });
-    } else {
-      setTimeout(clearSilent, 32);
-    }
-  }
 }
 
 export function rerenderTiPreservingScroll() {
@@ -188,7 +130,7 @@ export function renderTiTopInstant() {
     logRuntimeWarning('core/sync', _e);
   }
   try {
-    render();
+    requestRender();
     if (globalThis.window && globalThis.window?.scrollTo) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -233,9 +175,9 @@ export function applyProgressSyncUiUpdate() {
       document.getElementById('mock-code-editor')
   );
   if (isActiveStudyScreen) {
-    renderNav();
+    requestRenderNav();
     restoreSnippetOutputs();
-  } else if (render) {
+  } else if (hasRegisteredRenderer()) {
     runSilentUiRerender();
   }
 }
@@ -480,4 +422,4 @@ export function bindWindowProgressSyncTriggers() {
   setTimeout(runProgressSync, 1200);
 }
 
-export { _authProfileFetchPromise, applyPrivateProfile, loadAuthAndPrivateProfile } from './auth_profile.js';
+registerProgressSyncHooks({ scheduleProgressSync, applyProgressSyncUiUpdate });

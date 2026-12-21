@@ -6,21 +6,14 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { pySkillViewState, state } from '../core/store.js';
 import { saveReadingPosition } from '../domain/lesson_engine.js';
+import { getSkillBeadsPlan } from '../domain/note_matching.js';
 import { getMatchingDecksForNote, getMatchingTasksForNote, registerNoteInitialRead } from '../domain/note_srs.js';
-import { applyRemNoteCardRating } from '../domain/srs.js';
-import {
-  ALL_DECKS_COMBINED,
-  ALL_NOTES_COMBINED,
-  awardXp,
-  getSkillBeadsPlan,
-  PY_SKILLS_BY_ID,
-  setSkillMP,
-  triggerTactileHaptic,
-} from '../domain/tracks.js';
+import { applyRemNoteCardRating } from '../domain/srs_thermo.js';
+import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED, PY_SKILLS_BY_ID, setSkillMP } from '../domain/tracks.js';
+import { awardXp, triggerTactileHaptic } from '../domain/tracks_gamification.js';
+import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
 import { render } from '../views/router.js';
-import { updateThermodynamicPills } from '../views/settings_and_search.js';
 import { animateCardFlip, patchPySkillCardInPlace } from './in_place_patches.js';
-
 export function handleSkillFinishNoteClick(e) {
   const pfn = e.target.closest('[data-py-finish-note]');
   if (pfn) {

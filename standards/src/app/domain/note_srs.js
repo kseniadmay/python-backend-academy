@@ -6,10 +6,31 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { addDaysToDateKey, dateIsoKey } from '../core/time_and_streak.js';
-import { computeNoteThermodynamicDelta, hasNoteErrorTrigger } from '../views/settings_and_search.js';
 import { buildNoteRemediationContext } from './note_matching.js';
-import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue } from './srs.js';
-import { ALL_NOTES_COMBINED, awardXp } from './tracks.js';
+import { hasNoteErrorTrigger } from './note_resolvers.js';
+import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue } from './srs_filters.js';
+import { ALL_NOTES_COMBINED } from './tracks.js';
+import { awardXp } from './tracks_gamification.js';
+
+export function computeNoteThermodynamicDelta(noteId, modeOrSuccess) {
+  if (modeOrSuccess === 'reset' || modeOrSuccess === 1) return 0;
+
+  const current = getNoteSrsInfo(noteId);
+  const step = current ? Number(current.step) || 0 : 0;
+  const isEasy = modeOrSuccess === 'easy' || modeOrSuccess === 4;
+  const sched = NOTE_SRS_SCHEDULE !== undefined ? NOTE_SRS_SCHEDULE : [1, 3, 7, 21, 30];
+  const targetStep = isEasy ? Math.min(sched.length - 1, step + 2) : Math.min(sched.length - 1, step + 1);
+  const intervalDays = sched[targetStep] || 3;
+
+  const qFactor = isEasy ? 1.38 : 1.0;
+  const stabilityScore = Math.log(1.0 + Math.max(1.0, intervalDays));
+  const reviewCount = current ? Number(current.reviewCount) || 1 : 1;
+  const maturity = Math.min(1.4, 0.95 + 0.05 * Math.min(6, reviewCount));
+  const k = 4.8;
+  const rawDeg = k * qFactor * stabilityScore * maturity;
+
+  return Math.max(2, Math.round(rawDeg));
+}
 
 export function getNoteSrsInfo(noteId) {
   ensureExtendedState();

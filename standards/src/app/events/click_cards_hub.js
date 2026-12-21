@@ -4,19 +4,17 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
+import { collectDueCardsQueue, getSpacedRepetitionStats, saveCardsHubPosState } from '../domain/srs.js';
 import {
   applyRemNoteCardRating,
-  collectDueCardsQueue,
   computeThermodynamicDegreeDelta,
-  getSpacedRepetitionStats,
   resetCardsHubDeckRescueState,
-  saveCardsHubPosState,
-} from '../domain/srs.js';
-import { ALL_DECKS_COMBINED, awardXp, triggerSrsDegreeToast, triggerTactileHaptic } from '../domain/tracks.js';
+} from '../domain/srs_thermo.js';
+import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
+import { awardXp, triggerSrsDegreeToast, triggerTactileHaptic } from '../domain/tracks_gamification.js';
 import { triggerSparksBurst } from '../ui/effects.js';
 import { render } from '../views/router.js';
 import { animateCardFlip, patchSrsActiveCardInPlace } from './in_place_patches.js';
-
 export function handleCardsHubCardJumpClick(e) {
   // Global Flashcards Hub actions
 

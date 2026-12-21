@@ -1,11 +1,18 @@
 import { escapeHtmlStr } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { isLightThemeActive } from '../core/theme.js';
-import { getMatchingDecksForNote, getMatchingTasksForNote } from '../domain/note_srs.js';
-import { getTaskCanonicalNoteId } from '../domain/practical_srs.js';
-import { ALL_UNITS_COMBINED, getEffectiveSkillTier, getSkillBeadsPlan, PY_SKILLS_BY_ID } from '../domain/tracks.js';
-import { formatTaskRichHTML, highlightPythonTokens } from './code_format.js';
-import { buildCodeEditorWithGutterHTML, buildSocraticDiffHTML, buildTaskSpecDetails } from './zen_ide.js';
+import { getMatchingDecksForNote, getMatchingTasksForNote, getSkillBeadsPlan } from '../domain/note_matching.js';
+import { getTaskCanonicalNoteId } from '../domain/note_resolvers.js';
+import { ALL_UNITS_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
+import { formatTaskRichHTML } from './card_answer_format.js';
+import { highlightPythonTokens } from './code_highlight.js';
+import {
+  buildCanonicalExamplesHTML,
+  buildCodeEditorWithGutterHTML,
+  buildSocraticDiffHTML,
+  buildTaskSpecDetails,
+} from './zen_ide.js';
 
 export function buildZenTerminalDrawerHTML(opts) {
   const runStatus = opts.runStatus || null;
@@ -136,37 +143,6 @@ export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
     </div>`
     )
     .join('');
-}
-
-export function buildCanonicalExamplesHTML(task, descHTML) {
-  if (!task || !Array.isArray(task.examples) || task.examples.length === 0) return '';
-  if (/io-flow-block/i.test(String(descHTML || ''))) return '';
-  const items = task.examples
-    .slice(0, 3)
-    .map((ex) => {
-      const setupStr = String(ex.setup || '').trim();
-      const inStr = String(ex.input !== undefined ? ex.input : ex.in !== undefined ? ex.in : '').trim();
-      const outStr = String(ex.output !== undefined ? ex.output : ex.out !== undefined ? ex.out : '').trim();
-      const noteStr = String(ex.note || '').trim();
-      if (!inStr && !outStr) return '';
-      const inLabel = ex.kind === 'sql' ? 'Запрос' : ex.kind === 'var' ? 'Проверка' : 'Вызов';
-      const outLabel = ex.kind === 'error' ? 'Ошибка' : 'Результат';
-      return `
-      <div class="task-io-item">
-        ${noteStr ? `<div class="task-io-note">${escapeHtmlStr(noteStr)}</div>` : ''}
-        ${setupStr ? `<div class="task-io-line task-io-setup"><span class="task-io-tag">Дано</span><code>${escapeHtmlStr(setupStr)}</code></div>` : ''}
-        ${inStr ? `<div class="task-io-line task-io-in"><span class="task-io-tag">${inLabel}</span><code>${escapeHtmlStr(inStr)}</code></div>` : ''}
-        ${outStr ? `<div class="task-io-line task-io-out"><span class="task-io-tag">${outLabel}</span><code>${escapeHtmlStr(outStr)}</code></div>` : ''}
-      </div>`;
-    })
-    .filter(Boolean)
-    .join('');
-  if (!items) return '';
-  return `
-    <div class="task-io-examples" role="region" aria-label="Примеры входа и выхода">
-      <div class="task-io-header">Примеры входа и выхода</div>
-      <div class="task-io-list">${items}</div>
-    </div>`;
 }
 
 export function buildZenEditorTopbarHTML(opts) {

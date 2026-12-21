@@ -5,26 +5,28 @@ import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
 import { patchTiCardFlipInPlace, rerenderTiPreservingScroll } from '../core/sync.js';
+import { handleAuthToggleAction } from '../domain/auth_profile.js';
+import { getTechLessonSteps, getTechStageCards } from '../domain/tech_interview_helpers.js';
 import {
   ensureEventsModal,
   ensureScheduledEventsState,
+  syncTechLessonProgressOnAdvance,
+} from '../domain/tech_interview_lessons.js';
+import {
+  recordTechTurboSrs,
+  saveTechInterviewState,
+  syncTechTheorySrsFromCardRating,
+} from '../domain/tech_interview_srs.js';
+import {
   getHrOfferSalary,
   getHrOfferSalaryPhrase,
   getHrPitchTemplate,
   getTechInterviewPoolCards,
-  getTechLessonSteps,
-  getTechStageCards,
-  handleAuthToggleAction,
   propagateInterviewKnownToPath,
-  recordTechTurboSrs,
-  saveTechInterviewState,
-  syncTechLessonProgressOnAdvance,
-  syncTechTheorySrsFromCardRating,
-} from '../domain/tech_interview_srs.js';
+} from '../domain/tech_interview_sync.js';
 import { showToast } from '../ui/effects.js';
 import { render } from '../views/router.js';
-import { renderEventsModalHTML } from '../views/tech_interview_view.js';
-
+import { renderEventsModalHTML } from '../views/tech_interview_tasks_view.js';
 export function handleTechInterviewLessonRateClick(e) {
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
   if (tiLessonRateBtn) {

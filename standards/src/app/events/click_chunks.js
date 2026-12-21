@@ -7,27 +7,29 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { lessonMicroState, lessonState, pySkillViewState, set_dashStage, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { getEchelonProgress, getOrderedEchelonIds, resolveEchelonId } from '../domain/echelons.js';
+import {
+  getDefaultActiveEchelonId,
+  getEchelonProgress,
+  getOrderedEchelonIds,
+  resolveEchelonId,
+} from '../domain/echelons.js';
 import { ensurePySkillState, saveLessonDraftState, saveReadingPosition } from '../domain/lesson_engine.js';
 import {
   ALL_NOTES_COMBINED,
   ALL_UNITS_COMBINED,
-  awardXp,
-  getDefaultActiveEchelonId,
   getSkillCompletionBreakdown,
   getSkillMP,
   getTrackForUnit,
   getUnitCompletionSummary,
   PY_SKILLS_BY_ID,
-  todayXp,
 } from '../domain/tracks.js';
+import { awardXp, todayXp } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { getStepChunks, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
-import { getNoteCompletionCta } from '../ui/zen_ide.js';
+import { getNoteCompletionCta } from '../ui/zen_ide_shell.js';
 import { render } from '../views/router.js';
 import { getCurrentBugContextString, openBugReportModal } from '../views/settings_and_search.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-
 export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode Tap-to-Cycle echelon
   const proCycleBtn = e.target.closest('[data-cycle-echelon]');

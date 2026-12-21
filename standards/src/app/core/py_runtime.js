@@ -1,18 +1,7 @@
 import { BRYTHON_PRELUDE } from '../../data/brython_prelude.js';
 import { buildIdeVerificationScript } from '../../data/ide_verifier_prelude.js';
-import {
-  ALGO_MASTERY,
-  ARCH_MASTERY,
-  BACKEND_MASTERY,
-  DB_MASTERY,
-  HR_MASTERY,
-  INFRA_MASTERY,
-  PY_MASTERY,
-  WEB_MASTERY,
-} from '../../data/tracks_bridge.js';
-import { awardXp, fallbackCopyText, PY_SKILLS_BY_ID, TASK_TO_SKILLS_MAP } from '../domain/tracks.js';
-import { renderNav } from '../ui/navigation.js';
-import { getPyodide } from '../views/router.js';
+import { emitAwardXp, emitIdeTasksLoaded, fallbackCopyText, requestRenderNav } from './app_bus.js';
+import { PYODIDE_VERSION } from './constants.js';
 import { runtimeCache, uiSession } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { practiceHubState, state } from './store.js';
@@ -21,6 +10,27 @@ export let pyodidePromise = null;
 
 export function set_pyodidePromise(nextVal) {
   pyodidePromise = nextVal;
+  return pyodidePromise;
+}
+
+export function getPyodide() {
+  if (!pyodidePromise) {
+    set_pyodidePromise(
+      new Promise(function (resolve, reject) {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/pyodide.js';
+        s.onload = function () {
+          window
+            .loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/' })
+            .then(resolve, reject);
+        };
+        s.onerror = function () {
+          reject(new Error('cdn-load-failed'));
+        };
+        document.head.appendChild(s);
+      })
+    );
+  }
   return pyodidePromise;
 }
 
@@ -41,7 +51,7 @@ export function applyLoadedIdeTasks(merged) {
     IDE_TASKS_BY_ID[merged[k].id] = merged[k];
   }
   runtimeCache.ideTasksReady = IDE_TASKS.length > 0;
-  syncIdeTasksToSkills();
+  emitIdeTasksLoaded(IDE_TASKS, IDE_TASKS_BY_ID);
   if (typeof practiceHubState === 'object' && practiceHubState) {
     const savedId =
       typeof state === 'object' && state && state.practiceHubPos && typeof state.practiceHubPos.taskId === 'number'
@@ -53,12 +63,10 @@ export function applyLoadedIdeTasks(merged) {
       practiceHubState.taskId = IDE_TASKS_BY_ID[240] ? 240 : IDE_TASKS[0] ? IDE_TASKS[0].id : 240;
     }
   }
-  if (renderNav) {
-    try {
-      renderNav();
-    } catch (_e) {
-      globalThis.console?.warn?.('[academy]', _e);
-    }
+  try {
+    requestRenderNav();
+  } catch (_e) {
+    globalThis.console?.warn?.('[academy]', _e);
   }
   return IDE_TASKS;
 }
@@ -168,62 +176,6 @@ export function ensureIdeTasksLoaded() {
       });
     });
   return _ideTasksLoadPromise;
-}
-
-export function syncIdeTasksToSkills() {
-  if (IDE_TASKS === undefined || !Array.isArray(IDE_TASKS) || IDE_TASKS.length === 0) return;
-  const skillById = {};
-  const masteryObjects = [
-    HR_MASTERY !== undefined ? HR_MASTERY : null,
-    PY_MASTERY !== undefined ? PY_MASTERY : null,
-    WEB_MASTERY !== undefined ? WEB_MASTERY : null,
-    BACKEND_MASTERY !== undefined ? BACKEND_MASTERY : null,
-    ALGO_MASTERY !== undefined ? ALGO_MASTERY : null,
-    DB_MASTERY !== undefined ? DB_MASTERY : null,
-    ARCH_MASTERY !== undefined ? ARCH_MASTERY : null,
-    INFRA_MASTERY !== undefined ? INFRA_MASTERY : null,
-  ];
-  for (let m = 0; m < masteryObjects.length; m++) {
-    const mo = masteryObjects[m];
-    if (!mo || !Array.isArray(mo.units)) continue;
-    for (let u = 0; u < mo.units.length; u++) {
-      const unit = mo.units[u];
-      if (!unit || !Array.isArray(unit.skills)) continue;
-      for (let s = 0; s < unit.skills.length; s++) {
-        const sk = unit.skills[s];
-        if (sk && sk.id) skillById[sk.id] = sk;
-      }
-    }
-  }
-  if (PY_SKILLS_BY_ID) {
-    Object.keys(PY_SKILLS_BY_ID).forEach(function (k) {
-      if (!skillById[k]) skillById[k] = PY_SKILLS_BY_ID[k];
-    });
-  }
-  for (let i = 0; i < IDE_TASKS.length; i++) {
-    const t = IDE_TASKS[i];
-    if (!t || !t.skillId || t.id === undefined || t.id === null) continue;
-    const sk = skillById[t.skillId];
-    if (!sk) continue;
-    if (!Array.isArray(sk.taskIds)) sk.taskIds = [];
-    if (
-      !sk.taskIds.some(function (id) {
-        return String(id) === String(t.id);
-      })
-    ) {
-      sk.taskIds.push(t.id);
-    }
-    if (TASK_TO_SKILLS_MAP) {
-      if (!Array.isArray(TASK_TO_SKILLS_MAP[t.id])) TASK_TO_SKILLS_MAP[t.id] = [];
-      if (
-        !TASK_TO_SKILLS_MAP[t.id].some(function (item) {
-          return item && item.id === sk.id;
-        })
-      ) {
-        TASK_TO_SKILLS_MAP[t.id].push(sk);
-      }
-    }
-  }
 }
 
 /* ================= PYTHON EXECUTION ENGINE (BRYTHON 3.13 + PYODIDE 0.26.4) ================= */
@@ -563,7 +515,7 @@ export async function runInlineSnippet(btnEl) {
       uiSession.snippetOutputs[codeKeyToCache] = outEl.textContent;
     }
 
-    awardXp(2);
+    emitAwardXp(2);
   } catch (err) {
     outEl.textContent = 'Ошибка: ' + String(err);
 

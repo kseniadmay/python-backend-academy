@@ -1,10 +1,11 @@
-import { render, setTheme } from '../views/router.js';
+import { currentRoute, requestRender } from './app_bus.js';
 import { ICONS, STORE_KEY } from './constants.js';
 import { renderTrustedHtml } from './html.js';
-import { getIdeSolvedMap } from './persistence.js';
+import { getIdeSolvedMap, saveState } from './persistence.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
-import { ensureExtendedState, safeParseJsonObj } from './state_sanitize.js';
+import { safeParseJsonObj } from './state_merge.js';
+import { ensureExtendedState } from './state_sanitize.js';
 import { set_state, state } from './store.js';
 import { bumpStreak } from './time_and_streak.js';
 
@@ -148,9 +149,53 @@ export function bindDesktopProgressResetButton() {
       ensureExtendedState();
       bumpStreak();
       runtimeCache.isResettingProgress = false;
-      render();
+      requestRender();
     }
   });
+}
+
+export function setTheme(mode) {
+  const prevTheme = document.documentElement.getAttribute('data-theme') || null;
+  if (mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    document.documentElement.classList.toggle('theme-light', mode === 'light');
+    document.documentElement.classList.toggle('theme-dark', mode === 'dark');
+    state.theme = mode;
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.classList.remove('theme-light', 'theme-dark');
+    state.theme = null;
+  }
+
+  saveState(state);
+  applyThemeIcon();
+
+  const nextTheme = mode || null;
+  const viewRoot = document.getElementById('view-root');
+  if (prevTheme !== nextTheme && viewRoot && viewRoot.children.length > 0) {
+    const rt = currentRoute();
+    const safeFullRerender =
+      rt === '/' || rt === '/dashboard' || rt === '/path' || rt === '/pro' || rt === '/map' || rt === '/docs';
+    if (safeFullRerender) {
+      const sy = window.scrollY;
+      requestRender();
+      if (sy) window.scrollTo(0, sy);
+    } else {
+      const isLt = isLightThemeActive ? isLightThemeActive() : nextTheme === 'light';
+      document.querySelectorAll('.fc-q-sub').forEach(function (el) {
+        el.style.color = isLt ? '#5b21b6' : '#a7f3d0';
+      });
+      document.querySelectorAll('.fc-divider').forEach(function (el) {
+        el.style.background =
+          'linear-gradient(90deg, transparent, ' +
+          (isLt ? 'rgba(124,58,237,0.38)' : 'rgba(52,211,153,0.45)') +
+          ', transparent)';
+      });
+      document.querySelectorAll('#srs-card-answer.fc-a-mastery').forEach(function (el) {
+        el.style.color = isLt ? '#0f172a' : '#f8fafc';
+      });
+    }
+  }
 }
 
 export function isLightThemeActive() {

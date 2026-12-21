@@ -4,18 +4,15 @@ import { renderTrustedHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
 import { mockInterviewState, pySkillViewState, state } from '../core/store.js';
-import {
-  getHrNoteFinalActionMeta,
-  getHrNotesOrderedList,
-  propagateHrNoteReadToAcademy,
-} from '../domain/tech_interview_srs.js';
-import { ALL_NOTES_COMBINED, awardXp } from '../domain/tracks.js';
+import { getHrNoteFinalActionMeta } from '../domain/tech_interview_lessons.js';
+import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
+import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
 import { getStepDefaultScratchpadCode } from '../ui/zen_ide.js';
-import { syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-
 export async function handleLabScratchpadRunClick(e) {
   const labRunBtn = e.target.closest('[data-run-lab-scratchpad]');
   if (labRunBtn) {

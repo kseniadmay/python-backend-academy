@@ -3,11 +3,28 @@ import { MATRIX_DOMAIN_META } from '../core/constants.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { kmActiveTrack, kmCurrentFilter, kmGroupBy, kmHeatMode, kmSearchQuery, state } from '../core/store.js';
-import { getEchelonProgress, nodeState } from '../domain/echelons.js';
+import { getEchelonProgress, getOrderedEchelons, nodeState } from '../domain/echelons.js';
 import { getNoteSrsInfo } from '../domain/note_srs.js';
-import { getOrderedEchelons, getSkillMP, getTrackForSkill, MASTERY_TRACKS } from '../domain/tracks.js';
-import { getCleanSkillFids } from './python_mastery.js';
-import { getAllTrackSkills } from './skill_matrix.js';
+import { getSkillMP, getTrackForSkill, MASTERY_TRACKS } from '../domain/tracks.js';
+import { getCleanSkillFids } from '../domain/tracks_utils.js';
+
+export function getAllTrackSkills() {
+  const res = [];
+  const seen = new Set();
+  Object.values(MASTERY_TRACKS).forEach((tr) => {
+    (tr.skills || []).forEach((s) => {
+      if (!seen.has(s.id)) {
+        seen.add(s.id);
+        res.push(s);
+      }
+    });
+  });
+  return res;
+}
+
+export function renderDashProgressBarHTML(pct) {
+  return `<div class="dash-progress"><div class="dash-progress__fill${pct <= 0 ? ' is-zero' : ''}" style="width:${pct}%;"></div></div>`;
+}
 
 export function stageProgress() {
   return {

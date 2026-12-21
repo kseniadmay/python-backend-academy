@@ -5,11 +5,11 @@ import { set_unitTestState, state, unitTestState } from '../core/store.js';
 import {
   ALL_UNIT_TESTS_COMBINED,
   ALL_UNITS_COMBINED,
-  cleanUnitTitle,
   getSkillCompletionBreakdown,
   getTrackForUnit,
   getUnitCompletionSummary,
 } from '../domain/tracks.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
 
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {

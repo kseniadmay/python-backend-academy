@@ -1,3 +1,4 @@
+import { emitSparksBurst, registerAwardXp } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
@@ -6,32 +7,7 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { triggerSparksBurst } from '../ui/effects.js';
 import { ALL_DECKS_COMBINED } from './tracks.js';
-
-// Russian pluralization helper (1 день / 2 дня / 5 дней)
-
-export function pluralizeRu(n, one, two, five) {
-  if (Array.isArray(one)) {
-    five = one[2];
-
-    two = one[1];
-
-    one = one[0];
-  }
-
-  const abs = Math.abs(Number(n) || 0) % 100;
-
-  const n1 = abs % 10;
-
-  if (abs > 10 && abs < 20) return five;
-
-  if (n1 > 1 && n1 < 5) return two;
-
-  if (n1 === 1) return one;
-
-  return five;
-}
 
 export function triggerTactileHaptic(ms) {
   if (globalThis.navigator?.vibrate) {
@@ -46,7 +22,7 @@ export function triggerTactileHaptic(ms) {
 export function spawnXpParticle(amount, anchorEl) {
   // Летающая через экран плашка XP удалена: вызываем радиальный разлет искр
   try {
-    triggerSparksBurst(anchorEl, amount);
+    emitSparksBurst(anchorEl, amount);
   } catch (_e) {
     logRuntimeWarning('domain/tracks', _e);
   }
@@ -186,7 +162,7 @@ export function awardXp(amount, anchorEl) {
   playSound('xp');
   if (anchorEl && !anchorEl._skipSparksInAward) {
     try {
-      triggerSparksBurst(anchorEl, amount);
+      emitSparksBurst(anchorEl, amount);
     } catch (_e) {
       logRuntimeWarning('domain/tracks', _e);
     }
@@ -308,3 +284,4 @@ export function buildCPythonMemoryDiagramHTML(activeK, skillId) {
 }
 
 // Register all 7 Mastery Tracks (Python, Web, Backend, Algorithms, Databases, Architecture, Infrastructure)
+registerAwardXp(awardXp);

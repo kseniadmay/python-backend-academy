@@ -1,3 +1,4 @@
+import { requestRender } from '../core/app_bus.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -5,87 +6,32 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { resolveEchelonId } from '../domain/echelons.js';
-import { findOwnerNoteForDeckId } from '../domain/note_srs.js';
+import { getOrderedEchelons, resolveEchelonId } from '../domain/echelons.js';
+import { findOwnerNoteForDeckId } from '../domain/note_matching.js';
+import { getSrsDailyProgressData } from '../domain/srs.js';
+import { syncStage1LessonsToSrs } from '../domain/srs_filters.js';
 import {
   _formatForecastSummary,
   _srsPlural,
   computeRemNoteIntervals,
-  getEffectiveSrsQueueResetAt,
   getNextSrsStream,
-  getSrsDailyProgressData,
   getSrsTomorrowForecast,
   getThermodynamicCooldownData,
-  isDeckAllowedInSrsQueue,
-  syncStage1LessonsToSrs,
-} from '../domain/srs.js';
-import { hasDeckCardAt } from '../domain/track_loader.js';
-import {
-  ALL_DECKS_COMBINED,
-  ALL_NOTES_COMBINED,
-  ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getDeckEchelonId,
-  getEffectiveUnitTier,
-  getOrderedEchelons,
-  PY_SKILLS_BY_ID,
-  pluralizeRu,
-} from '../domain/tracks.js';
+} from '../domain/srs_thermo.js';
+import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED, ALL_UNITS_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getDeckEchelonId, getEffectiveUnitTier } from '../domain/tracks_echelon_meta.js';
+import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
 import {
   buildFlashcardTopFrontHTML,
   buildSrsHeaderBarHTML,
   buildSrsRatingDockHTML,
   getThermodynamicProgressStyle,
 } from '../ui/beads_and_srs_ui.js';
-import { buildActiveRescueScaffoldHTML, formatCardAnswerHTML, formatCardQuestionHTML } from '../ui/code_format.js';
+import { buildActiveRescueScaffoldHTML, formatCardAnswerHTML } from '../ui/card_answer_format.js';
+import { formatCardQuestionHTML } from '../ui/code_format.js';
 import { getDominantHeroCardData, renderNav } from '../ui/navigation.js';
-import { render } from './router.js';
 
 /* ================= GLOBAL FLASHCARDS HUB (#/cards) ================= */
-
-export const _initCardsPos =
-  state && state.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
-
-export const _todayKey = dateIsoKey();
-
-// Проверяем актуальность сохранения: если день сменился, сбрасываем завершённость очереди на сегодня
-
-export const _isSameDay = _initCardsPos.savedDate === _todayKey;
-
-export const _initCardsResetAt = getEffectiveSrsQueueResetAt();
-
-export const _rawDueQueue =
-  _isSameDay &&
-  Array.isArray(_initCardsPos.dueQueue) &&
-  _initCardsPos.dueQueue.length > 0 &&
-  !_initCardsPos.completed &&
-  (Number(_initCardsPos.updatedAt) || 0) >= _initCardsResetAt
-    ? (function () {
-        const seen = new Set();
-        const srsMap = (state && state.cardSrs) || {};
-        return _initCardsPos.dueQueue.filter((item) => {
-          if (!item || typeof item.deckId !== 'string' || typeof item.cardIdx !== 'number') return false;
-          if (!isDeckAllowedInSrsQueue(item.deckId, item.deckId + ':' + item.cardIdx)) return false;
-          if (!hasDeckCardAt(ALL_DECKS_COMBINED[item.deckId], item.cardIdx)) return false;
-          const ck = item.deckId + ':' + item.cardIdx;
-          if (seen.has(ck)) return false;
-          seen.add(ck);
-          const srsEntry = srsMap[ck];
-          if (srsEntry && srsEntry.lastReview === _todayKey) return false;
-          return true;
-        });
-      })()
-    : [];
-
-export const _hasDrainedSavedQueue = Boolean(
-  _isSameDay && Array.isArray(_initCardsPos.dueQueue) && _initCardsPos.dueQueue.length > 0 && _rawDueQueue.length === 0
-);
-
-export const _savedDueQueue = _rawDueQueue;
-
-export const _initReviewedDue = {};
-
-export const _initReviewedCard = {};
 
 function renderSrsTodayFillHTML(widthPct, bg) {
   return `<div class="srs-today-fill" style="width:${widthPct}%;background:${bg};background-size:100cqw 100%;background-position:left top;"></div>`;
@@ -173,7 +119,7 @@ export function viewSrsToday() {
           runtimeCache.srsTodayTasksLoading = false;
           runtimeCache.srsDailyMemo = null;
           renderNav();
-          render();
+          requestRender();
         })
         .catch(() => {
           runtimeCache.srsTodayTasksLoading = false;
@@ -517,18 +463,3 @@ export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
       </div>
     </div>`;
 }
-
-export {
-  _initPracPos,
-  evaluateStarResponse,
-  getActiveMockEchelon,
-  getActiveMockEchelonId,
-  getMockCandidateTasks,
-  resetMockTimer,
-  resetStarPitchTimer,
-  selectPracticeTask,
-  syncActiveEditorDrafts,
-  toggleMockTimer,
-  toggleStarPitchTimer,
-  viewCardsHub,
-} from './cards_hub_modes.js';

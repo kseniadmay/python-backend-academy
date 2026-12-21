@@ -1,3 +1,4 @@
+import { currentRoute, requestRender } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -20,11 +21,11 @@ import {
   setDayCutoffHour,
 } from '../core/time_and_streak.js';
 import { getPracticeDailyLimit } from '../domain/practical_srs.js';
-import { getThermodynamicCooldownData, resetSrsQueueKeepHistory } from '../domain/srs.js';
-import { MASTERY_TRACKS, todayXp } from '../domain/tracks.js';
+import { resetSrsQueueKeepHistory } from '../domain/srs.js';
+import { MASTERY_TRACKS } from '../domain/tracks.js';
+import { todayXp } from '../domain/tracks_gamification.js';
 import { showTactileToast } from '../ui/effects.js';
-import { closeMobileDrawer } from '../ui/navigation.js';
-import { currentRoute, render } from './router.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 
 export function renderQuizModal(unitId, trackKey) {
   unitId = unitId || '1.1';
@@ -48,78 +49,9 @@ export function renderQuizModal(unitId, trackKey) {
   }
 
   if (location.hash === targetHash) {
-    render();
+    requestRender();
   } else {
     location.hash = targetHash;
-  }
-}
-
-// ==================== DRY SINGLE ENGINE: DASHBOARD & SIDEBAR FOCUS ====================
-
-export function formatDurationHuman(totalMins) {
-  const mins = Math.max(1, Math.round(Number(totalMins) || 0));
-  if (mins < 60) return `${mins} мин`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (m === 0) return `${h} ч`;
-  return `${h} ч ${m} мин`;
-}
-
-// 2. Single Source of Truth for Thermodynamic Cooldown Progress (Глобальное здоровье памяти)
-
-// Функция мгновенного обновления термодинамических плашек накала памяти
-export function updateThermodynamicPills() {
-  if (typeof getThermodynamicCooldownData !== 'function') return;
-  const cdData = getThermodynamicCooldownData();
-  ['sidebar', 'drawer'].forEach((pfx) => {
-    const cdLabel = document.getElementById(`${pfx}-cooldown-label`);
-    const cdPill = document.getElementById(`${pfx}-cooldown-pill`);
-    if (cdLabel && cdPill) {
-      const nextClass = cdData.cssClass
-        ? `cooldown-pill sidebar-deck-cell ${cdData.cssClass}`
-        : 'cooldown-pill sidebar-deck-cell';
-      const nextTipHtml =
-        `<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>` +
-        (cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : '');
-      const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
-      if (cdPill.__lastThermoStyleKey !== styleKey) {
-        cdPill.__lastThermoStyleKey = styleKey;
-        cdPill.className = nextClass;
-        cdPill.style.background = cdData.bgGrad;
-        cdPill.style.borderColor = cdData.borderCol;
-        cdPill.style.boxShadow = cdData.shadowGlow;
-        cdPill.style.color = cdData.textCol;
-        cdPill.style.opacity = '1';
-        cdPill.style.cursor = 'default';
-      }
-      if (cdLabel.__lastHtml !== cdData.labelHtml) {
-        cdLabel.__lastHtml = cdData.labelHtml;
-        renderTrustedHtml(cdLabel, cdData.labelHtml);
-      }
-
-      let tipEl = cdPill.querySelector('.glass-hud-tooltip');
-      if (!tipEl) {
-        tipEl = document.createElement('div');
-        tipEl.className = 'glass-hud-tooltip';
-        cdPill.appendChild(tipEl);
-      }
-      if (tipEl.__lastHtml !== nextTipHtml) {
-        tipEl.__lastHtml = nextTipHtml;
-        renderTrustedHtml(tipEl, nextTipHtml);
-      }
-    }
-  });
-
-  // Автоматическая синхронизация текущего уровня прогрева горна за сутки
-  try {
-    ensureExtendedState();
-    const dayVal = todayXp();
-    document.querySelectorAll('.sprint-xp-pill').forEach(function (el) {
-      renderTrustedHtml(el, `🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
-      el.title = `Прогрев горна за сутки: ${dayVal}°C`;
-    });
-  } catch (_e) {
-    logRuntimeWarning('views/settings_and_search', _e);
   }
 }
 
@@ -526,7 +458,7 @@ export function updateCutoffInSettingsModal(h, updateSlider) {
   }
 
   // Update underlying views (Dashboard, Heatmap, etc.)
-  render();
+  requestRender();
 }
 
 export function closeSettingsModal() {
@@ -536,7 +468,7 @@ export function closeSettingsModal() {
 
   if (m) m.remove();
 
-  render();
+  requestRender();
 }
 
 export function openStreakModal() {
@@ -618,26 +550,3 @@ export function openStreakModal() {
     if (e.target === modal) closeModal();
   };
 }
-
-export {
-  advanceToNextSrsNote,
-  computeNoteThermodynamicDelta,
-  findLinkedSkillAndDeckForNote,
-  findOwnerSkillForNoteId,
-  hasNoteErrorTrigger,
-  healNoteSrsFromTaskSuccess,
-  isCardLeechForNote,
-  resolveSrsNoteSessionContext,
-  scrollSrsNoteToTop,
-  syncNoteSrsFromCardRating,
-  syncNoteSrsFromTaskFailure,
-  viewDocsHub,
-} from './note_srs_sync.js';
-export {
-  buildHandoverMarkdown,
-  closeQuickSearchModal,
-  ensureQuickSearchModal,
-  importAndMergeBackupJsonString,
-  openHandoverModal,
-  openQuickSearchModal,
-} from './quick_search_and_handover.js';

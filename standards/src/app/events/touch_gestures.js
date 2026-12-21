@@ -4,8 +4,8 @@
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, pySkillViewState } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
-import { triggerTactileHaptic } from '../domain/tracks.js';
-import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation.js';
+import { triggerTactileHaptic } from '../domain/tracks_gamification.js';
+import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation_chrome.js';
 
 function isCardCurrentlyFlipped(cardEl) {
   return (

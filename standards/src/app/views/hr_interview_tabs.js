@@ -10,22 +10,18 @@ import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { getHrStageFilterKey } from '../domain/tech_interview_helpers.js';
+import { getHrTermPoolCards } from '../domain/tech_interview_lessons.js';
 import {
   getHrOfferSalary,
   getHrOfferSalaryPhrase,
   getHrPitchTemplate,
-  getHrStageFilterKey,
-  getHrTermPoolCards,
   isCardKnownViaPath,
-} from '../domain/tech_interview_srs.js';
+} from '../domain/tech_interview_sync.js';
 import { buildUnifiedMicroStepperHTML } from '../ui/beads_and_srs_ui.js';
 import { formatCardQuestionHTML, formatRichInlineText } from '../ui/code_format.js';
-import {
-  buildHrOfferTaxBreakdownHTML,
-  buildInterviewCardsTopBarHTML,
-  buildMockBeadsBarHTML,
-} from './tech_interview_view.js';
-
+import { buildInterviewCardsTopBarHTML } from './tech_interview_lesson_view.js';
+import { buildHrOfferTaxBreakdownHTML, buildMockBeadsBarHTML } from './tech_interview_tasks_view.js';
 export function renderHrQuestionsTabHTML() {
   mockInterviewState.hrQIndex = mockInterviewState.hrQIndex || 0;
   mockInterviewState.hrQShowIdeal = !!mockInterviewState.hrQShowIdeal;

@@ -1,9 +1,9 @@
 import { escapeHtmlStr } from '../core/html.js';
 import { sanitizeAcademyKey } from '../core/state_sanitize.js';
 import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
+import { formatTechCardRichHTML } from './card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn } from './chunking_decorate.js';
-import { formatRichInlineText, formatTechCardRichHTML } from './code_format.js';
-
+import { formatRichInlineText } from './code_format.js';
 export function normalizeHeadingForCompare(str) {
   return String(str || '')
     .replace(/<\/?(?:br|div|p|li|h[1-6])\b[^>]*>/gi, ' ')

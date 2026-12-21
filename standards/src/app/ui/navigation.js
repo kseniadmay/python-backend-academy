@@ -1,5 +1,7 @@
 import { PY_MASTERY } from '../../data/tracks_bridge.js';
+import { currentRoute, registerNavRenderer } from '../core/app_bus.js';
 import { ICONS, NAV_ITEMS, UNIFIED_NAV_SECTIONS } from '../core/constants.js';
+import { formatDurationHuman } from '../core/date_utils.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
@@ -7,30 +9,42 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, pomoState, state, techInterviewState } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { getEchelonProgress } from '../domain/echelons.js';
-import { getNoteSpacedRepetitionStats, isDeckCompleted } from '../domain/note_srs.js';
+import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
+import { getNoteSpacedRepetitionStats } from '../domain/note_srs.js';
 import { getPracticeSrsStats } from '../domain/practical_srs.js';
-import {
-  collectDueCardsQueue,
-  getSpacedRepetitionStats,
-  getSrsDailyProgressData,
-  getThermodynamicCooldownData,
-} from '../domain/srs.js';
-import { getActiveScheduledEvent, loadTechInterviewState } from '../domain/tech_interview_srs.js';
+import { collectDueCardsQueue, getSpacedRepetitionStats, getSrsDailyProgressData } from '../domain/srs.js';
+import { getThermodynamicCooldownData } from '../domain/srs_thermo.js';
+import { getActiveScheduledEvent } from '../domain/tech_interview_lessons.js';
+import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
 import {
   ALL_PY_SKILLS,
   ALL_UNITS_COMBINED,
-  getOrderedEchelons,
   getSkillMP,
   getTrackForSkill,
+  isDeckCompleted,
   PY_SKILLS_BY_ID,
   skillHasIdeTasks,
-  todayXp,
 } from '../domain/tracks.js';
-import { getCleanSkillFids } from '../views/python_mastery.js';
-import { currentRoute } from '../views/router.js';
-import { formatDurationHuman, updateThermodynamicPills } from '../views/settings_and_search.js';
-import { updateSidebarLevelBadge } from './navigation_chrome.js';
+import { todayXp } from '../domain/tracks_gamification.js';
+import { getCleanSkillFids } from '../domain/tracks_utils.js';
+import { updateThermodynamicPills } from './srs_header_ui.js';
+
+export function updateSidebarLevelBadge() {
+  const badge = document.getElementById('sidebar-level-badge');
+  if (!badge) return;
+  const count = state && Array.isArray(state.mastered) ? state.mastered.length : 0;
+  let level = 'Старт';
+  if (count >= 80) {
+    level = 'Middle';
+  } else if (count >= 50) {
+    level = 'Junior+';
+  } else if (count >= 20) {
+    level = 'Junior 2';
+  } else if (count >= 3) {
+    level = 'Junior 1';
+  }
+  badge.textContent = level;
+}
 
 function resolveHeroFocusSkillAndEchelon() {
   const openGaps = (state.diagnosticGaps || []).filter((sid) => PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100);
@@ -597,10 +611,6 @@ export function renderNav() {
   });
 }
 
-export {
-  closeMobileDrawer,
-  mountAmbientChromeAndSidebarShell,
-  openMobileDrawer,
-  updateSidebarLevelBadge,
-} from './navigation_chrome.js';
 export { buildSevenDayHeatmapHTML, renderSprintRightRail } from './navigation_rail.js';
+
+registerNavRenderer(renderNav);

@@ -4,6 +4,7 @@ import { getIdeSolvedMap, saveState } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { state } from '../core/store.js';
+import { isLightThemeActive } from '../core/theme.js';
 import {
   ALL_ALGO_SKILLS,
   ALL_ARCH_SKILLS,
@@ -14,17 +15,13 @@ import {
   ALL_PY_SKILLS,
   ALL_UNITS_COMBINED,
   ALL_WEB_SKILLS,
-  buildDynamicEchelonMeta,
-  DECK_TO_SKILLS_MAP,
-  getDefaultActiveEchelonId,
   getSkillMP,
   getTrackForUnit,
   getUnitCompletionSummary,
   MASTERY_TRACKS,
   PY_SKILLS_BY_ID,
-  TASK_TO_SKILLS_MAP,
-  UNITS_BY_ID,
 } from './tracks.js';
+import { DECK_TO_SKILLS_MAP, TASK_TO_SKILLS_MAP, UNITS_BY_ID } from './tracks_utils.js';
 
 /* bumpStreak deferred until after UPGRADE_JS multi-source hydration */
 
@@ -509,4 +506,46 @@ export function initStaticUnitEchelonMeta() {
       });
     });
   });
+}
+
+export function buildDynamicEchelonMeta(echId) {
+  const base = ECHELONS_BY_ID[echId] || ECHELONS_BY_ID.start;
+  const idx = ECHELON_ORDER.indexOf(base.id);
+  const tierNum = idx >= 0 ? idx + 1 : 1;
+  const st = ECHELON_STYLE_TOKENS[tierNum] || ECHELON_STYLE_TOKENS[1];
+  const _isLightEch = isLightThemeActive();
+  const _echColor = _isLightEch && tierNum === 1 ? '#6d28d9' : st.color;
+  const _echGrad = _isLightEch && tierNum === 1 ? 'linear-gradient(90deg, #6d28d9, #8b5cf6)' : st.gradient;
+  return {
+    id: base.id,
+    tier: tierNum,
+    icon: base.icon,
+    title: base.title,
+    shortTitle: base.shortTitle,
+    badgeClass: 'echelon-badge--t' + tierNum,
+    pillClass: 'echelon-pill--t' + tierNum,
+    label: base.icon + ' Эшелон ' + tierNum + ' · ' + base.title,
+    shortLabel: base.icon + ' Эшелон ' + tierNum + ' · ' + base.shortTitle,
+    optionLabel: base.icon + ' Эшелон ' + tierNum + ' · ' + base.shortTitle,
+    focus: base.focus,
+    targetLabel: base.targetLabel,
+    desc: base.desc,
+    units: base.units.slice(),
+    color: _echColor,
+    gradient: _echGrad,
+  };
+}
+
+export function getOrderedEchelons() {
+  return ECHELON_ORDER.map((id) => buildDynamicEchelonMeta(id));
+}
+
+export function getDefaultActiveEchelonId() {
+  for (let i = 0; i < ECHELON_ORDER.length; i++) {
+    const ech = ECHELONS_BY_ID[ECHELON_ORDER[i]];
+    if (ech && ech.units.some((uid) => Boolean(UNITS_BY_ID[uid]))) {
+      return ech.id;
+    }
+  }
+  return 'start';
 }

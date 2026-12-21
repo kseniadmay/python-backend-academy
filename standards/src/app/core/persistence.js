@@ -1,12 +1,9 @@
 import {
-  saveLessonDraftState,
-  savePracticeHubPosState,
-  saveReadingPosition,
-  saveUnitTestDraftState,
-} from '../domain/lesson_engine.js';
-import { saveCardsHubPosState } from '../domain/srs.js';
-import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
-import { syncActiveEditorDrafts } from '../views/cards_hub.js';
+  emitApplyProgressSyncUiUpdate,
+  emitScheduleProgressSync,
+  getTechInterviewStateSnapshot,
+  runBeforeSaveHooks,
+} from './app_bus.js';
 import {
   ACADEMY_SCHEMA_VERSION,
   IDE_DRAFTS_KEY,
@@ -15,33 +12,23 @@ import {
   STORE_KEY,
   WIN_NAME_PREFIX,
 } from './constants.js';
+import { dateIsoKeyFromDate } from './date_utils.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from './py_runtime.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import {
-  ensureExtendedState,
+  canonicalProgressSignature,
   mergeIdeDraftMaps,
   mergeIdeStatusMaps,
   mergeProgressStates,
   safeParseJsonObj,
-  sanitizeAcademyState,
-} from './state_sanitize.js';
+} from './state_merge.js';
+import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
 import { set_state, state } from './store.js';
-import { applyProgressSyncUiUpdate, canonicalProgressSignature, scheduleProgressSync } from './sync.js';
-import { dateIsoKey } from './time_and_streak.js';
 
 export function performFullProgressSave(options) {
   const opts = options || {};
-  try {
-    syncActiveEditorDrafts();
-    saveLessonDraftState();
-    saveReadingPosition();
-    saveUnitTestDraftState();
-    saveCardsHubPosState();
-    savePracticeHubPosState();
-  } catch (e) {
-    logRuntimeWarning('core/persistence', e);
-  }
+  runBeforeSaveHooks();
   ensureExtendedState();
   sanitizeAcademyState(state);
   saveState(state);
@@ -54,14 +41,14 @@ export function performFullProgressSave(options) {
         academyState: state,
         ideStatus: getIdeSolvedMap(),
         ideDrafts: safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {},
-        techInterviewState: loadTechInterviewState(),
+        techInterviewState: getTechInterviewStateSnapshot(),
       };
       const jsonStr = JSON.stringify(exportObj, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const datePart = dateIsoKey(new Date());
+      const datePart = dateIsoKeyFromDate(new Date());
       a.download = 'python_backend_academy_backup_' + datePart + '.json';
       document.body.appendChild(a);
       a.click();
@@ -245,7 +232,7 @@ export function restoreFromIndexedDBIfNeeded() {
             }
             if (changed) {
               localSaveState(state);
-              applyProgressSyncUiUpdate();
+              emitApplyProgressSyncUiUpdate();
             }
           } catch (err) {
             logRuntimeWarning('core/persistence', err);
@@ -500,7 +487,7 @@ export function getIdeDraft(taskId, fallback) {
 
 export function saveState(s) {
   localSaveState(s);
-  scheduleProgressSync();
+  emitScheduleProgressSync();
 }
 
 export function localSaveIdeDraft(taskId, codeStr) {
@@ -533,7 +520,7 @@ export function localSaveIdeDraft(taskId, codeStr) {
 
 export function saveIdeDraft(taskId, codeStr) {
   localSaveIdeDraft(taskId, codeStr);
-  scheduleProgressSync();
+  emitScheduleProgressSync();
 }
 
 export function localSetIdeTaskSolved(taskId, codeStr) {
@@ -592,7 +579,7 @@ export function localSetIdeTaskSolved(taskId, codeStr) {
 
 export function setIdeTaskSolved(taskId, codeStr) {
   localSetIdeTaskSolved(taskId, codeStr);
-  scheduleProgressSync();
+  emitScheduleProgressSync();
 }
 
 export function bindCrossTabProgressSync() {
@@ -617,7 +604,7 @@ export function bindCrossTabProgressSync() {
               ? document.activeElement.tagName.toLowerCase()
               : '';
           if (beforeSig !== afterSig && activeTag !== 'textarea' && activeTag !== 'input') {
-            applyProgressSyncUiUpdate();
+            emitApplyProgressSyncUiUpdate();
           }
         }
       } else if (IDE_STATUS_KEYS.includes(e.key)) {
@@ -634,7 +621,7 @@ export function bindCrossTabProgressSync() {
               ? document.activeElement.tagName.toLowerCase()
               : '';
           if (ideChanged && activeTag !== 'textarea' && activeTag !== 'input') {
-            applyProgressSyncUiUpdate();
+            emitApplyProgressSyncUiUpdate();
           }
         }
       } else if (e.key === IDE_DRAFTS_KEY) {
@@ -652,7 +639,7 @@ export function bindCrossTabProgressSync() {
 export function bindCrossTabIdeStorageSync() {
   window.addEventListener('storage', function (e) {
     if (e && (e.key === 'practice-ide-status' || e.key === 'practice-ide-status-backup' || e.key === IDE_DRAFTS_KEY))
-      scheduleProgressSync();
+      emitScheduleProgressSync();
   });
 }
 

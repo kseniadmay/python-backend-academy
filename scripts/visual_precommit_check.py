@@ -615,6 +615,75 @@ def _check_js_logic_ratchet():
 
     _cross_file_sels = sum(1 for _fs in _sel_files.values() if len(_fs) > 1)
 
+    # Strict DAG & Layer Dependency Guard (core -> domain -> ui -> views -> events -> root)
+    _layer_order = {"core": 0, "domain": 1, "ui": 2, "views": 3, "events": 4, "": 5}
+    _pat_imp = _re.compile(r"""(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]""", _re.MULTILINE | _re.DOTALL)
+    _app_rels = sorted(str(_p.relative_to(_app)).replace("\\", "/") for _p in _app.rglob("*.js"))
+    _app_rel_set = set(_app_rels)
+    _adj = _dd(set)
+    _layer_violation_list = []
+
+    def _get_layer(rel_path: str) -> str:
+        parts = rel_path.split("/")
+        return parts[0] if len(parts) > 1 else ""
+
+    for _rel in _app_rels:
+        _src_nc = _re.sub(r"(?m)/\*[\s\S]*?\*/|//[^\n]*$", "", (_app / _rel).read_text("utf-8"))
+        _src_dir = os.path.dirname(_rel)
+        _sl = _get_layer(_rel)
+        _so = _layer_order.get(_sl, 99)
+        for _im in _pat_imp.finditer(_src_nc):
+            _spec = _im.group(1)
+            if not _spec.startswith("."):
+                continue
+            _dst = os.path.normpath(os.path.join(_src_dir, _spec)).replace("\\", "/")
+            if not _dst.endswith(".js"):
+                _dst += ".js"
+            if _dst not in _app_rel_set:
+                continue
+            _adj[_rel].add(_dst)
+            _dl = _get_layer(_dst)
+            _do = _layer_order.get(_dl, 99)
+            if _dl != _sl and _so < _do:
+                _layer_violation_list.append(f"{_rel} -> {_dst} ({_sl}->{_dl})")
+
+    _tarjan_idx = [0]
+    _tarjan_stack = []
+    _tarjan_on_stack = set()
+    _tarjan_indices = {}
+    _tarjan_lowlink = {}
+    _cyclic_sccs = []
+
+    def _tarjan_sc(v: str) -> None:
+        _tarjan_indices[v] = _tarjan_idx[0]
+        _tarjan_lowlink[v] = _tarjan_idx[0]
+        _tarjan_idx[0] += 1
+        _tarjan_stack.append(v)
+        _tarjan_on_stack.add(v)
+        for w in _adj[v]:
+            if w not in _tarjan_indices:
+                _tarjan_sc(w)
+                _tarjan_lowlink[v] = min(_tarjan_lowlink[v], _tarjan_lowlink[w])
+            elif w in _tarjan_on_stack:
+                _tarjan_lowlink[v] = min(_tarjan_lowlink[v], _tarjan_indices[w])
+        if _tarjan_lowlink[v] == _tarjan_indices[v]:
+            comp = []
+            while True:
+                w = _tarjan_stack.pop()
+                _tarjan_on_stack.remove(w)
+                comp.append(w)
+                if w == v:
+                    break
+            if len(comp) > 1 or v in _adj[v]:
+                _cyclic_sccs.append(sorted(comp))
+
+    for _rel in _app_rels:
+        if _rel not in _tarjan_indices:
+            _tarjan_sc(_rel)
+
+    _layer_violations = len(_layer_violation_list)
+    _dag_cycles = len(_cyclic_sccs)
+
     assert _dup <= 0, f"JS ratchet: duplicate function decls = {_dup} (max 0)"
     assert _dup_class == 0, f"HTML template ratchet: duplicate class= on single tag = {_dup_class} (max 0)"
     assert _typeof_fn == 0, f"JS ratchet: typeof === 'function' guards = {_typeof_fn} (max 0)"
@@ -630,6 +699,8 @@ def _check_js_logic_ratchet():
     assert _max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)"
     assert _v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)"
     assert _machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)"
+    assert _layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)"
+    assert _dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)"
     assert _broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)"
     assert _raw_rgba == 0, f"CSS token ratchet: raw rgba(R,G,B,A) outside tokens = {_raw_rgba} (max 0)"
     assert _raw_hex == 0, f"CSS token ratchet: raw #hex outside tokens = {_raw_hex} (max 0)"
@@ -639,6 +710,7 @@ def _check_js_logic_ratchet():
     assert len(_width_media) <= 4, f"CSS breakpoint ratchet: unique width @media = {len(_width_media)} ({sorted(_width_media)}, max 4)"
     print(
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
+        f"dag_cycles={_dag_cycles}/0, layer_violations={_layer_violations}/0, "
         f"max_fn_loc={_max_fn_loc}/150, max_file_loc={_max_file_loc}/700, "
         f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, "
         f"win={_window_assigns}/15, var={_var_decls}/0, "

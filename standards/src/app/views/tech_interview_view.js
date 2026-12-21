@@ -1,122 +1,16 @@
-import { TECH_INTERVIEW_STAGES, TECH_STAGE_LESSON_PLAN } from '../../data/tech_interview_data.js';
-import { ROUTE_ICONS, TI_TURBO_SRS_MS } from '../core/constants.js';
+import { TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { techInterviewState } from '../core/store.js';
+import { formatTiTurboInterval, getTechLessonSteps } from '../domain/tech_interview_helpers.js';
 import {
-  collectTechTurboSrsDue,
-  getTechLessonSteps,
   hasTechTheoryErrorTrigger,
   isTechTurboSrsLocked,
   loadTechInterviewState,
   resolveTiTurboItemType,
 } from '../domain/tech_interview_srs.js';
-import { pluralizeRu } from '../domain/tracks.js';
-
-export function formatTiTurboInterval(ms) {
-  const m = Math.round(ms / 60000);
-  if (m < 60) return `${Math.max(1, m)} мин`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h} ч`;
-  const d = Math.round(h / 24);
-  return `${d} дн.`;
-}
-
-export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallbackTheoryIdx) {
-  const stages = Array.isArray(TECH_INTERVIEW_STAGES) ? TECH_INTERVIEW_STAGES : [];
-  if (fallbackStageId && typeof fallbackTheoryIdx === 'number' && fallbackTheoryIdx >= 0) {
-    const fbStage = stages.find((s) => s && s.id === fallbackStageId);
-    if (fbStage && Array.isArray(fbStage.cheatsheet) && fbStage.cheatsheet[fallbackTheoryIdx]) {
-      return {
-        stageId: fbStage.id,
-        theoryIdx: fallbackTheoryIdx,
-        theoryKey: `theory:${fbStage.id}:${fallbackTheoryIdx}`,
-      };
-    }
-  }
-  const planMap = TECH_STAGE_LESSON_PLAN ? TECH_STAGE_LESSON_PLAN : {};
-  if (itemType === 'card' && itemId) {
-    const cid = String(itemId);
-    for (let i = 0; i < stages.length; i++) {
-      const st = stages[i];
-      const plan = Array.isArray(planMap[st.id]) ? planMap[st.id] : [];
-      for (let idx = 0; idx < plan.length; idx++) {
-        const slot = plan[idx];
-        if (slot && Array.isArray(slot.cards) && slot.cards.includes(cid)) {
-          if (Array.isArray(st.cheatsheet) && st.cheatsheet[idx]) {
-            return { stageId: st.id, theoryIdx: idx, theoryKey: `theory:${st.id}:${idx}` };
-          }
-        }
-      }
-    }
-  }
-  if (itemType === 'task' && itemId !== null && typeof itemId !== 'undefined' && itemId !== '') {
-    const tid = Number(itemId);
-    if (!Number.isNaN(tid)) {
-      for (let i = 0; i < stages.length; i++) {
-        const st = stages[i];
-        const plan = Array.isArray(planMap[st.id]) ? planMap[st.id] : [];
-        for (let idx = 0; idx < plan.length; idx++) {
-          const slot = plan[idx];
-          if (slot && Array.isArray(slot.tasks) && slot.tasks.some((x) => Number(x) === tid)) {
-            if (Array.isArray(st.cheatsheet) && st.cheatsheet[idx]) {
-              return { stageId: st.id, theoryIdx: idx, theoryKey: `theory:${st.id}:${idx}` };
-            }
-          }
-        }
-      }
-    }
-  }
-  return null;
-}
-
-export function resolveTechTheorySrsReview(tiState, theoryKey, action) {
-  if (!tiState || !theoryKey) return null;
-  tiState.srs = tiState.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
-  const prev = tiState.srs[theoryKey] || {};
-  const now = Date.now();
-  if (action === 'done') {
-    tiState.srs[theoryKey] = {
-      grade: 'good',
-      reps: (Number(prev.reps) || 0) + 1,
-      lapses: Number(prev.lapses) || 0,
-      intervalMs: 0,
-      nextDue: 0,
-      failedCards: [],
-      partialCards: [],
-      failedTasks: [],
-      pressure: 0,
-      errorTriggered: false,
-      updatedAt: now,
-    };
-    return tiState.srs[theoryKey];
-  }
-  tiState.srs[theoryKey] = {
-    grade: 'again',
-    reps: 0,
-    lapses: (Number(prev.lapses) || 0) + 1,
-    intervalMs: TI_TURBO_SRS_MS.min10,
-    nextDue: now + TI_TURBO_SRS_MS.min10,
-    failedCards: Array.isArray(prev.failedCards) ? prev.failedCards.slice() : [],
-    partialCards: Array.isArray(prev.partialCards) ? prev.partialCards.slice() : [],
-    failedTasks: Array.isArray(prev.failedTasks) ? prev.failedTasks.slice() : [],
-    pressure: Math.max(1.0, Number(prev.pressure) || 1.0),
-    errorTriggered: true,
-    updatedAt: now,
-  };
-  return tiState.srs[theoryKey];
-}
-
-export function buildTechTheoryErrorReasonText(entry) {
-  if (!entry || typeof entry !== 'object') return 'Разбор ошибок';
-  const fc =
-    (Array.isArray(entry.failedCards) ? entry.failedCards.length : 0) +
-    (Array.isArray(entry.partialCards) ? entry.partialCards.length : 0);
-  const ft = Array.isArray(entry.failedTasks) ? entry.failedTasks.length : 0;
-  const parts = [];
-  if (fc > 0) parts.push(`карточек: ${fc}`);
-  if (ft > 0) parts.push(`задач: ${ft}`);
-  return parts.length ? `Разбор ошибок · ${parts.join(', ')}` : 'Разбор ошибок';
-}
+import { collectTechTurboSrsDue } from '../domain/tech_interview_sync.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 
 export function buildTechTheoryReviewDockHTML(theoryKey) {
   return `
@@ -468,36 +362,3 @@ export function renderTechInterviewSrsHTML() {
     </div>
   `;
 }
-
-export {
-  buildInterviewCardsTopBarHTML,
-  renderTechInterviewCardsHTML,
-  renderTechInterviewLessonHTML,
-} from './tech_interview_lesson_view.js';
-export {
-  buildMockEventEditorHTML,
-  buildMockProPathHTML,
-  buildMockSlimHeaderHTML,
-  buildRouteChaptersHTML,
-  buildRouteEventLinkHTML,
-  buildRouteStepIconHTML,
-  buildRouteSubtreeHTML,
-  buildRouteUnitMetaText,
-  buildSpectralProgressBarHTML,
-  formatDatetimeLocal,
-  renderScreeningBannerHTML,
-  renderScreeningModeSwitcherHTML,
-  renderTechInterviewPathHTML,
-  splitTechStageHeading,
-} from './tech_interview_path_view.js';
-export {
-  buildHrOfferTaxBreakdownHTML,
-  buildMockBeadsBarHTML,
-  buildTechIdeTaskSplitHTML,
-  buildTiBudgetNudgeHTML,
-  formatTiTimerClock,
-  renderEventsModalHTML,
-  renderTechInterviewRoomHTML,
-  renderTechInterviewTasksHTML,
-  renderUnifiedStarSplitHTML,
-} from './tech_interview_tasks_view.js';

@@ -2,57 +2,77 @@ import { CANONICAL_NOTE_DECKS_MAP, CANONICAL_NOTE_TASKS_MAP } from '../../data/c
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { ensureExtendedState } from '../core/state_sanitize.js';
 import { pySkillViewState, state } from '../core/store.js';
-import { _resolveCardObjectByKey } from '../ui/code_format.js';
-import { _resolveTaskObjectById, selectBestNoteStepForCard, selectBestNoteStepForTask } from '../ui/zen_ide.js';
-import { getCleanSkillFids, getCleanSkillTids } from '../views/python_mastery.js';
-import { findLinkedSkillAndDeckForNote, isCardLeechForNote } from '../views/settings_and_search.js';
-import { getDeckCardCount } from './track_loader.js';
+import {
+  _resolveCardObjectByKey,
+  _resolveTaskObjectById,
+  findLinkedSkillAndDeckForNote,
+  isCardLeechForNote,
+  selectBestNoteStepForCard,
+  selectBestNoteStepForTask,
+} from './note_resolvers.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
   ALL_UNITS_COMBINED,
-  getSkillBeadsPlan,
+  getCleanSkillTids,
+  isDeckCompleted,
   PY_SKILLS_BY_ID,
   skillHasIdeTasks,
 } from './tracks.js';
+import { getCleanSkillFids } from './tracks_utils.js';
 
-// =========================================================================
+export { isDeckCompleted };
 
-// CANONICAL_NOTE_DECKS_MAP: Эталонное семантическое связывание конспектов и колод
+export function getSkillBeadsPlan(sk) {
+  if (!sk) return [];
+  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((k) => typeof k === 'string' && k) : [];
+  const fIds = getCleanSkillFids(sk);
+  const tIds = getCleanSkillTids(sk);
+  const usedFids = new Set();
+  const usedTids = new Set();
 
-// =========================================================================
-
-export function isDeckCompleted(fid) {
-  if (!fid || typeof fid !== 'string') return false;
-  const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
-  if (rpc && Object.prototype.hasOwnProperty.call(rpc.decksDone, fid)) {
-    return rpc.decksDone[fid];
-  }
-  ensureExtendedState();
-  let res = false;
-  if (state && Array.isArray(state.reviewedDecks) && state.reviewedDecks.includes(fid)) {
-    res = true;
-  } else if (ALL_DECKS_COMBINED[fid]) {
-    const totalCards = getDeckCardCount(ALL_DECKS_COMBINED[fid]);
-    if (totalCards > 0) {
-      let allRated = true;
-      for (let idx = 0; idx < totalCards; idx++) {
-        const ck = fid + ':' + idx;
-        const rated =
-          Number(state && state.cardRatings && state.cardRatings[ck]) > 0 ||
-          Boolean(state && state.cardSrs && state.cardSrs[ck]);
-        if (!rated) {
-          allRated = false;
-          break;
-        }
+  const plan = kIds.map((kId, idx) => {
+    const rawDecks = getMatchingDecksForNote(kId, sk);
+    const deckIds = [];
+    rawDecks.forEach((fid) => {
+      if (typeof fid === 'string' && fIds.includes(fid) && !usedFids.has(fid)) {
+        usedFids.add(fid);
+        deckIds.push(fid);
       }
-      if (allRated) res = true;
-    }
+    });
+
+    const rawTasks = getMatchingTasksForNote(kId, sk);
+    const taskIds = [];
+    rawTasks.forEach((tid) => {
+      const key = String(tid);
+      if (tIds.some((t) => String(t) === key) && !usedTids.has(key)) {
+        usedTids.add(key);
+        taskIds.push(tid);
+      }
+    });
+
+    return { kId, idx, deckIds, taskIds };
+  });
+
+  if (plan.length > 0) {
+    const lastCluster = plan[plan.length - 1];
+    fIds.forEach((fid) => {
+      if (!usedFids.has(fid)) {
+        usedFids.add(fid);
+        lastCluster.deckIds.push(fid);
+      }
+    });
+    tIds.forEach((tid) => {
+      const key = String(tid);
+      if (!usedTids.has(key)) {
+        usedTids.add(key);
+        lastCluster.taskIds.push(tid);
+      }
+    });
   }
-  if (rpc) rpc.decksDone[fid] = res;
-  return res;
+
+  return plan;
 }
 
 export function getMatchingDecksForNote(kId, sk) {

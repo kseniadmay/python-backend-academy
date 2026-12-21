@@ -6,8 +6,10 @@ import { resolveEchelonId } from '../domain/echelons.js';
 import { ensurePySkillState, savePracticeHubPosState, saveReadingPosition } from '../domain/lesson_engine.js';
 import { findOwnerNoteForTask, getMatchingTasksForNote } from '../domain/note_srs.js';
 import { collectDuePracticeTasksQueue } from '../domain/practical_srs.js';
-import { getSrsDailyProgressData, getThermodynamicCooldownData, isCardRescuePrimed } from '../domain/srs.js';
-import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED, getTaskEchelonId, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getSrsDailyProgressData } from '../domain/srs.js';
+import { getThermodynamicCooldownData, isCardRescuePrimed } from '../domain/srs_thermo.js';
+import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getTaskEchelonId } from '../domain/tracks_echelon_meta.js';
 import {
   buildDockQuantaRowHTML,
   buildFlashcardTopFrontHTML,
@@ -16,18 +18,14 @@ import {
   getSrsDueSprintWindow,
   getThermodynamicProgressStyle,
 } from '../ui/beads_and_srs_ui.js';
+import { buildActiveRescueScaffoldHTML, formatCardAnswerHTML } from '../ui/card_answer_format.js';
 import { getStepChunks } from '../ui/chunking.js';
-import {
-  buildActiveRescueScaffoldHTML,
-  formatCardAnswerHTML,
-  formatCardQuestionHTML,
-  formatRichInlineText,
-} from '../ui/code_format.js';
+import { formatCardQuestionHTML, formatRichInlineText } from '../ui/code_format.js';
 import { renderNav } from '../ui/navigation.js';
-import { _loadPracticeReviewTaskAt, getNoteCompletionCta } from '../ui/zen_ide.js';
+import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
+import { getNoteCompletionCta } from '../ui/zen_ide_shell.js';
 import { buildFlashcardTopBackHTML } from '../views/cards_hub.js';
 import { render } from '../views/router.js';
-
 // Точечный патчинг DOM на месте (Zero-Jitter & Mobile INP Guard)
 
 export function transitionSrsActionDock(willBeFlipped) {

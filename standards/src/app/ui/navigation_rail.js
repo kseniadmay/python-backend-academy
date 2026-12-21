@@ -3,8 +3,15 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey, getEffectiveDate } from '../core/time_and_streak.js';
-import { getEchelonMeta, getEchelonUnitsAndChapters, isUnitCompleted, resolveEchelonId } from '../domain/echelons.js';
-import { ALL_UNITS_COMBINED, cleanUnitTitle, getDefaultActiveEchelonId, getSkillMP } from '../domain/tracks.js';
+import {
+  getDefaultActiveEchelonId,
+  getEchelonMeta,
+  getEchelonUnitsAndChapters,
+  isUnitCompleted,
+  resolveEchelonId,
+} from '../domain/echelons.js';
+import { ALL_UNITS_COMBINED, getSkillMP } from '../domain/tracks.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
 
 function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
   const curEchNum =

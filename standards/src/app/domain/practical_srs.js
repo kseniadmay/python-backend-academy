@@ -6,17 +6,13 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { practiceReviewState, state } from '../core/store.js';
 import { addDaysToIsoKey, dateIsoKey } from '../core/time_and_streak.js';
-import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask } from '../ui/zen_ide.js';
-import { healNoteSrsFromTaskSuccess, syncNoteSrsFromTaskFailure } from '../views/settings_and_search.js';
-import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue, syncStage1LessonsToSrs } from './srs.js';
-import {
-  ALL_NOTES_COMBINED,
-  getEffectiveSkillTier,
-  getSkillFreshnessStatus,
-  getTaskInterviewTier,
-  getTrackForSkill,
-  PY_SKILLS_BY_ID,
-} from './tracks.js';
+import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask, getTaskCanonicalNoteId } from './note_resolvers.js';
+import { healNoteSrsFromTaskSuccess, syncNoteSrsFromTaskFailure } from './note_srs_sync.js';
+import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue, syncStage1LessonsToSrs } from './srs_filters.js';
+import { getTrackForSkill } from './tracks.js';
+import { getEffectiveSkillTier, getSkillFreshnessStatus, getTaskInterviewTier } from './tracks_echelon_meta.js';
+
+export { getTaskCanonicalNoteId };
 
 export function getPracticeDailyLimit() {
   ensureExtendedState();
@@ -108,21 +104,6 @@ export function getTaskDomainKey(task) {
   if (top.includes('Python')) return 'py';
   if (top.includes('Инфра')) return 'infra';
   return 'backend';
-}
-
-export function getTaskCanonicalNoteId(task, fallbackKid) {
-  if (task && task.noteId && ALL_NOTES_COMBINED[task.noteId]) {
-    return task.noteId;
-  }
-  if (fallbackKid && ALL_NOTES_COMBINED[fallbackKid]) {
-    return fallbackKid;
-  }
-  if (task && task.skillId && PY_SKILLS_BY_ID[task.skillId]) {
-    const sk = PY_SKILLS_BY_ID[task.skillId];
-    const firstK = (sk.notes && sk.notes[0]) || (sk.kIds && sk.kIds[0]);
-    if (firstK) return firstK;
-  }
-  return '';
 }
 
 function syncTaskOutcomeWithNotes(taskId, outcome, meta) {

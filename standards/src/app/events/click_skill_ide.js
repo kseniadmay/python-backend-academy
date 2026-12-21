@@ -1,4 +1,5 @@
 import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { currentRoute } from '../core/app_bus.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
@@ -7,12 +8,12 @@ import { bossViewState, practiceHubState, practiceReviewState, pySkillViewState,
 import { savePracticeHubPosState, saveReadingPosition } from '../domain/lesson_engine.js';
 import { registerNoteInitialRead } from '../domain/note_srs.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
-import { awardXp, getTrackForSkill, MASTERY_TRACKS, setSkillMP } from '../domain/tracks.js';
+import { getTrackForSkill, MASTERY_TRACKS, setSkillMP } from '../domain/tracks.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { renderNav } from '../ui/navigation.js';
-import { syncActiveEditorDrafts } from '../views/cards_hub.js';
-import { currentRoute, render } from '../views/router.js';
+import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
+import { render } from '../views/router.js';
 import { advancePracticeHubNextTask, advancePySkillFromTask } from './in_place_patches.js';
-
 export function handleSkillPracticeTaskSelectClick(e) {
   // Skill Code Practice Mobile Tab switcher
 

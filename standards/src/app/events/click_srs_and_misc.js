@@ -6,19 +6,13 @@ import { mapViewState, practiceHubState, state } from '../core/store.js';
 import { resolveEchelonId } from '../domain/echelons.js';
 import { savePracticeHubPosState } from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
-import {
-  ALL_UNITS_COMBINED,
-  awardXp,
-  getSkillMP,
-  getTaskEchelonId,
-  getTrackForUnit,
-  PY_SKILLS_BY_ID,
-} from '../domain/tracks.js';
+import { ALL_UNITS_COMBINED, getSkillMP, getTrackForUnit, PY_SKILLS_BY_ID } from '../domain/tracks.js';
+import { getTaskEchelonId } from '../domain/tracks_echelon_meta.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
-import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
-
 export async function handlePracticeHintAndResetClick(e) {
   // 401-Task Practice Hub actions
 

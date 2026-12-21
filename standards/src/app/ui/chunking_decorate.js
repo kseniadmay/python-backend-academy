@@ -1,3 +1,4 @@
+import { _decodeCodeHtmlEntities } from './card_answer_format.js';
 import {
   _pluralRu,
   extractConsoleOutputs,
@@ -5,8 +6,7 @@ import {
   parseCodeSpotlightSteps,
   renderConsoleOutputHtml,
 } from './chunking_code_blocks.js';
-import { _decodeCodeHtmlEntities, detectCodeLang, highlightSyntax } from './code_format.js';
-
+import { detectCodeLang, highlightSyntax } from './code_format.js';
 export function _escapeSpotAttr(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')

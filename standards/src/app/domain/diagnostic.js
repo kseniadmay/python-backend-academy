@@ -1,9 +1,9 @@
 import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/curriculum_core.js';
+import { requestRender } from '../core/app_bus.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { diagState, set_diagState, state } from '../core/store.js';
-import { render } from '../views/router.js';
 import { toggleMastered } from './echelons.js';
 import { getSkillMP, PY_SKILLS_BY_ID, setSkillMP } from './tracks.js';
 
@@ -155,7 +155,7 @@ export function saveDiagDraftState() {
 
 export function startDiag() {
   set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
-  render();
+  requestRender();
   saveDiagDraftState();
 }
 
@@ -165,7 +165,7 @@ export function selectDiagAnswer(i) {
   arr[diagState.idx] = i;
   diagState.selectedOption = i;
   saveDiagDraftState();
-  render();
+  requestRender();
 }
 
 export function confirmDiagAnswer() {
@@ -190,7 +190,7 @@ export function confirmDiagAnswer() {
     }
   diagState.revealed = true;
   saveDiagDraftState();
-  render();
+  requestRender();
 }
 
 export function prevDiagQuestion() {
@@ -198,7 +198,7 @@ export function prevDiagQuestion() {
   diagState.idx--;
   diagState.revealed = false;
   saveDiagDraftState();
-  render();
+  requestRender();
 }
 
 export function goAdvancedDiag() {
@@ -206,14 +206,14 @@ export function goAdvancedDiag() {
     diagState.stage = 'advanced';
     diagState.idx = 0;
     diagState.revealed = false;
-    render();
+    requestRender();
   }
   saveDiagDraftState();
 }
 
 export function restartDiag() {
   set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
-  render();
+  requestRender();
   saveDiagDraftState();
 }
 
@@ -231,7 +231,7 @@ export function nextDiagQuestion() {
     toggleMastered('diag', true);
   }
   saveDiagDraftState();
-  render();
+  requestRender();
 }
 
 export function skipAdvancedDiag() {
@@ -240,5 +240,5 @@ export function skipAdvancedDiag() {
   diagState.stage = 'results';
   toggleMastered('diag', true);
   saveDiagDraftState();
-  render();
+  requestRender();
 }

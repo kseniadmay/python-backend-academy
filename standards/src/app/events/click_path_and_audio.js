@@ -5,25 +5,20 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { boostNoteCardsIntoSrsQueue } from '../domain/note_resolvers.js';
 import { collectDuePracticeTasksQueue, recordTaskSrsReview, setPracticeDailyLimit } from '../domain/practical_srs.js';
-import { awardXp, pluralizeRu, triggerSrsDegreeToast } from '../domain/tracks.js';
+import { awardXp, triggerSrsDegreeToast } from '../domain/tracks_gamification.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 import { showToast, triggerSparksBurst } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { closeSilkSheet, handleSilkActionClick, openChapterSheet, openSilkSheet } from '../ui/silk_sheet.js';
-import {
-  _loadPracticeReviewTaskAt,
-  boostNoteCardsIntoSrsQueue,
-  closeIdeNoteModal,
-  openIdeNoteModal,
-  openTechCheatModal,
-} from '../ui/zen_ide.js';
+import { _loadPracticeReviewTaskAt, closeIdeNoteModal, openIdeNoteModal, openTechCheatModal } from '../ui/zen_ide.js';
 import { render } from '../views/router.js';
 import {
   advancePracticeHubNextTask,
   advancePracticeReviewNextTask,
   advancePySkillFromTask,
 } from './in_place_patches.js';
-
 export function handlePathChapterAndNodeClick(e) {
   const chapItem = e.target.closest('.path-chap-menu-item');
   if (chapItem) {

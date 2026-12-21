@@ -9,51 +9,25 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, techInterviewState } from '../core/store.js';
 import { runSilentUiRerender } from '../core/sync.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { buildTiBudgetNudgeHTML, formatTiTimerClock, isTechIdeTaskSolved } from '../domain/tech_interview_helpers.js';
 import {
   ensureScheduledEventsState,
   ensureTechTaskTimerTicker,
   getAllTechInterviewTasksMeta,
   getFilteredTechInterviewTasks,
   getOrCreateTechTaskTimer,
-  isTechIdeTaskSolved,
-  loadTechInterviewState,
-} from '../domain/tech_interview_srs.js';
+} from '../domain/tech_interview_lessons.js';
+import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
 import { buildThermoProgressTrackHTML, getThermodynamicProgressStyle } from '../ui/beads_and_srs_ui.js';
 import { formatRichInlineText } from '../ui/code_format.js';
+import { buildCanonicalExamplesHTML } from '../ui/zen_ide.js';
 import {
-  buildCanonicalExamplesHTML,
   buildCanonicalIdeSplitHTML,
   buildSocraticHintsForTask,
   buildSocraticHintsListHTML,
   buildZenTerminalDrawerHTML,
-} from '../ui/zen_ide.js';
-import { renderTechInterviewCardsHTML, renderTechInterviewLessonHTML } from './tech_interview_lesson_view.js';
-import { renderTechInterviewPathHTML } from './tech_interview_path_view.js';
-import { buildTechTurboSrsGridHTML, renderTechInterviewSrsHTML } from './tech_interview_view.js';
-
-export function formatTiTimerClock(sec) {
-  const s = Math.max(0, Math.floor(Number(sec) || 0));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
-}
-
-export function buildTiBudgetNudgeHTML(taskId, budgetSec, hasHints, hasCheat) {
-  const mins = Math.round((Number(budgetSec) || 900) / 60);
-  return (
-    `<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}">` +
-    `<span>Бюджет времени (${mins} мин) вышел — самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span>` +
-    `<div class="ti-ide-budget-nudge__actions">` +
-    (hasHints
-      ? `<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>`
-      : '') +
-    (hasCheat ? `<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : '') +
-    `<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button>` +
-    `</div>` +
-    `</div>`
-  );
-}
-
+} from '../ui/zen_ide_shell.js';
+import { buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 export function buildTechIdeTaskSplitHTML(opts) {
   const ti = opts.ti || techInterviewState || loadTechInterviewState();
   const task = opts.task;
@@ -308,32 +282,6 @@ export function renderTechInterviewTasksHTML() {
       ${bodyHTML}
     </div>
   `;
-}
-
-export function renderTechInterviewRoomHTML() {
-  const ti = techInterviewState || loadTechInterviewState();
-  const subView =
-    ti.subView === 'lesson' || ti.subView === 'cards' || ti.subView === 'tasks' || ti.subView === 'srs'
-      ? ti.subView
-      : 'path';
-
-  if (subView === 'lesson') {
-    return `<div class="ti-room-shell">${renderTechInterviewLessonHTML()}</div>`;
-  }
-
-  if (subView === 'cards') {
-    return `<div class="ti-room-shell">${renderTechInterviewCardsHTML()}</div>`;
-  }
-
-  if (subView === 'tasks') {
-    return `<div class="ti-room-shell">${renderTechInterviewTasksHTML()}</div>`;
-  }
-
-  if (subView === 'srs') {
-    return `<div class="ti-room-shell">${renderTechInterviewSrsHTML()}</div>`;
-  }
-
-  return `<div class="ti-room-shell">${renderTechInterviewPathHTML()}</div>`;
 }
 
 export function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15, necklaceId = '') {

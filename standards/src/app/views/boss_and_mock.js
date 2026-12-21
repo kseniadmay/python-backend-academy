@@ -5,27 +5,24 @@ import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { bossViewState, mockInterviewState, set_bossViewState, state, techInterviewState } from '../core/store.js';
-import { loadAuthAndPrivateProfile } from '../core/sync.js';
-import { getEchelonMeta, getEchelonProgress, resolveEchelonId } from '../domain/echelons.js';
-import { getHrOverallSprintStats, getTechInterviewStats } from '../domain/tech_interview_srs.js';
-import { getOrderedEchelons, getTaskEchelonId, MASTERY_TRACKS } from '../domain/tracks.js';
-import { formatTaskRichHTML } from '../ui/code_format.js';
+import { loadAuthAndPrivateProfile } from '../domain/auth_profile.js';
+import { getEchelonMeta, getEchelonProgress, getOrderedEchelons, resolveEchelonId } from '../domain/echelons.js';
+import { getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
+import { getTechInterviewStats } from '../domain/tech_interview_sync.js';
+import { MASTERY_TRACKS } from '../domain/tracks.js';
+import { getTaskEchelonId } from '../domain/tracks_echelon_meta.js';
+import { formatTaskRichHTML } from '../ui/card_answer_format.js';
+import { buildCanonicalExamplesHTML, buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import {
-  buildCanonicalExamplesHTML,
   buildCanonicalIdeSplitHTML,
-  buildCodeEditorWithGutterHTML,
   buildSocraticHintsForTask,
   buildSocraticHintsListHTML,
   buildZenTerminalDrawerHTML,
-} from '../ui/zen_ide.js';
-import { getActiveMockEchelonId, getMockCandidateTasks } from './cards_hub.js';
+} from '../ui/zen_ide_shell.js';
+import { getActiveMockEchelonId, getMockCandidateTasks } from './cards_hub_modes.js';
 import { renderHrSprintRoomHTML } from './hr_interview_view.js';
-import {
-  buildMockEventEditorHTML,
-  buildMockSlimHeaderHTML,
-  renderUnifiedStarSplitHTML,
-} from './tech_interview_view.js';
-
+import { buildMockEventEditorHTML, buildMockSlimHeaderHTML } from './tech_interview_path_view.js';
+import { renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
 export function viewModuleBoss(trackKey) {
   const tr = MASTERY_TRACKS[trackKey] || MASTERY_TRACKS.python;
 

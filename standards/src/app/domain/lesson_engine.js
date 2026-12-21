@@ -1,4 +1,5 @@
 import { LESSONS } from '../../data/curriculum_core.js';
+import { registerBeforeSaveHook, requestRender } from '../core/app_bus.js';
 import { getIdeDraft, saveState } from '../core/persistence.js';
 import { getFastPythonRunner, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
@@ -14,8 +15,16 @@ import {
   state,
   unitTestState,
 } from '../core/store.js';
-import { lessonStageSequence, render } from '../views/router.js';
-import { ALL_PY_SKILLS, awardXp, PY_SKILLS_BY_ID, resolveSkillOrUnit, skillHasIdeTasks } from './tracks.js';
+import { ALL_PY_SKILLS, PY_SKILLS_BY_ID, resolveSkillOrUnit, skillHasIdeTasks } from './tracks.js';
+import { awardXp } from './tracks_gamification.js';
+
+export function lessonStageSequence(l) {
+  const seq = ['practice', 'task'];
+  if (l.practice2) seq.push('practice2');
+  if (l.task2) seq.push('task2');
+  if (l.debug) seq.push('debug');
+  return seq;
+}
 
 function initBaseLessonState(id) {
   if (!lessonState || lessonState.lessonId !== id) {
@@ -97,7 +106,7 @@ function evaluateCommandStage(stage) {
   lessonState[stage + 'Status'] = passed ? 'pass' : 'fail';
   lessonState[stage + 'Message'] = message;
   if (passed && stage === 'task') markLessonComplete(lessonState.lessonId);
-  render();
+  requestRender();
 }
 
 export function saveReadingPosition() {
@@ -325,12 +334,17 @@ export function answerLessonCheck(i) {
     }
   lessonState.checkAnswers[lessonState.checkIdx] = i;
   lessonState.checkRevealed = true;
-  render();
+  requestRender();
   if (isCorrect) {
     awardXp(15);
   }
   saveLessonDraftState();
 }
+
+registerBeforeSaveHook(saveLessonDraftState);
+registerBeforeSaveHook(saveReadingPosition);
+registerBeforeSaveHook(saveUnitTestDraftState);
+registerBeforeSaveHook(savePracticeHubPosState);
 
 export function lessonHint(stage) {
   if (lessonState) {
@@ -338,10 +352,15 @@ export function lessonHint(stage) {
     if (ta) lessonState[stage + 'Code'] = ta.value;
     const max = LESSONS[lessonState.lessonId][stage].hints.length - 1;
     lessonState[stage + 'HintLevel'] = Math.min(max, lessonState[stage + 'HintLevel'] + 1);
-    render();
+    requestRender();
   }
   saveLessonDraftState();
 }
+
+registerBeforeSaveHook(saveLessonDraftState);
+registerBeforeSaveHook(saveReadingPosition);
+registerBeforeSaveHook(saveUnitTestDraftState);
+registerBeforeSaveHook(savePracticeHubPosState);
 
 export function advanceLessonStage(next) {
   if (lessonState && lessonState.stage === 'theory' && next === 'check') {
@@ -354,10 +373,15 @@ export function advanceLessonStage(next) {
     } else {
       lessonState.stage = next;
     }
-    render();
+    requestRender();
   }
   saveLessonDraftState();
 }
+
+registerBeforeSaveHook(saveLessonDraftState);
+registerBeforeSaveHook(saveReadingPosition);
+registerBeforeSaveHook(saveUnitTestDraftState);
+registerBeforeSaveHook(savePracticeHubPosState);
 
 // Upgrade verifyLessonStage and verifyCommandStage to use fast Brython/Pyodide runner & award XP & mark complete on last stage
 
@@ -368,7 +392,7 @@ export async function verifyLessonStage(stage) {
   lessonState[stage + 'Status'] = 'running';
   lessonState[stage + 'Output'] = '';
   saveLessonDraftState();
-  render();
+  requestRender();
   const l = LESSONS[lessonState.lessonId];
   const block = l[stage];
   let output = '',
@@ -407,7 +431,7 @@ export async function verifyLessonStage(stage) {
     }
   }
   saveLessonDraftState();
-  render();
+  requestRender();
 }
 
 export function verifyCommandStage(stage) {
@@ -421,3 +445,8 @@ export function verifyCommandStage(stage) {
   }
   saveLessonDraftState();
 }
+
+registerBeforeSaveHook(saveLessonDraftState);
+registerBeforeSaveHook(saveReadingPosition);
+registerBeforeSaveHook(saveUnitTestDraftState);
+registerBeforeSaveHook(savePracticeHubPosState);

@@ -1,11 +1,18 @@
+import { currentRoute } from '../core/app_bus.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { _drawerSavedScrollY, set__drawerSavedScrollY, state } from '../core/store.js';
 import { applyThemeIcon } from '../core/theme.js';
-import { currentRoute } from '../views/router.js';
-import { buildUnifiedSidebarFootHTML, renderDominantHeroCard, renderUnifiedNavLinks } from './navigation.js';
+import {
+  buildUnifiedSidebarFootHTML,
+  renderDominantHeroCard,
+  renderUnifiedNavLinks,
+  updateSidebarLevelBadge,
+} from './navigation.js';
+
+export { updateSidebarLevelBadge };
 
 export function openMobileDrawer() {
   const existing = document.getElementById('mobile-drawer-modal');
@@ -165,23 +172,6 @@ export function closeMobileDrawer(immediate) {
 }
 
 /* ================= SIDEBAR LEVEL BADGE & QUICK SEARCH ================= */
-
-export function updateSidebarLevelBadge() {
-  const badge = document.getElementById('sidebar-level-badge');
-  if (!badge) return;
-  const count = state && Array.isArray(state.mastered) ? state.mastered.length : 0;
-  let level = 'Старт';
-  if (count >= 80) {
-    level = 'Middle';
-  } else if (count >= 50) {
-    level = 'Junior+';
-  } else if (count >= 20) {
-    level = 'Junior 2';
-  } else if (count >= 3) {
-    level = 'Junior 1';
-  }
-  badge.textContent = level;
-}
 
 export function mountAmbientChromeAndSidebarShell() {
   // Inject Ambient Background Orbs (.ambient-orb--burgundy & .ambient-orb--emerald), Onest Font, Bug Logger FAB, Global Pomodoro Pill & Sidebar Footer Quick Start

@@ -3,19 +3,13 @@ import { ICONS, ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, techInterviewState } from '../core/store.js';
-import {
-  getActiveScheduledEvent,
-  getHrOverallSprintStats,
-  getTechInterviewStats,
-  getTechLessonSteps,
-  getTechStageCards,
-  isTechIdeTaskSolved,
-  loadTechInterviewState,
-} from '../domain/tech_interview_srs.js';
-import { pluralizeRu } from '../domain/tracks.js';
+import { getTechLessonSteps, getTechStageCards, isTechIdeTaskSolved } from '../domain/tech_interview_helpers.js';
+import { getActiveScheduledEvent, getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
+import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
+import { getTechInterviewStats } from '../domain/tech_interview_sync.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 import { getThermodynamicProgressStyle } from '../ui/beads_and_srs_ui.js';
 import { buildTechInterviewBentoHubHTML } from './tech_interview_view.js';
-
 export function formatDatetimeLocal(ts) {
   const d = new Date(ts);
   const pad = (n) => String(n).padStart(2, '0');

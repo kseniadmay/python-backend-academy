@@ -1,3 +1,4 @@
+import { requestRender } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap, saveState } from '../core/persistence.js';
@@ -5,17 +6,12 @@ import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
-import { getEchelonProgress } from '../domain/echelons.js';
+import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { hasDeckCardAt } from '../domain/track_loader.js';
-import {
-  ALL_DECKS_COMBINED,
-  getOrderedEchelons,
-  getSkillMP,
-  getTrackForSkill,
-  pluralizeRuCards,
-} from '../domain/tracks.js';
+import { ALL_DECKS_COMBINED, getSkillMP, getTrackForSkill } from '../domain/tracks.js';
+import { pluralizeRuCards } from '../domain/tracks_utils.js';
 import { getDominantHeroCardData } from '../ui/navigation.js';
-import { render } from './router.js';
+import { renderDashProgressBarHTML } from './matrix_helpers.js';
 import { calculateKhanMastery } from './skill_matrix.js';
 
 function pluralizeRuTopics(n) {
@@ -25,10 +21,6 @@ function pluralizeRuTopics(n) {
   if (last === 1) return 'тема';
   if (last >= 2 && last <= 4) return 'темы';
   return 'тем';
-}
-
-export function renderDashProgressBarHTML(pct) {
-  return `<div class="dash-progress"><div class="dash-progress__fill${pct <= 0 ? ' is-zero' : ''}" style="width:${pct}%;"></div></div>`;
 }
 
 function buildDashboardHorizonHTML(d) {
@@ -334,7 +326,7 @@ export function closeEchelonTriumphModal() {
 
 export function setDashTrackFilter(filter) {
   runtimeCache.dashTrackFilter = filter || 'all';
-  render();
+  requestRender();
 }
 
 export function toggleDashAccordion(forceState, triggerEl) {

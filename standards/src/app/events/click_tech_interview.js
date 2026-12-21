@@ -8,32 +8,36 @@ import { mockInterviewState, state, techInterviewState } from '../core/store.js'
 import { renderTiTopInstant, rerenderTiPreservingScroll } from '../core/sync.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import {
-  advanceTechSrsStream,
-  collectTechTurboSrsDue,
+  formatTiTurboInterval,
+  getTechLessonSteps,
+  resolveTechTheorySrsReview,
+} from '../domain/tech_interview_helpers.js';
+import {
   getAllTechInterviewTasksMeta,
   getFilteredTechInterviewTasks,
   getTechLessonResumeStepIdx,
-  getTechLessonSteps,
+  syncTechLessonProgressOnAdvance,
+} from '../domain/tech_interview_lessons.js';
+import {
   hasTechTheoryErrorTrigger,
   recordTechTurboSrs,
-  resetInterviewToPathRoot,
   saveTechInterviewState,
-  syncTechLessonProgressOnAdvance,
   syncTechTheorySrsFromCardRating,
-  syncTechTheorySrsFromTaskEvent,
 } from '../domain/tech_interview_srs.js';
-import { awardXp } from '../domain/tracks.js';
+import {
+  advanceTechSrsStream,
+  collectTechTurboSrsDue,
+  resetInterviewToPathRoot,
+  syncTechTheorySrsFromTaskEvent,
+} from '../domain/tech_interview_sync.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
 import { showToast } from '../ui/effects.js';
-import { closeMobileDrawer, renderNav } from '../ui/navigation.js';
+import { renderNav } from '../ui/navigation.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { render } from '../views/router.js';
-import {
-  buildTechTheoryReviewDockHTML,
-  formatTiTurboInterval,
-  resolveTechTheorySrsReview,
-} from '../views/tech_interview_view.js';
+import { buildTechTheoryReviewDockHTML } from '../views/tech_interview_view.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-
 export function handleTechInterviewSubviewClick(e) {
   const screeningModeBtn = e.target.closest('[data-screening-mode]');
   if (screeningModeBtn) {

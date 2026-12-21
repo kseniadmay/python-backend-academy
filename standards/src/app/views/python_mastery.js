@@ -9,27 +9,32 @@ import {
   state,
   trackTierFilter,
 } from '../core/store.js';
-import { getEchelonMeta, getEchelonProgress, resolveEchelonId, UNIT_RANK_IN_ECHELON } from '../domain/echelons.js';
+import {
+  getEchelonMeta,
+  getEchelonProgress,
+  getOrderedEchelons,
+  resolveEchelonId,
+  UNIT_RANK_IN_ECHELON,
+} from '../domain/echelons.js';
+import { getSkillBeadsPlan } from '../domain/note_matching.js';
 import { getMatchingDecksForNote } from '../domain/note_srs.js';
 import {
   ALL_NOTES_COMBINED,
-  cleanUnitTitle,
-  getEffectiveSkillTier,
-  getEffectiveUnitTier,
-  getFirstUnmasteredSkillInEchelon,
   getMpBadgeTier,
-  getOrderedEchelons,
-  getSkillBeadsPlan,
   getSkillMP,
-  getUnitEchelonId,
   MASTERY_TRACKS,
   maxTrackMP,
   mpLabel,
   PY_SKILLS_BY_ID,
-  pluralizeRu,
-  skillHasIdeTasks,
   totalTrackMP,
 } from '../domain/tracks.js';
+import {
+  getEffectiveSkillTier,
+  getEffectiveUnitTier,
+  getFirstUnmasteredSkillInEchelon,
+  getUnitEchelonId,
+} from '../domain/tracks_echelon_meta.js';
+import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
 
 function renderMpProgressBarHTML(pct, extraCls = '') {
   return `<div class="mp-progress-track${extraCls ? ' ' + extraCls : ''}"><div class="mp-progress-fill" style="width:${pct}%;"></div></div>`;
@@ -329,34 +334,6 @@ export function viewWebMastery() {
 
 export function viewBackendMastery() {
   return viewPythonMastery('backend');
-}
-
-export function getCleanSkillFids(sk) {
-  if (!sk || !Array.isArray(sk.fIds)) return [];
-  const seen = new Set();
-  const out = [];
-  sk.fIds.forEach((fid) => {
-    if (typeof fid === 'string' && fid && !seen.has(fid)) {
-      seen.add(fid);
-      out.push(fid);
-    }
-  });
-  return out;
-}
-
-export function getCleanSkillTids(sk) {
-  if (!sk) return [];
-  if (!skillHasIdeTasks(sk)) return [];
-  const raw = Array.isArray(sk.taskIds) && sk.taskIds.length ? sk.taskIds : [];
-  const seen = new Set();
-  const out = [];
-  raw.forEach((tid) => {
-    if ((typeof tid === 'number' || typeof tid === 'string') && tid !== '' && !seen.has(String(tid))) {
-      seen.add(String(tid));
-      out.push(tid);
-    }
-  });
-  return out;
 }
 
 export function findOwnerNoteForDeck(fid, sk) {

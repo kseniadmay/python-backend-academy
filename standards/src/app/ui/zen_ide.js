@@ -3,7 +3,37 @@ import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { pySkillViewState, state } from '../core/store.js';
 import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
-import { buildCanonicalExamplesHTML } from './zen_ide_shell.js';
+
+export function buildCanonicalExamplesHTML(task, descHTML) {
+  if (!task || !Array.isArray(task.examples) || task.examples.length === 0) return '';
+  if (/io-flow-block/i.test(String(descHTML || ''))) return '';
+  const items = task.examples
+    .slice(0, 3)
+    .map((ex) => {
+      const setupStr = String(ex.setup || '').trim();
+      const inStr = String(ex.input !== undefined ? ex.input : ex.in !== undefined ? ex.in : '').trim();
+      const outStr = String(ex.output !== undefined ? ex.output : ex.out !== undefined ? ex.out : '').trim();
+      const noteStr = String(ex.note || '').trim();
+      if (!inStr && !outStr) return '';
+      const inLabel = ex.kind === 'sql' ? 'Запрос' : ex.kind === 'var' ? 'Проверка' : 'Вызов';
+      const outLabel = ex.kind === 'error' ? 'Ошибка' : 'Результат';
+      return `
+      <div class="task-io-item">
+        ${noteStr ? `<div class="task-io-note">${escapeHtmlStr(noteStr)}</div>` : ''}
+        ${setupStr ? `<div class="task-io-line task-io-setup"><span class="task-io-tag">Дано</span><code>${escapeHtmlStr(setupStr)}</code></div>` : ''}
+        ${inStr ? `<div class="task-io-line task-io-in"><span class="task-io-tag">${inLabel}</span><code>${escapeHtmlStr(inStr)}</code></div>` : ''}
+        ${outStr ? `<div class="task-io-line task-io-out"><span class="task-io-tag">${outLabel}</span><code>${escapeHtmlStr(outStr)}</code></div>` : ''}
+      </div>`;
+    })
+    .filter(Boolean)
+    .join('');
+  if (!items) return '';
+  return `
+    <div class="task-io-examples" role="region" aria-label="Примеры входа и выхода">
+      <div class="task-io-header">Примеры входа и выхода</div>
+      <div class="task-io-list">${items}</div>
+    </div>`;
+}
 
 // Helper: Build Code Editor with synchronized Line-Numbers Gutter and Sticky Python Accessory Bar
 
@@ -500,32 +530,11 @@ export function buildSocraticDiffHTML(rawOutput) {
 }
 
 export {
-  _boostPeekedNoteRefsForTask,
-  _clearOpenedNoteRefsForTask,
   _loadPracticeReviewTaskAt,
-  _recordOpenedNoteRef,
-  _resolveExactNoteStepIndex,
-  _resolveTaskObjectById,
-  boostNoteCardsIntoSrsQueue,
   closeIdeNoteModal,
   closeTechCheatModal,
   formatWholeStepHtml,
   openFloatingTheoryModal,
   openIdeNoteModal,
   openTechCheatModal,
-  selectBestNoteStepForCard,
-  selectBestNoteStepForTask,
 } from './zen_ide_modals.js';
-export {
-  buildCanonicalExamplesHTML,
-  buildCanonicalIdeDockHTML,
-  buildCanonicalIdeSplitHTML,
-  buildSocraticHintsForTask,
-  buildSocraticHintsListHTML,
-  buildUnifiedZenIdeHTML,
-  buildZenEditorFrameHTML,
-  buildZenEditorTopbarHTML,
-  buildZenTerminalDrawerHTML,
-  escapeHtml,
-  getNoteCompletionCta,
-} from './zen_ide_shell.js';

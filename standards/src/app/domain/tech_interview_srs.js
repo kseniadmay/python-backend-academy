@@ -4,6 +4,7 @@ import {
   TECH_INTERVIEW_STORE_KEY,
   TECH_STAGE_LESSON_PLAN,
 } from '../../data/tech_interview_data.js';
+import { registerTechInterviewStateGetter } from '../core/app_bus.js';
 import { NOTE_SRS_SCHEDULE, TECH_INTERVIEW_THEORY_REV, TI_TURBO_SRS_MS } from '../core/constants.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -11,9 +12,10 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState, sanitizeAcademyKey } from '../core/state_sanitize.js';
 import { set_techInterviewState, state, techInterviewState } from '../core/store.js';
 import { addDaysToDateKey, dateIsoKey } from '../core/time_and_streak.js';
-import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask } from '../ui/zen_ide.js';
-import { resolveTechTheoryTarget } from '../views/tech_interview_view.js';
-import { ALL_NOTES_COMBINED, awardXp } from './tracks.js';
+import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask } from './note_resolvers.js';
+import { resolveTechTheoryTarget } from './tech_interview_helpers.js';
+import { ALL_NOTES_COMBINED } from './tracks.js';
+import { awardXp } from './tracks_gamification.js';
 
 export function isTechTheoryBaseReadOnPath(item) {
   const ids = item && Array.isArray(item.syncNoteIds) ? item.syncNoteIds.filter(Boolean) : [];
@@ -538,51 +540,8 @@ export function syncTechTheorySrsFromCardRating(tiState, cardId, grade, fallback
   return null;
 }
 
-export {
-  bindTechInterviewBeadsResize,
-  ensureEventsModal,
-  ensureScheduledEventsState,
-  ensureTechTaskTimerTicker,
-  getActiveScheduledEvent,
-  getAllTechInterviewTasksMeta,
-  getFilteredTechInterviewTasks,
-  getHrNoteFinalActionMeta,
-  getHrOverallSprintStats,
-  getHrTermPoolCards,
-  getOrCreateTechTaskTimer,
-  getRouteBeadsMaxWindow,
-  getTechLessonResumeStepIdx,
-  getTechLessonSteps,
-  getTechStageTasks,
-  getTechTaskTimeBudgetSec,
-  handleAuthToggleAction,
-  hydrateCachedPrivateProfileSync,
-  initAuthStatusDefaults,
-  isTechIdeTaskSolved,
-  syncTechLessonProgressOnAdvance,
-  updateAuthButtonsUI,
-} from './tech_interview_lessons.js';
-export {
-  _getInterviewSyncIndex,
-  _interviewSyncIndex,
-  _normalizeSyncCardKey,
-  advanceTechSrsStream,
-  collectTechTurboSrsDue,
-  getHrOfferSalary,
-  getHrOfferSalaryPhrase,
-  getHrPitchTemplate,
-  getHrStageCardCats,
-  getHrStageCards,
-  getHrStageFilterKey,
-  getPathCardInterviewSync,
-  getTechInterviewPoolCards,
-  getTechInterviewStats,
-  getTechStageCards,
-  invalidateInterviewSyncIndex,
-  isCardKnownViaPath,
-  isPathCardKnown,
-  mergeTechInterviewStates,
-  propagateInterviewKnownToPath,
-  resetInterviewToPathRoot,
-  syncTechTheorySrsFromTaskEvent,
-} from './tech_interview_sync.js';
+export function initTechInterviewState() {
+  return set_techInterviewState(loadTechInterviewState());
+}
+
+registerTechInterviewStateGetter(loadTechInterviewState);

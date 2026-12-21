@@ -6,7 +6,20 @@ import { applyDiagnosticCalibration, diagCategories } from '../domain/diagnostic
 import { isMastered } from '../domain/echelons.js';
 import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
-import { diagOfferHTML } from './router.js';
+
+export function diagOfferHTML() {
+  return `
+    <div class="container">
+      <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
+      <div class="topic-badge">Диагностика · развилка</div>
+      <h1 class="u-mb-12">Основная часть готова</h1>
+      <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
+      <div class="u-flex u-gap-10 u-wrap u-mt-18">
+        <button class="btn btn-primary" data-diag-goadv>Давай, посложнее</button>
+        <button class="btn btn-ghost" data-diag-skipadv>Сразу к результату</button>
+      </div>
+    </div>`;
+}
 
 export function diagIntroHTML() {
   ensureExtendedState();

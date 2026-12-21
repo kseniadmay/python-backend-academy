@@ -4,12 +4,12 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { lessonMicroState, lessonState, pySkillViewState, state } from '../core/store.js';
 import { ensurePySkillState, saveLessonDraftState, saveReadingPosition } from '../domain/lesson_engine.js';
-import { awardXp, getTrackForSkill } from '../domain/tracks.js';
+import { getTrackForSkill } from '../domain/tracks.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast } from '../ui/effects.js';
 import { closeSilkSheet } from '../ui/silk_sheet.js';
 import { render } from '../views/router.js';
 import { patchPySkillTheoryStepInPlace } from './in_place_patches.js';
-
 export function handleLessonMicroStepControlClick(e) {
   // Lesson micro-steps
 

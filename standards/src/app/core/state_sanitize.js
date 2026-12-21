@@ -1,7 +1,7 @@
+import { getActiveState } from './app_bus.js';
 import { ACADEMY_SCHEMA_VERSION, SRS_QUEUE_RESET_EPOCH_TS, STORE_KEY } from './constants.js';
+import { addDaysToDateKeyPure, normalizeLegacyDateToVisitStr, parseVisitTimestamp } from './date_utils.js';
 import { logRuntimeWarning } from './safe_runtime.js';
-import { state } from './store.js';
-import { addDaysToDateKey, normalizeLegacyDateToVisitStr, parseVisitTimestamp } from './time_and_streak.js';
 
 export function loadState() {
   const defaults = {
@@ -95,7 +95,7 @@ function sanitizeSrsMapsInState(s) {
       if (!v || typeof v !== 'object') return;
       if ((v.interval || 0) > 365) {
         v.interval = 104;
-        if (v.lastReview) v.dueDate = addDaysToDateKey(v.lastReview, 104);
+        if (v.lastReview) v.dueDate = addDaysToDateKeyPure(v.lastReview, 104);
       }
       const cur = cleanCards[ck];
       if (!cur) {
@@ -365,7 +365,7 @@ function migrateLegacyProgressFields(s) {
 }
 
 export function ensureExtendedState(target) {
-  const s = target || state;
+  const s = target || getActiveState();
   if (!s || typeof s !== 'object' || isExtendedStateCachedValid(s)) return s;
   if (typeof s.schemaVersion !== 'number') s.schemaVersion = ACADEMY_SCHEMA_VERSION;
   if (typeof s.updatedAt !== 'number') s.updatedAt = Date.now();
@@ -461,11 +461,3 @@ export function ensureExtendedState(target) {
   });
   return s;
 }
-
-export {
-  mergeIdeDraftMaps,
-  mergeIdeStatusMaps,
-  mergeProgressStates,
-  safeParseJsonObj,
-  uniqueArrayUnion,
-} from './state_merge.js';

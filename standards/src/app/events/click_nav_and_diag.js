@@ -7,12 +7,11 @@ import { cardsHubState, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { confirmDiagAnswer, prevDiagQuestion } from '../domain/diagnostic.js';
 import { collectDueCardsQueue, saveCardsHubPosState, syncStage1LessonsToSrs } from '../domain/srs.js';
-import { resetInterviewToPathRoot } from '../domain/tech_interview_srs.js';
+import { resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
-import { closeMobileDrawer } from '../ui/navigation.js';
+import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { render } from '../views/router.js';
 import { openSettingsModal } from '../views/settings_and_search.js';
-
 export function handleNavLinkClick(e) {
   // Навигация по боковой панели сайдбара (десктоп .navlink)
 

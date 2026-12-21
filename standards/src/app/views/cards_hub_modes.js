@@ -1,4 +1,5 @@
 import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { registerBeforeSaveHook, requestRender } from '../core/app_bus.js';
 import { formatPomo } from '../core/audio.js';
 import { getIdeDraft, saveIdeDraft, saveState } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
@@ -13,6 +14,7 @@ import {
 } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import {
+  getDefaultActiveEchelonId,
   getEchelonDisplayNum,
   getEchelonProgress,
   getOrderedEchelonIds,
@@ -20,15 +22,11 @@ import {
 } from '../domain/echelons.js';
 import { savePracticeHubPosState } from '../domain/lesson_engine.js';
 import { getNoteSpacedRepetitionStats } from '../domain/note_srs.js';
-import { collectDueCardsQueue, getSpacedRepetitionStats, isCardRescuePrimed } from '../domain/srs.js';
-import {
-  ALL_DECKS_COMBINED,
-  ALL_PY_SKILLS,
-  DECK_TO_SKILLS_MAP,
-  getDefaultActiveEchelonId,
-  getTaskEchelonId,
-  pluralizeRu,
-} from '../domain/tracks.js';
+import { collectDueCardsQueue, getSpacedRepetitionStats } from '../domain/srs.js';
+import { isCardRescuePrimed } from '../domain/srs_thermo.js';
+import { ALL_DECKS_COMBINED, ALL_PY_SKILLS } from '../domain/tracks.js';
+import { getTaskEchelonId } from '../domain/tracks_echelon_meta.js';
+import { DECK_TO_SKILLS_MAP, pluralizeRu } from '../domain/tracks_utils.js';
 import {
   buildSrsDailyProgressBarHTML,
   buildSrsDeckContextBarHTML,
@@ -44,7 +42,6 @@ import {
   renderCardsHubDueComplete,
 } from './cards_hub.js';
 import { viewNotesSrsHub } from './notes_srs_hub.js';
-import { render } from './router.js';
 
 function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
   if (cardsHubState.completed) {
@@ -403,11 +400,11 @@ export function toggleMockTimer() {
         clearInterval(mockInterviewState.intervalId);
         mockInterviewState.intervalId = null;
         mockInterviewState.running = false;
-        render();
+        requestRender();
       }
     }, 1000);
   }
-  render();
+  requestRender();
 }
 
 export function resetMockTimer() {
@@ -418,7 +415,7 @@ export function resetMockTimer() {
     mockInterviewState.intervalId = null;
   }
   mockInterviewState.secondsLeft = 20 * 60;
-  render();
+  requestRender();
 }
 
 export function toggleStarPitchTimer() {
@@ -440,11 +437,11 @@ export function toggleStarPitchTimer() {
         clearInterval(mockInterviewState.pitchIntervalId);
         mockInterviewState.pitchIntervalId = null;
         mockInterviewState.pitchRunning = false;
-        render();
+        requestRender();
       }
     }, 1000);
   }
-  render();
+  requestRender();
 }
 
 export function resetStarPitchTimer() {
@@ -455,7 +452,7 @@ export function resetStarPitchTimer() {
     mockInterviewState.pitchIntervalId = null;
   }
   mockInterviewState.pitchSecondsLeft = 120;
-  render();
+  requestRender();
 }
 
 export function evaluateStarResponse(s, t, a, r) {
@@ -482,3 +479,5 @@ export function evaluateStarResponse(s, t, a, r) {
   const score = checks.filter((c) => c.ok).length;
   return { score: score, total: checks.length, checks: checks, passed: score >= 3 };
 }
+
+registerBeforeSaveHook(syncActiveEditorDrafts);

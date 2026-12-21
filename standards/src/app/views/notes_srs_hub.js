@@ -2,13 +2,17 @@ import { NOTE_SRS_SCHEDULE } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { cardsHubState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { findLinkedSkillAndDeckForNote } from '../domain/note_resolvers.js';
 import { getNoteSpacedRepetitionStats, getNoteSrsInfo } from '../domain/note_srs.js';
-import { getNextSrsStream, getSpacedRepetitionStats, isNoteAllowedInSrsQueue } from '../domain/srs.js';
-import { ALL_NOTES_COMBINED, ALL_UNITS_COMBINED, cleanUnitTitle, getEffectiveSkillTier } from '../domain/tracks.js';
+import { resolveSrsNoteSessionContext } from '../domain/note_srs_sync.js';
+import { getSpacedRepetitionStats, isNoteAllowedInSrsQueue } from '../domain/srs.js';
+import { getNextSrsStream } from '../domain/srs_thermo.js';
+import { ALL_NOTES_COMBINED, ALL_UNITS_COMBINED } from '../domain/tracks.js';
+import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { buildDockQuantaRowHTML, buildSrsHeaderBarHTML, buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks, normalizeHeadingForCompare } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
-import { findLinkedSkillAndDeckForNote, resolveSrsNoteSessionContext } from './settings_and_search.js';
 
 function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
   const nextSrsAfterNotes = getNextSrsStream('notes');

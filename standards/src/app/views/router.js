@@ -1,83 +1,34 @@
-import { ADVANCED_QUESTIONS, LESSONS, NODES_BY_ID } from '../../data/curriculum_core.js';
+import { LESSONS } from '../../data/curriculum_core.js';
+import { currentRoute, registerRenderer } from '../core/app_bus.js';
 import { formatPomo, theoryAudioPlayer } from '../core/audio.js';
-import { ICONS, PYODIDE_VERSION } from '../core/constants.js';
 import { renderTrustedHtml } from '../core/html.js';
-import { localSaveState, saveState } from '../core/persistence.js';
-import { IDE_TASKS_BY_ID, pyodidePromise, set_pyodidePromise } from '../core/py_runtime.js';
+import { localSaveState } from '../core/persistence.js';
+import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { cardsHubState, lessonState, mockInterviewState, pomoState, state, techInterviewState } from '../core/store.js';
-import { applyThemeIcon, isLightThemeActive } from '../core/theme.js';
+import { cardsHubState, mockInterviewState, pomoState, state, techInterviewState } from '../core/store.js';
 import { collectDueCardsQueue } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
 import { ensureTracksLoaded, isTrackLoaded, resolveRequiredTracksForRoute } from '../domain/track_loader.js';
-import { getTrackForSkill, pluralizeRu, resolveSkillOrUnit } from '../domain/tracks.js';
+import { getTrackForSkill, resolveSkillOrUnit } from '../domain/tracks.js';
+import { pluralizeRu } from '../domain/tracks_utils.js';
 import { renderNav } from '../ui/navigation.js';
 import { viewMockInterview, viewModuleBoss } from './boss_and_mock.js';
-import { selectPracticeTask, viewCardsHub, viewSrsToday } from './cards_hub.js';
+import { viewSrsToday } from './cards_hub.js';
+import { selectPracticeTask, viewCardsHub } from './cards_hub_modes.js';
 import { viewDashboard } from './dashboard.js';
 import { viewDiagnostic } from './diagnostic_view.js';
 import { viewLesson } from './lesson_view.js';
+import { viewDocsHub } from './note_srs_sync.js';
 import { viewPathSerpentine } from './path_serpentine.js';
 import { viewPracticeHub, viewPracticeReview } from './practice_hub.js';
 import { viewProPath } from './pro_path.js';
 import { viewPythonMastery } from './python_mastery.js';
 import { viewPythonSkill } from './python_skill.js';
 import { viewSandbox } from './sandbox.js';
-import { viewDocsHub } from './settings_and_search.js';
 import { viewMap, viewTopic } from './skill_matrix.js';
 import { viewPythonUnitTest } from './unit_test.js';
-
-export function setTheme(mode) {
-  const prevTheme = document.documentElement.getAttribute('data-theme') || null;
-  if (mode) {
-    document.documentElement.setAttribute('data-theme', mode);
-
-    document.documentElement.classList.toggle('theme-light', mode === 'light');
-
-    document.documentElement.classList.toggle('theme-dark', mode === 'dark');
-
-    state.theme = mode;
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-
-    document.documentElement.classList.remove('theme-light', 'theme-dark');
-
-    state.theme = null;
-  }
-
-  saveState(state);
-
-  applyThemeIcon();
-
-  const nextTheme = mode || null;
-  const viewRoot = document.getElementById('view-root');
-  if (prevTheme !== nextTheme && viewRoot && viewRoot.children.length > 0) {
-    const rt = currentRoute();
-    const safeFullRerender =
-      rt === '/' || rt === '/dashboard' || rt === '/path' || rt === '/pro' || rt === '/map' || rt === '/docs';
-    if (safeFullRerender) {
-      const sy = window.scrollY;
-      render();
-      if (sy) window.scrollTo(0, sy);
-    } else {
-      const isLt = isLightThemeActive ? isLightThemeActive() : nextTheme === 'light';
-      document.querySelectorAll('.fc-q-sub').forEach(function (el) {
-        el.style.color = isLt ? '#5b21b6' : '#a7f3d0';
-      });
-      document.querySelectorAll('.fc-divider').forEach(function (el) {
-        el.style.background =
-          'linear-gradient(90deg, transparent, ' +
-          (isLt ? 'rgba(124,58,237,0.38)' : 'rgba(52,211,153,0.45)') +
-          ', transparent)';
-      });
-      document.querySelectorAll('#srs-card-answer.fc-a-mastery').forEach(function (el) {
-        el.style.color = isLt ? '#0f172a' : '#f8fafc';
-      });
-    }
-  }
-}
 
 export function markActiveNav(route) {
   const isSrsRoot = route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?'));
@@ -107,82 +58,7 @@ export function renderDashboardMasteryWidgetHTML() {
   return '';
 }
 
-export function diagOfferHTML() {
-  return `
-
-    <div class="container">
-
-      <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
-
-      <div class="topic-badge">Диагностика · развилка</div>
-
-      <h1 class="u-mb-12">Основная часть готова</h1>
-
-      <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
-
-      <div class="u-flex u-gap-10 u-wrap u-mt-18">
-
-        <button class="btn btn-primary" data-diag-goadv>Давай, посложнее</button>
-
-        <button class="btn btn-ghost" data-diag-skipadv>Сразу к результату</button>
-
-      </div>
-
-    </div>`;
-}
-
-export function lessonBackLink() {
-  const l = LESSONS[lessonState.lessonId];
-
-  return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
-}
-
-export function lessonStageSequence(l) {
-  const seq = ['practice', 'task'];
-
-  if (l.practice2) seq.push('practice2');
-
-  if (l.task2) seq.push('task2');
-
-  if (l.debug) seq.push('debug');
-
-  return seq;
-}
-
 /* ================= ROUTER ================= */
-
-export function currentRoute() {
-  const h = location.hash.replace(/^#/, '') || '/';
-
-  return h;
-}
-
-export function getPyodide() {
-  if (!pyodidePromise) {
-    set_pyodidePromise(
-      new Promise(function (resolve, reject) {
-        const s = document.createElement('script');
-
-        s.src = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/pyodide.js';
-
-        s.onload = function () {
-          window
-            .loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/' })
-
-            .then(resolve, reject);
-        };
-
-        s.onerror = function () {
-          reject(new Error('cdn-load-failed'));
-        };
-
-        document.head.appendChild(s);
-      })
-    );
-  }
-
-  return pyodidePromise;
-}
 
 // Override render() to handle all routes (#/python, #/web, #/backend, #/algorithms, #/databases, #/architecture, #/infra, #/<track>/boss, #/mock, #/cards, #/practice, #/docs, #/map, #/sandbox, #/diagnostic)
 
@@ -577,18 +453,4 @@ export function render(renderOpts) {
   }
 }
 
-export {
-  cleanMatrixSkillTitle,
-  firstOpenNode,
-  getMatrixDomainTitle,
-  getMatrixFilteredSkills,
-  getMatrixGroups,
-  getMatrixSkillHref,
-  getMatrixSkillStatus,
-  getMatrixTodayKey,
-  isSkillSrsDue,
-  renderMatrixHeatBodyHTML,
-  renderMatrixSkillRowsHTML,
-  stageProgress,
-  updateMatrixSkillsSectionDOM,
-} from './matrix_helpers.js';
+registerRenderer(render);

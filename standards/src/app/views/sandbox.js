@@ -3,9 +3,8 @@ import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
-import { awardXp } from '../domain/tracks.js';
+import { awardXp } from '../domain/tracks_gamification.js';
 import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
-
 export function viewSandbox() {
   ensureExtendedState();
   const savedCode =

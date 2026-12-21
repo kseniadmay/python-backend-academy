@@ -2,17 +2,16 @@ import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
 import { HR_PRACTICE_TASKS } from '../../data/hr_screening_data.js';
 import { TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
-import { getIdeDraft, localSaveState } from '../core/persistence.js';
+import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { ensureExtendedState } from '../core/state_sanitize.js';
-import { practiceHubState, practiceReviewState, pySkillViewState, state, techInterviewState } from '../core/store.js';
-import { dateIsoKey } from '../core/time_and_streak.js';
+import { practiceHubState, practiceReviewState, pySkillViewState, techInterviewState } from '../core/store.js';
+import { _recordOpenedNoteRef, selectBestNoteStepForTask } from '../domain/note_resolvers.js';
 import { ensureTrackLoaded, resolveTrackIdForNote } from '../domain/track_loader.js';
-import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
+import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
+import { formatTechCardRichHTML } from './card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn, resolveTechTheorySteps } from './chunking.js';
-import { formatTechCardRichHTML } from './code_format.js';
 
 export function closeTechCheatModal() {
   const el = document.getElementById('ti-cheat-backdrop');
@@ -32,50 +31,6 @@ export function formatWholeStepHtml(stepObj, decorateFn) {
     return `<h3 class="ide-note-step-heading" style="margin:0 0 10px;font-size:1.04rem;font-weight:800;">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
   }
   return bodyHtml;
-}
-
-// Единый детерминированный резолвер параграфа по явному SSOT (noteId + noteStepIndex), без рантайм-эвристики
-export function _resolveExactNoteStepIndex(steps, itemObj, opts) {
-  const list = Array.isArray(steps) ? steps : [];
-  if (list.length <= 1) return { stepIdx: 0, score: list.length ? 1 : 0, exact: true };
-  const cfg = opts || {};
-  if (itemObj && Number.isInteger(itemObj.noteStepIndex) && itemObj.noteStepIndex >= 0) {
-    const targetNoteId = itemObj.noteId || '';
-    const targetIdx = itemObj.noteStepIndex;
-    const hasSourceMeta = list.some(
-      (s) => s && typeof s.sourceNoteId === 'string' && Number.isInteger(s.sourceStepIndex)
-    );
-    if (hasSourceMeta && targetNoteId) {
-      const exactPos = list.findIndex((s) => s && s.sourceNoteId === targetNoteId && s.sourceStepIndex === targetIdx);
-      if (exactPos >= 0) return { stepIdx: exactPos, score: 999, exact: true };
-    } else if ((!cfg.noteId || !targetNoteId || cfg.noteId === targetNoteId) && targetIdx < list.length) {
-      return { stepIdx: targetIdx, score: 999, exact: true };
-    }
-  }
-  return { stepIdx: 0, score: 0, exact: false };
-}
-
-export function selectBestNoteStepForTask(steps, taskObj, opts) {
-  return _resolveExactNoteStepIndex(steps, taskObj, opts);
-}
-
-export function _resolveTaskObjectById(taskId) {
-  if (taskId === null || typeof taskId === 'undefined' || taskId === '') return null;
-  let tObj = null;
-  if (IDE_TASKS_BY_ID) {
-    tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;
-  }
-  if (!tObj && Array.isArray(HR_PRACTICE_TASKS)) {
-    tObj = HR_PRACTICE_TASKS.find((t) => t && String(t.id) === String(taskId)) || null;
-  }
-  if (!tObj && MODULE_BOSS_TASKS) {
-    tObj = Object.values(MODULE_BOSS_TASKS).find((t) => t && String(t.id) === String(taskId)) || null;
-  }
-  return tObj;
-}
-
-export function selectBestNoteStepForCard(steps, cardObj, opts) {
-  return _resolveExactNoteStepIndex(steps, cardObj, opts);
 }
 
 export function openTechCheatModal(stageId, theoryIdx, taskId) {
@@ -483,113 +438,6 @@ export function closeIdeNoteModal() {
   closeTechCheatModal();
   const m = document.getElementById('ide-note-modal');
   if (m) m.remove();
-}
-
-export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
-  ensureExtendedState();
-  const today = dateIsoKey();
-  const nowTs = Date.now();
-  const hasOverride = typeof overrideStepIdx === 'number' && Number.isInteger(overrideStepIdx) && overrideStepIdx >= 0;
-  const tObj = hasOverride
-    ? null
-    : _resolveTaskObjectById
-      ? _resolveTaskObjectById(taskId)
-      : taskId && IDE_TASKS_BY_ID
-        ? IDE_TASKS_BY_ID[Number(taskId)]
-        : null;
-  const targetNoteId =
-    !hasOverride && tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId] ? tObj.noteId : String(noteId || '');
-  const targetStepIdx = hasOverride
-    ? overrideStepIdx
-    : tObj && Number.isInteger(tObj.noteStepIndex) && tObj.noteStepIndex >= 0
-      ? tObj.noteStepIndex
-      : -1;
-
-  // 1. Точный отбор карточек по SSOT: сначала строго этого параграфа, затем резерв того же конспекта
-  const exactStepKeys = [];
-  const sameNoteKeys = [];
-  if (targetNoteId && ALL_DECKS_COMBINED) {
-    const deckIds = Object.keys(ALL_DECKS_COMBINED);
-    for (let i = 0; i < deckIds.length; i++) {
-      const fid = deckIds[i];
-      const deck = ALL_DECKS_COMBINED[fid];
-      if (!deck || !Array.isArray(deck.cards)) continue;
-      for (let c = 0; c < deck.cards.length; c++) {
-        const card = deck.cards[c];
-        if (!card || card.noteId !== targetNoteId) continue;
-        const ck = fid + ':' + c;
-        if (targetStepIdx >= 0 && card.noteStepIndex === targetStepIdx) {
-          exactStepKeys.push(ck);
-        } else {
-          sameNoteKeys.push(ck);
-        }
-      }
-    }
-  }
-
-  const orderedKeys = exactStepKeys.concat(sameNoteKeys);
-  if (!state.cardSrs || typeof state.cardSrs !== 'object') state.cardSrs = {};
-  let boosted = 0;
-  for (let i = 0; i < orderedKeys.length && boosted < 3; i++) {
-    const ck = orderedKeys[i];
-    const cur = state.cardSrs[ck] || {};
-    if (cur.dueDate && cur.dueDate <= today && cur.lastReview !== today && Number(cur.lastGrade) === 1) continue;
-    state.cardSrs[ck] = Object.assign({}, cur, {
-      dueDate: today,
-      lastGrade: 1,
-      interval: 0,
-      lastReview: null,
-      reviewedAt: nowTs,
-    });
-    boosted++;
-  }
-  state.updatedAt = nowTs;
-  if (globalThis.window) {
-    runtimeCache.dueCardsQueueMemo = null;
-    runtimeCache.srsStatsMemo = null;
-    runtimeCache.srsDailyMemo = null;
-    runtimeCache.stateRevision = (Number(runtimeCache.stateRevision) || 1) + 1;
-  }
-  localSaveState(state);
-  return boosted;
-}
-
-export function _recordOpenedNoteRef(taskId, noteId, stepIdx) {
-  if (!taskId || !noteId) return;
-  const store = runtimeCache.ideOpenedNoteRefs || (runtimeCache.ideOpenedNoteRefs = {});
-  const key = String(taskId);
-  if (!store[key]) store[key] = new Set();
-  store[key].add(String(noteId) + ':' + (Number.isInteger(stepIdx) ? stepIdx : 0));
-}
-
-export function _boostPeekedNoteRefsForTask(taskId, clearAfter) {
-  const store = runtimeCache.ideOpenedNoteRefs;
-  if (!store || !taskId) return 0;
-  const key = String(taskId);
-  const set = store[key];
-  if (!set || !set.size) return 0;
-  let total = 0;
-  set.forEach((entry) => {
-    {
-      const idx = entry.lastIndexOf(':');
-      if (idx <= 0) return;
-      const nid = entry.slice(0, idx);
-      const si = Number(entry.slice(idx + 1));
-      try {
-        total += boostNoteCardsIntoSrsQueue(nid, null, Number.isInteger(si) && si >= 0 ? si : 0);
-      } catch (_e) {
-        globalThis.console?.warn?.('[zen-srs]', _e);
-      }
-    }
-  });
-  if (clearAfter) delete store[key];
-  return total;
-}
-
-export function _clearOpenedNoteRefsForTask(taskId) {
-  if (runtimeCache.ideOpenedNoteRefs && taskId) {
-    delete runtimeCache.ideOpenedNoteRefs[String(taskId)];
-  }
 }
 
 export function _loadPracticeReviewTaskAt(queue, idx, domain) {

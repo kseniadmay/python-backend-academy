@@ -16,8 +16,7 @@ import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
-import { getCleanSkillFids, getCleanSkillTids } from '../views/python_mastery.js';
-import { isDeckCompleted } from './note_srs.js';
+import { getCleanSkillFids } from './tracks_utils.js';
 
 export const MASTERY_TRACKS = {
   python: {
@@ -631,39 +630,49 @@ export function registerExtraLessonsData() {
   Object.assign(LESSONS, EXTRA_LESSONS);
 }
 
-export {
-  buildDynamicEchelonMeta,
-  cleanUnitTitle,
-  DECK_TO_SKILLS_MAP,
-  fallbackCopyText,
-  getDeckEchelonId,
-  getDeckInterviewTier,
-  getDefaultActiveEchelonId,
-  getEffectiveSkillTier,
-  getEffectiveUnitTier,
-  getFirstUnmasteredSkillInEchelon,
-  getOrderedEchelons,
-  getSkillBeadsPlan,
-  getSkillEchelonId,
-  getSkillFreshnessStatus,
-  getTaskEchelonId,
-  getTaskInterviewTier,
-  getUnitEchelonId,
-  pluralizeRuCards,
-  pluralRuTopics,
-  renderEchelonBadge,
-  startTwoMinuteMicroStep,
-  syncDynamicEchelonLabels,
-  TASK_TO_SKILLS_MAP,
-  UNITS_BY_ID,
-} from './tracks_echelon_meta.js';
-export {
-  awardXp,
-  buildCPythonMemoryDiagramHTML,
-  buildFcStoriesBarHTML,
-  pluralizeRu,
-  spawnXpParticle,
-  todayXp,
-  triggerSrsDegreeToast,
-  triggerTactileHaptic,
-} from './tracks_gamification.js';
+export function getCleanSkillTids(sk) {
+  if (!sk) return [];
+  if (!skillHasIdeTasks(sk)) return [];
+  const raw = Array.isArray(sk.taskIds) && sk.taskIds.length ? sk.taskIds : [];
+  const seen = new Set();
+  const out = [];
+  raw.forEach((tid) => {
+    if ((typeof tid === 'number' || typeof tid === 'string') && tid !== '' && !seen.has(String(tid))) {
+      seen.add(String(tid));
+      out.push(tid);
+    }
+  });
+  return out;
+}
+
+export function isDeckCompleted(fid) {
+  if (!fid || typeof fid !== 'string') return false;
+  const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
+  if (rpc && Object.prototype.hasOwnProperty.call(rpc.decksDone, fid)) return rpc.decksDone[fid];
+  ensureExtendedState();
+  let res = false;
+  if (state && Array.isArray(state.reviewedDecks) && state.reviewedDecks.includes(fid)) {
+    res = true;
+  } else if (ALL_DECKS_COMBINED[fid]) {
+    const deck = ALL_DECKS_COMBINED[fid];
+    const totalCards =
+      Array.isArray(deck.cards) && deck.cards.length > 0
+        ? deck.cards.length
+        : deck._stub
+          ? Math.max(0, Number(deck.cardCount) || 0)
+          : 0;
+    if (totalCards > 0) {
+      let allRated = true;
+      for (let idx = 0; idx < totalCards; idx++) {
+        const ck = fid + ':' + idx;
+        if (!(Number(state?.cardRatings?.[ck]) > 0 || Boolean(state?.cardSrs?.[ck]))) {
+          allRated = false;
+          break;
+        }
+      }
+      if (allRated) res = true;
+    }
+  }
+  if (rpc) rpc.decksDone[fid] = res;
+  return res;
+}

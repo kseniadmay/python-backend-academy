@@ -3,13 +3,18 @@ import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { lessonMicroState, lessonState, set_lessonMicroState, state } from '../core/store.js';
 import { getEchelonProgress } from '../domain/echelons.js';
-import { ensureLessonState } from '../domain/lesson_engine.js';
-import { getSkillMP, pluralRuTopics, resolveSkillOrUnit } from '../domain/tracks.js';
+import { ensureLessonState, lessonStageSequence } from '../domain/lesson_engine.js';
+import { getSkillMP, resolveSkillOrUnit } from '../domain/tracks.js';
+import { pluralRuTopics } from '../domain/tracks_utils.js';
 import { decorateCodeBlocksWithRunBtn, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
 import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import { viewPythonSkill } from './python_skill.js';
-import { lessonBackLink, lessonStageSequence } from './router.js';
+
+export function lessonBackLink() {
+  const l = LESSONS[lessonState.lessonId];
+  return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
+}
 
 export function viewLesson(id) {
   if (LESSONS[id]) {
