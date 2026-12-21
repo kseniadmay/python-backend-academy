@@ -1,4 +1,4 @@
-import { STAR_SCENARIOS } from '../../data/boss_tasks.js';
+import { STAR_SCENARIOS } from '../../data/chunks_bridge.js';
 import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
@@ -19,8 +19,8 @@ import {
   toggleMockTimer,
   toggleStarPitchTimer,
 } from '../views/cards_hub_modes.js';
+import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { openSettingsModal } from '../views/settings_and_search.js';
 export function handleMockTabAndTimerClick(e) {
   if (e.target.closest('[data-paste-pitch-template]')) {
     const tpl = getHrPitchTemplate(false);

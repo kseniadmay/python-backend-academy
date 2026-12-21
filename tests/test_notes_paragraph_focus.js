@@ -126,7 +126,7 @@ const sliceNegTask = pyTasks.find(t => t.noteId === 'К-003' && t.noteStepIndex 
 assert(sliceNegTask, 'Ожидалась задача для К-003 с noteStepIndex === 1');
 
 const appCodeSrc = getAppBundleSource(academyHtml);
-const canonMatch = appCodeSrc.match(/(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
+const canonMatch = appCodeSrc.match(/(?:(?:const|var)\s+)?CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
 const canonMap = canonMatch ? new Function('return ' + canonMatch[1])() : {};
 const k003DeckId = (canonMap['К-003'] || [])[0] || '';
 assert(k003DeckId && cardsJson[k003DeckId], 'Не найдена каноническая колода для К-003');

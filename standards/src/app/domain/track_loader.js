@@ -2,7 +2,7 @@
  * Ленивый загрузчик учебных треков из data/content/tracks/<track>.json
  * по паттерну ensureIdeTasksLoaded с дедупликацией промисов и обновлением кэшей SRS.
  */
-import { LESSONS } from '../../data/curriculum_core.js';
+import { hydrateLazyChunk, isLazyChunkHydrated, LESSONS } from '../../data/chunks_bridge.js';
 import {
   ALGO_MASTERY,
   ARCH_MASTERY,
@@ -14,7 +14,7 @@ import {
   PY_MASTERY,
   WEB_MASTERY,
 } from '../../data/tracks_bridge.js';
-import { registerIdeTasksLoadedHook } from '../core/app_bus.js';
+import { registerIdeTasksLoadedHook, registerPyRuntimeChunkLoader } from '../core/app_bus.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
@@ -60,6 +60,11 @@ const TRACK_ALIASES = {
 
 /** @type {Record<string, Promise<boolean>>} */
 const _inFlightTrackLoads = Object.create(null);
+
+/** @type {Record<string, Promise<boolean>>} */
+const _inFlightChunkLoads = Object.create(null);
+
+const LAZY_CHUNK_IDS = ['tech_interview', 'hr_screening', 'boss_tasks', 'curriculum', 'py_runtime'];
 
 /** @type {Record<string, string>} */
 const _noteToTrackCache = Object.create(null);
@@ -406,3 +411,78 @@ export function syncIdeTasksToSkills() {
 }
 
 registerIdeTasksLoadedHook(syncIdeTasksToSkills);
+
+function getChunksBaseCandidates() {
+  const inStandardsDir = typeof location === 'object' && /\/standards\//i.test(location.pathname || '');
+  return inStandardsDir
+    ? ['../data/content/chunks/', 'data/content/chunks/']
+    : ['data/content/chunks/', '../data/content/chunks/'];
+}
+
+export function isChunkLoaded(chunkId) {
+  if (!chunkId) return true;
+  if (globalThis.__TRACKS_MODE__ === 'standalone') return true;
+  return isLazyChunkHydrated(chunkId);
+}
+
+export function ensureChunkLoaded(chunkId) {
+  if (!chunkId || !LAZY_CHUNK_IDS.includes(chunkId)) return Promise.resolve(false);
+  if (isChunkLoaded(chunkId)) return Promise.resolve(true);
+  if (_inFlightChunkLoads[chunkId]) return _inFlightChunkLoads[chunkId];
+  if (!globalThis.fetch) return Promise.resolve(false);
+
+  const meta = globalThis.__TRACKS_MANIFEST__?.chunks?.[chunkId];
+  const fileName = meta?.file || `${chunkId}.json`;
+  const querySuffix = meta?.sha256 ? `?v=${encodeURIComponent(meta.sha256)}` : '';
+  const bases = getChunksBaseCandidates();
+
+  const promise = fetchTrackChunkFromBases(bases, fileName, querySuffix, 0)
+    .then((data) => {
+      const ok = hydrateLazyChunk(chunkId, data);
+      if (ok && chunkId === 'curriculum' && Object.keys(EXTRA_LESSONS).length > 0) {
+        Object.assign(LESSONS, EXTRA_LESSONS);
+      }
+      if (ok) invalidateCachesAfterTrackLoad();
+      return ok;
+    })
+    .catch((err) => {
+      delete _inFlightChunkLoads[chunkId];
+      logRuntimeWarning(`chunk_loader:${chunkId}`, err);
+      return false;
+    });
+  _inFlightChunkLoads[chunkId] = promise;
+  return promise;
+}
+
+export function ensureChunksLoaded(chunkIds) {
+  const unique = [];
+  const seen = new Set();
+  (chunkIds || []).forEach((id) => {
+    if (id && LAZY_CHUNK_IDS.includes(id) && !seen.has(id) && !isChunkLoaded(id)) {
+      seen.add(id);
+      unique.push(id);
+    }
+  });
+  if (unique.length === 0) return Promise.resolve(true);
+  return Promise.all(unique.map((id) => ensureChunkLoaded(id))).then((arr) => arr.every(Boolean));
+}
+
+export function ensureAllChunksLoaded() {
+  return ensureChunksLoaded(LAZY_CHUNK_IDS);
+}
+
+export function resolveRequiredChunksForRoute(route) {
+  const r = String(route || '/').split('?')[0];
+  if (r === '/mock' || r === '/interview-sim' || r === '/hr' || r.startsWith('/mock/') || r.startsWith('/hr/')) {
+    return ['tech_interview', 'hr_screening', 'boss_tasks'];
+  }
+  if (r === '/boss' || r.endsWith('/boss') || r.startsWith('/boss/')) {
+    return ['boss_tasks'];
+  }
+  if (r === '/diagnostic' || r === '/lesson/quiz' || r.startsWith('/lesson/') || r.startsWith('/topic/')) {
+    return ['curriculum'];
+  }
+  return [];
+}
+
+registerPyRuntimeChunkLoader(() => ensureChunkLoaded('py_runtime'));

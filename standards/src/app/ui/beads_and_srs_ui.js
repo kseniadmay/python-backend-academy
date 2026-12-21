@@ -433,6 +433,41 @@ export function buildUnifiedMicroStepperHTML(currentIdx, totalCount, itemPrefix,
     </div>`;
 }
 
+export function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15, necklaceId = '') {
+  const list = Array.isArray(items) ? items : [];
+  let startIdx = 0;
+  let endIdx = list.length;
+  const isWindowed = maxWindow > 0 && list.length > maxWindow;
+  if (isWindowed) {
+    const half = Math.floor(maxWindow / 2);
+    startIdx = Math.max(0, Math.min(list.length - maxWindow, curIdx - half));
+    endIdx = Math.min(list.length, startIdx + maxWindow);
+  }
+  const beadsHTML = [];
+  for (let idx = startIdx; idx < endIdx; idx++) {
+    const it = list[idx];
+    const isAct = typeof it.isActive === 'boolean' ? it.isActive : idx === curIdx;
+    let cls = 'dot-jewel' + (it.extraCls ? ' ' + it.extraCls : '');
+    if (it.isDone) cls += ' done bead-done rating-easy';
+    else cls += ' future bead-future';
+    if (isAct) cls += ' active bead-active-leading';
+    if (isWindowed && !isAct && ((idx === startIdx && startIdx > 0) || (idx === endIdx - 1 && endIdx < list.length))) {
+      cls += ' dot-jewel--edge';
+    }
+    beadsHTML.push(
+      `<span class="${cls}" ${it.attrs || ''} role="button" tabindex="0" title="${escapeHtmlStr(it.title || 'Шаг ' + (idx + 1))}"></span>`
+    );
+  }
+  const idAttr = necklaceId ? ` id="${escapeHtmlStr(necklaceId)}"` : '';
+  return `
+    <div class="srs-deck-beads-bar srs-beads-pure-floating" style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;padding:0;background:transparent;border:none;box-shadow:none;width:100%;">
+      <div${idAttr} class="srs-beads-necklace fc-beads-necklace u-stage-dots">
+        ${beadsHTML.join('')}
+      </div>
+    </div>
+  `;
+}
+
 export {
   buildSrsDeckContextBarHTML,
   buildSrsHeaderBarHTML,

@@ -5,13 +5,13 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { bossViewState, pySkillViewState, state } from '../core/store.js';
 import { saveReadingPosition } from '../domain/lesson_engine.js';
+import { findOwnerNoteForDeck } from '../domain/note_matching.js';
 import { getMatchingDecksForNote, getMatchingTasksForNote } from '../domain/note_srs.js';
 import { applyRemNoteCardRating, computeThermodynamicDegreeDelta } from '../domain/srs_thermo.js';
 import { ALL_DECKS_COMBINED, PY_SKILLS_BY_ID, setSkillMP } from '../domain/tracks.js';
 import { awardXp, triggerSrsDegreeToast, triggerTactileHaptic } from '../domain/tracks_gamification.js';
 import { triggerSparksBurst } from '../ui/effects.js';
 import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
-import { findOwnerNoteForDeck } from '../views/python_mastery.js';
 import { render } from '../views/router.js';
 import { patchPySkillCardInPlace } from './in_place_patches.js';
 export function handleSkillFinishCardsClick(e) {

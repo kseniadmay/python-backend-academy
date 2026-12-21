@@ -2,9 +2,8 @@
  * Доменные резолверы карточек, задач, конспектов и триггеров ошибок SRS (слой D2).
  */
 
-import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
 import { CANONICAL_NOTE_DECKS_MAP } from '../../data/canonical_maps.js';
-import { HR_PRACTICE_TASKS } from '../../data/hr_screening_data.js';
+import { HR_PRACTICE_TASKS, MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { localSaveState } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';

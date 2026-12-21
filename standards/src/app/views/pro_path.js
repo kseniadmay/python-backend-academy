@@ -1,4 +1,4 @@
-import { NODES, STAGES } from '../../data/curriculum_core.js';
+import { NODES, STAGES } from '../../data/chunks_bridge.js';
 import { ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { saveState } from '../core/persistence.js';

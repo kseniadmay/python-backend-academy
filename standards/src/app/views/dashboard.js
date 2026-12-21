@@ -11,8 +11,7 @@ import { hasDeckCardAt } from '../domain/track_loader.js';
 import { ALL_DECKS_COMBINED, getSkillMP, getTrackForSkill } from '../domain/tracks.js';
 import { pluralizeRuCards } from '../domain/tracks_utils.js';
 import { getDominantHeroCardData } from '../ui/navigation.js';
-import { renderDashProgressBarHTML } from './matrix_helpers.js';
-import { calculateKhanMastery } from './skill_matrix.js';
+import { calculateKhanMastery, renderDashProgressBarHTML } from './matrix_helpers.js';
 
 function pluralizeRuTopics(n) {
   const rem = Math.abs(Number(n) || 0) % 100;

@@ -1,4 +1,4 @@
-import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { registerBeforeSaveHook, requestRender } from '../core/app_bus.js';
 import { formatPomo } from '../core/audio.js';
 import { getIdeDraft, saveIdeDraft, saveState } from '../core/persistence.js';

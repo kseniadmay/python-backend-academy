@@ -1,14 +1,13 @@
 /**
  * Делегированные обработчики модалок, диагностической калибровки и аккордеона дашборда.
  */
-import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/curriculum_core.js';
+import { ADVANCED_QUESTIONS, CORE_QUESTIONS, registerLazyChunkHook } from '../../data/chunks_bridge.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { closeFinaleModal, handleFinaleClusterClick, openFinaleLockedModal } from '../ui/effects.js';
 import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation_chrome.js';
 import { closeEchelonTriumphModal, toggleDashAccordion } from '../views/dashboard.js';
-import { openQuickSearchModal } from '../views/quick_search_and_handover.js';
-import { closeSettingsModal, openStreakModal } from '../views/settings_and_search.js';
-import { previewMatrixHeatTile, selectKhanTrack, setMatrixFilter } from '../views/skill_matrix.js';
+import { closeSettingsModal, openQuickSearchModal, openStreakModal } from '../views/lazy_modals.js';
+import { previewMatrixHeatTile, selectKhanTrack, setMatrixFilter } from '../views/matrix_helpers.js';
 export function appendExtendedDiagnosticQuestions() {
   if (CORE_QUESTIONS.length === 23) {
     CORE_QUESTIONS.push(
@@ -92,6 +91,8 @@ export function appendExtendedDiagnosticQuestions() {
     q.skillIds = advSkillMap[idx] || ['1.5.1'];
   });
 }
+
+registerLazyChunkHook('curriculum', appendExtendedDiagnosticQuestions);
 
 export function initDashboardTrackFilterDefault() {
   runtimeCache.dashTrackFilter = runtimeCache.dashTrackFilter || 'all';

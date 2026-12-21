@@ -4,6 +4,7 @@ import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { cardsHubState, practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
 import { resolveEchelonId } from '../domain/echelons.js';
 import { ensurePySkillState, savePracticeHubPosState, saveReadingPosition } from '../domain/lesson_engine.js';
+import { getNoteCompletionCta } from '../domain/note_matching.js';
 import { findOwnerNoteForTask, getMatchingTasksForNote } from '../domain/note_srs.js';
 import { collectDuePracticeTasksQueue } from '../domain/practical_srs.js';
 import { getSrsDailyProgressData } from '../domain/srs.js';
@@ -23,7 +24,6 @@ import { getStepChunks } from '../ui/chunking.js';
 import { formatCardQuestionHTML, formatRichInlineText } from '../ui/code_format.js';
 import { renderNav } from '../ui/navigation.js';
 import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
-import { getNoteCompletionCta } from '../ui/zen_ide_shell.js';
 import { buildFlashcardTopBackHTML } from '../views/cards_hub.js';
 import { render } from '../views/router.js';
 // Точечный патчинг DOM на месте (Zero-Jitter & Mobile INP Guard)

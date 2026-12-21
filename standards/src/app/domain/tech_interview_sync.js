@@ -1,5 +1,11 @@
-import { HR_KEYWORD_CARDS, HR_PITCH_TEMPLATE, HR_PITCH_TEMPLATE_MALE } from '../../data/hr_screening_data.js';
-import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/tech_interview_data.js';
+import {
+  HR_KEYWORD_CARDS,
+  HR_PITCH_TEMPLATE,
+  HR_PITCH_TEMPLATE_MALE,
+  TECH_INTERVIEW_CARDS,
+  TECH_INTERVIEW_STAGES,
+  TECH_STAGE_TASK_IDS,
+} from '../../data/chunks_bridge.js';
 import { notifyToast } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { TECH_INTERVIEW_THEORY_REV, TI_TURBO_SRS_MS } from '../core/constants.js';

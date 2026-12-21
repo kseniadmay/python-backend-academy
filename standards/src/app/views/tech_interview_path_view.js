@@ -1,25 +1,20 @@
-import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/tech_interview_data.js';
+import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/chunks_bridge.js';
 import { ICONS, ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, techInterviewState } from '../core/store.js';
-import { getTechLessonSteps, getTechStageCards, isTechIdeTaskSolved } from '../domain/tech_interview_helpers.js';
+import {
+  formatDatetimeLocal,
+  getTechLessonSteps,
+  getTechStageCards,
+  isTechIdeTaskSolved,
+} from '../domain/tech_interview_helpers.js';
 import { getActiveScheduledEvent, getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
 import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
 import { getTechInterviewStats } from '../domain/tech_interview_sync.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
 import { getThermodynamicProgressStyle } from '../ui/beads_and_srs_ui.js';
 import { buildTechInterviewBentoHubHTML } from './tech_interview_view.js';
-export function formatDatetimeLocal(ts) {
-  const d = new Date(ts);
-  const pad = (n) => String(n).padStart(2, '0');
-  const yyyy = d.getFullYear();
-  const MM = pad(d.getMonth() + 1);
-  const dd = pad(d.getDate());
-  const hh = pad(d.getHours());
-  const mm = pad(d.getMinutes());
-  return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
-}
 
 export function renderScreeningBannerHTML() {
   const ev = getActiveScheduledEvent();

@@ -16,8 +16,6 @@ import {
   resolveEchelonId,
   UNIT_RANK_IN_ECHELON,
 } from '../domain/echelons.js';
-import { getSkillBeadsPlan } from '../domain/note_matching.js';
-import { getMatchingDecksForNote } from '../domain/note_srs.js';
 import {
   ALL_NOTES_COMBINED,
   getMpBadgeTier,
@@ -334,19 +332,4 @@ export function viewWebMastery() {
 
 export function viewBackendMastery() {
   return viewPythonMastery('backend');
-}
-
-export function findOwnerNoteForDeck(fid, sk) {
-  if (!sk || !sk.kIds) return null;
-  if (getSkillBeadsPlan) {
-    const plan = getSkillBeadsPlan(sk);
-    const hit = plan.find((c) => c.deckIds.includes(fid));
-    if (hit) return hit.kId;
-  }
-  for (let i = 0; i < sk.kIds.length; i++) {
-    const kId = sk.kIds[i];
-    const decks = getMatchingDecksForNote(kId, sk);
-    if (decks.includes(fid)) return kId;
-  }
-  return sk.kIds[0] || null;
 }

@@ -1,4 +1,4 @@
-import { LESSONS } from '../../data/curriculum_core.js';
+import { LESSONS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { ICONS, NOTE_STEP_CHECKS } from '../core/constants.js';
 import { renderTrustedHtml } from '../core/html.js';
@@ -14,6 +14,7 @@ import {
   resolveEchelonId,
 } from '../domain/echelons.js';
 import { ensurePySkillState, saveLessonDraftState, saveReadingPosition } from '../domain/lesson_engine.js';
+import { getNoteCompletionCta } from '../domain/note_matching.js';
 import {
   ALL_NOTES_COMBINED,
   ALL_UNITS_COMBINED,
@@ -26,9 +27,8 @@ import {
 import { awardXp, todayXp } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { getStepChunks, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
-import { getNoteCompletionCta } from '../ui/zen_ide_shell.js';
+import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { getCurrentBugContextString, openBugReportModal } from '../views/settings_and_search.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode Tap-to-Cycle echelon

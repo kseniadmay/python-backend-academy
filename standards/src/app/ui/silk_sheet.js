@@ -1,4 +1,4 @@
-import { HR_SCREENING_PATH } from '../../data/hr_screening_data.js';
+import { HR_SCREENING_PATH } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';

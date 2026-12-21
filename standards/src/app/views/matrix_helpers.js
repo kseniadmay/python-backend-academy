@@ -1,11 +1,33 @@
-import { NODES } from '../../data/curriculum_core.js';
+import { NODES } from '../../data/chunks_bridge.js';
+import { requestRender } from '../core/app_bus.js';
 import { MATRIX_DOMAIN_META } from '../core/constants.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { getIdeSolvedMap } from '../core/persistence.js';
+import { IDE_TASKS } from '../core/py_runtime.js';
+import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { kmActiveTrack, kmCurrentFilter, kmGroupBy, kmHeatMode, kmSearchQuery, state } from '../core/store.js';
-import { getEchelonProgress, getOrderedEchelons, nodeState } from '../domain/echelons.js';
+import {
+  kmActiveTrack,
+  kmCurrentFilter,
+  kmGroupBy,
+  kmHeatMode,
+  kmSearchQuery,
+  set_kmActiveTrack,
+  set_kmCurrentFilter,
+  set_kmGroupBy,
+  set_kmHeatMode,
+  set_kmSearchQuery,
+  state,
+} from '../core/store.js';
+import {
+  ECHELONS_BY_ID,
+  getEchelonProgress,
+  getEchelonUnits,
+  getOrderedEchelons,
+  nodeState,
+} from '../domain/echelons.js';
 import { getNoteSrsInfo } from '../domain/note_srs.js';
-import { getSkillMP, getTrackForSkill, MASTERY_TRACKS } from '../domain/tracks.js';
+import { getSkillMP, getTrackForSkill, MASTERY_TRACKS, PY_SKILLS_BY_ID, resolveSkillOrUnit } from '../domain/tracks.js';
 import { getCleanSkillFids } from '../domain/tracks_utils.js';
 
 export function getAllTrackSkills() {
@@ -271,4 +293,149 @@ export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey)
 
   const list = kmHeatMode === 'all' ? allSkills : activeGroupSkills || allSkills;
   return `<div class="mx-heat-grid" role="list" aria-label="Тепловая карта навыков">${list.map(renderTile).join('')}</div>`;
+}
+
+export function getKhanTrackSkills(targetKey) {
+  if (targetKey === 'all') {
+    if (getEchelonUnits) {
+      const out = [];
+      getEchelonUnits('all').forEach((u) => {
+        (u.skills || []).forEach((s) => {
+          out.push(s);
+        });
+      });
+      if (out.length > 0) return out;
+    }
+    return getAllTrackSkills();
+  }
+  if (ECHELONS_BY_ID[String(targetKey)]) {
+    const ech = getEchelonProgress(String(targetKey));
+    return (ech && ech.skills) || [];
+  }
+  const tierMatch = String(targetKey).match(/^(?:tier)?([1-4])$/);
+  if (tierMatch) {
+    const ech = getEchelonProgress(Number(tierMatch[1]));
+    return (ech && ech.skills) || [];
+  }
+  const tr = MASTERY_TRACKS[targetKey] || MASTERY_TRACKS.python;
+  return (tr && tr.skills) || [];
+}
+
+export function calculateKhanMastery(targetKey = 'all') {
+  const curRev = runtimeCache.stateRevision || 1;
+  const solvedRef = getIdeSolvedMap();
+  const ideLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
+  const kmStore = globalThis.window
+    ? runtimeCache.khanMasteryMemo ||
+      (runtimeCache.khanMasteryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
+    : null;
+  if (kmStore) {
+    if (kmStore.rev !== curRev || kmStore.solvedRef !== solvedRef || kmStore.ideLen !== ideLen) {
+      kmStore.rev = curRev;
+      kmStore.solvedRef = solvedRef;
+      kmStore.ideLen = ideLen;
+      kmStore.map = Object.create(null);
+    } else if (Object.prototype.hasOwnProperty.call(kmStore.map, targetKey)) {
+      return kmStore.map[targetKey];
+    }
+  }
+  const skills = getKhanTrackSkills(targetKey);
+  const total = skills.length || 1;
+  let m = 0;
+  let p = 0;
+  let f = 0;
+  let pr = 0;
+  let n = 0;
+  let sumMp = 0;
+  skills.forEach((s) => {
+    const mp = getSkillMP(s.id);
+    sumMp += mp;
+    if (mp >= 100) m++;
+    else if (mp >= 80) p++;
+    else if (mp >= 50) f++;
+    else if (mp > 0) pr++;
+    else n++;
+  });
+  const maxMp = total * 100;
+  const pct = Math.round((sumMp / maxMp) * 100);
+  const res = { targetKey, total, m, p, f, pr, n, sumMp, maxMp, pct, skills };
+  if (kmStore) kmStore.map[targetKey] = res;
+  return res;
+}
+
+export function previewMatrixHeatTile(title, domTitle, mp) {
+  const el = document.getElementById('mx-heat-preview');
+  if (!el) return;
+  renderTrustedHtml(
+    el,
+    `<span class="u-fw-600 u-ink">${escapeHtmlStr(title)}</span><span class="mx-num u-muted u-shrink-0">${escapeHtmlStr(domTitle)} · ${mp}%</span>`
+  );
+}
+
+export function setMatrixHeatMode(mode) {
+  set_kmHeatMode(mode === 'domains' || mode === 'echelons' ? mode : 'all');
+  set_kmGroupBy(kmHeatMode === 'echelons' ? 'echelons' : 'domains');
+  requestRender();
+}
+
+export function selectKhanTrack(trackKey) {
+  set_kmActiveTrack(trackKey || 'python');
+  if (kmGroupBy === 'echelons' && ECHELONS_BY_ID[String(trackKey)]) {
+    set_kmGroupBy('echelons');
+  } else if (MASTERY_TRACKS[String(trackKey)]) {
+    set_kmGroupBy('domains');
+  } else if (ECHELONS_BY_ID[String(trackKey)]) {
+    set_kmGroupBy('echelons');
+  }
+  set_kmSearchQuery('');
+  if (
+    location.hash.startsWith('#/map') ||
+    location.hash.startsWith('#/matrix') ||
+    location.hash.startsWith('#/skills')
+  ) {
+    requestRender();
+  }
+}
+
+export function setMatrixGroupBy(mode) {
+  set_kmGroupBy(mode === 'echelons' ? 'echelons' : 'domains');
+  requestRender();
+}
+
+export function setMatrixFilter(flt) {
+  set_kmCurrentFilter(flt || 'all');
+  updateMatrixSkillsSectionDOM();
+}
+
+export function searchMatrixSkills(q) {
+  set_kmSearchQuery(String(q || ''));
+  updateMatrixSkillsSectionDOM();
+}
+
+export function focusMatrixSrs() {
+  set_kmCurrentFilter('srs');
+  set_kmSearchQuery('');
+  const inp = document.getElementById('mx-search-input');
+  if (inp) inp.value = '';
+  const groups = getMatrixGroups();
+  const active = groups.find((g) => String(g.key) === String(kmActiveTrack));
+  if (!active || !active.srsCount) {
+    const withSrs = groups.find((g) => g.srsCount > 0);
+    if (withSrs) {
+      set_kmActiveTrack(withSrs.key);
+      requestRender();
+      setTimeout(() => {
+        document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }, 40);
+      return;
+    }
+  }
+  updateMatrixSkillsSectionDOM();
+  document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+}
+
+export function openKhanSkillModal(sid) {
+  const s = resolveSkillOrUnit(sid) || PY_SKILLS_BY_ID[sid];
+  if (!s) return;
+  location.hash = getMatrixSkillHref(s);
 }

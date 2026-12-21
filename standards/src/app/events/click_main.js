@@ -1,3 +1,5 @@
+import { registerRouteBundleLoadedHook } from '../core/app_bus.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
 import {
   handleBackupDownloadClick,
   handleBugModalCloseClick,
@@ -50,21 +52,10 @@ import {
   handleSrsToggleFinishClick,
 } from './click_nav_and_diag.js';
 import {
-  handleHrCardsNavigationClick,
-  handleHrInlineEventEditorClick,
   handleHrNoteCompletionAndChunkClick,
-  handleHrNoteStepSwitchClick,
   handleHrPathNoteNavigationClick,
-  handleHrTaskControlsClick,
   handleLabCodeResetClick,
   handleLabScratchpadRunClick,
-  handleTechInterviewChunkMoreClick,
-  handleTechInterviewHintAndDueClick,
-  handleTechInterviewIdeRunClick,
-  handleTechInterviewLessonNavClick,
-  handleTechInterviewSrsRateClick,
-  handleTechInterviewSubviewClick,
-  handleTechInterviewTaskPickerClick,
 } from './click_practice.js';
 import {
   handleEditorTokenInsertClick,
@@ -148,17 +139,6 @@ const CLICK_HANDLERS = [
   handleLabCodeResetClick,
   handleHrPathNoteNavigationClick,
   handleHrNoteCompletionAndChunkClick,
-  handleHrNoteStepSwitchClick,
-  handleHrTaskControlsClick,
-  handleHrInlineEventEditorClick,
-  handleHrCardsNavigationClick,
-  handleTechInterviewSubviewClick,
-  handleTechInterviewTaskPickerClick,
-  handleTechInterviewLessonNavClick,
-  handleTechInterviewChunkMoreClick,
-  handleTechInterviewIdeRunClick,
-  handleTechInterviewHintAndDueClick,
-  handleTechInterviewSrsRateClick,
   handleTechInterviewLessonRateClick,
   handleTechInterviewStageFiltersClick,
   handleTechInterviewCardDeckControlsClick,
@@ -188,11 +168,46 @@ const CLICK_HANDLERS = [
   handlePracticeReviewRunAndNextClick,
 ];
 
+let _lazyInterviewHandlers = null;
+let _lazyInterviewHandlersPromise = null;
+
+export function preloadLazyInterviewClickHandlersSync(handlers) {
+  if (Array.isArray(handlers)) _lazyInterviewHandlers = handlers;
+}
+
+function ensureLazyInterviewClickHandlers() {
+  if (_lazyInterviewHandlers) return Promise.resolve(_lazyInterviewHandlers);
+  if (_lazyInterviewHandlersPromise) return _lazyInterviewHandlersPromise;
+  _lazyInterviewHandlersPromise = import('./lazy_interview_events.js')
+    .then((mod) => {
+      _lazyInterviewHandlers = mod.INTERVIEW_LAZY_CLICK_HANDLERS || [];
+      return _lazyInterviewHandlers;
+    })
+    .catch((err) => {
+      logRuntimeWarning('events/click_main:lazyInterview', err);
+      return [];
+    })
+    .finally(() => {
+      _lazyInterviewHandlersPromise = null;
+    });
+  return _lazyInterviewHandlersPromise;
+}
+
+registerRouteBundleLoadedHook((bundleId) => {
+  if (bundleId === 'interview') return ensureLazyInterviewClickHandlers();
+  return undefined;
+});
+
 export function bindMainDelegatedClickDispatcher() {
   document.addEventListener('click', async function (e) {
     if (!e || !e.target) return;
     for (let i = 0; i < CLICK_HANDLERS.length; i++) {
       if (await CLICK_HANDLERS[i](e)) return;
+    }
+    if (_lazyInterviewHandlers) {
+      for (let i = 0; i < _lazyInterviewHandlers.length; i++) {
+        if (await _lazyInterviewHandlers[i](e)) return;
+      }
     }
   });
 }

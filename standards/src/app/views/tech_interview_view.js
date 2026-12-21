@@ -1,4 +1,4 @@
-import { TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { techInterviewState } from '../core/store.js';

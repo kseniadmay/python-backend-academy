@@ -38,7 +38,16 @@ import {
   getSpacedRepetitionStats,
   resetSrsQueueKeepHistory,
 } from './domain/srs.js';
-import { ensureAllTracksLoaded, ensureTrackLoaded, ensureTracksLoaded, isTrackLoaded } from './domain/track_loader.js';
+import {
+  ensureAllChunksLoaded,
+  ensureAllTracksLoaded,
+  ensureChunkLoaded,
+  ensureChunksLoaded,
+  ensureTrackLoaded,
+  ensureTracksLoaded,
+  isChunkLoaded,
+  isTrackLoaded,
+} from './domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -72,13 +81,14 @@ import {
   openChapterSheet,
   openSilkSheet,
 } from './ui/silk_sheet.js';
+import { closeQuickSearchModal, openQuickSearchModal, openSettingsModal } from './views/lazy_modals.js';
+import {
+  renderLazyPathSerpentine as viewPathSerpentine,
+  renderLazyProPath as viewProPath,
+  renderLazyPythonSkill as viewPythonSkill,
+} from './views/lazy_views.js';
 import { viewNotesSrsHub } from './views/notes_srs_hub.js';
-import { viewPathSerpentine } from './views/path_serpentine.js';
-import { viewProPath } from './views/pro_path.js';
-import { viewPythonSkill } from './views/python_skill.js';
-import { closeQuickSearchModal, openQuickSearchModal } from './views/quick_search_and_handover.js';
 import { render } from './views/router.js';
-import { openSettingsModal } from './views/settings_and_search.js';
 export function installPublicBridge() {
   if (!globalThis.window) return;
   Object.assign(window, {
@@ -140,6 +150,10 @@ export function installPublicBridge() {
     ensureTracksLoaded,
     ensureAllTracksLoaded,
     isTrackLoaded,
+    ensureChunkLoaded,
+    ensureChunksLoaded,
+    ensureAllChunksLoaded,
+    isChunkLoaded,
     render,
     renderApp: render,
     patchPySkillTheoryStepInPlace,

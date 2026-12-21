@@ -2,18 +2,29 @@
  * Базовые чистые хелперы, резолверы теории, шагов урока и таймера техсобеса (слой T0).
  */
 
-import { HR_KEYWORD_CARDS } from '../../data/hr_screening_data.js';
 import {
+  HR_KEYWORD_CARDS,
   TECH_INTERVIEW_CARDS,
   TECH_INTERVIEW_STAGES,
   TECH_STAGE_LESSON_PLAN,
   TECH_STAGE_TASK_IDS,
   TECH_STAGE_TASK_TITLES,
-} from '../../data/tech_interview_data.js';
+} from '../../data/chunks_bridge.js';
 import { TI_TURBO_SRS_MS } from '../core/constants.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { state } from '../core/store.js';
+
+export function formatDatetimeLocal(ts) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const MM = pad(d.getMonth() + 1);
+  const dd = pad(d.getDate());
+  const hh = pad(d.getHours());
+  const mm = pad(d.getMinutes());
+  return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
+}
 
 export function formatTiTurboInterval(ms) {
   const m = Math.round(ms / 60000);

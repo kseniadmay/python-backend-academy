@@ -15,8 +15,8 @@ import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
 import { showTactileToast, triggerSparksBurst } from '../ui/effects.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
+import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/settings_and_search.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 export function handleSrsNoteSelectClick(e) {
   const srsGotoNoteBtn = e.target.closest('[data-srs-goto-note]');

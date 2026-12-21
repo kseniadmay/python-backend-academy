@@ -4,8 +4,8 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, isSettingsModalOpen, pySkillViewState } from '../core/store.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
 import { closeIdeNoteModal } from '../ui/zen_ide.js';
+import { closeSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { closeSettingsModal } from '../views/settings_and_search.js';
 import { animateCardFlip } from './in_place_patches.js';
 
 function handleEscapeShortcut(e) {

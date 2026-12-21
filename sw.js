@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-pwa-v260-93c2f52511';
+const CACHE_NAME = 'academy-pwa-v260-28fa9dc4f9';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -18,6 +18,21 @@ const ASSETS_TO_CACHE = [
   // @TRACKS_ASSETS_START
   'data/content/tracks/manifest.json',
   'data/content/tracks/app.bundle.js',
+  'data/content/tracks/chunk-chunk-23VBVZH7.js',
+  'data/content/tracks/chunk-chunk-3Q4I55VL.js',
+  'data/content/tracks/chunk-chunk-447V7EHW.js',
+  'data/content/tracks/chunk-chunk-6QOOIUHG.js',
+  'data/content/tracks/chunk-chunk-A326ITOX.js',
+  'data/content/tracks/chunk-chunk-C2V2JCXF.js',
+  'data/content/tracks/chunk-chunk-CWYY4EOT.js',
+  'data/content/tracks/chunk-chunk-LW5HLSDP.js',
+  'data/content/tracks/chunk-chunk-WFHBSKHW.js',
+  'data/content/tracks/chunk-chunk-XAPODFIU.js',
+  'data/content/tracks/chunk-lazy_interview_events-LBDILDDB.js',
+  'data/content/tracks/chunk-lazy_interview_suite-BPQBIKYU.js',
+  'data/content/tracks/chunk-lazy_learning_views-WCYLTBAU.js',
+  'data/content/tracks/chunk-lazy_modals_suite-YCIK7XHF.js',
+  'data/content/tracks/chunk-lazy_secondary_views-QESHYPVG.js',
   'data/content/tracks/hr.json',
   'data/content/tracks/python.json',
   'data/content/tracks/web.json',
@@ -26,7 +41,12 @@ const ASSETS_TO_CACHE = [
   'data/content/tracks/databases.json',
   'data/content/tracks/architecture.json',
   'data/content/tracks/infra.json',
-  'data/content/tracks/extra.json'
+  'data/content/tracks/extra.json',
+  'data/content/chunks/tech_interview.json',
+  'data/content/chunks/hr_screening.json',
+  'data/content/chunks/boss_tasks.json',
+  'data/content/chunks/curriculum.json',
+  'data/content/chunks/py_runtime.json'
   // @TRACKS_ASSETS_END
 ];
 
@@ -79,7 +99,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/' ||
     url.pathname.endsWith('/') ||
     url.pathname.includes('/data/content/tasks/') ||
-    url.pathname.includes('/data/content/tracks/')
+    url.pathname.includes('/data/content/tracks/') ||
+    url.pathname.includes('/data/content/chunks/')
   ) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' })

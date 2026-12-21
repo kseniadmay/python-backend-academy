@@ -1,7 +1,6 @@
 import { escapeHtmlStr } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { isLightThemeActive } from '../core/theme.js';
-import { getMatchingDecksForNote, getMatchingTasksForNote, getSkillBeadsPlan } from '../domain/note_matching.js';
 import { getTaskCanonicalNoteId } from '../domain/note_resolvers.js';
 import { ALL_UNITS_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
@@ -568,25 +567,6 @@ export function buildUnifiedZenIdeHTML(params) {
     nextAttr: nextBtnAttr,
     nextLabel: shortNextLabel,
   });
-}
-
-export function getNoteCompletionCta(activeK, sk) {
-  const plan = getSkillBeadsPlan(sk);
-  const cluster = plan.find((c) => c.kId === activeK);
-  const noteDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(activeK, sk);
-  if (noteDecks.length > 0) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Закрепить в карточках' };
-  }
-  const noteTasks = cluster ? cluster.taskIds : getMatchingTasksForNote(activeK, sk);
-  if (noteTasks.length > 0) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Перейти к практике' };
-  }
-  const kList = (sk && sk.kIds) || [];
-  const curKidx = kList.indexOf(activeK);
-  if (curKidx >= 0 && curKidx + 1 < kList.length) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'К следующему конспекту' };
-  }
-  return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Рубежный зачёт' };
 }
 
 export function escapeHtml(s) {

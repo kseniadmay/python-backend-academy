@@ -1,4 +1,4 @@
-import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { currentRoute } from '../core/app_bus.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';

@@ -1,9 +1,10 @@
-import { HR_NOTES, HR_SCREENING_PATH } from '../../data/hr_screening_data.js';
 import {
+  HR_NOTES,
+  HR_SCREENING_PATH,
   TECH_INTERVIEW_STAGES,
   TECH_INTERVIEW_STORE_KEY,
   TECH_STAGE_LESSON_PLAN,
-} from '../../data/tech_interview_data.js';
+} from '../../data/chunks_bridge.js';
 import { registerTechInterviewStateGetter } from '../core/app_bus.js';
 import { NOTE_SRS_SCHEDULE, TECH_INTERVIEW_THEORY_REV, TI_TURBO_SRS_MS } from '../core/constants.js';
 import { saveState } from '../core/persistence.js';

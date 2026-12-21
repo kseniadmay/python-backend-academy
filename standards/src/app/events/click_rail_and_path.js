@@ -6,8 +6,8 @@ import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
 import { getEchelonMeta, resolveEchelonId } from '../domain/echelons.js';
 import { ALL_UNITS_COMBINED, getSkillMP, getTrackForUnit } from '../domain/tracks.js';
 import { showTactileToast } from '../ui/effects.js';
+import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { closeSettingsModal, openSettingsModal } from '../views/settings_and_search.js';
 
 export function handleSettingsQuickTogglesClick(e) {
   if (e.target.closest('#settings-theme-toggle')) {

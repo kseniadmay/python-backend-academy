@@ -10,8 +10,8 @@ import { collectDueCardsQueue, saveCardsHubPosState, syncStage1LessonsToSrs } fr
 import { resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
+import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { openSettingsModal } from '../views/settings_and_search.js';
 export function handleNavLinkClick(e) {
   // Навигация по боковой панели сайдбара (десктоп .navlink)
 

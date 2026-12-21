@@ -1,4 +1,4 @@
-import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_TOPICS } from '../../data/tech_interview_data.js';
+import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_TOPICS } from '../../data/chunks_bridge.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
@@ -24,6 +24,7 @@ import {
 } from '../domain/tech_interview_sync.js';
 import {
   buildDockQuantaRowHTML,
+  buildMockBeadsBarHTML,
   buildNoteParagraphBeadsRowHTML,
   buildPySkillCardBeadsHTML,
   buildThermoProgressTrackHTML,
@@ -33,7 +34,7 @@ import { formatTechCardRichHTML } from '../ui/card_answer_format.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
 import { splitTechStageHeading } from './tech_interview_path_view.js';
-import { buildMockBeadsBarHTML, buildTechIdeTaskSplitHTML } from './tech_interview_tasks_view.js';
+import { buildTechIdeTaskSplitHTML } from './tech_interview_tasks_view.js';
 import { buildTechTheoryReviewDockHTML, buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 
 function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, lastTopicIdx, isLastTopicInStage) {

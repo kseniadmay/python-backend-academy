@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
+const { execFileSync } = require('child_process');
 
 const rootDir = path.resolve(__dirname, '..');
 const remnoteDir = path.join(rootDir, 'knowledge_base');
@@ -16,8 +17,11 @@ const academyPath = path.join(rootDir, 'academy.html');
 const etalonyPath = path.join(rootDir, 'standards', 'standards.html');
 const cardsJsonPath = path.join(rootDir, 'data', 'content', 'cards.json');
 const tracksDir = path.join(rootDir, 'data', 'content', 'tracks');
+const chunksDir = path.join(rootDir, 'data', 'content', 'chunks');
 const tracksManifestPath = path.join(tracksDir, 'manifest.json');
 const appBundlePath = path.join(tracksDir, 'app.bundle.js');
+const appEntryPath = path.join(rootDir, 'standards', 'src', 'app', 'standalone_entry.js');
+const LAZY_CHUNK_IDS = ['tech_interview', 'hr_screening', 'boss_tasks', 'curriculum', 'py_runtime'];
 const projectContextPath = path.join(rootDir, 'PROJECT_CONTEXT.md');
 const agentsMdPath = path.join(rootDir, 'AGENTS.md');
 const fixturesDir = path.join(rootDir, 'tests', 'fixtures');
@@ -37,7 +41,50 @@ const MASTERY_TRACK_SPECS = [
 let _cache = null;
 let _pyMasteryCache = null;
 let _tracksBundleCache = null;
+let _lazyChunksCache = null;
+let _readableAppSrcCache = null;
 let _cardsBundleCache = null;
+
+function loadLazyChunksFromDisk() {
+  if (_lazyChunksCache) return _lazyChunksCache;
+  const out = {};
+  for (const cid of LAZY_CHUNK_IDS) {
+    const fp = path.join(chunksDir, `${cid}.json`);
+    if (fs.existsSync(fp)) {
+      out[cid] = JSON.parse(fs.readFileSync(fp, 'utf-8'));
+    }
+  }
+  _lazyChunksCache = out;
+  return _lazyChunksCache;
+}
+
+function getReadableAppSourceFromEsm() {
+  if (_readableAppSrcCache) return _readableAppSrcCache;
+  const esbuildBin = path.join(
+    rootDir,
+    'node_modules',
+    '.bin',
+    process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild'
+  );
+  if (fs.existsSync(esbuildBin) && fs.existsSync(appEntryPath)) {
+    const esbuildArgs = [appEntryPath, '--bundle', '--format=iife', '--target=es2020', '--charset=utf8'];
+    const res =
+      process.platform === 'win32'
+        ? execFileSync('cmd.exe', ['/d', '/s', '/c', esbuildBin, ...esbuildArgs], {
+            cwd: rootDir,
+            encoding: 'utf-8',
+            maxBuffer: 32 * 1024 * 1024,
+          })
+        : execFileSync(esbuildBin, esbuildArgs, {
+            cwd: rootDir,
+            encoding: 'utf-8',
+            maxBuffer: 32 * 1024 * 1024,
+          });
+    _readableAppSrcCache = res.replace(/\r\n/g, '\n');
+    return _readableAppSrcCache;
+  }
+  return null;
+}
 
 function getAppBundleSource(htmlText) {
   const srcHtml = typeof htmlText === 'string' ? htmlText : getTestContext().academyHtml;
@@ -45,7 +92,13 @@ function getAppBundleSource(htmlText) {
     return srcHtml;
   }
   if (fs.existsSync(appBundlePath)) {
-    return fs.readFileSync(appBundlePath, 'utf-8').replace(/\r\n/g, '\n');
+    const raw = fs.readFileSync(appBundlePath, 'utf-8').replace(/\r\n/g, '\n');
+    if (raw.includes('function renderCardsHubDueMode(') && raw.includes('function viewPythonSkill(')) {
+      return raw;
+    }
+    const readable = getReadableAppSourceFromEsm();
+    if (readable) return readable;
+    return raw;
   }
   return srcHtml;
 }
@@ -137,7 +190,14 @@ function runAcademyScriptsInVm(htmlText, context, opts) {
         td[vn] = cloned;
       });
     }
-    const appCode = fs.readFileSync(appBundlePath, 'utf-8');
+    if (options.hydrateChunks !== false) {
+      const lazyChunks = loadLazyChunksFromDisk();
+      const cd = context.__LAZY_CHUNKS_DATA__ || (context.__LAZY_CHUNKS_DATA__ = {});
+      Object.keys(lazyChunks).forEach((cid) => {
+        cd[cid] = JSON.parse(JSON.stringify(lazyChunks[cid]));
+      });
+    }
+    const appCode = getReadableAppSourceFromEsm() || fs.readFileSync(appBundlePath, 'utf-8');
     vm.runInContext(appCode, context, { timeout: options.timeout || 5000 });
   }
 }
@@ -310,7 +370,7 @@ function loadCardRenderersAndDecks() {
   };
   sandbox.window = sandbox;
   ['BIG_O_PATTERNS', 'PY_KEYWORDS', 'PY_BUILTINS', 'SQL_KEYWORDS', 'BASH_COMMANDS'].forEach((cn) => {
-    const re = new RegExp('(?:^|\\n)\\s*(?:const|var|let)\\s+' + cn + '\\s*=');
+    const re = new RegExp('(?:^|\\n)\\s*(?:(?:const|var|let)\\s+)?' + cn + '\\s*=');
     const m = re.exec(codeSrc);
     if (m) {
       const start = m.index + m[0].length;
@@ -338,8 +398,17 @@ function loadCardRenderersAndDecks() {
   masteryNames.forEach(mn => {
     sandbox[mn] = tracksBundle.tracksByVar[mn];
   });
-  vm.runInNewContext(extractConst('HR_KEYWORD_CARDS'), sandbox);
-  vm.runInNewContext(extractConst('TECH_INTERVIEW_CARDS'), sandbox);
+  const lazyChunks = loadLazyChunksFromDisk();
+  if (lazyChunks.hr_screening && Array.isArray(lazyChunks.hr_screening.HR_KEYWORD_CARDS)) {
+    sandbox.HR_KEYWORD_CARDS = lazyChunks.hr_screening.HR_KEYWORD_CARDS;
+  } else {
+    vm.runInNewContext(extractConst('HR_KEYWORD_CARDS'), sandbox);
+  }
+  if (lazyChunks.tech_interview && Array.isArray(lazyChunks.tech_interview.TECH_INTERVIEW_CARDS)) {
+    sandbox.TECH_INTERVIEW_CARDS = lazyChunks.tech_interview.TECH_INTERVIEW_CARDS;
+  } else {
+    vm.runInNewContext(extractConst('TECH_INTERVIEW_CARDS'), sandbox);
+  }
 
   const allDecks = {};
   masteryNames.forEach(mn => Object.assign(allDecks, sandbox[mn].decks || {}));
@@ -366,9 +435,11 @@ module.exports = {
   etalonyPath,
   cardsJsonPath,
   tracksDir,
+  chunksDir,
   tracksManifestPath,
   appBundlePath,
   MASTERY_TRACK_SPECS,
+  LAZY_CHUNK_IDS,
   projectContextPath,
   agentsMdPath,
   fixturesDir,
@@ -376,6 +447,7 @@ module.exports = {
   getAppBundleSource,
   getCombinedHtmlAndJs,
   loadTracksFromManifest,
+  loadLazyChunksFromDisk,
   runAcademyScriptsInVm,
   getTestContext,
   getPyMastery,

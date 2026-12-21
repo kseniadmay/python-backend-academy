@@ -1,4 +1,4 @@
-import { LESSONS } from '../../data/curriculum_core.js';
+import { LESSONS } from '../../data/chunks_bridge.js';
 import { registerBeforeSaveHook, requestRender } from '../core/app_bus.js';
 import { getIdeDraft, saveState } from '../core/persistence.js';
 import { getFastPythonRunner, IDE_TASKS_BY_ID } from '../core/py_runtime.js';

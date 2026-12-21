@@ -1,4 +1,4 @@
-import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/curriculum_core.js';
+import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';

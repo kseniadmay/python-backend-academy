@@ -1,4 +1,4 @@
-import { LESSONS, NODES } from '../../data/curriculum_core.js';
+import { LESSONS, NODES } from '../../data/chunks_bridge.js';
 import { ACADEMY_SCHEMA_VERSION, IDE_DRAFTS_KEY, PRE_RESET_BACKUP_KEY } from '../core/constants.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import {

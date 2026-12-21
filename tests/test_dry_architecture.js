@@ -178,8 +178,8 @@ assert(htmlContent.includes('function getEchelonProgress('), '[DRY ERROR] Отс
 assert(htmlContent.includes('function todayXp('), '[DRY ERROR] Отсутствует единая функция todayXp!');
 
 // Проверка констант хранилища LocalStorage (не хардкодить строки ключей повторно)
-assert(/(?:const|var)\s+STORE_KEY\s*=\s*['"]academy_state_v1['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа STORE_KEY');
-assert(/(?:const|var)\s+IDE_DRAFTS_KEY\s*=\s*['"]practice-ide-drafts['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа IDE_DRAFTS_KEY');
+assert(/(?:(?:const|var)\s+)?STORE_KEY\s*=\s*['"]academy_state_v1['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа STORE_KEY');
+assert(/(?:(?:const|var)\s+)?IDE_DRAFTS_KEY\s*=\s*['"]practice-ide-drafts['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа IDE_DRAFTS_KEY');
 console.log('  ✓ Геймификация, начисление XP, стрик и ключи хранилища централизованы');
 
 

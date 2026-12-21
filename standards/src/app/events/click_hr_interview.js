@@ -1,13 +1,13 @@
-import { HR_GENERAL_QUESTIONS, HR_KEYWORD_CARDS, HR_PRACTICE_TASKS } from '../../data/hr_screening_data.js';
+import { HR_GENERAL_QUESTIONS, HR_KEYWORD_CARDS, HR_PRACTICE_TASKS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { runIdeTaskVerification } from '../core/py_runtime.js';
 import { mockInterviewState, state } from '../core/store.js';
+import { formatDatetimeLocal } from '../domain/tech_interview_helpers.js';
 import { ensureScheduledEventsState, getHrTermPoolCards } from '../domain/tech_interview_lessons.js';
 import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
 import { propagateInterviewKnownToPath, resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { render } from '../views/router.js';
-import { formatDatetimeLocal } from '../views/tech_interview_path_view.js';
 export function handleHrNoteStepSwitchClick(e) {
   const hrNoteStepBtn = e.target.closest('[data-hr-note-step-idx]');
   if (hrNoteStepBtn) {

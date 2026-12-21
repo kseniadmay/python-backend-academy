@@ -1,4 +1,3 @@
-import { MOCK_CURATED_TASK_IDS, STAR_SCENARIOS } from '../../data/boss_tasks.js';
 import {
   HR_GENERAL_QUESTIONS,
   HR_KEYWORD_CARDS,
@@ -7,8 +6,11 @@ import {
   HR_QUESTIONS_TO_COMPANY,
   HR_SCREENING_PATH,
   HR_UNCOMFORTABLE_QUESTIONS,
-} from '../../data/hr_screening_data.js';
-import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+  MOCK_CURATED_TASK_IDS,
+  STAR_SCENARIOS,
+  TECH_INTERVIEW_CARDS,
+  TECH_INTERVIEW_STAGES,
+} from '../../data/chunks_bridge.js';
 import { hasRegisteredRenderer, requestRenderNav, runSilentUiRerender } from '../core/app_bus.js';
 import { PRIVATE_PROFILE_SESSION_KEY } from '../core/constants.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -18,6 +20,7 @@ import { isDeckAllowedInSrsQueue, saveCardsHubPosState } from './srs.js';
 import { ensureScheduledEventsState } from './tech_interview_lessons.js';
 import { reconcileTechTheoryRevision } from './tech_interview_srs.js';
 import { invalidateInterviewSyncIndex } from './tech_interview_sync.js';
+import { ensureChunksLoaded, isChunkLoaded } from './track_loader.js';
 
 export let _authProfileFetchPromise = null;
 
@@ -201,7 +204,16 @@ export function hydrateCachedPrivateProfileSync() {
     const prof = JSON.parse(raw);
     if (!prof || typeof prof !== 'object') return false;
     runtimeCache.appliedPrivateProfileSig = raw;
-    applyPrivateProfile(prof);
+    const needed = ['tech_interview', 'hr_screening', 'boss_tasks'];
+    if (needed.every((cid) => isChunkLoaded(cid))) {
+      applyPrivateProfile(prof);
+    } else {
+      ensureChunksLoaded(needed)
+        .then(() => {
+          applyPrivateProfile(prof);
+        })
+        .catch((err) => logRuntimeWarning('domain/auth_profile:hydrate', err));
+    }
     return true;
   } catch (err) {
     logRuntimeWarning('domain/auth_profile', err);
@@ -256,6 +268,7 @@ export async function loadAuthAndPrivateProfile(forceReload) {
           }
           const profileChanged = !nextSig || nextSig !== runtimeCache.appliedPrivateProfileSig;
           if (profileChanged) {
+            await ensureChunksLoaded(['tech_interview', 'hr_screening', 'boss_tasks']);
             applyPrivateProfile(profData);
             if (nextSig) runtimeCache.appliedPrivateProfileSig = nextSig;
             if (runtimeCache.initialBootRenderedOnce) {

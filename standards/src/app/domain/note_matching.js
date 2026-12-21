@@ -353,4 +353,38 @@ export function buildNoteRemediationContext(noteId, noteObj) {
   };
 }
 
+export function findOwnerNoteForDeck(fid, sk) {
+  if (!sk || !sk.kIds) return null;
+  if (getSkillBeadsPlan) {
+    const plan = getSkillBeadsPlan(sk);
+    const hit = plan.find((c) => c.deckIds.includes(fid));
+    if (hit) return hit.kId;
+  }
+  for (let i = 0; i < sk.kIds.length; i++) {
+    const kId = sk.kIds[i];
+    const decks = getMatchingDecksForNote(kId, sk);
+    if (decks.includes(fid)) return kId;
+  }
+  return sk.kIds[0] || null;
+}
+
+export function getNoteCompletionCta(activeK, sk) {
+  const plan = getSkillBeadsPlan(sk);
+  const cluster = plan.find((c) => c.kId === activeK);
+  const noteDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(activeK, sk);
+  if (noteDecks.length > 0) {
+    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Закрепить в карточках' };
+  }
+  const noteTasks = cluster ? cluster.taskIds : getMatchingTasksForNote(activeK, sk);
+  if (noteTasks.length > 0) {
+    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Перейти к практике' };
+  }
+  const kList = (sk && sk.kIds) || [];
+  const curKidx = kList.indexOf(activeK);
+  if (curKidx >= 0 && curKidx + 1 < kList.length) {
+    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'К следующему конспекту' };
+  }
+  return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Рубежный зачёт' };
+}
+
 // Фиксированный график повторения конспектов в днях

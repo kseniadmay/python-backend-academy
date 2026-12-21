@@ -1,4 +1,4 @@
-import { MOCK_CURATED_TASK_IDS, MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { MOCK_CURATED_TASK_IDS, MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { formatPomo } from '../core/audio.js';
 import { ICONS } from '../core/constants.js';
 import { getIdeDraft } from '../core/persistence.js';

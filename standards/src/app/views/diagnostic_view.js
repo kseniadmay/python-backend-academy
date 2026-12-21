@@ -1,4 +1,4 @@
-import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/curriculum_core.js';
+import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { diagState, set_diagState, state } from '../core/store.js';

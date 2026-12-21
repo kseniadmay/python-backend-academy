@@ -1,4 +1,4 @@
-import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
@@ -25,8 +25,8 @@ import {
   propagateInterviewKnownToPath,
 } from '../domain/tech_interview_sync.js';
 import { showToast } from '../ui/effects.js';
+import { renderLazyEventsModalHTML as renderEventsModalHTML } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
-import { renderEventsModalHTML } from '../views/tech_interview_tasks_view.js';
 export function handleTechInterviewLessonRateClick(e) {
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
   if (tiLessonRateBtn) {

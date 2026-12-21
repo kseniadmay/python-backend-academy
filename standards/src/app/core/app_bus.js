@@ -22,7 +22,9 @@ const _progressSyncHooks = {
   applyProgressSyncUiUpdate: null,
 };
 let _authUiUpdater = null;
+let _pyRuntimeChunkLoader = null;
 const _beforeSaveHooks = [];
+const _routeBundleLoadedHooks = [];
 
 export function currentRoute() {
   const h = globalThis.location ? location.hash.replace(/^#/, '') || '/' : '/';
@@ -193,4 +195,33 @@ export function registerAuthUiUpdater(fn) {
 export function emitUpdateAuthButtonsUI() {
   if (_authUiUpdater) return _authUiUpdater();
   return undefined;
+}
+
+export function registerPyRuntimeChunkLoader(fn) {
+  _pyRuntimeChunkLoader = fn || null;
+}
+
+export function ensurePyRuntimeChunkLoaded() {
+  if (_pyRuntimeChunkLoader) return Promise.resolve(_pyRuntimeChunkLoader());
+  return Promise.resolve(true);
+}
+
+export function registerRouteBundleLoadedHook(fn) {
+  if (fn && !_routeBundleLoadedHooks.includes(fn)) {
+    _routeBundleLoadedHooks.push(fn);
+  }
+}
+
+export function emitRouteBundleLoaded(bundleId) {
+  if (_routeBundleLoadedHooks.length === 0) return Promise.resolve();
+  return Promise.all(
+    _routeBundleLoadedHooks.map((fn) => {
+      try {
+        return Promise.resolve(fn(bundleId));
+      } catch (e) {
+        logRuntimeWarning('core/app_bus:routeBundle', e);
+        return Promise.resolve();
+      }
+    })
+  ).then(() => undefined);
 }

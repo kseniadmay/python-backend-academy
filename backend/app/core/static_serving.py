@@ -451,7 +451,7 @@ def resolve_and_serve_static(full_path: str, root_dir: Path, request: Request) -
         len(parts) == 4
         and parts[0] == 'data'
         and parts[1] == 'content'
-        and parts[2] in ('tasks', 'tracks')
+        and parts[2] in ('tasks', 'tracks', 'chunks')
         and rel_path.suffix.lower() in ('.json', '.js')
     )
 

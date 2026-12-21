@@ -1,0 +1,156 @@
+/**
+ * Ленивый реестр маршрутных JS-чанков (code-splitting через esbuild --splitting).
+ * В тонком режиме чанки загружаются по запросу маршрута, в --standalone инлайнятся в IIFE.
+ */
+import { emitRouteBundleLoaded, requestRender } from '../core/app_bus.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { state } from '../core/store.js';
+
+/** @type {Record<string, any>} */
+const _loadedBundles = Object.create(null);
+
+/** @type {Record<string, Promise<boolean>>} */
+const _inFlightBundles = Object.create(null);
+
+const BUNDLE_LOADERS = {
+  interview: () => import('./lazy_interview_suite.js'),
+  secondary: () => import('./lazy_secondary_views.js'),
+  learning: () => import('./lazy_learning_views.js'),
+};
+
+export function preloadLazyViewBundlesSync(bundlesMap) {
+  if (!bundlesMap || typeof bundlesMap !== 'object') return;
+  Object.keys(bundlesMap).forEach((k) => {
+    if (bundlesMap[k]) _loadedBundles[k] = bundlesMap[k];
+  });
+}
+
+export function isViewBundleLoaded(bundleId) {
+  return Boolean(_loadedBundles[bundleId]);
+}
+
+export function getLoadedViewBundle(bundleId) {
+  return _loadedBundles[bundleId] || null;
+}
+
+export function ensureViewBundleLoaded(bundleId) {
+  if (!bundleId || !BUNDLE_LOADERS[bundleId]) return Promise.resolve(true);
+  if (_loadedBundles[bundleId]) return Promise.resolve(true);
+  if (_inFlightBundles[bundleId]) return _inFlightBundles[bundleId];
+  const promise = BUNDLE_LOADERS[bundleId]()
+    .then((mod) => {
+      _loadedBundles[bundleId] = mod;
+      return emitRouteBundleLoaded(bundleId).then(() => true);
+    })
+    .catch((err) => {
+      logRuntimeWarning(`views/lazy_views:${bundleId}`, err);
+      return false;
+    })
+    .finally(() => {
+      delete _inFlightBundles[bundleId];
+    });
+  _inFlightBundles[bundleId] = promise;
+  return promise;
+}
+
+export function ensureViewBundlesLoaded(bundleIds) {
+  const unique = Array.from(new Set((bundleIds || []).filter((id) => Boolean(id && BUNDLE_LOADERS[id]))));
+  if (unique.length === 0) return Promise.resolve(true);
+  return Promise.all(unique.map((id) => ensureViewBundleLoaded(id))).then((res) => res.every(Boolean));
+}
+
+export function resolveRequiredViewBundlesForRoute(route) {
+  const r = String(route || '/');
+  const out = [];
+  if (r === '/mock' || r === '/mock/hr' || r === '/mock/tech' || r === '/interview-sim' || /^\/[a-z]+\/boss$/.test(r)) {
+    out.push('interview');
+  }
+  if (/^\/hr\/boss$/.test(r)) {
+    out.push('learning');
+  }
+  if (
+    r === '/docs' ||
+    r === '/reference' ||
+    r === '/practice' ||
+    r.indexOf('/practice?') === 0 ||
+    r === '/practice-review' ||
+    r.indexOf('/practice-review?') === 0 ||
+    r === '/map' ||
+    r === '/matrix' ||
+    r === '/skills' ||
+    r === '/sandbox' ||
+    r === '/diagnostic' ||
+    r === '/lesson/quiz' ||
+    r.indexOf('/topic/') === 0 ||
+    r.indexOf('/lesson/') === 0 ||
+    /^\/[a-z]+\/unittest\/.+/.test(r)
+  ) {
+    out.push('secondary');
+  }
+  if (r === '/path') {
+    out.push(state.pathViewMode === 'pro' ? 'secondary' : 'learning');
+  }
+  if (
+    r.indexOf('/skill/') === 0 ||
+    r.indexOf('/unit/') === 0 ||
+    r.indexOf('/lesson/') === 0 ||
+    /^\/(?:hr|python|web|backend|algorithms|databases|architecture|infra|infrastructure)(?:\/(?:skill|lesson|unit)\/.+)?$/.test(
+      r
+    )
+  ) {
+    out.push('learning');
+  }
+  return out;
+}
+
+export function renderLazyEventsModalHTML() {
+  const mod = _loadedBundles.interview;
+  return mod && mod.renderEventsModalHTML ? mod.renderEventsModalHTML() : '';
+}
+
+export function renderLazyTechTheoryReviewDockHTML(theoryKey) {
+  const mod = _loadedBundles.interview;
+  return mod && mod.buildTechTheoryReviewDockHTML ? mod.buildTechTheoryReviewDockHTML(theoryKey) : '';
+}
+
+export function renderLazyHrOfferTaxBreakdownHTML(salary) {
+  const mod = _loadedBundles.interview;
+  return mod && mod.buildHrOfferTaxBreakdownHTML ? mod.buildHrOfferTaxBreakdownHTML(salary) : '';
+}
+
+export function runLazySandbox() {
+  const mod = _loadedBundles.secondary;
+  if (mod && mod.runSandbox) return mod.runSandbox();
+  return ensureViewBundleLoaded('secondary').then(() => {
+    const loaded = _loadedBundles.secondary;
+    if (loaded && loaded.runSandbox) return loaded.runSandbox();
+    return undefined;
+  });
+}
+
+export function renderLazyProPath(...args) {
+  const mod = _loadedBundles.secondary;
+  if (mod && mod.viewProPath) return mod.viewProPath(...args);
+  ensureViewBundleLoaded('secondary').then((ok) => {
+    if (ok) requestRender();
+  });
+  return '';
+}
+
+export function renderLazyPathSerpentine(...args) {
+  const mod = _loadedBundles.learning;
+  if (mod && mod.viewPathSerpentine) return mod.viewPathSerpentine(...args);
+  ensureViewBundleLoaded('learning').then((ok) => {
+    if (ok) requestRender();
+  });
+  return '';
+}
+
+export function renderLazyPythonSkill(...args) {
+  const mod = _loadedBundles.learning;
+  if (mod && mod.viewPythonSkill) return mod.viewPythonSkill(...args);
+  ensureViewBundleLoaded('learning').then((ok) => {
+    if (ok) requestRender();
+  });
+  return '';
+}

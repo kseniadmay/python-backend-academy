@@ -3,7 +3,7 @@ import {
   HR_KEYWORD_CARDS,
   HR_PRACTICE_TASKS,
   HR_SCREENING_PATH,
-} from '../../data/hr_screening_data.js';
+} from '../../data/chunks_bridge.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
@@ -17,7 +17,11 @@ import {
 } from '../domain/tech_interview_srs.js';
 import { getHrOfferSalary } from '../domain/tech_interview_sync.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
-import { buildNoteParagraphBeadsRowHTML, buildThermoProgressTrackHTML } from '../ui/beads_and_srs_ui.js';
+import {
+  buildMockBeadsBarHTML,
+  buildNoteParagraphBeadsRowHTML,
+  buildThermoProgressTrackHTML,
+} from '../ui/beads_and_srs_ui.js';
 import { formatTaskRichHTML } from '../ui/card_answer_format.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
@@ -35,7 +39,7 @@ import {
 } from './hr_interview_tabs.js';
 import { buildMockProPathHTML, renderScreeningModeSwitcherHTML } from './tech_interview_path_view.js';
 import { renderTechInterviewRoomHTML } from './tech_interview_room.js';
-import { buildMockBeadsBarHTML, renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
+import { renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
 import { buildBentoTrainersCapsHTML } from './tech_interview_view.js';
 export function renderHrSprintRoomHTML() {
   const ti = techInterviewState ? techInterviewState : loadTechInterviewState();

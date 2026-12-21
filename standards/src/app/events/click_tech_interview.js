@@ -1,4 +1,4 @@
-import { TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
@@ -35,8 +35,8 @@ import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunki
 import { showToast } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
+import { renderLazyTechTheoryReviewDockHTML as buildTechTheoryReviewDockHTML } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
-import { buildTechTheoryReviewDockHTML } from '../views/tech_interview_view.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 export function handleTechInterviewSubviewClick(e) {
   const screeningModeBtn = e.target.closest('[data-screening-mode]');

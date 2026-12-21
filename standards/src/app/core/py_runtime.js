@@ -1,6 +1,11 @@
-import { BRYTHON_PRELUDE } from '../../data/brython_prelude.js';
-import { buildIdeVerificationScript } from '../../data/ide_verifier_prelude.js';
-import { emitAwardXp, emitIdeTasksLoaded, fallbackCopyText, requestRenderNav } from './app_bus.js';
+import { BRYTHON_PRELUDE, buildIdeVerificationScript } from '../../data/chunks_bridge.js';
+import {
+  emitAwardXp,
+  emitIdeTasksLoaded,
+  ensurePyRuntimeChunkLoaded,
+  fallbackCopyText,
+  requestRenderNav,
+} from './app_bus.js';
 import { PYODIDE_VERSION } from './constants.js';
 import { runtimeCache, uiSession } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
@@ -214,6 +219,7 @@ export function ensureBrythonInit() {
 // Provide a Pyodide-compatible wrapper backed by instant Brython 3.13.0 (or Pyodide 0.26.4 fallback)
 
 export async function getFastPythonRunner(opts) {
+  await ensurePyRuntimeChunkLoaded();
   const forcePyodide = !!(opts && opts.forcePyodide);
 
   if (!forcePyodide && ensureBrythonInit() && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource) {
@@ -530,6 +536,7 @@ export async function runInlineSnippet(btnEl) {
 }
 
 export async function runIdeTaskVerification(taskObj, codeStr) {
+  await ensurePyRuntimeChunkLoaded();
   let buf = '';
 
   let passed = false;

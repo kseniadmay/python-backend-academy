@@ -28,8 +28,8 @@ import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import { syncDynamicEchelonLabels } from '../domain/tracks_echelon_meta.js';
 import { showTactileToast } from '../ui/effects.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
+import { runLazySandbox } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
-import { runSandbox } from '../views/sandbox.js';
 import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './touch_gestures.js';
 export function bindLanguageToggleClicks() {
   document.addEventListener('click', (e) => {
@@ -133,7 +133,7 @@ function handleCoreClickEvents(e) {
     return;
   }
   if (e.target.id === 'run-btn') {
-    runSandbox();
+    runLazySandbox();
   }
 }
 

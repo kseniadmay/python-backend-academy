@@ -30,9 +30,8 @@ import { getFirstUnmasteredSkillInEchelon, startTwoMinuteMicroStep } from '../do
 import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast, showToast } from '../ui/effects.js';
 import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
-import { importAndMergeBackupJsonString, openHandoverModal } from '../views/quick_search_and_handover.js';
+import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-import { renderQuizModal } from '../views/settings_and_search.js';
 export function handleTapChipAndChunkRevealClick(e) {
   const tc = e.target.closest('[data-tap-chip-val]');
   if (tc) {

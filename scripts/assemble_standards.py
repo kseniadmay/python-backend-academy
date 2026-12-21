@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Tuple
 
@@ -38,6 +39,14 @@ TRACK_EXPORTS: list[tuple[str, str, str]] = [
 DATA_VARS: list[tuple[str, str]] = [
     (var_name, filename) for _, var_name, filename in TRACK_EXPORTS
 ]
+
+LAZY_CHUNK_IDS: tuple[str, ...] = (
+    "tech_interview",
+    "hr_screening",
+    "boss_tasks",
+    "curriculum",
+    "py_runtime",
+)
 
 
 def _read_utf8_raw(path: Path) -> str:
@@ -103,23 +112,101 @@ def _build_track_catalog_entry(track_id: str, obj: dict[str, Any]) -> dict[str, 
     }
 
 
+def _export_lazy_chunks(base: Path) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    script = base / "scripts" / "export_lazy_chunks.mjs"
+    if not script.is_file():
+        raise RuntimeError(f"Не найден экспортёр ленивых чанков: {script}")
+    node_bin = shutil.which("node")
+    if not node_bin:
+        raise RuntimeError("node не найден в PATH для экспорта ленивых чанков.")
+    proc = subprocess.run(
+        [node_bin, "--no-warnings", str(script)],
+        cwd=str(base),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"Ошибка экспорта ленивых чанков:\n{proc.stderr}")
+    data = json.loads(proc.stdout)
+    return data["chunksMeta"], data["curriculumMeta"]
+
+
+def _compact_html_template_whitespace(js_code: str) -> str:
+    """Безопасно сжимает HTML-отступы между блочными тегами внутри шаблонных строк, не затрагивая <pre>/<code>."""
+    out = re.sub(
+        r"(</(?:div|section|header|footer|aside|main|nav|ul|ol|li|table|thead|tbody|tr|td|th|p|h[1-6]|form|fieldset|details|summary|article|button|label|select|option|svg|g|path|rect|circle|line|polyline|polygon|text)>)[ \t]*\r?\n[ \t]+(<|\$\{)",
+        r"\1\2",
+        js_code,
+    )
+    out = re.sub(
+        r"(<(?:div|section|header|footer|aside|main|nav|ul|ol|li|table|thead|tbody|tr|td|th|form|details|article|svg|g)\b[^>]*>)[ \t]*\r?\n[ \t]+(<|\$\{)",
+        r"\1\2",
+        out,
+    )
+    out = re.sub(
+        r"(\})[ \t]*\r?\n[ \t]{2,}(</(?:div|section|header|footer|aside|main|nav|ul|ol|li|tr|td|th|p|h[1-6]|form|details|article|svg|g)>)",
+        r"\1\2",
+        out,
+    )
+    out = re.sub(
+        r"(\})[ \t]*\r?\n[ \t]{2,}(<(?:div|section|header|footer|aside|main|nav|ul|ol|li|tr|td|th|p|h[1-6]|form|details|article|svg|g)\b)",
+        r"\1\2",
+        out,
+    )
+    return out
+
+
 def _export_tracks_and_bundle(
     base: Path,
     data_dir: Path,
-    bundled_app: str,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+    split_js_files: dict[str, str],
+    chunks_meta: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    import gzip
+
     tracks_dir = base / "data" / "content" / "tracks"
     tracks_dir.mkdir(parents=True, exist_ok=True)
 
-    app_bytes = bundled_app.encode("utf-8")
-    _write_if_changed(tracks_dir / "app.bundle.js", app_bytes)
-    app_sha = hashlib.sha256(app_bytes).hexdigest()[:10]
+    # Удаляем устаревшие хэшированные JS-чанки перед записью свежих
+    expected_js_names = set(split_js_files.keys())
+    for old_js in tracks_dir.glob("chunk-*.js"):
+        if old_js.name not in expected_js_names:
+            old_js.unlink()
+
+    js_chunk_files: list[str] = []
+    combined_hasher = hashlib.sha256()
+    app_bytes = b""
+    app_sha = ""
+
+    for fname in sorted(split_js_files.keys()):
+        raw_b = split_js_files[fname].encode("utf-8")
+        _write_if_changed(tracks_dir / fname, raw_b)
+        fsha = hashlib.sha256(raw_b).hexdigest()[:10]
+        combined_hasher.update(f"js:{fname}:{fsha}".encode("ascii"))
+        if fname == "app.bundle.js":
+            app_bytes = raw_b
+            app_sha = fsha
+        else:
+            js_chunk_files.append(fname)
+
+    # Определяем честный стартовый набор (app.bundle.js + все его статические импорты)
+    entry_code = split_js_files.get("app.bundle.js", "")
+    static_imports = sorted(set(re.findall(r"""from\s*["']\./([^"']+\.js)["']""", entry_code)))
+    startup_files = ["app.bundle.js"] + [f for f in static_imports if f in split_js_files]
+    startup_bytes = 0
+    startup_gzip_bytes = 0
+    for sf in startup_files:
+        sb = split_js_files[sf].encode("utf-8")
+        startup_bytes += len(sb)
+        startup_gzip_bytes += len(gzip.compress(sb, compresslevel=6))
 
     tracks_meta: dict[str, dict[str, Any]] = {}
     catalog_tracks: dict[str, dict[str, Any]] = {}
     extra_lesson_ids: list[str] = []
-    combined_hasher = hashlib.sha256()
-    combined_hasher.update(app_sha.encode("ascii"))
+    for cid in LAZY_CHUNK_IDS:
+        cmeta = chunks_meta.get(cid) or {}
+        combined_hasher.update(f"chunk:{cid}:{cmeta.get('sha256', '')}".encode("ascii"))
 
     for track_id, var_name, filename in TRACK_EXPORTS:
         src_path = data_dir / filename
@@ -158,8 +245,13 @@ def _export_tracks_and_bundle(
             "file": "app.bundle.js",
             "sha256": app_sha,
             "bytes": len(app_bytes),
+            "chunks": js_chunk_files,
+            "startupFiles": startup_files,
+            "startupBytes": startup_bytes,
+            "startupGzipBytes": startup_gzip_bytes,
         },
         "tracks": tracks_meta,
+        "chunks": chunks_meta,
         "catalog": catalog,
     }
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -169,22 +261,34 @@ def _export_tracks_and_bundle(
         "version": version,
         "appBundle": manifest["appBundle"],
         "tracks": tracks_meta,
+        "chunks": chunks_meta,
     }
-    return thin_manifest, catalog
+    return thin_manifest, catalog, js_chunk_files
 
 
-def _sync_service_worker(base: Path, version: str) -> None:
+def _sync_service_worker(base: Path, version: str, js_chunk_files: list[str] | None = None) -> None:
     sw_path = base / "sw.js"
     if not sw_path.is_file():
         return
     raw = _read_utf8_raw(sw_path)
-    track_assets = [
-        "  'data/content/tracks/manifest.json',",
-        "  'data/content/tracks/app.bundle.js',",
-    ] + [
-        f"  'data/content/tracks/{track_id}.json',"
-        for track_id, _, _ in TRACK_EXPORTS
-    ]
+    track_assets = (
+        [
+            "  'data/content/tracks/manifest.json',",
+            "  'data/content/tracks/app.bundle.js',",
+        ]
+        + [
+            f"  'data/content/tracks/{chunk_js}',"
+            for chunk_js in (js_chunk_files or [])
+        ]
+        + [
+            f"  'data/content/tracks/{track_id}.json',"
+            for track_id, _, _ in TRACK_EXPORTS
+        ]
+        + [
+            f"  'data/content/chunks/{chunk_id}.json',"
+            for chunk_id in LAZY_CHUNK_IDS
+        ]
+    )
     if track_assets:
         track_assets[-1] = track_assets[-1].rstrip(",")
     block = (
@@ -209,13 +313,19 @@ def _sync_service_worker(base: Path, version: str) -> None:
         sw_path.write_bytes(updated.encode("utf-8"))
 
 
-def _build_thin_bootstrap_js(thin_manifest: dict[str, Any], catalog: dict[str, Any]) -> str:
+def _build_thin_bootstrap_js(
+    thin_manifest: dict[str, Any],
+    catalog: dict[str, Any],
+    curriculum_meta: dict[str, Any],
+) -> str:
     manifest_json = json.dumps(thin_manifest, ensure_ascii=False, separators=(",", ":"))
     catalog_json = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    curr_meta_json = json.dumps(curriculum_meta, ensure_ascii=False, separators=(",", ":"))
     return (
         "globalThis.__TRACKS_MODE__ = 'thin';\n"
         f"globalThis.__TRACKS_MANIFEST__ = {manifest_json};\n"
         f"globalThis.__TRACKS_CATALOG__ = {catalog_json};\n"
+        f"globalThis.__CURRICULUM_META__ = {curr_meta_json};\n"
         "(function initThinTrackStubs() {\n"
         "  const cat = (globalThis.__TRACKS_CATALOG__ && globalThis.__TRACKS_CATALOG__.tracks) || {};\n"
         "  const m = (globalThis.__TRACKS_MANIFEST__ && globalThis.__TRACKS_MANIFEST__.tracks) || {};\n"
@@ -252,8 +362,8 @@ def _build_thin_bootstrap_js(thin_manifest: dict[str, Any], catalog: dict[str, A
         "  const tryLoad = function (idx) {\n"
         "    if (idx >= bases.length) return;\n"
         "    const sc = document.createElement('script');\n"
+        "    sc.type = 'module';\n"
         "    sc.src = bases[idx] + b.file + q;\n"
-        "    sc.async = false;\n"
         "    sc.onerror = function () {\n"
         "      try { sc.remove(); } catch (_e) {}\n"
         "      tryLoad(idx + 1);\n"
@@ -276,7 +386,7 @@ def _find_esbuild(base: Path) -> str | None:
     return shutil.which("esbuild")
 
 
-def _bundle_app_esbuild(base: Path, entry: Path) -> str:
+def _bundle_app_esbuild(base: Path, entry: Path, dev: bool = False) -> str:
     esbuild_bin = _find_esbuild(base)
     if not esbuild_bin:
         raise RuntimeError(
@@ -289,8 +399,11 @@ def _bundle_app_esbuild(base: Path, entry: Path) -> str:
         "--format=iife",
         "--target=es2020",
         "--charset=utf8",
-        "--legal-comments=inline",
     ]
+    if dev:
+        cmd.extend(["--sourcemap=inline", "--legal-comments=inline"])
+    else:
+        cmd.extend(["--minify", "--legal-comments=none"])
     proc = subprocess.run(
         cmd,
         cwd=str(base),
@@ -300,10 +413,55 @@ def _bundle_app_esbuild(base: Path, entry: Path) -> str:
     )
     if proc.returncode != 0:
         raise RuntimeError(f"Ошибка сборки esbuild ({entry}):\n{proc.stderr}")
-    return proc.stdout
+    out = proc.stdout
+    if not dev:
+        out = _compact_html_template_whitespace(out)
+    return out
 
 
-def assemble(root_dir: Path | None = None, standalone: bool = False) -> Tuple[bool, str, int]:
+def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dict[str, str]:
+    esbuild_bin = _find_esbuild(base)
+    if not esbuild_bin:
+        raise RuntimeError(
+            "esbuild не найден (установите зависимости командой `npm install`)."
+        )
+    with tempfile.TemporaryDirectory(prefix="pba_esbuild_") as tmp_dir:
+        out_dir = Path(tmp_dir)
+        cmd = [
+            esbuild_bin,
+            str(entry),
+            "--bundle",
+            "--splitting",
+            "--format=esm",
+            "--target=es2020",
+            "--charset=utf8",
+            "--entry-names=app.bundle",
+            "--chunk-names=chunk-[name]-[hash]",
+            f"--outdir={out_dir}",
+        ]
+        if dev:
+            cmd.extend(["--sourcemap=inline", "--legal-comments=inline"])
+        else:
+            cmd.extend(["--minify", "--legal-comments=none"])
+        proc = subprocess.run(
+            cmd,
+            cwd=str(base),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"Ошибка сборки esbuild --splitting ({entry}):\n{proc.stderr}")
+        out_files: dict[str, str] = {}
+        for js_path in sorted(out_dir.glob("*.js")):
+            code = _read_utf8_raw(js_path)
+            if not dev:
+                code = _compact_html_template_whitespace(code)
+            out_files[js_path.name] = code
+        return out_files
+
+
+def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool = False) -> Tuple[bool, str, int]:
     base = root_dir or _ROOT
     src_dir = base / "standards" / "src"
     tpl_path = src_dir / "template.html"
@@ -324,17 +482,35 @@ def assemble(root_dir: Path | None = None, standalone: bool = False) -> Tuple[bo
             raw_existing = out_path.read_bytes()
             digest_existing = hashlib.sha256(raw_existing).hexdigest()[:10]
             return True, digest_existing, len(raw_existing)
-        bundled_app = _bundle_app_esbuild(base, esm_entry)
-        thin_manifest, catalog = _export_tracks_and_bundle(base, data_dir, bundled_app)
-        _sync_service_worker(base, thin_manifest["version"])
+        chunks_meta, curriculum_meta = _export_lazy_chunks(base)
+        split_js_files = _bundle_app_esbuild_split(base, esm_entry, dev=dev)
+        thin_manifest, catalog, js_chunk_files = _export_tracks_and_bundle(
+            base, data_dir, split_js_files, chunks_meta
+        )
+        _sync_service_worker(base, thin_manifest["version"], js_chunk_files)
 
         if standalone:
+            standalone_entry = app_parts_dir / "standalone_entry.js"
+            bundled_app = _bundle_app_esbuild(
+                base, standalone_entry if standalone_entry.is_file() else esm_entry, dev=dev
+            )
             tracks_chunks = [_read_utf8_raw(data_dir / filename) for _, filename in DATA_VARS]
+            chunks_dir = base / "data" / "content" / "chunks"
+            lazy_data_entries = [
+                f"{json.dumps(cid)}:{_read_utf8_raw(chunks_dir / f'{cid}.json')}"
+                for cid in LAZY_CHUNK_IDS
+            ]
             tracks_export = (
                 "globalThis.__TRACKS_MODE__ = 'standalone';\n"
                 + "globalThis.__TRACKS_MANIFEST__ = "
                 + json.dumps(thin_manifest, ensure_ascii=False, separators=(",", ":"))
                 + ";\n"
+                + "globalThis.__CURRICULUM_META__ = "
+                + json.dumps(curriculum_meta, ensure_ascii=False, separators=(",", ":"))
+                + ";\n"
+                + "globalThis.__LAZY_CHUNKS_DATA__ = {"
+                + ",".join(lazy_data_entries)
+                + "};\n"
                 + "globalThis.__TRACKS_DATA__ = { "
                 + ", ".join(var_name for var_name, _ in DATA_VARS)
                 + " };\n"
@@ -342,7 +518,7 @@ def assemble(root_dir: Path | None = None, standalone: bool = False) -> Tuple[bo
             )
             app_js = "\n".join(tracks_chunks) + "\n" + tracks_export + "\n" + bundled_app
         else:
-            app_js = _build_thin_bootstrap_js(thin_manifest, catalog)
+            app_js = _build_thin_bootstrap_js(thin_manifest, catalog, curriculum_meta)
     elif app_parts_dir.is_dir():
         app_part_files = sorted(
             p for p in app_parts_dir.iterdir() if p.is_file() and p.suffix == ".js"
@@ -398,8 +574,9 @@ def assemble(root_dir: Path | None = None, standalone: bool = False) -> Tuple[bo
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Сборщик standards/standards.html и треков из standards/src/")
     parser.add_argument("--standalone", action="store_true", help="Собрать автономный HTML со всеми треками внутри")
+    parser.add_argument("--dev", action="store_true", help="Собрать без минификации с inline source maps")
     cli_args = parser.parse_args()
-    ok, digest, size = assemble(standalone=cli_args.standalone)
+    ok, digest, size = assemble(standalone=cli_args.standalone, dev=cli_args.dev)
     if not ok:
         raise SystemExit("standards/src/template.html не найден – сборка пропущена.")
     mode = "standalone" if cli_args.standalone else "thin"

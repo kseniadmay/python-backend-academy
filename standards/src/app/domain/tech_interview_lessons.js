@@ -1,5 +1,12 @@
-import { HR_KEYWORD_CARDS, HR_NOTES, HR_PRACTICE_TASKS, HR_SCREENING_PATH } from '../../data/hr_screening_data.js';
-import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS, TECH_STAGE_TASK_TITLES } from '../../data/tech_interview_data.js';
+import {
+  HR_KEYWORD_CARDS,
+  HR_NOTES,
+  HR_PRACTICE_TASKS,
+  HR_SCREENING_PATH,
+  TECH_INTERVIEW_STAGES,
+  TECH_STAGE_TASK_IDS,
+  TECH_STAGE_TASK_TITLES,
+} from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';

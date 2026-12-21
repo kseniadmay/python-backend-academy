@@ -1,4 +1,4 @@
-import { LESSONS } from '../../data/curriculum_core.js';
+import { LESSONS } from '../../data/chunks_bridge.js';
 import { currentRoute, registerRenderer } from '../core/app_bus.js';
 import { formatPomo, theoryAudioPlayer } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
@@ -10,25 +10,26 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, mockInterviewState, pomoState, state, techInterviewState } from '../core/store.js';
 import { collectDueCardsQueue } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
-import { ensureTracksLoaded, isTrackLoaded, resolveRequiredTracksForRoute } from '../domain/track_loader.js';
+import {
+  ensureChunksLoaded,
+  ensureTracksLoaded,
+  isChunkLoaded,
+  isTrackLoaded,
+  resolveRequiredChunksForRoute,
+  resolveRequiredTracksForRoute,
+} from '../domain/track_loader.js';
 import { getTrackForSkill, resolveSkillOrUnit } from '../domain/tracks.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
 import { renderNav } from '../ui/navigation.js';
-import { viewMockInterview, viewModuleBoss } from './boss_and_mock.js';
 import { viewSrsToday } from './cards_hub.js';
 import { selectPracticeTask, viewCardsHub } from './cards_hub_modes.js';
 import { viewDashboard } from './dashboard.js';
-import { viewDiagnostic } from './diagnostic_view.js';
-import { viewLesson } from './lesson_view.js';
-import { viewDocsHub } from './note_srs_sync.js';
-import { viewPathSerpentine } from './path_serpentine.js';
-import { viewPracticeHub, viewPracticeReview } from './practice_hub.js';
-import { viewProPath } from './pro_path.js';
-import { viewPythonMastery } from './python_mastery.js';
-import { viewPythonSkill } from './python_skill.js';
-import { viewSandbox } from './sandbox.js';
-import { viewMap, viewTopic } from './skill_matrix.js';
-import { viewPythonUnitTest } from './unit_test.js';
+import {
+  ensureViewBundlesLoaded,
+  getLoadedViewBundle,
+  isViewBundleLoaded,
+  resolveRequiredViewBundlesForRoute,
+} from './lazy_views.js';
 
 export function markActiveNav(route) {
   const isSrsRoot = route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?'));
@@ -81,20 +82,30 @@ function renderTrackRoute(route, root) {
   if (!trackKey) return null;
   const sub = m[2];
   const param = m[3];
+  const learningMod = getLoadedViewBundle('learning');
   if (!sub) {
-    renderTrustedHtml(root, viewPythonMastery(trackKey));
+    renderTrustedHtml(root, learningMod ? learningMod.viewPythonMastery(trackKey) : '');
     return `/${trackKey}`;
   }
   if (sub === 'boss' && !param) {
-    renderTrustedHtml(root, trackKey === 'hr' ? viewPythonMastery('hr') : viewModuleBoss(trackKey));
+    const interviewMod = getLoadedViewBundle('interview');
+    renderTrustedHtml(
+      root,
+      trackKey === 'hr' || !interviewMod
+        ? learningMod
+          ? learningMod.viewPythonMastery(trackKey)
+          : ''
+        : interviewMod.viewModuleBoss(trackKey)
+    );
     return `/${trackKey}`;
   }
   if (sub === 'skill' && param) {
-    renderTrustedHtml(root, viewPythonSkill(param));
+    renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(param) : '');
     return trackKey === 'hr' || trackKey === 'python' ? getTrackForSkill(param).routePrefix : `/${trackKey}`;
   }
   if (sub === 'unittest' && param) {
-    renderTrustedHtml(root, viewPythonUnitTest(param, trackKey));
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewPythonUnitTest(param, trackKey) : '');
     return `/${trackKey}`;
   }
   return null;
@@ -145,7 +156,8 @@ function renderMockRoute(route, root) {
     saveTechInterviewState();
     if (mockInterviewState) mockInterviewState.tab = 'hr';
   }
-  renderTrustedHtml(root, viewMockInterview());
+  const interviewMod = getLoadedViewBundle('interview');
+  renderTrustedHtml(root, interviewMod ? interviewMod.viewMockInterview() : '');
   return route === '/mock/tech' || (route === '/mock' && tiSt && tiSt.activeMode === 'tech')
     ? '/mock/tech'
     : '/mock/hr';
@@ -245,7 +257,8 @@ function syncPathPostRender() {
 function renderResolvedSkillOrFallback(idOrUid, root) {
   const resolved = resolveSkillOrUnit(idOrUid);
   if (resolved) {
-    renderTrustedHtml(root, viewPythonSkill(resolved.id));
+    const learningMod = getLoadedViewBundle('learning');
+    renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
     const tr = getTrackForSkill(resolved.id);
     return tr ? tr.routePrefix : '/map';
   }
@@ -269,7 +282,8 @@ function dispatchRouteView(route, root) {
     return '/srs';
   }
   if (route === '/practice-review' || route.indexOf('/practice-review?') === 0) {
-    renderTrustedHtml(root, viewPracticeReview());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewPracticeReview() : '');
     return '/practice-review';
   }
   if (
@@ -286,51 +300,68 @@ function dispatchRouteView(route, root) {
       const tid = parseInt(match[1], 10);
       if (IDE_TASKS_BY_ID[tid]) selectPracticeTask(tid);
     }
-    renderTrustedHtml(root, viewPracticeHub());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewPracticeHub() : '');
     return '/practice';
   }
   if (route === '/docs' || route === '/reference') {
-    renderTrustedHtml(root, viewDocsHub());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewDocsHub() : '');
     return '/docs';
   }
   if (route === '/path') {
     document.body.classList.add('is-path-route');
-    renderTrustedHtml(root, state.pathViewMode === 'pro' ? viewProPath() : viewPathSerpentine());
+    const secMod = getLoadedViewBundle('secondary');
+    const learningMod = getLoadedViewBundle('learning');
+    renderTrustedHtml(
+      root,
+      state.pathViewMode === 'pro' && secMod
+        ? secMod.viewProPath()
+        : learningMod
+          ? learningMod.viewPathSerpentine()
+          : ''
+    );
     syncPathPostRender();
     return '/path';
   }
   if (route === '/map' || route === '/matrix' || route === '/skills') {
     document.body.classList.remove('path-scrolled');
-    renderTrustedHtml(root, viewMap());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewMap() : '');
     return '/map';
   }
   if (route === '/sandbox') {
-    renderTrustedHtml(root, viewSandbox());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewSandbox() : '');
     return route;
   }
   if (route === '/diagnostic' || route === '/lesson/quiz') {
-    renderTrustedHtml(root, viewDiagnostic());
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewDiagnostic() : '');
     return '/';
   }
   if (route.indexOf('/skill/') === 0) return renderResolvedSkillOrFallback(route.slice(7), root);
   if (route.indexOf('/unit/') === 0) return renderResolvedSkillOrFallback(route.slice(6), root);
   if (route.indexOf('/topic/') === 0) {
-    renderTrustedHtml(root, viewTopic(route.slice(7)));
+    const secMod = getLoadedViewBundle('secondary');
+    renderTrustedHtml(root, secMod ? secMod.viewTopic(route.slice(7)) : '');
     return '/';
   }
   if (route.indexOf('/lesson/') === 0) {
     const lid = route.slice(8);
+    const secMod = getLoadedViewBundle('secondary');
     if (LESSONS[lid]) {
-      renderTrustedHtml(root, viewLesson(lid));
+      renderTrustedHtml(root, secMod ? secMod.viewLesson(lid) : '');
       return '/map';
     }
     const resolved = resolveSkillOrUnit(lid);
     if (resolved) {
-      renderTrustedHtml(root, viewPythonSkill(resolved.id));
+      const learningMod = getLoadedViewBundle('learning');
+      renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
       const tr = getTrackForSkill(resolved.id);
       return tr ? tr.routePrefix : '/map';
     }
-    renderTrustedHtml(root, viewLesson(lid));
+    renderTrustedHtml(root, secMod ? secMod.viewLesson(lid) : '');
     return '/';
   }
   const mTrackLesson = route.match(
@@ -383,13 +414,24 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
 export function render(renderOpts) {
   const skipTrackGate = Boolean(renderOpts && renderOpts.skipTrackGate);
   const preRoute = currentRoute();
-  if (!skipTrackGate && globalThis.fetch) {
-    const missingTracks = resolveRequiredTracksForRoute(preRoute).filter((tid) => !isTrackLoaded(tid));
-    if (missingTracks.length > 0) {
+  if (!skipTrackGate) {
+    const missingTracks = globalThis.fetch
+      ? resolveRequiredTracksForRoute(preRoute).filter((tid) => !isTrackLoaded(tid))
+      : [];
+    const missingChunks = globalThis.fetch
+      ? resolveRequiredChunksForRoute(preRoute).filter((cid) => !isChunkLoaded(cid))
+      : [];
+    const missingViewBundles = resolveRequiredViewBundlesForRoute(preRoute).filter((bid) => !isViewBundleLoaded(bid));
+    if (missingTracks.length > 0 || missingChunks.length > 0 || missingViewBundles.length > 0) {
       const seq = (Number(runtimeCache.trackRouteLoadSeq) || 0) + 1;
       runtimeCache.trackRouteLoadSeq = seq;
-      ensureTracksLoaded(missingTracks)
-        .then((ok) => {
+      Promise.all([
+        ensureTracksLoaded(missingTracks),
+        ensureChunksLoaded(missingChunks),
+        ensureViewBundlesLoaded(missingViewBundles),
+      ])
+        .then(([tracksOk, chunksOk, viewsOk]) => {
+          const ok = tracksOk && chunksOk && viewsOk;
           if (runtimeCache.trackRouteLoadSeq === seq && currentRoute() === preRoute) {
             render({ skipTrackGate: !ok });
           }

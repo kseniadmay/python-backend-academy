@@ -1,4 +1,4 @@
-import { LESSONS } from '../../data/curriculum_core.js';
+import { LESSONS } from '../../data/chunks_bridge.js';
 import {
   ALGO_MASTERY,
   ARCH_MASTERY,

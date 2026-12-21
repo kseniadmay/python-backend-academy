@@ -1,7 +1,7 @@
 /**
  * Обработчики клавиатуры, change/input/scroll, первичная загрузка SPA и делегирование UI.
  */
-import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
+import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { currentRoute } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
@@ -43,13 +43,13 @@ import { getMockCandidateTasks, syncActiveEditorDrafts } from '../views/cards_hu
 import { closeEchelonTriumphModal, setDashTrackFilter } from '../views/dashboard.js';
 import {
   closeQuickSearchModal,
+  closeSettingsModal,
   importAndMergeBackupJsonString,
   openQuickSearchModal,
-} from '../views/quick_search_and_handover.js';
+} from '../views/lazy_modals.js';
+import { renderLazyHrOfferTaxBreakdownHTML as buildHrOfferTaxBreakdownHTML } from '../views/lazy_views.js';
+import { focusMatrixSrs, searchMatrixSkills, setMatrixHeatMode } from '../views/matrix_helpers.js';
 import { render } from '../views/router.js';
-import { closeSettingsModal } from '../views/settings_and_search.js';
-import { focusMatrixSrs, searchMatrixSkills, setMatrixHeatMode } from '../views/skill_matrix.js';
-import { buildHrOfferTaxBreakdownHTML } from '../views/tech_interview_tasks_view.js';
 import { handleGlobalKeydown } from './keyboard_shortcuts.js';
 
 function handleTechCardsKeydown(e) {

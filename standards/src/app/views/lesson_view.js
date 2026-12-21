@@ -1,4 +1,4 @@
-import { LESSON_ORDER, LESSONS, NODES_BY_ID } from '../../data/curriculum_core.js';
+import { LESSON_ORDER, LESSONS, NODES_BY_ID } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { lessonMicroState, lessonState, set_lessonMicroState, state } from '../core/store.js';

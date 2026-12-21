@@ -323,8 +323,8 @@ console.log('✓ Invariant 16: SQLite DDL Test Database Schema (9/9 tables & ind
 // 18. Инвариант 17: 4 волны готовности к рынку, 49 юнитов и отсутствие пресетов воронки
 // -----------------------------------------------------------------------------
 assert(
-  /(?:const|var)\s+ECHELONS_BY_ID\s*=/.test(academyHtml) &&
-  /(?:const|var)\s+ECHELON_ORDER\s*=\s*\[['"]start['"],\s*['"]junior['"],\s*['"]junior_plus['"],\s*['"]middle_bigtech['"]\];/.test(academyHtml),
+  /(?:(?:const|var)\s+)?ECHELONS_BY_ID\s*=/.test(academyHtml) &&
+  /(?:(?:const|var)\s+)?ECHELON_ORDER\s*=\s*\[['"]start['"],\s*['"]junior['"],\s*['"]junior_plus['"],\s*['"]middle_bigtech['"]\];/.test(academyHtml),
   'Invariant 17: 4-echelon market-readiness core must exist in academy.html'
 );
 assert(

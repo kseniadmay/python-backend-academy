@@ -1,4 +1,4 @@
-import { HR_NOTES, HR_PRACTICE_TASKS } from '../../data/hr_screening_data.js';
+import { HR_NOTES, HR_PRACTICE_TASKS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { renderTrustedHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
@@ -381,19 +381,3 @@ export function handleHrNoteCompletionAndChunkClick(e) {
   }
   return false;
 }
-
-export {
-  handleHrCardsNavigationClick,
-  handleHrInlineEventEditorClick,
-  handleHrNoteStepSwitchClick,
-  handleHrTaskControlsClick,
-} from './click_hr_interview.js';
-export {
-  handleTechInterviewChunkMoreClick,
-  handleTechInterviewHintAndDueClick,
-  handleTechInterviewIdeRunClick,
-  handleTechInterviewLessonNavClick,
-  handleTechInterviewSrsRateClick,
-  handleTechInterviewSubviewClick,
-  handleTechInterviewTaskPickerClick,
-} from './click_tech_interview.js';

@@ -1,6 +1,4 @@
-import { MODULE_BOSS_TASKS } from '../../data/boss_tasks.js';
-import { HR_PRACTICE_TASKS } from '../../data/hr_screening_data.js';
-import { TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { HR_PRACTICE_TASKS, MODULE_BOSS_TASKS, TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
 import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';

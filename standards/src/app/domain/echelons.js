@@ -1,4 +1,4 @@
-import { LESSON_ORDER, NODES_BY_ID } from '../../data/curriculum_core.js';
+import { LESSON_ORDER, NODES_BY_ID } from '../../data/chunks_bridge.js';
 import { HR_MASTERY } from '../../data/tracks_bridge.js';
 import { getIdeSolvedMap, saveState } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';

@@ -2,7 +2,7 @@
  * Базовые фильтры допуска очереди SRS, засев Stage 1 и сохранение позиции Cards Hub (слой D5).
  */
 
-import { HR_NOTES } from '../../data/hr_screening_data.js';
+import { HR_NOTES } from '../../data/chunks_bridge.js';
 import { registerBeforeSaveHook } from '../core/app_bus.js';
 import { SRS_QUEUE_RESET_EPOCH_TS } from '../core/constants.js';
 import { saveState } from '../core/persistence.js';
@@ -209,7 +209,10 @@ export function isNoteAllowedInSrsQueue(noteId) {
   let tier = runtimeCache.noteTierCache[noteId];
   if (typeof tier === 'undefined') {
     tier = null;
-    if (Array.isArray(HR_NOTES) && HR_NOTES.some((note) => note && note.id === noteId)) {
+    if (
+      String(noteId || '').startsWith('hr-') ||
+      (Array.isArray(HR_NOTES) && HR_NOTES.some((note) => note && note.id === noteId))
+    ) {
       tier = 1;
     } else {
       const skills = new Map();
