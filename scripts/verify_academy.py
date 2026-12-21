@@ -58,7 +58,13 @@ c_acad = check_html_inline_scripts(HTML_PATH, 'academy.html')
 c_etalon = check_html_inline_scripts(ETALON_PATH, 'standards.html')
 c_ide = check_html_inline_scripts(IDE_PATH, 'practice_ide.html') if os.path.isfile(IDE_PATH) else 0
 c_idx = check_html_inline_scripts(INDEX_PATH, 'index.html') if os.path.isfile(INDEX_PATH) else 0
-print(f"1. [PASS] Syntax check passed across {c_acad + c_etalon + c_ide + c_idx} scripts (academy: {c_acad}, etalon: {c_etalon}, IDE: {c_ide}, index: {c_idx})!", flush=True)
+bundle_path = os.path.normpath(os.path.join(_HERE, '..', 'data', 'content', 'tracks', 'app.bundle.js'))
+c_bundle = 0
+if os.path.isfile(bundle_path) and shutil.which('node') is not None:
+    res_b = subprocess.run(['node', '--check', bundle_path], text=True, capture_output=True)
+    assert res_b.returncode == 0, f"JS syntax error in data/content/tracks/app.bundle.js:\n{res_b.stderr}"
+    c_bundle = 1
+print(f"1. [PASS] Syntax check passed across {c_acad + c_etalon + c_ide + c_idx + c_bundle} scripts (academy: {c_acad}, etalon: {c_etalon}, bundle: {c_bundle}, IDE: {c_ide}, index: {c_idx})!", flush=True)
 
 zip_path = os.path.normpath(os.path.join(_HERE, '..', 'academy_backup.zip'))
 if os.path.isfile(zip_path):

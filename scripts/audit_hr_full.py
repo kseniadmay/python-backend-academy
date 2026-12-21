@@ -1,7 +1,11 @@
+import os
 import re
 
 with open('standards/standards.html', 'r', encoding='utf-8') as f:
     content = f.read()
+if 'const HR_NOTES' not in content and os.path.isfile('data/content/tracks/app.bundle.js'):
+    with open('data/content/tracks/app.bundle.js', 'r', encoding='utf-8') as bf:
+        content += '\n' + bf.read()
 
 def extract_bracket_content(s, start_idx):
     depth = 0

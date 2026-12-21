@@ -15,14 +15,132 @@ const remnoteDir = path.join(rootDir, 'knowledge_base');
 const academyPath = path.join(rootDir, 'academy.html');
 const etalonyPath = path.join(rootDir, 'standards', 'standards.html');
 const cardsJsonPath = path.join(rootDir, 'data', 'content', 'cards.json');
+const tracksDir = path.join(rootDir, 'data', 'content', 'tracks');
+const tracksManifestPath = path.join(tracksDir, 'manifest.json');
+const appBundlePath = path.join(tracksDir, 'app.bundle.js');
 const projectContextPath = path.join(rootDir, 'PROJECT_CONTEXT.md');
 const agentsMdPath = path.join(rootDir, 'AGENTS.md');
 const fixturesDir = path.join(rootDir, 'tests', 'fixtures');
 const schemaSqlPath = path.join(fixturesDir, 'test_db_schema.sql');
 
+const MASTERY_TRACK_SPECS = [
+  { id: 'hr', varName: 'HR_MASTERY' },
+  { id: 'python', varName: 'PY_MASTERY' },
+  { id: 'web', varName: 'WEB_MASTERY' },
+  { id: 'backend', varName: 'BACKEND_MASTERY' },
+  { id: 'algorithms', varName: 'ALGO_MASTERY' },
+  { id: 'databases', varName: 'DB_MASTERY' },
+  { id: 'architecture', varName: 'ARCH_MASTERY' },
+  { id: 'infra', varName: 'INFRA_MASTERY' }
+];
+
 let _cache = null;
 let _pyMasteryCache = null;
+let _tracksBundleCache = null;
 let _cardsBundleCache = null;
+
+function getAppBundleSource(htmlText) {
+  const srcHtml = typeof htmlText === 'string' ? htmlText : getTestContext().academyHtml;
+  if (srcHtml.includes('function renderCardsHubDueMode(') && srcHtml.includes('function viewPythonSkill(')) {
+    return srcHtml;
+  }
+  if (fs.existsSync(appBundlePath)) {
+    return fs.readFileSync(appBundlePath, 'utf-8').replace(/\r\n/g, '\n');
+  }
+  return srcHtml;
+}
+
+function getCombinedHtmlAndJs(htmlText) {
+  const srcHtml = typeof htmlText === 'string' ? htmlText : getTestContext().academyHtml;
+  const appJs = getAppBundleSource(srcHtml);
+  return appJs === srcHtml ? srcHtml : srcHtml + '\n' + appJs;
+}
+
+function loadTracksFromManifest(htmlFallback) {
+  if (_tracksBundleCache) return _tracksBundleCache;
+  const tracksById = {};
+  const tracksByVar = {};
+  const allNotes = {};
+  const allDecks = {};
+  const allUnitTests = {};
+  const allUnits = [];
+  let manifest = null;
+
+  if (fs.existsSync(tracksManifestPath)) {
+    manifest = JSON.parse(fs.readFileSync(tracksManifestPath, 'utf-8'));
+    for (const spec of MASTERY_TRACK_SPECS) {
+      const entry = manifest.tracks && manifest.tracks[spec.id];
+      const filePath = path.join(tracksDir, (entry && entry.file) || `${spec.id}.json`);
+      assert(fs.existsSync(filePath), `Отсутствует чанк трека: ${filePath}`);
+      const obj = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      tracksById[spec.id] = obj;
+      tracksByVar[spec.varName] = obj;
+      Object.assign(allNotes, obj.notes || {});
+      Object.assign(allDecks, obj.decks || {});
+      Object.assign(allUnitTests, obj.unitTests || {});
+      if (Array.isArray(obj.units)) allUnits.push(...obj.units);
+    }
+    const extraEntry = manifest.tracks && manifest.tracks.extra;
+    const extraPath = path.join(tracksDir, (extraEntry && extraEntry.file) || 'extra.json');
+    if (fs.existsSync(extraPath)) {
+      const extraObj = JSON.parse(fs.readFileSync(extraPath, 'utf-8'));
+      tracksById.extra = extraObj;
+      tracksByVar.EXTRA_LESSONS = extraObj;
+    }
+  } else {
+    const src = htmlFallback || getTestContext().etalonyHtmlRaw;
+    for (const spec of MASTERY_TRACK_SPECS) {
+      const re = new RegExp('(?:^|[\\n>])\\s*(?:const|var|let)\\s+' + spec.varName + '\\s*=\\s*(?=[\\{\\[])');
+      const m = re.exec(src);
+      assert(m, 'Не найдена константа ' + spec.varName + ' (ни в manifest.json, ни inline)');
+      const obj = JSON.parse(extractBraceBlock(src, m.index + m[0].length));
+      tracksById[spec.id] = obj;
+      tracksByVar[spec.varName] = obj;
+      Object.assign(allNotes, obj.notes || {});
+      Object.assign(allDecks, obj.decks || {});
+      Object.assign(allUnitTests, obj.unitTests || {});
+      if (Array.isArray(obj.units)) allUnits.push(...obj.units);
+    }
+  }
+
+  _tracksBundleCache = {
+    manifest,
+    tracksById,
+    tracksByVar,
+    allNotes,
+    allDecks,
+    allUnitTests,
+    allUnits
+  };
+  return _tracksBundleCache;
+}
+
+function runAcademyScriptsInVm(htmlText, context, opts) {
+  const options = opts || {};
+  const scriptRegex = /<script(?:\s+([^>]*))?>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = scriptRegex.exec(htmlText)) !== null) {
+    const attrs = m[1] || '';
+    if (/\bsrc\s*=|\btype\s*=\s*["']application\/json["']/i.test(attrs)) continue;
+    const code = m[2].trim();
+    if (!code) continue;
+    vm.runInContext(code, context, { timeout: options.timeout || 5000 });
+  }
+  const isThin = context.__TRACKS_MODE__ === 'thin' && !context.__ACADEMY_APP_BOOTED__;
+  if (isThin && fs.existsSync(appBundlePath)) {
+    if (options.hydrateTracks !== false) {
+      const bundle = loadTracksFromManifest(htmlText);
+      const td = context.__TRACKS_DATA__ || (context.__TRACKS_DATA__ = {});
+      Object.keys(bundle.tracksByVar).forEach((vn) => {
+        const cloned = JSON.parse(JSON.stringify(bundle.tracksByVar[vn]));
+        if (cloned && typeof cloned === 'object') cloned._loaded = true;
+        td[vn] = cloned;
+      });
+    }
+    const appCode = fs.readFileSync(appBundlePath, 'utf-8');
+    vm.runInContext(appCode, context, { timeout: options.timeout || 5000 });
+  }
+}
 
 function getTestContext() {
   if (!_cache) {
@@ -32,11 +150,16 @@ function getTestContext() {
     const etalonyHtmlRaw = fs.readFileSync(etalonyPath, 'utf-8');
     const academyHtml = academyHtmlRaw.replace(/\r\n/g, '\n');
     const etalonyHtml = etalonyHtmlRaw.replace(/\r\n/g, '\n');
+    const appJs = getAppBundleSource(academyHtml);
+    const combinedSource = appJs === academyHtml ? academyHtml : academyHtml + '\n' + appJs;
     _cache = {
       rootDir,
       remnoteDir,
       academyPath,
       etalonyPath,
+      tracksDir,
+      tracksManifestPath,
+      appBundlePath,
       projectContextPath,
       agentsMdPath,
       fixturesDir,
@@ -45,15 +168,17 @@ function getTestContext() {
       etalonyHtmlRaw,
       academyHtml,
       etalonyHtml,
+      appJs,
+      combinedSource,
       projectContext: fs.existsSync(projectContextPath) ? fs.readFileSync(projectContextPath, 'utf-8') : '',
       agentsMd: fs.existsSync(agentsMdPath) ? fs.readFileSync(agentsMdPath, 'utf-8') : '',
-      viewPythonSkillSlice: academyHtml.slice(
-        academyHtml.indexOf('function viewPythonSkill('),
-        academyHtml.indexOf('function viewCardsHub(')
+      viewPythonSkillSlice: appJs.slice(
+        appJs.indexOf('function viewPythonSkill('),
+        appJs.indexOf('function viewCardsHub(')
       ),
-      cardsDueModeSlice: academyHtml.slice(
-        academyHtml.indexOf('function renderCardsHubDueMode('),
-        academyHtml.indexOf('function renderCardsHubFreeDeckMode(')
+      cardsDueModeSlice: appJs.slice(
+        appJs.indexOf('function renderCardsHubDueMode('),
+        appJs.indexOf('function renderCardsHubFreeDeckMode(')
       )
     };
   }
@@ -62,10 +187,9 @@ function getTestContext() {
 
 function getPyMastery() {
   if (!_pyMasteryCache) {
-    const { academyHtml } = getTestContext();
-    const m = academyHtml.match(/const PY_MASTERY = ({[\s\S]*?});\s*(?:const|let|var|function)/);
-    assert(m, 'PY_MASTERY must be present in academy.html');
-    _pyMasteryCache = JSON.parse(m[1]);
+    const bundle = loadTracksFromManifest();
+    assert(bundle.tracksByVar.PY_MASTERY, 'PY_MASTERY must be present in manifest.json or academy.html');
+    _pyMasteryCache = bundle.tracksByVar.PY_MASTERY;
   }
   return _pyMasteryCache;
 }
@@ -161,21 +285,22 @@ function extractBraceBlock(text, startIdx) {
 function loadCardRenderersAndDecks() {
   if (_cardsBundleCache) return _cardsBundleCache;
   assertCanonicalEtalonSync('Invariant 0: academy.html должен совпадать со standards/standards.html');
-  const { etalonyHtmlRaw: html } = getTestContext();
+  const { etalonyHtmlRaw: html, appJs } = getTestContext();
+  const codeSrc = appJs || html;
 
   function extractConst(name) {
     const re = new RegExp('(?:^|[\\n>])\\s*(?:const|var|let)\\s+' + name + '\\s*=\\s*(?=[\\{\\[])');
-    const m = re.exec(html);
+    const m = re.exec(codeSrc);
     assert(m, 'Не найдена константа ' + name);
-    return 'var ' + name + ' = ' + extractBraceBlock(html, m.index + m[0].length) + ';';
+    return 'var ' + name + ' = ' + extractBraceBlock(codeSrc, m.index + m[0].length) + ';';
   }
 
   function extractFunc(name) {
     const re = new RegExp('(?:^|\\n)\\s*function\\s+' + name + '\\s*\\(');
-    const m = re.exec(html);
+    const m = re.exec(codeSrc);
     assert(m, 'Не найдена функция ' + name);
-    const bodyStart = html.indexOf('{', m.index + m[0].length);
-    return html.slice(m.index, bodyStart).trim() + ' ' + extractBraceBlock(html, bodyStart);
+    const bodyStart = codeSrc.indexOf('{', m.index + m[0].length);
+    return codeSrc.slice(m.index, bodyStart).trim() + ' ' + extractBraceBlock(codeSrc, bodyStart);
   }
 
   const sandbox = {
@@ -186,15 +311,15 @@ function loadCardRenderersAndDecks() {
   sandbox.window = sandbox;
   ['BIG_O_PATTERNS', 'PY_KEYWORDS', 'PY_BUILTINS', 'SQL_KEYWORDS', 'BASH_COMMANDS'].forEach((cn) => {
     const re = new RegExp('(?:^|\\n)\\s*(?:const|var|let)\\s+' + cn + '\\s*=');
-    const m = re.exec(html);
+    const m = re.exec(codeSrc);
     if (m) {
       const start = m.index + m[0].length;
-      const tail = html.slice(start).trimStart();
+      const tail = codeSrc.slice(start).trimStart();
       if (tail.startsWith('[') || tail.startsWith('{')) {
-        vm.runInNewContext('var ' + cn + ' = ' + extractBraceBlock(html, start) + ';', sandbox);
+        vm.runInNewContext('var ' + cn + ' = ' + extractBraceBlock(codeSrc, start) + ';', sandbox);
       } else {
-        const lineEnd = html.indexOf(';\n', start);
-        if (lineEnd !== -1) vm.runInNewContext('var ' + cn + ' = ' + html.slice(start, lineEnd) + ';', sandbox);
+        const lineEnd = codeSrc.indexOf(';\n', start);
+        if (lineEnd !== -1) vm.runInNewContext('var ' + cn + ' = ' + codeSrc.slice(start, lineEnd) + ';', sandbox);
       }
     }
   });
@@ -208,11 +333,11 @@ function loadCardRenderersAndDecks() {
     'buildActiveRescueScaffoldHTML'
   ].forEach(fn => vm.runInNewContext(extractFunc(fn), sandbox));
 
-  const masteryNames = [
-    'HR_MASTERY', 'PY_MASTERY', 'WEB_MASTERY', 'BACKEND_MASTERY',
-    'ALGO_MASTERY', 'DB_MASTERY', 'ARCH_MASTERY', 'INFRA_MASTERY'
-  ];
-  masteryNames.forEach(mn => vm.runInNewContext(extractConst(mn), sandbox));
+  const masteryNames = MASTERY_TRACK_SPECS.map(s => s.varName);
+  const tracksBundle = loadTracksFromManifest(html);
+  masteryNames.forEach(mn => {
+    sandbox[mn] = tracksBundle.tracksByVar[mn];
+  });
   vm.runInNewContext(extractConst('HR_KEYWORD_CARDS'), sandbox);
   vm.runInNewContext(extractConst('TECH_INTERVIEW_CARDS'), sandbox);
 
@@ -222,7 +347,8 @@ function loadCardRenderersAndDecks() {
   const cardsJson = JSON.parse(fs.readFileSync(cardsJsonPath, 'utf8'));
 
   _cardsBundleCache = {
-    html,
+    html: getCombinedHtmlAndJs(html),
+    codeSrc,
     sandbox,
     masteryNames,
     allDecks,
@@ -239,10 +365,18 @@ module.exports = {
   academyPath,
   etalonyPath,
   cardsJsonPath,
+  tracksDir,
+  tracksManifestPath,
+  appBundlePath,
+  MASTERY_TRACK_SPECS,
   projectContextPath,
   agentsMdPath,
   fixturesDir,
   schemaSqlPath,
+  getAppBundleSource,
+  getCombinedHtmlAndJs,
+  loadTracksFromManifest,
+  runAcademyScriptsInVm,
   getTestContext,
   getPyMastery,
   assertCanonicalEtalonSync,

@@ -18,6 +18,7 @@ import {
   getSpacedRepetitionStats,
   resetSrsQueueKeepHistory,
 } from '../domain/srs.js';
+import { ensureAllTracksLoaded, ensureTrackLoaded, ensureTracksLoaded, isTrackLoaded } from '../domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -135,6 +136,10 @@ export function installPublicBridge() {
     openSettingsModal,
     openQuickSearchModal,
     closeQuickSearchModal,
+    ensureTrackLoaded,
+    ensureTracksLoaded,
+    ensureAllTracksLoaded,
+    isTrackLoaded,
     render,
     renderApp: render,
     patchPySkillTheoryStepInPlace,

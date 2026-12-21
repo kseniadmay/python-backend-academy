@@ -38,6 +38,7 @@ import {
   isDeckAllowedInSrsQueue,
   syncStage1LessonsToSrs,
 } from '../domain/srs.js';
+import { hasDeckCardAt } from '../domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -94,12 +95,7 @@ export const _rawDueQueue =
         return _initCardsPos.dueQueue.filter((item) => {
           if (!item || typeof item.deckId !== 'string' || typeof item.cardIdx !== 'number') return false;
           if (!isDeckAllowedInSrsQueue(item.deckId, item.deckId + ':' + item.cardIdx)) return false;
-          if (
-            !ALL_DECKS_COMBINED[item.deckId] ||
-            !ALL_DECKS_COMBINED[item.deckId].cards ||
-            !ALL_DECKS_COMBINED[item.deckId].cards[item.cardIdx]
-          )
-            return false;
+          if (!hasDeckCardAt(ALL_DECKS_COMBINED[item.deckId], item.cardIdx)) return false;
           const ck = item.deckId + ':' + item.cardIdx;
           if (seen.has(ck)) return false;
           seen.add(ck);

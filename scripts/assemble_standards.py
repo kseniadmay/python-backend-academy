@@ -10,31 +10,259 @@ scripts/assemble_standards.py
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Tuple
+from typing import Any, Tuple
 
 _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parent
 
+TRACK_EXPORTS: list[tuple[str, str, str]] = [
+    ("hr", "HR_MASTERY", "hr_mastery.js"),
+    ("python", "PY_MASTERY", "py_mastery.js"),
+    ("web", "WEB_MASTERY", "web_mastery.js"),
+    ("backend", "BACKEND_MASTERY", "backend_mastery.js"),
+    ("algorithms", "ALGO_MASTERY", "algo_mastery.js"),
+    ("databases", "DB_MASTERY", "db_mastery.js"),
+    ("architecture", "ARCH_MASTERY", "arch_mastery.js"),
+    ("infra", "INFRA_MASTERY", "infra_mastery.js"),
+    ("extra", "EXTRA_LESSONS", "extra_lessons.js"),
+]
+
 DATA_VARS: list[tuple[str, str]] = [
-    ("HR_MASTERY", "hr_mastery.js"),
-    ("PY_MASTERY", "py_mastery.js"),
-    ("WEB_MASTERY", "web_mastery.js"),
-    ("BACKEND_MASTERY", "backend_mastery.js"),
-    ("ALGO_MASTERY", "algo_mastery.js"),
-    ("DB_MASTERY", "db_mastery.js"),
-    ("ARCH_MASTERY", "arch_mastery.js"),
-    ("INFRA_MASTERY", "infra_mastery.js"),
-    ("EXTRA_LESSONS", "extra_lessons.js"),
+    (var_name, filename) for _, var_name, filename in TRACK_EXPORTS
 ]
 
 
 def _read_utf8_raw(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
+
+
+def _write_if_changed(path: Path, raw_bytes: bytes) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and path.read_bytes() == raw_bytes:
+        return False
+    path.write_bytes(raw_bytes)
+    return True
+
+
+def _parse_const_json_js(path: Path, var_name: str) -> dict[str, Any]:
+    raw = _read_utf8_raw(path).strip()
+    prefix = f"const {var_name} ="
+    if not raw.startswith(prefix):
+        raise RuntimeError(f"Файл {path.name} должен начинаться с `{prefix}`")
+    body = raw[len(prefix):].strip()
+    if body.endswith(";"):
+        body = body[:-1].strip()
+    parsed = json.loads(body)
+    if not isinstance(parsed, dict):
+        raise RuntimeError(f"Ожидался JSON-объект в {path.name}")
+    return parsed
+
+
+def _build_track_catalog_entry(track_id: str, obj: dict[str, Any]) -> dict[str, Any]:
+    if track_id == "extra":
+        return {"lessonIds": list(obj.keys())}
+
+    note_meta: dict[str, dict[str, Any]] = {}
+    for k_id, note in (obj.get("notes") or {}).items():
+        if isinstance(note, dict):
+            note_meta[k_id] = {
+                "id": note.get("id", k_id),
+                "title": note.get("title", ""),
+                "stepCount": len(note.get("steps") or []),
+            }
+
+    deck_meta: dict[str, dict[str, Any]] = {}
+    for f_id, deck in (obj.get("decks") or {}).items():
+        if isinstance(deck, dict):
+            deck_meta[f_id] = {
+                "id": deck.get("id", f_id),
+                "title": deck.get("title", ""),
+                "cardCount": len(deck.get("cards") or []),
+            }
+
+    unit_test_counts: dict[str, int] = {}
+    for u_id, ut in (obj.get("unitTests") or {}).items():
+        if isinstance(ut, list):
+            unit_test_counts[u_id] = len(ut)
+        elif isinstance(ut, dict):
+            unit_test_counts[u_id] = len(ut.get("questions") or [])
+
+    return {
+        "units": obj.get("units") or [],
+        "noteMeta": note_meta,
+        "deckMeta": deck_meta,
+        "unitTestCounts": unit_test_counts,
+    }
+
+
+def _export_tracks_and_bundle(
+    base: Path,
+    data_dir: Path,
+    bundled_app: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    tracks_dir = base / "data" / "content" / "tracks"
+    tracks_dir.mkdir(parents=True, exist_ok=True)
+
+    app_bytes = bundled_app.encode("utf-8")
+    _write_if_changed(tracks_dir / "app.bundle.js", app_bytes)
+    app_sha = hashlib.sha256(app_bytes).hexdigest()[:10]
+
+    tracks_meta: dict[str, dict[str, Any]] = {}
+    catalog_tracks: dict[str, dict[str, Any]] = {}
+    extra_lesson_ids: list[str] = []
+    combined_hasher = hashlib.sha256()
+    combined_hasher.update(app_sha.encode("ascii"))
+
+    for track_id, var_name, filename in TRACK_EXPORTS:
+        src_path = data_dir / filename
+        obj = _parse_const_json_js(src_path, var_name)
+        chunk_bytes = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        chunk_file = f"{track_id}.json"
+        _write_if_changed(tracks_dir / chunk_file, chunk_bytes)
+        chunk_sha = hashlib.sha256(chunk_bytes).hexdigest()[:10]
+        combined_hasher.update(f"{track_id}:{chunk_sha}".encode("ascii"))
+
+        meta_entry: dict[str, Any] = {
+            "varName": var_name,
+            "file": chunk_file,
+            "sha256": chunk_sha,
+            "bytes": len(chunk_bytes),
+        }
+        if track_id == "extra":
+            meta_entry["lessonsCount"] = len(obj)
+            extra_lesson_ids = list(obj.keys())
+        else:
+            meta_entry["unitsCount"] = len(obj.get("units") or [])
+            meta_entry["notesCount"] = len(obj.get("notes") or {})
+            meta_entry["decksCount"] = len(obj.get("decks") or {})
+            meta_entry["unitTestsCount"] = len(obj.get("unitTests") or {})
+            catalog_tracks[track_id] = _build_track_catalog_entry(track_id, obj)
+        tracks_meta[track_id] = meta_entry
+
+    version = combined_hasher.hexdigest()[:10]
+    catalog = {
+        "tracks": catalog_tracks,
+        "extraLessonIds": extra_lesson_ids,
+    }
+    manifest = {
+        "version": version,
+        "appBundle": {
+            "file": "app.bundle.js",
+            "sha256": app_sha,
+            "bytes": len(app_bytes),
+        },
+        "tracks": tracks_meta,
+        "catalog": catalog,
+    }
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    _write_if_changed(tracks_dir / "manifest.json", manifest_bytes)
+
+    thin_manifest = {
+        "version": version,
+        "appBundle": manifest["appBundle"],
+        "tracks": tracks_meta,
+    }
+    return thin_manifest, catalog
+
+
+def _sync_service_worker(base: Path, version: str) -> None:
+    sw_path = base / "sw.js"
+    if not sw_path.is_file():
+        return
+    raw = _read_utf8_raw(sw_path)
+    track_assets = [
+        "  'data/content/tracks/manifest.json',",
+        "  'data/content/tracks/app.bundle.js',",
+    ] + [
+        f"  'data/content/tracks/{track_id}.json',"
+        for track_id, _, _ in TRACK_EXPORTS
+    ]
+    if track_assets:
+        track_assets[-1] = track_assets[-1].rstrip(",")
+    block = (
+        "  // @TRACKS_ASSETS_START\n"
+        + "\n".join(track_assets)
+        + "\n  // @TRACKS_ASSETS_END"
+    )
+    updated = re.sub(
+        r"const CACHE_NAME = 'academy-pwa-[^']+';",
+        f"const CACHE_NAME = 'academy-pwa-v260-{version}';",
+        raw,
+        count=1,
+    )
+    if "// @TRACKS_ASSETS_START" in updated and "// @TRACKS_ASSETS_END" in updated:
+        updated = re.sub(
+            r"[ \t]*// @TRACKS_ASSETS_START[\s\S]*?// @TRACKS_ASSETS_END",
+            block,
+            updated,
+            count=1,
+        )
+    if updated != raw:
+        sw_path.write_bytes(updated.encode("utf-8"))
+
+
+def _build_thin_bootstrap_js(thin_manifest: dict[str, Any], catalog: dict[str, Any]) -> str:
+    manifest_json = json.dumps(thin_manifest, ensure_ascii=False, separators=(",", ":"))
+    catalog_json = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    return (
+        "globalThis.__TRACKS_MODE__ = 'thin';\n"
+        f"globalThis.__TRACKS_MANIFEST__ = {manifest_json};\n"
+        f"globalThis.__TRACKS_CATALOG__ = {catalog_json};\n"
+        "(function initThinTrackStubs() {\n"
+        "  const cat = (globalThis.__TRACKS_CATALOG__ && globalThis.__TRACKS_CATALOG__.tracks) || {};\n"
+        "  const m = (globalThis.__TRACKS_MANIFEST__ && globalThis.__TRACKS_MANIFEST__.tracks) || {};\n"
+        "  const data = globalThis.__TRACKS_DATA__ || (globalThis.__TRACKS_DATA__ = {});\n"
+        "  Object.keys(m).forEach(function (trackId) {\n"
+        "    const varName = m[trackId].varName;\n"
+        "    if (trackId === 'extra') {\n"
+        "      if (!data[varName]) data[varName] = {};\n"
+        "      return;\n"
+        "    }\n"
+        "    const c = cat[trackId] || {};\n"
+        "    const notes = {};\n"
+        "    const nm = c.noteMeta || {};\n"
+        "    Object.keys(nm).forEach(function (k) {\n"
+        "      notes[k] = { id: nm[k].id || k, title: nm[k].title || '', stepCount: nm[k].stepCount || 0, steps: [], _stub: true };\n"
+        "    });\n"
+        "    const decks = {};\n"
+        "    const dm = c.deckMeta || {};\n"
+        "    Object.keys(dm).forEach(function (f) {\n"
+        "      decks[f] = { id: dm[f].id || f, title: dm[f].title || '', cardCount: dm[f].cardCount || 0, cards: [], _stub: true };\n"
+        "    });\n"
+        "    data[varName] = { units: c.units || [], notes: notes, decks: decks, unitTests: {}, _unitTestCounts: c.unitTestCounts || {}, _loaded: false };\n"
+        "  });\n"
+        "})();\n"
+        "(function loadAcademyAppBundle() {\n"
+        "  if (globalThis.__ACADEMY_APP_BOOTED__ || !globalThis.document || !document.head) return;\n"
+        "  const m = globalThis.__TRACKS_MANIFEST__ || {};\n"
+        "  const b = m.appBundle || { file: 'app.bundle.js', sha256: '' };\n"
+        "  const q = b.sha256 ? '?v=' + encodeURIComponent(b.sha256) : '';\n"
+        "  const inStd = typeof location === 'object' && /\\/standards\\//i.test(location.pathname || '');\n"
+        "  const bases = inStd\n"
+        "    ? ['../data/content/tracks/', 'data/content/tracks/']\n"
+        "    : ['data/content/tracks/', '../data/content/tracks/'];\n"
+        "  const tryLoad = function (idx) {\n"
+        "    if (idx >= bases.length) return;\n"
+        "    const sc = document.createElement('script');\n"
+        "    sc.src = bases[idx] + b.file + q;\n"
+        "    sc.async = false;\n"
+        "    sc.onerror = function () {\n"
+        "      try { sc.remove(); } catch (_e) {}\n"
+        "      tryLoad(idx + 1);\n"
+        "    };\n"
+        "    document.head.appendChild(sc);\n"
+        "  };\n"
+        "  tryLoad(0);\n"
+        "})();\n"
+    )
 
 
 def _find_esbuild(base: Path) -> str | None:
@@ -75,7 +303,7 @@ def _bundle_app_esbuild(base: Path, entry: Path) -> str:
     return proc.stdout
 
 
-def assemble(root_dir: Path | None = None) -> Tuple[bool, str, int]:
+def assemble(root_dir: Path | None = None, standalone: bool = False) -> Tuple[bool, str, int]:
     base = root_dir or _ROOT
     src_dir = base / "standards" / "src"
     tpl_path = src_dir / "template.html"
@@ -96,14 +324,25 @@ def assemble(root_dir: Path | None = None) -> Tuple[bool, str, int]:
             raw_existing = out_path.read_bytes()
             digest_existing = hashlib.sha256(raw_existing).hexdigest()[:10]
             return True, digest_existing, len(raw_existing)
-        tracks_chunks = [_read_utf8_raw(data_dir / filename) for _, filename in DATA_VARS]
-        tracks_export = (
-            "globalThis.__TRACKS_DATA__ = { "
-            + ", ".join(var_name for var_name, _ in DATA_VARS)
-            + " };"
-        )
         bundled_app = _bundle_app_esbuild(base, esm_entry)
-        app_js = "\n".join(tracks_chunks) + "\n" + tracks_export + "\n" + bundled_app
+        thin_manifest, catalog = _export_tracks_and_bundle(base, data_dir, bundled_app)
+        _sync_service_worker(base, thin_manifest["version"])
+
+        if standalone:
+            tracks_chunks = [_read_utf8_raw(data_dir / filename) for _, filename in DATA_VARS]
+            tracks_export = (
+                "globalThis.__TRACKS_MODE__ = 'standalone';\n"
+                + "globalThis.__TRACKS_MANIFEST__ = "
+                + json.dumps(thin_manifest, ensure_ascii=False, separators=(",", ":"))
+                + ";\n"
+                + "globalThis.__TRACKS_DATA__ = { "
+                + ", ".join(var_name for var_name, _ in DATA_VARS)
+                + " };\n"
+                + "Object.values(globalThis.__TRACKS_DATA__).forEach(function (t) { if (t && typeof t === 'object') t._loaded = true; });"
+            )
+            app_js = "\n".join(tracks_chunks) + "\n" + tracks_export + "\n" + bundled_app
+        else:
+            app_js = _build_thin_bootstrap_js(thin_manifest, catalog)
     elif app_parts_dir.is_dir():
         app_part_files = sorted(
             p for p in app_parts_dir.iterdir() if p.is_file() and p.suffix == ".js"
@@ -157,7 +396,11 @@ def assemble(root_dir: Path | None = None) -> Tuple[bool, str, int]:
 
 
 if __name__ == "__main__":
-    ok, digest, size = assemble()
+    parser = argparse.ArgumentParser(description="Сборщик standards/standards.html и треков из standards/src/")
+    parser.add_argument("--standalone", action="store_true", help="Собрать автономный HTML со всеми треками внутри")
+    cli_args = parser.parse_args()
+    ok, digest, size = assemble(standalone=cli_args.standalone)
     if not ok:
         raise SystemExit("standards/src/template.html не найден – сборка пропущена.")
-    print(f"✓ Собран standards/standards.html ({size / 1024:.1f} КБ, SHA-256: {digest})")
+    mode = "standalone" if cli_args.standalone else "thin"
+    print(f"✓ Собран standards/standards.html [{mode}] ({size / 1024:.1f} КБ, SHA-256: {digest})")

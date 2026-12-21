@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const { getAppBundleSource, runAcademyScriptsInVm } = require('./test_helpers');
 
 const rootDir = path.resolve(__dirname, '..');
 const academyPath = path.join(rootDir, 'academy.html');
@@ -110,13 +111,7 @@ function bootAcademySandbox(){
   sandbox.globalThis = sandbox;
 
   const ctx = vm.createContext(sandbox);
-  const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-  let m;
-  while((m = scriptRe.exec(academyHtml)) !== null){
-    const code = m[1].trim();
-    if(!code) continue;
-    vm.runInContext(code, ctx);
-  }
+  runAcademyScriptsInVm(academyHtml, ctx);
   return { ctx, listeners, elements };
 }
 
@@ -130,7 +125,8 @@ const pyTasks = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'content',
 const sliceNegTask = pyTasks.find(t => t.noteId === 'К-003' && t.noteStepIndex === 1);
 assert(sliceNegTask, 'Ожидалась задача для К-003 с noteStepIndex === 1');
 
-const canonMatch = academyHtml.match(/(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
+const appCodeSrc = getAppBundleSource(academyHtml);
+const canonMatch = appCodeSrc.match(/(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
 const canonMap = canonMatch ? new Function('return ' + canonMatch[1])() : {};
 const k003DeckId = (canonMap['К-003'] || [])[0] || '';
 assert(k003DeckId && cardsJson[k003DeckId], 'Не найдена каноническая колода для К-003');
@@ -254,10 +250,10 @@ assert.strictEqual(forcedSession.isFocusedNoteMode, true, 'Открытие те
 assert.deepStrictEqual(forcedSession.activeStepIndices, [4], 'Фокус должен быть на параграфе 4');
 
 // 9. Проверка отсутствия старого бага sIdx + 1 в обработчике data-srs-note-chunk-more
-const chunkMoreStart = academyHtml.search(/const srsChunkMoreBtn = e\.target\.closest\(['"]\[data-srs-note-chunk-more\]['"]\);/);
-const chunkMoreEnd = academyHtml.slice(chunkMoreStart).search(/const srsNoteFinishBtn = e\.target\.closest\(['"]\[data-srs-note-finish\]['"]\);/) + chunkMoreStart;
+const chunkMoreStart = appCodeSrc.search(/const srsChunkMoreBtn = e\.target\.closest\(['"]\[data-srs-note-chunk-more\]['"]\);/);
+const chunkMoreEnd = appCodeSrc.slice(chunkMoreStart).search(/const srsNoteFinishBtn = e\.target\.closest\(['"]\[data-srs-note-finish\]['"]\);/) + chunkMoreStart;
 assert(chunkMoreStart > 0 && chunkMoreEnd > chunkMoreStart, 'Обработчик srsChunkMoreBtn не найден');
-const chunkMoreBlock = academyHtml.slice(chunkMoreStart, chunkMoreEnd);
+const chunkMoreBlock = appCodeSrc.slice(chunkMoreStart, chunkMoreEnd);
 assert(chunkMoreBlock.includes('resolveSrsNoteSessionContext'), 'srsChunkMoreBtn обязан использовать resolveSrsNoteSessionContext');
 assert(chunkMoreBlock.includes('srsCtx.nextStepIdx >= 0'), 'srsChunkMoreBtn обязан проверять srsCtx.nextStepIdx >= 0 вместо sIdx + 1 < steps.length');
 assert(!chunkMoreBlock.includes('sIdx + 1 < steps.length'), 'Старый баг скольжения sIdx + 1 < steps.length должен быть устранён');
@@ -348,16 +344,16 @@ assert.deepStrictEqual(multiRem.focusSteps, [1, 4, 5], 'Ошибки в зада
 assert.strictEqual(multiRem.reason, 'mixed', 'Причина должна быть mixed');
 
 // 13. Проверка полного удаления рантайм-эвристики угадывания (только чистый SSOT-резолв)
-assert(!academyHtml.includes('function _extractCardMatchTokens'), 'Эвристика _extractCardMatchTokens должна быть удалена');
-assert(!academyHtml.includes('function _extractTaskMatchTokens'), 'Эвристика _extractTaskMatchTokens должна быть удалена');
-assert(!academyHtml.includes('function extractBestParagraphForTask'), 'Эвристика extractBestParagraphForTask должна быть удалена');
-assert(!academyHtml.includes('function findMatchingNoteStepIndices'), 'Эвристика findMatchingNoteStepIndices должна быть удалена');
-assert(!academyHtml.includes('function extractSmartMatchTokens'), 'Эвристика extractSmartMatchTokens должна быть удалена');
-assert(!academyHtml.includes('Math.floor(fIdx * kIds.length / fIds.length)'), 'Формульный делитель колод в getMatchingDecksForNote должен быть удалён');
-assert(!academyHtml.includes('Math.floor(tIdx * kIds.length / tIds.length)'), 'Формульный делитель задач в getMatchingTasksForNote должен быть удалён');
-assert(!academyHtml.includes('Тактический ориентир — проверь сигнатуру'), 'Шаблонный генератор подсказок в buildSocraticHintsForTask должен быть удалён');
-assert(!academyHtml.includes('theory:${st.id}:0'), 'Слепой сброс на theoryIdx: 0 в resolveTechTheoryTarget должен быть удалён');
-assert(academyHtml.includes('function _resolveExactNoteStepIndex'), 'Должен присутствовать детерминированный SSOT-резолвер _resolveExactNoteStepIndex');
+assert(!appCodeSrc.includes('function _extractCardMatchTokens'), 'Эвристика _extractCardMatchTokens должна быть удалена');
+assert(!appCodeSrc.includes('function _extractTaskMatchTokens'), 'Эвристика _extractTaskMatchTokens должна быть удалена');
+assert(!appCodeSrc.includes('function extractBestParagraphForTask'), 'Эвристика extractBestParagraphForTask должна быть удалена');
+assert(!appCodeSrc.includes('function findMatchingNoteStepIndices'), 'Эвристика findMatchingNoteStepIndices должна быть удалена');
+assert(!appCodeSrc.includes('function extractSmartMatchTokens'), 'Эвристика extractSmartMatchTokens должна быть удалена');
+assert(!appCodeSrc.includes('Math.floor(fIdx * kIds.length / fIds.length)'), 'Формульный делитель колод в getMatchingDecksForNote должен быть удалён');
+assert(!appCodeSrc.includes('Math.floor(tIdx * kIds.length / tIds.length)'), 'Формульный делитель задач в getMatchingTasksForNote должен быть удалён');
+assert(!appCodeSrc.includes('Тактический ориентир — проверь сигнатуру'), 'Шаблонный генератор подсказок в buildSocraticHintsForTask должен быть удалён');
+assert(!appCodeSrc.includes('theory:${st.id}:0'), 'Слепой сброс на theoryIdx: 0 в resolveTechTheoryTarget должен быть удалён');
+assert(appCodeSrc.includes('function _resolveExactNoteStepIndex'), 'Должен присутствовать детерминированный SSOT-резолвер _resolveExactNoteStepIndex');
 
 // 14. Проверка boostNoteCardsIntoSrsQueue: поднимает строго карточки целевого параграфа с lastReview=null
 const boostedCheck = norm(vm.runInContext(`(function(){

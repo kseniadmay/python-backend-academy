@@ -4,8 +4,14 @@ const path = require('path');
 const assert = require('assert');
 
 const rootDir = path.resolve(__dirname, '..');
-const notes = JSON.parse(fs.readFileSync(path.join(rootDir, 'data/content/notes.json'), 'utf8'));
-const decks = JSON.parse(fs.readFileSync(path.join(rootDir, 'data/content/cards.json'), 'utf8'));
+const { loadTracksFromManifest } = require('./test_helpers');
+const tracksBundle = loadTracksFromManifest();
+const notes = Object.keys(tracksBundle.allNotes || {}).length > 0
+  ? tracksBundle.allNotes
+  : JSON.parse(fs.readFileSync(path.join(rootDir, 'data/content/notes.json'), 'utf8'));
+const decks = Object.keys(tracksBundle.allDecks || {}).length > 0
+  ? tracksBundle.allDecks
+  : JSON.parse(fs.readFileSync(path.join(rootDir, 'data/content/cards.json'), 'utf8'));
 
 // 1. Deck count & alias invariants
 const deckIds = Object.keys(decks);

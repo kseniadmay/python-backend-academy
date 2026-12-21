@@ -236,7 +236,7 @@ export function init_events_boot_8() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('sw.js?v=146')
+        .register('sw.js?v=260')
         .then((reg) => {
           try {
             reg.update();

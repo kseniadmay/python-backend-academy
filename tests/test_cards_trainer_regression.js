@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { getCombinedHtmlAndJs } = require('./test_helpers');
 
 const rootDir = path.resolve(__dirname, '..');
 const academyPath = path.join(rootDir, 'academy.html');
@@ -18,7 +19,7 @@ console.log('   FLASHCARDS & SRS TRAINER REGRESSION TEST SUITE               ');
 console.log('================================================================\n');
 
 assert(fs.existsSync(academyPath), `academy.html missing at ${academyPath}`);
-const academyHtml = fs.readFileSync(academyPath, 'utf-8').replace(/\r\n/g, '\n');
+const academyHtml = getCombinedHtmlAndJs(fs.readFileSync(academyPath, 'utf-8').replace(/\r\n/g, '\n'));
 
 function getDueModeSlice(){
   const start = academyHtml.indexOf('function renderCardsHubDueMode(');

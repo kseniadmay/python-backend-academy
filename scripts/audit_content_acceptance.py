@@ -73,35 +73,37 @@ def strip_html(raw: str) -> str:
 
 
 def extract_unit_meta(html_text: str) -> dict[str, dict]:
-    """Извлекает карту 4 эшелонов готовности юнитов из standards/standards.html."""
+    """Извлекает карту 4 эшелонов готовности юнитов из app.bundle.js или standards/standards.html."""
+    bundle_path = CONTENT_DIR / 'tracks' / 'app.bundle.js'
+    search_text = html_text
+    if not re.search(r'(?:const|var)\s+ECHELONS_BY_ID\s*=', search_text) and bundle_path.is_file():
+        search_text = bundle_path.read_text(encoding='utf-8')
     result: dict[str, dict] = {}
-    ech_marker = 'const ECHELONS_BY_ID ='
-    ech_start = html_text.find(ech_marker)
-    if ech_start != -1:
-        ech_brace = html_text.find('{', ech_start)
-        ech_end = html_text.find('};\n', ech_brace)
+    ech_m = re.search(r'(?:const|var)\s+ECHELONS_BY_ID\s*=', search_text)
+    if ech_m:
+        ech_brace = search_text.find('{', ech_m.end())
+        ech_end = search_text.find('};\n', ech_brace)
         if ech_end == -1:
-            ech_end = html_text.find('};', ech_brace)
-        ech_block = html_text[ech_brace:ech_end + 1]
+            ech_end = search_text.find('};', ech_brace)
+        ech_block = search_text[ech_brace:ech_end + 1]
         order = ['start', 'junior', 'junior_plus', 'middle_bigtech']
         for tier_num, ech_id in enumerate(order, start=1):
             m_units = re.search(rf'\b{ech_id}\s*:\s*\{{[\s\S]*?\bunits\s*:\s*\[([^\]]*)\]', ech_block)
             if m_units:
-                uids = re.findall(r"'(\d+\.\d+)'", m_units.group(1))
+                uids = re.findall(r"['\"](\d+\.\d+)['\"]", m_units.group(1))
                 for rank_idx, uid in enumerate(uids):
                     result[uid] = {'echelonId': ech_id, 'tier': tier_num, 'rank': rank_idx, 'stackTag': 'core'}
     if result:
         return result
 
-    marker = 'const UNIT_INTERVIEW_META ='
-    start = html_text.find(marker)
-    if start == -1:
-        raise RuntimeError('UNIT_INTERVIEW_META и ECHELONS_BY_ID не найдены в standards/standards.html')
-    brace_start = html_text.find('{', start)
-    end = html_text.find('};', brace_start)
-    block = html_text[brace_start:end + 1]
+    um = re.search(r'(?:const|var)\s+UNIT_INTERVIEW_META\s*=', search_text)
+    if not um:
+        raise RuntimeError('UNIT_INTERVIEW_META и ECHELONS_BY_ID не найдены в standards/standards.html / app.bundle.js')
+    brace_start = search_text.find('{', um.end())
+    end = search_text.find('};', brace_start)
+    block = search_text[brace_start:end + 1]
     pattern = re.compile(
-        r"'(\d+\.\d+)'\s*:\s*\{\s*tier\s*:\s*(\d+)\s*,\s*stackTag\s*:\s*'([^']+)'\s*\}"
+        r"['\"](\d+\.\d+)['\"]\s*:\s*\{\s*tier\s*:\s*(\d+)\s*,\s*stackTag\s*:\s*['\"]([^'\"]+)['\"]\s*\}"
     )
     for m in pattern.finditer(block):
         result[m.group(1)] = {'tier': int(m.group(2)), 'stackTag': m.group(3)}
@@ -109,14 +111,28 @@ def extract_unit_meta(html_text: str) -> dict[str, dict]:
 
 
 def extract_mastery_objects(html_text: str) -> dict[str, dict]:
-    """Извлекает 8 объектов *_MASTERY из standards/standards.html."""
+    """Извлекает 8 объектов *_MASTERY из data/content/tracks/manifest.json с fallback на inline."""
+    tracks_dir = CONTENT_DIR / 'tracks'
+    manifest_path = tracks_dir / 'manifest.json'
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        loaded: dict[str, dict] = {}
+        for tid, meta in (manifest.get('tracks') or {}).items():
+            var_name = meta.get('varName')
+            if var_name in MASTERY_NAMES:
+                chunk_path = tracks_dir / meta.get('file', f'{tid}.json')
+                if chunk_path.is_file():
+                    loaded[var_name] = json.loads(chunk_path.read_text(encoding='utf-8'))
+        if len(loaded) == len(MASTERY_NAMES):
+            return loaded
+
     decoder = json.JSONDecoder()
-    loaded: dict[str, dict] = {}
+    loaded = {}
     for name in MASTERY_NAMES:
         marker = f'const {name} ='
         idx = html_text.find(marker)
         if idx == -1:
-            raise RuntimeError(f'{name} не найден в standards/standards.html')
+            raise RuntimeError(f'{name} не найден в data/content/tracks/manifest.json и standards/standards.html')
         start = html_text.find('{', idx)
         obj, _ = decoder.raw_decode(html_text, start)
         loaded[name] = obj

@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { runAcademyScriptsInVm } = require('./test_helpers');
 
 function runDomSmokeTest(htmlRelPath) {
   const rootDir = path.resolve(__dirname, '..');
@@ -148,19 +149,10 @@ function runDomSmokeTest(htmlRelPath) {
   fakeWin.global = fakeWin;
   fakeDoc.defaultView = fakeWin;
 
-  // Извлекаем код всех внутренних скриптов страницы
-  const scriptRegex = /<script(?:\s+([^>]*))?>([\s\S]*?)<\/script>/gi;
-  let allScripts = '';
-  while ((m = scriptRegex.exec(html)) !== null) {
-    const attrs = m[1] || '';
-    if (attrs.includes('src=')) continue; // Пропускаем внешние CDN скрипты
-    allScripts += '\n' + m[2];
-  }
-
   const context = vm.createContext(fakeWin);
 
   try {
-    vm.runInContext(allScripts, context, { timeout: 3500 });
+    runAcademyScriptsInVm(html, context, { timeout: 5000, hydrateTracks: false });
   } catch (err) {
     throw new Error(`[RUNTIME INITIALIZATION ERROR] Ошибка при старте скриптов ${htmlRelPath}:\n${err.stack}`);
   }

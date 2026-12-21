@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
+const { getAppBundleSource, loadTracksFromManifest, runAcademyScriptsInVm } = require('./test_helpers');
 
 const rootDir = path.resolve(__dirname, '..');
 const standardsPath = path.join(rootDir, 'standards', 'standards.html');
@@ -51,52 +52,7 @@ const masteryNames = [
 ];
 
 function extractAllNotes(srcHtml) {
-  const notesMap = {};
-  for (const name of masteryNames) {
-    const startStr = `const ${name} = `;
-    const startIdx = srcHtml.indexOf(startStr);
-    assert(startIdx !== -1, `Declaration of ${name} must be present`);
-    const jsonStart = startIdx + startStr.length;
-
-    let braceCount = 0;
-    let inString = false;
-    let escape = false;
-    let endIdx = -1;
-
-    for (let i = jsonStart; i < srcHtml.length; i++) {
-      const char = srcHtml[i];
-      if (escape) {
-        escape = false;
-        continue;
-      }
-      if (char === '\\') {
-        escape = true;
-        continue;
-      }
-      if (char === '"') {
-        inString = !inString;
-        continue;
-      }
-      if (!inString) {
-        if (char === '{') braceCount++;
-        else if (char === '}') {
-          braceCount--;
-          if (braceCount === 0) {
-            endIdx = i + 1;
-            break;
-          }
-        }
-      }
-    }
-
-    assert(endIdx !== -1, `Could not find closing brace for ${name}`);
-    const rawJson = srcHtml.slice(jsonStart, endIdx);
-    const parsed = JSON.parse(rawJson);
-    if (parsed.notes) {
-      Object.assign(notesMap, parsed.notes);
-    }
-  }
-  return notesMap;
+  return loadTracksFromManifest(srcHtml).allNotes;
 }
 
 // --- 1. Извлечение движка квантования splitStepHtmlIntoChunks & getStepChunks через VM ---
@@ -172,13 +128,7 @@ function extractChunkingEngine(srcHtml) {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
   const ctx = vm.createContext(sandbox);
-  const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = scriptRe.exec(srcHtml)) !== null) {
-    const code = m[1].trim();
-    if (!code) continue;
-    vm.runInContext(code, ctx);
-  }
+  runAcademyScriptsInVm(srcHtml, ctx);
   assert(typeof ctx.splitStepHtmlIntoChunks === 'function', 'splitStepHtmlIntoChunks must be exposed on window');
   assert(typeof ctx.getStepChunks === 'function', 'getStepChunks must be exposed on window');
   return {
@@ -499,13 +449,14 @@ function test08_CanonicalStandardsSync() {
     'academy.html and standards.html must be byte-for-byte identical (Canonical SSOT invariant)'
   );
 
+  const appCode = getAppBundleSource(standardsHtml);
   assert(
-    standardsHtml.includes('function normalizeCodeSnippets('),
-    'standards.html must contain normalizeCodeSnippets engine'
+    appCode.includes('function normalizeCodeSnippets('),
+    'standards.html / app.bundle.js must contain normalizeCodeSnippets engine'
   );
   assert(
-    standardsHtml.includes('function splitLongParagraphs('),
-    'standards.html must contain splitLongParagraphs engine'
+    appCode.includes('function splitLongParagraphs('),
+    'standards.html / app.bundle.js must contain splitLongParagraphs engine'
   );
   console.log(`✓ Test 8 Passed: standards.html and academy.html are byte-for-byte synchronized with unified Active Microlearning engine`);
 }

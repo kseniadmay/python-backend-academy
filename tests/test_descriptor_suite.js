@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { getCombinedHtmlAndJs } = require('./test_helpers');
 
 const rootDir = path.resolve(__dirname, '..');
 const academyHtmlPath = path.join(rootDir, 'academy.html');
@@ -30,19 +31,20 @@ console.log('================================================================\n'
 // -----------------------------------------------------------------------------
 assert(fs.existsSync(academyHtmlPath), 'academy.html missing');
 assert(fs.existsSync(standardsHtmlPath), 'standards/standards.html missing');
-const academyHtml = fs.readFileSync(academyHtmlPath, 'utf-8');
+const academyHtmlRaw = fs.readFileSync(academyHtmlPath, 'utf-8');
 const standardsHtml = fs.readFileSync(standardsHtmlPath, 'utf-8');
 
 assert.strictEqual(
-  academyHtml.length,
+  academyHtmlRaw.length,
   standardsHtml.length,
-  `Invariant 0: academy.html (${academyHtml.length} bytes) must match standards.html (${standardsHtml.length} bytes) length`
+  `Invariant 0: academy.html (${academyHtmlRaw.length} bytes) must match standards.html (${standardsHtml.length} bytes) length`
 );
 assert.strictEqual(
-  academyHtml,
+  academyHtmlRaw,
   standardsHtml,
   'Invariant 0: academy.html must be 100% byte-for-byte identical to standards/standards.html'
 );
+const academyHtml = getCombinedHtmlAndJs(academyHtmlRaw);
 console.log('✓ Invariant 0: Canonical Etalon 100% Byte Equality verified');
 
 // -----------------------------------------------------------------------------

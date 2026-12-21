@@ -15,11 +15,11 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
-const { rootDir, getTestContext, assertCanonicalEtalonSync } = require('./test_helpers');
+const { rootDir, getTestContext, assertCanonicalEtalonSync, runAcademyScriptsInVm } = require('./test_helpers');
 
 const ctx = getTestContext();
 const htmlRaw = ctx.etalonyHtmlRaw;
-const htmlNorm = ctx.etalonyHtml;
+const htmlNorm = ctx.combinedSource;
 
 // =========================================================================
 // 1. Статический контроль эталона
@@ -317,9 +317,7 @@ sandbox.self = sandbox;
 sandbox.globalThis = sandbox;
 
 vm.createContext(sandbox);
-for (const code of inlineScripts) {
-  vm.runInContext(code, sandbox);
-}
+runAcademyScriptsInVm(htmlRaw, sandbox);
 
 // Проверяем клиентскую санитизацию грязного dirtyState (и live dump, если был загружен)
 const clientJson = JSON.stringify(sandbox.state);

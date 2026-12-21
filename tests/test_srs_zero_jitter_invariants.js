@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { extractBraceBlock } = require('./test_helpers');
+const { extractBraceBlock, getCombinedHtmlAndJs } = require('./test_helpers');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACADEMY_PATH = path.join(ROOT, 'academy.html');
@@ -40,7 +40,7 @@ const standardsBytes = fs.readFileSync(STANDARDS_PATH);
 assert(academyBytes.equals(standardsBytes), 'academy.html и standards/standards.html обязаны быть идентичны байт-в-байт (100% SSOT)');
 console.log('✓ [1/12] [Zero-Jitter SSOT] academy.html и standards/standards.html на 100% идентичны.');
 
-const content = academyBytes.toString('utf8').replace(/\r\n/g, '\n');
+const content = getCombinedHtmlAndJs(academyBytes.toString('utf8').replace(/\r\n/g, '\n'));
 
 // 2. Инвариант стабильности сцены: сбалансированное вертикальное позиционирование
 assert(content.includes('main:has(.cards-hub-container)'), 'main:has(.cards-hub-container) должен быть определен в стилях');

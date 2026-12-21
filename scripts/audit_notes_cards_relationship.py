@@ -49,15 +49,21 @@ def run_audit():
     total_cards = sum(len(d.get('cards', [])) for d in cards_data.values())
     print(f"✓ Загружено: {len(notes_data)} конспектов, {len(cards_data)} колод, {total_cards} карточек")
 
-    # 1. Извлечение CANONICAL_NOTE_DECKS_MAP
-    m_map = re.search(r'const\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{.*?\});', standards_html, re.DOTALL)
+    # 1. Извлечение CANONICAL_NOTE_DECKS_MAP (из standards.html или app.bundle.js)
+    tracks_dir = os.path.join(_ROOT, 'data', 'content', 'tracks')
+    bundle_path = os.path.join(tracks_dir, 'app.bundle.js')
+    code_source = standards_html
+    if not re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=', code_source) and os.path.isfile(bundle_path):
+        with open(bundle_path, 'r', encoding='utf-8') as bf:
+            code_source = bf.read()
+    m_map = re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{.*?\});', code_source, re.DOTALL)
     if not m_map:
-        raise ValueError("CANONICAL_NOTE_DECKS_MAP не найден в standards.html!")
+        raise ValueError("CANONICAL_NOTE_DECKS_MAP не найден в standards.html / app.bundle.js!")
 
     canonical_map = {}
-    for match in re.finditer(r"'([КKФF\d\-]+)':\s*\[(.*?)\]", m_map.group(1)):
+    for match in re.finditer(r"['\"]([КKФF\d\-]+)['\"]:\s*\[(.*?)\]", m_map.group(1), re.DOTALL):
         kid = match.group(1).replace('K', 'К')
-        fids = [fid.replace('F', 'Ф') for fid in re.findall(r"'([КKФF\d\-@]+)'", match.group(2))]
+        fids = [fid.replace('F', 'Ф') for fid in re.findall(r"['\"]([КKФF\d\-@]+)['\"]", match.group(2))]
         canonical_map[kid] = fids
 
     all_note_ids = set(notes_data.keys())
@@ -92,17 +98,33 @@ def run_audit():
     assert len(notes_with_missing_decks) == 0, f"Missing decks: {notes_with_missing_decks}"
     assert len(orphan_decks_in_map) == 0, f"Orphan decks in map: {orphan_decks_in_map}"
 
-    # 2. Проверка цепочки бусин во всех 126 навыках (7 треков)
-    tracks = ['PY_MASTERY', 'WEB_MASTERY', 'BACKEND_MASTERY', 'ALGO_MASTERY', 'DB_MASTERY', 'ARCH_MASTERY', 'INFRA_MASTERY']
+    # 2. Проверка цепочки бусин во всех 134 навыках (8 треков) — из data/content/tracks/manifest.json с fallback на inline
+    tracks = ['HR_MASTERY', 'PY_MASTERY', 'WEB_MASTERY', 'BACKEND_MASTERY', 'ALGO_MASTERY', 'DB_MASTERY', 'ARCH_MASTERY', 'INFRA_MASTERY']
     track_data = {}
     all_html_decks = {}
     all_html_notes = {}
-    for tr in tracks:
-        m = re.search(rf'const\s+{tr}\s*=\s*(\{{.*?\}});\s*(?:const|window)', standards_html, re.DOTALL)
-        assert m, f"Track {tr} not found in standards.html"
-        track_data[tr] = json.loads(m.group(1))
-        all_html_decks.update(track_data[tr].get('decks', {}))
-        all_html_notes.update(track_data[tr].get('notes', {}))
+    manifest_path = os.path.join(tracks_dir, 'manifest.json')
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, 'r', encoding='utf-8') as mf:
+            manifest = json.load(mf)
+        var_to_file = {
+            meta.get('varName'): os.path.join(tracks_dir, meta.get('file', ''))
+            for meta in (manifest.get('tracks') or {}).values()
+        }
+        for tr in tracks:
+            fpath = var_to_file.get(tr, '')
+            assert fpath and os.path.isfile(fpath), f"Track {tr} chunk missing in data/content/tracks/"
+            with open(fpath, 'r', encoding='utf-8') as tf:
+                track_data[tr] = json.load(tf)
+            all_html_decks.update(track_data[tr].get('decks', {}))
+            all_html_notes.update(track_data[tr].get('notes', {}))
+    else:
+        for tr in tracks:
+            m = re.search(rf'const\s+{tr}\s*=\s*(\{{.*?\}});\s*(?:const|window)', standards_html, re.DOTALL)
+            assert m, f"Track {tr} not found in standards.html"
+            track_data[tr] = json.loads(m.group(1))
+            all_html_decks.update(track_data[tr].get('decks', {}))
+            all_html_notes.update(track_data[tr].get('notes', {}))
 
     def get_matching_decks_for_note(kId, sk):
         fIds = sk.get('fIds', [])
@@ -137,13 +159,20 @@ def run_audit():
                 kIds = sk.get('kIds', [])
                 fIds = sk.get('fIds', [])
                 seen = []
+                used_fids = set()
                 for kid in kIds:
                     used_notes_in_chains.add(kid)
                     mf = get_matching_decks_for_note(kid, sk)
                     if not mf:
                         zero_notes_in_skills.append((tr, sid, kid))
-                    seen.extend(mf)
-                    used_decks_in_chains.update(mf)
+                    # Дедупликация общих колод между конспектами внутри одного навыка (зеркало getSkillBeadsPlan)
+                    unique_mf = []
+                    for fid in mf:
+                        if fid not in used_fids:
+                            used_fids.add(fid)
+                            unique_mf.append(fid)
+                    seen.extend(unique_mf)
+                    used_decks_in_chains.update(unique_mf)
                 dropped = [f for f in fIds if f not in seen]
                 if dropped:
                     dropped_decks_in_skills.append((tr, sid, dropped))

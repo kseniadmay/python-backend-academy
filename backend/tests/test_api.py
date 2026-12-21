@@ -260,6 +260,26 @@ class TestSyncSanitization(unittest.TestCase):
             self.assertEqual(pull_res.status_code, 200)
             self.assertNotIn('\ufffd', json.dumps(pull_res.json(), ensure_ascii=False))
 
+    def test_tracks_static_chunks_serving(self) -> None:
+        client = TestClient(app)
+        manifest_res = client.get('/data/content/tracks/manifest.json')
+        self.assertEqual(manifest_res.status_code, 200)
+        self.assertIn('etag', {k.lower() for k in manifest_res.headers})
+        manifest = manifest_res.json()
+        self.assertIn('tracks', manifest)
+        self.assertIn('python', manifest['tracks'])
+
+        hr_res = client.get('/data/content/tracks/hr.json')
+        self.assertEqual(hr_res.status_code, 200)
+        self.assertIn('notes', hr_res.json())
+
+        bundle_res = client.get('/data/content/tracks/app.bundle.js')
+        self.assertEqual(bundle_res.status_code, 200)
+        self.assertIn('javascript', bundle_res.headers.get('content-type', '').lower())
+
+        blocked_res = client.get('/data/content/notes.json')
+        self.assertEqual(blocked_res.status_code, 404)
+
 
 if __name__ == '__main__':
     unittest.main()

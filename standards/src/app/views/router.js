@@ -25,6 +25,7 @@ import { getEchelonProgress, nodeState } from '../domain/echelons.js';
 import { getNoteSrsInfo } from '../domain/note_srs.js';
 import { collectDueCardsQueue } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
+import { ensureTracksLoaded, isTrackLoaded, resolveRequiredTracksForRoute } from '../domain/track_loader.js';
 import {
   getOrderedEchelons,
   getSkillMP,
@@ -811,7 +812,30 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
   if (tsBtn) tsBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
 }
 
-export function render() {
+export function render(renderOpts) {
+  const skipTrackGate = Boolean(renderOpts && renderOpts.skipTrackGate);
+  const preRoute = currentRoute();
+  if (!skipTrackGate && globalThis.fetch) {
+    const missingTracks = resolveRequiredTracksForRoute(preRoute).filter((tid) => !isTrackLoaded(tid));
+    if (missingTracks.length > 0) {
+      const seq = (Number(runtimeCache.trackRouteLoadSeq) || 0) + 1;
+      runtimeCache.trackRouteLoadSeq = seq;
+      ensureTracksLoaded(missingTracks)
+        .then((ok) => {
+          if (runtimeCache.trackRouteLoadSeq === seq && currentRoute() === preRoute) {
+            render({ skipTrackGate: !ok });
+          }
+        })
+        .catch((err) => {
+          logRuntimeWarning('router:track-load', err);
+          if (runtimeCache.trackRouteLoadSeq === seq && currentRoute() === preRoute) {
+            render({ skipTrackGate: true });
+          }
+        });
+      return;
+    }
+  }
+
   runtimeCache.renderPassDepth = (runtimeCache.renderPassDepth || 0) + 1;
   if (runtimeCache.renderPassDepth === 1) {
     runtimeCache.renderPassCache = {

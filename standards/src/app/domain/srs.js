@@ -12,6 +12,7 @@ import { render } from '../views/router.js';
 import { hasNoteErrorTrigger, syncNoteSrsFromCardRating } from '../views/settings_and_search.js';
 import { getNoteSpacedRepetitionStats, getNoteSrsInfo } from './note_srs.js';
 import { getPracticeSrsStats, isTaskAllowedInSrsQueue } from './practical_srs.js';
+import { getDeckCardCount, hasDeckCardAt } from './track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -160,8 +161,9 @@ export function syncStage1LessonsToSrs() {
     deckIds.forEach((did) => {
       {
         const deck = ALL_DECKS_COMBINED[did];
-        if (!deck || !Array.isArray(deck.cards) || deck.cards.length === 0) return;
-        deck.cards.forEach((_c, idx) => {
+        const totalInDeck = getDeckCardCount(deck);
+        if (!deck || totalInDeck === 0) return;
+        for (let idx = 0; idx < totalInDeck; idx++) {
           {
             const ck = did + ':' + idx;
             const cur = state.cardSrs[ck];
@@ -185,7 +187,7 @@ export function syncStage1LessonsToSrs() {
               changed = true;
             }
           }
-        });
+        }
       }
     });
     state.stage1Unit11CardsSeeded = true;
@@ -384,12 +386,7 @@ export function collectDueCardsQueue() {
       const parts = k.split(':');
       const did = parts[0];
       const cIdx = parseInt(parts[1], 10);
-      if (
-        isDeckAllowedInSrsQueue(did, k) &&
-        ALL_DECKS_COMBINED[did] &&
-        ALL_DECKS_COMBINED[did].cards &&
-        ALL_DECKS_COMBINED[did].cards[cIdx]
-      ) {
+      if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
         queue.push({ deckId: did, cardIdx: cIdx, dueDate: item.dueDate, rating: Number(ratings[k]) || 0 });
         seen.add(k);
       }
@@ -417,12 +414,7 @@ export function collectDueCardsQueue() {
 
         const cIdx = parseInt(parts[1], 10);
 
-        if (
-          isDeckAllowedInSrsQueue(did, k) &&
-          ALL_DECKS_COMBINED[did] &&
-          ALL_DECKS_COMBINED[did].cards &&
-          ALL_DECKS_COMBINED[did].cards[cIdx]
-        ) {
+        if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
           queue.push({ deckId: did, cardIdx: cIdx, dueDate: null, rating: r });
 
           seen.add(k);
@@ -434,13 +426,9 @@ export function collectDueCardsQueue() {
   // 3. Новые карточки из обновлённых уже пройденных колод (reviewedDecks), которых ещё нет в cardSrs/cardRatings
 
   (state.reviewedDecks || []).forEach((did) => {
-    if (
-      typeof did !== 'string' ||
-      !isDeckAllowedInSrsQueue(did) ||
-      !ALL_DECKS_COMBINED[did] ||
-      !Array.isArray(ALL_DECKS_COMBINED[did].cards)
-    )
-      return;
+    const dObj = typeof did === 'string' ? ALL_DECKS_COMBINED[did] : null;
+    const totalInDeck = getDeckCardCount(dObj);
+    if (!dObj || !isDeckAllowedInSrsQueue(did) || totalInDeck === 0) return;
 
     if (resetAt > 0) {
       const deckPrefix = did + ':';
@@ -450,21 +438,13 @@ export function collectDueCardsQueue() {
       if (!hasFreshReview) return;
     }
 
-    ALL_DECKS_COMBINED[did].cards.forEach((cardObj, cIdx) => {
-      {
-        if (!cardObj) return;
-
-        const k = did + ':' + cIdx;
-
-        if (seen.has(k)) return;
-
-        if (srsMap[k] || Number(ratings[k]) > 0) return;
-
-        queue.push({ deckId: did, cardIdx: cIdx, dueDate: null, rating: 0, isNewInUpdatedDeck: true });
-
-        seen.add(k);
-      }
-    });
+    for (let cIdx = 0; cIdx < totalInDeck; cIdx++) {
+      const k = did + ':' + cIdx;
+      if (seen.has(k)) continue;
+      if (srsMap[k] || Number(ratings[k]) > 0) continue;
+      queue.push({ deckId: did, cardIdx: cIdx, dueDate: null, rating: 0, isNewInUpdatedDeck: true });
+      seen.add(k);
+    }
   });
 
   // Сортировка: сначала самые просроченные по дате, затем слабые нерасписанные карточки
@@ -994,12 +974,7 @@ export function getSpacedRepetitionStats() {
 
           const cIdx = parseInt(parts[1], 10);
 
-          if (
-            isDeckAllowedInSrsQueue(did, k) &&
-            ALL_DECKS_COMBINED[did] &&
-            ALL_DECKS_COMBINED[did].cards &&
-            ALL_DECKS_COMBINED[did].cards[cIdx]
-          ) {
+          if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
             dueTodayCardsCount++;
 
             dueTodayDecks.add(did);
@@ -1033,12 +1008,7 @@ export function getSpacedRepetitionStats() {
 
           const cIdx = parseInt(parts[1], 10);
 
-          if (
-            isDeckAllowedInSrsQueue(did, k) &&
-            ALL_DECKS_COMBINED[did] &&
-            ALL_DECKS_COMBINED[did].cards &&
-            ALL_DECKS_COMBINED[did].cards[cIdx]
-          ) {
+          if (isDeckAllowedInSrsQueue(did, k) && hasDeckCardAt(ALL_DECKS_COMBINED[did], cIdx)) {
             dueTodayCardsCount++;
 
             dueTodayDecks.add(did);

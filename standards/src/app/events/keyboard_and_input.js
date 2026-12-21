@@ -31,6 +31,12 @@ import {
   hydrateCachedPrivateProfileSync,
   saveTechInterviewState,
 } from '../domain/tech_interview_srs.js';
+import {
+  ensureTracksLoaded,
+  isTrackLoaded,
+  prefetchActiveTrackInBackground,
+  resolveRequiredTracksForRoute,
+} from '../domain/track_loader.js';
 import { closeFinaleModal, openFinaleDiplomaModal, openFinalePortalModal } from '../ui/effects.js';
 import { closeMobileDrawer, renderNav } from '../ui/navigation.js';
 import { checkHorizonBeacon, closeSilkSheet } from '../ui/silk_sheet.js';
@@ -790,10 +796,17 @@ function runUnifiedInitialBoot() {
     } else {
       scheduleReveal();
     }
+    prefetchActiveTrackInBackground();
   };
 
-  if (!runtimeCache.ideTasksReady) {
-    const tasksPromise = ensureIdeTasksLoaded();
+  const bootRoute = currentRoute();
+  const missingBootTracks = globalThis.fetch
+    ? resolveRequiredTracksForRoute(bootRoute).filter((tid) => !isTrackLoaded(tid))
+    : [];
+  const tracksPromise = missingBootTracks.length > 0 ? ensureTracksLoaded(missingBootTracks) : Promise.resolve(true);
+
+  if (!runtimeCache.ideTasksReady || missingBootTracks.length > 0) {
+    const tasksPromise = runtimeCache.ideTasksReady ? Promise.resolve() : ensureIdeTasksLoaded();
     const _bootH = location.hash || '';
     const _needsTasksForBoot =
       _bootH.indexOf('/mock') !== -1 ||
@@ -801,8 +814,11 @@ function runUnifiedInitialBoot() {
       _bootH.indexOf('/practice') !== -1 ||
       _bootH.indexOf('/skill/') !== -1 ||
       _bootH.indexOf('/lesson/') !== -1;
-    const bootWaitTimeout = new Promise((resolve) => setTimeout(resolve, _needsTasksForBoot ? 1100 : 450));
-    Promise.race([tasksPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
+    const bootWaitTimeout = new Promise((resolve) =>
+      setTimeout(resolve, missingBootTracks.length > 0 ? 1800 : _needsTasksForBoot ? 1100 : 450)
+    );
+    const bootReadyPromise = Promise.all([tasksPromise, tracksPromise]);
+    Promise.race([bootReadyPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
     tasksPromise
       .then(() => {
         if (!renderedBeforeTasksReady) return;

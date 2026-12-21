@@ -1,0 +1,354 @@
+/**
+ * Ленивый загрузчик учебных треков из data/content/tracks/<track>.json
+ * по паттерну ensureIdeTasksLoaded с дедупликацией промисов и обновлением кэшей SRS.
+ */
+import { LESSONS } from '../../data/curriculum_core.js';
+import {
+  ALGO_MASTERY,
+  ARCH_MASTERY,
+  BACKEND_MASTERY,
+  DB_MASTERY,
+  EXTRA_LESSONS,
+  HR_MASTERY,
+  INFRA_MASTERY,
+  PY_MASTERY,
+  WEB_MASTERY,
+} from '../../data/tracks_bridge.js';
+import { runtimeCache } from '../core/runtime_cache.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { cardsHubState, state, techInterviewState } from '../core/store.js';
+import {
+  ALL_DECKS_COMBINED,
+  ALL_NOTES_COMBINED,
+  ALL_UNIT_TESTS_COMBINED,
+  ALL_UNITS_COMBINED,
+  resolveSkillOrUnit,
+} from './tracks.js';
+
+export const TRACK_OBJECTS_BY_ID = {
+  hr: HR_MASTERY,
+  python: PY_MASTERY,
+  web: WEB_MASTERY,
+  backend: BACKEND_MASTERY,
+  algorithms: ALGO_MASTERY,
+  databases: DB_MASTERY,
+  architecture: ARCH_MASTERY,
+  infra: INFRA_MASTERY,
+  extra: EXTRA_LESSONS,
+};
+
+const TRACK_ALIASES = {
+  hr: 'hr',
+  py: 'python',
+  python: 'python',
+  web: 'web',
+  backend: 'backend',
+  algo: 'algorithms',
+  algorithms: 'algorithms',
+  db: 'databases',
+  databases: 'databases',
+  arch: 'architecture',
+  architecture: 'architecture',
+  infra: 'infra',
+  infrastructure: 'infra',
+  extra: 'extra',
+};
+
+/** @type {Record<string, Promise<boolean>>} */
+const _inFlightTrackLoads = Object.create(null);
+
+/** @type {Record<string, string>} */
+const _noteToTrackCache = Object.create(null);
+
+/** @type {Record<string, string>} */
+const _deckToTrackCache = Object.create(null);
+
+/** @type {Record<string, string>} */
+const _unitToTrackCache = Object.create(null);
+
+let _lookupMapsBuilt = false;
+
+export function normalizeTrackId(trackId) {
+  const key = String(trackId || '')
+    .trim()
+    .toLowerCase();
+  return TRACK_ALIASES[key] || null;
+}
+
+export function getDeckCardCount(deck) {
+  if (!deck || typeof deck !== 'object') return 0;
+  if (Array.isArray(deck.cards) && deck.cards.length > 0) return deck.cards.length;
+  return deck._stub ? Math.max(0, Number(deck.cardCount) || 0) : 0;
+}
+
+export function hasDeckCardAt(deck, idx) {
+  if (!deck || typeof deck !== 'object') return false;
+  if (!Number.isInteger(idx) || idx < 0) return false;
+  if (Array.isArray(deck.cards) && deck.cards[idx]) return true;
+  return Boolean(deck._stub && idx < (Number(deck.cardCount) || 0));
+}
+
+function ensureTrackLookupMaps() {
+  if (_lookupMapsBuilt) return;
+  _lookupMapsBuilt = true;
+  const cat = globalThis.__TRACKS_CATALOG__?.tracks;
+  if (cat && typeof cat === 'object') {
+    Object.keys(cat).forEach((tid) => {
+      const entry = cat[tid];
+      if (!entry) return;
+      Object.keys(entry.noteMeta || {}).forEach((k) => {
+        _noteToTrackCache[k] = tid;
+      });
+      Object.keys(entry.deckMeta || {}).forEach((f) => {
+        _deckToTrackCache[f] = tid;
+      });
+      (entry.units || []).forEach((u) => {
+        if (u?.id) _unitToTrackCache[u.id] = tid;
+      });
+    });
+  }
+  Object.keys(TRACK_OBJECTS_BY_ID).forEach((tid) => {
+    if (tid === 'extra') return;
+    const obj = TRACK_OBJECTS_BY_ID[tid];
+    if (!obj) return;
+    Object.keys(obj.notes || {}).forEach((k) => {
+      if (!_noteToTrackCache[k]) _noteToTrackCache[k] = tid;
+    });
+    Object.keys(obj.decks || {}).forEach((f) => {
+      if (!_deckToTrackCache[f]) _deckToTrackCache[f] = tid;
+    });
+    (obj.units || []).forEach((u) => {
+      if (u?.id && !_unitToTrackCache[u.id]) _unitToTrackCache[u.id] = tid;
+    });
+  });
+}
+
+export function resolveTrackIdForNote(noteId) {
+  if (!noteId) return null;
+  ensureTrackLookupMaps();
+  return _noteToTrackCache[String(noteId)] || null;
+}
+
+export function resolveTrackIdForDeck(deckId) {
+  if (!deckId) return null;
+  ensureTrackLookupMaps();
+  const baseId = String(deckId).split(':')[0].trim();
+  return _deckToTrackCache[baseId] || null;
+}
+
+export function resolveTrackIdForUnit(unitId) {
+  if (!unitId) return null;
+  ensureTrackLookupMaps();
+  const clean = String(unitId).trim();
+  if (_unitToTrackCache[clean]) return _unitToTrackCache[clean];
+  const unit = ALL_UNITS_COMBINED.find((u) => u && u.id === clean);
+  return unit?.trackKey ? normalizeTrackId(unit.trackKey) : null;
+}
+
+export function isTrackLoaded(trackId) {
+  const normId = normalizeTrackId(trackId);
+  if (!normId) return true;
+  if (globalThis.__TRACKS_MODE__ === 'standalone') return true;
+  if (normId === 'extra') {
+    return Boolean(runtimeCache.extraLessonsLoaded || Object.keys(EXTRA_LESSONS).length > 0);
+  }
+  const obj = TRACK_OBJECTS_BY_ID[normId];
+  if (!obj) return false;
+  if (obj._loaded === true) return true;
+  const noteValues = Object.values(obj.notes || {});
+  if (noteValues.length > 0 && noteValues.every((n) => n && !n._stub)) {
+    obj._loaded = true;
+    return true;
+  }
+  return false;
+}
+
+function invalidateCachesAfterTrackLoad() {
+  runtimeCache.dueCardsQueueMemo = null;
+  runtimeCache.srsStatsMemo = null;
+  runtimeCache.noteSrsStatsMemo = null;
+  runtimeCache.srsDailyMemo = null;
+  runtimeCache.thermoCooldownMemo = null;
+  runtimeCache.cardOwnerNoteCache = null;
+  runtimeCache.skillBreakdownMemo = null;
+  runtimeCache.unitSummaryMemo = null;
+  runtimeCache.echProgMemo = null;
+  runtimeCache.dashboardCapMemo = null;
+  runtimeCache.stateRevision = (Number(runtimeCache.stateRevision) || 1) + 1;
+}
+
+export function applyLoadedTrackData(trackId, payload) {
+  const normId = normalizeTrackId(trackId);
+  if (!normId || !payload || typeof payload !== 'object') return false;
+  if (normId === 'extra') {
+    Object.assign(EXTRA_LESSONS, payload);
+    Object.assign(LESSONS, payload);
+    runtimeCache.extraLessonsLoaded = true;
+    invalidateCachesAfterTrackLoad();
+    return true;
+  }
+  const target = TRACK_OBJECTS_BY_ID[normId];
+  if (!target) return false;
+  if (payload.notes && typeof payload.notes === 'object') {
+    Object.assign(target.notes, payload.notes);
+    Object.assign(ALL_NOTES_COMBINED, payload.notes);
+  }
+  if (payload.decks && typeof payload.decks === 'object') {
+    Object.assign(target.decks, payload.decks);
+    Object.assign(ALL_DECKS_COMBINED, payload.decks);
+  }
+  if (payload.unitTests && typeof payload.unitTests === 'object') {
+    Object.assign(target.unitTests, payload.unitTests);
+    Object.assign(ALL_UNIT_TESTS_COMBINED, payload.unitTests);
+  }
+  target._loaded = true;
+  invalidateCachesAfterTrackLoad();
+  return true;
+}
+
+function getTracksBaseCandidates() {
+  const inStandardsDir = typeof location === 'object' && /\/standards\//i.test(location.pathname || '');
+  return inStandardsDir
+    ? ['../data/content/tracks/', 'data/content/tracks/']
+    : ['data/content/tracks/', '../data/content/tracks/'];
+}
+
+function fetchTrackChunkFromBases(bases, fileName, querySuffix, idx) {
+  const url = `${bases[idx]}${fileName}${querySuffix}`;
+  return fetch(url, { cache: 'no-cache' })
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
+      return res.json();
+    })
+    .catch((err) => {
+      if (idx + 1 < bases.length) return fetchTrackChunkFromBases(bases, fileName, querySuffix, idx + 1);
+      throw err;
+    });
+}
+
+export function ensureTrackLoaded(trackId) {
+  const normId = normalizeTrackId(trackId);
+  if (!normId) return Promise.resolve(false);
+  if (isTrackLoaded(normId)) return Promise.resolve(true);
+  if (_inFlightTrackLoads[normId]) return _inFlightTrackLoads[normId];
+  if (!globalThis.fetch) return Promise.resolve(false);
+
+  const meta = globalThis.__TRACKS_MANIFEST__?.tracks?.[normId];
+  const fileName = meta?.file || `${normId}.json`;
+  const querySuffix = meta?.sha256 ? `?v=${encodeURIComponent(meta.sha256)}` : '';
+  const bases = getTracksBaseCandidates();
+
+  const promise = fetchTrackChunkFromBases(bases, fileName, querySuffix, 0)
+    .then((data) => applyLoadedTrackData(normId, data))
+    .catch((err) => {
+      delete _inFlightTrackLoads[normId];
+      logRuntimeWarning(`track_loader:${normId}`, err);
+      return false;
+    });
+  _inFlightTrackLoads[normId] = promise;
+  return promise;
+}
+
+export function ensureTracksLoaded(trackIds) {
+  const unique = [];
+  const seen = new Set();
+  (trackIds || []).forEach((id) => {
+    const norm = normalizeTrackId(id);
+    if (norm && !seen.has(norm) && !isTrackLoaded(norm)) {
+      seen.add(norm);
+      unique.push(norm);
+    }
+  });
+  if (unique.length === 0) return Promise.resolve(true);
+  return Promise.all(unique.map((id) => ensureTrackLoaded(id))).then((arr) => arr.every(Boolean));
+}
+
+export function ensureAllTracksLoaded() {
+  return ensureTracksLoaded(Object.keys(TRACK_OBJECTS_BY_ID));
+}
+
+export function resolveRequiredTracksForSrsState() {
+  const needed = new Set(['python']);
+  const addDeck = (did) => {
+    const tid = resolveTrackIdForDeck(did);
+    if (tid) needed.add(tid);
+  };
+  const addNote = (nid) => {
+    const tid = resolveTrackIdForNote(nid);
+    if (tid) needed.add(tid);
+  };
+  Object.keys(state?.cardSrs || {}).forEach(addDeck);
+  Object.keys(state?.cardRatings || {}).forEach(addDeck);
+  (state?.reviewedDecks || []).forEach(addDeck);
+  Object.keys(state?.noteSrs || {}).forEach(addNote);
+  if (cardsHubState?.deckId) addDeck(cardsHubState.deckId);
+  if (cardsHubState?.forcedNoteId) addNote(cardsHubState.forcedNoteId);
+  if (cardsHubState?.forcedCardKey) addDeck(cardsHubState.forcedCardKey);
+  if (Array.isArray(cardsHubState?.dueQueue)) {
+    cardsHubState.dueQueue.forEach((it) => {
+      if (it?.deckId) addDeck(it.deckId);
+    });
+  }
+  return Array.from(needed);
+}
+
+export function resolveRequiredTracksForRoute(route) {
+  const r = String(route || '/').split('?')[0];
+  const trackMatch = r.match(/^\/([a-z]+)(?:\/(boss|skill|unittest|lesson|unit)(?:\/(.+))?)?$/);
+  if (trackMatch) {
+    const normTrack = normalizeTrackId(trackMatch[1]);
+    const sub = trackMatch[2];
+    const param = trackMatch[3];
+    if (normTrack && (sub === 'skill' || sub === 'unittest' || sub === 'lesson' || sub === 'unit')) {
+      const out = [normTrack];
+      if (param) {
+        const sk = resolveSkillOrUnit(param);
+        const skTrack = sk ? normalizeTrackId(sk.trackKey) : resolveTrackIdForUnit(param);
+        if (skTrack && !out.includes(skTrack)) out.push(skTrack);
+      }
+      return out;
+    }
+  }
+  if (r.startsWith('/skill/') || r.startsWith('/unit/')) {
+    const param = r.startsWith('/skill/') ? r.slice(7) : r.slice(6);
+    const sk = resolveSkillOrUnit(param);
+    const tid = sk ? normalizeTrackId(sk.trackKey) : resolveTrackIdForUnit(param);
+    return tid ? [tid] : ['python'];
+  }
+  if (r.startsWith('/lesson/')) {
+    const lid = r.slice(8);
+    const extraIds = globalThis.__TRACKS_CATALOG__?.extraLessonIds || [];
+    if (extraIds.includes(lid)) return ['extra'];
+    const sk = resolveSkillOrUnit(lid);
+    if (sk) {
+      const tid = normalizeTrackId(sk.trackKey);
+      return tid ? [tid] : ['python'];
+    }
+    return ['extra'];
+  }
+  if (r === '/cards' || r === '/notes-review' || r === '/srs' || r === '/interval') {
+    return resolveRequiredTracksForSrsState();
+  }
+  if (r === '/mock' || r === '/mock/tech' || r === '/mock/hr' || r === '/interview-sim') {
+    if (techInterviewState?.subView === 'lesson') {
+      return ['hr', 'python', 'web', 'backend', 'algorithms', 'databases', 'architecture', 'infra'];
+    }
+    return ['hr'];
+  }
+  return [];
+}
+
+export function prefetchActiveTrackInBackground() {
+  if (globalThis.__TRACKS_MODE__ === 'standalone' || !globalThis.fetch) return;
+  const runPrefetch = () => {
+    const lastSkId = Object.keys(state?.readingPositions || {}).pop();
+    const sk = lastSkId ? resolveSkillOrUnit(lastSkId) : null;
+    const primaryTrack = normalizeTrackId(sk?.trackKey) || 'python';
+    ensureTrackLoaded(primaryTrack).catch((err) => logRuntimeWarning('track_loader:prefetch', err));
+  };
+  if (globalThis.requestIdleCallback) {
+    globalThis.requestIdleCallback(runPrefetch, { timeout: 1200 });
+  } else {
+    setTimeout(runPrefetch, 350);
+  }
+}

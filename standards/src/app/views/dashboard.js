@@ -7,6 +7,7 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
 import { getEchelonProgress } from '../domain/echelons.js';
+import { hasDeckCardAt } from '../domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   getOrderedEchelons,
@@ -180,7 +181,7 @@ function computeDashboardCapitalStats() {
     const parts = k.split(':');
     const did = parts[0];
     const cIdx = parseInt(parts[1], 10);
-    return Boolean(decksPool[did] && decksPool[did].cards && decksPool[did].cards[cIdx]);
+    return hasDeckCardAt(decksPool[did], cIdx);
   };
   Object.keys(srsMap).forEach((k) => {
     const item = srsMap[k];

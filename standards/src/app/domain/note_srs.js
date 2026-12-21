@@ -19,6 +19,7 @@ import {
 } from '../views/settings_and_search.js';
 import { isMastered } from './echelons.js';
 import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue } from './srs.js';
+import { getDeckCardCount } from './track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -46,15 +47,19 @@ export function isDeckCompleted(fid) {
   if (state && Array.isArray(state.reviewedDecks) && state.reviewedDecks.includes(fid)) {
     res = true;
   } else if (ALL_DECKS_COMBINED[fid]) {
-    const cards = ALL_DECKS_COMBINED[fid].cards || [];
-    if (cards.length > 0) {
-      const allRated = cards.every((_, idx) => {
+    const totalCards = getDeckCardCount(ALL_DECKS_COMBINED[fid]);
+    if (totalCards > 0) {
+      let allRated = true;
+      for (let idx = 0; idx < totalCards; idx++) {
         const ck = fid + ':' + idx;
-        return (
+        const rated =
           Number(state && state.cardRatings && state.cardRatings[ck]) > 0 ||
-          Boolean(state && state.cardSrs && state.cardSrs[ck])
-        );
-      });
+          Boolean(state && state.cardSrs && state.cardSrs[ck]);
+        if (!rated) {
+          allRated = false;
+          break;
+        }
+      }
       if (allRated) res = true;
     }
   }

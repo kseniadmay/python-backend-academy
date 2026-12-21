@@ -447,23 +447,23 @@ def resolve_and_serve_static(full_path: str, root_dir: Path, request: Request) -
         raise HTTPException(status_code=404, detail='Not Found')
 
     is_allowed_root_file = len(parts) == 1 and parts[0] in ALLOWED_STATIC_FILES
-    is_allowed_tasks_chunk = (
+    is_allowed_content_chunk = (
         len(parts) == 4
         and parts[0] == 'data'
         and parts[1] == 'content'
-        and parts[2] == 'tasks'
+        and parts[2] in ('tasks', 'tracks')
         and rel_path.suffix.lower() in ('.json', '.js')
     )
 
-    if is_allowed_root_file or is_allowed_tasks_chunk:
+    if is_allowed_root_file or is_allowed_content_chunk:
         try:
             resolved_root = root_dir.resolve()
             resolved_file = (root_dir / rel_path).resolve()
             if not resolved_file.is_relative_to(resolved_root):
                 raise HTTPException(status_code=404, detail='Not Found')
-            if is_allowed_tasks_chunk:
-                allowed_tasks_root = (root_dir / 'data' / 'content' / 'tasks').resolve()
-                if not resolved_file.is_relative_to(allowed_tasks_root):
+            if is_allowed_content_chunk:
+                allowed_chunk_root = (root_dir / 'data' / 'content' / parts[2]).resolve()
+                if not resolved_file.is_relative_to(allowed_chunk_root):
                     raise HTTPException(status_code=404, detail='Not Found')
         except HTTPException:
             raise

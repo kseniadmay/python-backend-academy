@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-pwa-v258';
+const CACHE_NAME = 'academy-pwa-v260-50f962dd9a';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -14,7 +14,20 @@ const ASSETS_TO_CACHE = [
   'data/content/tasks/algo.json',
   'data/content/tasks/db.json',
   'data/content/tasks/arch.json',
-  'data/content/tasks/infra.json'
+  'data/content/tasks/infra.json',
+  // @TRACKS_ASSETS_START
+  'data/content/tracks/manifest.json',
+  'data/content/tracks/app.bundle.js',
+  'data/content/tracks/hr.json',
+  'data/content/tracks/python.json',
+  'data/content/tracks/web.json',
+  'data/content/tracks/backend.json',
+  'data/content/tracks/algorithms.json',
+  'data/content/tracks/databases.json',
+  'data/content/tracks/architecture.json',
+  'data/content/tracks/infra.json',
+  'data/content/tracks/extra.json'
+  // @TRACKS_ASSETS_END
 ];
 
 self.addEventListener('install', (event) => {
@@ -59,13 +72,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First для HTML и JSON-чанков задач, чтобы правки контента применялись сразу
+  // Network-First для HTML, app.bundle.js и JSON-чанков задач/треков, чтобы правки контента применялись сразу
   if (
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
     url.pathname === '/' ||
     url.pathname.endsWith('/') ||
-    url.pathname.includes('/data/content/tasks/')
+    url.pathname.includes('/data/content/tasks/') ||
+    url.pathname.includes('/data/content/tracks/')
   ) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' })
@@ -81,8 +95,11 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {
           return caches.match(event.request).then((cachedResponse) => {
             if (cachedResponse) return cachedResponse;
-            if (event.request.mode === 'navigate') return caches.match('academy.html');
-            return new Response('Offline', { status: 503, statusText: 'Offline' });
+            return caches.match(event.request, { ignoreSearch: true }).then((fallbackCached) => {
+              if (fallbackCached) return fallbackCached;
+              if (event.request.mode === 'navigate') return caches.match('academy.html');
+              return new Response('Offline', { status: 503, statusText: 'Offline' });
+            });
           });
         })
     );

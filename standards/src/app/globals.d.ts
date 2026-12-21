@@ -3,6 +3,17 @@ export {};
 declare global {
   interface Window {
     __TRACKS_DATA__?: Record<string, any>;
+    __TRACKS_MODE__?: 'thin' | 'standalone';
+    __TRACKS_MANIFEST__?: {
+      version?: string;
+      appBundle?: { file: string; sha256: string; bytes: number };
+      tracks?: Record<string, { varName: string; file: string; sha256: string; bytes: number }>;
+    };
+    __TRACKS_CATALOG__?: {
+      tracks?: Record<string, any>;
+      extraLessonIds?: string[];
+    };
+    __ACADEMY_APP_BOOTED__?: boolean;
     __BRYTHON__?: any;
     brython?: (opts?: any) => void;
     loadPyodide?: (opts?: any) => Promise<any>;

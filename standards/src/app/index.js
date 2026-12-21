@@ -34,6 +34,7 @@ import { init_events_keyboard_and_input_0 } from './events/keyboard_and_input.js
 import { init_ui_effects_0 } from './ui/effects.js';
 import { init_ui_navigation_0 } from './ui/navigation.js';
 
+globalThis.__ACADEMY_APP_BOOTED__ = true;
 installGlobalErrorHandlers();
 installPublicBridge();
 init_events_boot_0();

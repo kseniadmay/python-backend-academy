@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { getCombinedHtmlAndJs, loadTracksFromManifest, runAcademyScriptsInVm } = require('./test_helpers');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACADEMY_PATH = path.join(ROOT, 'academy.html');
@@ -81,22 +82,28 @@ console.log(`  ✓ Побайтовая синхронизация 100%: academy
 // 3. СЛОЙ БАЗЫ ЗНАНИЙ: Уникальность идентификаторов и защита от дублей контента
 // -----------------------------------------------------------------------------
 console.log('\n▶ [3/6] Проверка DRY в базе знаний: уникальность ID и отсутствие дублей...');
-const htmlContent = academyRaw.toString('utf8');
+const htmlContent = getCombinedHtmlAndJs(academyRaw.toString('utf8'));
+const tracksBundle = loadTracksFromManifest(academyRaw.toString('utf8'));
 
-// А) Проверка уникальности юнитов в PY_MASTERY
-const pyMasteryMatch = htmlContent.match(/const PY_MASTERY = ({[\s\S]*?});\s*(?:const|let|var|function)/);
-assert(pyMasteryMatch, 'Объект PY_MASTERY должен присутствовать в academy.html');
-const pyMastery = JSON.parse(pyMasteryMatch[1]);
+// А) Проверка уникальности юнитов в PY_MASTERY (из data/content/tracks/manifest.json с фолбэком на inline)
+const pyMastery = tracksBundle.tracksByVar.PY_MASTERY;
+assert(pyMastery, 'Объект PY_MASTERY должен присутствовать в data/content/tracks/ или academy.html');
 
-const unitKeys = Object.keys(pyMastery.units || {});
+const unitKeys = (pyMastery.units || []).map((u, idx) => (u && u.id) || String(idx));
 const uniqueUnitKeys = new Set(unitKeys);
 assert.strictEqual(unitKeys.length, uniqueUnitKeys.size, '[DRY ERROR] Обнаружены дубликаты ID юнитов в PY_MASTERY.units!');
 
-// Б) Проверка уникальности определений конспектов (К-XXX)
-const noteKeyMatches = htmlContent.match(/['"](К-\d+)['"]:\s*\{/g) || [];
-const noteKeys = noteKeyMatches.map(m => m.match(/К-\d+/)[0]);
+// Б) Проверка уникальности определений конспектов (К-XXX) по всем 8 трекам
+const noteKeys = [];
+Object.values(tracksBundle.tracksByVar).forEach((tr) => {
+  if (tr && tr.notes && typeof tr.notes === 'object') {
+    noteKeys.push(...Object.keys(tr.notes));
+  }
+});
 const uniqueNoteKeys = new Set(noteKeys);
+assert(uniqueNoteKeys.size >= 246, `[DRY ERROR] Ожидалось >= 246 конспектов, получено ${uniqueNoteKeys.size}`);
 assert.strictEqual(noteKeys.length, uniqueNoteKeys.size, `[DRY ERROR] Обнаружены дубликаты определений конспектов (${noteKeys.length} vs ${uniqueNoteKeys.size})!`);
+assert(/function ensureTrackLoaded\s*\(/.test(htmlContent), 'Функция ensureTrackLoaded должна присутствовать в коде SPA');
 
 // В) Проверка уникальности задач IDE_TASKS (из модульных чанков data/content/tasks/ с фолбэком на инлайн)
 const tasksManifestPath = path.join(__dirname, '..', 'data', 'content', 'tasks', 'manifest.json');
@@ -291,15 +298,8 @@ fakeWinCtx.window = fakeWinCtx;
 fakeWinCtx.global = fakeWinCtx;
 fakeDocument.defaultView = fakeWinCtx;
 
-const scRx = /<script(?:\s+([^>]*))?>([\s\S]*?)<\/script>/gi;
-let vmScriptSrc = '';
-let scM;
-while((scM = scRx.exec(htmlContent)) !== null){
-  if((scM[1] || '').includes('src=')) continue;
-  vmScriptSrc += '\n' + scM[2];
-}
 const ctx = vm.createContext(fakeWinCtx);
-vm.runInContext(vmScriptSrc, ctx, { timeout: 4000 });
+runAcademyScriptsInVm(academyRaw.toString('utf8'), ctx, { timeout: 5000 });
 
 // 7.1 Точный состав 4 эшелонов и ровно 49 уникальных юнитов
 assert.deepStrictEqual(Object.keys(ctx.ECHELONS_BY_ID), Object.keys(expectedEchelons), 'Ключи ECHELONS_BY_ID должны точно соответствовать 4 эшелонам');

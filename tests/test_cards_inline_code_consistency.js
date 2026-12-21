@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { loadCardRenderersAndDecks } = require('./test_helpers');
+const { getCombinedHtmlAndJs, loadCardRenderersAndDecks } = require('./test_helpers');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACADEMY_PATH = path.join(ROOT, 'academy.html');
@@ -30,7 +30,7 @@ console.log('--- Запуск теста консистентности инла
   const fileName = path.basename(filePath);
   assert(fs.existsSync(filePath), `Файл ${fileName} должен существовать`);
   const rawContent = fs.readFileSync(filePath, 'utf8');
-  const content = rawContent.replace(/\r\n/g, '\n');
+  const content = getCombinedHtmlAndJs(rawContent.replace(/\r\n/g, '\n'));
 
   // А) Мобильный таббар скрыт на десктопе
   assert(content.includes('@media (min-width: 961px)'), `${fileName}: должно быть медиа-правило для десктопа`);

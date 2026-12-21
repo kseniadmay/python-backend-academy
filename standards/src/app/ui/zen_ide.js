@@ -12,6 +12,7 @@ import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getMatchingDecksForNote, getMatchingTasksForNote } from '../domain/note_srs.js';
 import { getTaskCanonicalNoteId } from '../domain/practical_srs.js';
+import { ensureTrackLoaded, resolveTrackIdForNote } from '../domain/track_loader.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -890,6 +891,15 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
 export function openIdeNoteModal(noteId, taskId) {
   const noteObj = ALL_NOTES_COMBINED[noteId] || null;
   if (!noteObj) return;
+  if (noteObj._stub && globalThis.fetch) {
+    const tid = resolveTrackIdForNote(noteId);
+    if (tid) {
+      ensureTrackLoaded(tid).then((ok) => {
+        if (ok) openIdeNoteModal(noteId, taskId);
+      });
+      return;
+    }
+  }
 
   const isTechLesson = techInterviewState && techInterviewState.subView === 'lesson';
   if (!isTechLesson) {
