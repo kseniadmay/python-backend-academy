@@ -72,14 +72,22 @@ def strip_html(raw: str) -> str:
 
 
 def extract_unit_meta(html_text: str) -> dict[str, dict]:
-    """Извлекает карту 4 эшелонов готовности юнитов из app.bundle.js или standards/standards.html."""
+    """Извлекает карту 4 эшелонов готовности юнитов из echelons.js, app.bundle.js или standards/standards.html."""
+    echelons_src = ROOT_DIR / 'standards' / 'src' / 'app' / 'domain' / 'echelons.js'
     bundle_path = CONTENT_DIR / 'tracks' / 'app.bundle.js'
-    search_text = html_text
-    if not re.search(r'(?:const|var)\s+ECHELONS_BY_ID\s*=', search_text) and bundle_path.is_file():
-        search_text = bundle_path.read_text(encoding='utf-8')
+    candidates: list[str] = []
+    if echelons_src.is_file():
+        candidates.append(echelons_src.read_text(encoding='utf-8'))
+    candidates.append(html_text)
+    if bundle_path.is_file():
+        candidates.append(bundle_path.read_text(encoding='utf-8'))
+
     result: dict[str, dict] = {}
-    ech_m = re.search(r'(?:const|var)\s+ECHELONS_BY_ID\s*=', search_text)
-    if ech_m:
+    ech_pattern = re.compile(r'(?:export\s+)?(?:const|var)\s+ECHELONS_BY_ID\s*=')
+    for search_text in candidates:
+        ech_m = ech_pattern.search(search_text)
+        if not ech_m:
+            continue
         ech_brace = search_text.find('{', ech_m.end())
         ech_end = search_text.find('};\n', ech_brace)
         if ech_end == -1:
@@ -92,21 +100,28 @@ def extract_unit_meta(html_text: str) -> dict[str, dict]:
                 uids = re.findall(r"['\"](\d+\.\d+)['\"]", m_units.group(1))
                 for rank_idx, uid in enumerate(uids):
                     result[uid] = {'echelonId': ech_id, 'tier': tier_num, 'rank': rank_idx, 'stackTag': 'core'}
-    if result:
-        return result
+        if result:
+            return result
 
-    um = re.search(r'(?:const|var)\s+UNIT_INTERVIEW_META\s*=', search_text)
-    if not um:
-        raise RuntimeError('UNIT_INTERVIEW_META и ECHELONS_BY_ID не найдены в standards/standards.html / app.bundle.js')
-    brace_start = search_text.find('{', um.end())
-    end = search_text.find('};', brace_start)
-    block = search_text[brace_start:end + 1]
-    pattern = re.compile(
-        r"['\"](\d+\.\d+)['\"]\s*:\s*\{\s*tier\s*:\s*(\d+)\s*,\s*stackTag\s*:\s*['\"]([^'\"]+)['\"]\s*\}"
+    um_pattern = re.compile(r'(?:export\s+)?(?:const|var)\s+UNIT_INTERVIEW_META\s*=')
+    for search_text in candidates:
+        um = um_pattern.search(search_text)
+        if not um:
+            continue
+        brace_start = search_text.find('{', um.end())
+        end = search_text.find('};', brace_start)
+        block = search_text[brace_start:end + 1]
+        pattern = re.compile(
+            r"['\"](\d+\.\d+)['\"]\s*:\s*\{\s*tier\s*:\s*(\d+)\s*,\s*stackTag\s*:\s*['\"]([^'\"]+)['\"]\s*\}"
+        )
+        for m in pattern.finditer(block):
+            result[m.group(1)] = {'tier': int(m.group(2)), 'stackTag': m.group(3)}
+        if result:
+            return result
+
+    raise RuntimeError(
+        'UNIT_INTERVIEW_META и ECHELONS_BY_ID не найдены в echelons.js / standards/standards.html / app.bundle.js'
     )
-    for m in pattern.finditer(block):
-        result[m.group(1)] = {'tier': int(m.group(2)), 'stackTag': m.group(3)}
-    return result
 
 
 def extract_mastery_objects(html_text: str) -> dict[str, dict]:

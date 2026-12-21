@@ -122,6 +122,20 @@ jobs:
             echo "🚀 Начало автоматического деплоя на сервер vps-host..."
 
             APP_DIR=/home/fury/python-backend-academy
+
+            wait_for_readyz() {
+              for check_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+                if curl --fail --silent --max-time 3 http://127.0.0.1:8765/readyz >/dev/null; then
+                  return 0
+                fi
+                sleep 2
+              done
+              echo "❌ Академия не прошла проверку /readyz."
+              systemctl --user status academy.service --no-pager || true
+              journalctl --user -u academy.service -n 40 --no-pager || true
+              return 1
+            }
+
             if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FRESH_CLONE" = "true" ]; then
               NEW_DIR="/home/fury/python-backend-academy.fresh-${RUN_ID}"
               BACKUP_DIR="/home/fury/python-backend-academy.backup-${RUN_ID}"
@@ -174,13 +188,8 @@ jobs:
 
               echo "🔄 Запускаю службу Академии..."
               systemctl --user restart academy.service
-              healthy=0
-              for check_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-                if curl --fail --silent http://127.0.0.1:8765/healthz >/dev/null; then healthy=1; break; fi
-                sleep 2
-              done
-              if [ "$healthy" -ne 1 ]; then
-                echo "❌ Академия не прошла health-check; возвращаю предыдущую установку."
+              if ! wait_for_readyz; then
+                echo "❌ Академия не прошла проверку /readyz; возвращаю предыдущую установку."
                 exit 1
               fi
 
@@ -198,6 +207,7 @@ jobs:
 
               echo "🔄 Перезапуск службы Академии..."
               systemctl --user restart academy.service
+              wait_for_readyz
             fi
 
             echo "✅ Сервер vps-host успешно обновлён и работает!"
