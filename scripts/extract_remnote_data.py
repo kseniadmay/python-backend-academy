@@ -1,4 +1,11 @@
-import os, re, glob, json, html, ast, copy, textwrap, itertools, hashlib
+import ast
+import copy
+import hashlib
+import html
+import json
+import os
+import re
+import textwrap
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CLOUD_ROOT = os.path.normpath(os.path.join(_HERE, '..'))
@@ -135,9 +142,13 @@ def build_test_for_task(t):
         for tn in trailing_nodes:
             if isinstance(tn, ast.Assign):
                 for tg in tn.targets:
-                    if isinstance(tg, ast.Name) and not tg.id.startswith('_') and tg.id not in deleted_vars:
-                        if not (isinstance(tn.value, ast.Constant) and tn.value.value is None):
-                            checks.append(f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"')
+                    if (
+                        isinstance(tg, ast.Name)
+                        and not tg.id.startswith('_')
+                        and tg.id not in deleted_vars
+                        and not (isinstance(tn.value, ast.Constant) and tn.value.value is None)
+                    ):
+                        checks.append(f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"')
     else:
         deleted_vars = set()
         for tn in tree.body:
@@ -155,7 +166,8 @@ def build_test_for_task(t):
                 tokens = re.findall(r'[A-Za-z_][A-Za-z0-9_]*', raw_s)
                 seen_t = []
                 for tok in tokens:
-                    if len(tok) >= 3 and tok.lower() not in [x.lower() for x in seen_t]: seen_t.append(tok)
+                    if len(tok) >= 3 and tok.lower() not in [x.lower() for x in seen_t]:
+                        seen_t.append(tok)
                 important = seen_t[:7] if len(seen_t) <= 7 else (seen_t[:4] + seen_t[-3:])
                 for tok in important:
                     checks.append(f'assert isinstance({vname}, str) and "{tok}".lower() in {vname}.lower(), "Строка {vname} должна содержать ключевой элемент \'{tok}\'"')
@@ -303,10 +315,8 @@ def build_starter_for_task(t):
             last_def_idx = idx_n
 
     if last_def_idx >= 0:
-        for idx_n, n in enumerate(tree.body[:last_def_idx + 1]):
-            if isinstance(n, (ast.Import, ast.ImportFrom)):
-                lines.append(ast.unparse(n))
-            elif isinstance(n, (ast.Assign, ast.AnnAssign)):
+        for _idx_n, n in enumerate(tree.body[:last_def_idx + 1]):
+            if isinstance(n, (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign)):
                 lines.append(ast.unparse(n))
             elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 n_copy = copy.deepcopy(n)
@@ -379,7 +389,7 @@ def build_starter_for_task(t):
 
     res = '\n'.join(lines).strip()
     res = re.sub(r'#\s*TODO.*', '', res)
-    res = '\n'.join(l.rstrip() for l in res.split('\n'))
+    res = '\n'.join(line.rstrip() for line in res.split('\n'))
     return res
 
 def generate_pedagogical_hint(t):
@@ -715,8 +725,10 @@ for _t in TASKS_381:
         _t['topic'] = '🐍 Python Core' if 240 <= _t['id'] <= 381 else '🌐 Backend & SQL'
         if _t['id'] in _TASK_OVERRIDES:
             _ov = _TASK_OVERRIDES[_t['id']]
-            if 'title' in _ov: _t['title'] = _ov['title']
-            if 'solution' in _ov: _t['code'] = _ov['solution']
+            if 'title' in _ov:
+                _t['title'] = _ov['title']
+            if 'solution' in _ov:
+                _t['code'] = _ov['solution']
         _code = clean_ref_code(_t['id'], _t.get('code', _t.get('solution', '')))
     else:
         _code = _t.get('code') or _t.get('solution', '')
@@ -1039,7 +1051,7 @@ def ascii_to_vector_svg(raw_text: str, title: str = "СХЕМА АРХИТЕКТ
     if not raw_lines:
         return ""
     uid = f"d{hashlib.md5(raw_text.encode('utf-8')).hexdigest()[:8]}"
-    max_cols = max(len(l) for l in raw_lines)
+    max_cols = max(len(line) for line in raw_lines)
     num_rows = len(raw_lines)
     char_w = 9.8
     row_h = 20
@@ -1378,7 +1390,7 @@ def parse_k_note(cid):
     raw_chunks = [c.strip() for c in re.split(r'\n---\n', txt) if c.strip()]
     steps = []
     ctx_blocks = []
-    for idx, rc in enumerate(raw_chunks):
+    for _idx, rc in enumerate(raw_chunks):
         stitle, shtml = md_chunk_to_html(rc, ctx_blocks=ctx_blocks)
         if shtml.strip():
             steps.append({'title': stitle, 'html': shtml})

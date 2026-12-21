@@ -1,5 +1,7 @@
-import os, re, glob, json
-from extract_remnote_data import BASE_REMNOTE, TASKS_381, k_files_map, f_files_map, parse_k_note, parse_f_deck, md_inline
+import os
+import re
+
+from extract_remnote_data import BASE_REMNOTE, f_files_map, parse_f_deck, parse_k_note
 
 with open(os.path.join(BASE_REMNOTE, '00 · 🗺️ Карта Мастерства.md'), encoding='utf-8') as f:
     karta = f.read()

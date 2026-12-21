@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/audit_content_acceptance.py
 
@@ -337,7 +336,7 @@ def check_deck_quality(fid: str, deck: dict) -> dict:
     empty_count = 0
     tech_hits_total = 0
 
-    for idx, card in enumerate(cards, 1):
+    for _idx, card in enumerate(cards, 1):
         q_raw = card.get('q', '')
         a_raw = card.get('a', '')
         q_plain = strip_html(q_raw)
@@ -510,7 +509,7 @@ def run_audit(tier_filter: str, top_n: int) -> dict:
     loop_reports: list[dict] = []
     unit_test_reports: list[dict] = []
 
-    for m_name, obj in masteries.items():
+    for _m_name, obj in masteries.items():
         m_notes = obj.get('notes', {})
         m_decks = obj.get('decks', {})
         m_utests = obj.get('unitTests', {})

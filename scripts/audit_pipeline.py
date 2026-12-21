@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 audit_pipeline.py
 
@@ -7,18 +6,17 @@ audit_pipeline.py
 проекта Python Backend Academy (без UI/DOM и браузерных .js тестов).
 """
 
+import argparse
+import contextlib
+import glob
 import os
+import subprocess
 import sys
 import time
-import glob
-import argparse
-import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-try:
+with contextlib.suppress(Exception):
     sys.stdout.reconfigure(line_buffering=True)
-except Exception:
-    pass
 
 _CWD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SCRIPTS_DIR = os.path.join(_CWD, 'scripts')
@@ -147,11 +145,9 @@ def main():
         sorted_scripts = sorted(scripts, key=lambda s: 0 if s in HEAVY_SCRIPTS else 1)
         with ThreadPoolExecutor(max_workers=workers) as executor:
             future_to_script = {executor.submit(run_single_script, s, args.verbose): s for s in sorted_scripts}
-            done_count = 0
-            for future in as_completed(future_to_script):
+            for done_count, future in enumerate(as_completed(future_to_script), 1):
                 r = future.result()
                 results.append(r)
-                done_count += 1
                 status_icon = '✓' if r['status'] == 'PASS' else '✗'
                 print(f"[{done_count:02d}/{total:02d}] {status_icon} {r['name']:<35} {r['status']:<7} ({r['time']:.2f}s)", flush=True)
                 if r['status'] != 'PASS':

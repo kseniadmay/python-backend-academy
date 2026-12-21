@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/audit_tasks_vs_notes.py
 
@@ -374,9 +373,8 @@ def extract_task_requirements(task: dict[str, Any]) -> list[tuple[str, int, str]
             elif hasattr(ast, 'Match') and isinstance(node, ast.Match):
                 add_req('match', ln, 'syntax')
 
-            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                if len(node.value) >= 8:
-                    string_literals.append((node.value, ln))
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) >= 8:
+                string_literals.append((node.value, ln))
 
     for lit, ln in string_literals:
         for label, pat in SQL_PATTERNS:

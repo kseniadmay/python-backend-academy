@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/build.py
 
@@ -23,8 +22,9 @@ if str(_ROOT) not in sys.path:
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from assemble_standards import LAZY_CHUNK_IDS, TRACK_EXPORTS, assemble as assemble_standards_html
-from sync_etalons import sync_canonical_etalons
+from assemble_standards import LAZY_CHUNK_IDS, TRACK_EXPORTS  # noqa: E402
+from assemble_standards import assemble as assemble_standards_html  # noqa: E402
+from sync_etalons import sync_canonical_etalons  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 logger = logging.getLogger('builder')
@@ -46,7 +46,7 @@ def step_validate_schemas() -> bool:
         if not p.is_file():
             logger.error('  ❌ Отсутствует обязательный файл: %s', rf)
             return False
-        with open(p, 'r', encoding='utf-8') as f:
+        with open(p, encoding='utf-8') as f:
             loaded[rf] = json.load(f)
 
     logger.info(

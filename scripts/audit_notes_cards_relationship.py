@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 scripts/audit_notes_cards_relationship.py
 
@@ -17,8 +16,6 @@ scripts/audit_notes_cards_relationship.py
 import json
 import os
 import re
-import sys
-from collections import defaultdict
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.normpath(os.path.join(_HERE, '..'))
@@ -41,9 +38,9 @@ def run_audit():
     print(f"✓ Invariant 0 PASS: standards.html == academy.html ({len(st_bytes)} байт)")
 
     standards_html = st_bytes.decode('utf-8')
-    with open(notes_json_path, 'r', encoding='utf-8') as f:
+    with open(notes_json_path, encoding='utf-8') as f:
         notes_data = json.load(f)
-    with open(cards_json_path, 'r', encoding='utf-8') as f:
+    with open(cards_json_path, encoding='utf-8') as f:
         cards_data = json.load(f)
 
     total_cards = sum(len(d.get('cards', [])) for d in cards_data.values())
@@ -54,7 +51,7 @@ def run_audit():
     bundle_path = os.path.join(tracks_dir, 'app.bundle.js')
     code_source = standards_html
     if not re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=', code_source) and os.path.isfile(bundle_path):
-        with open(bundle_path, 'r', encoding='utf-8') as bf:
+        with open(bundle_path, encoding='utf-8') as bf:
             code_source = bf.read()
     m_map = re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{.*?\});', code_source, re.DOTALL)
     if not m_map:
@@ -105,7 +102,7 @@ def run_audit():
     all_html_notes = {}
     manifest_path = os.path.join(tracks_dir, 'manifest.json')
     if os.path.isfile(manifest_path):
-        with open(manifest_path, 'r', encoding='utf-8') as mf:
+        with open(manifest_path, encoding='utf-8') as mf:
             manifest = json.load(mf)
         var_to_file = {
             meta.get('varName'): os.path.join(tracks_dir, meta.get('file', ''))
@@ -114,7 +111,7 @@ def run_audit():
         for tr in tracks:
             fpath = var_to_file.get(tr, '')
             assert fpath and os.path.isfile(fpath), f"Track {tr} chunk missing in data/content/tracks/"
-            with open(fpath, 'r', encoding='utf-8') as tf:
+            with open(fpath, encoding='utf-8') as tf:
                 track_data[tr] = json.load(tf)
             all_html_decks.update(track_data[tr].get('decks', {}))
             all_html_notes.update(track_data[tr].get('notes', {}))

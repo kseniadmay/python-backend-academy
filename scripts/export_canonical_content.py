@@ -1,6 +1,5 @@
 import json
 import logging
-import os
 import sys
 import time
 from pathlib import Path
@@ -13,8 +12,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 if str(_ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR))
 
-from extract_remnote_data import (
-    BASE_REMNOTE,
+from extract_remnote_data import (  # noqa: E402
     TASKS_381,
     f_files_map,
     k_files_map,

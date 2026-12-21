@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 install_hooks.py
 
@@ -8,6 +7,7 @@ install_hooks.py
 Ссылается на единый канонический скрипт scripts/quick_precommit_check.py без дублирования его кода (DRY).
 """
 
+import contextlib
 import os
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,10 +69,8 @@ def install() -> bool:
     with open(hook_path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(PRE_COMMIT_SHELL)
 
-    try:
+    with contextlib.suppress(Exception):
         os.chmod(hook_path, 0o755)
-    except Exception:
-        pass
 
     # 2. Windows batch pre-commit hook (cmd / GUI tools)
     bat_hook_path = os.path.join(_HOOKS_DIR, 'pre-commit.bat')

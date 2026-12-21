@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 import ast
-
+import os
 
 # Let's build the comprehensive browser-safe prelude that makes all 401 tasks work cleanly in Brython/Pyodide
 COMPREHENSIVE_PRELUDE = r'''
@@ -348,7 +347,6 @@ _mod_aiopika.connect_robust = _connect_robust
 _sys.modules["aio_pika"] = _mod_aiopika
 '''
 
-import os
 _ide_candidates = [
     os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "practice_ide.html")),
     os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "Практика кода — тренажёр с IDE.html")),
@@ -360,11 +358,11 @@ _preloaded_full_env_code = None
 if _found_ide is not None:
     with open(_found_ide, encoding="utf-8") as f:
         lines = f.read().splitlines()
-    start = next(i for i, l in enumerate(lines) if 'const wrapper = [' in l)
-    end = next(i for i, l in enumerate(lines[start:], start) if '].join(' in l)
+    start = next(i for i, line in enumerate(lines) if 'const wrapper = [' in line)
+    end = next(i for i, line in enumerate(lines[start:], start) if '].join(' in line)
     py_lines = []
-    for l in lines[start+1:end]:
-        s = l.strip().rstrip(',')
+    for line in lines[start+1:end]:
+        s = line.strip().rstrip(',')
         if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
             inner = s[1:-1].replace('\\\\', '\x01').replace("\\'", "'").replace('\x01', '\\')
             py_lines.append(inner)
@@ -372,7 +370,8 @@ if _found_ide is not None:
     wrapper_code = '\n'.join(py_lines)
     ide_prelude = wrapper_code.split('from browser import window as _window')[0] + wrapper_code.split('_sys.stderr = _OutCapture()\n')[1].split('try:\n    _ns =')[0]
 else:
-    import json as _json_prelude, re as _re_prelude
+    import json as _json_prelude
+    import re as _re_prelude
     _prelude_src_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "standards", "src", "data", "brython_prelude.js"))
     _m_prelude = None
     if os.path.isfile(_prelude_src_path):
@@ -1908,23 +1907,22 @@ def count_assert_checks(tests_src: str) -> int:
         for sub in ast.walk(node):
             if isinstance(sub, ast.Assert):
                 total += 1
-            elif isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
-                if sub.func.id in helper_asserts:
-                    total += helper_asserts[sub.func.id]
+            elif isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in helper_asserts:
+                total += helper_asserts[sub.func.id]
     return total
 
 
 def count_socratic_steps(hint) -> int:
     import re as _re_hint
-    if isinstance(hint, list):
-        hint_text = '\n'.join(str(x) for x in hint)
-    else:
-        hint_text = str(hint or '')
+    hint_text = '\n'.join(str(x) for x in hint) if isinstance(hint, list) else str(hint or '')
     return sum(1 for i in (1, 2, 3) if _re_hint.search(rf'Шаг\s*{i}\b', hint_text))
 
 
 def _exec_task_code(env_code_obj, user_code: str, tests_code: str, use_native_sqlite3=None, real_sq=None):
-    import io as _io, contextlib as _cl, sys as _sys, types as _types
+    import contextlib as _cl
+    import io as _io
+    import sys as _sys
+    import types as _types
     prev_sq = _sys.modules.get('sqlite3', None)
     prev_main = _sys.modules.get('__main__', None)
     try:
@@ -2068,10 +2066,17 @@ def _worker_check_task(payload):
 
 if __name__ == '__main__':
     def _run_suite():
-        import argparse as _argparse, concurrent.futures as _cf
-        import json as _json_tasks, os as _os_tasks
-        import html as _html, re as _re, io as _io, contextlib as _cl, sys as _sys, types as _types
+        import argparse as _argparse
+        import concurrent.futures as _cf
+        import contextlib as _cl
+        import html as _html
+        import io as _io
+        import json as _json_tasks
+        import os as _os_tasks
+        import re as _re
         import sqlite3 as _real_sq_restore
+        import sys as _sys
+        import types as _types
 
         parser = _argparse.ArgumentParser(description='Test IDE tasks, quality gate, bosses and K-note snippets')
         parser.add_argument('--chunk', type=str, default=None, help='Run only tasks from data/content/tasks/<name>.json')
@@ -2084,12 +2089,12 @@ if __name__ == '__main__':
         TASKS_ALL = []
         chunks_by_id = {}
         if _os_tasks.path.isfile(_tasks_manifest):
-            with open(_tasks_manifest, 'r', encoding='utf-8') as _mf:
+            with open(_tasks_manifest, encoding='utf-8') as _mf:
                 _mdata = _json_tasks.load(_mf)
             actual_total = 0
             for _ch in _mdata.get('chunks', []):
                 _ch_path = _os_tasks.path.join(_os_tasks.path.dirname(_tasks_manifest), _ch['file'])
-                with open(_ch_path, 'r', encoding='utf-8') as _cf_file:
+                with open(_ch_path, encoding='utf-8') as _cf_file:
                     _ch_tasks = _json_tasks.load(_cf_file)
                 assert len(_ch_tasks) == _ch.get('count'), (
                     f"Manifest count mismatch for {_ch['file']}: manifest={_ch.get('count')}, actual={len(_ch_tasks)}"
@@ -2158,7 +2163,16 @@ if __name__ == '__main__':
             print(f"✓ Verified {sq_checked} sqlite3 tasks (Pyodide native sqlite3) and {br_checked} non-sqlite3 tasks (Brython shims) [filtered mode]!")
             return
 
-        from build_python_mastery import HR_NOTES_DATA, PY_NOTES_DATA, WEB_NOTES_DATA, BACKEND_NOTES_DATA, ALGO_NOTES_DATA, DB_NOTES_DATA, ARCH_NOTES_DATA, INFRA_NOTES_DATA
+        from build_python_mastery import (
+            ALGO_NOTES_DATA,
+            ARCH_NOTES_DATA,
+            BACKEND_NOTES_DATA,
+            DB_NOTES_DATA,
+            HR_NOTES_DATA,
+            INFRA_NOTES_DATA,
+            PY_NOTES_DATA,
+            WEB_NOTES_DATA,
+        )
         for kid, note in sorted(DB_NOTES_DATA.items()):
             for si, st in enumerate(note['steps']):
                 for m in _re.finditer(r'<div class="code-run-bar">[\s\S]*?</div><pre><code>([\s\S]*?)</code></pre>', st['html']):
@@ -2500,11 +2514,12 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
 '''
             ),
         }
-        import os, io as _real_io, re as _re_boss
+        import os
+        import re as _re_boss
         _boss_src_path = os.path.normpath(
             os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'standards', 'src', 'data', 'boss_tasks.js')
         )
-        with _real_io.open(_boss_src_path, encoding='utf-8') as _af:
+        with open(_boss_src_path, encoding='utf-8') as _af:
             _boss_src = _af.read()
         _boss_block_m = _re_boss.search(r'(?:export\s+)?const MODULE_BOSS_TASKS = \{([\s\S]*?)\r?\n\};', _boss_src)
         assert _boss_block_m, f"Could not locate MODULE_BOSS_TASKS in {_boss_src_path}"
@@ -2565,7 +2580,7 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
         ]
         _ide_path = next((p for p in _ide_candidates_disk if os.path.isfile(p)), None)
         if _ide_path and os.path.isfile(_ide_path):
-            with _real_io.open(_ide_path, 'r', encoding='utf-8') as _f:
+            with open(_ide_path, encoding='utf-8') as _f:
                 _ide_content = _f.read()
             assert '__ACADEMY_SYNC_V1__:' in _ide_content, "Missing __ACADEMY_SYNC_V1__: in standalone IDE"
             assert "window.addEventListener('storage'" in _ide_content, "Missing storage listener in standalone IDE"
@@ -2615,7 +2630,7 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
                                 exec(raw_code, ns)
                             except SyntaxError as se:
                                 if 'await' in str(se):
-                                    indented = '\n'.join('    ' + l for l in raw_code.splitlines())
+                                    indented = '\n'.join('    ' + line for line in raw_code.splitlines())
                                     exec(f"async def __auto_async__():\n{indented}\nimport asyncio as _aio\n_aio.run(__auto_async__())", ns)
                                 else:
                                     raise

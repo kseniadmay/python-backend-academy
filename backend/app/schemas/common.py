@@ -25,6 +25,11 @@ class HealthResponse(CompatBaseModel):
     ok: bool = Field(default=True, description='Статус здоровья сервиса')
 
 
+class ReadinessResponse(CompatBaseModel):
+    ok: bool = Field(default=True, description='Флаг готовности сервиса принимать трафик')
+    checks: dict[str, dict[str, Any]] = Field(default_factory=dict, description='Детали проверок готовности')
+
+
 class ErrorResponse(CompatBaseModel):
     ok: bool = Field(default=False, description='Флаг ошибки')
     error: str = Field(..., description='Сообщение об ошибке')

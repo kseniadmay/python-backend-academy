@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 scripts/verify_didactic_invariants.py
 Полная проверка соблюдения всех инвариантов задачи:
@@ -14,12 +13,15 @@ import re
 import subprocess
 import sys
 
+
 def verify():
     errors = []
 
     # 1. Byte-for-byte
-    s = open("standards/standards.html", "rb").read()
-    a = open("academy.html", "rb").read()
+    with open("standards/standards.html", "rb") as sf:
+        s = sf.read()
+    with open("academy.html", "rb") as af:
+        a = af.read()
     if s != a:
         errors.append(f"standards.html ({len(s)}) != academy.html ({len(a)})")
     else:
@@ -45,36 +47,38 @@ def verify():
     for f in kb_files:
         in_code = False
         block = []
-        for l in open(f, encoding="utf-8"):
-            st = l.strip()
-            if st.startswith("```"):
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                st = line.strip()
+                if st.startswith("```"):
+                    if in_code:
+                        has_doc = any("# >>>" in b or "#" in b for b in block)
+                        for b in block:
+                            bs = b.strip()
+                            if "print(" in bs and not bs.startswith("#") and "#" not in bs and not has_doc:
+                                kb_bare += 1
+                        block = []
+                    in_code = not in_code
+                    continue
                 if in_code:
-                    has_doc = any("# >>>" in b or "#" in b for b in block)
-                    for b in block:
-                        bs = b.strip()
-                        if "print(" in bs and not bs.startswith("#") and "#" not in bs and not has_doc:
-                            kb_bare += 1
-                    block = []
-                in_code = not in_code
-                continue
-            if in_code:
-                block.append(l)
+                    block.append(line)
     if kb_bare > 0:
         errors.append(f"knowledge_base has {kb_bare} bare print lines!")
     else:
         print(f"✓ Knowledge Base PASS: 0 bare print lines across {len(kb_files)} files")
 
     # 4. Blind print in notes.json
-    notes = json.load(open("data/content/notes.json", encoding="utf-8"))
+    with open("data/content/notes.json", encoding="utf-8") as nf:
+        notes = json.load(nf)
     notes_bare = 0
-    for nid, note in notes.items():
+    for _nid, note in notes.items():
         for st in note.get("steps", []):
             html = st.get("html", "")
             for b in re.findall(r'<pre><code>(.*?)</code></pre>', html, flags=re.DOTALL):
                 b_lines = b.split("\n")
                 has_doc = any("# >>>" in bl or "# &gt;&gt;&gt;" in bl or "#" in bl for bl in b_lines)
-                for l in b_lines:
-                    ls = l.strip()
+                for line in b_lines:
+                    ls = line.strip()
                     if "print(" in ls and not ls.startswith("#") and "#" not in ls and not has_doc:
                         notes_bare += 1
     if notes_bare > 0:

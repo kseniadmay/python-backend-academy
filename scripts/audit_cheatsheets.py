@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/audit_cheatsheets.py
 
@@ -85,30 +84,28 @@ CARD_CODE_STOP = {
     'print', 'len', 'range', 'int', 'str', 'float', 'bool', 'list', 'dict',
     'set', 'tuple', 'type', 'object', 'sum', 'min', 'max', 'abs', 'round',
     'sorted', 'reversed', 'enumerate', 'zip', 'map', 'filter', 'any', 'all',
-    'open', 'input', 'id', 'chr', 'ord', 'hex', 'bin', 'oct', 'pow', 'divmod',
+    'open', 'input', 'chr', 'ord', 'hex', 'bin', 'oct', 'pow', 'divmod',
     'example', 'com', 'org', 'net', 'localhost', 'http', 'https', 'www',
     'test', 'tests', 'main', 'module', 'pkg', 'package', 'utils', 'helper',
     'config', 'settings', 'service', 'repo', 'model', 'schema', 'router',
     'handler', 'worker', 'task', 'tasks', 'job', 'jobs', 'event', 'events',
     'queue', 'cache', 'store', 'state', 'ctx', 'context', 'wrapper', 'inner',
-    'outer', 'child', 'parent', 'base', 'sub', 'derived', 'animal', 'dog',
-    'person', 'point', 'rect', 'circle', 'shape', 'box', 'bag', 'stack',
+    'outer', 'child', 'parent', 'base', 'sub', 'derived', 'animal', 'person', 'point', 'rect', 'circle', 'shape', 'box', 'bag', 'stack',
     'heap', 'pool', 'lock', 'sem', 'token', 'secret', 'password', 'pwd',
     'hash', 'salt', 'payload', 'header', 'headers', 'cookie', 'cookies',
     'method', 'action', 'route', 'endpoint', 'host', 'port', 'addr', 'ip',
     'code', 'error', 'errors', 'detail', 'details', 'message', 'reason',
     'limit', 'offset', 'page', 'per_page', 'sort', 'order_by', 'group_by',
     'where', 'select', 'insert', 'update', 'delete', 'create', 'drop', 'alter',
-    'into', 'values', 'set', 'from', 'join', 'on', 'as', 'by', 'asc', 'desc',
-    'and', 'or', 'not', 'null', 'is', 'in', 'like', 'between', 'distinct',
-    'get', 'post', 'put', 'patch', 'head', 'options', 'ok', 'created',
+    'into', 'join', 'on', 'by', 'asc', 'desc',
+    'null', 'like', 'between', 'distinct',
+    'get', 'post', 'put', 'patch', 'options', 'created',
     'hello', 'world', 'python', 'sql', 'html', 'css', 'json', 'xml', 'utf',
     'ascii', 'bytes', 'byte', 'bit', 'bits', 'kb', 'mb', 'gb', 'ms', 'sec',
-    'ns', 'us', 'hz', 'cpu', 'ram', 'io', 'os', 'db', 'ui', 'ux', 'ip',
-    'tcp', 'udp', 'dns', 'tls', 'ssl', 'ssh', 'ftp', 'rpc', 'rest', 'crud',
+    'ns', 'us', 'hz', 'cpu', 'ram', 'io', 'os', 'ui', 'ux', 'tcp', 'udp', 'dns', 'tls', 'ssl', 'ssh', 'ftp', 'rpc', 'rest', 'crud',
     'orm', 'nosql', 'acid', 'cap', 'jwt', 'rbac', 'abac', 'cors', 'csrf',
     'xss', 'sqli', 'ddos', 'cdn', 'waf', 'lb', 'nat', 'vpn', 'ci', 'cd',
-    'git', 'k8s', 'vm', 'sdk', 'cli', 'ide', 'gui', 'v1', 'v2', 'v3',
+    'git', 'k8s', 'vm', 'sdk', 'cli', 'ide', 'gui', 'v3',
     'foo_bar', 'baz_qux', 'hello_world', 'my_app', 'project_name', 'my_project',
     'my_branch', 'feature', 'develop', 'master', 'origin', 'upstream',
     'salary', 'employees', 'employee', 'department', 'departments', 'manager',
@@ -123,9 +120,7 @@ CARD_CODE_STOP = {
     'save', 'read', 'write', 'send', 'recv', 'connect', 'close', 'init',
     'setup', 'teardown', 'check', 'validate', 'parse', 'format', 'render',
     'build', 'clean', 'reset', 'clear', 'copy', 'clone', 'merge', 'split',
-    'push', 'pop', 'peek', 'add', 'remove', 'append', 'extend', 'insert',
-    'find', 'search', 'match', 'replace', 'strip', 'lower', 'upper', 'join',
-    'keys', 'items', 'values', 'get', 'update', 'setdefault',
+    'push', 'pop', 'peek', 'add', 'remove', 'append', 'extend', 'find', 'search', 'match', 'replace', 'strip', 'lower', 'upper', 'setdefault',
 }
 
 CPYTHON_OPCODES = {
@@ -187,8 +182,7 @@ FRAMEWORK_AND_INFRA_APIS = {
     'computed_field', 'TypeAdapter', 'ValidationError', 'model_dump',
     'model_dump_json', 'model_validate', 'model_validate_json', 'model_copy',
     'model_json_schema', 'from_attributes', 'populate_by_name', 'alias_generator',
-    'DeclarativeBase', 'Mapped', 'mapped_column', 'relationship', 'ForeignKey',
-    'sessionmaker', 'async_sessionmaker', 'create_engine', 'create_async_engine',
+    'DeclarativeBase', 'Mapped', 'mapped_column', 'relationship', 'sessionmaker', 'async_sessionmaker', 'create_engine', 'create_async_engine',
     'AsyncSession', 'joinedload', 'selectinload', 'subqueryload', 'raiseload',
     'lazyload', 'noload', 'with_for_update', 'expire_on_commit', 'autoflush',
     'pool_size', 'max_overflow', 'pool_pre_ping', 'pool_recycle', 'alembic',
@@ -238,7 +232,7 @@ FRAMEWORK_AND_INFRA_APIS = {
     'ln -s', 'rsync', 'scp', 'ssh-keygen', 'authorized_keys', '.gitignore',
     '.dockerignore', 'Dockerfile', 'docker-compose', 'compose.yaml',
     'FROM', 'RUN', 'CMD', 'ENTRYPOINT', 'COPY', 'ADD', 'WORKDIR', 'ENV',
-    'ARG', 'EXPOSE', 'VOLUME', 'USER', 'HEALTHCHECK', 'LABEL', 'ONBUILD',
+    'ARG', 'EXPOSE', 'VOLUME', 'HEALTHCHECK', 'LABEL', 'ONBUILD',
     'Deployment', 'StatefulSet', 'DaemonSet', 'ReplicaSet', 'ConfigMap',
     'Secret', 'Ingress', 'Service', 'ClusterIP', 'NodePort', 'LoadBalancer',
     'PersistentVolume', 'PersistentVolumeClaim', 'HorizontalPodAutoscaler',
@@ -297,8 +291,7 @@ FRAMEWORK_AND_INFRA_APIS = {
     'contextmanager', 'asynccontextmanager', 'suppress', 'ExitStack',
     'AsyncExitStack', 'lru_cache', 'cache', 'wraps', 'partial', 'reduce',
     'singledispatch', 'total_ordering', 'cmp_to_key', 'islice', 'groupby',
-    'product', 'permutations', 'combinations', 'accumulate', 'tee',
-    'zip_longest', 'cycle', 'repeat', 'starmap', 'batched', 'pairwise',
+    'product', 'permutations', 'combinations', 'accumulate', 'zip_longest', 'cycle', 'repeat', 'starmap', 'batched', 'pairwise',
     'dropwhile', 'takewhile', 'compress', 'heappush', 'heappop', 'heapify',
     'heapreplace', 'heappushpop', 'nlargest', 'nsmallest', 'bisect_left',
     'bisect_right', 'insort', 'insort_left', 'insort_right', 'TopologicalSorter',
@@ -333,8 +326,7 @@ AMBIGUOUS_SINGLE_TOKENS = {
     'Body', 'Security', 'Count', 'Sum', 'Avg', 'Max', 'Min', 'Q', 'F',
     'Counter', 'Summary', 'ref', 'revision', 'downgrade', 'delay', 'eta',
     'countdown', 'repeat', 'cycle', 'compress', 'product', 'accumulate',
-    'suppress', 'partial', 'reduce', 'wraps', 'compile', 'search', 'match',
-    'sub', 'split', 'strip', 'join', 'format', 'render', 'send', 'close',
+    'suppress', 'partial', 'reduce', 'wraps', 'compile', 'search', 'split', 'strip', 'join', 'format', 'render', 'send', 'close',
     'name', 'parent', 'parents', 'exists', 'resolve', 'anchor',
     'Lock', 'Event', 'Queue', 'Field', 'Final', 'Flag', 'Barrier',
     'Condition', 'Semaphore', 'RLock', 'Self', 'Never', 'Protocol',
@@ -515,10 +507,17 @@ def extract_card_api_tokens(text: str) -> list[str]:
             if first in atvn.TRACKED_IMPORTS and last not in CARD_CODE_STOP:
                 add(full)
                 continue
-            if first in {'request', 'models', 'self', 'app', 'op', 'pytest', 'git', 'docker'} and last not in CARD_CODE_STOP:
-                if f'{first}.{last}' in ALWAYS_TRACK_CARD_TOKENS or last in ALWAYS_TRACK_CARD_TOKENS or (first in {'request', 'models', 'op'} and len(last) >= 4):
-                    add(full)
-                    continue
+            if (
+                first in {'request', 'models', 'self', 'app', 'op', 'pytest', 'git', 'docker'}
+                and last not in CARD_CODE_STOP
+                and (
+                    f'{first}.{last}' in ALWAYS_TRACK_CARD_TOKENS
+                    or last in ALWAYS_TRACK_CARD_TOKENS
+                    or (first in {'request', 'models', 'op'} and len(last) >= 4)
+                )
+            ):
+                add(full)
+                continue
             if last.startswith('__') and last.endswith('__') and len(last) > 4:
                 add(last)
                 continue
@@ -605,9 +604,7 @@ def token_in_step(token: str, step_text: str, step_lower: str) -> bool:
         if tok.lower() in step_lower:
             return True
         # Например git diff --cached -> проверяем наличие git diff и --cached
-        if len(parts) == 3 and f'{parts[0]} {parts[1]}' in step_lower and parts[2] in step_lower:
-            return True
-        return False
+        return len(parts) == 3 and f'{parts[0]} {parts[1]}' in step_lower and parts[2] in step_lower
     return atvn.token_in_text(tok, step_text, step_lower)
 
 

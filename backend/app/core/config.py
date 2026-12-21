@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     # Локальный dev-раннер кода на базе exec(); в публичном окружении рекомендуется false
     ALLOW_CODE_RUNNER: bool = True
 
+    # Rate Limiting (in-memory token bucket по IP)
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_AUTH_CAPACITY: int = 20
+    RATE_LIMIT_AUTH_REFILL_PER_SEC: float = 0.5
+    RATE_LIMIT_SYNC_CAPACITY: int = 60
+    RATE_LIMIT_SYNC_REFILL_PER_SEC: float = 2.0
+    TRUST_PROXY_HEADERS: bool = False
+
     # Site-wide lock & personal profile
     SITE_LOCK_ENABLED: bool = False
     ADMIN_USERNAME: str = ''

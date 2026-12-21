@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/assemble_standards.py
 
@@ -19,7 +18,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any, Tuple
+from typing import Any
 
 _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parent
@@ -461,7 +460,7 @@ def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dic
         return out_files
 
 
-def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool = False) -> Tuple[bool, str, int]:
+def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool = False) -> tuple[bool, str, int]:
     base = root_dir or _ROOT
     src_dir = base / "standards" / "src"
     tpl_path = src_dir / "template.html"

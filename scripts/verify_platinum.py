@@ -1,7 +1,8 @@
+import hashlib
 import os
 import re
 import zipfile
-import hashlib
+
 
 def run_platinum_audit():
     _here = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,10 @@ def run_platinum_audit():
                 rel = os.path.relpath(os.path.join(root, f), project_dir).replace('\\', '/')
                 names.append(rel)
         print(f"[OK] Source directory loaded: {project_dir}")
-        read_content = lambda p: open(os.path.join(project_dir, p.replace('/', os.sep)), 'r', encoding='utf-8').read()
+
+        def read_content(p: str) -> str:
+            with open(os.path.join(project_dir, p.replace('/', os.sep)), encoding='utf-8') as fh:
+                return fh.read()
     elif os.path.exists(project_zip):
         with open(project_zip, 'rb') as f1:
             h1 = hashlib.sha256(f1.read()).hexdigest()
@@ -25,7 +29,9 @@ def run_platinum_audit():
         print(f"[OK] SHA256: {h1}")
         z = zipfile.ZipFile(project_zip)
         names = z.namelist()
-        read_content = lambda p: z.read(p).decode('utf-8')
+
+        def read_content(p: str) -> str:
+            return z.read(p).decode('utf-8')
     else:
         raise AssertionError(f"Neither dir ({project_dir}) nor zip ({project_zip}) found!")
     
@@ -39,7 +45,7 @@ def run_platinum_audit():
     assert len(notes) == 246, f"Expected 246 notes, got {len(notes)}"
     assert len(cards) == 295, f"Expected 295 cards, got {len(cards)}"
     assert len(maps) == 1, f"Expected 1 map, got {len(maps)}"
-    print(f"[OK] 246 Notes, 295 Cards, 1 Map verified")
+    print("[OK] 246 Notes, 295 Cards, 1 Map verified")
     
     # 2. Глубокий аудит конспектов
     note_errors = []
@@ -81,22 +87,22 @@ def run_platinum_audit():
         # д) Проверка отсутствия дефисов перед кодом внутри блоков кода
         in_c = False
         cur_lang = ''
-        for line_no, l in enumerate(lines, 1):
-            if l.startswith('```'):
+        for line_no, line in enumerate(lines, 1):
+            if line.startswith('```'):
                 if not in_c:
                     in_c = True
-                    cur_lang = l[3:].strip().lower()
+                    cur_lang = line[3:].strip().lower()
                 else:
                     in_c = False
                     cur_lang = ''
                 continue
-            if in_c and l.strip().startswith('- '):
+            if in_c and line.strip().startswith('- '):
                 # В YAML, Markdown, diff и текстовых блоках списки на дефисах валидны
                 if cur_lang in ('yaml', 'yml', 'markdown', 'md', 'text', 'txt', 'diff'):
                     continue
                 # Допускаются только комментарии или специфические строки, но не артефакты списка
-                if not re.search(r'#|//', l):
-                    note_errors.append(f"{nf}:{line_no}: Code line starts with '- ': {l}")
+                if not re.search(r'#|//', line):
+                    note_errors.append(f"{nf}:{line_no}: Code line starts with '- ': {line}")
                     
         # е) Проверка срезов Python (:: не должно вызывать карточку RemNote)
         broken_slices = re.findall(r'\[[^\]]*?::[^\]]*?\]', content)
@@ -104,7 +110,7 @@ def run_platinum_audit():
             note_errors.append(f"{nf}: Broken slice syntax: {broken_slices}")
             
     assert len(note_errors) == 0, f"Note errors found ({len(note_errors)}):\n" + "\n".join(note_errors[:10])
-    print(f"[OK] Notes audit passed:")
+    print("[OK] Notes audit passed:")
     print(f"     Total Flashcards: {total_flashcards}")
     print(f"     Total Clean Headings: {total_h2}")
     print(f"     Total Dividers: {total_divs}")
@@ -115,41 +121,41 @@ def run_platinum_audit():
     
     for cf in cards:
         content = read_content(cf)
-        lines = [l.strip() for l in content.splitlines() if l.strip()]
+        lines = [line.strip() for line in content.splitlines() if line.strip()]
         
         expected_idx = 1
         in_code = False
         waiting_answer = False
         
-        for line_no, l in enumerate(lines, 1):
-            if l.startswith('```'):
+        for line_no, line in enumerate(lines, 1):
+            if line.startswith('```'):
                 in_code = not in_code
                 continue
             if in_code:
                 continue
             if waiting_answer:
-                if '>>' in l:
+                if '>>' in line:
                     waiting_answer = False
                     total_qa += 1
                 continue
-            if not re.match(r'^\d+\.\s+', l):
-                card_errors.append(f"{cf}:{line_no}: Line not numbered: {l[:50]}")
+            if not re.match(r'^\d+\.\s+', line):
+                card_errors.append(f"{cf}:{line_no}: Line not numbered: {line[:50]}")
                 continue
                 
-            m_num = re.match(r'^(\d+)\.\s+(.*)', l)
+            m_num = re.match(r'^(\d+)\.\s+(.*)', line)
             if m_num:
                 num = int(m_num.group(1))
                 if num != expected_idx:
                     card_errors.append(f"{cf}:{line_no}: Numbering sequence broken: expected {expected_idx}, got {num}")
                 expected_idx += 1
                 
-            if '>>' in l:
+            if '>>' in line:
                 total_qa += 1
             else:
                 waiting_answer = True
                 
             # Проверка срезов в карточках
-            broken_slices = re.findall(r'\[[^\]]*?::[^\]]*?\]', l)
+            broken_slices = re.findall(r'\[[^\]]*?::[^\]]*?\]', line)
             if broken_slices:
                 card_errors.append(f"{cf}:{line_no}: Broken slice in card: {broken_slices}")
                 

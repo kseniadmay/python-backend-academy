@@ -1,6 +1,6 @@
 import re
 
-with open("standards/standards.html", "r", encoding="utf-8") as f:
+with open("standards/standards.html", encoding="utf-8") as f:
     content = f.read()
 
 # Search for prohibited terms in HR section

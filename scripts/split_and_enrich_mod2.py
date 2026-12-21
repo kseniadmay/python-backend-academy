@@ -1,5 +1,7 @@
-# -*- coding: utf-8 -*-
-import os, re, shutil
+import os
+import re
+import shutil
+
 from enrich_backend_mod3 import ENRICHED_BACKEND_NOTES, NEW_MOD3_F_DECKS
 
 BASE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'knowledge_base'))
@@ -140,11 +142,11 @@ F_TARGET_UNIT = {
 }
 
 # Create all target unit directories
-for ukey, uname in WEB_UNITS.items():
+for _ukey, uname in WEB_UNITS.items():
     os.makedirs(os.path.join(WEB_DIR, uname, '📚 Конспекты'), exist_ok=True)
     os.makedirs(os.path.join(WEB_DIR, uname, '📇 Карточки'), exist_ok=True)
 
-for ukey, uname in BACKEND_UNITS.items():
+for _ukey, uname in BACKEND_UNITS.items():
     os.makedirs(os.path.join(BACKEND_DIR, uname, '📚 Конспекты'), exist_ok=True)
     os.makedirs(os.path.join(BACKEND_DIR, uname, '📇 Карточки'), exist_ok=True)
 
@@ -152,7 +154,7 @@ for ukey, uname in BACKEND_UNITS.items():
 existing_files = []
 for mod_dir in [OLD_MOD2, WEB_DIR, OLD_BACKEND_DIR, BACKEND_DIR]:
     if os.path.isdir(mod_dir):
-        for r, d, files in os.walk(mod_dir):
+        for r, _d, files in os.walk(mod_dir):
             for fn in files:
                 if fn.endswith('.md'):
                     existing_files.append(os.path.join(r, fn))
@@ -1593,7 +1595,7 @@ print(f"Wrote {len(all_new_f_decks)} Backend flashcard decks (Ф-272 .. Ф-285)"
 
 id_to_rel_stem = {}
 for mod_dir in [WEB_DIR, BACKEND_DIR]:
-    for r, d, files in os.walk(mod_dir):
+    for r, _d, files in os.walk(mod_dir):
         for fn in files:
             if fn.endswith('.md'):
                 m = re.match(r'^([КФ]-\d+)\.', fn)
@@ -1768,7 +1770,7 @@ def render_module_markdown(mod_header: str, units_spec: list) -> str:
     return "\n".join(out)
 
 map_path = os.path.join(BASE, '00 · 🗺️ Карта Мастерства.md')
-with open(map_path, 'r', encoding='utf-8') as f:
+with open(map_path, encoding='utf-8') as f:
     map_text = f.read()
 
 # 0. If Modules 03..06 in Карта Мастерства have not yet been shifted to 04..07, shift them in reverse order

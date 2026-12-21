@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/sync_etalons.py
 
@@ -11,7 +10,6 @@ import hashlib
 import os
 import shutil
 from pathlib import Path
-from typing import Optional, Tuple
 
 _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parent
@@ -25,7 +23,7 @@ def get_file_hash(path: Path) -> str:
     return h.hexdigest()[:10]
 
 
-def sync_canonical_etalons(root_dir: Optional[Path] = None) -> Tuple[bool, str, int]:
+def sync_canonical_etalons(root_dir: Path | None = None) -> tuple[bool, str, int]:
     """
     Копирует канонический эталон standards/standards.html в academy.html
     и проверяет 100% побайтовое совпадение по SHA-256.

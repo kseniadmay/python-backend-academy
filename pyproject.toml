@@ -6,6 +6,10 @@ line-length = 120
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["E501", "B008"]
 
+[tool.ruff.lint.per-file-ignores]
+# run_workflow DSL предоставляет runtime-примитивы (args, phase, log, agent, parallel) и top-level await
+"scripts/quality_gate_workflow.py" = ["F821", "F704"]
+
 [tool.ruff.format]
 quote-style = "single"
 

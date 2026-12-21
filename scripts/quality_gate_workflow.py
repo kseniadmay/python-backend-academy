@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 scripts/quality_gate_workflow.py
 
@@ -83,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp_dir:
             )
 
         raw_results = await parallel(items, _make_agent)
-        for item, res in zip(items, raw_results):
+        for item, res in zip(items, raw_results, strict=True):
             res_obj = dict(res) if isinstance(res, dict) else json.loads(str(res))
             res_obj['model'] = f'antigravity-workflow/{agent_model}'
             evaluations[item['skill_id']] = res_obj

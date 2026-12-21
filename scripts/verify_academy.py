@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 verify_academy.py
 
@@ -8,18 +7,17 @@ verify_academy.py
 2. Проверка синтаксиса встроенных JS-скриптов через node --check.
 3. Проверка структуры архива academy_backup.zip (если присутствует).
 """
-import re
-import subprocess
-import os
-import sys
-import shutil
-import zipfile
+import contextlib
 import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
 
-try:
+with contextlib.suppress(Exception):
     sys.stdout.reconfigure(line_buffering=True)
-except Exception:
-    pass
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.normpath(os.path.join(_HERE, '..', 'academy.html'))

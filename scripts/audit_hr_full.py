@@ -1,10 +1,10 @@
 import os
 import re
 
-with open('standards/standards.html', 'r', encoding='utf-8') as f:
+with open('standards/standards.html', encoding='utf-8') as f:
     content = f.read()
 if 'const HR_NOTES' not in content and os.path.isfile('data/content/tracks/app.bundle.js'):
-    with open('data/content/tracks/app.bundle.js', 'r', encoding='utf-8') as bf:
+    with open('data/content/tracks/app.bundle.js', encoding='utf-8') as bf:
         content += '\n' + bf.read()
 
 def extract_bracket_content(s, start_idx):
@@ -73,7 +73,7 @@ print(f'HR_QUESTIONS_TO_COMPANY (встречные):  {len(qc_ids):3d} / 5  | I
 
 # Check for STAR scenarios
 star_const_start = content.find('const STAR_SCENARIOS')
-print(f'\n=== STAR Trainer ===')
+print('\n=== STAR Trainer ===')
 print(f'STAR_SCENARIOS const: found={star_const_start > 0}')
 if star_const_start > 0:
     star_raw, _ = extract_js_array(content, 'STAR_SCENARIOS')
@@ -81,14 +81,14 @@ if star_const_start > 0:
     print(f'STAR scenarios count: {len(star_ids)}, IDs: {star_ids}')
 
 # Check offer calculator
-print(f'\n=== Offer Calculator ===')
+print('\n=== Offer Calculator ===')
 offer_fn_start = content.find('function renderHrOfferTabHTML()')
 offer_tax_box = content.find('hr-tax-breakdown-box')
 print(f'renderHrOfferTabHTML found: {offer_fn_start > 0}')
 print(f'hr-tax-breakdown-box found: {offer_tax_box > 0}')
 
 # Check pitch teleprompter
-print(f'\n=== Pitch Teleprompter ===')
+print('\n=== Pitch Teleprompter ===')
 p_fem_start = content.find('const HR_PITCH_TEMPLATE = `')
 p_fem_end = content.find('`;', p_fem_start) + 2
 pitch_fem = content[p_fem_start:p_fem_end]
@@ -109,7 +109,7 @@ fem_in_masc = re.findall(r'\b(проектировала|реализовыва�
 print(f'Gender consistency: Female pure={len(masc_in_fem)==0}, Male pure={len(fem_in_masc)==0}')
 
 # Detailed task analysis: check each task for 4-level hints
-print(f'\n=== Task Hints Analysis (Socratic 4-level) ===')
+print('\n=== Task Hints Analysis (Socratic 4-level) ===')
 if hr_tasks_raw:
     task_starts = [(m.start(), m.group(1)) for m in re.finditer(r"id\s*:\s*'(hr-task-\d+)'", hr_tasks_raw)]
     for idx, (pos, tid) in enumerate(task_starts):
@@ -131,7 +131,7 @@ if hr_tasks_raw:
             print(f'    [{h_idx}] {text[:80]}...')
 
 # Check cliches in teaching content vs pitch
-print(f'\n=== Cliche Detection ===')
+print('\n=== Cliche Detection ===')
 cliches = [
     'быстро обуча', 'командный игрок', 'стрессоустойчив',
     'нацелен на результат', 'очень замотивирован', 'коммуникабелен'

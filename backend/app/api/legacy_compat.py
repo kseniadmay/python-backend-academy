@@ -2,12 +2,13 @@ import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, Response
+from fastapi.responses import JSONResponse
 
 from backend.app.api.v1.feedback import list_reports, submit_report
-from backend.app.api.v1.health import get_health
+from backend.app.api.v1.health import build_readiness_response, get_health
 from backend.app.api.v1.sync import pull_progress, push_progress
 from backend.app.core.security import require_sync_auth
-from backend.app.schemas.common import HealthResponse
+from backend.app.schemas.common import HealthResponse, ReadinessResponse
 from backend.app.schemas.feedback import BugReportCreate, BugReportListResponse, BugReportResponse
 from backend.app.schemas.progress import SyncPullResponse, SyncPushRequest, SyncPushResponse
 
@@ -17,6 +18,11 @@ legacy_router = APIRouter(tags=['Legacy Compatibility'])
 @legacy_router.get('/healthz', response_model=HealthResponse)
 def legacy_healthz() -> HealthResponse:
     return get_health()
+
+
+@legacy_router.get('/readyz', response_model=ReadinessResponse)
+def legacy_readyz() -> JSONResponse:
+    return build_readiness_response()
 
 
 @legacy_router.get('/api/ping')

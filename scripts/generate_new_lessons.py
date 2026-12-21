@@ -1,5 +1,8 @@
-# -*- coding: utf-8 -*-
-from extract_remnote_data import parse_k_note, k_files_map
+import sys
+import types
+
+from extract_remnote_data import k_files_map, parse_k_note
+
 
 def k_theory_html(k_ids, intro_p, jvs_junior, jvs_senior):
     parts = [f'<div class="lesson-theory"><p>{intro_p}</p>']
@@ -795,14 +798,16 @@ NEW_LESSONS = {
 }
 
 # Register lightweight pytest shim (matching the browser Brython/Pyodide runner) if pytest is not installed locally
-import sys, types
 if 'pytest' not in sys.modules:
     _pm = types.ModuleType('pytest')
     class _RaisesCtx:
-        def __init__(self, exc): self.exc = exc
-        def __enter__(self): return self
+        def __init__(self, exc):
+            self.exc = exc
+        def __enter__(self):
+            return self
         def __exit__(self, et, ev, tb):
-            if et is None: raise AssertionError(f"DID NOT RAISE {self.exc}")
+            if et is None:
+                raise AssertionError(f"DID NOT RAISE {self.exc}")
             return issubclass(et, self.exc)
     _pm.raises = lambda exc, *a, **kw: _RaisesCtx(exc)
     sys.modules['pytest'] = _pm

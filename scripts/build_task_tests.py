@@ -1,7 +1,9 @@
-# -*- coding: utf-8 -*-
-import ast, re
+import ast
+import re
+
 import extract_remnote_data as _erd
 from test_all_401_tasks import full_env_code
+
 
 def clean_ref_code(tid, c):
     c = c.replace('20_000_000', '200').replace('1_000_000', '1000').replace('100_000', '100')
@@ -120,9 +122,13 @@ def build_test_for_task(t):
         for tn in trailing_nodes:
             if isinstance(tn, ast.Assign):
                 for tg in tn.targets:
-                    if isinstance(tg, ast.Name) and not tg.id.startswith('_') and tg.id not in deleted_vars:
-                        if not (isinstance(tn.value, ast.Constant) and tn.value.value is None):
-                            checks.append(f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"')
+                    if (
+                        isinstance(tg, ast.Name)
+                        and not tg.id.startswith('_')
+                        and tg.id not in deleted_vars
+                        and not (isinstance(tn.value, ast.Constant) and tn.value.value is None)
+                    ):
+                        checks.append(f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"')
     else:
         # Pure top-level variable/script task (88 tasks)
         deleted_vars = set()
@@ -141,7 +147,8 @@ def build_test_for_task(t):
                 tokens = re.findall(r'[A-Za-z_][A-Za-z0-9_]*', raw_s)
                 seen_t = []
                 for tok in tokens:
-                    if len(tok) >= 3 and tok.lower() not in [x.lower() for x in seen_t]: seen_t.append(tok)
+                    if len(tok) >= 3 and tok.lower() not in [x.lower() for x in seen_t]:
+                        seen_t.append(tok)
                 important = seen_t[:7] if len(seen_t) <= 7 else (seen_t[:4] + seen_t[-3:])
                 for tok in important:
                     checks.append(f'assert isinstance({vname}, str) and "{tok}".lower() in {vname}.lower(), "Строка {vname} должна содержать ключевой элемент \'{tok}\'"')
@@ -260,7 +267,7 @@ def build_starter_for_task(t):
             last_def_idx = idx_n
 
     if last_def_idx >= 0:
-        for idx_n, n in enumerate(tree.body[:last_def_idx + 1]):
+        for _idx_n, n in enumerate(tree.body[:last_def_idx + 1]):
             if isinstance(n, (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign)):
                 seg = ast.get_source_segment(c, n)
                 if seg:
@@ -300,9 +307,13 @@ def build_starter_for_task(t):
                         for el in tg.elts:
                             if isinstance(el, ast.Name) and not el.id.startswith('_') and el.id not in seen_vars:
                                 seen_vars.append(el.id)
-            elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and not n.target.id.startswith('_'):
-                if n.target.id not in seen_vars:
-                    seen_vars.append(n.target.id)
+            elif (
+                isinstance(n, ast.AnnAssign)
+                and isinstance(n.target, ast.Name)
+                and not n.target.id.startswith('_')
+                and n.target.id not in seen_vars
+            ):
+                seen_vars.append(n.target.id)
         if seen_vars:
             lines.append('# Заполните значения целевых переменных:')
             for v in seen_vars:
@@ -314,7 +325,9 @@ def build_starter_for_task(t):
 
 
 if __name__ == '__main__':
-    import __main__, sys
+    import sys
+
+    import __main__
 
     __runner_ref_failures = []
     __runner_starter_false_positives = []
