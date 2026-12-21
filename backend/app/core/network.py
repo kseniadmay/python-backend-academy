@@ -1,4 +1,7 @@
+import logging
 import socket
+
+logger = logging.getLogger('academy.network')
 
 
 def get_local_ip() -> str:
@@ -11,11 +14,11 @@ def get_local_ip() -> str:
         # Пробуем создать UDP-сокет без отправки пакета в сеть
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(('8.8.8.8', 80))
-            candidate = s.getsockname()[0]
+            candidate = str(s.getsockname()[0])
             if candidate and not candidate.startswith('127.'):
                 return candidate
-    except Exception:
-        pass
+    except OSError as exc:
+        logger.debug('Не удалось определить локальный IP через UDP-сокет: %s', exc)
 
     try:
         hostname = socket.gethostname()
@@ -24,7 +27,7 @@ def get_local_ip() -> str:
                 return ip
             if not ip.startswith('127.') and fallback == '127.0.0.1':
                 fallback = ip
-    except Exception:
-        pass
+    except OSError as exc:
+        logger.debug('Не удалось определить локальный IP по hostname: %s', exc)
 
     return fallback

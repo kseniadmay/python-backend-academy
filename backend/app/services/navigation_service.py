@@ -1,11 +1,11 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-from backend.app.schemas.navigation import NavGroup, NavItem, NavigationMetaResponse
+from backend.app.schemas.navigation import NavGroup, NavigationMetaResponse, NavItem
 from backend.app.services.srs_service import srs_service
 from backend.app.services.sync_service import sync_service
 
 # Канонический авторитарный реестр навигации платформы (DRY Single Source of Truth)
-CANONICAL_NAV_ITEMS: List[Dict[str, Any]] = [
+CANONICAL_NAV_ITEMS: list[dict[str, Any]] = [
     {'route': '/', 'icon': 'home', 'label': 'Дашборд', 'short_label': 'Дашборд', 'mobile_tab': True, 'group': 'main'},
     {'route': '/path', 'icon': 'path', 'label': 'Путь к офферу', 'short_label': 'Путь', 'mobile_tab': True, 'group': 'main'},
     {'route': '/cards', 'icon': 'cards', 'label': 'Интервалка', 'short_label': 'Интервалка', 'mobile_tab': True, 'group': 'main', 'has_due_dot': True},
@@ -26,7 +26,7 @@ CANONICAL_NAV_ITEMS: List[Dict[str, Any]] = [
     {'route': '/sandbox', 'icon': 'terminal', 'label': 'Песочница', 'short_label': 'Песочница', 'mobile_tab': False, 'group': 'tool'},
 ]
 
-GROUP_TITLES: Dict[str, str] = {
+GROUP_TITLES: dict[str, str] = {
     'main': 'Обучение и практика',
     'trainer': 'Собеседование и ретеншн',
     'module': 'Модули курса',
@@ -64,7 +64,7 @@ class NavigationService:
         total_pct = min(100, round(mastered_count / 45 * 100))
 
         # 4. Формирование элементов с бейджами
-        all_items: List[NavItem] = []
+        all_items: list[NavItem] = []
         for raw in CANONICAL_NAV_ITEMS:
             item = NavItem.model_validate(raw)
             if item.route == '/cards' and due_cards > 0:
@@ -76,7 +76,7 @@ class NavigationService:
             all_items.append(item)
 
         # 5. Разделение по группам для десктопного сайдбара
-        desktop_groups: List[NavGroup] = []
+        desktop_groups: list[NavGroup] = []
         for grp_id, grp_title in GROUP_TITLES.items():
             grp_items = [it for it in all_items if it.group == grp_id]
             if grp_items:

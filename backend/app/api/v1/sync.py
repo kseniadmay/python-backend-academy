@@ -1,5 +1,6 @@
-from typing import Optional
+
 from fastapi import APIRouter, Depends, Response
+
 from backend.app.core.security import require_sync_auth
 from backend.app.schemas.progress import SyncPullResponse, SyncPushRequest, SyncPushResponse
 from backend.app.services.sync_service import sync_service
@@ -9,7 +10,7 @@ router = APIRouter(prefix='/sync', tags=['Sync'])
 
 @router.get('', response_model=SyncPullResponse)
 def pull_progress(
-    _auth: Optional[str] = Depends(require_sync_auth)
+    _auth: str | None = Depends(require_sync_auth)
 ) -> SyncPullResponse:
     """
     Получение актуального прогресса пользователя из хранилища.
@@ -30,7 +31,7 @@ def pull_progress(
 def push_progress(
     payload: SyncPushRequest,
     response: Response,
-    _auth: Optional[str] = Depends(require_sync_auth)
+    _auth: str | None = Depends(require_sync_auth)
 ) -> SyncPushResponse:
     """
     Сохранение прогресса с устройства с защитой от потерянных обновлений.

@@ -1,11 +1,10 @@
-import ast
 import contextlib
 import datetime
 import io
 import logging
 import sys
 import traceback
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
 from backend.app.schemas.practice import (
@@ -22,7 +21,7 @@ from backend.app.services.sync_service import sync_service
 logger = logging.getLogger('academy.runner')
 
 
-def _parse_socratic_hints(task: Dict[str, Any]) -> List[str]:
+def _parse_socratic_hints(task: dict[str, Any]) -> list[str]:
     """
     Извлекает список пошаговых наводок Сократа без готового кода.
     """
@@ -37,7 +36,7 @@ def _parse_socratic_hints(task: Dict[str, Any]) -> List[str]:
     # Если хинт структурирован как «Шаг 1: ... Шаг 2: ...»
     if 'Шаг ' in raw_hint:
         parts = [p.strip() for p in raw_hint.split('Шаг ') if p.strip()]
-        hints: List[str] = []
+        hints: list[str] = []
         for p in parts:
             clean = p.lstrip('0123456789:.- ')
             if clean:
@@ -61,12 +60,12 @@ class CodeRunnerService:
 
     def __init__(self) -> None:
         self.drafts_file = settings.DATA_DIR / 'user' / 'task_drafts.json'
-        self._drafts_cache: Optional[Dict[str, str]] = None
+        self._drafts_cache: dict[str, str] | None = None
 
     def _ensure_dir(self) -> None:
         self.drafts_file.parent.mkdir(parents=True, exist_ok=True)
 
-    def _get_drafts(self) -> Dict[str, str]:
+    def _get_drafts(self) -> dict[str, str]:
         if self._drafts_cache is None:
             self._ensure_dir()
             data = read_json_file(self.drafts_file, default={}, logger=logger)
@@ -78,10 +77,10 @@ class CodeRunnerService:
         drafts[str(payload.task_id)] = payload.draft_code
         self._ensure_dir()
         atomic_write_json_file(self.drafts_file, drafts)
-        now_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        now_str = datetime.datetime.now(datetime.UTC).isoformat()
         return TaskDraftResponse(ok=True, task_id=payload.task_id, saved_at=now_str)
 
-    def get_draft(self, task_id: int) -> Optional[str]:
+    def get_draft(self, task_id: int) -> str | None:
         return self._get_drafts().get(str(task_id))
 
     def get_hints(self, task_id: int, requested_level: int = 1) -> TaskHintResponse:
@@ -144,7 +143,7 @@ class CodeRunnerService:
 
         # 2. Изолированная среда исполнения
         stdout_capture = io.StringIO()
-        exec_scope: Dict[str, Any] = {
+        exec_scope: dict[str, Any] = {
             '__name__': '__main__',
             '__USER_CODE__': user_code,
             '__doc__': None,
@@ -215,7 +214,7 @@ class CodeRunnerService:
 
             # Обновление записи синхронизации
             sync_service.write_sync_record({
-                'updatedAt': int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000),
+                'updatedAt': int(datetime.datetime.now(datetime.UTC).timestamp() * 1000),
                 'device': 'fastapi-runner',
                 'clientId': 'server-practice-engine',
                 'bundle': {

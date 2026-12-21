@@ -1,4 +1,5 @@
 import unittest
+
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
@@ -152,29 +153,26 @@ class TestBackendApi(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn('text/html', res.headers.get('content-type', ''))
 
-    def test_modular_frontend_serving(self) -> None:
-        # 1. HTML Shell
-        html_res = self.client.get('/frontend/index.html')
-        self.assertEqual(html_res.status_code, 200)
-        self.assertIn('text/html', html_res.headers.get('content-type', ''))
-        self.assertIn('Python Backend Academy', html_res.text)
-
-        # 2. Modular CSS
-        css_res = self.client.get('/frontend/css/main.css')
-        self.assertEqual(css_res.status_code, 200)
-        self.assertIn('text/css', css_res.headers.get('content-type', ''))
-
-        # 3. Modular JS
-        js_res = self.client.get('/frontend/js/api.js')
-        self.assertEqual(js_res.status_code, 200)
-        self.assertIn('javascript', js_res.headers.get('content-type', ''))
-
-        # 4. Allowed root PWA assets
+    def test_public_pwa_assets_and_removed_frontend_404(self) -> None:
+        # 1. Allowed root PWA assets
         manifest_res = self.client.get('/manifest.json')
         self.assertEqual(manifest_res.status_code, 200)
         for icon_path in ('/icon.svg', '/icon-dark.svg', '/icon-light.svg'):
             icon_res = self.client.get(icon_path)
             self.assertEqual(icon_res.status_code, 200, f'Expected 200 for {icon_path}')
+
+        # 2. Removed legacy frontend/ directory returns 404
+        for legacy_path in ('/frontend/index.html', '/frontend/css/main.css', '/frontend/js/api.js'):
+            legacy_res = self.client.get(legacy_path)
+            self.assertEqual(legacy_res.status_code, 404, f'Expected 404 for {legacy_path}')
+
+    def test_security_headers_present_on_responses(self) -> None:
+        res = self.client.get('/healthz')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers.get('x-content-type-options'), 'nosniff')
+        self.assertEqual(res.headers.get('x-frame-options'), 'DENY')
+        self.assertEqual(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin')
+        self.assertIn('camera=()', res.headers.get('permissions-policy', ''))
 
     def test_security_blocks_dotfiles_and_env(self) -> None:
         for path in ('/.env', '/.env.example', '/.git/config', '/.gitignore'):
@@ -185,7 +183,7 @@ class TestBackendApi(unittest.TestCase):
         for path in (
             '/backend/app/core/config.py',
             '/data/content/tasks.json',
-            '/scripts/server.js',
+            '/scripts/build.py',
             '/deploy/systemd/academy_fastapi.service',
         ):
             res = self.client.get(path)
@@ -241,24 +239,26 @@ class TestSyncSanitization(unittest.TestCase):
         self.assertEqual(len(merged.get('bugReports', [])), 1)
         self.assertEqual(merged['bugReports'][0]['text'], 'Баг кнопки')
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch.object(sync_service_module.settings, 'DATA_DIR', Path(tmpdir)):
-                client = TestClient(app)
-                push_res = client.post('/api/sync', json={
-                    'bundle': {'academyState': dirty, 'ideStatus': {}, 'ideDrafts': {}},
-                    'baseUpdatedAt': 0,
-                    'device': 'test-mobile',
-                    'clientId': 'test-mobile-01',
-                })
-                self.assertEqual(push_res.status_code, 200)
-                push_json = push_res.json()
-                self.assertNotIn('\ufffd', json.dumps(push_json, ensure_ascii=False))
-                self.assertEqual(push_json['bundle']['academyState']['xp'], 10889)
-                self.assertIn('Ф-025:3', push_json['bundle']['academyState']['cardSrs'])
+        with (
+            tempfile.TemporaryDirectory() as tmpdir,
+            mock.patch.object(sync_service_module.settings, 'DATA_DIR', Path(tmpdir)),
+        ):
+            client = TestClient(app)
+            push_res = client.post('/api/sync', json={
+                'bundle': {'academyState': dirty, 'ideStatus': {}, 'ideDrafts': {}},
+                'baseUpdatedAt': 0,
+                'device': 'test-mobile',
+                'clientId': 'test-mobile-01',
+            })
+            self.assertEqual(push_res.status_code, 200)
+            push_json = push_res.json()
+            self.assertNotIn('\ufffd', json.dumps(push_json, ensure_ascii=False))
+            self.assertEqual(push_json['bundle']['academyState']['xp'], 10889)
+            self.assertIn('Ф-025:3', push_json['bundle']['academyState']['cardSrs'])
 
-                pull_res = client.get('/api/sync')
-                self.assertEqual(pull_res.status_code, 200)
-                self.assertNotIn('\ufffd', json.dumps(pull_res.json(), ensure_ascii=False))
+            pull_res = client.get('/api/sync')
+            self.assertEqual(pull_res.status_code, 200)
+            self.assertNotIn('\ufffd', json.dumps(pull_res.json(), ensure_ascii=False))
 
 
 if __name__ == '__main__':

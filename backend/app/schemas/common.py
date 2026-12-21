@@ -1,4 +1,5 @@
-from typing import Any, Dict, Optional
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -8,15 +9,15 @@ class CompatBaseModel(BaseModel):
     (предоставляет model_dump и model_validate в обоих окружениях).
     """
 
-    def model_dump(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+    def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         if hasattr(super(), 'model_dump'):
-            return super().model_dump(*args, **kwargs)  # type: ignore[misc]
+            return super().model_dump(*args, **kwargs)
         return self.dict(*args, **kwargs)
 
     @classmethod
     def model_validate(cls, obj: Any, *args: Any, **kwargs: Any) -> Any:
         if hasattr(super(), 'model_validate'):
-            return super().model_validate(obj, *args, **kwargs)  # type: ignore[misc]
+            return super().model_validate(obj, *args, **kwargs)
         return cls.parse_obj(obj)
 
 
@@ -27,4 +28,4 @@ class HealthResponse(CompatBaseModel):
 class ErrorResponse(CompatBaseModel):
     ok: bool = Field(default=False, description='Флаг ошибки')
     error: str = Field(..., description='Сообщение об ошибке')
-    detail: Optional[str] = Field(default=None, description='Подробная отладочная информация')
+    detail: str | None = Field(default=None, description='Подробная отладочная информация')

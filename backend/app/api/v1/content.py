@@ -1,12 +1,14 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, Query, status
+
 from backend.app.services.content_service import content_service
 
 router = APIRouter(prefix='/content', tags=['Content'])
 
 
 @router.get('/summary')
-def get_content_summary() -> Dict[str, Any]:
+def get_content_summary() -> dict[str, Any]:
     """
     Возвращает сводные метрики программы обучения:
     число модулей, конспектов, карточек и практических задач.
@@ -24,7 +26,7 @@ def get_content_summary() -> Dict[str, Any]:
 
 
 @router.get('/modules')
-def list_modules() -> List[Dict[str, Any]]:
+def list_modules() -> list[dict[str, Any]]:
     """
     Возвращает список 7 ключевых модулей программы обучения.
     """
@@ -33,7 +35,7 @@ def list_modules() -> List[Dict[str, Any]]:
 
 
 @router.get('/notes/{note_id}')
-def get_note(note_id: str) -> Dict[str, Any]:
+def get_note(note_id: str) -> dict[str, Any]:
     """
     Получение атомарного конспекта с микро-шагами по ID (например, К-001).
     """
@@ -47,7 +49,7 @@ def get_note(note_id: str) -> Dict[str, Any]:
 
 
 @router.get('/cards/{deck_id}')
-def get_deck(deck_id: str) -> Dict[str, Any]:
+def get_deck(deck_id: str) -> dict[str, Any]:
     """
     Получение колоды карточек интервального повторения по ID (например, Ф-001).
     """
@@ -62,9 +64,9 @@ def get_deck(deck_id: str) -> Dict[str, Any]:
 
 @router.get('/tasks')
 def list_tasks(
-    level: Optional[int] = Query(None, ge=1, le=7, description='Уровень сложности 1..7'),
-    topic: Optional[str] = Query(None, description='Тематика задачи')
-) -> Dict[str, Any]:
+    level: int | None = Query(None, ge=1, le=7, description='Уровень сложности 1..7'),
+    topic: str | None = Query(None, description='Тематика задачи')
+) -> dict[str, Any]:
     """
     Список практических задач IDE с возможностью фильтрации по уровню и теме.
     """
@@ -73,7 +75,7 @@ def list_tasks(
 
 
 @router.get('/tasks/{task_id}')
-def get_task(task_id: int) -> Dict[str, Any]:
+def get_task(task_id: int) -> dict[str, Any]:
     """
     Получение конкретной задачи с формулировкой, тестами и начальным кодом.
     """
@@ -89,7 +91,7 @@ def get_task(task_id: int) -> Dict[str, Any]:
 @router.get('/search')
 def search_content(
     q: str = Query(..., min_length=2, description='Поисковый запрос')
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Быстрый полнотекстовый поиск по конспектам и практическим задачам.
     """

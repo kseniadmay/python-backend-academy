@@ -5430,7 +5430,7 @@
     "initialCode": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings WHERE json_extract(payload, '$.quota') IS NULL\"\n    ).fetchall()\n    return [r[0] for r in rows]",
     "solution": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]",
     "hint": "Шаг 1: Какие три разных состояния должны попасть в выборку по условию задачи?\n\nШаг 2: 1) SQL NULL в колонке (payload IS NULL); 2) ключа $.quota нет (json_type(payload, '$.quota') IS NULL).\n\nШаг 3: 3) Ключ есть, но его значение – JSON null (json_type(payload, '$.quota') = 'null').\n\nШаг 4: Объедините три условия через OR, добавьте ORDER BY user_id и верните список целых чисел.",
-    "tests": "import sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)')\nconn.executemany('INSERT INTO user_settings VALUES (?, ?)', [\n    (1, '{\"quota\": 10}'), (2, '{\"quota\": \"42\"}'), (3, '{\"quota\": null}'),\n    (4, '{\"theme\": \"dark\"}'), (5, None), (6, '{\"quota\": \"unlimited\"}'), (7, '{\"quota\": 0}'),\n])\nmissing = get_users_with_missing_or_null_quota(conn)\nassert missing == [3, 4, 5]\nassert 7 not in missing and 6 not in missing",
+    "tests": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE user_settings (user_id INTEGER PRIMARY KEY, payload TEXT)\")\nconn.executemany(\"INSERT INTO user_settings VALUES (?, ?)\", [\n    (1, '{\"quota\": 10}'), (2, '{\"quota\": \"42\"}'), (5, None),\n    (4, '{\"theme\": \"dark\"}'), (3, '{\"quota\": null}'), (6, '{\"quota\": \"unlimited\"}'), (7, '{\"quota\": 0}'),\n])\nassert \"json_type\" in __USER_CODE__, \"Используйте json_type для различения JSON null и отсутствующего ключа\"\nmissing = get_users_with_missing_or_null_quota(conn)\nassert missing == [3, 4, 5]\nassert 7 not in missing and 6 not in missing\n",
     "code": "import sqlite3\n\ndef get_users_with_missing_or_null_quota(conn: sqlite3.Connection) -> list[int]:\n    rows = conn.execute(\n        \"SELECT user_id FROM user_settings \"\n        \"WHERE payload IS NULL \"\n        \"OR json_type(payload, '$.quota') IS NULL \"\n        \"OR json_type(payload, '$.quota') = 'null' \"\n        \"ORDER BY user_id\"\n    ).fetchall()\n    return [r[0] for r in rows]",
     "skillId": "5.5.3",
     "noteId": "К-148",
@@ -7000,33 +7000,18 @@
     "desc": "<p>Напишите функцию <code>filter_products(rows, low, high, prefix)</code>, которая возвращает отсортированный список имён товаров из кортежей <code>(name, price)</code>, используя логику SQL <code>BETWEEN low AND high</code> (включительно) и регистрозависимого шаблона <code>LIKE prefix%</code> (сначала <code>low &lt;= price &lt;= high</code> и <code>name.startswith(prefix)</code>).</p>",
     "initialCode": "def filter_products(rows, low, high, prefix):\n    pass",
     "solution": "def filter_products(rows, low, high, prefix):\n    return sorted(name for name, price in rows if low <= price <= high and name.startswith(prefix))",
-    "hint": "BETWEEN включает обе границы: low <= price <= high. Шаблон prefix% проверяется через name.startswith(prefix).",
-    "tests": [
-      {
-        "input": "filter_products([('api', 10), ('app', 25), ('api_pro', 30), ('db', 15)], 10, 25, 'ap')",
-        "expected": [
-          "api",
-          "app"
-        ]
-      },
-      {
-        "input": "filter_products([('book', 5), ('bag', 10)], 10, 20, 'b')",
-        "expected": [
-          "bag"
-        ]
-      },
-      {
-        "input": "filter_products([], 0, 100, 'a')",
-        "expected": []
-      }
-    ],
-    "code": "def filter_products(rows, low, high, prefix):\n    pass",
+    "hint": "Шаг 1: Отфильтруйте кортежи (name, price) по включительному диапазону low <= price <= high.\n\nШаг 2: Добавьте регистрозависимую проверку префикса name.startswith(prefix).\n\nШаг 3: Верните отсортированный список подходящих имён через sorted(...).",
+    "tests": "assert filter_products([(\"api\", 10), (\"app\", 25), (\"api_pro\", 30), (\"db\", 15)], 10, 25, \"ap\") == [\"api\", \"app\"]\nassert filter_products([(\"book\", 5), (\"bag\", 10)], 10, 20, \"b\") == [\"bag\"]\nassert filter_products([], 0, 100, \"a\") == []\nassert filter_products([(\"Api\", 15), (\"api\", 15)], 10, 20, \"ap\") == [\"api\"], \"LIKE prefix% регистрозависим\"\nassert filter_products([(\"z\", 10), (\"a\", 10), (\"m\", 20)], 10, 20, \"\") == [\"a\", \"m\", \"z\"], \"Границы BETWEEN включительны и результат отсортирован\"\n",
+    "code": "def filter_products(rows, low, high, prefix):\n    return sorted(name for name, price in rows if low <= price <= high and name.startswith(prefix))",
     "skillId": "5.1.1",
     "noteId": "К-124",
     "noteStepIndex": 7,
     "taskType": "build",
-    "aspects": [],
-    "explanation": "BETWEEN всегда включителен, а LIKE 'prefix%' может использовать обычный B-tree индекс, в отличие от '%prefix'.",
+    "aspects": [
+      "Включительные границы SQL BETWEEN low AND high",
+      "Префиксный поиск LIKE prefix% и сортировка выборки"
+    ],
+    "explanation": "Оператор SQL `BETWEEN low AND high` всегда включает обе границы, а префиксный шаблон `LIKE 'prefix%'` способен использовать обычный B-tree индекс, в отличие от `'%prefix'`.",
     "socraticSteps": [
       "Включает ли SQL-оператор `BETWEEN low AND high` граничные значения `low` и `high`?",
       "Какой строковый метод Python соответствует регистрозависимому шаблону `LIKE prefix%`?",

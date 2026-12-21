@@ -74,7 +74,7 @@ if os.path.isfile(zip_path):
             'sw.js',
             'knowledge_base.zip',
             'README.md',
-            'scripts/assemble_academy.py',
+            'scripts/build.py',
             'scripts/test_all_401_tasks.py'
         ]
         for req in required_in_zip:

@@ -5,5 +5,5 @@ echo ========================================================
 echo   Python Backend Academy - Launching Mobile Sync Server
 echo ========================================================
 cd /d "%~dp0"
-node scripts\server.js
+python backend\run.py
 pause

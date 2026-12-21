@@ -3,14 +3,15 @@ import hashlib
 import hmac
 import json
 import time
-from typing import Optional
+
 from fastapi import Header, HTTPException, Request, Response, status
+
 from backend.app.core.config import settings
 
 SESSION_COOKIE_NAME = 'pba_session'
 
 
-def verify_sync_token(authorization_header: Optional[str]) -> bool:
+def verify_sync_token(authorization_header: str | None) -> bool:
     """
     Проверяет Bearer token синхронизации в защищенном от timing attacks режиме.
     Если SYNC_TOKEN не задан в конфигурации, доступ открыт для локальной разработки.
@@ -30,7 +31,7 @@ def verify_sync_token(authorization_header: Optional[str]) -> bool:
     return hmac.compare_digest(supplied.strip(), settings.SYNC_TOKEN)
 
 
-def require_sync_auth(authorization: Optional[str] = Header(None)) -> Optional[str]:
+def require_sync_auth(authorization: str | None = Header(None)) -> str | None:
     """
     Единая FastAPI-зависимость авторизации для защищенных эндпоинтов синхронизации.
     """
@@ -72,7 +73,7 @@ def _sign_payload(payload_b64: str) -> str:
     return _b64url_encode(digest)
 
 
-def create_session_token(username: str, ttl_days: Optional[int] = None) -> str:
+def create_session_token(username: str, ttl_days: int | None = None) -> str:
     """
     Создаёт подписанный HMAC-SHA256 токен сессии с временем жизни.
     """
@@ -84,7 +85,7 @@ def create_session_token(username: str, ttl_days: Optional[int] = None) -> str:
     return f'{payload_b64}.{sig_b64}'
 
 
-def verify_session_token(token: Optional[str]) -> Optional[str]:
+def verify_session_token(token: str | None) -> str | None:
     """
     Проверяет подпись HMAC-SHA256, срок действия и имя пользователя в токене сессии.
     Возвращает username при успехе или None.
@@ -148,7 +149,7 @@ def clear_session_cookie(response: Response, request: Request) -> None:
     )
 
 
-def get_authenticated_admin(request: Request) -> Optional[str]:
+def get_authenticated_admin(request: Request) -> str | None:
     token = request.cookies.get(SESSION_COOKIE_NAME)
     return verify_session_token(token)
 

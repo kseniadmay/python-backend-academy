@@ -1,6 +1,6 @@
 import logging
-from datetime import datetime, timezone
-from typing import Any, Dict, List
+from datetime import UTC, datetime
+from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
 from backend.app.schemas.feedback import BugReportCreate
@@ -12,13 +12,13 @@ class FeedbackService:
     def __init__(self) -> None:
         settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    def get_all_reports(self) -> List[Dict[str, Any]]:
+    def get_all_reports(self) -> list[dict[str, Any]]:
         data = read_json_file(settings.feedback_queue_file, default=[], logger=logger)
         return data if isinstance(data, list) else []
 
     def add_report(self, report: BugReportCreate) -> int:
         reports = self.get_all_reports()
-        now_utc = datetime.now(timezone.utc)
+        now_utc = datetime.now(UTC)
 
         report_dict = report.model_dump()
         if not report_dict.get('timestamp'):

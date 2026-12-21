@@ -1,8 +1,7 @@
 import datetime
 import logging
-import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
 from backend.app.schemas.srs import (
@@ -20,7 +19,7 @@ from backend.app.services.content_service import content_service
 logger = logging.getLogger('academy.srs')
 
 # Начальные коэффициенты стабильности памяти FSRS для первой сессии
-INITIAL_STABILITY: Dict[int, float] = {
+INITIAL_STABILITY: dict[int, float] = {
     SrsRating.AGAIN: 0.4,   # 1: «Не вспомнил» — повтор в тот же день
     SrsRating.HARD: 1.2,    # 2: «Со скрипом» — 1-2 дня
     SrsRating.GOOD: 3.2,    # 3: «Вспомнил» — ~3 дня
@@ -28,7 +27,7 @@ INITIAL_STABILITY: Dict[int, float] = {
 }
 
 # Начисление опыта XP за когнитивную нагрузку при повторении
-XP_REWARD_BY_RATING: Dict[int, int] = {
+XP_REWARD_BY_RATING: dict[int, int] = {
     SrsRating.AGAIN: 5,
     SrsRating.HARD: 8,
     SrsRating.GOOD: 12,
@@ -41,7 +40,7 @@ def _today_iso() -> str:
 
 
 def _now_iso() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return datetime.datetime.now(datetime.UTC).isoformat()
 
 
 class SrsService:
@@ -51,17 +50,17 @@ class SrsService:
     и начислением опыта (+XP) со стриком.
     """
 
-    def __init__(self, data_dir: Optional[Path] = None) -> None:
+    def __init__(self, data_dir: Path | None = None) -> None:
         self.srs_dir = (data_dir or settings.DATA_DIR) / 'srs'
         self.cards_file = self.srs_dir / 'cards_state.json'
         self.stats_file = self.srs_dir / 'user_stats.json'
-        self._cards_cache: Optional[Dict[str, Dict[str, Any]]] = None
-        self._stats_cache: Optional[Dict[str, Any]] = None
+        self._cards_cache: dict[str, dict[str, Any]] | None = None
+        self._stats_cache: dict[str, Any] | None = None
 
     def _ensure_dir(self) -> None:
         self.srs_dir.mkdir(parents=True, exist_ok=True)
 
-    def _get_cards_data(self) -> Dict[str, Dict[str, Any]]:
+    def _get_cards_data(self) -> dict[str, dict[str, Any]]:
         if self._cards_cache is None:
             self._ensure_dir()
             data = read_json_file(self.cards_file, default={}, logger=logger)
@@ -73,7 +72,7 @@ class SrsService:
             self._ensure_dir()
             atomic_write_json_file(self.cards_file, self._cards_cache)
 
-    def _get_stats_data(self) -> Dict[str, Any]:
+    def _get_stats_data(self) -> dict[str, Any]:
         if self._stats_cache is None:
             self._ensure_dir()
             data = read_json_file(self.stats_file, default=None, logger=logger)
@@ -94,7 +93,7 @@ class SrsService:
             self._ensure_dir()
             atomic_write_json_file(self.stats_file, self._stats_cache)
 
-    def get_card_state(self, card_id: str) -> Optional[SrsCardRecord]:
+    def get_card_state(self, card_id: str) -> SrsCardRecord | None:
         cards = self._get_cards_data()
         raw = cards.get(card_id)
         if not raw:
@@ -103,11 +102,11 @@ class SrsService:
 
     def calculate_fsrs_transition(
         self,
-        current_record: Optional[SrsCardRecord],
+        current_record: SrsCardRecord | None,
         rating: int,
         deck_id: str,
         card_id: str,
-    ) -> Tuple[float, float, int, str]:
+    ) -> tuple[float, float, int, str]:
         """
         Математический переход состояния FSRS:
         Возвращает: (new_stability, new_difficulty, interval_days, due_date)
@@ -217,7 +216,8 @@ class SrsService:
                     streak += 1
                 elif diff_days > 1:
                     streak = 1
-            except Exception:
+            except ValueError as exc:
+                logger.debug('Некорректный формат last_active_date %r: %s', last_active, exc)
                 streak = 1
         stats['last_active_date'] = today_str
         stats['streak_days'] = streak
@@ -242,8 +242,8 @@ class SrsService:
 
     def get_due_cards(
         self,
-        echelon_filter: Optional[int] = None,
-        deck_filter: Optional[str] = None,
+        echelon_filter: int | None = None,
+        deck_filter: str | None = None,
         limit: int = 50,
     ) -> SrsDueResponse:
         """
@@ -254,8 +254,8 @@ class SrsService:
         cards_data = self._get_cards_data()
         all_decks = content_service.get_cards()
 
-        due_items: List[SrsDueCardItem] = []
-        echelon_counts: Dict[str, int] = {'1': 0, '2': 0, '3': 0, '4': 0}
+        due_items: list[SrsDueCardItem] = []
+        echelon_counts: dict[str, int] = {'1': 0, '2': 0, '3': 0, '4': 0}
 
         # 1. Поиск сохранённых карточек, у которых наступила дата повторения
         for cid, record_dict in cards_data.items():
@@ -278,8 +278,8 @@ class SrsService:
                         if 0 <= idx < len(deck_cards):
                             card_q = deck_cards[idx].get('q', card_q)
                             card_a = deck_cards[idx].get('a', card_a)
-                    except Exception:
-                        pass
+                    except (ValueError, IndexError) as exc:
+                        logger.debug('Не удалось извлечь индекс карточки %s: %s', cid, exc)
 
                 # Определение эшелона по ID колоды
                 ech = 1

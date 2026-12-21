@@ -1,4 +1,3 @@
-from typing import List, Optional
 from pydantic import Field
 
 from backend.app.schemas.common import CompatBaseModel
@@ -15,7 +14,7 @@ class MockQuestionItem(CompatBaseModel):
     topic: str = Field(default='Python Core', description='Тематическая секция')
     desc: str = Field(..., description='Техническое задание / условие задачи')
     initial_code: str = Field(default='', description='Стартовая заготовка кода кандидата')
-    socratic_levels: List[str] = Field(default_factory=list, description='4 уровня наводок Сократа без готового кода')
+    socratic_levels: list[str] = Field(default_factory=list, description='4 уровня наводок Сократа без готового кода')
 
 
 class MockSessionResponse(CompatBaseModel):

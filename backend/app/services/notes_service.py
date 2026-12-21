@@ -1,7 +1,6 @@
 import datetime
 import logging
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
 from backend.app.schemas.notes import (
@@ -13,12 +12,11 @@ from backend.app.schemas.notes import (
     NoteStep,
 )
 from backend.app.services.content_service import content_service
-from backend.app.services.srs_service import srs_service
 from backend.app.services.sync_service import sync_service
 
 logger = logging.getLogger('academy.notes')
 
-NOTE_SRS_SCHEDULE: List[int] = [1, 3, 7, 21, 30]
+NOTE_SRS_SCHEDULE: list[int] = [1, 3, 7, 21, 30]
 
 
 def _today_iso() -> str:
@@ -32,12 +30,12 @@ class NotesService:
 
     def __init__(self) -> None:
         self.progress_file = settings.DATA_DIR / 'user' / 'notes_progress.json'
-        self._cache: Optional[Dict[str, Any]] = None
+        self._cache: dict[str, Any] | None = None
 
     def _ensure_dir(self) -> None:
         self.progress_file.parent.mkdir(parents=True, exist_ok=True)
 
-    def _get_data(self) -> Dict[str, Any]:
+    def _get_data(self) -> dict[str, Any]:
         if self._cache is None:
             self._ensure_dir()
             data = read_json_file(self.progress_file, default={}, logger=logger)
@@ -49,7 +47,7 @@ class NotesService:
             self._ensure_dir()
             atomic_write_json_file(self.progress_file, self._cache)
 
-    def get_note_detail(self, note_id: str) -> Optional[NoteDetail]:
+    def get_note_detail(self, note_id: str) -> NoteDetail | None:
         raw_note = content_service.get_note(note_id)
         if not raw_note:
             return None
@@ -66,7 +64,7 @@ class NotesService:
         is_read = bool(note_entry.get('is_read', False))
 
         raw_steps = raw_note.get('steps', [])
-        steps: List[NoteStep] = []
+        steps: list[NoteStep] = []
         for idx, s in enumerate(raw_steps):
             steps.append(
                 NoteStep(
@@ -134,7 +132,7 @@ class NotesService:
                     user_state['xp'] = int(user_state.get('xp', 0)) + 10
 
                     sync_service.write_sync_record({
-                        'updatedAt': int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000),
+                        'updatedAt': int(datetime.datetime.now(datetime.UTC).timestamp() * 1000),
                         'device': 'fastapi-reader',
                         'clientId': 'server-reader-engine',
                         'bundle': {
@@ -161,7 +159,7 @@ class NotesService:
         today_str = _today_iso()
         all_notes = content_service.get_notes()
 
-        due_items: List[NoteDueItem] = []
+        due_items: list[NoteDueItem] = []
         for nid, entry in data.items():
             due_date = entry.get('due_date')
             if due_date and due_date <= today_str:

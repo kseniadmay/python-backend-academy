@@ -1,5 +1,5 @@
 from enum import IntEnum
-from typing import Dict, List, Optional
+
 from pydantic import Field
 
 from backend.app.schemas.common import CompatBaseModel
@@ -19,7 +19,7 @@ class SrsRating(IntEnum):
     EASY = 4
 
 
-RATING_METADATA: Dict[int, Dict[str, str]] = {
+RATING_METADATA: dict[int, dict[str, str]] = {
     SrsRating.AGAIN: {
         'label': 'Не вспомнил',
         'shortcut': '1',
@@ -60,7 +60,7 @@ class SrsCardRecord(CompatBaseModel):
     state: str = Field(default='new', description='Состояние: new | learning | review | relearning')
     due_date: str = Field(..., description='Дата следующего повторения в формате YYYY-MM-DD')
     interval_days: int = Field(default=0, ge=0, description='Текущий интервал в днях')
-    last_reviewed: Optional[str] = Field(default=None, description='ISO-штамп времени последней оценки')
+    last_reviewed: str | None = Field(default=None, description='ISO-штамп времени последней оценки')
 
 
 class SrsRateRequest(CompatBaseModel):
@@ -75,7 +75,7 @@ class SrsRateRequest(CompatBaseModel):
         le=4,
         description='Оценка 1..4 (1: Не вспомнил, 2: Со скрипом, 3: Вспомнил, 4: На автомате)'
     )
-    duration_ms: Optional[int] = Field(
+    duration_ms: int | None = Field(
         default=None,
         ge=0,
         description='Время ответа карточки в миллисекундах'
@@ -109,7 +109,7 @@ class SrsDueCardItem(CompatBaseModel):
     question: str = Field(..., description='Вопрос карточки')
     answer: str = Field(..., description='Развернутый эталонный ответ')
     echelon: int = Field(default=1, ge=1, le=4, description='Эшелон программы (1..4)')
-    topic: Optional[str] = Field(default=None, description='Раздел курса')
+    topic: str | None = Field(default=None, description='Раздел курса')
     stability: float = Field(default=0.0, description='Текущая стабильность')
     difficulty: float = Field(default=5.0, description='Текущая сложность')
     reps: int = Field(default=0, description='Число повторений')
@@ -122,8 +122,8 @@ class SrsDueResponse(CompatBaseModel):
     """
     ok: bool = Field(default=True, description='Успешность запроса')
     due_count: int = Field(..., description='Количество карточек, готовых к повторению')
-    echelon_counts: Dict[str, int] = Field(default_factory=dict, description='Распределение по 4 эшелонам')
-    cards: List[SrsDueCardItem] = Field(default_factory=list, description='Список карточек к показу')
+    echelon_counts: dict[str, int] = Field(default_factory=dict, description='Распределение по 4 эшелонам')
+    cards: list[SrsDueCardItem] = Field(default_factory=list, description='Список карточек к показу')
 
 
 class SrsStatsResponse(CompatBaseModel):

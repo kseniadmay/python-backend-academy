@@ -1,5 +1,5 @@
-import time
 from fastapi import APIRouter
+
 from backend.app.schemas.common import HealthResponse
 
 router = APIRouter(prefix='/health', tags=['Health'])

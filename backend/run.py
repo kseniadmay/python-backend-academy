@@ -1,4 +1,5 @@
 import uvicorn
+
 from backend.app.core.config import settings
 
 

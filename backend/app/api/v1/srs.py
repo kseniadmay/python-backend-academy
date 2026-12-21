@@ -1,4 +1,4 @@
-from typing import Optional
+
 from fastapi import APIRouter, HTTPException, Query, status
 
 from backend.app.schemas.srs import (
@@ -20,8 +20,8 @@ router = APIRouter(prefix='/srs', tags=['Spaced Repetition System (FSRS)'])
     description='Возвращает карточки, запланированные к повторению алгоритмом FSRS, с возможностью фильтрации по эшелону или теме.'
 )
 def get_due_cards(
-    echelon: Optional[int] = Query(None, ge=1, le=4, description='Фильтр по номеру эшелона 1..4'),
-    deck_id: Optional[str] = Query(None, description='ID конкретной колоды (например, Ф-001)'),
+    echelon: int | None = Query(None, ge=1, le=4, description='Фильтр по номеру эшелона 1..4'),
+    deck_id: str | None = Query(None, description='ID конкретной колоды (например, Ф-001)'),
     limit: int = Query(50, ge=1, le=200, description='Максимальное число карточек в порции')
 ) -> SrsDueResponse:
     """
@@ -50,7 +50,7 @@ def rate_card(payload: SrsRateRequest) -> SrsRateResponse:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f'Ошибка обработки оценки карточки: {exc}'
-        )
+        ) from exc
 
 
 @router.get(

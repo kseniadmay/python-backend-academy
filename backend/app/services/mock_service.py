@@ -1,5 +1,5 @@
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from backend.app.schemas.mock import (
     MockEvaluationRequest,
@@ -13,10 +13,10 @@ from backend.app.services.content_service import content_service
 from backend.app.services.srs_service import srs_service
 
 # Курируемый пул задач для Live-Coding интервью
-CURATED_INTERVIEW_TASK_IDS: List[int] = [1, 2, 10, 15, 24, 35, 42, 50, 64, 75]
+CURATED_INTERVIEW_TASK_IDS: list[int] = [1, 2, 10, 15, 24, 35, 42, 50, 64, 75]
 
 
-def _build_socratic_levels(task: Dict[str, Any]) -> List[str]:
+def _build_socratic_levels(task: dict[str, Any]) -> list[str]:
     raw_hint = task.get('hint') or ''
     steps = [p.strip() for p in raw_hint.split('Шаг ') if p.strip()] if 'Шаг ' in raw_hint else [raw_hint]
 
@@ -34,7 +34,7 @@ class MockService:
     Сервис симуляции технических интервью Junior+ Python Backend Developer.
     """
 
-    def create_session(self, echelon_id: int = 1, task_id: Optional[int] = None) -> MockSessionResponse:
+    def create_session(self, echelon_id: int = 1, task_id: int | None = None) -> MockSessionResponse:
         session_id = f'mock_{uuid.uuid4().hex[:12]}'
 
         # Подбор задачи

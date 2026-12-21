@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, Path as PathParam, status
+from fastapi import APIRouter
+from fastapi import Path as PathParam
 
 from backend.app.schemas.path import EchelonProgression, PathOverviewResponse
 from backend.app.services.path_service import path_service

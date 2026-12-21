@@ -1,4 +1,4 @@
-from typing import List, Optional
+
 from pydantic import Field
 
 from backend.app.schemas.common import CompatBaseModel
@@ -41,9 +41,9 @@ class EchelonProgression(CompatBaseModel):
     total_units: int = Field(..., description='Всего уроков в эшелоне')
     mastered_units: int = Field(..., description='Пройдено уроков')
     progress_pct: int = Field(..., description='Процент завершения эшелона')
-    active_unit_id: Optional[str] = Field(default=None, description='ID текущего активного урока для CTA')
-    chapters: List[ChapterMeta] = Field(default_factory=list, description='Главы эшелона')
-    nodes: List[PathUnitNode] = Field(default_factory=list, description='Узлы тропы эшелона')
+    active_unit_id: str | None = Field(default=None, description='ID текущего активного урока для CTA')
+    chapters: list[ChapterMeta] = Field(default_factory=list, description='Главы эшелона')
+    nodes: list[PathUnitNode] = Field(default_factory=list, description='Узлы тропы эшелона')
 
 
 class PathOverviewResponse(CompatBaseModel):
@@ -55,4 +55,4 @@ class PathOverviewResponse(CompatBaseModel):
     total_mastered: int = Field(..., description='Всего освоено уроков')
     overall_progress_pct: int = Field(..., description='Общий прогресс курса в %')
     active_echelon_id: int = Field(default=1, description='Текущий активный эшелон обучающегося')
-    echelons: List[EchelonProgression] = Field(default_factory=list, description='Список всех 4 эшелонов')
+    echelons: list[EchelonProgression] = Field(default_factory=list, description='Список всех 4 эшелонов')

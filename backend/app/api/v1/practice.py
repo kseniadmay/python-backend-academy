@@ -1,5 +1,6 @@
-from typing import Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from typing import Any
+
+from fastapi import APIRouter, Query
 
 from backend.app.schemas.practice import (
     TaskDraftPayload,
@@ -58,7 +59,7 @@ def save_task_draft(payload: TaskDraftPayload) -> TaskDraftResponse:
     '/draft/{task_id}',
     summary='Загрузка последнего черновика кода'
 )
-def get_task_draft(task_id: int):
+def get_task_draft(task_id: int) -> dict[str, Any]:
     """
     Получение ранее сохранённого черновика решения.
     """

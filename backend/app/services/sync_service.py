@@ -1,7 +1,7 @@
 import logging
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
 from backend.app.schemas.progress import SyncPushRequest
@@ -31,8 +31,8 @@ _MAX_NUMERIC_MAP_KEYS = (
 )
 
 
-def _unique_union_list(base_list: Any, incoming_list: Any) -> List[Any]:
-    out: List[Any] = []
+def _unique_union_list(base_list: Any, incoming_list: Any) -> list[Any]:
+    out: list[Any] = []
     seen = set()
     for src in (base_list, incoming_list):
         if isinstance(src, list):
@@ -44,10 +44,10 @@ def _unique_union_list(base_list: Any, incoming_list: Any) -> List[Any]:
     return out
 
 
-def _merge_srs_entries(base_map: Any, incoming_map: Any, progress_key: str) -> Dict[str, Any]:
+def _merge_srs_entries(base_map: Any, incoming_map: Any, progress_key: str) -> dict[str, Any]:
     a = base_map if isinstance(base_map, dict) else {}
     b = incoming_map if isinstance(incoming_map, dict) else {}
-    merged: Dict[str, Any] = {}
+    merged: dict[str, Any] = {}
     all_keys = list(dict.fromkeys(list(a.keys()) + list(b.keys())))
     for k in all_keys:
         entry_a = a.get(k)
@@ -78,7 +78,7 @@ def _merge_srs_entries(base_map: Any, incoming_map: Any, progress_key: str) -> D
     return merged
 
 
-def merge_academy_states(stored_state: Optional[Dict[str, Any]], incoming_state: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def merge_academy_states(stored_state: dict[str, Any] | None, incoming_state: dict[str, Any] | None) -> dict[str, Any]:
     """
     Глубокое монотонное слияние состояния прогресса:
     - сохраняет верхнеуровневые поля incoming поверх stored;
@@ -88,17 +88,19 @@ def merge_academy_states(stored_state: Optional[Dict[str, Any]], incoming_state:
     """
     a = stored_state if isinstance(stored_state, dict) else {}
     b = incoming_state if isinstance(incoming_state, dict) else {}
-    merged: Dict[str, Any] = {**a, **b}
+    merged: dict[str, Any] = {**a, **b}
 
     for key in _UNION_LIST_KEYS:
         if key in a or key in b:
             merged[key] = _unique_union_list(a.get(key), b.get(key))
 
     for key in _MAX_NUMERIC_MAP_KEYS:
-        if isinstance(a.get(key), dict) or isinstance(b.get(key), dict):
-            map_a = a.get(key) if isinstance(a.get(key), dict) else {}
-            map_b = b.get(key) if isinstance(b.get(key), dict) else {}
-            combined: Dict[str, Any] = {**map_a, **map_b}
+        raw_a = a.get(key)
+        raw_b = b.get(key)
+        if isinstance(raw_a, dict) or isinstance(raw_b, dict):
+            map_a: dict[str, Any] = raw_a if isinstance(raw_a, dict) else {}
+            map_b: dict[str, Any] = raw_b if isinstance(raw_b, dict) else {}
+            combined: dict[str, Any] = {**map_a, **map_b}
             for sub_key in set(map_a.keys()).intersection(map_b.keys()):
                 try:
                     combined[sub_key] = max(float(map_a[sub_key] or 0), float(map_b[sub_key] or 0))
@@ -132,18 +134,22 @@ def merge_academy_states(stored_state: Optional[Dict[str, Any]], incoming_state:
                 merged['cardRatings'][ck] = int(srs_item['lastGrade'])
 
     for bool_key in ('completedNoteSteps', 'unlockedChunks'):
-        if isinstance(a.get(bool_key), dict) or isinstance(b.get(bool_key), dict):
-            map_a = a.get(bool_key) if isinstance(a.get(bool_key), dict) else {}
-            map_b = b.get(bool_key) if isinstance(b.get(bool_key), dict) else {}
-            merged_bool: Dict[str, bool] = {}
-            for src in (map_a, map_b):
+        raw_bool_a = a.get(bool_key)
+        raw_bool_b = b.get(bool_key)
+        if isinstance(raw_bool_a, dict) or isinstance(raw_bool_b, dict):
+            bool_map_a: dict[str, Any] = raw_bool_a if isinstance(raw_bool_a, dict) else {}
+            bool_map_b: dict[str, Any] = raw_bool_b if isinstance(raw_bool_b, dict) else {}
+            merged_bool: dict[str, bool] = {}
+            for src in (bool_map_a, bool_map_b):
                 for bk, bv in src.items():
                     merged_bool[bk] = bool(merged_bool.get(bk) or bv)
             merged[bool_key] = merged_bool
 
-    if isinstance(a.get('readingPositions'), dict) or isinstance(b.get('readingPositions'), dict):
-        pos_a = a.get('readingPositions') if isinstance(a.get('readingPositions'), dict) else {}
-        pos_b = b.get('readingPositions') if isinstance(b.get('readingPositions'), dict) else {}
+    raw_pos_a = a.get('readingPositions')
+    raw_pos_b = b.get('readingPositions')
+    if isinstance(raw_pos_a, dict) or isinstance(raw_pos_b, dict):
+        pos_a: dict[str, Any] = raw_pos_a if isinstance(raw_pos_a, dict) else {}
+        pos_b: dict[str, Any] = raw_pos_b if isinstance(raw_pos_b, dict) else {}
         merged['readingPositions'] = {**pos_a, **pos_b}
 
     merged['srsQueueResetAt'] = max(
@@ -175,11 +181,11 @@ def _sanitize_card_key(k: Any) -> str:
     return _CTRL_JUNK_RE.sub('', k).strip()
 
 
-def _sanitize_bug_reports(items: Any) -> List[Dict[str, Any]]:
+def _sanitize_bug_reports(items: Any) -> list[dict[str, Any]]:
     """Очищает список замечаний от битой кодировки, обрезает текст и убирает дубли."""
     if not isinstance(items, list):
         return []
-    cleaned: List[Dict[str, Any]] = []
+    cleaned: list[dict[str, Any]] = []
     seen = set()
     for item in items:
         if not isinstance(item, dict):
@@ -202,7 +208,7 @@ def sanitize_academy_state(s: Any) -> Any:
         return s
 
     if isinstance(s.get('readNotes'), list):
-        clean_rn: List[str] = []
+        clean_rn: list[str] = []
         seen_rn = set()
         for item in s['readNotes']:
             cx = _sanitize_academy_key(item, 'К-')
@@ -212,7 +218,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['readNotes'] = clean_rn
 
     if isinstance(s.get('reviewedDecks'), list):
-        clean_rd: List[str] = []
+        clean_rd: list[str] = []
         seen_rd = set()
         for item in s['reviewedDecks']:
             cd = _sanitize_academy_key(item, 'Ф-')
@@ -222,7 +228,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['reviewedDecks'] = clean_rd
 
     if isinstance(s.get('noteSrs'), dict):
-        clean_notes: Dict[str, Any] = {}
+        clean_notes: dict[str, Any] = {}
         for k, v in s['noteSrs'].items():
             ck = _sanitize_academy_key(k, 'К-')
             if not ck or not isinstance(v, dict):
@@ -238,7 +244,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['noteSrs'] = clean_notes
 
     if isinstance(s.get('cardSrs'), dict):
-        clean_cards: Dict[str, Any] = {}
+        clean_cards: dict[str, Any] = {}
         for k, v in s['cardSrs'].items():
             ck = _sanitize_card_key(k)
             if not ck or not isinstance(v, dict):
@@ -247,24 +253,24 @@ def sanitize_academy_state(s: Any) -> Any:
             if cur is None:
                 clean_cards[ck] = dict(v)
             else:
-                v_rank = (
+                card_rank = (
                     str(v.get('lastReview') or ''),
                     int(v.get('reviewedAt') or v.get('lastSignalAt') or 0),
                     int(v.get('reps') or 0),
                     int(v.get('interval') or 0),
                 )
-                c_rank = (
+                cur_card_rank = (
                     str(cur.get('lastReview') or ''),
                     int(cur.get('reviewedAt') or cur.get('lastSignalAt') or 0),
                     int(cur.get('reps') or 0),
                     int(cur.get('interval') or 0),
                 )
-                if v_rank > c_rank:
+                if card_rank > cur_card_rank:
                     clean_cards[ck] = dict(v)
         s['cardSrs'] = clean_cards
 
     if isinstance(s.get('cardRatings'), dict):
-        clean_ratings: Dict[str, Any] = {}
+        clean_ratings: dict[str, Any] = {}
         for k, v in s['cardRatings'].items():
             ck = _sanitize_card_key(k)
             if not ck:
@@ -279,7 +285,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['cardRatings'] = clean_ratings
 
     if isinstance(s.get('completedNoteSteps'), dict):
-        clean_steps: Dict[str, bool] = {}
+        clean_steps: dict[str, bool] = {}
         for k, v in s['completedNoteSteps'].items():
             ks = str(k)
             m = _PAIR_NUM_RE.search(ks)
@@ -293,7 +299,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['completedNoteSteps'] = clean_steps
 
     if isinstance(s.get('unlockedChunks'), dict):
-        clean_chunks: Dict[str, bool] = {}
+        clean_chunks: dict[str, bool] = {}
         for k, v in s['unlockedChunks'].items():
             ks = str(k)
             m = _CHUNK_KEY_RE.match(ks)
@@ -317,7 +323,7 @@ def sanitize_academy_state(s: Any) -> Any:
             if pos.get('deckId'):
                 pos['deckId'] = _sanitize_academy_key(pos['deckId'], 'Ф-')
             if isinstance(pos.get('deckPositions'), dict):
-                clean_dp: Dict[str, Any] = {}
+                clean_dp: dict[str, Any] = {}
                 for dp_k, dp_v in pos['deckPositions'].items():
                     cdp_k = _sanitize_academy_key(dp_k, 'Ф-')
                     if not cdp_k:
@@ -334,7 +340,7 @@ def sanitize_academy_state(s: Any) -> Any:
         if chp.get('deckId'):
             chp['deckId'] = _sanitize_academy_key(chp['deckId'], 'Ф-')
         if isinstance(chp.get('dueQueue'), list):
-            clean_dq: List[Dict[str, Any]] = []
+            clean_dq: list[dict[str, Any]] = []
             seen_dq = set()
             for item in chp['dueQueue']:
                 if not isinstance(item, dict):
@@ -351,7 +357,7 @@ def sanitize_academy_state(s: Any) -> Any:
         s['bugReports'] = _sanitize_bug_reports(s['bugReports'])
 
     if isinstance(s.get('taskSrs'), dict):
-        clean_tasks: Dict[str, Any] = {}
+        clean_tasks: dict[str, Any] = {}
         for k, v in s['taskSrs'].items():
             if not isinstance(v, dict):
                 continue
@@ -378,7 +384,7 @@ def sanitize_academy_state(s: Any) -> Any:
                 lapses_val = max(0, int(v.get('lapses') or 0))
             except (TypeError, ValueError):
                 lapses_val = 0
-            clean_entry: Dict[str, Any] = {
+            clean_entry: dict[str, Any] = {
                 'interval': int(interval_val) if interval_val.is_integer() else round(interval_val, 2),
                 'ease': round(ease_val, 2),
                 'reps': reps_val,
@@ -413,7 +419,7 @@ class SyncService:
     def __init__(self) -> None:
         settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    def read_sync_record(self) -> Optional[Dict[str, Any]]:
+    def read_sync_record(self) -> dict[str, Any] | None:
         """
         Считывает текущее сохраненное состояние прогресса из хранилища.
         """
@@ -425,13 +431,13 @@ class SyncService:
             return data
         return None
 
-    def write_sync_record(self, record: Dict[str, Any]) -> None:
+    def write_sync_record(self, record: dict[str, Any]) -> None:
         """
         Атомарно записывает состояние прогресса через единый слой хранения.
         """
         atomic_write_json_file(settings.progress_sync_file, record)
 
-    def process_push(self, payload: SyncPushRequest) -> Tuple[bool, Dict[str, Any], int]:
+    def process_push(self, payload: SyncPushRequest) -> tuple[bool, dict[str, Any], int]:
         """
         Обрабатывает пуш прогресса с устройства с защитой от потерянных обновлений
         и серверным слиянием монотонно возрастающего прогресса.

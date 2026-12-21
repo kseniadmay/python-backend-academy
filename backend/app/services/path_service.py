@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from backend.app.schemas.path import (
     ChapterMeta,
@@ -6,10 +6,9 @@ from backend.app.schemas.path import (
     PathOverviewResponse,
     PathUnitNode,
 )
-from backend.app.services.content_service import content_service
 from backend.app.services.sync_service import sync_service
 
-MODULE_META: Dict[int, Dict[str, str]] = {
+MODULE_META: dict[int, dict[str, str]] = {
     0: {'title': 'Карьера и HR', 'short_title': 'Карьера и HR', 'track': 'hr'},
     1: {'title': 'Python Core', 'short_title': 'Python Core', 'track': 'python'},
     2: {'title': 'Web и HTTP', 'short_title': 'Web и HTTP', 'track': 'web'},
@@ -20,7 +19,7 @@ MODULE_META: Dict[int, Dict[str, str]] = {
     7: {'title': 'Инфраструктура и DevOps', 'short_title': 'Инфраструктура', 'track': 'infra'},
 }
 
-UNIT_TITLES: Dict[str, str] = {
+UNIT_TITLES: dict[str, str] = {
     '0.1': 'Резюме, GitHub и отклики',
     '0.2': 'Самопрезентация и рассказ о проектах',
     '0.3': 'Поведенческие вопросы STAR и мотивация',
@@ -72,7 +71,7 @@ UNIT_TITLES: Dict[str, str] = {
     '7.6': 'Очереди и мониторинг',
 }
 
-ECHELONS_CONFIG: List[Dict[str, Any]] = [
+ECHELONS_CONFIG: list[dict[str, Any]] = [
     {
         'id': 1,
         'key': 'start',
@@ -109,12 +108,12 @@ class PathService:
     Сервис расчёта и управления прогрессией интерактивной Тропы обучения (4 волны, 49 юнитов).
     """
 
-    def _get_mastered_unit_ids(self) -> List[str]:
+    def _get_mastered_unit_ids(self) -> list[str]:
         sync_record = sync_service.read_sync_record()
         user_state = (sync_record.get('bundle', {}).get('academyState', {})) if sync_record else {}
         mastered = user_state.get('mastered', [])
         passed_tests = user_state.get('passedUnitTests', [])
-        combined: List[str] = []
+        combined: list[str] = []
         if isinstance(mastered, list):
             combined.extend(str(m) for m in mastered)
         if isinstance(passed_tests, list):
@@ -125,13 +124,13 @@ class PathService:
         config = next((e for e in ECHELONS_CONFIG if e['id'] == echelon_id), ECHELONS_CONFIG[0])
         mastered_ids = set(self._get_mastered_unit_ids())
 
-        chapters_meta: List[ChapterMeta] = []
-        nodes: List[PathUnitNode] = []
+        chapters_meta: list[ChapterMeta] = []
+        nodes: list[PathUnitNode] = []
         unit_counter = 1
         active_found = False
-        active_unit_id: Optional[str] = None
+        active_unit_id: str | None = None
 
-        segments: List[Dict[str, Any]] = []
+        segments: list[dict[str, Any]] = []
         for uid in config['units']:
             mod_num = int(uid.split('.')[0])
             if not segments or segments[-1]['num'] != mod_num:

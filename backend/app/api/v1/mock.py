@@ -1,4 +1,4 @@
-from typing import Optional
+
 from fastapi import APIRouter, Query
 
 from backend.app.schemas.mock import (
@@ -19,7 +19,7 @@ router = APIRouter(prefix='/mock', tags=['Mock Technical Interview Simulator'])
 )
 def get_mock_session(
     echelon: int = Query(1, ge=1, le=4, description='Эшелон собеседования'),
-    task_id: Optional[int] = Query(None, description='Опциональный конкретный ID задачи')
+    task_id: int | None = Query(None, description='Опциональный конкретный ID задачи')
 ) -> MockSessionResponse:
     """
     Старт сессии собеседования.

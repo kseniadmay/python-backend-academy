@@ -1,4 +1,4 @@
-from typing import List, Optional
+
 from pydantic import Field
 
 from backend.app.schemas.common import CompatBaseModel
@@ -20,11 +20,11 @@ class TaskRunResponse(CompatBaseModel):
     task_id: int = Field(..., description='ID проверенной задачи')
     status: str = Field(..., description='Статус проверки: pass | fail | error')
     output: str = Field(default='', description='Вывод stdout/stderr и отчёт раннера')
-    error_message: Optional[str] = Field(default=None, description='Человеческое описание непройденной проверки')
-    error_line: Optional[int] = Field(default=None, description='Номер строки в коде обучающегося')
+    error_message: str | None = Field(default=None, description='Человеческое описание непройденной проверки')
+    error_line: int | None = Field(default=None, description='Номер строки в коде обучающегося')
     xp_awarded: int = Field(default=0, description='Начисленный опыт (+15 XP при первом решении)')
     streak_days: int = Field(default=0, description='Текущий стрик дней')
-    socratic_hint: Optional[str] = Field(default=None, description='Контекстная наводка Сократа без готового кода')
+    socratic_hint: str | None = Field(default=None, description='Контекстная наводка Сократа без готового кода')
 
 
 class TaskHintResponse(CompatBaseModel):
@@ -35,7 +35,7 @@ class TaskHintResponse(CompatBaseModel):
     task_id: int = Field(..., description='ID задачи')
     total_hints: int = Field(..., description='Всего доступных ступеней наводок')
     hint_level: int = Field(..., description='Текущая раскрытая ступень')
-    hints: List[str] = Field(default_factory=list, description='Список раскрытых наводок')
+    hints: list[str] = Field(default_factory=list, description='Список раскрытых наводок')
 
 
 class TaskDraftPayload(CompatBaseModel):

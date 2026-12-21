@@ -1,6 +1,8 @@
 import time
-from typing import Any, Dict, Optional
+from typing import Any
+
 from fastapi import APIRouter, Depends, Response
+
 from backend.app.api.v1.feedback import list_reports, submit_report
 from backend.app.api.v1.health import get_health
 from backend.app.api.v1.sync import pull_progress, push_progress
@@ -18,7 +20,7 @@ def legacy_healthz() -> HealthResponse:
 
 
 @legacy_router.get('/api/ping')
-def legacy_ping() -> Dict[str, Any]:
+def legacy_ping() -> dict[str, Any]:
     return {'status': 'ok', 'time': int(time.time() * 1000)}
 
 
@@ -34,7 +36,7 @@ def legacy_post_bug_report(report: BugReportCreate) -> BugReportResponse:
 
 @legacy_router.get('/api/sync', response_model=SyncPullResponse)
 def legacy_get_sync(
-    _auth: Optional[str] = Depends(require_sync_auth)
+    _auth: str | None = Depends(require_sync_auth)
 ) -> SyncPullResponse:
     return pull_progress(_auth=_auth)
 
@@ -43,6 +45,6 @@ def legacy_get_sync(
 def legacy_post_sync(
     payload: SyncPushRequest,
     response: Response,
-    _auth: Optional[str] = Depends(require_sync_auth)
+    _auth: str | None = Depends(require_sync_auth)
 ) -> SyncPushResponse:
     return push_progress(payload=payload, response=response, _auth=_auth)

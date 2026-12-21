@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from backend.app.schemas.feedback import BugReportCreate, BugReportListResponse, BugReportResponse
 from backend.app.services.feedback_service import feedback_service
 
