@@ -1,5 +1,5 @@
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from backend.app.core.config import atomic_write_json_file, read_json_file, settings
@@ -18,7 +18,7 @@ class FeedbackService:
 
     def add_report(self, report: BugReportCreate) -> int:
         reports = self.get_all_reports()
-        now_utc = datetime.now(UTC)
+        now_utc = datetime.now(timezone.utc)
 
         report_dict = report.model_dump()
         if not report_dict.get('timestamp'):

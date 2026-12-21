@@ -132,7 +132,7 @@ class NotesService:
                     user_state['xp'] = int(user_state.get('xp', 0)) + 10
 
                     sync_service.write_sync_record({
-                        'updatedAt': int(datetime.datetime.now(datetime.UTC).timestamp() * 1000),
+                        'updatedAt': int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000),
                         'device': 'fastapi-reader',
                         'clientId': 'server-reader-engine',
                         'bundle': {

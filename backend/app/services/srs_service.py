@@ -40,7 +40,7 @@ def _today_iso() -> str:
 
 
 def _now_iso() -> str:
-    return datetime.datetime.now(datetime.UTC).isoformat()
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
 class SrsService:

@@ -1,11 +1,11 @@
-from enum import StrEnum
+from enum import Enum
 
 from pydantic import Field
 
 from backend.app.schemas.common import CompatBaseModel
 
 
-class StepType(StrEnum):
+class StepType(str, Enum):
     THEORY = 'THEORY'
     INITIAL_FLASHCARDS = 'INITIAL_FLASHCARDS'
     CODE_PRACTICE = 'CODE_PRACTICE'

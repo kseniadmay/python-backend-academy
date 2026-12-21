@@ -77,7 +77,7 @@ class CodeRunnerService:
         drafts[str(payload.task_id)] = payload.draft_code
         self._ensure_dir()
         atomic_write_json_file(self.drafts_file, drafts)
-        now_str = datetime.datetime.now(datetime.UTC).isoformat()
+        now_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
         return TaskDraftResponse(ok=True, task_id=payload.task_id, saved_at=now_str)
 
     def get_draft(self, task_id: int) -> str | None:
@@ -214,7 +214,7 @@ class CodeRunnerService:
 
             # Обновление записи синхронизации
             sync_service.write_sync_record({
-                'updatedAt': int(datetime.datetime.now(datetime.UTC).timestamp() * 1000),
+                'updatedAt': int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000),
                 'device': 'fastapi-runner',
                 'clientId': 'server-practice-engine',
                 'bundle': {
