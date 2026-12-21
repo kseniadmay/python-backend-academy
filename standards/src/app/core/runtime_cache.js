@@ -4,7 +4,7 @@
  * Заменяет разрозненные свойства window.__* единым типизированным контейнером.
  */
 
-/** @type {Record<string, any>} */
+/** @type {import('../types.d.ts').UiSession} */
 export const uiSession = {
   zenSurrenderedTasks: Object.create(null),
   rescueMaskRevealed: Object.create(null),
@@ -16,7 +16,7 @@ export const uiSession = {
   ideRunReportsByOutput: null,
 };
 
-/** @type {Record<string, any>} */
+/** @type {import('../types.d.ts').RuntimeCache} */
 export const runtimeCache = {
   stateRevision: 0,
   desktopSidebarNeedsSync: false,

@@ -257,7 +257,7 @@ function bindProBeaconObserver() {
       logRuntimeWarning('views/pro_path', err);
     }
   };
-  if (globalThis.requestAnimationFrame) requestAnimationFrame(initProBeaconObserver);
+  if ('requestAnimationFrame' in globalThis) requestAnimationFrame(initProBeaconObserver);
   else setTimeout(initProBeaconObserver, 0);
 }
 

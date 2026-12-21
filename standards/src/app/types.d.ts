@@ -1,0 +1,862 @@
+/**
+ * Канонические доменные контракты Python Backend Academy.
+ * Используются в JSDoc-аннотациях модулей standards/src/app/ и в globals.d.ts.
+ */
+
+export type EchelonId = 'all' | 'start' | 'junior' | 'junior_plus' | 'middle_bigtech';
+export type SrsRatingNum = 1 | 2 | 3 | 4;
+export type SrsRatingMode = 'reset' | 'again' | 'hard' | 'good' | 'easy';
+export type ThemeMode = 'dark' | 'light' | null;
+
+export interface CardSrsEntry {
+  reps: number;
+  interval: number;
+  ease: number;
+  lapses: number;
+  lastReview: string | null;
+  dueDate: string;
+  reviewedAt?: number;
+  lastRating?: number;
+  stability?: number;
+  difficulty?: number;
+  syncedFrom?: string;
+  boostedAt?: number;
+  boostReason?: string;
+  firstStudiedAt?: number;
+  [key: string]: unknown;
+}
+
+export interface NoteSrsEntry {
+  step: number;
+  interval: number;
+  lastReview: string;
+  dueDate: string;
+  reviewCount: number;
+  mastered: boolean;
+  penaltyLevel?: number;
+  stepsCountAtRead?: number;
+  syncedFrom?: string;
+  skipNotesReview?: boolean;
+  focusSteps?: number[];
+  errorCount?: number;
+  lastErrorAt?: number;
+  lastErrorReason?: string;
+  lastErrorSource?: string;
+  errorCardKeys?: string[];
+  errorTaskIds?: number[];
+  reviewedAt?: number;
+  [key: string]: unknown;
+}
+
+export interface TaskSrsEntry {
+  reps: number;
+  interval: number;
+  ease: number;
+  lapses: number;
+  due: string;
+  lastReviewed: string | null;
+  lastPracticeReviewDate?: string | null;
+  lastReview?: string;
+  dueDate?: string;
+  reviewedAt?: number;
+  lastRating?: number;
+  lastOutcome?: string;
+  neededHelp?: boolean;
+  dayBaseInterval?: number;
+  dayBaseEase?: number;
+  dayBaseReps?: number;
+  dayBaseLapses?: number;
+  skillId?: string | null;
+  syncedFromSolved?: boolean;
+  solvedCount?: number;
+  failedCount?: number;
+  lastStatus?: string;
+  [key: string]: unknown;
+}
+
+export interface DueQueueItem {
+  deckId?: string;
+  cardIdx: number;
+  cardKey?: string;
+  dueAfterSteps?: number;
+  reviewed?: boolean;
+  answered?: boolean;
+  isNew?: boolean;
+  isLapse?: boolean;
+  dueDate?: string;
+  priority?: number;
+  [key: string]: unknown;
+}
+
+export interface CardsHubPos {
+  hubTab?: 'cards' | 'notes';
+  echelonFilter?: string;
+  unitFilter?: string;
+  deckId?: string;
+  cardIdx?: number;
+  flipped?: boolean;
+  completed?: boolean;
+  dueMode?: boolean;
+  dueQueue?: DueQueueItem[];
+  duePos?: number;
+  reviewedDueIndices?: Record<number, boolean>;
+  reviewedCardIndices?: Record<number, boolean>;
+  reviewedNoteSteps?: Record<string, boolean>;
+  notePos?: number;
+  noteStepIdx?: number;
+  noteFullMode?: boolean;
+  forcedNoteId?: string | null;
+  forcedCardKey?: string | null;
+  savedDate?: string;
+  hubDoneToday?: number;
+  sprintNum?: number;
+  sprintStep?: number;
+  sprintStartPos?: number;
+  sprintFinished?: boolean;
+  sprintPhase?: string | null;
+  updatedAt?: number;
+}
+
+export interface PracticeHubPos {
+  echelonFilter?: string;
+  tierFilter?: string;
+  catFilter?: string;
+  statusFilter?: string;
+  search?: string;
+  taskId?: number;
+  hintLevel?: number;
+  updatedAt?: number;
+}
+
+export interface DeckReadingPosition {
+  cardIdx?: number;
+  sessionPos?: number;
+  sessionLearned?: number;
+  sessionRepeats?: number;
+  sessionDone?: boolean;
+  sessionQueue?: number[] | null;
+  sessionQueueOriginalLen?: number;
+  updatedAt?: number;
+}
+
+export interface ReadingPositionObj {
+  tab?: string;
+  kId?: string | null;
+  stepIdx?: number;
+  chunkIdx?: number;
+  fullNoteMode?: boolean;
+  fId?: string | null;
+  deckId?: string | null;
+  cardIdx?: number;
+  taskId?: number | null;
+  deckPositions?: Record<string, DeckReadingPosition>;
+  updatedAt?: number;
+  [key: string]: unknown;
+}
+
+export interface BugReportItem {
+  id?: string;
+  timestamp?: string;
+  context?: string;
+  route?: string;
+  text: string;
+  [key: string]: unknown;
+}
+
+export interface StarDraftEntry {
+  s: string;
+  t: string;
+  a: string;
+  r: string;
+}
+
+export interface AcademyState {
+  schemaVersion?: number;
+  updatedAt?: number;
+  streak: number;
+  bestStreak: number;
+  streakFreezes: number;
+  lastVisit: string | null;
+  lastActiveDate?: string;
+  mastered: string[];
+  theme: ThemeMode;
+  completedLessons: string[];
+  completedTasks: Array<number | string>;
+  readNotes: string[];
+  reviewedDecks: string[];
+  passedUnitTests: string[];
+  passedBosses: string[];
+  dashAccordionOpen?: boolean;
+  showHotkeyHints?: boolean;
+  dayCutoffHour?: number;
+  xp: number;
+  dailyGoal: number;
+  dailyXp?: number;
+  dailyXpByDate: Record<string, number>;
+  skillMastery: Record<string, number>;
+  cardRatings: Record<string, number>;
+  cardSrs: Record<string, CardSrsEntry>;
+  noteSrs: Record<string, NoteSrsEntry>;
+  taskSrs: Record<string, TaskSrsEntry>;
+  practiceDailyLimit?: number;
+  zenRailCollapsed?: boolean;
+  srsIntensiveMode?: boolean;
+  bugReports: BugReportItem[];
+  mockCompletedCount?: number;
+  lessonDrafts: Record<string, Record<string, any>>;
+  readingPositions: Record<string, ReadingPositionObj>;
+  starDrafts: Record<string, StarDraftEntry>;
+  unitTestDrafts: Record<string, Record<string, any>>;
+  completedLessonSteps: Record<string, boolean>;
+  completedNoteSteps: Record<string, boolean>;
+  unlockedChunks: Record<string, boolean>;
+  diagDraft?: Record<string, any> | null;
+  cardsHubPos?: CardsHubPos | null;
+  practiceHubPos?: PracticeHubPos | null;
+  sandboxDraft?: string;
+  lastRoute?: string;
+  soundEnabled: boolean;
+  utShowExplanations?: boolean;
+  utSkipStartModal?: boolean;
+  unitSortMode?: 'priority' | 'number';
+  pathViewMode?: 'game' | 'pro';
+  selectedEchelon: EchelonId | string;
+  celebratedEchelons: Record<string, boolean>;
+  pathNodeStyle?: 'paw' | 'button';
+  diagnosticGaps: string[];
+  diagCompleted?: boolean;
+  diagScore?: number;
+  diagTotal?: number;
+  srsQueueResetAt?: number;
+  srsSolvedResetAt?: number;
+  stage1Unit11CardsSeeded?: boolean;
+  stage1Unit11TasksSeeded?: boolean;
+  hrReadNotes?: Record<string, boolean>;
+  hrXpAwardedNotes?: Record<string, boolean>;
+  hrNoteChunkPos?: Record<string, number>;
+  hrNoteSectionPos?: Record<string, number>;
+  hrReadNoteSections?: Record<string, boolean>;
+  hrKnownTerms?: Record<string, boolean>;
+  hrTermRatings?: Record<string, number>;
+  hrQDrafts?: Record<string, string>;
+  hrPitchGender?: string;
+  hrPitchDraft?: string;
+  hrPitchText?: string;
+  hrSolvedTasks?: Record<string, boolean>;
+  hrScheduledEvents?: Array<Record<string, any>>;
+  scheduledEvents?: Array<Record<string, any>>;
+  /** Устаревшие поля миграций */
+  activityLog?: Record<string, number>;
+  cards?: Record<string, unknown>;
+  diag?: { completed?: boolean; score?: number; total?: number; gaps?: string[] } | null;
+  funnelPreset?: unknown;
+  stackBranch?: unknown;
+  [key: string]: unknown;
+}
+
+export interface NoteStepObj {
+  title?: string;
+  html?: string;
+  body?: string;
+  content?: string;
+  code?: string;
+  kind?: string;
+  [key: string]: unknown;
+}
+
+export interface NoteObj {
+  id?: string;
+  title: string;
+  summary?: string;
+  html?: string;
+  steps?: NoteStepObj[];
+  deckIds?: string[];
+  skillId?: string;
+  unitId?: string;
+  trackKey?: string;
+  routePrefix?: string;
+  echelon?: string;
+  tier?: number;
+  [key: string]: unknown;
+}
+
+export interface CardObj {
+  q?: string;
+  question?: string;
+  front?: string;
+  a?: string;
+  answer?: string;
+  back?: string;
+  hint?: string;
+  code?: string;
+  noteId?: string;
+  noteStepIndex?: number;
+  tags?: string[];
+  [key: string]: unknown;
+}
+
+export interface DeckObj {
+  id?: string;
+  title: string;
+  cards: CardObj[];
+  noteId?: string;
+  skillId?: string;
+  unitId?: string;
+  trackKey?: string;
+  routePrefix?: string;
+  echelon?: string;
+  tier?: number;
+  [key: string]: unknown;
+}
+
+export interface SkillObj {
+  id: string;
+  title: string;
+  shortTitle?: string;
+  desc?: string;
+  description?: string;
+  unitId?: string;
+  trackKey?: string;
+  kIds?: string[];
+  fIds?: string[];
+  taskIds?: number[];
+  lessonId?: string;
+  echelon?: string;
+  tier?: number;
+  order?: number;
+  [key: string]: unknown;
+}
+
+export interface UnitTestQuestionObj {
+  id?: string;
+  q: string;
+  code?: string;
+  options: string[];
+  correct: number;
+  explain?: string;
+  explanation?: string;
+  skillId?: string;
+  noteId?: string;
+  topic?: string;
+  [key: string]: unknown;
+}
+
+export interface UnitObj {
+  id: string;
+  title: string;
+  shortTitle?: string;
+  desc?: string;
+  description?: string;
+  icon?: string;
+  trackKey?: string;
+  routePrefix?: string;
+  echelon?: string;
+  tier?: number;
+  priority?: number;
+  skills: SkillObj[];
+  kIds?: string[];
+  fIds?: string[];
+  taskIds?: number[];
+  lessonIds?: string[];
+  unitTest?: UnitTestQuestionObj[];
+  [key: string]: unknown;
+}
+
+export interface TrackData {
+  units: UnitObj[];
+  notes: Record<string, NoteObj>;
+  decks: Record<string, DeckObj>;
+  unitTests?: Record<string, UnitTestQuestionObj[]>;
+  _loaded?: boolean;
+  [key: string]: unknown;
+}
+
+export interface TrackConfig {
+  key: string;
+  routePrefix: string;
+  title: string;
+  shortTitle: string;
+  badge: string;
+  backLabel: string;
+  courseUnitRange: string;
+  cols: number;
+  data: TrackData;
+  skills: SkillObj[];
+}
+
+export interface TrackManifestEntry {
+  varName: string;
+  file: string;
+  sha256: string;
+  bytes: number;
+}
+
+export interface TrackManifest {
+  version?: string;
+  appBundle?: { file: string; sha256: string; bytes: number };
+  tracks?: Record<string, TrackManifestEntry>;
+  chunks?: Record<string, { file: string; sha256: string; bytes: number }>;
+}
+
+export interface TrackCatalogEntry {
+  key?: string;
+  varName?: string;
+  unitIds?: string[];
+  skillIds?: string[];
+  noteIds?: string[];
+  deckIds?: string[];
+  deckCardCounts?: Record<string, number>;
+  [key: string]: unknown;
+}
+
+export interface TrackCatalog {
+  tracks?: Record<string, TrackCatalogEntry>;
+  extraLessonIds?: string[];
+  [key: string]: unknown;
+}
+
+export interface IdeTaskTestCase {
+  input?: string;
+  expected?: string;
+  assert?: string;
+  desc?: string;
+  [key: string]: unknown;
+}
+
+export interface IdeTaskObj {
+  id: number;
+  title: string;
+  prompt?: string;
+  description?: string;
+  starter?: string;
+  starterCode?: string;
+  initialCode?: string;
+  solution?: string;
+  tests?: string | IdeTaskTestCase[];
+  hints?: string[];
+  tier?: number | string;
+  category?: string;
+  cat?: string;
+  domain?: string;
+  topic?: string;
+  echelon?: string;
+  skillId?: string;
+  unitId?: string;
+  noteId?: string;
+  noteStepIndex?: number;
+  noteIds?: string[];
+  noteRefs?: Array<{ noteId: string; stepIndex: number; label?: string; title?: string }>;
+  tags?: string[];
+  difficulty?: string;
+  [key: string]: unknown;
+}
+
+export interface LessonObj {
+  id?: string;
+  title?: string;
+  subtitle?: string;
+  steps?: NoteStepObj[];
+  html?: string;
+  content?: string;
+  exercises?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
+
+export interface TechInterviewCardProgress {
+  reps?: number;
+  interval?: number;
+  ease?: number;
+  lapses?: number;
+  dueAt?: number;
+  lastReview?: string;
+  rating?: number;
+  [key: string]: unknown;
+}
+
+export interface TechInterviewState {
+  activeMode: 'hr' | 'tech' | string;
+  subView: 'path' | 'cards' | 'tasks' | 'lesson' | 'srs' | string;
+  selectedStageId: string;
+  tasksFilter: string;
+  activeTaskId: number | null;
+  noteStageId: string;
+  lessonStageId: string;
+  lessonStepIdx: number;
+  lessonSectionIdx: number;
+  lessonChunkIdx: number;
+  theoryRev: number;
+  readNotes: Record<string, boolean>;
+  readSteps: Record<string, boolean>;
+  readTheorySections: Record<string, boolean>;
+  xpAwardedTheory: Record<string, boolean>;
+  completedStages: Record<string, boolean>;
+  knownCards: Record<string, boolean>;
+  cardRatings: Record<string, number>;
+  srs: Record<string, TechInterviewCardProgress>;
+  cardIndex: number;
+  cardFlipped: boolean;
+  sprintFinished: boolean;
+  cardOrder: string[] | null;
+  cardOrderFilter: string | null;
+  hidePathKnown: boolean;
+  cardOrderHidePath: boolean;
+  updatedAt: number;
+  codeDrafts?: Record<string, string>;
+  hintLevels?: Record<string, number>;
+  runStatuses?: Record<string, string | null>;
+  runOutputs?: Record<string, string>;
+  [key: string]: unknown;
+}
+
+export interface DiagnosticQuestionObj {
+  id?: string;
+  q: string;
+  code?: string;
+  options: string[];
+  correct: number;
+  explain?: string;
+  topic?: string;
+  skillId?: string;
+  unitId?: string;
+  nodeId?: string;
+  [key: string]: unknown;
+}
+
+export interface DiagState {
+  stage: 'core' | 'offer' | 'advanced' | 'results' | string;
+  idx: number;
+  coreAnswers: Array<number | null | undefined>;
+  advAnswers: Array<number | null | undefined>;
+  revealed: boolean;
+  selectedOption?: number;
+  [key: string]: unknown;
+}
+
+export interface LessonState {
+  lessonId: string;
+  stage: string;
+  checkIdx: number;
+  checkAnswers: Array<number | null | undefined>;
+  checkRevealed: boolean;
+  practiceCode: string;
+  practiceHintLevel: number;
+  practiceStatus: string | null;
+  practiceOutput: string;
+  practiceMessage: string;
+  taskCode: string;
+  taskHintLevel: number;
+  taskStatus: string | null;
+  taskOutput: string;
+  taskMessage: string;
+  [key: string]: unknown;
+}
+
+export interface UnitTestState {
+  stateKey: string;
+  unitId: string;
+  trackKey: string;
+  idx: number;
+  answers: Array<number | null | undefined>;
+  revealed: boolean;
+  finished: boolean;
+  mode?: string;
+  started?: boolean;
+  isRetest?: boolean;
+  score?: number;
+  questions?: UnitTestQuestionObj[];
+  [key: string]: unknown;
+}
+
+export interface PomoState {
+  running: boolean;
+  secondsLeft: number;
+  modeMin: number;
+  intervalId: ReturnType<typeof setInterval> | null;
+  timeStr?: string;
+}
+
+export interface PySkillViewState {
+  sid: string | null;
+  tab: string;
+  mobPracticeTab: string;
+  kId: string | null;
+  stepIdx: number;
+  chunkIdx: number;
+  fullNoteMode: boolean;
+  sprintCelebration: Record<string, unknown> | null;
+  fId: string | null;
+  cardIdx: number;
+  sessionPos: number;
+  sessionFid: string | null;
+  sessionQueue: number[] | null;
+  sessionQueueOriginalLen: number;
+  sessionRepeats: number;
+  sessionLearned: number;
+  sessionDone: boolean;
+  cardFlipped: boolean;
+  taskId: number | null;
+  codeDraft: string;
+  hintLevel: number;
+  runStatus: string | null;
+  runOutput: string;
+  labDrafts: Record<string, string>;
+  sessionRescuedMap?: Record<string, boolean>;
+  failedAttempts?: number;
+  usedHelp?: boolean;
+  lastSrsResult?: Record<string, any> | null;
+  [key: string]: unknown;
+}
+
+export interface PracticeReviewState {
+  domain: string;
+  active: boolean;
+  queue: IdeTaskObj[];
+  idx: number;
+  codeDraft: string;
+  runStatus: string | null;
+  runOutput: string;
+  hintLevel: number;
+  drawerTab: string;
+  drawerCollapsed: boolean;
+  accSliceOpen: boolean;
+  accSocratesOpen: boolean;
+  mobileTab: string;
+  failedAttempts: number;
+  usedHelp: boolean;
+  lastSrsResult: Record<string, unknown> | null;
+  lastReviewedTaskId: number | null;
+  [key: string]: unknown;
+}
+
+export interface CardsHubState {
+  hubTab: 'cards' | 'notes';
+  echelonFilter: string;
+  unitFilter: string;
+  deckId: string;
+  cardIdx: number;
+  flipped: boolean;
+  rescueCardKey?: string | null;
+  completed: boolean;
+  dueMode: boolean;
+  dueQueue: DueQueueItem[];
+  duePos: number;
+  reviewedDueIndices: Record<number, boolean>;
+  reviewedCardIndices: Record<number, boolean>;
+  reviewedNoteSteps: Record<string, boolean>;
+  notePos: number;
+  noteStepIdx: number;
+  noteChunkIdx?: number;
+  noteFullMode: boolean;
+  forcedNoteId: string | null;
+  forcedCardKey: string | null;
+  savedDate: string;
+  hubDoneToday: number;
+  sprintNum: number;
+  sprintStep: number;
+  sprintStartPos: number;
+  sprintFinished: boolean;
+  sprintPhase: string | null;
+  sprintReviewedCount?: number;
+  reviewedDueMap?: Record<string, boolean>;
+  repeatQueue?: DueQueueItem[];
+  rescuedCardIndices?: Record<number, boolean>;
+  [key: string]: unknown;
+}
+
+export interface PracticeHubState {
+  echelonFilter: string;
+  tierFilter: string;
+  catFilter: string;
+  statusFilter: string;
+  search: string;
+  taskId: number;
+  codeDraft: string;
+  hintLevel: number;
+  runStatus: string | null;
+  runOutput: string;
+  mobileFiltersOpen: boolean;
+  failedAttempts?: number;
+  usedHelp?: boolean;
+  lastSrsResult?: Record<string, any> | null;
+  [key: string]: unknown;
+}
+
+export interface BossViewState {
+  trackKey: string | null;
+  codeDraft: string;
+  hintLevel: number;
+  runStatus: string | null;
+  runOutput: string;
+  [key: string]: unknown;
+}
+
+export interface MockInterviewState {
+  tab: string;
+  echelonFilter: string;
+  secondsLeft: number;
+  running: boolean;
+  intervalId: ReturnType<typeof setInterval> | null;
+  pitchSecondsLeft: number;
+  pitchRunning: boolean;
+  pitchIntervalId: ReturnType<typeof setInterval> | null;
+  taskId: number;
+  codeDraft: string;
+  hintLevel: number;
+  runStatus: string | null;
+  runOutput: string;
+  starScenarioId: string;
+  starS: string;
+  starT: string;
+  starA: string;
+  starR: string;
+  starDraftsByScenario: Record<string, StarDraftEntry>;
+  starEval: Record<string, unknown> | null;
+  hrSubTab?: string;
+  hrNoteId?: string;
+  hrTermIndex: number;
+  hrTermFlipped?: boolean;
+  hrTermOrder?: number[] | null;
+  hrTermFilter?: string;
+  hrQIndex: number;
+  hrShowTheses?: Record<string, boolean>;
+  hrPitchText?: string;
+  hrTaskId?: string | number | null;
+  hrTaskDrafts?: Record<string, string>;
+  hrTaskHints?: Record<string, number>;
+  hrTaskHintLevel?: number;
+  hrTaskRunStatus?: string | null;
+  hrTaskRunOutput?: string;
+  hrPitchGender?: string;
+  hrActiveEventId?: string | null;
+  [key: string]: unknown;
+}
+
+export interface LessonMicroState {
+  lessonId: string | null;
+  stepIdx: number;
+  chunkIdx: number;
+  fullMode: boolean;
+}
+
+export interface PyodideRuntime {
+  runPythonAsync: (code: string) => Promise<unknown>;
+  runPython: (code: string) => unknown;
+  setStdout: (opts: { batched?: (s: string) => void; raw?: (c: number) => void }) => void;
+  setStderr: (opts: { batched?: (s: string) => void; raw?: (c: number) => void }) => void;
+  globals: {
+    set?: (name: string, value: unknown) => void;
+    get: (name: string) => unknown;
+  };
+  loadPackage?: (names: string | string[]) => Promise<void>;
+}
+
+export interface BrythonRuntime {
+  python_to_js?: (code: string, name?: string) => string;
+  run_script?: (code: string, name?: string) => unknown;
+  runPythonSource?: (code: string, name?: string | Record<string, unknown>) => unknown;
+  builtins?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface UiSession {
+  zenSurrenderedTasks: Record<string, boolean>;
+  rescueMaskRevealed: Record<string, boolean>;
+  rescuePrimedCards: Record<string, boolean> | null;
+  tapExState: Record<string, Record<string, unknown>> | null;
+  tapExSolved: Record<string, boolean> | null;
+  cardRateFlipGuardUntil: number | null;
+  snippetOutputs: Record<string, string> | null;
+  ideRunReportsByOutput: Record<string, Record<string, any>> | null;
+  [key: string]: unknown;
+}
+
+export interface RenderPassCache {
+  skills: Record<string, any>;
+  echelons: Record<string, any>;
+  decksDone: Record<string, boolean>;
+  [key: string]: any;
+}
+
+export interface ProgressCacheSlot {
+  rev: number;
+  solvedRef: unknown;
+  ideLen: number;
+  map: Record<string, any>;
+}
+
+export interface TiTaskTimerState {
+  elapsedSec: number;
+  budgetSec: number;
+  paused: boolean;
+  solved: boolean;
+  nudgeDismissed: boolean;
+  intervalId?: ReturnType<typeof setInterval> | null;
+}
+
+export interface MemoEntry<T = Record<string, unknown>> {
+  rev?: number;
+  key?: string;
+  day?: string;
+  ts?: number;
+  val: T;
+  [key: string]: unknown;
+}
+
+export interface RuntimeCache {
+  stateRevision: number;
+  desktopSidebarNeedsSync: boolean;
+  isInitialBootRender: boolean;
+  isResettingProgress: boolean;
+  ideTasksReady: boolean;
+  srsTodayTasksLoading: boolean;
+  saveStateTimer: ReturnType<typeof setTimeout> | null;
+  saveStatePendingTarget: AcademyState | null;
+  lastBackupMirrorAt: number;
+  sync409Count: number;
+  renderPassDepth: number;
+  renderPassCache: RenderPassCache | null;
+  noteSrsStatsMemo: MemoEntry<Record<string, any>> | null;
+  srsDailyMemo: MemoEntry<Record<string, any>> | null;
+  srsStatsMemo: MemoEntry<Record<string, any>> | null;
+  thermoCooldownMemo: MemoEntry<Record<string, any>> | null;
+  dueCardsQueueMemo: MemoEntry<DueQueueItem[]> | null;
+  heroDataMemo: MemoEntry<Record<string, any>> | null;
+  khanMasteryMemo: ProgressCacheSlot | null;
+  dashCapitalMemo?: {
+    rev: number;
+    solvedRef: unknown;
+    totalIdeTasks: number;
+    solvedIdeCount: number;
+    studiedCardsCount: number;
+    knownCardsCount: number;
+    [key: string]: any;
+  } | null;
+  proBeaconObs?: IntersectionObserver | null;
+  deckTierCache: Record<string, number | string | null> | null;
+  noteTierCache: Record<string, number | string | null> | null;
+  cardOwnerNoteCache: Record<string, string | null> | null;
+  dashTrackFilter: string;
+  authStatus: Record<string, any> | null;
+  privateProfileData: Record<string, any> | null;
+  appliedPrivateProfileSig: string;
+  tiTaskTimers: Record<string, TiTaskTimerState>;
+  tiCheatEscHandler: ((ev: KeyboardEvent) => void) | null;
+  bootRevealFallback: ReturnType<typeof setTimeout> | null;
+  audioCtx: AudioContext | null;
+  trackRouteLoadSeq?: number;
+  stateCanonSigMemo?: { rev: number; ref: unknown; sig: string } | null;
+  lastIdeRunReport?: Record<string, unknown> | null;
+  saveStateLifecycleBound?: boolean;
+  echelonProgressCache?: ProgressCacheSlot | null;
+  skillProgressCache?: ProgressCacheSlot | null;
+  unitProgressCache?: ProgressCacheSlot | null;
+  echProgMemo?: ProgressCacheSlot | null;
+  skillBreakdownMemo?: ProgressCacheSlot | null;
+  unitSummaryMemo?: ProgressCacheSlot | null;
+  toastTimeout?: ReturnType<typeof setTimeout> | null;
+  tiCheatFloatState?: { pinned: boolean; left: number | null; top: number | null };
+  lastRenderedHash?: string;
+  lastRenderedRev?: number;
+  lastRenderedAt?: number;
+  [key: string]: unknown;
+}

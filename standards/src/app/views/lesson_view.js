@@ -12,6 +12,7 @@ import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import { viewPythonSkill } from './python_skill.js';
 
 export function lessonBackLink() {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
 }
@@ -19,7 +20,7 @@ export function lessonBackLink() {
 export function viewLesson(id) {
   if (LESSONS[id]) {
     ensureLessonState(id);
-    const stage = lessonState.stage;
+    const stage = lessonState ? lessonState.stage : 'theory';
     if (stage === 'theory') return lessonTheoryHTML();
     if (stage === 'check') return lessonCheckHTML();
     if (stage === 'practice') return lessonStageHTML('practice');
@@ -37,11 +38,12 @@ export function viewLesson(id) {
 }
 
 function buildBaseLessonStageHTML(stage) {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const block = l[stage];
   const isCommand = block.kind === 'command';
   const code = lessonState[stage + 'Code'];
-  const hintLevel = lessonState[stage + 'HintLevel'];
+  const hintLevel = Number(lessonState[stage + 'HintLevel']) || 0;
   const status = lessonState[stage + 'Status'];
   const output = lessonState[stage + 'Output'];
   const message = lessonState[stage + 'Message'];
@@ -97,6 +99,7 @@ function buildBaseLessonStageHTML(stage) {
 }
 
 function buildBaseLessonDoneHTML() {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const order = LESSON_ORDER[l.nodeId] || [];
   const idx = order.indexOf(lessonState.lessonId);
@@ -116,6 +119,7 @@ function buildBaseLessonDoneHTML() {
 // Микро-шаговая подача теории урока с пошаговой лентой и встроенным рантаймом Python
 
 export function lessonTheoryHTML() {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   if (lessonMicroState.lessonId !== lessonState.lessonId) {
     const saved = (state.lessonDrafts && state.lessonDrafts[lessonState.lessonId]) || {};
@@ -288,6 +292,7 @@ export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
 }
 
 export function lessonCheckHTML() {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const checks = l.checks || [];
   const idx = lessonState.checkIdx || 0;
@@ -387,6 +392,7 @@ export function lessonCheckHTML() {
 }
 
 export function lessonStageHTML(stage) {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const seq = lessonStageSequence(l);
   const seqIdx = Math.max(0, seq.indexOf(stage));
@@ -416,6 +422,7 @@ export function lessonStageHTML(stage) {
 }
 
 export function lessonDoneHTML() {
+  if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const topbar = buildLessonStageTopbarHTML(l, 'Завершено', 100, '✨ Готово');
   const streakVal = state && state.streak ? state.streak : 1;

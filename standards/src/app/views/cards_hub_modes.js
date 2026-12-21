@@ -110,9 +110,10 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
       return viewCardsHub();
     }
   }
-  const dObj = ALL_DECKS_COMBINED[item.deckId] || { title: item.deckId, cards: [] };
+  const itemDeckId = item.deckId || '';
+  const dObj = ALL_DECKS_COMBINED[itemDeckId] || { title: itemDeckId, cards: [] };
   const cObj = (dObj.cards || [])[item.cardIdx] || { q: 'Карточка загружается...', a: 'Ответ загружается...' };
-  const curCardKey = item.deckId + ':' + item.cardIdx;
+  const curCardKey = itemDeckId + ':' + item.cardIdx;
   const showActiveRescue =
     !cardsHubState.flipped && (cardsHubState.rescueCardKey === curCardKey || isCardRescuePrimed(curCardKey));
   return `
@@ -335,7 +336,7 @@ export function syncActiveEditorDrafts() {
   }
   const tiEd = document.getElementById('ti-ide-editor');
   if (tiEd && typeof tiEd.value === 'string') {
-    const tiTid = parseInt(tiEd.getAttribute('data-ti-ide-task'), 10);
+    const tiTid = parseInt(tiEd.getAttribute('data-ti-ide-task') || '', 10);
     if (!isNaN(tiTid)) {
       saveIdeDraft(tiTid, tiEd.value);
     }
@@ -397,7 +398,7 @@ export function toggleMockTimer() {
           ringEl.setAttribute('stroke', rCol);
         }
       } else {
-        clearInterval(mockInterviewState.intervalId);
+        if (mockInterviewState.intervalId !== null) clearInterval(mockInterviewState.intervalId);
         mockInterviewState.intervalId = null;
         mockInterviewState.running = false;
         requestRender();
@@ -434,7 +435,7 @@ export function toggleStarPitchTimer() {
         const el = document.getElementById('star-pitch-display');
         if (el) el.textContent = formatPomo(mockInterviewState.pitchSecondsLeft);
       } else {
-        clearInterval(mockInterviewState.pitchIntervalId);
+        if (mockInterviewState.pitchIntervalId !== null) clearInterval(mockInterviewState.pitchIntervalId);
         mockInterviewState.pitchIntervalId = null;
         mockInterviewState.pitchRunning = false;
         requestRender();

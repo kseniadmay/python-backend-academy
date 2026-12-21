@@ -53,8 +53,13 @@ export function selectBestNoteStepForTask(steps, taskObj, opts) {
   return _resolveExactNoteStepIndex(steps, taskObj, opts);
 }
 
+/**
+ * @param {number | string | null | undefined} taskId
+ * @returns {import('../types.d.ts').IdeTaskObj | null}
+ */
 export function _resolveTaskObjectById(taskId) {
   if (taskId === null || typeof taskId === 'undefined' || taskId === '') return null;
+  /** @type {import('../types.d.ts').IdeTaskObj | null} */
   let tObj = null;
   if (IDE_TASKS_BY_ID) {
     tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;
@@ -84,7 +89,7 @@ export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
     !hasOverride && tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId] ? tObj.noteId : String(noteId || '');
   const targetStepIdx = hasOverride
     ? overrideStepIdx
-    : tObj && Number.isInteger(tObj.noteStepIndex) && tObj.noteStepIndex >= 0
+    : tObj && typeof tObj.noteStepIndex === 'number' && Number.isInteger(tObj.noteStepIndex) && tObj.noteStepIndex >= 0
       ? tObj.noteStepIndex
       : -1;
 

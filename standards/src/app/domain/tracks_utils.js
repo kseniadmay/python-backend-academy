@@ -2,12 +2,16 @@
  * Базовые общие реестры и чистые утилиты треков (слой D0: 0 импортов из domain/).
  */
 
+/** @type {Record<string, import('../types.d.ts').UnitObj>} */
 export const UNITS_BY_ID = {};
 
+/** @type {Record<string, import('../types.d.ts').SkillObj[]>} */
 export const TASK_TO_SKILLS_MAP = {};
 
+/** @type {Record<string, import('../types.d.ts').SkillObj[]>} */
 export const DECK_TO_SKILLS_MAP = {};
 
+/** @param {import('../types.d.ts').SkillObj | null | undefined} sk @returns {string[]} */
 export function getCleanSkillFids(sk) {
   if (!sk || !Array.isArray(sk.fIds)) return [];
   const seen = new Set();
@@ -21,6 +25,7 @@ export function getCleanSkillFids(sk) {
   return out;
 }
 
+/** @param {string | number | null | undefined} id @param {string | null | undefined} title @returns {string} */
 export function cleanUnitTitle(id, title) {
   if (!title) return '';
   return String(title)
@@ -32,20 +37,27 @@ export function cleanUnitTitle(id, title) {
     .trim();
 }
 
+/** @param {number} n @param {string | string[]} one @param {string} [two] @param {string} [five] @returns {string} */
 export function pluralizeRu(n, one, two, five) {
+  let f1 = '';
+  let f2 = two || '';
+  let f5 = five || '';
   if (Array.isArray(one)) {
-    five = one[2];
-    two = one[1];
-    one = one[0];
+    f5 = one[2] || '';
+    f2 = one[1] || '';
+    f1 = one[0] || '';
+  } else {
+    f1 = one || '';
   }
   const abs = Math.abs(Number(n) || 0) % 100;
   const n1 = abs % 10;
-  if (abs > 10 && abs < 20) return five;
-  if (n1 > 1 && n1 < 5) return two;
-  if (n1 === 1) return one;
-  return five;
+  if (abs > 10 && abs < 20) return f5;
+  if (n1 > 1 && n1 < 5) return f2;
+  if (n1 === 1) return f1;
+  return f5;
 }
 
+/** @param {number} n @returns {string} */
 export function pluralizeRuCards(n) {
   const rem = Math.abs(Number(n) || 0) % 100;
   const last = rem % 10;
@@ -55,6 +67,7 @@ export function pluralizeRuCards(n) {
   return 'карточек';
 }
 
+/** @param {number} n @returns {string} */
 export function pluralRuTopics(n) {
   const abs = Math.abs(n || 0) % 100;
   const n1 = abs % 10;

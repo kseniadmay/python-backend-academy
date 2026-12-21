@@ -2,9 +2,14 @@ import { registerStateGetter } from './app_bus.js';
 import { dateIsoKeyFromDate } from './date_utils.js';
 import { loadState } from './state_sanitize.js';
 
+/** @type {import('../types.d.ts').AcademyState} */
 export let state = loadState();
 registerStateGetter(() => state);
 
+/**
+ * @param {import('../types.d.ts').AcademyState} nextVal
+ * @returns {import('../types.d.ts').AcademyState}
+ */
 export function set_state(nextVal) {
   state = nextVal;
   return state;
@@ -12,8 +17,13 @@ export function set_state(nextVal) {
 
 /* ================= DIAGNOSTIC QUIZ ================= */
 
+/** @type {import('../types.d.ts').DiagState | null} */
 export let diagState = null;
 
+/**
+ * @param {import('../types.d.ts').DiagState | null} nextVal
+ * @returns {import('../types.d.ts').DiagState | null}
+ */
 export function set_diagState(nextVal) {
   diagState = nextVal;
   return diagState;
@@ -21,8 +31,13 @@ export function set_diagState(nextVal) {
 
 /* ================= LESSONS ================= */
 
+/** @type {import('../types.d.ts').LessonState | null} */
 export let lessonState = null;
 
+/**
+ * @param {import('../types.d.ts').LessonState | null} nextVal
+ * @returns {import('../types.d.ts').LessonState | null}
+ */
 export function set_lessonState(nextVal) {
   lessonState = nextVal;
   return lessonState;
@@ -70,10 +85,12 @@ export function set_kmSearchQuery(nextVal) {
 
 // Pomodoro Focus Timer (synced across Dashboard, Topbar, and Sidebar)
 
+/** @type {import('../types.d.ts').PomoState} */
 export const pomoState = { running: false, secondsLeft: 15 * 60, modeMin: 15, intervalId: null };
 
 /* ================= PYTHON MASTERY VIEWS (KHAN ACADEMY STYLE) ================= */
 
+/** @type {import('../types.d.ts').PySkillViewState} */
 export let pySkillViewState = {
   sid: null,
   tab: 'theory', // 'theory' | 'cards' | 'code' | 'exam'
@@ -127,6 +144,7 @@ export function set_lastTrackKeyForTierFilter(nextVal) {
   return lastTrackKeyForTierFilter;
 }
 
+/** @type {import('../types.d.ts').PracticeReviewState} */
 export const practiceReviewState = {
   domain: 'all',
   active: false,
@@ -149,8 +167,13 @@ export const practiceReviewState = {
 
 /* ================= UNIT MASTERY TEST & COURSE CHALLENGE ================= */
 
+/** @type {import('../types.d.ts').UnitTestState | null} */
 export let unitTestState = null;
 
+/**
+ * @param {import('../types.d.ts').UnitTestState | null} nextVal
+ * @returns {import('../types.d.ts').UnitTestState | null}
+ */
 export function set_unitTestState(nextVal) {
   unitTestState = nextVal;
   return unitTestState;
@@ -166,6 +189,7 @@ const _storeCutoff =
 const _storeTodayKey = dateIsoKeyFromDate(new Date(Date.now() - _storeCutoff * 3600000));
 const _storeIsSameDay = _rawInitCardsPos.savedDate === _storeTodayKey;
 
+/** @type {import('../types.d.ts').CardsHubState} */
 export const cardsHubState = {
   hubTab: _rawInitCardsPos.hubTab === 'notes' ? 'notes' : 'cards',
   echelonFilter: _rawInitCardsPos.echelonFilter || 'all',
@@ -216,6 +240,7 @@ export const cardsHubState = {
     _storeIsSameDay && typeof _rawInitCardsPos.sprintPhase === 'string' ? _rawInitCardsPos.sprintPhase : null,
 };
 
+/** @type {import('../types.d.ts').PracticeHubState} */
 export const practiceHubState = {
   echelonFilter: _rawInitPracPos.echelonFilter || 'all',
   tierFilter: _rawInitPracPos.tierFilter || 'all',
@@ -230,6 +255,7 @@ export const practiceHubState = {
   mobileFiltersOpen: false,
 };
 
+/** @type {import('../types.d.ts').BossViewState} */
 export let bossViewState = { trackKey: null, codeDraft: '', hintLevel: 0, runStatus: null, runOutput: '' };
 
 export function set_bossViewState(nextVal) {
@@ -244,6 +270,7 @@ export const _initStarDrafts =
 
 export const _initStarFirst = _initStarDrafts['star-incident'] || { s: '', t: '', a: '', r: '' };
 
+/** @type {import('../types.d.ts').MockInterviewState} */
 export const mockInterviewState = {
   tab: 'hr', // 'hr' | 'live' | 'star'
   echelonFilter: 'auto', // 'auto' | '1' | '2' | '3'
@@ -265,10 +292,17 @@ export const mockInterviewState = {
   starR: _initStarFirst.r || '',
   starDraftsByScenario: Object.assign({}, _initStarDrafts),
   starEval: null,
+  hrTermIndex: 0,
+  hrQIndex: 0,
 };
 
+/** @type {import('../types.d.ts').TechInterviewState | null} */
 export let techInterviewState = null;
 
+/**
+ * @param {import('../types.d.ts').TechInterviewState | null} nextVal
+ * @returns {import('../types.d.ts').TechInterviewState | null}
+ */
 export function set_techInterviewState(nextVal) {
   techInterviewState = nextVal;
   return techInterviewState;
@@ -278,6 +312,7 @@ export const mapViewState = { mode: 'tree' };
 
 /* ================= ANTI-PROCRASTINATION DASHBOARD, LESSON MICRO-STEPS & HANDOVER ================= */
 
+/** @type {import('../types.d.ts').LessonMicroState} */
 export let lessonMicroState = { lessonId: null, stepIdx: 0, chunkIdx: 0, fullMode: false };
 
 export function set_lessonMicroState(nextVal) {

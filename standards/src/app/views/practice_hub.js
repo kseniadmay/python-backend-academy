@@ -334,7 +334,13 @@ export function viewPracticeHub() {
     if (practiceHubState.statusFilter === 'unsolved' && solvedMap[t.id] === 'solved') return false;
     if (practiceHubState.search) {
       const q = practiceHubState.search.toLowerCase();
-      if (!String(t.id).includes(q) && !t.title.toLowerCase().includes(q) && !t.topic.toLowerCase().includes(q))
+      if (
+        !String(t.id).includes(q) &&
+        !t.title.toLowerCase().includes(q) &&
+        !String(t.topic || '')
+          .toLowerCase()
+          .includes(q)
+      )
         return false;
     }
     return true;

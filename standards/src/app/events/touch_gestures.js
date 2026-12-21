@@ -102,17 +102,19 @@ export function initFlashcardTouchGestures() {
   let touchStartX = 0;
   let touchStartY = 0;
   let touchStartTime = 0;
+  /** @type {Element | null} */
   let activeCard = null;
   let isSwipingCard = false;
 
   document.addEventListener(
     'touchstart',
     (e) => {
-      const card = e.target.closest('.fc-card:not(.srs-note-card)');
+      const tgt = e.target;
+      const card = tgt && tgt.closest ? tgt.closest('.fc-card:not(.srs-note-card)') : null;
       if (!card) return;
       const touch = e.changedTouches ? e.changedTouches[0] : e;
-      touchStartX = touch.clientX;
-      touchStartY = touch.clientY;
+      touchStartX = touch.clientX || 0;
+      touchStartY = touch.clientY || 0;
       touchStartTime = Date.now();
       activeCard = card;
       isSwipingCard = false;
@@ -126,8 +128,8 @@ export function initFlashcardTouchGestures() {
     (e) => {
       if (!activeCard) return;
       const touch = e.changedTouches ? e.changedTouches[0] : e;
-      const dx = touch.clientX - touchStartX;
-      const dy = touch.clientY - touchStartY;
+      const dx = (touch.clientX || 0) - touchStartX;
+      const dy = (touch.clientY || 0) - touchStartY;
       if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.75) {
         isSwipingCard = true;
         const rot = Math.max(-14, Math.min(14, dx * 0.07)).toFixed(2);
@@ -145,8 +147,8 @@ export function initFlashcardTouchGestures() {
       const card = activeCard;
       activeCard = null;
       const touch = e.changedTouches ? e.changedTouches[0] : e;
-      const dx = touch.clientX - touchStartX;
-      const dy = touch.clientY - touchStartY;
+      const dx = (touch.clientX || 0) - touchStartX;
+      const dy = (touch.clientY || 0) - touchStartY;
       const dt = Date.now() - touchStartTime;
       if (handleCardSwipeCommit(card, dx, dy, dt, isCardCurrentlyFlipped(card))) return;
 
@@ -183,6 +185,7 @@ export function initMobileDrawerSwipeGestures() {
   let touchStartTime = 0;
   let isTrackingOpenSwipe = false;
   let isTrackingCloseSwipe = false;
+  /** @type {Element | null} */
   let drawerPanelEl = null;
 
   document.addEventListener(
@@ -201,14 +204,15 @@ export function initMobileDrawerSwipeGestures() {
         drawerPanelEl = drawerModal.querySelector('.mobile-side-drawer-panel');
         isTrackingCloseSwipe = true;
       } else if (window.innerWidth <= 880) {
+        const tgt = e.target;
         if (
-          e.target.closest(
-            'input, textarea, select, .monaco-editor, .cm-editor, .zen-code-area, [contenteditable="true"]'
-          )
+          tgt &&
+          tgt.closest &&
+          tgt.closest('input, textarea, select, .monaco-editor, .cm-editor, .zen-code-area, [contenteditable="true"]')
         )
           return;
-        if (e.target.closest('.fc-card:not(.srs-note-card)')) return;
-        if (touchStartX <= 75 || e.target.closest('.topbar, .topbar-menu-btn')) {
+        if (tgt && tgt.closest && tgt.closest('.fc-card:not(.srs-note-card)')) return;
+        if (touchStartX <= 75 || (tgt && tgt.closest && tgt.closest('.topbar, .topbar-menu-btn'))) {
           isTrackingOpenSwipe = true;
         }
       }

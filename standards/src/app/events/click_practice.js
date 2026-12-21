@@ -51,7 +51,7 @@ export async function handleLabScratchpadRunClick(e) {
         });
 
         try {
-          runner.runPython(ta.value);
+          runner.runPython(ta.value || '');
         } catch (err) {
           buf += String(err);
         }
@@ -73,7 +73,7 @@ export async function handleLabScratchpadRunClick(e) {
     const ta = document.getElementById('skill-lab-scratchpad');
 
     if (ta && navigator.clipboard) {
-      navigator.clipboard.writeText(ta.value);
+      navigator.clipboard.writeText(ta.value || '');
 
       const btn = e.target.closest('[data-copy-lab-code]');
 

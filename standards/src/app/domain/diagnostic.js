@@ -8,23 +8,25 @@ import { toggleMastered } from './echelons.js';
 import { getSkillMP, PY_SKILLS_BY_ID, setSkillMP } from './tracks.js';
 
 export function diagCategories() {
+  const coreAnswers = diagState ? diagState.coreAnswers : [];
+  const advAnswers = diagState ? diagState.advAnswers : [];
   const defs = [
-    { id: 'py-basics', title: 'Python-основы', list: CORE_QUESTIONS, answers: diagState.coreAnswers, optional: false },
-    { id: 'git', title: 'Git', list: CORE_QUESTIONS, answers: diagState.coreAnswers, optional: false },
-    { id: 'sql', title: 'SQL', list: CORE_QUESTIONS, answers: diagState.coreAnswers, optional: false },
-    { id: 'http', title: 'HTTP', list: CORE_QUESTIONS, answers: diagState.coreAnswers, optional: false },
+    { id: 'py-basics', title: 'Python-основы', list: CORE_QUESTIONS, answers: coreAnswers, optional: false },
+    { id: 'git', title: 'Git', list: CORE_QUESTIONS, answers: coreAnswers, optional: false },
+    { id: 'sql', title: 'SQL', list: CORE_QUESTIONS, answers: coreAnswers, optional: false },
+    { id: 'http', title: 'HTTP', list: CORE_QUESTIONS, answers: coreAnswers, optional: false },
     {
       id: 'oop',
       title: 'ООП (продвинутый блок)',
       list: ADVANCED_QUESTIONS,
-      answers: diagState.advAnswers,
+      answers: advAnswers,
       optional: true,
     },
     {
       id: 'algo',
       title: 'Алгоритмы (продвинутый блок)',
       list: ADVANCED_QUESTIONS,
-      answers: diagState.advAnswers,
+      answers: advAnswers,
       optional: true,
     },
   ];
@@ -60,10 +62,11 @@ export function applyDiagnosticCalibration() {
   const missedSkills = new Set();
   let score = 0;
   let total = 0;
-  if (diagState) {
+  const ds = diagState;
+  if (ds) {
     CORE_QUESTIONS.forEach((q, idx) => {
       {
-        const ans = diagState.coreAnswers ? diagState.coreAnswers[idx] : undefined;
+        const ans = ds.coreAnswers ? ds.coreAnswers[idx] : undefined;
         if (ans === undefined || ans === null) return;
         total++;
         if (ans === q.correct) {
@@ -80,7 +83,7 @@ export function applyDiagnosticCalibration() {
     });
     ADVANCED_QUESTIONS.forEach((q, idx) => {
       {
-        const ans = diagState.advAnswers ? diagState.advAnswers[idx] : undefined;
+        const ans = ds.advAnswers ? ds.advAnswers[idx] : undefined;
         if (ans === undefined || ans === null) return;
         total++;
         if (ans === q.correct) {

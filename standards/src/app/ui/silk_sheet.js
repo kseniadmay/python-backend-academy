@@ -65,7 +65,7 @@ function renderHrExamSilkChips(chipsEl, isLightTheme) {
     {
       title: 'Самопрезентация и самопитч (90–120с)',
       sub: 'Опыт 2+ года без коммерции через живой FastAPI-проект RecipeAPI',
-      done: Boolean(state?.hrPitchText?.length > 50) || doneNotes >= 1,
+      done: Boolean(state?.hrPitchText && state.hrPitchText.length > 50) || doneNotes >= 1,
       badge: 'Питч готов',
     },
     {
@@ -140,8 +140,10 @@ function renderUnitSyllabusSilkChips(chipsEl, uObj) {
   const nextIdx = lessonsMeta.findIndex((it) => !it.materialsDone);
   const targetIdx = Math.max(nextIdx, 0);
   const targetItem = lessonsMeta[targetIdx];
-  _currentSilkData.targetSkillId = targetItem ? targetItem.skill.id : null;
-  _currentSilkData.needsExamOnly = Boolean(unitSum.allMaterialsDone && !unitSum.isUnitTestPassed);
+  if (_currentSilkData) {
+    _currentSilkData.targetSkillId = targetItem ? targetItem.skill.id : null;
+    _currentSilkData.needsExamOnly = Boolean(unitSum.allMaterialsDone && !unitSum.isUnitTestPassed);
+  }
   chipsEl.className = 'sheet-syllabus-list';
   renderTrustedHtml(
     chipsEl,
@@ -319,6 +321,7 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
     pctEl.textContent = '';
   }
 
+  /** @type {Record<string, any> | null} */
   let syllabusSummary = null;
   if (chipsEl) {
     renderTrustedHtml(chipsEl, '');
@@ -465,8 +468,9 @@ export function handleSilkActionClick() {
     if (act) {
       act.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const link = act.querySelector('a') || (act.tagName === 'A' ? act : null);
-      if (link && link.getAttribute('href')) {
-        location.hash = link.getAttribute('href');
+      const hrefVal = link ? link.getAttribute('href') : null;
+      if (hrefVal) {
+        location.hash = hrefVal;
         return;
       }
     }

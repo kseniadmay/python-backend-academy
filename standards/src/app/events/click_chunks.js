@@ -151,7 +151,7 @@ export function handleBugReportSaveClick(e) {
   if (e.target.closest('[data-save-bug-report]')) {
     const inp = document.getElementById('bug-report-input');
 
-    const txt = inp ? inp.value.trim() : '';
+    const txt = inp && inp.value ? inp.value.trim() : '';
 
     if (txt) {
       ensureExtendedState();
@@ -233,7 +233,7 @@ export function handleBugReportsExportClick(e) {
     const box = document.getElementById('bug-reports-export-box');
 
     if (box && navigator.clipboard) {
-      navigator.clipboard.writeText(box.value);
+      navigator.clipboard.writeText(box.value || '');
     }
 
     e.target.closest('[data-copy-bug-reports]').textContent = '✓ Скопировано!';

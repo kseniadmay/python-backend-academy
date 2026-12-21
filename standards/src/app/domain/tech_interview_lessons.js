@@ -293,13 +293,14 @@ export function getHrTermPoolCards(forceReshuffle) {
     baseCards = baseCards.filter((c) => !isCardKnownViaPath(c));
   }
   const baseIds = baseCards.map((c) => c.id);
+  const prevOrder = Array.isArray(mockInterviewState.hrTermOrder) ? mockInterviewState.hrTermOrder : null;
   const needRebuild =
     forceReshuffle ||
     mockInterviewState.hrTermOrderFilter !== filter ||
     !!mockInterviewState.hrTermHidePathOrder !== hidePath ||
-    !Array.isArray(mockInterviewState.hrTermOrder) ||
-    mockInterviewState.hrTermOrder.length !== baseIds.length ||
-    baseIds.some((id) => !mockInterviewState.hrTermOrder.includes(id));
+    !prevOrder ||
+    prevOrder.length !== baseIds.length ||
+    baseIds.some((id) => !prevOrder.includes(id));
   if (needRebuild) {
     const shuffled = baseIds.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -316,7 +317,7 @@ export function getHrTermPoolCards(forceReshuffle) {
   baseCards.forEach((c) => {
     byId[c.id] = c;
   });
-  return mockInterviewState.hrTermOrder.map((id) => byId[id]).filter(Boolean);
+  return (mockInterviewState.hrTermOrder || []).map((id) => byId[id]).filter(Boolean);
 }
 
 export function ensureEventsModal() {
@@ -343,7 +344,7 @@ export function initAuthStatusDefaults() {
 }
 
 export function bindTechInterviewBeadsResize() {
-  if (globalThis.window && !runtimeCache.tiBeadsResizeBound && globalThis.window?.addEventListener) {
+  if (globalThis.window && !runtimeCache.tiBeadsResizeBound && 'addEventListener' in window) {
     runtimeCache.tiBeadsResizeBound = true;
     let _lastTiMobBeads = window.innerWidth <= 640;
     window.addEventListener(

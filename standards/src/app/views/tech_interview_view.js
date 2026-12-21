@@ -41,7 +41,7 @@ export function buildTechTurboSrsGridHTML(opts) {
   const idAttr = o.id ? ` id="${o.id}"` : '';
   const styleAttr = o.style ? ` style="${o.style}"` : '';
   const now = Date.now();
-  if (isTechTurboSrsLocked(entry, now)) {
+  if (entry && isTechTurboSrsLocked(entry, now)) {
     const gradeMap = { again: 'Не знаю', hard: 'Частично', good: 'Почти', easy: 'Всё' };
     const gradeTitle = gradeMap[entry.grade] || 'Оценено';
     const remText = formatTiTurboInterval(Math.max(60000, Number(entry.nextDue) - now));

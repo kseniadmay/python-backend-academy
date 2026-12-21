@@ -10,7 +10,7 @@ import { dateIsoKey } from '../core/time_and_streak.js';
 import { ALL_DECKS_COMBINED } from './tracks.js';
 
 export function triggerTactileHaptic(ms) {
-  if (globalThis.navigator?.vibrate) {
+  if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
     try {
       navigator.vibrate(ms || 12);
     } catch (_e) {
@@ -90,13 +90,15 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
 
     let originX = window.innerWidth / 2;
     let originY = window.innerHeight / 2;
+    /** @type {Element | null} */
     let anchorEl = null;
+    /** @type {{ clientX?: number, clientY?: number } | null} */
     let evt = null;
 
     if (anchorOrEvent && anchorOrEvent.target && anchorOrEvent.clientX !== undefined) {
       evt = anchorOrEvent;
       anchorEl = anchorOrEvent.target;
-    } else if (anchorOrEvent && anchorOrEvent?.getBoundingClientRect) {
+    } else if (anchorOrEvent && 'getBoundingClientRect' in anchorOrEvent) {
       anchorEl = anchorOrEvent;
     } else if (anchorOrEvent && anchorOrEvent.clientX !== undefined && anchorOrEvent.clientY !== undefined) {
       originX = anchorOrEvent.clientX;
@@ -107,7 +109,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
       evt = maybeEvent;
     }
 
-    if (anchorEl && anchorEl?.getBoundingClientRect) {
+    if (anchorEl && 'getBoundingClientRect' in anchorEl) {
       const r = anchorEl.getBoundingClientRect();
       if (r && (r.width > 0 || r.height > 0)) {
         originX = Math.round(r.left + r.width / 2);

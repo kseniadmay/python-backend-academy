@@ -2,6 +2,7 @@
  * Чистые утилиты дат и форматирования длительности (уровень 0, 0 зависимостей от store).
  */
 
+/** @param {Date | string | number | null} [d] @returns {string} */
 export function dateIsoKeyFromDate(d) {
   const dt = d instanceof Date ? d : new Date(d || Date.now());
   return (
@@ -9,6 +10,7 @@ export function dateIsoKeyFromDate(d) {
   );
 }
 
+/** @param {unknown} v @returns {number} */
 export function parseVisitTimestamp(v) {
   if (!v || typeof v !== 'string') return 0;
   const s = v.trim();
@@ -21,6 +23,7 @@ export function parseVisitTimestamp(v) {
   return isNaN(t) ? 0 : t;
 }
 
+/** @param {unknown} v @returns {string | null} */
 export function normalizeLegacyDateToVisitStr(v) {
   if (!v || typeof v !== 'string') return null;
   const s = v.trim();
@@ -34,6 +37,7 @@ export function normalizeLegacyDateToVisitStr(v) {
   return s;
 }
 
+/** @param {string | null | undefined} isoKey @param {number} days @returns {string} */
 export function addDaysToIsoKeyPure(isoKey, days) {
   const parts = String(isoKey || dateIsoKeyFromDate(new Date()))
     .split('-')
@@ -45,6 +49,7 @@ export function addDaysToIsoKeyPure(isoKey, days) {
   );
 }
 
+/** @param {string | null | undefined} baseDateKey @param {number} days @returns {string} */
 export function addDaysToDateKeyPure(baseDateKey, days) {
   try {
     const base = String(baseDateKey || dateIsoKeyFromDate(new Date()));
@@ -58,6 +63,7 @@ export function addDaysToDateKeyPure(baseDateKey, days) {
   }
 }
 
+/** @param {number} h @returns {string} */
 export function getCutoffDescription(h) {
   const hour = Math.floor(Number(h) || 0);
   if (hour === 0) return 'Календарная полночь (00:00)';
@@ -68,6 +74,7 @@ export function getCutoffDescription(h) {
   return 'Индивидуальное расписание';
 }
 
+/** @param {number} totalMins @returns {string} */
 export function formatDurationHuman(totalMins) {
   const mins = Math.max(1, Math.round(Number(totalMins) || 0));
   if (mins < 60) return `${mins} мин`;

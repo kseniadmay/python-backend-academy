@@ -18,6 +18,7 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { getCleanSkillFids } from './tracks_utils.js';
 
+/** @type {Record<string, import('../types.d.ts').TrackConfig>} */
 export const MASTERY_TRACKS = {
   python: {
     key: 'python',

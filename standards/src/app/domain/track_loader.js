@@ -77,6 +77,7 @@ const _unitToTrackCache = Object.create(null);
 
 let _lookupMapsBuilt = false;
 
+/** @param {string | null | undefined} trackId @returns {string | null} */
 export function normalizeTrackId(trackId) {
   const key = String(trackId || '')
     .trim()
@@ -84,12 +85,14 @@ export function normalizeTrackId(trackId) {
   return TRACK_ALIASES[key] || null;
 }
 
+/** @param {import('../types.d.ts').DeckObj | null | undefined} deck @returns {number} */
 export function getDeckCardCount(deck) {
   if (!deck || typeof deck !== 'object') return 0;
   if (Array.isArray(deck.cards) && deck.cards.length > 0) return deck.cards.length;
   return deck._stub ? Math.max(0, Number(deck.cardCount) || 0) : 0;
 }
 
+/** @param {import('../types.d.ts').DeckObj | null | undefined} deck @param {number} idx @returns {boolean} */
 export function hasDeckCardAt(deck, idx) {
   if (!deck || typeof deck !== 'object') return false;
   if (!Number.isInteger(idx) || idx < 0) return false;
@@ -154,6 +157,7 @@ export function resolveTrackIdForUnit(unitId) {
   return unit?.trackKey ? normalizeTrackId(unit.trackKey) : null;
 }
 
+/** @param {string | null | undefined} trackId @returns {boolean} */
 export function isTrackLoaded(trackId) {
   const normId = normalizeTrackId(trackId);
   if (!normId) return true;
@@ -235,12 +239,14 @@ function fetchTrackChunkFromBases(bases, fileName, querySuffix, idx) {
     });
 }
 
+/** @param {string | null | undefined} trackId @returns {Promise<boolean>} */
 export function ensureTrackLoaded(trackId) {
   const normId = normalizeTrackId(trackId);
   if (!normId) return Promise.resolve(false);
   if (isTrackLoaded(normId)) return Promise.resolve(true);
-  if (_inFlightTrackLoads[normId]) return _inFlightTrackLoads[normId];
-  if (!globalThis.fetch) return Promise.resolve(false);
+  const existing = _inFlightTrackLoads[normId];
+  if (existing !== undefined) return existing;
+  if (!('fetch' in globalThis)) return Promise.resolve(false);
 
   const meta = globalThis.__TRACKS_MANIFEST__?.tracks?.[normId];
   const fileName = meta?.file || `${normId}.json`;
@@ -258,6 +264,7 @@ export function ensureTrackLoaded(trackId) {
   return promise;
 }
 
+/** @param {string[] | null | undefined} trackIds @returns {Promise<boolean>} */
 export function ensureTracksLoaded(trackIds) {
   const unique = [];
   const seen = new Set();
@@ -301,6 +308,7 @@ export function resolveRequiredTracksForSrsState() {
   return Array.from(needed);
 }
 
+/** @param {string | null | undefined} route @returns {string[]} */
 export function resolveRequiredTracksForRoute(route) {
   const r = String(route || '/').split('?')[0];
   const trackMatch = r.match(/^\/([a-z]+)(?:\/(boss|skill|unittest|lesson|unit)(?:\/(.+))?)?$/);
@@ -419,17 +427,20 @@ function getChunksBaseCandidates() {
     : ['data/content/chunks/', '../data/content/chunks/'];
 }
 
+/** @param {string | null | undefined} chunkId @returns {boolean} */
 export function isChunkLoaded(chunkId) {
   if (!chunkId) return true;
   if (globalThis.__TRACKS_MODE__ === 'standalone') return true;
   return isLazyChunkHydrated(chunkId);
 }
 
+/** @param {string | null | undefined} chunkId @returns {Promise<boolean>} */
 export function ensureChunkLoaded(chunkId) {
   if (!chunkId || !LAZY_CHUNK_IDS.includes(chunkId)) return Promise.resolve(false);
   if (isChunkLoaded(chunkId)) return Promise.resolve(true);
-  if (_inFlightChunkLoads[chunkId]) return _inFlightChunkLoads[chunkId];
-  if (!globalThis.fetch) return Promise.resolve(false);
+  const existing = _inFlightChunkLoads[chunkId];
+  if (existing !== undefined) return existing;
+  if (!('fetch' in globalThis)) return Promise.resolve(false);
 
   const meta = globalThis.__TRACKS_MANIFEST__?.chunks?.[chunkId];
   const fileName = meta?.file || `${chunkId}.json`;
@@ -454,6 +465,7 @@ export function ensureChunkLoaded(chunkId) {
   return promise;
 }
 
+/** @param {string[] | null | undefined} chunkIds @returns {Promise<boolean>} */
 export function ensureChunksLoaded(chunkIds) {
   const unique = [];
   const seen = new Set();
@@ -471,6 +483,7 @@ export function ensureAllChunksLoaded() {
   return ensureChunksLoaded(LAZY_CHUNK_IDS);
 }
 
+/** @param {string | null | undefined} route @returns {string[]} */
 export function resolveRequiredChunksForRoute(route) {
   const r = String(route || '/').split('?')[0];
   if (r === '/mock' || r === '/interview-sim' || r === '/hr' || r.startsWith('/mock/') || r.startsWith('/hr/')) {

@@ -91,7 +91,7 @@ export function syncStage1LessonsToSrs() {
     const ui = p && p.ui && typeof p.ui === 'object' ? p.ui : {};
     const forced = Array.isArray(ui.srsSeedCompletedUnits)
       ? ui.srsSeedCompletedUnits
-      : Array.isArray(p && p.srsSeedCompletedUnits)
+      : p && Array.isArray(p.srsSeedCompletedUnits)
         ? p.srsSeedCompletedUnits
         : null;
     if (forced && forced.includes('1.1')) return true;

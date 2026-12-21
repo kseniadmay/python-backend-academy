@@ -11,13 +11,19 @@ import { runtimeCache, uiSession } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { practiceHubState, state } from './store.js';
 
+/** @type {Promise<import('../types.d.ts').PyodideRuntime> | null} */
 export let pyodidePromise = null;
 
+/**
+ * @param {Promise<import('../types.d.ts').PyodideRuntime> | null} nextVal
+ * @returns {Promise<import('../types.d.ts').PyodideRuntime> | null}
+ */
 export function set_pyodidePromise(nextVal) {
   pyodidePromise = nextVal;
   return pyodidePromise;
 }
 
+/** @returns {Promise<import('../types.d.ts').PyodideRuntime>} */
 export function getPyodide() {
   if (!pyodidePromise) {
     set_pyodidePromise(
@@ -25,6 +31,10 @@ export function getPyodide() {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/pyodide.js';
         s.onload = function () {
+          if (!window.loadPyodide) {
+            reject(new Error('loadPyodide-missing'));
+            return;
+          }
           window
             .loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/' })
             .then(resolve, reject);
@@ -36,13 +46,16 @@ export function getPyodide() {
       })
     );
   }
-  return pyodidePromise;
+  return /** @type {Promise<import('../types.d.ts').PyodideRuntime>} */ (pyodidePromise);
 }
 
+/** @type {import('../types.d.ts').IdeTaskObj[]} */
 export const IDE_TASKS = [];
 
+/** @type {Record<number, import('../types.d.ts').IdeTaskObj>} */
 export const IDE_TASKS_BY_ID = {};
 
+/** @type {Promise<import('../types.d.ts').IdeTaskObj[]> | null} */
 export let _ideTasksLoadPromise = null;
 
 export function applyLoadedIdeTasks(merged) {
@@ -113,6 +126,7 @@ export function loadIdeTasksViaScript(baseCandidates) {
   return tryIdx(0);
 }
 
+/** @returns {Promise<import('../types.d.ts').IdeTaskObj[]>} */
 export function ensureIdeTasksLoaded() {
   if (runtimeCache.ideTasksReady && IDE_TASKS.length > 0) {
     return Promise.resolve(IDE_TASKS);
@@ -124,13 +138,14 @@ export function ensureIdeTasksLoaded() {
     : ['data/content/tasks/', '../data/content/tasks/'];
   const isHttpProto = typeof location === 'object' && /^https?:$/i.test(location.protocol || '');
   if (!isHttpProto || typeof fetch !== 'function') {
-    _ideTasksLoadPromise = loadIdeTasksViaScript(baseCandidates).catch(function (err) {
+    const fallbackPromise = loadIdeTasksViaScript(baseCandidates).catch(function (err) {
       _ideTasksLoadPromise = null;
       runtimeCache.ideTasksReady = false;
       console.error('[IDE_TASKS] Failed to load bundle script:', err);
       return IDE_TASKS;
     });
-    return _ideTasksLoadPromise;
+    _ideTasksLoadPromise = fallbackPromise;
+    return fallbackPromise;
   }
   const fetchManifestFrom = function (idx) {
     const base = baseCandidates[idx];
@@ -146,7 +161,7 @@ export function ensureIdeTasksLoaded() {
         throw err;
       });
   };
-  _ideTasksLoadPromise = fetchManifestFrom(0)
+  const loadPromise = fetchManifestFrom(0)
     .then(function (payload) {
       const base = payload.base;
       const manifest = payload.manifest;
@@ -180,7 +195,8 @@ export function ensureIdeTasksLoaded() {
         return IDE_TASKS;
       });
     });
-  return _ideTasksLoadPromise;
+  _ideTasksLoadPromise = loadPromise;
+  return loadPromise;
 }
 
 /* ================= PYTHON EXECUTION ENGINE (BRYTHON 3.13 + PYODIDE 0.26.4) ================= */
@@ -201,7 +217,7 @@ export function getPyodidePreludeWithoutSqliteShim() {
 export function ensureBrythonInit() {
   if (brythonReady) return true;
 
-  if (window.__BRYTHON__ && globalThis.window?.brython) {
+  if (window.__BRYTHON__ && window.brython) {
     try {
       if (!window.__BRYTHON__.builtins) {
         window.brython({ debug: 0 });
@@ -223,18 +239,22 @@ export async function getFastPythonRunner(opts) {
   const forcePyodide = !!(opts && opts.forcePyodide);
 
   if (!forcePyodide && ensureBrythonInit() && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource) {
-    let stdoutFn = null,
-      stderrFn = null;
+    const brythonRt = window.__BRYTHON__;
+    /** @type {((s: string) => void) | null} */
+    let stdoutFn = null;
+    /** @type {((s: string) => void) | null} */
+    let stderrFn = null;
 
+    /** @type {Record<string, unknown>} */
     let lastGlobals = {};
 
     return {
       setStdout: function (o) {
-        stdoutFn = o && o.batched;
+        stdoutFn = (o && o.batched) || null;
       },
 
       setStderr: function (o) {
-        stderrFn = o && o.batched;
+        stderrFn = (o && o.batched) || null;
       },
 
       runPython: function (src) {
@@ -270,14 +290,15 @@ export async function getFastPythonRunner(opts) {
           src +
           `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\n    _bw.pba_result_bridge.rep = str(__report_json__) if '__report_json__' in globals() else ''\nexcept Exception:\n    pass\n`;
 
-        window.__BRYTHON__.runPythonSource(wrapped, '__main_' + Math.random().toString(36).slice(2));
+        brythonRt.runPythonSource?.(wrapped, '__main_' + Math.random().toString(36).slice(2));
 
+        const bridge = window.pba_result_bridge || {};
         lastGlobals = {
-          __result__: window.pba_result_bridge.res,
+          __result__: bridge.res,
 
-          __message__: window.pba_result_bridge.msg || '',
+          __message__: bridge.msg || '',
 
-          __report_json__: window.pba_result_bridge.rep || '',
+          __report_json__: bridge.rep || '',
         };
       },
 
@@ -326,7 +347,8 @@ export async function getFastPythonRunner(opts) {
 }
 
 export function restoreSnippetOutputs() {
-  if (!uiSession.snippetOutputs) return;
+  const snippetOutputs = uiSession.snippetOutputs;
+  if (!snippetOutputs) return;
 
   try {
     document.querySelectorAll('.snippet-wrap, .code-snippet-wrap').forEach(function (wrap) {
@@ -336,7 +358,7 @@ export function restoreSnippetOutputs() {
 
       const key = (codeEl.textContent || '').trim();
 
-      if (uiSession.snippetOutputs[key]) {
+      if (snippetOutputs[key]) {
         let outEl = wrap.querySelector('.snippet-out');
 
         if (!outEl) {
@@ -354,7 +376,7 @@ export function restoreSnippetOutputs() {
         if (outEl) {
           outEl.classList.remove('hidden');
 
-          outEl.textContent = uiSession.snippetOutputs[key];
+          outEl.textContent = snippetOutputs[key];
         }
       }
     });
@@ -576,6 +598,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
 
     const msg = String(runner.globals.get('__message__') || '');
     const repRaw = runner.globals.get('__report_json__') || '';
+    /** @type {Record<string, any> | null} */
     let reportObj = null;
     if (repRaw) {
       try {
@@ -638,7 +661,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
 }
 
 export function preloadIdeTasksIfSupported() {
-  if (globalThis.fetch) {
+  if ('fetch' in globalThis) {
     ensureIdeTasksLoaded();
   }
 }

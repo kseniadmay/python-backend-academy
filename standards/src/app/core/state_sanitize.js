@@ -3,6 +3,7 @@ import { ACADEMY_SCHEMA_VERSION, SRS_QUEUE_RESET_EPOCH_TS, STORE_KEY } from './c
 import { addDaysToDateKeyPure, normalizeLegacyDateToVisitStr, parseVisitTimestamp } from './date_utils.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 
+/** @returns {import('../types.d.ts').AcademyState} */
 export function loadState() {
   const defaults = {
     streak: 0,
@@ -18,17 +19,20 @@ export function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return Object.assign({}, defaults, parsed, {
-        mastered: Array.isArray(parsed.mastered) ? parsed.mastered : [],
-        completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
-      });
+      return ensureExtendedState(
+        Object.assign({}, defaults, parsed, {
+          mastered: Array.isArray(parsed.mastered) ? parsed.mastered : [],
+          completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+        })
+      );
     }
   } catch (e) {
     logRuntimeWarning('core/state_sanitize', e);
   }
-  return defaults;
+  return ensureExtendedState(defaults);
 }
 
+/** @param {string} k @param {string} [prefix] @returns {string} */
 export function sanitizeAcademyKey(k, prefix) {
   if (typeof k !== 'string') return k;
   const m = k.match(/\d+/);
@@ -38,6 +42,7 @@ export function sanitizeAcademyKey(k, prefix) {
   return k.replace(/[\uFFFD\u0000-\u001F]+/g, '').trim();
 }
 
+/** @param {string} k @returns {string} */
 export function sanitizeCardKey(k) {
   if (typeof k !== 'string') return k;
   const m = k.match(/(\d+):(\d+)/);
@@ -212,6 +217,7 @@ function sanitizePositionsAndMetaInState(s) {
   }
 }
 
+/** @param {import('../types.d.ts').AcademyState} s @returns {import('../types.d.ts').AcademyState} */
 export function sanitizeAcademyState(s) {
   if (!s || typeof s !== 'object') return s;
   if (s.dayCutoffHour !== undefined) {
@@ -252,7 +258,7 @@ export function sanitizeAcademyState(s) {
   } catch (err) {
     logRuntimeWarning('core/state_sanitize', err);
   }
-  return s;
+  return /** @type {import('../types.d.ts').AcademyState} */ (s);
 }
 
 export const _extStateFastMap = globalThis.WeakMap ? new WeakMap() : null;
@@ -318,6 +324,7 @@ function migrateLegacyProgressFields(s) {
     });
   }
   if (typeof s.dailyXp === 'number' && s.dailyXp > 0) {
+    /** @type {string | null} */
     let dk = null;
     if (typeof s.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.lastActiveDate.trim()))
       dk = s.lastActiveDate.trim();
@@ -364,9 +371,12 @@ function migrateLegacyProgressFields(s) {
   }
 }
 
+/** @param {Record<string, any> | null} [target] @returns {import('../types.d.ts').AcademyState} */
 export function ensureExtendedState(target) {
   const s = target || getActiveState();
-  if (!s || typeof s !== 'object' || isExtendedStateCachedValid(s)) return s;
+  if (!s || typeof s !== 'object' || isExtendedStateCachedValid(s)) {
+    return /** @type {import('../types.d.ts').AcademyState} */ (s);
+  }
   if (typeof s.schemaVersion !== 'number') s.schemaVersion = ACADEMY_SCHEMA_VERSION;
   if (typeof s.updatedAt !== 'number') s.updatedAt = Date.now();
   if (typeof s.streak !== 'number') s.streak = 0;
@@ -459,5 +469,5 @@ export function ensureExtendedState(target) {
     rdLen: s.reviewedDecks.length,
     dxp: s.dailyXp,
   });
-  return s;
+  return /** @type {import('../types.d.ts').AcademyState} */ (s);
 }

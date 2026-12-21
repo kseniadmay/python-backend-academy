@@ -148,13 +148,15 @@ export function ensureQuickSearchModal() {
   document.body.appendChild(modal);
 
   modal.addEventListener('click', (e) => {
-    if (e.target === modal || e.target.closest('#sidebar-search-esc-btn')) closeQuickSearchModal();
+    const tgt = e.target;
+    if (tgt === modal || (tgt && tgt.closest?.('#sidebar-search-esc-btn'))) closeQuickSearchModal();
   });
 
   const inp = modal.querySelector('#sidebar-search-input');
   const res = modal.querySelector('#sidebar-search-results');
 
   const renderResults = (query) => {
+    if (!res) return;
     const q = (query || '').trim().toLowerCase();
     const matches = collectQuickSearchMatches(q);
     if (matches.length === 0) {
@@ -178,7 +180,7 @@ export function ensureQuickSearchModal() {
     });
   };
 
-  inp.addEventListener('input', () => renderResults(inp.value));
+  if (inp) inp.addEventListener('input', () => renderResults(inp.value));
   return modal;
 }
 

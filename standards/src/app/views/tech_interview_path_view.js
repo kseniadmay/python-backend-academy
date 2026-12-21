@@ -480,7 +480,9 @@ function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNo
     : rawSub.replace(/^(Уверенно писать|Связывать|Решать|Понимать|Уметь)\s+/i, '').trim();
   const subText = _subClean ? _subClean.charAt(0).toUpperCase() + _subClean.slice(1) : '';
 
+  /** @type {Array<{ theoryIdx: number, title: string, theoryStepIdx: number, cardSteps: Array<{ step: any, sIdx: number }>, taskSteps: Array<{ step: any, sIdx: number }> }>} */
   const topicGroups = [];
+  /** @type {{ theoryIdx: number, title: string, theoryStepIdx: number, cardSteps: Array<{ step: any, sIdx: number }>, taskSteps: Array<{ step: any, sIdx: number }> } | null} */
   let currentTopicGroup = null;
   steps.forEach((s, sIdx) => {
     if (s.type === 'theory') {

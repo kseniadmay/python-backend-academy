@@ -341,6 +341,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
 function buildZenTaskBreadcrumbsHTML(tObj) {
   const skId = String(tObj.skillId || '').trim();
   const sk = skId && PY_SKILLS_BY_ID ? PY_SKILLS_BY_ID[skId] : null;
+  /** @type {import('../types.d.ts').UnitObj | null} */
   let unit = null;
   if (skId && Array.isArray(ALL_UNITS_COMBINED)) {
     unit =

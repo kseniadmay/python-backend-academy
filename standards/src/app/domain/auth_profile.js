@@ -22,6 +22,7 @@ import { reconcileTechTheoryRevision } from './tech_interview_srs.js';
 import { invalidateInterviewSyncIndex } from './tech_interview_sync.js';
 import { ensureChunksLoaded, isChunkLoaded } from './track_loader.js';
 
+/** @type {Promise<Record<string, any> | null> | null} */
 export let _authProfileFetchPromise = null;
 
 function mergeProfileArrayById(arr, map) {
@@ -183,7 +184,7 @@ export async function handleAuthToggleAction() {
     } catch (_) {
       logRuntimeWarning('domain/auth_profile', _);
     }
-    runtimeCache.appliedPrivateProfileSig = null;
+    runtimeCache.appliedPrivateProfileSig = '';
     runtimeCache.authStatus.authenticated = false;
     runtimeCache.privateProfileData = null;
     if (runtimeCache.authStatus.site_lock_enabled) {
@@ -232,7 +233,7 @@ export async function loadAuthAndPrivateProfile(forceReload) {
     try {
       const meRes = await fetch('/api/v1/auth/me', { credentials: 'same-origin', cache: 'no-store' });
       if (!meRes.ok) {
-        runtimeCache.authStatus.checked = true;
+        if (runtimeCache.authStatus) runtimeCache.authStatus.checked = true;
         updateAuthButtonsUI();
         return runtimeCache.authStatus;
       }
@@ -326,7 +327,7 @@ export async function loadAuthAndPrivateProfile(forceReload) {
       updateAuthButtonsUI();
       return runtimeCache.authStatus;
     } catch (_) {
-      runtimeCache.authStatus.checked = true;
+      if (runtimeCache.authStatus) runtimeCache.authStatus.checked = true;
       updateAuthButtonsUI();
       return runtimeCache.authStatus;
     } finally {

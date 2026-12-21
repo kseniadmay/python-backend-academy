@@ -6,6 +6,11 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 
+/**
+ * @param {string} msg
+ * @param {string} [type]
+ * @param {{ text?: string, onClick?: () => void } | null} [action]
+ */
 export function showToast(msg, type = 'info', action = null) {
   try {
     const _isLightToast = isLightThemeActive();
@@ -75,7 +80,9 @@ export function showToast(msg, type = 'info', action = null) {
 function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   let originX = window.innerWidth / 2;
   let originY = window.innerHeight / 2;
+  /** @type {Element | null} */
   let anchorEl = null;
+  /** @type {{ clientX?: number, clientY?: number } | null} */
   let evt = null;
   if (anchorOrEvent && anchorOrEvent.target && anchorOrEvent.clientX !== undefined) {
     evt = anchorOrEvent;
@@ -262,17 +269,19 @@ export function launchFinaleConfetti() {
       canvas.style.zIndex = '99999';
       document.body.appendChild(canvas);
     }
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const ctx = canvas.getContext('2d');
+    const canvasEl = /** @type {HTMLCanvasElement} */ (canvas);
+    canvasEl.width = window.innerWidth;
+    canvasEl.height = window.innerHeight;
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
     const colors = isLightThemeActive()
       ? ['#d97706', '#f59e0b', '#7c3aed', '#6d28d9', '#be123c', '#0284c7']
       : ['#facc15', '#fef08a', '#10b981', '#34d399', '#ffffff', '#e11d48'];
     const pts = [];
     for (let i = 0; i < 75; i++) {
       pts.push({
-        x: canvas.width / 2 + (Math.random() - 0.5) * 180,
-        y: canvas.height * 0.45,
+        x: canvasEl.width / 2 + (Math.random() - 0.5) * 180,
+        y: canvasEl.height * 0.45,
         vx: (Math.random() - 0.5) * 10,
         vy: -Math.random() * 8 - 4,
         s: Math.random() * 5 + 3,
@@ -284,8 +293,9 @@ export function launchFinaleConfetti() {
     }
     const start = performance.now();
     function step(now) {
+      if (!ctx) return;
       const dt = now - start;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
       let alive = false;
       pts.forEach((p) => {
         p.x += p.vx;
@@ -307,7 +317,7 @@ export function launchFinaleConfetti() {
       if (alive && dt < 3500) {
         requestAnimationFrame(step);
       } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
       }
     }
     requestAnimationFrame(step);
@@ -429,8 +439,10 @@ export function handleFinaleClusterClick(isUnlocked) {
 }
 
 // ==================== ZEN SILK SERPENTINE CONTROLLERS ====================
+/** @type {Record<string, any> | null} */
 export let _currentSilkData = null;
 
+/** @param {Record<string, any> | null} nextVal */
 export function set__currentSilkData(nextVal) {
   _currentSilkData = nextVal;
   return _currentSilkData;

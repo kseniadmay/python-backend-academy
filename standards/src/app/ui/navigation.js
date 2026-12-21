@@ -517,7 +517,7 @@ export function renderNav() {
       // Update Streak in compact footer
       const streakNumEl = document.getElementById('streak-num-d');
       if (streakNumEl) {
-        streakNumEl.textContent = state.streak ? state.streak : 0;
+        streakNumEl.textContent = String(state.streak ? state.streak : 0);
       }
 
       // Cooldown pill SSOT (Плавная термодинамическая интерполяция каждого 1%)
@@ -527,10 +527,10 @@ export function renderNav() {
     runtimeCache.desktopSidebarNeedsSync = true;
     const streakNumEl = document.getElementById('streak-num-d');
     if (streakNumEl) {
-      streakNumEl.textContent = state.streak ? state.streak : 0;
+      streakNumEl.textContent = String(state.streak ? state.streak : 0);
     }
     updateThermodynamicPills();
-    if (!runtimeCache.desktopNavResizeBound && globalThis.window && globalThis.window?.addEventListener) {
+    if (!runtimeCache.desktopNavResizeBound && globalThis.window && 'addEventListener' in window) {
       runtimeCache.desktopNavResizeBound = true;
       window.addEventListener('resize', function () {
         if (window.innerWidth > 880 && runtimeCache.desktopSidebarNeedsSync) {
@@ -581,12 +581,12 @@ export function renderNav() {
         if (it.hasDueDot) {
           const iconWrap = el.querySelector('.tabbar__icon-wrap');
           const curDot = el.querySelector('.tabbar__due-dot');
-          if (hasDueMob && !curDot && iconWrap && globalThis.document && globalThis.document?.createElement) {
+          if (hasDueMob && !curDot && iconWrap && globalThis.document && 'createElement' in document) {
             const dot = document.createElement('span');
             dot.className = 'tabbar__due-dot';
             dot.title = 'Есть темы для повторения';
             iconWrap.appendChild(dot);
-          } else if (!hasDueMob && curDot && curDot?.remove) {
+          } else if (!hasDueMob && curDot) {
             curDot.remove();
           }
         }

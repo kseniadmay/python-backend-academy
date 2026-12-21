@@ -29,7 +29,7 @@ export function lessonStageSequence(l) {
 function initBaseLessonState(id) {
   if (!lessonState || lessonState.lessonId !== id) {
     const l = LESSONS[id];
-    set_lessonState({
+    const nextState = set_lessonState({
       lessonId: id,
       stage: 'theory',
       checkIdx: 0,
@@ -46,26 +46,26 @@ function initBaseLessonState(id) {
       taskOutput: '',
       taskMessage: '',
     });
-    if (l.practice2) {
-      lessonState.practice2Code = l.practice2.starter || '';
-      lessonState.practice2HintLevel = 0;
-      lessonState.practice2Status = null;
-      lessonState.practice2Output = '';
-      lessonState.practice2Message = '';
+    if (nextState && l.practice2) {
+      nextState.practice2Code = l.practice2.starter || '';
+      nextState.practice2HintLevel = 0;
+      nextState.practice2Status = null;
+      nextState.practice2Output = '';
+      nextState.practice2Message = '';
     }
-    if (l.task2) {
-      lessonState.task2Code = l.task2.starter || '';
-      lessonState.task2HintLevel = 0;
-      lessonState.task2Status = null;
-      lessonState.task2Output = '';
-      lessonState.task2Message = '';
+    if (nextState && l.task2) {
+      nextState.task2Code = l.task2.starter || '';
+      nextState.task2HintLevel = 0;
+      nextState.task2Status = null;
+      nextState.task2Output = '';
+      nextState.task2Message = '';
     }
-    if (l.debug) {
-      lessonState.debugCode = l.debug.starter || '';
-      lessonState.debugHintLevel = 0;
-      lessonState.debugStatus = null;
-      lessonState.debugOutput = '';
-      lessonState.debugMessage = '';
+    if (nextState && l.debug) {
+      nextState.debugCode = l.debug.starter || '';
+      nextState.debugHintLevel = 0;
+      nextState.debugStatus = null;
+      nextState.debugOutput = '';
+      nextState.debugMessage = '';
     }
   }
 }
@@ -78,7 +78,7 @@ export function markLessonComplete(id) {
 function evaluateCommandStage(stage) {
   if (!lessonState) return;
   const ta = document.getElementById('lesson-code');
-  const raw = ta ? ta.value : '';
+  const raw = ta && typeof ta.value === 'string' ? ta.value : '';
   lessonState[stage + 'Code'] = raw;
   const block = LESSONS[lessonState.lessonId][stage];
   const lines = raw
@@ -177,8 +177,8 @@ export function ensurePySkillState(sid) {
     const savedDone = typeof savedDeckInfo.sessionDone === 'boolean' ? savedDeckInfo.sessionDone : !!saved.sessionDone;
     set_pySkillViewState({
       sid: sk.id,
-      tab: ['theory', 'cards', 'code', 'exam'].includes(saved.tab) ? saved.tab : 'theory',
-      mobPracticeTab: saved.mobPracticeTab || 'spec',
+      tab: saved.tab && ['theory', 'cards', 'code', 'exam'].includes(saved.tab) ? saved.tab : 'theory',
+      mobPracticeTab: typeof saved.mobPracticeTab === 'string' ? saved.mobPracticeTab : 'spec',
       kId: firstK,
       stepIdx: typeof saved.stepIdx === 'number' ? saved.stepIdx : 0,
       chunkIdx: typeof saved.chunkIdx === 'number' ? saved.chunkIdx : 0,
@@ -284,7 +284,8 @@ export function saveLessonDraftState() {
 export function ensureLessonState(id) {
   const wasDifferent = !lessonState || lessonState.lessonId !== id;
   initBaseLessonState(id);
-  if (wasDifferent && lessonState && lessonState.lessonId === id) {
+  const ls = lessonState;
+  if (wasDifferent && ls && ls.lessonId === id) {
     ensureExtendedState();
     const saved = state.lessonDrafts && state.lessonDrafts[id];
     if (saved && typeof saved === 'object') {
@@ -292,20 +293,20 @@ export function ensureLessonState(id) {
         saved.stage &&
         ['theory', 'check', 'practice', 'task', 'practice2', 'task2', 'debug', 'done'].includes(saved.stage)
       ) {
-        lessonState.stage = saved.stage;
+        ls.stage = saved.stage;
       }
-      if (typeof saved.checkIdx === 'number') lessonState.checkIdx = saved.checkIdx;
-      if (Array.isArray(saved.checkAnswers)) lessonState.checkAnswers = saved.checkAnswers.slice();
-      if (typeof saved.checkRevealed === 'boolean') lessonState.checkRevealed = saved.checkRevealed;
+      if (typeof saved.checkIdx === 'number') ls.checkIdx = saved.checkIdx;
+      if (Array.isArray(saved.checkAnswers)) ls.checkAnswers = saved.checkAnswers.slice();
+      if (typeof saved.checkRevealed === 'boolean') ls.checkRevealed = saved.checkRevealed;
       ['practice', 'task', 'practice2', 'task2', 'debug'].forEach((st) => {
         if (typeof saved[st + 'Code'] === 'string' && saved[st + 'Code'].length > 0) {
-          lessonState[st + 'Code'] = saved[st + 'Code'];
+          ls[st + 'Code'] = saved[st + 'Code'];
         }
         if (typeof saved[st + 'HintLevel'] === 'number') {
-          lessonState[st + 'HintLevel'] = saved[st + 'HintLevel'];
+          ls[st + 'HintLevel'] = saved[st + 'HintLevel'];
         }
         if (saved[st + 'Status'] === 'pass') {
-          lessonState[st + 'Status'] = 'pass';
+          ls[st + 'Status'] = 'pass';
         }
       });
       set_lessonMicroState({
@@ -351,7 +352,7 @@ export function lessonHint(stage) {
     const ta = document.getElementById('lesson-code');
     if (ta) lessonState[stage + 'Code'] = ta.value;
     const max = LESSONS[lessonState.lessonId][stage].hints.length - 1;
-    lessonState[stage + 'HintLevel'] = Math.min(max, lessonState[stage + 'HintLevel'] + 1);
+    lessonState[stage + 'HintLevel'] = Math.min(max, (Number(lessonState[stage + 'HintLevel']) || 0) + 1);
     requestRender();
   }
   saveLessonDraftState();

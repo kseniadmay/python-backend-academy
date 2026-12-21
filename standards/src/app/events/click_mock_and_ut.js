@@ -110,13 +110,14 @@ export async function handleMockDrawerAndResetClick(e) {
     const tObj = IDE_TASKS_BY_ID[tid];
 
     if (tObj) {
-      mockInterviewState.codeDraft = tObj.initialCode;
+      const initCode = tObj.initialCode || '';
+      mockInterviewState.codeDraft = initCode;
 
-      saveIdeDraft(tid, tObj.initialCode);
+      saveIdeDraft(tid, initCode);
 
       const ed = document.getElementById('mock-code-editor');
 
-      if (ed) ed.value = tObj.initialCode;
+      if (ed) ed.value = initCode;
 
       mockInterviewState.hintLevel = 0;
 
@@ -490,7 +491,8 @@ export function handleUnitTestNavButtonsClick(e) {
     } else {
       unitTestState.finished = true;
 
-      const score = questions.filter((q, i) => unitTestState.answers[i] === q.correct).length;
+      const utAnswers = unitTestState.answers;
+      const score = questions.filter((q, i) => utAnswers[i] === q.correct).length;
 
       if (score / qLen >= 0.75) {
         awardXp(50);

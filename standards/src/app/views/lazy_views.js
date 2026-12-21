@@ -36,7 +36,8 @@ export function getLoadedViewBundle(bundleId) {
 export function ensureViewBundleLoaded(bundleId) {
   if (!bundleId || !BUNDLE_LOADERS[bundleId]) return Promise.resolve(true);
   if (_loadedBundles[bundleId]) return Promise.resolve(true);
-  if (_inFlightBundles[bundleId]) return _inFlightBundles[bundleId];
+  const existing = _inFlightBundles[bundleId];
+  if (existing !== undefined) return existing;
   const promise = BUNDLE_LOADERS[bundleId]()
     .then((mod) => {
       _loadedBundles[bundleId] = mod;

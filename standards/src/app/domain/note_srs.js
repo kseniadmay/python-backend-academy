@@ -12,6 +12,7 @@ import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue } from './srs_filt
 import { ALL_NOTES_COMBINED } from './tracks.js';
 import { awardXp } from './tracks_gamification.js';
 
+/** @param {string} noteId @param {string | number} modeOrSuccess @returns {number} */
 export function computeNoteThermodynamicDelta(noteId, modeOrSuccess) {
   if (modeOrSuccess === 'reset' || modeOrSuccess === 1) return 0;
 
@@ -32,6 +33,7 @@ export function computeNoteThermodynamicDelta(noteId, modeOrSuccess) {
   return Math.max(2, Math.round(rawDeg));
 }
 
+/** @param {string} noteId @returns {Record<string, any> | null} */
 export function getNoteSrsInfo(noteId) {
   ensureExtendedState();
 
@@ -131,6 +133,7 @@ export function getNoteSrsInfo(noteId) {
   };
 }
 
+/** @param {string} noteId @returns {void} */
 export function registerNoteInitialRead(noteId) {
   ensureExtendedState();
 
@@ -230,6 +233,7 @@ function resolveNoteReviewStepAndFeedback(noteId, modeOrSuccess, current, prevPe
   return { newStep, interval, isMastered };
 }
 
+/** @param {string} noteId @param {string | number | boolean} modeOrSuccess @param {Element | null} [anchorEl] */
 export function applyNoteReview(noteId, modeOrSuccess, anchorEl) {
   ensureExtendedState();
   if (!state.noteSrs) state.noteSrs = {};
@@ -280,6 +284,7 @@ export function applyNoteReview(noteId, modeOrSuccess, anchorEl) {
   saveState(state);
 }
 
+/** @returns {Record<string, any>} */
 export function getNoteSpacedRepetitionStats() {
   ensureExtendedState();
 
@@ -364,6 +369,7 @@ export function getNoteSpacedRepetitionStats() {
   return noteStatsRes;
 }
 
+/** @param {string} noteId @returns {string} */
 export function getNoteSrsBadgeHTML(noteId) {
   const info = getNoteSrsInfo(noteId);
 

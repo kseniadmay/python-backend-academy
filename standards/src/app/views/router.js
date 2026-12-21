@@ -205,16 +205,16 @@ function bindPathScrollControls(activeNode) {
     const viewMid = window.innerHeight / 2;
     let currentActiveChap = 1;
     railBtns.forEach((btn) => {
-      const startIdx = parseInt(btn.getAttribute('data-jump-chapter'), 10);
+      const startIdx = parseInt(btn.getAttribute('data-jump-chapter') || '', 10);
       const node = document.querySelector(`.hex-3d-node[data-node-idx="${startIdx}"]`);
       if (node && node.getBoundingClientRect().top <= viewMid + 150) {
-        currentActiveChap = parseInt(btn.getAttribute('data-chapter-num'), 10);
+        currentActiveChap = parseInt(btn.getAttribute('data-chapter-num') || '1', 10);
       }
     });
     railBtns.forEach((btn) => {
       btn.classList.toggle(
         'is-scroll-active',
-        parseInt(btn.getAttribute('data-chapter-num'), 10) === currentActiveChap
+        parseInt(btn.getAttribute('data-chapter-num') || '0', 10) === currentActiveChap
       );
     });
   };
@@ -396,11 +396,11 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
   }
 
   const snd1 = document.getElementById('streak-num-d');
-  if (snd1) snd1.textContent = state.streak;
+  if (snd1) snd1.textContent = String(state.streak);
   const snm1 = document.getElementById('streak-num-m');
-  if (snm1) snm1.textContent = state.streak;
+  if (snm1) snm1.textContent = String(state.streak);
   const sbStreakEl2 = document.getElementById('streak-num-sidebar');
-  if (sbStreakEl2) sbStreakEl2.textContent = state.streak;
+  if (sbStreakEl2) sbStreakEl2.textContent = String(state.streak);
   const swEl = document.getElementById('streak-word-d');
   if (swEl) swEl.textContent = pluralizeRu(state.streak, 'день', 'дня', 'дней') + ' подряд';
   const tpEl = document.getElementById('topbar-pomo-time');
@@ -415,12 +415,10 @@ export function render(renderOpts) {
   const skipTrackGate = Boolean(renderOpts && renderOpts.skipTrackGate);
   const preRoute = currentRoute();
   if (!skipTrackGate) {
-    const missingTracks = globalThis.fetch
-      ? resolveRequiredTracksForRoute(preRoute).filter((tid) => !isTrackLoaded(tid))
-      : [];
-    const missingChunks = globalThis.fetch
-      ? resolveRequiredChunksForRoute(preRoute).filter((cid) => !isChunkLoaded(cid))
-      : [];
+    const missingTracks =
+      'fetch' in globalThis ? resolveRequiredTracksForRoute(preRoute).filter((tid) => !isTrackLoaded(tid)) : [];
+    const missingChunks =
+      'fetch' in globalThis ? resolveRequiredChunksForRoute(preRoute).filter((cid) => !isChunkLoaded(cid)) : [];
     const missingViewBundles = resolveRequiredViewBundlesForRoute(preRoute).filter((bid) => !isViewBundleLoaded(bid));
     if (missingTracks.length > 0 || missingChunks.length > 0 || missingViewBundles.length > 0) {
       const seq = (Number(runtimeCache.trackRouteLoadSeq) || 0) + 1;

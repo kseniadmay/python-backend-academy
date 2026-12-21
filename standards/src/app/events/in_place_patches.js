@@ -165,6 +165,7 @@ export function patchSrsActiveCardInPlace(isDueStream) {
   if (!frontFace || !backFace) return false;
 
   let curCardKey = '';
+  /** @type {import('../types.d.ts').CardObj | null} */
   let curCard = null;
   let curIdx = 0;
   let total = 1;
@@ -174,7 +175,7 @@ export function patchSrsActiveCardInPlace(isDueStream) {
     const q = cardsHubState.dueQueue || [];
     const duePos = Math.min(cardsHubState.duePos || 0, Math.max(0, q.length - 1));
     const item = q[duePos];
-    if (!item) return false;
+    if (!item || !item.deckId) return false;
     const dObj = ALL_DECKS_COMBINED[item.deckId] || { cards: [] };
     curCard = (dObj.cards || [])[item.cardIdx];
     if (!curCard) return false;
@@ -441,7 +442,7 @@ export function patchPySkillTheoryStepInPlace() {
     srStep.textContent = `Шаг ${stepIdx + 1}/${steps.length}`;
   }
 
-  if (globalThis.window?.scrollY > 80 && globalThis.window?.scrollTo) {
+  if (globalThis.window?.scrollY > 80 && 'scrollTo' in window) {
     window.scrollTo(0, 0);
   }
   return true;
@@ -484,7 +485,7 @@ export function followNoteChunkScroll(el) {
       }
     }
   };
-  if (globalThis.requestAnimationFrame) {
+  if ('requestAnimationFrame' in globalThis) {
     requestAnimationFrame(runScroll);
   } else {
     setTimeout(runScroll, 16);
@@ -535,7 +536,13 @@ export function advancePracticeHubNextTask() {
     if (practiceHubState.statusFilter === 'unsolved' && solvedMap[t.id] === 'solved') return false;
     if (practiceHubState.search) {
       const q = practiceHubState.search.toLowerCase();
-      if (!String(t.id).includes(q) && !t.title.toLowerCase().includes(q) && !t.topic.toLowerCase().includes(q))
+      if (
+        !String(t.id).includes(q) &&
+        !t.title.toLowerCase().includes(q) &&
+        !String(t.topic || '')
+          .toLowerCase()
+          .includes(q)
+      )
         return false;
     }
     return true;

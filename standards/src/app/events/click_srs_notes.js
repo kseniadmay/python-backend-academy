@@ -183,7 +183,7 @@ export function handleSrsNoteChunkMoreClick(e) {
 
     const feedContainer = document.getElementById('srs-note-feed') || document.getElementById('srs-note-text');
     if (feedContainer && nextCIdx < chunks.length) {
-      const decorateFn = decorateCodeBlocksWithRunBtn ? decorateCodeBlocksWithRunBtn : (h) => h;
+      const decorateFn = decorateCodeBlocksWithRunBtn;
 
       // Снимаем класс анимации со старых квантов (сохраняя их на экране без роллбэков)
       feedContainer.querySelectorAll('.feed-chunk-new').forEach(function (el) {
@@ -277,7 +277,7 @@ export function handleSrsNoteChunkPrevClick(e) {
     if (cardsHubState.noteCompleted) {
       cardsHubState.noteCompleted = false;
     } else if (Number(cardsHubState.noteChunkIdx) > 0) {
-      cardsHubState.noteChunkIdx -= 1;
+      cardsHubState.noteChunkIdx = Number(cardsHubState.noteChunkIdx) - 1;
     } else {
       const forcedId =
         cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]

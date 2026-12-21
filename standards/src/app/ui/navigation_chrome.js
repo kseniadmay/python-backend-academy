@@ -225,7 +225,7 @@ export function mountAmbientChromeAndSidebarShell() {
     // Clean Unified HUD: update streak & attach pop animation
     const streakNumSidebar = document.getElementById('streak-num-sidebar');
     if (streakNumSidebar) {
-      streakNumSidebar.textContent = state.streak ? state.streak : 0;
+      streakNumSidebar.textContent = String(state.streak ? state.streak : 0);
     }
     const streakCell = document.getElementById('sidebar-streak-cell');
     if (streakCell && !streakCell.__popBound) {

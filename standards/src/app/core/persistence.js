@@ -65,8 +65,10 @@ export function performFullProgressSave(options) {
 
 export let _wnCacheRaw = '';
 
+/** @type {Record<string, any> | null} */
 export let _wnCacheVal = null;
 
+/** @type {{ r1: string | null, r2: string | null, wn: string | null, ct: string | null, out: Record<string, string> | null }} */
 export let _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
 
 export function readWindowNameBackup() {
@@ -129,9 +131,9 @@ export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap) {
     if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
     const curDrafts = ideDraftsMap || safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     const req = indexedDB.open('AcademyProgressDB', 1);
-    req.onupgradeneeded = function (ev) {
+    req.onupgradeneeded = function () {
       try {
-        const db = ev.target.result;
+        const db = req.result;
         if (!db.objectStoreNames.contains('snapshots')) {
           db.createObjectStore('snapshots');
         }
@@ -139,9 +141,9 @@ export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap) {
         logRuntimeWarning('core/persistence', err);
       }
     };
-    req.onsuccess = function (ev) {
+    req.onsuccess = function () {
       try {
-        const db = ev.target.result;
+        const db = req.result;
         const tx = db.transaction('snapshots', 'readwrite');
         const store = tx.objectStore('snapshots');
         store.put(
@@ -166,9 +168,9 @@ export function restoreFromIndexedDBIfNeeded() {
   try {
     if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
     const req = indexedDB.open('AcademyProgressDB', 1);
-    req.onupgradeneeded = function (ev) {
+    req.onupgradeneeded = function () {
       try {
-        const db = ev.target.result;
+        const db = req.result;
         if (!db.objectStoreNames.contains('snapshots')) {
           db.createObjectStore('snapshots');
         }
@@ -176,9 +178,9 @@ export function restoreFromIndexedDBIfNeeded() {
         logRuntimeWarning('core/persistence', err);
       }
     };
-    req.onsuccess = function (ev) {
+    req.onsuccess = function () {
       try {
-        const db = ev.target.result;
+        const db = req.result;
         if (!db.objectStoreNames.contains('snapshots')) return;
         const tx = db.transaction('snapshots', 'readonly');
         const getReq = tx.objectStore('snapshots').get('latest');

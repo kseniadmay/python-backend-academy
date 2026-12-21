@@ -53,6 +53,7 @@ import { render } from '../views/router.js';
 import { handleGlobalKeydown } from './keyboard_shortcuts.js';
 
 function handleTechCardsKeydown(e) {
+  if (!techInterviewState) return false;
   const tag = (e.target?.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return false;
   if (e.code === 'Space') {
@@ -157,8 +158,10 @@ function handleScreeningAndSearchKeydown(e) {
     e.preventDefault();
     const curMode = activeModeTab.getAttribute('data-screening-mode') || 'hr';
     const nextMode = e.key === 'Home' ? 'hr' : e.key === 'End' ? 'tech' : curMode === 'hr' ? 'tech' : 'hr';
-    techInterviewState.activeMode = nextMode;
-    saveTechInterviewState(techInterviewState);
+    if (techInterviewState) {
+      techInterviewState.activeMode = nextMode;
+      saveTechInterviewState(techInterviewState);
+    }
     render();
     document.getElementById(nextMode === 'tech' ? 'tab-mode-tech' : 'tab-mode-hr')?.focus?.();
     return;
@@ -334,7 +337,8 @@ function handleDocumentInput(e) {
     const inp = document.getElementById(id);
     if (inp) {
       inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
+      const valLen = (inp.value || '').length;
+      inp.setSelectionRange?.(valLen, valLen);
     }
     return;
   }
@@ -419,10 +423,10 @@ function runUnifiedInitialBoot() {
       runtimeCache.isInitialBootRender = false;
     }
     const scheduleReveal = () => {
-      if (globalThis.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(revealApp));
+      if ('requestAnimationFrame' in globalThis) requestAnimationFrame(() => requestAnimationFrame(revealApp));
       else revealApp();
     };
-    if (document.fonts?.ready?.then) {
+    if (document.fonts && document.fonts.ready) {
       Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 180))]).then(scheduleReveal, scheduleReveal);
     } else {
       scheduleReveal();
@@ -431,9 +435,8 @@ function runUnifiedInitialBoot() {
   };
 
   const bootRoute = currentRoute();
-  const missingBootTracks = globalThis.fetch
-    ? resolveRequiredTracksForRoute(bootRoute).filter((tid) => !isTrackLoaded(tid))
-    : [];
+  const missingBootTracks =
+    'fetch' in globalThis ? resolveRequiredTracksForRoute(bootRoute).filter((tid) => !isTrackLoaded(tid)) : [];
   const tracksPromise = missingBootTracks.length > 0 ? ensureTracksLoaded(missingBootTracks) : Promise.resolve(true);
 
   if (!runtimeCache.ideTasksReady || missingBootTracks.length > 0) {
@@ -514,7 +517,7 @@ export function bindGlobalKeyboardAndInputEvents() {
     (e) => {
       if (e.target?.id && e.target.classList?.contains('code-editor')) {
         const gut = document.getElementById(`${e.target.id}-gutter`);
-        if (gut) gut.scrollTop = e.target.scrollTop;
+        if (gut) gut.scrollTop = e.target.scrollTop || 0;
       }
     },
     true
@@ -523,7 +526,7 @@ export function bindGlobalKeyboardAndInputEvents() {
   document.addEventListener('keydown', (e) => {
     if (
       e.key === 'Enter' &&
-      !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) &&
+      !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '') &&
       !document.activeElement?.isContentEditable
     ) {
       const heroBtn =

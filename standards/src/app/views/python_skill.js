@@ -293,13 +293,13 @@ function syncPySkillCardSession(sk, activeF, cards) {
   pySkillViewState.sessionRepeats =
     typeof savedDeckInfo.sessionRepeats === 'number'
       ? savedDeckInfo.sessionRepeats
-      : saved.fId === activeF && saved.sessionRepeats
+      : saved.fId === activeF && typeof saved.sessionRepeats === 'number'
         ? saved.sessionRepeats
         : pySkillViewState.sessionRepeats || 0;
   pySkillViewState.sessionLearned =
     typeof savedDeckInfo.sessionLearned === 'number'
       ? savedDeckInfo.sessionLearned
-      : saved.fId === activeF && saved.sessionLearned
+      : saved.fId === activeF && typeof saved.sessionLearned === 'number'
         ? saved.sessionLearned
         : pySkillViewState.sessionLearned || 0;
   pySkillViewState.sessionDone = !!isDone;

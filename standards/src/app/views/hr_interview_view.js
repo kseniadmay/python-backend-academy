@@ -411,9 +411,10 @@ export function renderHrNotesTabHTML() {
   const hasMoreSections = curSecIdx + 1 < noteSections.length;
   const curStage = HR_SCREENING_PATH.find((st) => Array.isArray(st.noteIds) && st.noteIds.includes(curNote.id)) || null;
 
+  const readNoteSections = state.hrReadNoteSections || {};
   const beadsHTML = buildMockBeadsBarHTML(
     noteSections.map((secObj, secIdx) => ({
-      isDone: isCurRead || Boolean(state.hrReadNoteSections[`${curNote.id}:${secIdx}`]),
+      isDone: isCurRead || Boolean(readNoteSections[`${curNote.id}:${secIdx}`]),
       title: `${secIdx + 1}. ${
         String((secObj && secObj.title) || curNote.title || 'Раздел ' + (secIdx + 1))
           .replace(/^К-\d+\s*[:·•-]\s*/i, '')
@@ -439,7 +440,7 @@ export function renderHrNotesTabHTML() {
     items: noteSections,
     currentIdx: curSecIdx,
     jumpAttr: 'data-hr-note-next-section',
-    isDoneAt: (i) => Boolean(isCurRead || state.hrReadNoteSections[`${curNote.id}:${i}`] || i < curSecIdx),
+    isDoneAt: (i) => Boolean(isCurRead || readNoteSections[`${curNote.id}:${i}`] || i < curSecIdx),
   });
 
   const isLightHr = isLightThemeActive();

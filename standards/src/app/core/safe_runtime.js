@@ -15,7 +15,7 @@ let lastBannerAt = 0;
  * @param {unknown} err
  */
 export function logRuntimeWarning(scope, err) {
-  if (globalThis.console && globalThis.console?.warn) {
+  if (globalThis.console && 'warn' in globalThis.console) {
     console.warn(`[Academy:${scope}]`, err);
   }
 }
@@ -96,7 +96,7 @@ export function safeJsonParse(raw, fallback) {
  */
 export function safeVibrate(pattern) {
   try {
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       navigator.vibrate(pattern);
     }
   } catch (err) {

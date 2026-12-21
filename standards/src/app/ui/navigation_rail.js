@@ -28,13 +28,16 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
     (echChapters && echChapters[0]) || { num: 1, chapterNum: 1, title: 'Python Core', units: echUnits };
   const chapUnits = (curChap && curChap.units) || echUnits || [];
 
+  /** @type {import('../types.d.ts').UnitObj | null} */
   let activeUnit = null;
   if (state && state.railFocusedUnitId) {
     activeUnit =
-      chapUnits.find((u) => u.id === state.railFocusedUnitId) || echUnits.find((u) => u.id === state.railFocusedUnitId);
+      chapUnits.find((u) => u.id === state.railFocusedUnitId) ||
+      echUnits.find((u) => u.id === state.railFocusedUnitId) ||
+      null;
   }
-  if (!activeUnit) activeUnit = chapUnits.find((u) => !isUnitCompleted(u)) || chapUnits[0];
-  let activeIdx = chapUnits.indexOf(activeUnit);
+  if (!activeUnit) activeUnit = chapUnits.find((u) => !isUnitCompleted(u)) || chapUnits[0] || null;
+  let activeIdx = activeUnit ? chapUnits.indexOf(activeUnit) : 0;
   if (activeIdx < 0) activeIdx = 0;
 
   const isCompleted = activeUnit ? isUnitCompleted(activeUnit) : false;
@@ -212,7 +215,10 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
 
   const userStreak = (state && state.streak) || 1;
   const userXp = (state && state.dailyXp) || (state && state.xp) || 35;
-  const cleanChapTitle = (ctx.curChap.title || 'Python Core').replace(/^(?:Глава|Гл\.)\s*\d+\s*[:·-]?\s*/i, '');
+  const cleanChapTitle = ((ctx.curChap && ctx.curChap.title) || 'Python Core').replace(
+    /^(?:Глава|Гл\.)\s*\d+\s*[:·-]?\s*/i,
+    ''
+  );
   const isLight = isLightThemeActive();
 
   return `

@@ -79,7 +79,7 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
     }
   }
 
-  const decorateFn = decorateCodeBlocksWithRunBtn ? decorateCodeBlocksWithRunBtn : (h) => h;
+  const decorateFn = decorateCodeBlocksWithRunBtn;
   const focusStepIdx = Math.max(0, Math.min(steps.length - 1, pick.stepIdx || 0));
   const focusedStepHtml = formatWholeStepHtml(steps[focusStepIdx], decorateFn);
   const fullStepsHtml =
@@ -338,7 +338,7 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
 export function openIdeNoteModal(noteId, taskId) {
   const noteObj = ALL_NOTES_COMBINED[noteId] || null;
   if (!noteObj) return;
-  if (noteObj._stub && globalThis.fetch) {
+  if (noteObj._stub && 'fetch' in globalThis) {
     const tid = resolveTrackIdForNote(noteId);
     if (tid) {
       ensureTrackLoaded(tid).then((ok) => {
@@ -355,6 +355,7 @@ export function openIdeNoteModal(noteId, taskId) {
     else if (practiceHubState) practiceHubState.usedHelp = true;
   }
 
+  /** @type {import('../types.d.ts').IdeTaskObj | null} */
   let tObj = null;
   if (taskId) {
     tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;

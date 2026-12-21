@@ -259,7 +259,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
     const box = document.getElementById('handover-md-box');
 
     if (box && navigator.clipboard) {
-      navigator.clipboard.writeText(box.value);
+      navigator.clipboard.writeText(box.value || '');
     }
 
     e.target.closest('[data-copy-handover]').textContent = '✓ Скопировано в буфер обмена!';

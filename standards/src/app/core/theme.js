@@ -89,7 +89,7 @@ export function toggleTheme() {
       }
     }, 360);
   };
-  if (globalThis.document?.startViewTransition) {
+  if (globalThis.document && 'startViewTransition' in document && document.startViewTransition) {
     try {
       document.startViewTransition(runToggle);
       return;
@@ -111,7 +111,9 @@ export function applyInitialThemeAndHotkeys() {
 }
 
 export function bindDesktopProgressResetButton() {
-  document.getElementById('reset-btn-d').addEventListener('click', function () {
+  const resetBtn = document.getElementById('reset-btn-d');
+  if (!resetBtn) return;
+  resetBtn.addEventListener('click', function () {
     if (
       confirm(
         'Сбросить текущий прогресс? Автоматическая резервная копия будет сохранена (её можно восстановить в окне «Бэкап»).'
@@ -145,8 +147,9 @@ export function bindDesktopProgressResetButton() {
       } catch (e) {
         logRuntimeWarning('core/theme', e);
       }
-      set_state({ streak: 0, lastVisit: null, mastered: [], theme: state.theme, completedLessons: [] });
-      ensureExtendedState();
+      set_state(
+        ensureExtendedState({ streak: 0, lastVisit: null, mastered: [], theme: state.theme, completedLessons: [] })
+      );
       bumpStreak();
       runtimeCache.isResettingProgress = false;
       requestRender();

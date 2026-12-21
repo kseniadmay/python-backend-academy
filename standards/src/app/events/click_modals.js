@@ -100,29 +100,31 @@ export function initDashboardTrackFilterDefault() {
 
 export function bindDashboardAccordionAndModals() {
   document.addEventListener('click', (e) => {
-    const collapseBtn = e.target.closest('[data-collapse-dash-accordion]');
+    const tgt = e.target;
+    if (!tgt || !tgt.closest) return;
+    const collapseBtn = tgt.closest('[data-collapse-dash-accordion]');
     if (collapseBtn) {
       e.preventDefault();
       e.stopPropagation();
       toggleDashAccordion(false, collapseBtn);
       return;
     }
-    const summary = e.target.closest('.dash-accordion-summary');
+    const summary = tgt.closest('.dash-accordion-summary');
     if (summary) {
       e.preventDefault();
       e.stopPropagation();
       toggleDashAccordion(null, summary);
       return;
     }
-    if (e.target.closest('[data-open-mobile-drawer]')) {
+    if (tgt.closest('[data-open-mobile-drawer]')) {
       openMobileDrawer();
       return;
     }
-    if (e.target.closest('.streak-pill, .sidebar-streak-badge')) {
+    if (tgt.closest('.streak-pill, .sidebar-streak-badge')) {
       openStreakModal();
       return;
     }
-    const searchBtn = e.target.closest('#sidebar-quick-search-btn, #drawer-quick-search-btn, [data-open-quick-search]');
+    const searchBtn = tgt.closest('#sidebar-quick-search-btn, #drawer-quick-search-btn, [data-open-quick-search]');
     if (searchBtn) {
       e.preventDefault();
       openQuickSearchModal();

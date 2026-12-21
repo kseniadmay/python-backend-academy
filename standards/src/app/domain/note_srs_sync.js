@@ -29,6 +29,7 @@ export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, force
   const noteId = (curItem && curItem.noteId) || forcedId || '';
 
   let remCtx = {
+    /** @type {number[]} */
     focusSteps: [],
     errorRatio: 0,
     deckSize: 0,
@@ -115,7 +116,8 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
       entry.penaltyLevel = 0;
       entry.focusSteps = [];
       const fallbackDue = addDaysToDateKey(today, Math.max(1, Number(entry.interval) || NOTE_SRS_SCHEDULE[0]));
-      entry.dueDate = entry.prevDueDate && entry.prevDueDate > today ? entry.prevDueDate : fallbackDue;
+      const prevDue = typeof entry.prevDueDate === 'string' ? entry.prevDueDate : '';
+      entry.dueDate = prevDue && prevDue > today ? prevDue : fallbackDue;
       delete entry.prevDueDate;
     } else if (buildNoteRemediationContext) {
       const remAfterHeal = buildNoteRemediationContext(noteId, ALL_NOTES_COMBINED[noteId]);
@@ -317,7 +319,8 @@ export function healNoteSrsFromTaskSuccess(taskId, opts) {
     entry.penaltyLevel = 0;
     entry.focusSteps = [];
     const fallbackDue = addDaysToDateKey(today, Math.max(1, Number(entry.interval) || NOTE_SRS_SCHEDULE[0]));
-    entry.dueDate = entry.prevDueDate && entry.prevDueDate > today ? entry.prevDueDate : fallbackDue;
+    const prevDue = typeof entry.prevDueDate === 'string' ? entry.prevDueDate : '';
+    entry.dueDate = prevDue && prevDue > today ? prevDue : fallbackDue;
     delete entry.prevDueDate;
   } else if (ALL_NOTES_COMBINED[noteId]) {
     const remAfterTaskHeal = buildNoteRemediationContext(noteId, ALL_NOTES_COMBINED[noteId]);
@@ -339,7 +342,7 @@ export function scrollSrsNoteToTop() {
     }
   };
   doScroll();
-  if (globalThis.requestAnimationFrame) requestAnimationFrame(doScroll);
+  if ('requestAnimationFrame' in globalThis) requestAnimationFrame(doScroll);
 }
 
 export function advanceToNextSrsNote() {

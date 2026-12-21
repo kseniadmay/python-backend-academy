@@ -395,14 +395,14 @@ export function openSettingsModal() {
   const cutoffSlider = modal.querySelector('#settings-cutoff-slider');
   if (cutoffSlider) {
     cutoffSlider.addEventListener('input', (e) => {
-      const h = parseInt(e.target.value, 10);
+      const h = parseInt((e.target && e.target.value) || '', 10);
       if (!isNaN(h)) {
         setDayCutoffHour(h);
         updateCutoffInSettingsModal(h, false);
       }
     });
     cutoffSlider.addEventListener('change', (e) => {
-      const h = parseInt(e.target.value, 10);
+      const h = parseInt((e.target && e.target.value) || '', 10);
       if (!isNaN(h)) {
         showTactileToast('✓ Окончание суток: ' + String(h).padStart(2, '0') + ':00');
         playSound('click');
@@ -425,11 +425,11 @@ export function updateCutoffInSettingsModal(h, updateSlider) {
   if (desc) desc.textContent = getCutoffDescription(hour);
 
   const slider = document.getElementById('settings-cutoff-slider');
-  if (slider && updateSlider !== false) slider.value = hour;
+  if (slider && updateSlider !== false) slider.value = String(hour);
 
   // Update preset chips
   document.querySelectorAll('[data-set-cutoff]').forEach((btn) => {
-    const btnH = parseInt(btn.getAttribute('data-set-cutoff'), 10);
+    const btnH = parseInt(btn.getAttribute('data-set-cutoff') || '', 10);
     if (btnH === hour) {
       btn.classList.add('active');
       btn.style.borderColor = '#f59e0b';

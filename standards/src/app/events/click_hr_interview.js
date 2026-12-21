@@ -97,7 +97,7 @@ export function handleHrNoteStepSwitchClick(e) {
     const ed = document.getElementById('hr-task-editor');
     if (ed && mockInterviewState.hrTaskId) {
       mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
-      mockInterviewState.hrTaskDrafts[mockInterviewState.hrTaskId] = ed.value;
+      mockInterviewState.hrTaskDrafts[mockInterviewState.hrTaskId] = ed.value || '';
     }
     mockInterviewState.hrTaskId = hrTaskSel.getAttribute('data-hr-task-select');
     mockInterviewState.hrTaskRunStatus = null;
@@ -231,8 +231,8 @@ export function handleHrInlineEventEditorClick(e) {
     const dtEl = document.getElementById('hr-inline-datetime');
     const events = ensureScheduledEventsState();
     const ev = events.find((x) => x.active && !x.completed) || events[0];
-    if (compEl && compEl.value.trim()) ev.company = compEl.value.trim();
-    if (titleEl && titleEl.value.trim()) ev.title = titleEl.value.trim();
+    if (compEl && compEl.value && compEl.value.trim()) ev.company = compEl.value.trim();
+    if (titleEl && titleEl.value && titleEl.value.trim()) ev.title = titleEl.value.trim();
     if (typeEl && typeEl.value) ev.type = typeEl.value;
     if (dtEl && dtEl.value) {
       const parsed = new Date(dtEl.value).getTime();

@@ -38,13 +38,14 @@ export async function handlePracticeHintAndResetClick(e) {
     const tObj = IDE_TASKS_BY_ID[tid];
 
     if (tObj) {
-      practiceHubState.codeDraft = tObj.initialCode;
+      const initCode = tObj.initialCode || '';
+      practiceHubState.codeDraft = initCode;
 
-      saveIdeDraft(tid, tObj.initialCode);
+      saveIdeDraft(tid, initCode);
 
       const ed = document.getElementById('prac-code-editor');
 
-      if (ed) ed.value = tObj.initialCode;
+      if (ed) ed.value = initCode;
 
       practiceHubState.hintLevel = 0;
 
@@ -194,7 +195,13 @@ export function handlePracticeStepSelectClick(e) {
       if (practiceHubState.search) {
         const q = practiceHubState.search.toLowerCase();
 
-        if (!String(t.id).includes(q) && !t.title.toLowerCase().includes(q) && !t.topic.toLowerCase().includes(q))
+        if (
+          !String(t.id).includes(q) &&
+          !t.title.toLowerCase().includes(q) &&
+          !String(t.topic || '')
+            .toLowerCase()
+            .includes(q)
+        )
           return false;
       }
 
@@ -316,7 +323,7 @@ export function handleGateTrackSelectClick(e) {
 
     const chapTitle = gateBtn.getAttribute('data-gate-chap-title') || '';
 
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       try {
         navigator.vibrate(10);
       } catch (v) {
@@ -384,7 +391,7 @@ export function handleDirectUnitOpenClick(e) {
     const u = ALL_UNITS_COMBINED.find((x) => x.id === uid);
 
     if (u) {
-      if (globalThis.navigator?.vibrate) {
+      if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(15);
         } catch (vErr) {
@@ -422,7 +429,7 @@ export function handleDirectUnitOpenClick(e) {
 
       menu.style.display = isOpen ? 'none' : 'block';
 
-      if (!isOpen && globalThis.navigator?.vibrate) {
+      if (!isOpen && globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(8);
         } catch (v) {

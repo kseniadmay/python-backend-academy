@@ -6,24 +6,47 @@
 
 import { logRuntimeWarning } from './safe_runtime.js';
 
+/** @type {(() => import('../types.d.ts').AcademyState) | null} */
 let _stateGetter = null;
+/** @type {(() => unknown) | null} */
 let _renderer = null;
+/** @type {(() => unknown) | null} */
 let _navRenderer = null;
+/** @type {((amount: number, opts?: Record<string, unknown>) => unknown) | null} */
 let _awardXpHandler = null;
+/**
+ * @type {{
+ *   showToast: ((msg: string, durationMs?: number) => unknown) | null,
+ *   showTactileToast: ((msg: string, durationMs?: number) => unknown) | null,
+ *   triggerSparksBurst: ((x: number, y: number, count?: number) => unknown) | null,
+ * }}
+ */
 const _toastHandlers = {
   showToast: null,
   showTactileToast: null,
   triggerSparksBurst: null,
 };
+/** @type {(() => import('../types.d.ts').TechInterviewState | null) | null} */
 let _techInterviewStateGetter = null;
+/** @type {((tasks: import('../types.d.ts').IdeTaskObj[], tasksById: Record<number, import('../types.d.ts').IdeTaskObj>) => unknown) | null} */
 let _ideTasksLoadedHook = null;
+/**
+ * @type {{
+ *   scheduleProgressSync: (() => unknown) | null,
+ *   applyProgressSyncUiUpdate: (() => unknown) | null,
+ * }}
+ */
 const _progressSyncHooks = {
   scheduleProgressSync: null,
   applyProgressSyncUiUpdate: null,
 };
+/** @type {(() => unknown) | null} */
 let _authUiUpdater = null;
+/** @type {(() => Promise<boolean> | boolean) | null} */
 let _pyRuntimeChunkLoader = null;
+/** @type {Array<() => void>} */
 const _beforeSaveHooks = [];
+/** @type {Array<(bundleId: string) => unknown>} */
 const _routeBundleLoadedHooks = [];
 
 export function currentRoute() {
@@ -80,7 +103,7 @@ export function runSilentUiRerender() {
   }
   try {
     _renderer();
-    if (prevScrollY > 0 && globalThis.window && globalThis.window?.scrollTo) {
+    if (prevScrollY > 0 && globalThis.window && 'scrollTo' in window) {
       window.scrollTo({ top: prevScrollY, behavior: 'instant' });
     }
   } finally {
@@ -91,7 +114,7 @@ export function runSilentUiRerender() {
         logRuntimeWarning('core/app_bus', e);
       }
     };
-    if (globalThis.requestAnimationFrame) {
+    if ('requestAnimationFrame' in globalThis) {
       requestAnimationFrame(() => requestAnimationFrame(clearSilent));
     } else {
       setTimeout(clearSilent, 60);

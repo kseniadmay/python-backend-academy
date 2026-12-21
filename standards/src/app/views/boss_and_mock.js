@@ -291,7 +291,7 @@ export function viewMockInterview() {
     curTab === 'star' ||
     (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
   const tiSubView =
-    tiActive && ['lesson', 'cards', 'tasks', 'srs'].includes(techInterviewState.subView)
+    tiActive && techInterviewState && ['lesson', 'cards', 'tasks', 'srs'].includes(techInterviewState.subView)
       ? techInterviewState.subView
       : 'path';
   const isCanvasRouteMock =

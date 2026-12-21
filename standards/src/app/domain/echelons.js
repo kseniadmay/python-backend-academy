@@ -370,8 +370,10 @@ export function getEchelonUnitsAndChapters(echelonTier, allUnits) {
     { num: 7, title: 'Инфраструктура и DevOps', track: 'infra', shortTitle: 'Инфраструктура и DevOps' },
   ];
 
+  /** @type {Array<{ startIdx: number, segId: string, num: number, chapterNum: number, displayNum?: number, title: string, shortTitle: string, track: string, unitsCount: number, units: import('../types.d.ts').UnitObj[] }>} */
   const chapters = [];
 
+  /** @type {{ startIdx: number, segId: string, num: number, chapterNum: number, displayNum?: number, title: string, shortTitle: string, track: string, unitsCount: number, units: import('../types.d.ts').UnitObj[] } | null} */
   let currentChapter = null;
 
   units.forEach((u, idx) => {

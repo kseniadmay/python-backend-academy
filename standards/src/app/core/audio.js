@@ -80,14 +80,16 @@ export const SoundFx = {
       logRuntimeWarning('core/audio', e);
     }
   },
+  /** @type {AudioContext | null} */
   _ctx: null,
+  /** @returns {AudioContext | null} */
   _getCtx: function () {
     if (!state || !state.soundEnabled) return null;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       if (!this._ctx) this._ctx = new Ctx();
-      if (this._ctx.state === 'suspended' && this._ctx?.resume) this._ctx.resume();
+      if (this._ctx.state === 'suspended' && 'resume' in this._ctx) this._ctx.resume();
       return this._ctx;
     } catch (_e) {
       return null;
@@ -369,7 +371,7 @@ export function togglePomodoro(mins) {
         pomoState.secondsLeft--;
         syncPomoDisplays();
       } else {
-        clearInterval(pomoState.intervalId);
+        if (pomoState.intervalId !== null) clearInterval(pomoState.intervalId);
         pomoState.intervalId = null;
         pomoState.running = false;
         playSound('timerComplete');
@@ -444,6 +446,7 @@ export const theoryAudioPlayer = {
   isPaused: false,
   rate: 1.0,
   currentText: '',
+  /** @type {SpeechSynthesisUtterance | null} */
   utterance: null,
   normalizePythonTerms(text) {
     if (!text) return '';

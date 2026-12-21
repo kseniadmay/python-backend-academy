@@ -362,7 +362,9 @@ def _check_js_logic_ratchet():
     _max_file_name = ""
     _v0_legacy = 0
     _machine_names = 0
+    _ts_suppress = 0
     _pat_dup_cls = _re.compile(r'<[a-zA-Z0-9_-]+[^>]*\bclass="[^"]*"[^>]*\bclass="[^"]*"')
+    _pat_ts_suppress = _re.compile(r"@ts-(?:ignore|expect-error|nocheck)\b")
     _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
     _pat_tu = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*!==\s*['\"]undefined['\"]")
     _pat_win = _re.compile(r"\bwindow\.[A-Za-z_$][A-Za-z0-9_$]*\s*=(?!=)")
@@ -527,6 +529,7 @@ def _check_js_logic_ratchet():
         _dyn_style += len(_pat_dstyle.findall(_t))
         _v0_legacy += len(_pat_v0_legacy.findall(_no_cmt))
         _machine_names += len(_pat_machine_name.findall(_no_cmt))
+        _ts_suppress += len(_pat_ts_suppress.findall(_t))
         _file_loc = len(_t.splitlines())
         if _file_loc > _max_file_loc:
             _max_file_loc, _max_file_name = _file_loc, _rel
@@ -699,6 +702,7 @@ def _check_js_logic_ratchet():
     assert _max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)"
     assert _v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)"
     assert _machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)"
+    assert _ts_suppress == 0, f"JS TS ratchet: @ts-ignore/@ts-expect-error/@ts-nocheck = {_ts_suppress} (max 0)"
     assert _layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)"
     assert _dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)"
     assert _broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)"
@@ -712,7 +716,7 @@ def _check_js_logic_ratchet():
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
         f"dag_cycles={_dag_cycles}/0, layer_violations={_layer_violations}/0, "
         f"max_fn_loc={_max_fn_loc}/150, max_file_loc={_max_file_loc}/700, "
-        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, "
+        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, "
         f"win={_window_assigns}/15, var={_var_decls}/0, "
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
         f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, dyn_style={_dyn_style}/29, "

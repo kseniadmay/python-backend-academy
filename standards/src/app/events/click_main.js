@@ -168,7 +168,9 @@ const CLICK_HANDLERS = [
   handlePracticeReviewRunAndNextClick,
 ];
 
+/** @type {Array<(e: MouseEvent) => boolean | Promise<boolean>> | null} */
 let _lazyInterviewHandlers = null;
+/** @type {Promise<Array<(e: MouseEvent) => boolean | Promise<boolean>>> | null} */
 let _lazyInterviewHandlersPromise = null;
 
 export function preloadLazyInterviewClickHandlersSync(handlers) {

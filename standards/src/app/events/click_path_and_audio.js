@@ -131,7 +131,7 @@ export function handlePathJumpBeaconClick(e) {
   }
 
   if (e.target.closest('#path-jump-btn-legacy')) {
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       try {
         navigator.vibrate(12);
       } catch (vErr) {
@@ -277,7 +277,7 @@ export function handleTheoryAudioControlsClick(e) {
     document.querySelectorAll('#settings-modal [data-set-practice-limit]').forEach((b) => {
       b.classList.toggle(
         'active',
-        parseInt(b.getAttribute('data-set-practice-limit'), 10) === state.practiceDailyLimit
+        parseInt(b.getAttribute('data-set-practice-limit') || '', 10) === state.practiceDailyLimit
       );
     });
     renderNav();

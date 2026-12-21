@@ -29,9 +29,7 @@ export function handleSettingsQuickTogglesClick(e) {
   }
 
   if (e.target.closest('#settings-snow-toggle')) {
-    if (globalThis.window?.toggleAcademySnow) {
-      window.toggleAcademySnow();
-    }
+    window.toggleAcademySnow?.();
     openSettingsModal();
     return true;
   }
@@ -78,7 +76,7 @@ export function handleSettingsQuickTogglesClick(e) {
 
       backdrop.classList.add('is-open');
 
-      if (globalThis.navigator?.vibrate) {
+      if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(10);
         } catch (vErr) {
@@ -135,7 +133,7 @@ export function handleEchelonModalSelectionClick(e) {
 
     if (backdrop) backdrop.style.display = 'none';
 
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       try {
         navigator.vibrate(12);
       } catch (vErr) {
@@ -166,7 +164,7 @@ export function handleEchelonModalSelectionClick(e) {
 
     saveState(state);
 
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       try {
         navigator.vibrate(10);
       } catch (vErr) {
@@ -200,7 +198,7 @@ export function handleRailGotoTabClick(e) {
       const unitObj = ALL_UNITS_COMBINED.find((x) => x.id === uid);
 
       if (unitObj) {
-        if (globalThis.navigator?.vibrate) {
+        if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
           try {
             navigator.vibrate(10);
           } catch (vErr) {
@@ -239,7 +237,7 @@ export function handleRailGotoTabClick(e) {
 
       saveState(state);
 
-      if (globalThis.navigator?.vibrate) {
+      if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(8);
         } catch (vErr) {
@@ -276,7 +274,7 @@ export function handleRailUnitLaunchClick(e) {
       const unitObj = ALL_UNITS_COMBINED.find((x) => x.id === uid);
 
       if (unitObj) {
-        if (globalThis.navigator?.vibrate) {
+        if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
           try {
             navigator.vibrate(14);
           } catch (vErr) {
@@ -305,7 +303,7 @@ export function handleRailUnitLaunchClick(e) {
     const uid = railJumpBtn.getAttribute('data-rail-jump-unit');
 
     if (uid) {
-      if (globalThis.navigator?.vibrate) {
+      if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(10);
         } catch (vErr) {
@@ -337,7 +335,7 @@ export function handleRailUnitLaunchClick(e) {
 
   const railExamBtn = e.target.closest('[data-rail-jump-exam]');
   if (railExamBtn) {
-    if (globalThis.navigator?.vibrate) {
+    if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
       try {
         navigator.vibrate(12);
       } catch (vErr) {
@@ -371,7 +369,8 @@ export function handleRailFocusAndPathModeClick(e) {
   // Right Rail: Sync hover between rail CTA and active node on path (Zero Attention Conflict)
 
   document.addEventListener('mouseover', function (e) {
-    const card = e.target.closest('[data-rail-focus-card], [data-rail-start-active]');
+    const tgt = e.target;
+    const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
 
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
@@ -385,7 +384,8 @@ export function handleRailFocusAndPathModeClick(e) {
   });
 
   document.addEventListener('mouseout', function (e) {
-    const card = e.target.closest('[data-rail-focus-card], [data-rail-start-active]');
+    const tgt = e.target;
+    const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
 
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');

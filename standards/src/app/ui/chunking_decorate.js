@@ -164,6 +164,7 @@ function decorateArchDiagramCards(htmlStr) {
     function (full, divAttrs, svgHtml) {
       if (/data-arch-decorated\s*=\s*["']?1/i.test(divAttrs)) return full;
       const lines = [];
+      /** @type {number | null} */
       let prevY = null;
       const textRe = /<text\b([^>]*)>([\s\S]*?)<\/text>/gi;
       let tm;

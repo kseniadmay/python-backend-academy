@@ -66,12 +66,14 @@ export function viewDiagnostic() {
 }
 
 export function diagQuestionHTML(pool, label) {
-  const q = pool[diagState.idx];
-  const pct = Math.round(((diagState.idx + 1) / pool.length) * 100);
-  const ansArr = diagState.stage === 'advanced' ? diagState.advAnswers : diagState.coreAnswers;
-  const chosen = ansArr && typeof ansArr[diagState.idx] === 'number' ? ansArr[diagState.idx] : undefined;
+  if (!diagState) return diagIntroHTML();
+  const ds = diagState;
+  const q = pool[ds.idx];
+  const pct = Math.round(((ds.idx + 1) / pool.length) * 100);
+  const ansArr = ds.stage === 'advanced' ? ds.advAnswers : ds.coreAnswers;
+  const chosen = ansArr && typeof ansArr[ds.idx] === 'number' ? ansArr[ds.idx] : undefined;
   const hasSelection = chosen !== undefined && chosen !== null;
-  const isRevealed = !!diagState.revealed;
+  const isRevealed = !!ds.revealed;
   const isCorrect = chosen === q.correct;
   const optsHTML = q.options
     .map(function (opt, i) {
@@ -88,13 +90,13 @@ export function diagQuestionHTML(pool, label) {
   const idkSelected = chosen === -1;
   const idkBtnHTML = `<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''}" style="margin-top:4px;border-style:dashed;opacity:.92;" data-diag-answer="-1" ${isRevealed ? 'disabled' : ''}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
   const prevBtnHTML =
-    diagState.idx > 0 ? `<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : `<span></span>`;
+    ds.idx > 0 ? `<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : `<span></span>`;
   const actionRowHTML = hasSelection
     ? `<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
         ${prevBtnHTML}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
           ${!isRevealed ? `<button class="btn btn-clay" data-diag-confirm>✓ Проверить ответ</button>` : ''}
-          <button class="btn btn-primary" data-diag-next>${diagState.idx + 1 < pool.length ? 'Следующий вопрос' : 'Завершить блок'} ${ICONS.arrowRight}</button>
+          <button class="btn btn-primary" data-diag-next>${ds.idx + 1 < pool.length ? 'Следующий вопрос' : 'Завершить блок'} ${ICONS.arrowRight}</button>
         </div>
       </div>`
     : `<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
@@ -110,9 +112,9 @@ export function diagQuestionHTML(pool, label) {
       </div>
       <div class="bs-explain-text">${formatRichInlineText(q.explain)}</div>
       <div style="display:flex;gap:10px;align-items:center;width:100%;">
-        ${diagState.idx > 0 ? `<button class="btn btn-ghost" style="padding:12px 16px;color:var(--ink-soft);" data-diag-prev>← Назад</button>` : ''}
+        ${ds.idx > 0 ? `<button class="btn btn-ghost" style="padding:12px 16px;color:var(--ink-soft);" data-diag-prev>← Назад</button>` : ''}
         <button class="${isCorrect ? 'btn-action-emerald' : 'btn-action-ruby'} btn-sprint-cta u-flex-1" data-diag-next>
-          ${diagState.idx + 1 < pool.length ? 'Следующий вопрос ➔' : 'Завершить блок ➔'}
+          ${ds.idx + 1 < pool.length ? 'Следующий вопрос ➔' : 'Завершить блок ➔'}
         </button>
       </div>
     </div>`
@@ -121,7 +123,7 @@ export function diagQuestionHTML(pool, label) {
     <div class="container ${isRevealed ? 'u-pb-200' : 'u-pb-32'}">
       <div class="diag-header-row">
         <a href="#/" class="back-link">${ICONS.chevronLeft} К результатам</a>
-        <div class="topic-badge">${label} · вопрос ${diagState.idx + 1} из ${pool.length}</div>
+        <div class="topic-badge">${label} · вопрос ${ds.idx + 1} из ${pool.length}</div>
       </div>
       <div class="progress-bar"><div class="progress-bar__fill" style="width:${pct}%"></div></div>
       <div class="panel">

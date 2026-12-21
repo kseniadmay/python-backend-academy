@@ -248,7 +248,7 @@ function scheduleHubRateEffects(anchor, grade, evt, deg) {
       logRuntimeWarning('srs:toast', err);
     }
   };
-  if (globalThis.requestAnimationFrame) requestAnimationFrame(run);
+  if ('requestAnimationFrame' in globalThis) requestAnimationFrame(run);
   else setTimeout(run, 0);
 }
 
@@ -377,6 +377,7 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
 }
 
 function handleFreeDeckCardRate(hRate, r, rSound, e) {
+  /** @type {string | null} */
   let ckFree = null;
   if (cardsHubState.deckId) {
     cardsHubState.reviewedCardIndices = cardsHubState.reviewedCardIndices || {};

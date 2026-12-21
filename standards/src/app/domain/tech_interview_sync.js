@@ -110,6 +110,7 @@ export function collectTechTurboSrsDue(tiState) {
       let key = '';
       let kind = '';
       let title = '';
+      /** @type {number | null} */
       let taskId = null;
       if (s.type === 'theory') {
         key = `theory:${st.id}:${s.theoryIdx}`;

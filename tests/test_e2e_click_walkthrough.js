@@ -192,9 +192,14 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   };
 
   // [01] Дашборд (#/)
-  await page.goto(baseUrl + '#/', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#view-root', { timeout: 10000 });
-  await page.waitForTimeout(400);
+  await page.goto(baseUrl + '#/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForSelector('#view-root', { timeout: 15000 });
+  await page.waitForFunction(
+    () => ((document.getElementById('view-root')?.innerText || '').trim().length > 30),
+    null,
+    { timeout: 15000 }
+  );
+  await page.waitForTimeout(250);
   await auditScreen(page, `${profile}:dashboard`, stats);
   const dashText = await page.locator('#view-root').innerText();
   assert(

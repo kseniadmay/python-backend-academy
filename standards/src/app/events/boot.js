@@ -33,7 +33,8 @@ import { render } from '../views/router.js';
 import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './touch_gestures.js';
 export function bindLanguageToggleClicks() {
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.ru-en-btn');
+    const tgt = e.target;
+    const btn = tgt && tgt.closest ? tgt.closest('.ru-en-btn') : null;
     if (!btn) return;
     const lang = btn.getAttribute('data-lang');
     document.querySelectorAll('.ru-en-btn').forEach((b) => {

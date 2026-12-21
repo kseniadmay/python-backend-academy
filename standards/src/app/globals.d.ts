@@ -1,26 +1,37 @@
-export {};
+import type {
+  BrythonRuntime,
+  DiagnosticQuestionObj,
+  IdeTaskObj,
+  LessonObj,
+  PyodideRuntime,
+  TrackCatalog,
+  TrackData,
+  TrackManifest,
+} from './types.d.ts';
 
 declare global {
   interface Window {
-    __TRACKS_DATA__?: Record<string, any>;
+    __TRACKS_DATA__?: Record<string, TrackData | Record<string, LessonObj>>;
     __TRACKS_MODE__?: 'thin' | 'standalone';
-    __TRACKS_MANIFEST__?: {
-      version?: string;
-      appBundle?: { file: string; sha256: string; bytes: number };
-      tracks?: Record<string, { varName: string; file: string; sha256: string; bytes: number }>;
-    };
-    __TRACKS_CATALOG__?: {
-      tracks?: Record<string, any>;
-      extraLessonIds?: string[];
-    };
+    __TRACKS_MANIFEST__?: TrackManifest;
+    __TRACKS_CATALOG__?: TrackCatalog;
+    __CURRICULUM_META__?: Record<string, unknown>;
+    __LAZY_CHUNKS_DATA__?: Record<string, Record<string, unknown>>;
+    __IDE_TASKS_BUNDLE__?: IdeTaskObj[];
     __ACADEMY_APP_BOOTED__?: boolean;
-    __BRYTHON__?: any;
-    brython?: (opts?: any) => void;
-    loadPyodide?: (opts?: any) => Promise<any>;
+    __BRYTHON__?: BrythonRuntime;
+    brython?: (opts?: Record<string, unknown> | number) => void;
+    loadPyodide?: (opts?: { indexURL?: string }) => Promise<PyodideRuntime>;
     isAcademySnowEnabled?: () => boolean;
     toggleAcademySnow?: () => boolean;
     webkitAudioContext?: typeof AudioContext;
-    [key: string]: any;
+    __ACADEMY_PUBLIC_API__?: Record<string, unknown>;
+    __PBA_STATE__?: unknown;
+    __PBA_BRIDGE_INSTALLED__?: boolean;
+    __pbaState?: unknown;
+    pba_result_bridge?: Record<string, unknown>;
+    ACADEMY_SYNC_ENDPOINT?: string;
+    [key: string]: unknown;
   }
 
   interface Document {
@@ -28,7 +39,7 @@ declare global {
   }
 
   interface Element {
-    value?: any;
+    value?: string;
     checked?: boolean;
     disabled?: boolean;
     title?: string;
@@ -36,14 +47,14 @@ declare global {
     offsetWidth?: number;
     offsetHeight?: number;
     isContentEditable?: boolean;
-    selectionStart?: number;
-    selectionEnd?: number;
-    style?: CSSStyleDeclaration;
-    click?: () => void;
-    onclick?: ((ev: any) => any) | null;
-    focus?: (opts?: FocusOptions) => void;
-    blur?: () => void;
-    setSelectionRange?: (start: number, end: number) => void;
+    selectionStart?: number | null;
+    selectionEnd?: number | null;
+    readonly style: CSSStyleDeclaration;
+    click(): void;
+    onclick: ((this: GlobalEventHandlers, ev: MouseEvent) => unknown) | null;
+    focus(opts?: FocusOptions): void;
+    blur(): void;
+    setSelectionRange?(start: number | null, end: number | null, direction?: 'forward' | 'backward' | 'none'): void;
     __lastHtml?: string;
     __popBound?: boolean;
     __lastThermoStyleKey?: string;
@@ -51,15 +62,15 @@ declare global {
   }
 
   interface HTMLElement {
-    value?: any;
+    value?: string;
     checked?: boolean;
     disabled?: boolean;
     width?: number;
     height?: number;
-    selectionStart?: number;
-    selectionEnd?: number;
-    setSelectionRange?: (start: number, end: number) => void;
-    getContext?: (contextId: string, options?: any) => any;
+    selectionStart?: number | null;
+    selectionEnd?: number | null;
+    setSelectionRange?(start: number | null, end: number | null, direction?: 'forward' | 'backward' | 'none'): void;
+    getContext?(contextId: '2d', options?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | null;
     __lastHtml?: string;
     __popBound?: boolean;
     __lastThermoStyleKey?: string;
@@ -68,12 +79,12 @@ declare global {
 
   interface EventTarget {
     id?: string;
-    value?: any;
-    result?: any;
+    value?: string;
+    result?: string | ArrayBuffer | null;
     scrollTop?: number;
     classList?: DOMTokenList;
-    closest?: (selector: string) => Element | null;
-    getAttribute?: (name: string) => string | null;
+    closest?(selector: string): Element | null;
+    getAttribute?(name: string): string | null;
   }
 
   interface Event {
@@ -88,7 +99,7 @@ declare global {
     code?: string;
   }
 
-  var loadPyodide: ((opts?: any) => Promise<any>) | undefined;
-  var DIAGNOSTIC_CORE_POOL: any[] | undefined;
-  var DIAGNOSTIC_ADV_POOL: any[] | undefined;
+  var loadPyodide: ((opts?: { indexURL?: string }) => Promise<PyodideRuntime>) | undefined;
+  var DIAGNOSTIC_CORE_POOL: DiagnosticQuestionObj[] | undefined;
+  var DIAGNOSTIC_ADV_POOL: DiagnosticQuestionObj[] | undefined;
 }

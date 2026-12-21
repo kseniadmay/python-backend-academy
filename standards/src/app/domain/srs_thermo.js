@@ -528,7 +528,7 @@ export function getThermodynamicCooldownData() {
   });
   const noteSrsStats = getNoteSpacedRepetitionStats();
   const notesDue = Number(noteSrsStats.dueCount) || 0;
-  totalStudied += Number(noteSrsStats.totalStudiedNotesCount) || notesDue;
+  totalStudied += Number(/** @type {any} */ (noteSrsStats).totalStudiedNotesCount) || notesDue;
   overdueCount += notesDue;
   let pct = 100;
   if (totalStudied === 0) pct = 100;

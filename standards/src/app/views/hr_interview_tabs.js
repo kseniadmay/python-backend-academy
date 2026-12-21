@@ -31,12 +31,13 @@ export function renderHrQuestionsTabHTML() {
   if (curIdx >= qList.length) curIdx = 0;
   mockInterviewState.hrQIndex = curIdx;
   const curQ = qList[curIdx] || qList[0];
-  const myDraft = state.hrQDrafts[curQ.id] || '';
+  const hrQDrafts = state.hrQDrafts || {};
+  const myDraft = hrQDrafts[curQ.id] || '';
   const stepperHTML = buildUnifiedMicroStepperHTML(curIdx, qList.length, 'Вопрос', 'data-hr-q-select');
 
   const beadsHTML = buildMockBeadsBarHTML(
     qList.map((q, idx) => ({
-      isDone: (state.hrQDrafts[q.id] || '').trim().length > 0,
+      isDone: (hrQDrafts[q.id] || '').trim().length > 0,
       title: `${idx + 1}. ${q.title}`,
       attrs: `data-hr-q-select="${idx}"`,
     })),
@@ -334,8 +335,8 @@ export function renderHrTermsTabHTML() {
   mockInterviewState.hrTermIndex = curIdx;
   const card = filteredCards[curIdx] || allCards[0];
   const isFlipped = !!mockInterviewState.hrTermFlipped;
-  mockInterviewState.hrShowTheses = mockInterviewState.hrShowTheses || {};
-  const showTheses = !!mockInterviewState.hrShowTheses[card.id];
+  const showThesesMap = mockInterviewState.hrShowTheses || (mockInterviewState.hrShowTheses = {});
+  const showTheses = !!showThesesMap[card.id];
   const _isLight = isLightThemeActive();
 
   const cardStatusBadge = knownMap[card.id]

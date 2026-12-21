@@ -136,8 +136,8 @@ export function getDeckInterviewTier(deckOrId) {
       return runtimeCache.deckTierCache[cacheKey];
     }
     const res = getEchelonDisplayNum(getDeckEchelonId(deckOrId));
-    if (!runtimeCache.deckTierCache) runtimeCache.deckTierCache = Object.create(null);
-    runtimeCache.deckTierCache[cacheKey] = res;
+    const cache = runtimeCache.deckTierCache || (runtimeCache.deckTierCache = Object.create(null));
+    if (cache) cache[cacheKey] = res;
     return res;
   }
   return getEchelonDisplayNum(getDeckEchelonId(deckOrId));

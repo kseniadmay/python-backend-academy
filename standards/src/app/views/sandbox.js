@@ -32,7 +32,9 @@ export async function runSandbox() {
   const btn = document.getElementById('run-btn');
   const out = document.getElementById('code-output');
   const status = document.getElementById('run-status');
-  const code = document.getElementById('code-input').value;
+  const codeInputEl = document.getElementById('code-input');
+  if (!btn || !out || !status || !codeInputEl) return;
+  const code = codeInputEl.value || '';
   ensureExtendedState();
   state.sandboxDraft = code;
   saveState(state);

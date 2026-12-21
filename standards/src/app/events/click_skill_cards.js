@@ -136,7 +136,7 @@ export function handleSkillRateCardClick(e) {
 
     let wasStudied = false;
 
-    if (fid) {
+    if (ck) {
       wasStudied = state.cardRatings[ck] !== undefined && state.cardRatings[ck] > 0;
 
       if (applyRemNoteCardRating) {
@@ -166,7 +166,7 @@ export function handleSkillRateCardClick(e) {
         logRuntimeWarning('events/click_main', _e);
       }
     };
-    if (globalThis.requestAnimationFrame) requestAnimationFrame(_schedulePyEffects);
+    if ('requestAnimationFrame' in globalThis) requestAnimationFrame(_schedulePyEffects);
     else setTimeout(_schedulePyEffects, 0);
 
     if (!wasStudied && earnedDegrees > 0) {

@@ -13,7 +13,8 @@ import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
 
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
-  const score = questions.filter((q, i) => unitTestState.answers[i] === q.correct).length;
+  const answers = unitTestState ? unitTestState.answers : [];
+  const score = questions.filter((q, i) => answers[i] === q.correct).length;
   const pct = Math.round((score / questions.length) * 100);
   const passed = pct >= 75;
   const finishedUnitObj = !isCourse ? ALL_UNITS_COMBINED.find((x) => x.id === unitId) : null;
@@ -116,17 +117,18 @@ export function viewPythonUnitTest(unitId, trackKey) {
       set_unitTestState({ stateKey, unitId, trackKey: tr.key, idx: 0, answers: [], revealed: false, finished: false });
     }
   }
-  const answeredCount = (unitTestState.answers || []).filter((a) => a !== undefined && a !== null).length;
+  const ut = unitTestState;
+  if (!ut) return '';
+  const answeredCount = (ut.answers || []).filter((a) => a !== undefined && a !== null).length;
   const isRetake = !isCourse && (state.passedUnitTests || []).includes(unitId);
-  const showStartModal =
-    !unitTestState.finished && !unitTestState.started && answeredCount === 0 && !isRetake && !state.utSkipStartModal;
-  if (unitTestState.finished) {
+  const showStartModal = !ut.finished && !ut.started && answeredCount === 0 && !isRetake && !state.utSkipStartModal;
+  if (ut.finished) {
     return renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions);
   }
-  const q = questions[unitTestState.idx];
-  const answeredSel = unitTestState.answers[unitTestState.idx];
-  const pendingSel = typeof unitTestState.pending === 'number' ? unitTestState.pending : answeredSel;
-  const rev = unitTestState.revealed;
+  const q = questions[ut.idx];
+  const answeredSel = ut.answers[ut.idx];
+  const pendingSel = typeof ut.pending === 'number' ? ut.pending : answeredSel;
+  const rev = ut.revealed;
   const optsHTML = q.options
     .map((opt, i) => {
       let cls = 'quiz-opt';
@@ -146,16 +148,16 @@ export function viewPythonUnitTest(unitId, trackKey) {
         <a href="#/path" class="back-link">${ICONS.chevronLeft} На Путь</a>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;min-width:0;">
           ${(state.passedUnitTests || []).includes(unitId) && !isCourse ? '<span class="topic-badge c-ut-retake-badge">✓ Сдан · ретейк</span>' : ''}
-          <div class="topic-badge">${title} · Вопрос ${unitTestState.idx + 1} из ${questions.length}</div>
+          <div class="topic-badge">${title} · Вопрос ${ut.idx + 1} из ${questions.length}</div>
         </div>
       </div>
-      <div class="quiz-progress"><div class="quiz-progress__bar" style="width:${Math.round((unitTestState.idx / questions.length) * 100)}%;"></div></div>
+      <div class="quiz-progress"><div class="quiz-progress__bar" style="width:${Math.round((ut.idx / questions.length) * 100)}%;"></div></div>
       <div class="microstep-card">
         <h2 class="u-mb-16">${formatQuizQuestionPromptHTML(q.q)}</h2>
         <div class="u-stack u-gap-9">${optsHTML}</div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
-          ${unitTestState.idx > 0 ? `<button type="button" class="btn btn-ghost" data-ut-prev>← Предыдущий вопрос</button>` : `<span></span>`}
-          ${rev ? `<button type="button" class="btn btn-primary" data-ut-next>${unitTestState.idx + 1 >= questions.length ? 'Завершить зачёт' : 'Следующий вопрос'} ${ICONS.arrowRight}</button>` : typeof pendingSel === 'number' ? `<button type="button" class="btn btn-primary" data-ut-confirm>Ответить</button>` : `<span></span>`}
+          ${ut.idx > 0 ? `<button type="button" class="btn btn-ghost" data-ut-prev>← Предыдущий вопрос</button>` : `<span></span>`}
+          ${rev ? `<button type="button" class="btn btn-primary" data-ut-next>${ut.idx + 1 >= questions.length ? 'Завершить зачёт' : 'Следующий вопрос'} ${ICONS.arrowRight}</button>` : typeof pendingSel === 'number' ? `<button type="button" class="btn btn-primary" data-ut-confirm>Ответить</button>` : `<span></span>`}
         </div>
         ${rev && state.utShowExplanations ? `<div class="notice u-mt-14">${answeredSel === q.correct ? '✓ Верно! ' : '✗ Обрати внимание: '}${formatRichInlineText(q.explain)}</div>` : ''}
       </div>

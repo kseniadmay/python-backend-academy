@@ -28,6 +28,7 @@ import { set_state, state } from './store.js';
 
 export { canonicalProgressSignature, runSilentUiRerender };
 
+/** @type {ReturnType<typeof setTimeout> | ReturnType<typeof setInterval> | null} */
 export let progressSyncTimer = null;
 
 export let progressSyncInFlight = false;
@@ -93,7 +94,7 @@ export function rerenderTiPreservingScroll() {
         if (edState.focused) {
           nextEd.focus({ preventScroll: true });
           if (typeof edState.selStart === 'number' && typeof edState.selEnd === 'number') {
-            nextEd.setSelectionRange(edState.selStart, edState.selEnd);
+            nextEd.setSelectionRange?.(edState.selStart, edState.selEnd);
           }
         }
       } catch (_e) {
@@ -131,7 +132,7 @@ export function renderTiTopInstant() {
   }
   try {
     requestRender();
-    if (globalThis.window && globalThis.window?.scrollTo) {
+    if (globalThis.window && 'scrollTo' in window) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   } finally {
@@ -142,7 +143,7 @@ export function renderTiTopInstant() {
         logRuntimeWarning('core/sync', _e);
       }
     };
-    if (globalThis.requestAnimationFrame) {
+    if ('requestAnimationFrame' in globalThis) {
       requestAnimationFrame(function () {
         requestAnimationFrame(clearSilent);
       });
@@ -244,13 +245,15 @@ export function progressSyncSaveRevision(revision) {
 export async function progressSyncRequest(method, payload) {
   const token = localStorage.getItem(PROGRESS_SYNC_TOKEN_KEY) || '';
 
+  /** @type {Record<string, string>} */
+  const headers = {};
+  if (method === 'POST') headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = 'Bearer ' + token;
+
   const response = await fetch(PROGRESS_SYNC_ENDPOINT, {
     method,
 
-    headers: Object.assign(
-      method === 'POST' ? { 'Content-Type': 'application/json' } : {},
-      token ? { Authorization: 'Bearer ' + token } : {}
-    ),
+    headers,
 
     cache: 'no-cache',
 
@@ -403,12 +406,13 @@ export function bindWindowProgressSyncTriggers() {
 
       const token = localStorage.getItem(PROGRESS_SYNC_TOKEN_KEY) || '';
 
+      /** @type {Record<string, string>} */
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+
       fetch(PROGRESS_SYNC_ENDPOINT, {
         method: 'POST',
-        headers: Object.assign(
-          { 'Content-Type': 'application/json' },
-          token ? { Authorization: 'Bearer ' + token } : {}
-        ),
+        headers,
         body,
         keepalive: true,
       }).catch((err) => logRuntimeWarning('core/sync', err));

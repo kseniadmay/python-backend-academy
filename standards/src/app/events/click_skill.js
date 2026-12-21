@@ -88,12 +88,14 @@ export function handleSkillFinishNoteClick(e) {
 
     pySkillViewState.sessionQueue = null;
 
+    const sid = pySkillViewState.sid;
     const curDeckPos =
-      (state.readingPositions &&
-        state.readingPositions[pySkillViewState.sid] &&
-        state.readingPositions[pySkillViewState.sid].deckPositions &&
+      (sid &&
+        state.readingPositions &&
+        state.readingPositions[sid] &&
+        state.readingPositions[sid].deckPositions &&
         pySkillViewState.fId &&
-        state.readingPositions[pySkillViewState.sid].deckPositions[pySkillViewState.fId]) ||
+        state.readingPositions[sid].deckPositions[pySkillViewState.fId]) ||
       null;
 
     if (curDeckPos && typeof curDeckPos.sessionPos === 'number' && !curDeckPos.sessionDone) {
@@ -166,12 +168,14 @@ export function handleSkillDeckSelectClick(e) {
 
     pySkillViewState.sessionLearned = 0;
 
+    const sidForDel = pySkillViewState.sid;
     if (
+      sidForDel &&
       state.readingPositions &&
-      state.readingPositions[pySkillViewState.sid] &&
-      state.readingPositions[pySkillViewState.sid].deckPositions
+      state.readingPositions[sidForDel] &&
+      state.readingPositions[sidForDel].deckPositions
     ) {
-      delete state.readingPositions[pySkillViewState.sid].deckPositions[targetFid];
+      delete state.readingPositions[sidForDel].deckPositions[targetFid];
     }
 
     saveReadingPosition();
@@ -281,7 +285,7 @@ export function handleSkillNextCardClick(e) {
     } else {
       const fid = pySkillViewState.fId;
 
-      const deck = ALL_DECKS_COMBINED[fid] || { cards: [] };
+      const deck = (fid && ALL_DECKS_COMBINED[fid]) || { cards: [] };
 
       if (pySkillViewState.cardIdx + 1 < (deck.cards || []).length) {
         pySkillViewState.cardIdx++;
@@ -460,13 +464,15 @@ export function handleSkillDeckRestartClick(e) {
 
     pySkillViewState.cardFlipped = false;
 
+    const sidForRestart = pySkillViewState.sid;
     if (
+      sidForRestart &&
       state.readingPositions &&
-      state.readingPositions[pySkillViewState.sid] &&
-      state.readingPositions[pySkillViewState.sid].deckPositions &&
+      state.readingPositions[sidForRestart] &&
+      state.readingPositions[sidForRestart].deckPositions &&
       pySkillViewState.fId
     ) {
-      delete state.readingPositions[pySkillViewState.sid].deckPositions[pySkillViewState.fId];
+      delete state.readingPositions[sidForRestart].deckPositions[pySkillViewState.fId];
     }
 
     saveReadingPosition();

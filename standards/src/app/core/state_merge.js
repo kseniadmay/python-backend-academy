@@ -4,6 +4,7 @@ import { parseVisitTimestamp } from './date_utils.js';
 import { runtimeCache } from './runtime_cache.js';
 import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
 
+/** @template T @param {T[] | null | undefined} a @param {T[] | null | undefined} b @returns {T[]} */
 export function uniqueArrayUnion(a, b) {
   const out = [];
   const seen = new Set();
@@ -120,6 +121,7 @@ function mergeDraftsAndPositions(merged, a, b) {
   });
 }
 
+/** @param {Record<string, any> | null | undefined} baseRaw @param {Record<string, any> | null | undefined} incomingRaw @returns {import('../types.d.ts').AcademyState} */
 export function mergeProgressStates(baseRaw, incomingRaw) {
   const a = ensureExtendedState({ ...(baseRaw || {}) });
   const b = ensureExtendedState({ ...(incomingRaw || {}) });
@@ -157,7 +159,10 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
     'passedBosses',
     'diagnosticGaps',
   ].forEach((k) => {
-    merged[k] = uniqueArrayUnion(a[k], b[k]);
+    merged[k] = uniqueArrayUnion(
+      /** @type {any[] | null | undefined} */ (a[k]),
+      /** @type {any[] | null | undefined} */ (b[k])
+    );
   });
   merged.skillMastery = {};
   Object.keys(a.skillMastery || {})
@@ -206,14 +211,18 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
   return ensureExtendedState(sanitizeAcademyState(merged));
 }
 
+/** @param {Record<string, string> | null | undefined} baseMap @param {Record<string, string> | null | undefined} incMap @returns {Record<string, string>} */
 export function mergeIdeStatusMaps(baseMap, incMap) {
+  /** @type {Record<string, string>} */
   const out = {};
-  Object.keys(baseMap || {}).forEach((k) => {
-    const v = baseMap[k];
+  const bMap = baseMap || {};
+  const iMap = incMap || {};
+  Object.keys(bMap).forEach((k) => {
+    const v = bMap[k];
     out[k] = v === 'mastered' || v === 'solved' ? 'mastered' : v;
   });
-  Object.keys(incMap || {}).forEach((k) => {
-    const v = incMap[k];
+  Object.keys(iMap).forEach((k) => {
+    const v = iMap[k];
     if (out[k] === 'mastered' || out[k] === 'solved' || v === 'mastered' || v === 'solved') {
       out[k] = 'mastered';
     } else if (v && !out[k]) {
@@ -223,10 +232,12 @@ export function mergeIdeStatusMaps(baseMap, incMap) {
   return out;
 }
 
+/** @param {Record<string, string> | null | undefined} baseDrafts @param {Record<string, string> | null | undefined} incDrafts @returns {Record<string, string>} */
 export function mergeIdeDraftMaps(baseDrafts, incDrafts) {
   const out = Object.assign({}, baseDrafts || {});
-  Object.keys(incDrafts || {}).forEach((k) => {
-    const v = incDrafts[k];
+  const inc = incDrafts || {};
+  Object.keys(inc).forEach((k) => {
+    const v = inc[k];
     if (typeof v === 'string' && v.trim().length > 0) {
       out[k] = v;
     }
@@ -234,6 +245,7 @@ export function mergeIdeDraftMaps(baseDrafts, incDrafts) {
   return out;
 }
 
+/** @param {string | null | undefined} raw @returns {Record<string, any> | null} */
 export function safeParseJsonObj(raw) {
   if (!raw || typeof raw !== 'string') return null;
   try {
@@ -244,6 +256,7 @@ export function safeParseJsonObj(raw) {
   }
 }
 
+/** @param {unknown} val @returns {string} */
 export function canonicalProgressSignature(val) {
   const isMainState = val === getActiveState();
   const curRev = runtimeCache.stateRevision || 1;

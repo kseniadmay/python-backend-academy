@@ -28,12 +28,13 @@ import { showToast } from '../ui/effects.js';
 import { renderLazyEventsModalHTML as renderEventsModalHTML } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
 export function handleTechInterviewLessonRateClick(e) {
+  if (!techInterviewState) return false;
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
   if (tiLessonRateBtn) {
     const rate = tiLessonRateBtn.getAttribute('data-ti-lesson-rate');
     const cardId = tiLessonRateBtn.getAttribute('data-card-id');
-    const stObj =
-      TECH_INTERVIEW_STAGES.find((s) => s.id === techInterviewState.lessonStageId) || TECH_INTERVIEW_STAGES[0];
+    const tiStageId = techInterviewState.lessonStageId;
+    const stObj = TECH_INTERVIEW_STAGES.find((s) => s.id === tiStageId) || TECH_INTERVIEW_STAGES[0];
     const steps = getTechLessonSteps(stObj);
     const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
     const curStep = steps[curIdx] || null;
@@ -85,7 +86,8 @@ export function handleTechInterviewLessonRateClick(e) {
   }
 
   if (e.target.closest('[data-ti-prev-note]')) {
-    const curIdx = TECH_INTERVIEW_STAGES.findIndex((st) => st.id === techInterviewState.noteStageId);
+    const tiNoteStageId = techInterviewState.noteStageId;
+    const curIdx = TECH_INTERVIEW_STAGES.findIndex((st) => st.id === tiNoteStageId);
     if (curIdx > 0) {
       techInterviewState.noteStageId = TECH_INTERVIEW_STAGES[curIdx - 1].id;
       saveTechInterviewState(techInterviewState);
@@ -120,6 +122,7 @@ export function handleTechInterviewLessonRateClick(e) {
 }
 
 export function handleTechInterviewStageFiltersClick(e) {
+  if (!techInterviewState) return false;
   const tiOpenStageCardsBtn = e.target.closest('[data-ti-open-stage-cards]');
   if (tiOpenStageCardsBtn) {
     const stId = tiOpenStageCardsBtn.getAttribute('data-ti-open-stage-cards') || 'all';
@@ -222,6 +225,7 @@ export function handleTechInterviewStageFiltersClick(e) {
 }
 
 export function handleTechInterviewCardDeckControlsClick(e) {
+  if (!techInterviewState) return false;
   const tiGotoCardBtn = e.target.closest('[data-ti-goto-card]');
   if (tiGotoCardBtn) {
     techInterviewState.cardIndex = parseInt(tiGotoCardBtn.getAttribute('data-ti-goto-card'), 10) || 0;
@@ -340,7 +344,7 @@ export function handleHrEventCrudAndLevelClick(e) {
     const compEl = document.getElementById('new-ev-company');
     const titleEl = document.getElementById('new-ev-title');
     const presetEl = document.getElementById('new-ev-time-preset');
-    const hours = parseInt(presetEl ? presetEl.value : '48', 10) || 48;
+    const hours = parseInt((presetEl && presetEl.value) || '48', 10) || 48;
     const newEv = {
       id: 'ev-' + Date.now(),
       title: titleEl && titleEl.value ? titleEl.value.trim() : 'HR-скрининг',

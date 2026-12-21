@@ -25,6 +25,7 @@ export {
   syncStage1LessonsToSrs,
 };
 
+/** @returns {void} */
 export function hydrateCardsHubStateFromStore() {
   const initPos = state && state.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
   const todayKey = dateIsoKey();
@@ -80,6 +81,7 @@ export function hydrateCardsHubStateFromStore() {
   cardsHubState.reviewedDueIndices = reviewedDue;
 }
 
+/** @param {Record<string, any> | null} [opts] */
 export function resetSrsQueueKeepHistory(opts) {
   const o = opts || {};
   ensureExtendedState();
@@ -121,6 +123,7 @@ export function resetSrsQueueKeepHistory(opts) {
   return state.srsQueueResetAt;
 }
 
+/** @returns {import('../types.d.ts').DueQueueItem[]} */
 export function collectDueCardsQueue() {
   ensureExtendedState();
   const today = dateIsoKey();
@@ -227,6 +230,7 @@ export function collectDueCardsQueue() {
   return queue.slice();
 }
 
+/** @returns {Array<Record<string, any>>} */
 export function collectDueNotesQueue() {
   if (typeof getNoteSpacedRepetitionStats !== 'function') return [];
 
@@ -265,6 +269,7 @@ export function collectDueNotesQueue() {
 
 // ================= SRS DAILY PROGRESS & RATING DOCK HELPERS =================
 
+/** @returns {Record<string, any>} */
 export function getSrsDailyProgressData() {
   ensureExtendedState();
 
@@ -345,6 +350,7 @@ export function getSrsDailyProgressData() {
   return resObj;
 }
 
+/** @returns {Record<string, any>} */
 export function getSpacedRepetitionStats() {
   ensureExtendedState();
   const ratings = state.cardRatings || {};

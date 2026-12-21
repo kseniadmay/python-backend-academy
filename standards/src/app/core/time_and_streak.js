@@ -13,6 +13,7 @@ import { state } from './store.js';
 
 export { formatDurationHuman, getCutoffDescription, normalizeLegacyDateToVisitStr, parseVisitTimestamp };
 
+/** @returns {number} */
 export function getDayCutoffHour() {
   try {
     if (state && typeof state.dayCutoffHour === 'number' && state.dayCutoffHour >= 0 && state.dayCutoffHour <= 23) {
@@ -24,6 +25,7 @@ export function getDayCutoffHour() {
   return 4; // По умолчанию: 04:00 (классический стандарт Anki для полуночников)
 }
 
+/** @param {number} h @returns {number} */
 export function setDayCutoffHour(h) {
   ensureExtendedState();
   const valid = Math.max(0, Math.min(23, Math.floor(Number(h) || 0)));
@@ -32,6 +34,7 @@ export function setDayCutoffHour(h) {
   return valid;
 }
 
+/** @param {Date | string | number | null} [d] @returns {Date} */
 export function getEffectiveDate(d) {
   const base = d ? (d instanceof Date ? new Date(d.getTime()) : new Date(d)) : new Date();
   const cutoff = getDayCutoffHour();
@@ -39,10 +42,12 @@ export function getEffectiveDate(d) {
   return new Date(base.getTime() - cutoff * 3600000);
 }
 
+/** @returns {string} */
 export function todayStr() {
   return getEffectiveDate().toDateString();
 }
 
+/** @param {Date | string | number | null} [d] @returns {string} */
 export function dateIsoKey(d) {
   const dt = d ? (d instanceof Date ? d : new Date(d)) : getEffectiveDate();
   return (
@@ -50,6 +55,7 @@ export function dateIsoKey(d) {
   );
 }
 
+/** @param {number} [cutoffHour] @returns {{ hours: number, minutes: number, totalMs: number }} */
 export function getTimeUntilDayCutoff(cutoffHour) {
   const cutoff = typeof cutoffHour === 'number' ? cutoffHour : getDayCutoffHour();
   const now = new Date();
@@ -63,6 +69,7 @@ export function getTimeUntilDayCutoff(cutoffHour) {
   return { hours: diffHours, minutes: diffMinutes, totalMs: diffMs };
 }
 
+/** @param {number} [cutoffHour] @returns {string} */
 export function formatTimeUntilCutoff(cutoffHour) {
   const t = getTimeUntilDayCutoff(cutoffHour);
   if (t.hours === 0 && t.minutes === 0) return 'менее минуты';
@@ -70,6 +77,7 @@ export function formatTimeUntilCutoff(cutoffHour) {
   return `${t.hours} ч. ${t.minutes} мин.`;
 }
 
+/** @returns {string} */
 export function formatEffectiveDateHuman() {
   const eff = getEffectiveDate();
   const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -92,6 +100,7 @@ export function formatEffectiveDateHuman() {
 
 // Upgrade bumpStreak so it runs AFTER multi-source hydration, consumes streakFreezes on missed days, and never resets a student's streak on update
 
+/** @returns {void} */
 export function bumpStreak() {
   ensureExtendedState();
   const today = todayStr();
@@ -111,7 +120,7 @@ export function bumpStreak() {
     } else if (diffDays > 1) {
       const missedDays = diffDays - 1;
       if ((state.streakFreezes || 0) >= missedDays) {
-        state.streakFreezes -= missedDays;
+        state.streakFreezes = (state.streakFreezes || 0) - missedDays;
         state.streak = Math.max(1, (state.streak || 0) + 1);
       } else {
         if ((state.streakFreezes || 0) > 0) state.streakFreezes = 0;
@@ -128,12 +137,14 @@ export function bumpStreak() {
   saveState(state);
 }
 
+/** @param {string | null | undefined} isoKey @param {number} days @returns {string} */
 export function addDaysToIsoKey(isoKey, days) {
   return _addDaysToIsoKeyRaw(isoKey || dateIsoKey(), days);
 }
 
 // ================= REMNOTE SPACED REPETITION ENGINE (SRS) =================
 
+/** @param {string | null | undefined} baseDateKey @param {number} days @returns {string} */
 export function addDaysToDateKey(baseDateKey, days) {
   return _addDaysToDateKeyRaw(baseDateKey || dateIsoKey(), days);
 }

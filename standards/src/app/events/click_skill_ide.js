@@ -95,13 +95,14 @@ export async function handleSkillRunAndResetTaskClick(e) {
     const tObj = IDE_TASKS_BY_ID[tid];
 
     if (tObj) {
-      pySkillViewState.codeDraft = tObj.initialCode;
+      const initCode = tObj.initialCode || '';
+      pySkillViewState.codeDraft = initCode;
 
-      saveIdeDraft(tid, tObj.initialCode);
+      saveIdeDraft(tid, initCode);
 
       const ed = document.getElementById('py-skill-editor');
 
-      if (ed) ed.value = tObj.initialCode;
+      if (ed) ed.value = initCode;
 
       pySkillViewState.hintLevel = 0;
 
@@ -419,13 +420,14 @@ export function handleEditorTokenInsertClick(e) {
     const ta = targetId ? document.getElementById(targetId) : document.querySelector('textarea.code-editor');
 
     if (ta) {
-      const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+      const curVal = ta.value || '';
+      const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : curVal.length;
 
-      const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+      const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : curVal.length;
 
-      const before = ta.value.slice(0, start);
+      const before = curVal.slice(0, start);
 
-      const after = ta.value.slice(end);
+      const after = curVal.slice(end);
 
       const isPair = token === '()' || token === '[]' || token === '{}';
 
@@ -434,7 +436,7 @@ export function handleEditorTokenInsertClick(e) {
       let nextPos;
 
       if (isPair && hasSelection) {
-        const selected = ta.value.slice(start, end);
+        const selected = curVal.slice(start, end);
 
         ta.value = before + token[0] + selected + token[1] + after;
 
@@ -448,7 +450,7 @@ export function handleEditorTokenInsertClick(e) {
       try {
         ta.focus();
 
-        ta.setSelectionRange(nextPos, nextPos);
+        ta.setSelectionRange?.(nextPos, nextPos);
       } catch (err) {
         logRuntimeWarning('events/click_main', err);
       }

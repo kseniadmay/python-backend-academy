@@ -128,7 +128,11 @@ export const PRE_RESET_BACKUP_KEY = 'academy_state_pre_reset_backup';
 
 export const WIN_NAME_PREFIX = '__ACADEMY_SYNC_V1__:';
 
-export const PROGRESS_SYNC_ENDPOINT = window.ACADEMY_SYNC_ENDPOINT || '/api/sync';
+/** @type {string} */
+export const PROGRESS_SYNC_ENDPOINT =
+  typeof window.ACADEMY_SYNC_ENDPOINT === 'string' && window.ACADEMY_SYNC_ENDPOINT
+    ? window.ACADEMY_SYNC_ENDPOINT
+    : '/api/sync';
 
 export const PROGRESS_SYNC_TOKEN_KEY = 'academy_sync_access_code';
 

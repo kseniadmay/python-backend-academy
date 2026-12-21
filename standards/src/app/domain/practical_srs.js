@@ -14,12 +14,14 @@ import { getEffectiveSkillTier, getSkillFreshnessStatus, getTaskInterviewTier } 
 
 export { getTaskCanonicalNoteId };
 
+/** @returns {number} */
 export function getPracticeDailyLimit() {
   ensureExtendedState();
   const v = Number(state.practiceDailyLimit);
   return v === 3 || v === 5 || v === 10 ? v : 0;
 }
 
+/** @param {number} limitVal @returns {number} */
 export function setPracticeDailyLimit(limitVal) {
   ensureExtendedState();
   const n = Number(limitVal);
@@ -29,6 +31,7 @@ export function setPracticeDailyLimit(limitVal) {
   return state.practiceDailyLimit;
 }
 
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @param {import('../types.d.ts').TaskSrsEntry | null} [entry] @returns {boolean} */
 export function isTaskAllowedInSrsQueue(task, entry) {
   const resetAt = getEffectiveSrsQueueResetAt();
   const taskTs = Number(entry && entry.reviewedAt) || 0;
@@ -48,6 +51,7 @@ export function isTaskAllowedInSrsQueue(task, entry) {
           : [1, 2];
   if (!allowed.length) return true;
   const skId = String((entry && entry.skillId) || (task && task.skillId) || '').trim();
+  /** @type {number | null} */
   let tier = null;
   if (skId) {
     const t = getEffectiveSkillTier(skId);
@@ -72,6 +76,7 @@ export function isTaskAllowedInSrsQueue(task, entry) {
   return false;
 }
 
+/** @returns {number} */
 export function getPracticeReviewedTodayCount() {
   ensureExtendedState();
   syncStage1LessonsToSrs();
@@ -86,6 +91,7 @@ export function getPracticeReviewedTodayCount() {
   return cnt;
 }
 
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @returns {string} */
 export function getTaskDomainKey(task) {
   if (!task) return 'py';
   const sid = task.skillId || '';
@@ -185,6 +191,7 @@ function computeNextTaskSrsMetrics(prev, isSameDay, outcome) {
   return { baseInterval, baseEase, baseReps, baseLapses, ease, reps, lapses, nextInterval, neededHelp, normOutcome };
 }
 
+/** @param {number | string} taskId @param {Record<string, any> | null} [opts] @returns {import('../types.d.ts').TaskSrsEntry | null} */
 export function recordTaskSrsReview(taskId, opts) {
   ensureExtendedState();
   const o = opts || {};
@@ -328,6 +335,7 @@ export function syncSolvedTasksToSrs() {
   return changed;
 }
 
+/** @param {string} [domainFilter] @param {boolean} [ignoreLimit] @returns {import('../types.d.ts').IdeTaskObj[]} */
 export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
   ensureExtendedState();
   syncStage1LessonsToSrs();
@@ -386,6 +394,7 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
   return list;
 }
 
+/** @param {string} [domainFilter] @returns {Record<string, any>} */
 export function getPracticeSrsStats(domainFilter) {
   const dom = domainFilter || 'all';
   const allDue = collectDuePracticeTasksQueue(dom, true);
@@ -398,6 +407,7 @@ export function getPracticeSrsStats(domainFilter) {
     if (e && e.neededHelp) neededHelpCount++;
   });
   let scheduledCount = 0;
+  /** @type {string | null} */
   let nextDueDate = null;
   Object.keys(srs).forEach((tidStr) => {
     const entry = srs[tidStr];
