@@ -31,54 +31,7 @@ export function viewLesson(id) {
   return `<div class="container"><p>Урок не найден.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
 }
 
-export function _v0_lessonTheoryHTML() {
-  const l = LESSONS[lessonState.lessonId];
-  return `
-    <div class="container">
-      ${lessonBackLink()}
-      <div class="topic-badge">Урок · теория</div>
-      <h1 class="u-mb-14">${l.title}</h1>
-      ${l.theory}
-      <button class="btn btn-primary u-mt-8" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
-    </div>`;
-}
-
-export function _v0_lessonCheckHTML() {
-  const l = LESSONS[lessonState.lessonId];
-  const checks = l.checks;
-  const idx = lessonState.checkIdx;
-  const c = checks[idx];
-  const sel = lessonState.checkAnswers[idx];
-  const revealed = lessonState.checkRevealed;
-  const optsHTML = c.options
-    .map(function (opt, i) {
-      let cls = 'quiz-opt';
-      if (revealed) {
-        if (i === c.correct) cls += ' quiz-opt--correct';
-        else if (i === sel) cls += ' quiz-opt--wrong';
-      }
-      return `<button class="${cls}" data-lesson-check="${i}" ${revealed ? 'disabled' : ''}>${opt}</button>`;
-    })
-    .join('');
-  const isLast = idx + 1 >= checks.length;
-  const nextTarget = isLast ? 'practice' : 'next-check';
-  const nextLabel = isLast ? 'Дальше: практика' : 'Следующий вопрос';
-  const feedback = revealed
-    ? `
-    <div class="notice u-mt-14">${sel === c.correct ? 'Верно. ' : 'Не совсем. '}${c.explain}</div>
-    <button class="btn btn-primary u-mt-14" data-lesson-next="${nextTarget}">${nextLabel} ${ICONS.arrowRight}</button>`
-    : '';
-  return `
-    <div class="container">
-      ${lessonBackLink()}
-      <div class="topic-badge">Урок · мини-проверка ${idx + 1} из ${checks.length}</div>
-      <h2 class="u-mb-16">${c.q}</h2>
-      <div class="u-stack u-gap-9">${optsHTML}</div>
-      ${feedback}
-    </div>`;
-}
-
-export function _v0_lessonStageHTML(stage) {
+function buildBaseLessonStageHTML(stage) {
   const l = LESSONS[lessonState.lessonId];
   const block = l[stage];
   const isCommand = block.kind === 'command';
@@ -138,7 +91,7 @@ export function _v0_lessonStageHTML(stage) {
     </div>`;
 }
 
-export function _v0_lessonDoneHTML() {
+function buildBaseLessonDoneHTML() {
   const l = LESSONS[lessonState.lessonId];
   const order = LESSON_ORDER[l.nodeId] || [];
   const idx = order.indexOf(lessonState.lessonId);
@@ -155,7 +108,7 @@ export function _v0_lessonDoneHTML() {
     </div>`;
 }
 
-// Override lessonTheoryHTML so every lesson on the Skill Tree has interactive micro-step cards + Coddy-style chunk feed + inline Python runner!
+// Микро-шаговая подача теории урока с пошаговой лентой и встроенным рантаймом Python
 
 export function lessonTheoryHTML() {
   const l = LESSONS[lessonState.lessonId];
@@ -329,8 +282,6 @@ export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
     </div>`;
 }
 
-export const _origLessonCheckHTML = _v0_lessonCheckHTML;
-
 export function lessonCheckHTML() {
   const l = LESSONS[lessonState.lessonId];
   const checks = l.checks || [];
@@ -406,7 +357,7 @@ export function lessonCheckHTML() {
   }
   const isLast = idx + 1 >= checks.length;
   const nextTarget = isLast ? 'practice' : 'next-check';
-  const nextLabel = isLast ? 'Дальше: практика' : 'Следующий вопрос';
+  const _nextLabel = isLast ? 'Дальше: практика' : 'Следующий вопрос';
   const bottomSheetHTML = revealed
     ? `
     <div class="academy-bottom-sheet lesson-drawer ${isCorrect ? 'academy-bottom-sheet--correct' : 'academy-bottom-sheet--wrong'}">
@@ -430,8 +381,6 @@ export function lessonCheckHTML() {
     </div>`;
 }
 
-export const _origLessonStageHTML = _v0_lessonStageHTML;
-
 export function lessonStageHTML(stage) {
   const l = LESSONS[lessonState.lessonId];
   const seq = lessonStageSequence(l);
@@ -445,7 +394,10 @@ export function lessonStageHTML(stage) {
     debug: 'Отладка',
   };
   const topbar = buildLessonStageTopbarHTML(l, labels[stage] || 'Практика', pct, '');
-  let raw = _origLessonStageHTML(stage).replace('<div class="container">', '<div class="container">\n      ' + topbar);
+  let raw = buildBaseLessonStageHTML(stage).replace(
+    '<div class="container">',
+    '<div class="container">\n      ' + topbar
+  );
   raw = raw.replace(/<textarea id="lesson-code"[^>]*>([\s\S]*?)<\/textarea>/, function (_, inner) {
     const unesc = inner
       .replace(/&lt;/g, '<')
@@ -457,8 +409,6 @@ export function lessonStageHTML(stage) {
   });
   return raw;
 }
-
-export const _origLessonDoneHTML = _v0_lessonDoneHTML;
 
 export function lessonDoneHTML() {
   const l = LESSONS[lessonState.lessonId];
@@ -497,7 +447,7 @@ export function lessonDoneHTML() {
         </div>
       </div>
     </div>`;
-  const base = _origLessonDoneHTML();
+  const base = buildBaseLessonDoneHTML();
   return base
     .replace('<div class="container">', '<div class="container">\n      ' + topbar)
     .replace(

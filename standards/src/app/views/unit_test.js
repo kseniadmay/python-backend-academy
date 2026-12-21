@@ -2,7 +2,6 @@ import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { set_unitTestState, state, unitTestState } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import {
   ALL_UNIT_TESTS_COMBINED,
   ALL_UNITS_COMBINED,

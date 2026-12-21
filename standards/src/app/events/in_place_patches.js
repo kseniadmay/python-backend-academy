@@ -2,7 +2,6 @@ import { renderTrustedHtml } from '../core/html.js';
 import { getIdeDraft, getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { cardsHubState, practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { resolveEchelonId } from '../domain/echelons.js';
 import { ensurePySkillState, savePracticeHubPosState, saveReadingPosition } from '../domain/lesson_engine.js';
 import { findOwnerNoteForTask, getMatchingTasksForNote } from '../domain/note_srs.js';
@@ -565,7 +564,7 @@ export function advancePracticeHubNextTask() {
 export function advancePySkillFromTask(explicitTid) {
   const tid = parseInt(explicitTid, 10);
   const sk = ensurePySkillState(pySkillViewState.sid);
-  const tIds = sk.taskIds && sk.taskIds.length ? sk.taskIds : [20, 19, 39, 255, 258];
+  const _tIds = sk.taskIds && sk.taskIds.length ? sk.taskIds : [20, 19, 39, 255, 258];
   const kIds = sk.kIds || [];
 
   if (!isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId) {

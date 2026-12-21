@@ -1,0 +1,504 @@
+import { playSound, togglePomodoro } from '../core/audio.js';
+import { ACADEMY_SCHEMA_VERSION, IDE_DRAFTS_KEY, PRE_RESET_BACKUP_KEY } from '../core/constants.js';
+import { renderTrustedHtml } from '../core/html.js';
+import { getIdeSolvedMap, performFullProgressSave, saveState } from '../core/persistence.js';
+import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
+import { uiSession } from '../core/runtime_cache.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import {
+  ensureExtendedState,
+  mergeIdeDraftMaps,
+  mergeIdeStatusMaps,
+  mergeProgressStates,
+  safeParseJsonObj,
+} from '../core/state_sanitize.js';
+import {
+  lessonMicroState,
+  pySkillViewState,
+  set_backendPartFilter,
+  set_state,
+  set_trackTierFilter,
+  state,
+} from '../core/store.js';
+import { isLightThemeActive } from '../core/theme.js';
+import { dateIsoKey } from '../core/time_and_streak.js';
+import { getEchelonProgress, resolveEchelonId } from '../domain/echelons.js';
+import {
+  saveLessonDraftState,
+  savePracticeHubPosState,
+  saveReadingPosition,
+  saveUnitTestDraftState,
+} from '../domain/lesson_engine.js';
+import { saveCardsHubPosState } from '../domain/srs.js';
+import {
+  ALL_PY_SKILLS,
+  awardXp,
+  getFirstUnmasteredSkillInEchelon,
+  getTrackForSkill,
+  startTwoMinuteMicroStep,
+} from '../domain/tracks.js';
+import { showTactileToast, showToast } from '../ui/effects.js';
+import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { render } from '../views/router.js';
+import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/settings_and_search.js';
+
+export function handleTapChipAndChunkRevealClick(e) {
+  const tc = e.target.closest('[data-tap-chip-val]');
+  if (tc) {
+    const val = tc.getAttribute('data-tap-chip-val');
+
+    const key = tc.getAttribute('data-tap-chip-key');
+
+    const correct = tc.getAttribute('data-tap-chip-correct');
+
+    if (!uiSession.tapExState) uiSession.tapExState = {};
+
+    const prevVal = uiSession.tapExState[key];
+
+    const newVal = prevVal === val ? null : val;
+
+    uiSession.tapExState[key] = newVal;
+
+    const isNowCorrect = newVal === correct;
+
+    if (navigator && navigator.vibrate)
+      try {
+        navigator.vibrate(isNowCorrect ? [15] : [30, 40, 30]);
+      } catch (e) {
+        logRuntimeWarning('events/click_main', e);
+      }
+
+    if (!uiSession.tapExSolved) uiSession.tapExSolved = {};
+
+    if (isNowCorrect && !uiSession.tapExSolved[key]) {
+      uiSession.tapExSolved[key] = true;
+
+      awardXp(10);
+    }
+
+    render();
+
+    return true;
+  }
+
+  const chunkRevBtn = e.target.closest('[data-chunk-reveal-step]');
+  if (chunkRevBtn) {
+    const mode = chunkRevBtn.getAttribute('data-chunk-reveal-step');
+
+    if (mode === 'lesson') {
+      lessonMicroState.chunkIdx = 999;
+
+      saveLessonDraftState();
+    } else {
+      pySkillViewState.sprintCelebration = null;
+
+      pySkillViewState.chunkIdx = 999;
+
+      saveReadingPosition();
+    }
+
+    render();
+
+    return true;
+  }
+
+  const pnsBtn = e.target.closest('[data-priority-next-skill]');
+  if (pnsBtn) {
+    const sid = pnsBtn.getAttribute('data-priority-next-skill');
+
+    if (sid) {
+      const tr = getTrackForSkill(sid);
+
+      location.hash = '#' + tr.routePrefix + '/skill/' + sid;
+
+      render();
+    }
+
+    return true;
+  }
+
+  const usBtn = e.target.closest('[data-unit-sort]');
+  if (usBtn) {
+    ensureExtendedState();
+
+    state.unitSortMode = usBtn.getAttribute('data-unit-sort') === 'number' ? 'number' : 'priority';
+
+    saveState(state);
+
+    render();
+
+    return true;
+  }
+  return false;
+}
+
+export function handleTrackTierAndPartFilterClick(e) {
+  const ttfBtn = e.target.closest('[data-track-tier-filter]');
+  if (ttfBtn) {
+    set_trackTierFilter(ttfBtn.getAttribute('data-track-tier-filter') || 'all');
+
+    render();
+
+    return true;
+  }
+
+  const oenBtn = e.target.closest('[data-open-echelon-next]');
+  if (oenBtn) {
+    const targetEchId = resolveEchelonId(oenBtn.getAttribute('data-open-echelon-next'));
+
+    const p = getEchelonProgress(targetEchId);
+
+    if (p.isInDevelopment) {
+      if (showTactileToast) {
+        showTactileToast(`🛠️ Раздел «${p.title}» пока в разработке`);
+      }
+
+      return true;
+    }
+
+    const sk =
+      p.nextSkill || (p.skills && p.skills[0]) || getFirstUnmasteredSkillInEchelon(targetEchId) || ALL_PY_SKILLS[0];
+
+    if (sk) {
+      const tr = getTrackForSkill(sk.id);
+
+      location.hash = '#' + tr.routePrefix + '/skill/' + sk.id;
+
+      render();
+    }
+
+    return true;
+  }
+
+  const bpf = e.target.closest('[data-backend-part-filter]');
+  if (bpf) {
+    set_backendPartFilter(bpf.getAttribute('data-backend-part-filter') || 'all');
+
+    render();
+
+    return true;
+  }
+
+  const optBtn = e.target.closest('[data-open-practice-task]');
+  if (optBtn) {
+    const tid = parseInt(optBtn.getAttribute('data-open-practice-task'), 10);
+
+    if (tid && IDE_TASKS_BY_ID[tid]) {
+      selectPracticeTask(tid);
+    }
+
+    try {
+      playSound('tick');
+    } catch (err) {
+      logRuntimeWarning('events/click_main', err);
+    }
+
+    location.hash = '#/practice?task=' + tid;
+
+    render();
+
+    return true;
+  }
+
+  const qzBtn = e.target.closest('[data-open-quiz-modal]');
+  if (qzBtn) {
+    const uid = qzBtn.getAttribute('data-open-quiz-modal') || '1.1';
+
+    const trKey = qzBtn.getAttribute('data-track') || 'python';
+
+    try {
+      playSound('tick');
+    } catch (err) {
+      logRuntimeWarning('events/click_main', err);
+    }
+
+    renderQuizModal(uid, trKey);
+
+    return true;
+  }
+  return false;
+}
+
+export function handleLockedNoticeAndHandoverClick(e) {
+  const lockedThemeEl = e.target.closest('[data-locked-clean-title], .dash-theme-link--locked');
+  if (lockedThemeEl) {
+    e.preventDefault();
+
+    e.stopPropagation();
+
+    const cTitle = lockedThemeEl.getAttribute('data-locked-clean-title') || '';
+
+    showToast('Сначала завершите текущую тему: ' + cTitle, 'info');
+
+    return true;
+  }
+
+  const qmBtn = e.target.closest('[data-quick-microstep]');
+  if (qmBtn) {
+    pySkillViewState.sprintCelebration = null;
+
+    const sid = qmBtn.getAttribute('data-quick-microstep') || '';
+
+    const kid = qmBtn.getAttribute('data-quick-kid') || '';
+
+    try {
+      playSound('tick');
+    } catch (e) {
+      logRuntimeWarning('events/click_main', e);
+    }
+
+    startTwoMinuteMicroStep(sid, kid);
+
+    return true;
+  }
+
+  if (e.target.closest('[data-open-handover]')) {
+    openHandoverModal();
+    return true;
+  }
+
+  if (e.target.closest('[data-close-handover]') || e.target.id === 'handover-modal') {
+    const m = document.getElementById('handover-modal');
+
+    if (m) m.remove();
+
+    return true;
+  }
+
+  if (e.target.closest('[data-copy-handover]')) {
+    const box = document.getElementById('handover-md-box');
+
+    if (box && navigator.clipboard) {
+      navigator.clipboard.writeText(box.value);
+    }
+
+    e.target.closest('[data-copy-handover]').textContent = '✓ Скопировано в буфер обмена!';
+
+    return true;
+  }
+
+  if (e.target.closest('[data-import-json]')) {
+    const box = document.getElementById('handover-json-box');
+
+    const stEl = document.getElementById('handover-import-status');
+
+    try {
+      importAndMergeBackupJsonString(box ? box.value : '');
+
+      const m = document.getElementById('handover-modal');
+
+      if (m) m.remove();
+
+      render();
+    } catch (err) {
+      if (stEl) {
+        stEl.style.color = '#ef4444';
+
+        stEl.textContent = 'Ошибка формата JSON: ' + String(err && err.message ? err.message : err);
+      } else {
+        alert('Ошибка формата JSON: ' + err);
+      }
+    }
+
+    return true;
+  }
+  return false;
+}
+
+export function handleBackupDownloadClick(e) {
+  if (e.target.closest('[data-action="quick-save-backup"]')) {
+    performFullProgressSave({ download: true });
+    const fb = document.getElementById('settings-save-feedback');
+    if (fb) {
+      fb.style.opacity = '1';
+      fb.style.color = isLightThemeActive() ? '#6d28d9' : '#10b981';
+      fb.textContent = '✓ Прогресс сохранён и скачан';
+      setTimeout(function () {
+        if (fb) fb.style.opacity = '0';
+      }, 3000);
+    }
+    const btn = e.target.closest('[data-action="quick-save-backup"]');
+    if (btn) {
+      const origHtml = btn.innerHTML;
+      renderTrustedHtml(btn, '<span>✓</span> <span>Сохранено!</span>');
+      btn.style.background = isLightThemeActive() ? '#6d28d9' : '#059669';
+      setTimeout(function () {
+        if (btn) {
+          renderTrustedHtml(btn, origHtml);
+          btn.style.background = '';
+        }
+      }, 2000);
+    }
+    return true;
+  }
+
+  if (e.target.closest('[data-action="quick-upload-backup"]')) {
+    const fi = document.getElementById('settings-file-input');
+    if (fi) fi.click();
+    return true;
+  }
+
+  if (e.target.closest('[data-download-backup]')) {
+    try {
+      syncActiveEditorDrafts();
+
+      saveLessonDraftState();
+
+      saveReadingPosition();
+
+      saveUnitTestDraftState();
+
+      saveCardsHubPosState();
+
+      savePracticeHubPosState();
+
+      const exportObj = {
+        schemaVersion: ACADEMY_SCHEMA_VERSION,
+
+        exportedAt: new Date().toISOString(),
+
+        academyState: state,
+
+        ideStatus: getIdeSolvedMap(),
+
+        ideDrafts: safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {},
+      };
+
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+
+      a.href = url;
+
+      a.download = 'python_backend_academy_backup_' + dateIsoKey(new Date()) + '.json';
+
+      document.body.appendChild(a);
+
+      a.click();
+
+      a.remove();
+
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    } catch (err) {
+      logRuntimeWarning('events/click_main', err);
+    }
+
+    return true;
+  }
+
+  if (e.target.closest('[data-upload-backup-btn]')) {
+    const fi = document.getElementById('handover-file-input');
+
+    if (fi) fi.click();
+
+    return true;
+  }
+  return false;
+}
+
+export function handlePreResetRestoreClick(e) {
+  if (e.target.closest('[data-restore-pre-reset]')) {
+    try {
+      const raw = localStorage.getItem(PRE_RESET_BACKUP_KEY);
+
+      const snap = safeParseJsonObj(raw);
+
+      if (snap) {
+        if (snap.academyState) {
+          set_state(mergeProgressStates(state, snap.academyState));
+          saveState(state);
+        }
+
+        if (snap.ideStatus) {
+          const mergedIde = mergeIdeStatusMaps(getIdeSolvedMap(), snap.ideStatus);
+
+          const ideSer = JSON.stringify(mergedIde);
+
+          localStorage.setItem('practice-ide-status', ideSer);
+
+          try {
+            localStorage.setItem('practice-ide-status-backup', ideSer);
+          } catch (ignore) {
+            logRuntimeWarning('events/click_main', ignore);
+          }
+        }
+
+        if (snap.ideDrafts) {
+          const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+
+          const mergedDr = mergeIdeDraftMaps(curDr, snap.ideDrafts);
+
+          try {
+            localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
+          } catch (ignore) {
+            logRuntimeWarning('events/click_main', ignore);
+          }
+        }
+
+        const m = document.getElementById('handover-modal');
+
+        if (m) m.remove();
+
+        render();
+      }
+    } catch (err) {
+      logRuntimeWarning('events/click_main', err);
+    }
+
+    return true;
+  }
+
+  // Pomodoro & Zen & Sound
+
+  if (e.target.closest('[data-pomo-toggle]')) {
+    togglePomodoro();
+    return true;
+  }
+
+  const ps = e.target.closest('[data-pomo-set]');
+  if (ps) {
+    togglePomodoro(parseInt(ps.getAttribute('data-pomo-set'), 10));
+    return true;
+  }
+
+  if (e.target.closest('[data-toggle-zen]')) {
+    document.body.classList.toggle('zen-mode');
+
+    try {
+      playSound('tick');
+    } catch (e) {
+      logRuntimeWarning('events/click_main', e);
+    }
+
+    render();
+
+    return true;
+  }
+
+  if (e.target.closest('[data-toggle-sound]')) {
+    state.soundEnabled = !state.soundEnabled;
+
+    saveState(state);
+
+    if (state.soundEnabled) {
+      try {
+        playSound('complete');
+      } catch (e) {
+        logRuntimeWarning('events/click_main', e);
+      }
+
+      showTactileToast('🔊 Звуковые эффекты включены');
+    } else {
+      showTactileToast('🔇 Звуковые эффекты выключены');
+    }
+
+    render();
+
+    return true;
+  }
+  return false;
+}

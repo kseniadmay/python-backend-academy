@@ -8,97 +8,6 @@ import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
 import { diagOfferHTML } from './router.js';
 
-export function _v0_viewDiagnostic() {
-  if (!diagState) return diagIntroHTML();
-  if (diagState.stage === 'core') return diagQuestionHTML(CORE_QUESTIONS, 'Диагностика');
-  if (diagState.stage === 'offer') return diagOfferHTML();
-  if (diagState.stage === 'advanced') return diagQuestionHTML(ADVANCED_QUESTIONS, 'Диагностика · продвинутый блок');
-  return diagResultsHTML();
-}
-
-export function _v0_diagIntroHTML() {
-  return `
-    <div class="container">
-      <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
-      <div class="topic-badge">Диагностика</div>
-      <h1 class="u-mb-12">Прежде чем начать</h1>
-      <p>${CORE_QUESTIONS.length} вопросов по основам — Python, git, SQL и HTTP, где-то 15–20 минут. Сразу видно правильный ответ и короткое объяснение. В конце можно по желанию пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы, для тех, кто уже что-то знает.</p>
-      <div class="u-flex u-gap-10 u-wrap u-mt-18">
-        <button class="btn btn-primary" data-diag-start>Начать</button>
-        <a href="#/map" class="btn btn-ghost">Пропустить, вернусь позже</a>
-      </div>
-    </div>`;
-}
-
-export function _v0_diagQuestionHTML(list, answers, badge) {
-  const total = list.length;
-  const idx = diagState.idx;
-  const q = list[idx];
-  const sel = answers[idx];
-  const revealed = diagState.revealed;
-  const pct = Math.round((idx / total) * 100);
-  const optsHTML = q.options
-    .map(function (opt, i) {
-      let cls = 'quiz-opt';
-      if (revealed) {
-        if (i === q.correct) cls += ' quiz-opt--correct';
-        else if (i === sel) cls += ' quiz-opt--wrong';
-      }
-      return `<button class="${cls}" data-diag-answer="${i}" ${revealed ? 'disabled' : ''}>${opt}</button>`;
-    })
-    .join('');
-  const isLast = idx + 1 >= total;
-  const nextLabel = isLast ? (diagState.stage === 'core' ? 'Дальше' : 'Смотреть результат') : 'Следующий вопрос';
-  const feedback = revealed
-    ? `
-    <div class="notice" style="margin-top:14px;white-space:pre-line;">${sel === q.correct ? 'Верно. ' : 'Не совсем. '}${q.explain}</div>
-    <button class="btn btn-primary u-mt-14" data-diag-next>${nextLabel}</button>`
-    : '';
-  return `
-    <div class="container">
-      <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
-      <div class="topic-badge">${badge} · вопрос ${idx + 1} из ${total}</div>
-      <div class="quiz-progress"><div class="quiz-progress__bar" style="width:${pct}%;"></div></div>
-      <h2 style="margin-bottom:16px;white-space:pre-line;">${q.text}</h2>
-      <div class="u-stack u-gap-9">${optsHTML}</div>
-      ${feedback}
-    </div>`;
-}
-
-export function _v0_diagResultsHTML() {
-  const cats = diagCategories();
-  const totalScore = cats.reduce(function (a, c) {
-    return a + c.score;
-  }, 0);
-  const totalQ = cats.reduce(function (a, c) {
-    return a + c.total;
-  }, 0);
-  const catsHTML = cats
-    .map(function (c) {
-      let action;
-      if (c.perfect && isMastered(c.id))
-        action = `<p class="meta u-moss-deep">${ICONS.check} отмечено как известная</p>`;
-      else if (c.perfect)
-        action = `<button class="btn btn-clay u-mt-6" data-diag-mark="${c.id}">Отметить как известную</button>`;
-      else if (c.optional) action = `<p class="meta">Не страшно — эта тема ещё впереди по программе.</p>`;
-      else action = `<p class="meta">Стоит пройти по плану.</p>`;
-      return `<div class="panel u-mb-0"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно</p>${action}</div>`;
-    })
-    .join('');
-  return `
-    <div class="container">
-      <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
-      <div class="topic-badge">Диагностика · результат</div>
-      <h1 class="u-mb-6">Готово: ${totalScore} из ${totalQ}</h1>
-      <p class="meta u-mb-18">Это не экзамен, а ориентир — вот что можно сделать с каждой веткой.</p>
-      <div class="node-grid">${catsHTML}</div>
-      <div class="u-flex u-gap-10 u-mt-22 u-wrap">
-        <a href="#/map" class="btn btn-primary">К карте навыков ${ICONS.arrowRight}</a>
-        <button class="btn btn-ghost" data-diag-restart>Пройти ещё раз</button>
-      </div>
-    </div>`;
-}
-
 export function diagIntroHTML() {
   ensureExtendedState();
   return `
@@ -125,8 +34,6 @@ export function diagIntroHTML() {
     </div>`;
 }
 
-export const _origViewDiagnostic = _v0_viewDiagnostic;
-
 export function viewDiagnostic() {
   ensureExtendedState();
   if (!diagState && state.diagDraft && typeof state.diagDraft === 'object' && state.diagDraft.stage) {
@@ -138,7 +45,11 @@ export function viewDiagnostic() {
       revealed: !!state.diagDraft.revealed,
     });
   }
-  return _origViewDiagnostic();
+  if (!diagState) return diagIntroHTML();
+  if (diagState.stage === 'core') return diagQuestionHTML(CORE_QUESTIONS, 'Диагностика');
+  if (diagState.stage === 'offer') return diagOfferHTML();
+  if (diagState.stage === 'advanced') return diagQuestionHTML(ADVANCED_QUESTIONS, 'Диагностика · продвинутый блок');
+  return diagResultsHTML();
 }
 
 export function diagQuestionHTML(pool, label) {

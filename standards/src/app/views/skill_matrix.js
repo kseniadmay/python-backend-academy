@@ -300,35 +300,7 @@ export function viewMap() {
   `;
 }
 
-export function _v0_nodeCardHTML(n) {
-  const st = nodeState(n);
-
-  const icon = st === 'mastered' ? ICONS.check : st === 'locked' ? ICONS.lock : ICONS.dot;
-
-  const prereqNames = n.prereqs.map((p) => NODES_BY_ID[p].title);
-
-  return `
-
-    <button class="node-card node-card--${st}" data-open="${n.id}">
-
-      <div class="node-card__top">
-
-        <span class="node-card__num">${n.bonus ? 'бонус' : '№ ' + n.num}</span>
-
-        ${icon}
-
-      </div>
-
-      <h3 class="node-card__title">${n.title}</h3>
-
-      <p class="node-card__summary">${n.summary}</p>
-
-      ${prereqNames.length ? `<p class="node-card__prereq">Требует: ${prereqNames.join(', ')}</p>` : ''}
-
-    </button>`;
-}
-
-export function _v0_viewTopic(id) {
+function buildBaseTopicViewHTML(id) {
   if (id === 'diag') return viewDiagnostic();
 
   const n = NODES_BY_ID[id];
@@ -485,12 +457,10 @@ export function nodeCardHTML(n) {
     </button>`;
 }
 
-export const _origViewTopic = _v0_viewTopic;
-
 export function viewTopic(id) {
   if (id === 'diag') return viewDiagnostic();
 
-  const baseHtml = _origViewTopic(id);
+  const baseHtml = buildBaseTopicViewHTML(id);
 
   const unitIds = NODE_TO_UNITS_MAP[id] || [];
 

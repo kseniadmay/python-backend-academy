@@ -284,7 +284,7 @@ export async function getFastPythonRunner(opts) {
           if (typeof s !== 'string') {
             try {
               s = s && s?.$js ? String(s.$js()) : String(s);
-            } catch (e) {
+            } catch (_e) {
               s = String(s);
             }
           }
@@ -296,7 +296,7 @@ export async function getFastPythonRunner(opts) {
           if (typeof s !== 'string') {
             try {
               s = s && s?.$js ? String(s.$js()) : String(s);
-            } catch (e) {
+            } catch (_e) {
               s = String(s);
             }
           }
@@ -418,7 +418,7 @@ export function copySnippetCode(btnEl) {
         .map((el) => el.textContent.replace(/\u00a0$/, ''))
         .join('\n');
     } else {
-      rawText = codeEl.innerText || codeEl.textContent || '';
+      rawText = codeEl.textContent || codeEl.textContent || '';
     }
   }
   if (!rawText) return;
@@ -678,7 +678,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
   return { passed: passed, output: buf.trim(), report: null };
 }
 
-export function init_core_py_runtime_0() {
+export function preloadIdeTasksIfSupported() {
   if (globalThis.fetch) {
     ensureIdeTasksLoaded();
   }

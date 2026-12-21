@@ -490,7 +490,3 @@ export function getSilkSheetContext() {
 }
 
 export const showTactileToast = showToast;
-
-export function init_ui_effects_0() {
-  // showTactileToast экспортирован напрямую как ES-модуль
-}

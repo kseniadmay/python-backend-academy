@@ -9,7 +9,7 @@ import { closeEchelonTriumphModal, toggleDashAccordion } from '../views/dashboar
 import { closeSettingsModal, openQuickSearchModal, openStreakModal } from '../views/settings_and_search.js';
 import { previewMatrixHeatTile, selectKhanTrack, setMatrixFilter } from '../views/skill_matrix.js';
 
-export function init_events_click_modals_0() {
+export function appendExtendedDiagnosticQuestions() {
   if (CORE_QUESTIONS.length === 23) {
     CORE_QUESTIONS.push(
       {
@@ -93,15 +93,11 @@ export function init_events_click_modals_0() {
   });
 }
 
-export function init_events_click_modals_1() {
-  // Модалки триумфа эшелона экспортируются напрямую из views/dashboard.js
-}
-
-export function init_events_click_modals_2() {
+export function initDashboardTrackFilterDefault() {
   runtimeCache.dashTrackFilter = runtimeCache.dashTrackFilter || 'all';
 }
 
-export function init_events_click_modals_3() {
+export function bindDashboardAccordionAndModals() {
   document.addEventListener('click', (e) => {
     const collapseBtn = e.target.closest('[data-collapse-dash-accordion]');
     if (collapseBtn) {
@@ -133,7 +129,7 @@ export function init_events_click_modals_3() {
   });
 }
 
-export function init_events_click_modals_4() {
+export function bindModalBackdropCloseHandlers() {
   const backdropCloseHandlers = {
     closeSettingsModal,
     closeFinaleModal,

@@ -69,16 +69,9 @@ export function applyHotkeyHintsVisibility() {
   }
 }
 
-export function _v0_toggleTheme() {
-  setTheme(effectiveDark() ? 'light' : 'dark');
-}
-
 export const ttmEl = document.getElementById('theme-toggle-m');
 
-// Smooth Theme Transition Wrapper (View Transition API + CSS smooth transition)
-
-export const _origToggleTheme = _v0_toggleTheme;
-
+// Smooth Theme Transition (View Transition API + CSS smooth transition)
 export function toggleTheme() {
   const runToggle = function () {
     try {
@@ -86,7 +79,7 @@ export function toggleTheme() {
     } catch (e) {
       logRuntimeWarning('core/theme', e);
     }
-    _origToggleTheme();
+    setTheme(effectiveDark() ? 'light' : 'dark');
     setTimeout(function () {
       try {
         document.documentElement.classList.remove('theme-transitioning');
@@ -106,7 +99,7 @@ export function toggleTheme() {
   runToggle();
 }
 
-export function init_core_theme_0() {
+export function applyInitialThemeAndHotkeys() {
   if (state.theme) {
     document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.classList.toggle('theme-light', state.theme === 'light');
@@ -116,7 +109,7 @@ export function init_core_theme_0() {
   applyHotkeyHintsVisibility();
 }
 
-export function init_core_theme_1() {
+export function bindDesktopProgressResetButton() {
   document.getElementById('reset-btn-d').addEventListener('click', function () {
     if (
       confirm(

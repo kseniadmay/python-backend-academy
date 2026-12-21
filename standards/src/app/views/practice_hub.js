@@ -1,10 +1,10 @@
+import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeDraft, getIdeSolvedMap } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { practiceHubState, practiceReviewState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { getEchelonMeta, resolveEchelonId } from '../domain/echelons.js';
 import { savePracticeHubPosState } from '../domain/lesson_engine.js';
 import { collectDuePracticeTasksQueue, getPracticeSrsStats } from '../domain/practical_srs.js';
@@ -368,7 +368,7 @@ export function viewPracticeHub() {
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span class="badge" style="background:rgba(217,119,6,0.15);color:var(--amber);font-size:0.72rem;padding:2px 7px;border-radius:6px;font-weight:700;">${escapeHtmlStr(t.tier)}</span>
-            ${solved ? '<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>' : `<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
+            ${solved ? `<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>` : `<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
           </div>
           <div style="font-weight:700;font-size:0.92rem;color:var(--ink);line-height:1.35;">#${t.id} ${escapeHtmlStr(t.title)}</div>
           <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">${escapeHtmlStr(t.topic || '')}</div>

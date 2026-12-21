@@ -55,7 +55,7 @@ jobs:
       - name: Run Frontend JS typecheck and linter (tsc + biome)
         run: |
           npx tsc -p jsconfig.json --noEmit
-          npx biome check standards/src/app
+          npx biome check --error-on-warnings standards/src/app
 
       - name: Run Architecture, CSS & JS Guards
         run: |

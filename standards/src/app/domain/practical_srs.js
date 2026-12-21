@@ -386,7 +386,7 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
 
   // Avoid repeating same task right after lastReviewedTaskId if another candidate exists
   if (candidates.length > 1 && practiceReviewState.lastReviewedTaskId === candidates[0].task.id) {
-    const altIdx = candidates.findIndex((c, idx) => idx > 0);
+    const altIdx = candidates.findIndex((_c, idx) => idx > 0);
     if (altIdx > 0) {
       const first = candidates.splice(altIdx, 1)[0];
       candidates.unshift(first);

@@ -9,7 +9,6 @@ import {
   state,
   trackTierFilter,
 } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { getEchelonMeta, getEchelonProgress, resolveEchelonId, UNIT_RANK_IN_ECHELON } from '../domain/echelons.js';
 import { getMatchingDecksForNote } from '../domain/note_srs.js';
 import {

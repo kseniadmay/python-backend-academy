@@ -1,0 +1,267 @@
+import { MOCK_CURATED_TASK_IDS, STAR_SCENARIOS } from '../../data/boss_tasks.js';
+import {
+  HR_GENERAL_QUESTIONS,
+  HR_KEYWORD_CARDS,
+  HR_NOTES,
+  HR_PRACTICE_TASKS,
+  HR_QUESTIONS_TO_COMPANY,
+  HR_SCREENING_PATH,
+  HR_UNCOMFORTABLE_QUESTIONS,
+} from '../../data/hr_screening_data.js';
+import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/tech_interview_data.js';
+import { isDeckAllowedInSrsQueue, saveCardsHubPosState } from '../domain/srs.js';
+import {
+  ensureScheduledEventsState,
+  invalidateInterviewSyncIndex,
+  reconcileTechTheoryRevision,
+  updateAuthButtonsUI,
+} from '../domain/tech_interview_srs.js';
+import { renderNav } from '../ui/navigation.js';
+import { render } from '../views/router.js';
+import { PRIVATE_PROFILE_SESSION_KEY } from './constants.js';
+import { runtimeCache } from './runtime_cache.js';
+import { logRuntimeWarning } from './safe_runtime.js';
+import { cardsHubState, mockInterviewState, state, techInterviewState } from './store.js';
+import { runSilentUiRerender } from './sync.js';
+
+export let _authProfileFetchPromise = null;
+
+function mergeProfileArrayById(arr, map) {
+  if (!Array.isArray(arr) || !map || typeof map !== 'object') return;
+  const existingIds = new Set();
+  arr.forEach((item) => {
+    if (!item?.id) return;
+    existingIds.add(item.id);
+    if (map[item.id] && typeof map[item.id] === 'object') {
+      const baseSyncKeys = Array.isArray(item.syncCardKeys) ? item.syncCardKeys.slice() : null;
+      Object.assign(item, map[item.id]);
+      if (!Array.isArray(map[item.id].syncCardKeys) && baseSyncKeys) item.syncCardKeys = baseSyncKeys;
+    }
+  });
+  Object.keys(map).forEach((id) => {
+    if (!existingIds.has(id) && map[id] && typeof map[id] === 'object') arr.push({ id, ...map[id] });
+  });
+}
+
+function applyPrivateTechInterviewProfile(techProfile) {
+  if (!techProfile || typeof techProfile !== 'object') return;
+  if (techProfile.stages) {
+    const baseStageCheatMeta = {};
+    TECH_INTERVIEW_STAGES.forEach((st) => {
+      if (st?.id && Array.isArray(st.cheatsheet)) {
+        baseStageCheatMeta[st.id] = st.cheatsheet.map((ch) => ({
+          syncNoteIds: Array.isArray(ch?.syncNoteIds) ? ch.syncNoteIds.slice() : null,
+          steps: Array.isArray(ch?.steps) ? ch.steps.slice() : null,
+        }));
+      }
+    });
+    mergeProfileArrayById(TECH_INTERVIEW_STAGES, techProfile.stages);
+    TECH_INTERVIEW_STAGES.forEach((st) => {
+      const metaList = st?.id ? baseStageCheatMeta[st.id] : null;
+      if (!metaList || !Array.isArray(st.cheatsheet)) return;
+      st.cheatsheet.forEach((ch, idx) => {
+        const baseMeta = metaList[idx];
+        if (!ch || !baseMeta) return;
+        if (!Array.isArray(ch.syncNoteIds) && baseMeta.syncNoteIds) ch.syncNoteIds = baseMeta.syncNoteIds.slice();
+        if (!Array.isArray(ch.steps) && baseMeta.steps) ch.steps = baseMeta.steps.slice();
+      });
+    });
+  }
+  if (techProfile.cards) mergeProfileArrayById(TECH_INTERVIEW_CARDS, techProfile.cards);
+  if (techProfile.theoryRev) reconcileTechTheoryRevision(techInterviewState, techProfile.theoryRev, true);
+}
+
+export function applyPrivateProfile(profile) {
+  if (!profile || typeof profile !== 'object') return;
+  runtimeCache.privateProfileData = profile;
+  const baseHrNoteMeta = {};
+  HR_NOTES.forEach((n) => {
+    if (n?.id)
+      baseHrNoteMeta[n.id] = {
+        syncNoteIds: Array.isArray(n.syncNoteIds) ? n.syncNoteIds.slice() : null,
+        steps: Array.isArray(n.steps) ? n.steps.slice() : null,
+      };
+  });
+  mergeProfileArrayById(HR_NOTES, profile.notes);
+  HR_NOTES.forEach((n) => {
+    const bm = n?.id ? baseHrNoteMeta[n.id] : null;
+    if (!n || !bm) return;
+    if (!Array.isArray(n.syncNoteIds) && bm.syncNoteIds) n.syncNoteIds = bm.syncNoteIds.slice();
+    if ((!Array.isArray(n.steps) || !n.steps.length) && bm.steps) n.steps = bm.steps.slice();
+  });
+  mergeProfileArrayById(HR_PRACTICE_TASKS, profile.tasks);
+  mergeProfileArrayById(HR_GENERAL_QUESTIONS, profile.questions);
+  mergeProfileArrayById(HR_KEYWORD_CARDS, profile.cards);
+  mergeProfileArrayById(HR_UNCOMFORTABLE_QUESTIONS, profile.uncomfortableQuestions);
+  mergeProfileArrayById(HR_QUESTIONS_TO_COMPANY, profile.questionsToCompany);
+  const baseHrPathNoteIds = {};
+  HR_SCREENING_PATH.forEach((st) => {
+    if (st?.id && Array.isArray(st.noteIds)) baseHrPathNoteIds[st.id] = st.noteIds.slice();
+  });
+  mergeProfileArrayById(HR_SCREENING_PATH, profile.screeningPath);
+  HR_SCREENING_PATH.forEach((st) => {
+    const baseIds = st?.id ? baseHrPathNoteIds[st.id] : null;
+    if (!st || !baseIds) return;
+    const curIds = Array.isArray(st.noteIds) ? st.noteIds : [];
+    if (curIds.length < baseIds.length) st.noteIds = Array.from(new Set([...baseIds, ...curIds]));
+  });
+  mergeProfileArrayById(STAR_SCENARIOS, profile.starScenarios);
+  applyPrivateTechInterviewProfile(profile.techInterview);
+  if (Array.isArray(profile.curatedTaskIds) && profile.curatedTaskIds.length) {
+    MOCK_CURATED_TASK_IDS.splice(0, MOCK_CURATED_TASK_IDS.length, ...profile.curatedTaskIds);
+  }
+  if (profile.ui && !mockInterviewState._hrSalaryTouched) {
+    if (profile.ui.defaultOfferLvl) mockInterviewState.hrOfferLvl = profile.ui.defaultOfferLvl;
+    if (profile.ui.defaultOfferSalary) mockInterviewState.hrOfferSalary = profile.ui.defaultOfferSalary;
+  }
+  if (profile.scheduledEvent) {
+    ensureScheduledEventsState();
+    const ev = Array.isArray(state.scheduledEvents)
+      ? state.scheduledEvents.find((x) => x.id === (profile.scheduledEvent.id || 'ev-hr-main'))
+      : null;
+    if (ev) {
+      if (ev.title === 'Python Backend Developer (Junior)' && profile.scheduledEvent.title)
+        ev.title = profile.scheduledEvent.title;
+      if (ev.company === 'Backend-команда (FastAPI / PostgreSQL)' && profile.scheduledEvent.company)
+        ev.company = profile.scheduledEvent.company;
+    }
+  }
+  invalidateInterviewSyncIndex();
+  Object.assign(runtimeCache, {
+    srsStatsMemo: null,
+    srsDailyMemo: null,
+    deckTierCache: null,
+    noteSrsStatsMemo: null,
+    noteTierCache: null,
+    dueCardsQueueMemo: null,
+    thermoCooldownMemo: null,
+  });
+  if (Array.isArray(cardsHubState?.dueQueue) && cardsHubState.dueQueue.length > 0) {
+    cardsHubState.dueQueue = cardsHubState.dueQueue.filter(
+      (item) => item && isDeckAllowedInSrsQueue(item.deckId, `${item.deckId}:${item.cardIdx}`)
+    );
+    if (cardsHubState.duePos >= cardsHubState.dueQueue.length) cardsHubState.duePos = 0;
+    const rebuiltReviewed = {};
+    cardsHubState.dueQueue.forEach((it, idx) => {
+      if (it && (it.reviewed === true || it.answered === true)) rebuiltReviewed[idx] = true;
+    });
+    cardsHubState.reviewedDueIndices = rebuiltReviewed;
+    cardsHubState.sprintStartPos =
+      (cardsHubState.duePos || 0) - Math.max(0, Math.min(14, Number(cardsHubState.sprintStep) || 0));
+    saveCardsHubPosState();
+  }
+}
+
+export async function loadAuthAndPrivateProfile(forceReload) {
+  if (!globalThis.location || location.protocol === 'file:' || typeof fetch !== 'function') {
+    return runtimeCache.authStatus;
+  }
+  if (_authProfileFetchPromise && !forceReload) {
+    return _authProfileFetchPromise;
+  }
+  _authProfileFetchPromise = (async () => {
+    try {
+      const meRes = await fetch('/api/v1/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (!meRes.ok) {
+        runtimeCache.authStatus.checked = true;
+        updateAuthButtonsUI();
+        return runtimeCache.authStatus;
+      }
+      const meData = await meRes.json();
+      runtimeCache.authStatus = Object.assign({ checked: true }, meData);
+      if (meData.authenticated !== true) {
+        try {
+          sessionStorage.removeItem(PRIVATE_PROFILE_SESSION_KEY);
+        } catch (_) {
+          logRuntimeWarning('core/sync', _);
+        }
+      }
+      if (
+        meData.authenticated === true &&
+        (!runtimeCache.privateProfileData || forceReload || !runtimeCache.privateProfileFetchedFromNet)
+      ) {
+        const profRes = await fetch('/api/v1/private/profile', { credentials: 'same-origin', cache: 'no-store' });
+        if (profRes.ok) {
+          const profData = await profRes.json();
+          runtimeCache.privateProfileFetchedFromNet = true;
+          let nextSig = '';
+          try {
+            nextSig = JSON.stringify(profData);
+          } catch (_) {
+            logRuntimeWarning('core/sync', _);
+          }
+          if (nextSig) {
+            try {
+              sessionStorage.setItem(PRIVATE_PROFILE_SESSION_KEY, nextSig);
+            } catch (_) {
+              logRuntimeWarning('core/sync', _);
+            }
+          }
+          const profileChanged = !nextSig || nextSig !== runtimeCache.appliedPrivateProfileSig;
+          if (profileChanged) {
+            applyPrivateProfile(profData);
+            if (nextSig) runtimeCache.appliedPrivateProfileSig = nextSig;
+            if (runtimeCache.initialBootRenderedOnce) {
+              const _actEl = globalThis.document ? document.activeElement : null;
+              const _actTag = _actEl && _actEl.tagName ? _actEl.tagName.toLowerCase() : '';
+              const _inEditor =
+                _actTag === 'textarea' ||
+                _actTag === 'input' ||
+                Boolean(_actEl && _actEl.isContentEditable) ||
+                Boolean(
+                  Boolean(globalThis.document) &&
+                    (document.getElementById('ti-ide-editor') ||
+                      document.getElementById('ti-note-feed') ||
+                      document.getElementById('ti-active-card'))
+                );
+              if (_inEditor) {
+                renderNav();
+              } else if (render) {
+                const h = (globalThis.location ? location.hash : '') || '#/';
+                if (
+                  h === '#/' ||
+                  h === '' ||
+                  h === '#dashboard' ||
+                  h === '#/dashboard' ||
+                  h === '#map' ||
+                  h === '#/map' ||
+                  h.startsWith('#srs') ||
+                  h.startsWith('#/srs') ||
+                  h.startsWith('#interval') ||
+                  h.startsWith('#/interval') ||
+                  h.startsWith('#cards') ||
+                  h.startsWith('#/cards') ||
+                  h.startsWith('#notes-review') ||
+                  h.startsWith('#/notes-review') ||
+                  h.startsWith('#practice-review') ||
+                  h.startsWith('#/practice-review') ||
+                  h.startsWith('#mock') ||
+                  h.startsWith('#/mock') ||
+                  h.startsWith('#interview-sim') ||
+                  h.startsWith('#/interview-sim') ||
+                  h.startsWith('#hr') ||
+                  h.startsWith('#/hr') ||
+                  h.startsWith('#path') ||
+                  h.startsWith('#/path')
+                ) {
+                  runSilentUiRerender();
+                } else {
+                  renderNav();
+                }
+              }
+            }
+          }
+        }
+      }
+      updateAuthButtonsUI();
+      return runtimeCache.authStatus;
+    } catch (_) {
+      runtimeCache.authStatus.checked = true;
+      updateAuthButtonsUI();
+      return runtimeCache.authStatus;
+    } finally {
+      _authProfileFetchPromise = null;
+    }
+  })();
+  return _authProfileFetchPromise;
+}

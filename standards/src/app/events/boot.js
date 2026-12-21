@@ -33,7 +33,7 @@ import { render } from '../views/router.js';
 import { runSandbox } from '../views/sandbox.js';
 import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './touch_gestures.js';
 
-export function init_events_boot_0() {
+export function bindLanguageToggleClicks() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.ru-en-btn');
     if (!btn) return;
@@ -139,7 +139,7 @@ function handleCoreClickEvents(e) {
   }
 }
 
-export function init_events_boot_1() {
+export function bindCoreClickAndThemeControls() {
   document.addEventListener('click', handleCoreClickEvents);
   document.getElementById('theme-toggle-d')?.addEventListener('click', toggleTheme);
   if (ttmEl) ttmEl.addEventListener('click', toggleTheme);
@@ -162,30 +162,22 @@ export function init_events_boot_1() {
   });
 }
 
-export function init_events_boot_2() {
-  // theoryAudioPlayer экспортирован как чистый ES-модуль из core/audio.js
-}
-
-export function init_events_boot_3() {
+export function initSessionRevisionAndStreak() {
   runtimeCache.stateRevision = runtimeCache.stateRevision || 1;
   runtimeCache.lastBackupMirrorAt = 0;
   bumpStreak();
   saveState(state);
 }
 
-export function init_events_boot_4() {
+export function initDynamicEchelonLabels() {
   syncDynamicEchelonLabels();
 }
 
-export function init_events_boot_5() {
+export function initSnippetOutputsSession() {
   uiSession.snippetOutputs = uiSession.snippetOutputs || {};
 }
 
-export function init_events_boot_6() {
-  // Хелперы подсветки и нормализации кода экспортируются напрямую через ES-модули
-}
-
-export function init_events_boot_7() {
+export function bindZenSurrenderClickHandler() {
   if (!runtimeCache.zenSurrenderHandlerBound) {
     runtimeCache.zenSurrenderHandlerBound = true;
     document.addEventListener('click', (ev) => {
@@ -230,7 +222,7 @@ export function init_events_boot_7() {
   }
 }
 
-export function init_events_boot_8() {
+export function initGesturesAndServiceWorker() {
   initFlashcardTouchGestures();
   initMobileDrawerSwipeGestures();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

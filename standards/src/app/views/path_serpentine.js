@@ -5,7 +5,6 @@ import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import {
   getEchelonMeta,
-  getEchelonProgress,
   getEchelonUnitsAndChapters,
   getOrderedEchelonIds,
   isUnitCompleted,
@@ -15,210 +14,10 @@ import {
   ALL_UNITS_COMBINED,
   cleanUnitTitle,
   getDefaultActiveEchelonId,
-  getOrderedEchelons,
   getTrackForUnit,
   getUnitCompletionSummary,
-  pluralizeRu,
 } from '../domain/tracks.js';
-
-export function renderPathModeSwitcherHTML() {
-  const mode = state && state.pathViewMode === 'pro' ? 'pro' : 'game';
-
-  return `
-
-    <div class="path-mode-switcher-wrap">
-
-      <div class="path-mode-switcher" role="radiogroup" aria-label="Режим плана обучения">
-
-        <button type="button" class="path-mode-btn ${mode === 'game' ? 'active' : ''}" data-set-path-mode="game" role="radio" aria-checked="${mode === 'game'}" title="Игровой режим: Путь курса">🎮 Игровой</button>
-
-        <button type="button" class="path-mode-btn ${mode === 'pro' ? 'active' : ''}" data-set-path-mode="pro" role="radio" aria-checked="${mode === 'pro'}" title="Профессиональный режим со списком глав">💼 Профессиональный</button>
-
-      </div>
-
-    </div>
-
-  `;
-}
-
-export function getPathChaptersMeta(allUnits) {
-  const byTrack = (tk) => (allUnits || []).filter((u) => u && u.trackKey === tk);
-  const res = [
-    { num: 0, title: 'HR-скрининг', units: byTrack('hr') },
-    { num: 1, title: 'Python Core', units: byTrack('python') },
-    { num: 2, title: 'Web & HTTP', units: byTrack('web') },
-    { num: 3, title: 'Backend & Архитектура', units: byTrack('backend') },
-    { num: 4, title: 'Алгоритмы и структуры данных', units: byTrack('algorithms') },
-    { num: 5, title: 'Базы данных и SQL', units: byTrack('databases') },
-    { num: 6, title: 'Системный дизайн', units: byTrack('architecture') },
-    { num: 7, title: 'Инфраструктура и DevOps', units: byTrack('infra') },
-  ].filter((ch) => ch.units.length > 0);
-  return res;
-}
-
-export function renderEchelonCardsModalHTML(curEchelon) {
-  const curId = curEchelon === 'all' ? 'all' : resolveEchelonId(curEchelon);
-
-  const orderedEchelons = getOrderedEchelons();
-
-  const cards = orderedEchelons
-    .map((em) => {
-      const prog = getEchelonProgress(em.id);
-
-      const tUnits = prog.units || [];
-
-      const tCompletedUnits = tUnits.filter(isUnitCompleted).length;
-
-      const tTotalUnits = tUnits.length;
-
-      const isDev = Boolean(prog.isInDevelopment);
-
-      const tPct = isDev ? 0 : prog.pct || 0;
-
-      const isActive = curId === em.id;
-
-      const statsText = isDev
-        ? `В разработке · ${prog.plannedUnitsCount} ${pluralizeRu(prog.plannedUnitsCount, 'урок', 'урока', 'уроков')}`
-        : `${tCompletedUnits} из ${tTotalUnits} ${pluralizeRu(tTotalUnits, 'урок', 'урока', 'уроков')} сдано`;
-
-      return `
-
-      <div class="echelon-prog-card ${isActive ? 'is-active' : ''}" data-select-echelon="${em.id}" role="button" tabindex="0" aria-label="${escapeHtmlStr(em.label)}. ${escapeHtmlStr(statsText)}.">
-
-        <div class="echelon-prog-card-top">
-
-          <div class="echelon-prog-card-title-wrap">
-
-            <span class="echelon-prog-card-icon">${em.icon}</span>
-
-            <span class="echelon-prog-card-title">Эшелон ${em.tier} · ${escapeHtmlStr(em.title)}</span>
-
-          </div>
-
-          <span class="echelon-prog-card-badge ${em.badgeClass}">${isDev ? 'Скоро' : tPct + '%'}</span>
-
-        </div>
-
-        <div class="echelon-prog-card-desc">${escapeHtmlStr(em.desc)}</div>
-
-        <div class="cd-bar cd-bar-track u-progress-thin"><div class="cd-fill cd-bar-fill" style="width:${isDev ? 0 : Math.max(5, tPct)}%;background:${em.gradient || em.color};"></div></div>
-
-        <div class="echelon-prog-card-meta-row">
-
-          <span class="echelon-prog-card-stats">${statsText}</span>
-
-          ${
-            isActive
-              ? '<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩАЯ ПРОГРАММА ✓</span>'
-              : `<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="${em.id}">ВЫБРАТЬ ПРОГРАММУ ➔</button>`
-          }
-
-        </div>
-
-      </div>
-
-    `;
-    })
-    .join('');
-
-  const isAllActive = curId === 'all';
-
-  const allUnitsTotal = ALL_UNITS_COMBINED.length;
-
-  const allUnitsDone = ALL_UNITS_COMBINED.filter(isUnitCompleted).length;
-
-  const allPct = Math.round((allUnitsDone / Math.max(1, allUnitsTotal)) * 100);
-
-  const allCard = `
-
-    <div class="echelon-prog-card ${isAllActive ? 'is-active' : ''}" data-select-echelon="all" role="button" tabindex="0" style="margin-top:4px;" aria-label="Сквозной курс, все ${allUnitsTotal} уроков.">
-
-      <div class="echelon-prog-card-top">
-
-        <div class="echelon-prog-card-title-wrap">
-
-          <span class="echelon-prog-card-icon">🌐</span>
-
-          <span class="echelon-prog-card-title">Сквозной курс · Все 4 эшелона</span>
-
-        </div>
-
-        <span class="echelon-prog-card-badge c-ech-pct-badge">${allPct}%</span>
-
-      </div>
-
-      <div class="echelon-prog-card-desc">Единый непрерывный маршрут через все ${allUnitsTotal} доступных уроков от первого сервиса до уровня Middle и BigTech.</div>
-
-      <div class="cd-bar cd-bar-track u-progress-thin"><div class="cd-fill cd-bar-fill" style="width:${Math.max(5, allPct)}%;"></div></div>
-
-      <div class="echelon-prog-card-meta-row">
-
-        <span class="echelon-prog-card-stats">${allUnitsDone} из ${allUnitsTotal} уроков сдано</span>
-
-        ${
-          isAllActive
-            ? '<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩИЙ МАРШРУТ ✓</span>'
-            : '<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="all">ВЫБРАТЬ ВСЕ ➔</button>'
-        }
-
-      </div>
-
-    </div>
-
-  `;
-
-  return cards + allCard;
-}
-
-export function renderPathMobileStatsHTML(
-  totalCompletedUnits,
-  streakText,
-  curTier,
-  activeChapterNum,
-  chapterCompleted,
-  chapterTotal
-) {
-  const chNum = activeChapterNum || 1;
-
-  const chDone = typeof chapterCompleted === 'number' ? chapterCompleted : 0;
-
-  const chTot = typeof chapterTotal === 'number' ? chapterTotal : 9;
-
-  const echId = curTier === 'all' ? 'all' : resolveEchelonId(curTier);
-
-  const echMeta = echId === 'all' ? null : getEchelonMeta(echId);
-
-  const tierIcon = echId === 'all' ? '🌐' : echMeta ? echMeta.icon : '🛡️';
-
-  const tierLabel =
-    echId === 'all' ? 'Все 4 эшелона' : echMeta ? `Эшелон ${echMeta.tier} · ${echMeta.shortTitle}` : 'Эшелон';
-
-  const tierShortLabel = echId === 'all' ? 'Все' : echMeta ? echMeta.shortTitle : 'Старт';
-
-  const streakCount = Number(state.streak) || 0;
-
-  const xpCount = Number(state.xp) || 0;
-
-  const chapterLabel = chDone > 0 ? `Гл. ${chNum}: ${chDone}/${chTot}` : `Гл. ${chNum}: 0/${chTot}`;
-
-  const streakLabel = streakCount > 0 ? `${streakCount} ${streakText}` : '1 день';
-
-  const xpLabel = xpCount > 0 ? `${xpCount} XP` : '0 XP';
-
-  return `
-
-    <div class="path-mobile-stats" role="status" aria-label="Программа, прогресс главы и серия занятий">
-
-      <button type="button" class="pms-item pms-echelon" data-open-echelon-modal="1" title="${tierLabel} · Нажмите, чтобы сменить программу" aria-label="${tierLabel}, сменить программу">${tierIcon} <b>${tierShortLabel}</b> <span aria-hidden="true">▾</span></button>
-
-      <span class="pms-item" title="Пройдено в главе ${chNum}">📘 <b>${chapterLabel}</b></span>
-
-      <span class="pms-item" title="Стрик активности">🔥 <b>${streakLabel}</b></span>
-
-      <span class="pms-item" title="Накопленный опыт">⚡ <b>${xpLabel}</b></span>
-
-    </div>`;
-}
+import { renderEchelonCardsModalHTML } from './path_echelon_modal.js';
 
 export function trailIconCenter(x, y, name, size, color) {
   const d = TRAIL_ICON_PATHS[name] || TRAIL_ICON_PATHS.star;
@@ -247,7 +46,7 @@ export function trailIsometricButton(x, y, fill, stroke, strokeWidth, isComplete
 
 // Семантический маппинг иконок узлов Пути по темам юнитов (челлендж-трофей вынесен в боковую ветку)
 
-export function getSemanticTrailIcon(u, i, isChapterLast) {
+export function getSemanticTrailIcon(u, _i, _isChapterLast) {
   if (!u) return 'star';
 
   const uid = String(u.id);
@@ -355,7 +154,7 @@ export function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterN
 function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
   const nextAvailMeta = getEchelonMeta(getDefaultActiveEchelonId());
   const devTitle = curEchMeta ? `Эшелон ${curEchMeta.tier} · ${escapeHtmlStr(curEchMeta.title)}` : 'Раздел';
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
   return `
     <div class="path-screen-layout">
       <div class="container path-serpentine-wrap">
@@ -487,18 +286,18 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
         ? 'drop-shadow(0 6px 18px rgba(15,23,42,0.10))'
         : 'drop-shadow(0 8px 24px rgba(0,0,0,0.55))';
       let rectStroke = isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(148, 163, 184, 0.30)';
-      let titleFill = isLight ? '#334155' : '#cbd5e1';
-      let statusFill = isLight ? '#475569' : '#94a3b8';
+      let _titleFill = isLight ? '#334155' : '#cbd5e1';
+      let _statusFill = isLight ? '#475569' : '#94a3b8';
       let statusText = `${curCompletedCount}/${cb.unitsCount}`;
       if (isDone) {
         rectStroke = isLight ? 'rgba(124, 58, 237, 0.48)' : 'rgba(52, 211, 153, 0.55)';
-        titleFill = isLight ? '#4c1d95' : '#d1fae5';
-        statusFill = isLight ? '#6d28d9' : '#34d399';
+        _titleFill = isLight ? '#4c1d95' : '#d1fae5';
+        _statusFill = isLight ? '#6d28d9' : '#34d399';
         statusText = `${curCompletedCount}/${cb.unitsCount} ✓`;
       } else if (isActive) {
         rectStroke = isLight ? 'rgba(217, 119, 6, 0.60)' : 'rgba(245, 158, 11, 0.60)';
-        titleFill = isLight ? '#78350f' : '#fef3c7';
-        statusFill = isLight ? '#b45309' : '#fbbf24';
+        _titleFill = isLight ? '#78350f' : '#fef3c7';
+        _statusFill = isLight ? '#b45309' : '#fbbf24';
       }
 
       const chapterHeading = `Глава ${cb.chapterNum} · ${cleanCurTitle}`;
@@ -644,7 +443,7 @@ function buildPathExamNodesSVG(examCoords) {
 }
 
 function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
   const ordIds = getOrderedEchelonIds();
   const cIdx = curEchId === 'all' ? ordIds.length - 1 : ordIds.indexOf(curEchId);
   const nId = cIdx >= 0 && cIdx + 1 < ordIds.length ? ordIds[cIdx + 1] : null;
@@ -774,3 +573,10 @@ export function viewPathSerpentine(options) {
       ${renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum)}
     </div>`;
 }
+
+export {
+  getPathChaptersMeta,
+  renderEchelonCardsModalHTML,
+  renderPathMobileStatsHTML,
+  renderPathModeSwitcherHTML,
+} from './path_echelon_modal.js';

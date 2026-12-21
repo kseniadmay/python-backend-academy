@@ -23,7 +23,6 @@ import {
   getDefaultActiveEchelonId,
   getOrderedEchelons,
   getSkillCompletionBreakdown,
-  getTrackForUnit,
   getUnitCompletionSummary,
   pluralizeRu,
 } from '../domain/tracks.js';
@@ -33,52 +32,10 @@ import { buildPriorityRoadmapWidgetHTML } from './python_mastery.js';
 import { nodeCardHTML } from './skill_matrix.js';
 import { buildRouteChaptersHTML, buildSpectralProgressBarHTML } from './tech_interview_view.js';
 
-export function _v0_viewOldStagesMap() {
-  const stagesHTML = STAGES.map((s, i) => {
-    const nodes = NODES.filter((n) => n.stage === i);
-
-    const isLast = i === STAGES.length - 1;
-
-    return `
-
-      <div class="stage">
-
-        <div class="stage__spine">
-
-          <div class="stage__dot">${i + 1}</div>
-
-        </div>
-
-        <div class="stage__body">
-
-          <h2 class="stage__title">${s.title}</h2>
-
-          <p class="stage__desc meta">${s.desc}</p>
-
-          <div class="node-grid">${nodes.map(nodeCardHTML).join('')}</div>
-
-        </div>
-
-      </div>`;
-  }).join('');
-
-  return `
-
-    <div class="container">
-
-      <h1 class="u-mb-6">Карта навыков</h1>
-
-      <p class="meta" style="margin-bottom:26px;">Порядок задаётся зависимостями, а не номерами модулей. Нажми на открытую тему, чтобы посмотреть, что внутри.</p>
-
-      ${stagesHTML}
-
-    </div>`;
-}
-
 function renderProPathEmptyEchelon(curEchId) {
   const devMeta = getEchelonMeta(curEchId === 'all' ? getDefaultActiveEchelonId() : curEchId);
   const nextAvailMeta = getEchelonMeta(getDefaultActiveEchelonId());
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
   return `
     <div class="path-screen-layout pro-path-screen-layout">
       <div class="container path-pro-wrap">
@@ -129,7 +86,7 @@ function buildProPathHeroCardHTML(
   allUnits,
   isEchelonFullyMastered
 ) {
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
   const proEchelonTabsHTML = `
     <div class="pro-echelon-bar">
       <nav class="pro-echelon-tabs" role="tablist" aria-label="Эшелоны программы">
@@ -409,7 +366,7 @@ export function viewProPath(options) {
   );
 
   bindProBeaconObserver();
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
 
   return `
     <div class="path-screen-layout pro-path-screen-layout">
@@ -456,7 +413,7 @@ export function viewOldStagesMap() {
   const stagesHTML = STAGES.map((s, i) => {
     const nodes = NODES.filter((n) => n.stage === i);
 
-    const isLast = i === STAGES.length - 1;
+    const _isLast = i === STAGES.length - 1;
 
     return `
 

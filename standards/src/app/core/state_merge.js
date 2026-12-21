@@ -1,0 +1,243 @@
+import { ACADEMY_SCHEMA_VERSION, SRS_QUEUE_RESET_EPOCH_TS } from './constants.js';
+import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
+import { parseVisitTimestamp } from './time_and_streak.js';
+
+export function uniqueArrayUnion(a, b) {
+  const out = [];
+  const seen = new Set();
+  (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach((item) => {
+    if (item !== null && item !== undefined && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+    }
+  });
+  return out;
+}
+
+function mergeSrsCollections(merged, a, b, bNewer) {
+  merged.noteSrs = { ...(a.noteSrs || {}), ...(b.noteSrs || {}) };
+  Object.keys(a.noteSrs || {})
+    .concat(Object.keys(b.noteSrs || {}))
+    .forEach((nid) => {
+      const entryA = a.noteSrs?.[nid],
+        entryB = b.noteSrs?.[nid];
+      if (entryA && entryB) {
+        const revA = entryA.lastReview || '',
+          revB = entryB.lastReview || '';
+        const cntA = Number(entryA.reviewCount) || 0,
+          cntB = Number(entryB.reviewCount) || 0;
+        const sigA = Number(entryA.lastSignalAt) || 0,
+          sigB = Number(entryB.lastSignalAt) || 0;
+        const pickB =
+          revB > revA ||
+          (revB === revA &&
+            (cntB > cntA ||
+              (cntB === cntA && (sigB !== sigA ? sigB > sigA : (entryB.step || 0) >= (entryA.step || 0)))));
+        merged.noteSrs[nid] = { ...entryA, ...(pickB ? entryB : entryA) };
+      } else merged.noteSrs[nid] = entryB || entryA;
+    });
+  merged.cardSrs = { ...(a.cardSrs || {}), ...(b.cardSrs || {}) };
+  Object.keys(a.cardSrs || {})
+    .concat(Object.keys(b.cardSrs || {}))
+    .forEach((ck) => {
+      const entryA = a.cardSrs?.[ck],
+        entryB = b.cardSrs?.[ck];
+      if (entryA && entryB) {
+        const revA = entryA.lastReview || '',
+          revB = entryB.lastReview || '';
+        const tsA = Number(entryA.reviewedAt) || 0,
+          tsB = Number(entryB.reviewedAt) || 0;
+        const pickB =
+          revB !== revA
+            ? revB > revA
+            : tsA !== tsB
+              ? tsB > tsA
+              : bNewer ||
+                (entryB.lapses || 0) > (entryA.lapses || 0) ||
+                ((entryB.lapses || 0) === (entryA.lapses || 0) && (entryB.reps || 0) >= (entryA.reps || 0));
+        merged.cardSrs[ck] = { ...(pickB ? entryB : entryA) };
+      } else merged.cardSrs[ck] = { ...(entryB || entryA) };
+      if (merged.cardSrs[ck] && typeof merged.cardSrs[ck].lastGrade === 'number' && merged.cardSrs[ck].lastGrade > 0) {
+        merged.cardRatings[ck] = merged.cardSrs[ck].lastGrade;
+      }
+    });
+  merged.taskSrs = { ...(a.taskSrs || {}), ...(b.taskSrs || {}) };
+  Object.keys(a.taskSrs || {})
+    .concat(Object.keys(b.taskSrs || {}))
+    .forEach((tk) => {
+      const ea = a.taskSrs?.[tk],
+        eb = b.taskSrs?.[tk];
+      if (ea && eb) {
+        const ra = String(ea.lastReviewed || ''),
+          rb = String(eb.lastReviewed || '');
+        const tsA = Number(ea.reviewedAt) || 0,
+          tsB = Number(eb.reviewedAt) || 0;
+        const repsA = Number(ea.reps) || 0,
+          repsB = Number(eb.reps) || 0;
+        const pickB = rb !== ra ? rb > ra : tsA !== tsB ? tsB > tsA : repsA !== repsB ? repsB > repsA : bNewer;
+        merged.taskSrs[tk] = { ...(pickB ? eb : ea) };
+      } else merged.taskSrs[tk] = { ...(eb || ea) };
+    });
+}
+
+function mergeDraftsAndPositions(merged, a, b) {
+  merged.lessonDrafts = { ...(a.lessonDrafts || {}) };
+  Object.keys(b.lessonDrafts || {}).forEach((lid) => {
+    const da = merged.lessonDrafts[lid],
+      db = b.lessonDrafts[lid];
+    if (!da || typeof da !== 'object') merged.lessonDrafts[lid] = db;
+    else if (db && typeof db === 'object') {
+      const pickB = (db.updatedAt || 0) >= (da.updatedAt || 0);
+      merged.lessonDrafts[lid] = { ...da, ...(pickB ? db : da) };
+      ['practiceCode', 'taskCode', 'practice2Code', 'task2Code', 'debugCode'].forEach((ck) => {
+        if (db[ck] && (!da[ck] || pickB)) merged.lessonDrafts[lid][ck] = db[ck];
+        else if (da[ck]) merged.lessonDrafts[lid][ck] = da[ck];
+      });
+    }
+  });
+  const seenBugKeys = new Set();
+  merged.bugReports = (Array.isArray(a.bugReports) ? a.bugReports : [])
+    .concat(Array.isArray(b.bugReports) ? b.bugReports : [])
+    .filter((item) => {
+      if (!item || typeof item !== 'object') return false;
+      const key = `${item.timestamp || ''}|${item.context || ''}|${item.text || ''}`;
+      return !seenBugKeys.has(key) && seenBugKeys.add(key);
+    });
+  ['readingPositions', 'unitTestDrafts'].forEach((field) => {
+    merged[field] = { ...(a[field] || {}) };
+    Object.keys(b[field] || {}).forEach((k) => {
+      const prev = merged[field][k],
+        next = b[field][k];
+      if (!prev || (next?.updatedAt || 0) >= (prev.updatedAt || 0)) merged[field][k] = next;
+    });
+  });
+  ['diagDraft', 'cardsHubPos', 'practiceHubPos'].forEach((field) => {
+    if (a[field] && b[field])
+      merged[field] = (b[field].updatedAt || 0) >= (a[field].updatedAt || 0) ? b[field] : a[field];
+    else merged[field] = b[field] || a[field] || null;
+  });
+}
+
+export function mergeProgressStates(baseRaw, incomingRaw) {
+  const a = ensureExtendedState({ ...(baseRaw || {}) });
+  const b = ensureExtendedState({ ...(incomingRaw || {}) });
+  const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
+  const merged = { ...a, ...b };
+  merged.schemaVersion = Math.max(a.schemaVersion || 1, b.schemaVersion || 1, ACADEMY_SCHEMA_VERSION);
+  merged.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0) || Date.now();
+  merged.xp = Math.max(a.xp || 0, b.xp || 0);
+  merged.streak = Math.max(a.streak || 0, b.streak || 0);
+  merged.bestStreak = Math.max(a.bestStreak || 0, b.bestStreak || 0, merged.streak);
+  merged.streakFreezes = Math.max(a.streakFreezes || 0, b.streakFreezes || 0);
+  merged.mockCompletedCount = Math.max(a.mockCompletedCount || 0, b.mockCompletedCount || 0);
+  merged.diagCompleted = Boolean(a.diagCompleted || b.diagCompleted);
+  merged.diagScore = Math.max(a.diagScore || 0, b.diagScore || 0);
+  merged.diagTotal = Math.max(a.diagTotal || 0, b.diagTotal || 0);
+  merged.dayCutoffHour =
+    typeof b.dayCutoffHour === 'number' && bNewer
+      ? b.dayCutoffHour
+      : typeof a.dayCutoffHour === 'number'
+        ? a.dayCutoffHour
+        : 4;
+  if (a.lastVisit && b.lastVisit) {
+    const tsA = parseVisitTimestamp(a.lastVisit),
+      tsB = parseVisitTimestamp(b.lastVisit);
+    merged.lastVisit =
+      tsA > 0 && tsB > 0 ? (tsA >= tsB ? a.lastVisit : b.lastVisit) : bNewer ? b.lastVisit : a.lastVisit;
+  } else merged.lastVisit = b.lastVisit || a.lastVisit || null;
+  [
+    'mastered',
+    'completedLessons',
+    'completedTasks',
+    'readNotes',
+    'reviewedDecks',
+    'passedUnitTests',
+    'passedBosses',
+    'diagnosticGaps',
+  ].forEach((k) => {
+    merged[k] = uniqueArrayUnion(a[k], b[k]);
+  });
+  merged.skillMastery = {};
+  Object.keys(a.skillMastery || {})
+    .concat(Object.keys(b.skillMastery || {}))
+    .forEach((sid) => {
+      merged.skillMastery[sid] = Math.max(Number(a.skillMastery[sid]) || 0, Number(b.skillMastery[sid]) || 0);
+    });
+  merged.dailyXpByDate = {};
+  Object.keys(a.dailyXpByDate || {})
+    .concat(Object.keys(b.dailyXpByDate || {}))
+    .forEach((dt) => {
+      merged.dailyXpByDate[dt] = Math.max(Number(a.dailyXpByDate[dt]) || 0, Number(b.dailyXpByDate[dt]) || 0);
+    });
+  merged.cardRatings = { ...(a.cardRatings || {}), ...(b.cardRatings || {}) };
+  Object.keys(a.cardRatings || {}).forEach((ck) => {
+    if (b.cardRatings?.[ck] !== undefined)
+      merged.cardRatings[ck] = Math.max(Number(a.cardRatings[ck]) || 0, Number(b.cardRatings[ck]) || 0);
+  });
+  mergeSrsCollections(merged, a, b, bNewer);
+  const pickPdl = (v) => (v === 3 || v === 5 || v === 10 ? v : 0);
+  merged.practiceDailyLimit = bNewer ? pickPdl(b.practiceDailyLimit) : pickPdl(a.practiceDailyLimit);
+  mergeDraftsAndPositions(merged, a, b);
+  merged.sandboxDraft = bNewer && b.sandboxDraft ? b.sandboxDraft : a.sandboxDraft || b.sandboxDraft || '';
+  merged.lastRoute =
+    bNewer && b.lastRoute && b.lastRoute !== '/'
+      ? b.lastRoute
+      : a.lastRoute && a.lastRoute !== '/'
+        ? a.lastRoute
+        : b.lastRoute || '/';
+  merged.starDrafts = { ...(a.starDrafts || {}), ...(b.starDrafts || {}) };
+  merged.theme = bNewer ? b.theme || a.theme : a.theme || b.theme;
+  if (Object.prototype.hasOwnProperty.call(merged, 'funnelPreset')) delete merged.funnelPreset;
+  if (Object.prototype.hasOwnProperty.call(merged, 'stackBranch')) delete merged.stackBranch;
+  merged.selectedEchelon = bNewer ? b.selectedEchelon || a.selectedEchelon : a.selectedEchelon || b.selectedEchelon;
+  merged.unitSortMode = bNewer ? b.unitSortMode || a.unitSortMode : a.unitSortMode || b.unitSortMode;
+  merged.celebratedEchelons = { ...(a.celebratedEchelons || {}), ...(b.celebratedEchelons || {}) };
+  const srsFloor = typeof SRS_QUEUE_RESET_EPOCH_TS === 'number' ? SRS_QUEUE_RESET_EPOCH_TS : 1796922700000;
+  merged.srsQueueResetAt = Math.max(Number(a.srsQueueResetAt) || 0, Number(b.srsQueueResetAt) || 0, srsFloor);
+  const pickUtPref = (x, y, dflt) => (typeof x === 'boolean' ? x : typeof y === 'boolean' ? y : dflt);
+  merged.utShowExplanations = bNewer
+    ? pickUtPref(b.utShowExplanations, a.utShowExplanations, true)
+    : pickUtPref(a.utShowExplanations, b.utShowExplanations, true);
+  merged.utSkipStartModal = bNewer
+    ? pickUtPref(b.utSkipStartModal, a.utSkipStartModal, false)
+    : pickUtPref(a.utSkipStartModal, b.utSkipStartModal, false);
+  return ensureExtendedState(sanitizeAcademyState(merged));
+}
+
+export function mergeIdeStatusMaps(baseMap, incMap) {
+  const out = {};
+  Object.keys(baseMap || {}).forEach((k) => {
+    const v = baseMap[k];
+    out[k] = v === 'mastered' || v === 'solved' ? 'mastered' : v;
+  });
+  Object.keys(incMap || {}).forEach((k) => {
+    const v = incMap[k];
+    if (out[k] === 'mastered' || out[k] === 'solved' || v === 'mastered' || v === 'solved') {
+      out[k] = 'mastered';
+    } else if (v && !out[k]) {
+      out[k] = v;
+    }
+  });
+  return out;
+}
+
+export function mergeIdeDraftMaps(baseDrafts, incDrafts) {
+  const out = Object.assign({}, baseDrafts || {});
+  Object.keys(incDrafts || {}).forEach((k) => {
+    const v = incDrafts[k];
+    if (typeof v === 'string' && v.trim().length > 0) {
+      out[k] = v;
+    }
+  });
+  return out;
+}
+
+export function safeParseJsonObj(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    const p = JSON.parse(raw);
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : null;
+  } catch (_e) {
+    return null;
+  }
+}

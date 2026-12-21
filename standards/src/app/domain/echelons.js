@@ -430,7 +430,7 @@ export function isUnitCompleted(u) {
   return (state.passedUnitTests || []).includes(u.id) && u.skills.every((s) => getSkillMP(s.id) >= 100);
 }
 
-export function init_domain_echelons_0() {
+export function registerHrMasteryTrack() {
   if (HR_MASTERY && Array.isArray(HR_MASTERY.units) && HR_MASTERY.units.length > 0 && !MASTERY_TRACKS.hr) {
     MASTERY_TRACKS.hr = {
       key: 'hr',
@@ -476,7 +476,7 @@ export function init_domain_echelons_0() {
   });
 }
 
-export function init_domain_echelons_1() {
+export function initStaticUnitEchelonMeta() {
   (function initStaticUnitMeta() {
     ECHELON_ORDER.forEach((echId, echIdx) => {
       {

@@ -2,16 +2,9 @@ import { NOTE_SRS_SCHEDULE } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { cardsHubState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
-import { getEchelonMeta } from '../domain/echelons.js';
 import { getNoteSpacedRepetitionStats, getNoteSrsInfo } from '../domain/note_srs.js';
 import { getNextSrsStream, getSpacedRepetitionStats, isNoteAllowedInSrsQueue } from '../domain/srs.js';
-import {
-  ALL_NOTES_COMBINED,
-  ALL_UNITS_COMBINED,
-  cleanUnitTitle,
-  getEffectiveSkillTier,
-  getTrackForSkill,
-} from '../domain/tracks.js';
+import { ALL_NOTES_COMBINED, ALL_UNITS_COMBINED, cleanUnitTitle, getEffectiveSkillTier } from '../domain/tracks.js';
 import { buildDockQuantaRowHTML, buildSrsHeaderBarHTML, buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks, normalizeHeadingForCompare } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
@@ -21,7 +14,7 @@ function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
   const nextSrsAfterNotes = getNextSrsStream('notes');
   const notesDonePrimaryHref = nextSrsAfterNotes ? nextSrsAfterNotes.href : '#/path';
   const notesDonePrimaryText = nextSrsAfterNotes ? nextSrsAfterNotes.nextLabel : 'К следующему уроку на Пути';
-  const light = isLightThemeActive();
+  const _light = isLightThemeActive();
   return `
     <div class="container cards-hub-container u-note-shell">
       ${headerBarHTML}

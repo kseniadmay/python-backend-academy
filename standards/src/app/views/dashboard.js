@@ -1,5 +1,4 @@
 import { playSound } from '../core/audio.js';
-import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap, saveState } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
@@ -16,60 +15,8 @@ import {
   pluralizeRuCards,
 } from '../domain/tracks.js';
 import { getDominantHeroCardData } from '../ui/navigation.js';
-import { firstOpenNode, render, renderDashboardMasteryWidgetHTML, stageProgress } from './router.js';
+import { render } from './router.js';
 import { calculateKhanMastery } from './skill_matrix.js';
-import { renderScreeningBannerHTML } from './tech_interview_view.js';
-
-export function _v0_viewDashboard() {
-  const p = stageProgress();
-
-  const next = firstOpenNode();
-
-  const streakMsg =
-    state.streak <= 1
-      ? 'Первый день на дереве — дальше только легче.'
-      : `${state.streak} дней подряд — не разрывай цепочку.`;
-
-  return `
-
-    <div class="container">
-
-      ${renderScreeningBannerHTML()}
-
-      <div class="hero">
-
-        <div class="hero__eyebrow meta">С возвращением</div>
-
-        <h1>${streakMsg}</h1>
-
-        <div class="hero__row">
-
-          <div><div class="hero__stat-num">${state.streak}</div><div class="hero__stat-label">дней подряд</div></div>
-
-          <div class="stat-row">
-
-            <div class="stat-chip">${ICONS.check}<b>${p.mastered}</b>&nbsp;пройдено</div>
-
-            <div class="stat-chip">${ICONS.dot}<b>${p.available}</b>&nbsp;доступно</div>
-
-            <div class="stat-chip">${ICONS.lock}<b>${p.locked}</b>&nbsp;закрыто</div>
-
-          </div>
-
-        </div>
-
-        ${
-          next
-            ? `<a href="#/topic/${next.id}" class="btn btn-primary">Продолжить: ${next.title} ${ICONS.arrowRight}</a>`
-            : `<a href="#/map" class="btn btn-primary">Открыть карту навыков ${ICONS.arrowRight}</a>`
-        }
-
-      </div>
-
-      ${renderDashboardMasteryWidgetHTML()}
-
-    </div>`;
-}
 
 function pluralizeRuTopics(n) {
   const rem = Math.abs(Number(n) || 0) % 100;

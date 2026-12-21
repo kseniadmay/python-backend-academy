@@ -7,53 +7,6 @@ import { render } from '../views/router.js';
 import { toggleMastered } from './echelons.js';
 import { getSkillMP, PY_SKILLS_BY_ID, setSkillMP } from './tracks.js';
 
-export function _v0_startDiag() {
-  set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
-  render();
-}
-
-export function _v0_selectDiagAnswer(i) {
-  if (!diagState || diagState.revealed) return;
-  const arr = diagState.stage === 'advanced' ? diagState.advAnswers : diagState.coreAnswers;
-  arr[diagState.idx] = i;
-  diagState.revealed = true;
-  render();
-}
-
-export function _v0_nextDiagQuestion() {
-  if (!diagState) return;
-  diagState.idx++;
-  diagState.revealed = false;
-  if (diagState.stage === 'core' && diagState.idx >= CORE_QUESTIONS.length) {
-    diagState.stage = 'offer';
-    diagState.idx = 0;
-  } else if (diagState.stage === 'advanced' && diagState.idx >= ADVANCED_QUESTIONS.length) {
-    diagState.stage = 'results';
-    toggleMastered('diag', true);
-  }
-  render();
-}
-
-export function _v0_goAdvancedDiag() {
-  if (!diagState) return;
-  diagState.stage = 'advanced';
-  diagState.idx = 0;
-  diagState.revealed = false;
-  render();
-}
-
-export function _v0_skipAdvancedDiag() {
-  if (!diagState) return;
-  diagState.stage = 'results';
-  toggleMastered('diag', true);
-  render();
-}
-
-export function _v0_restartDiag() {
-  set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
-  render();
-}
-
 export function diagCategories() {
   const defs = [
     { id: 'py-basics', title: 'Python-основы', list: CORE_QUESTIONS, answers: diagState.coreAnswers, optional: false },
@@ -200,10 +153,9 @@ export function saveDiagDraftState() {
   saveState(state);
 }
 
-export const _origStartDiag = _v0_startDiag;
-
 export function startDiag() {
-  _origStartDiag();
+  set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
+  render();
   saveDiagDraftState();
 }
 
@@ -249,17 +201,19 @@ export function prevDiagQuestion() {
   render();
 }
 
-export const _origGoAdvancedDiag = _v0_goAdvancedDiag;
-
 export function goAdvancedDiag() {
-  _origGoAdvancedDiag();
+  if (diagState) {
+    diagState.stage = 'advanced';
+    diagState.idx = 0;
+    diagState.revealed = false;
+    render();
+  }
   saveDiagDraftState();
 }
 
-export const _origRestartDiag = _v0_restartDiag;
-
 export function restartDiag() {
-  _origRestartDiag();
+  set_diagState({ stage: 'core', idx: 0, coreAnswers: [], advAnswers: [], revealed: false });
+  render();
   saveDiagDraftState();
 }
 

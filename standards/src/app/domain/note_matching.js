@@ -1,0 +1,336 @@
+import { CANONICAL_NOTE_DECKS_MAP, CANONICAL_NOTE_TASKS_MAP } from '../../data/canonical_maps.js';
+import { IDE_TASKS } from '../core/py_runtime.js';
+import { runtimeCache } from '../core/runtime_cache.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { ensureExtendedState } from '../core/state_sanitize.js';
+import { pySkillViewState, state } from '../core/store.js';
+import { _resolveCardObjectByKey } from '../ui/code_format.js';
+import { _resolveTaskObjectById, selectBestNoteStepForCard, selectBestNoteStepForTask } from '../ui/zen_ide.js';
+import { getCleanSkillFids, getCleanSkillTids } from '../views/python_mastery.js';
+import { findLinkedSkillAndDeckForNote, isCardLeechForNote } from '../views/settings_and_search.js';
+import { getDeckCardCount } from './track_loader.js';
+import {
+  ALL_DECKS_COMBINED,
+  ALL_NOTES_COMBINED,
+  ALL_UNITS_COMBINED,
+  getSkillBeadsPlan,
+  PY_SKILLS_BY_ID,
+  skillHasIdeTasks,
+} from './tracks.js';
+
+// =========================================================================
+
+// CANONICAL_NOTE_DECKS_MAP: Эталонное семантическое связывание конспектов и колод
+
+// =========================================================================
+
+export function isDeckCompleted(fid) {
+  if (!fid || typeof fid !== 'string') return false;
+  const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
+  if (rpc && Object.prototype.hasOwnProperty.call(rpc.decksDone, fid)) {
+    return rpc.decksDone[fid];
+  }
+  ensureExtendedState();
+  let res = false;
+  if (state && Array.isArray(state.reviewedDecks) && state.reviewedDecks.includes(fid)) {
+    res = true;
+  } else if (ALL_DECKS_COMBINED[fid]) {
+    const totalCards = getDeckCardCount(ALL_DECKS_COMBINED[fid]);
+    if (totalCards > 0) {
+      let allRated = true;
+      for (let idx = 0; idx < totalCards; idx++) {
+        const ck = fid + ':' + idx;
+        const rated =
+          Number(state && state.cardRatings && state.cardRatings[ck]) > 0 ||
+          Boolean(state && state.cardSrs && state.cardSrs[ck]);
+        if (!rated) {
+          allRated = false;
+          break;
+        }
+      }
+      if (allRated) res = true;
+    }
+  }
+  if (rpc) rpc.decksDone[fid] = res;
+  return res;
+}
+
+export function getMatchingDecksForNote(kId, sk) {
+  if (!sk) return [];
+  const fIds = getCleanSkillFids(sk);
+  if (CANONICAL_NOTE_DECKS_MAP[kId]) {
+    return CANONICAL_NOTE_DECKS_MAP[kId].filter((fid) => fIds.includes(fid));
+  }
+  return [];
+}
+
+export function getMatchingTasksForNote(kId, sk) {
+  if (!sk) return [];
+  if (!skillHasIdeTasks(sk)) return [];
+  const tIds = getCleanSkillTids(sk);
+  const noteTasks = [];
+  const seen = new Set();
+  const pushUnique = (tid) => {
+    const key = String(tid);
+    if (!seen.has(key)) {
+      seen.add(key);
+      noteTasks.push(tid);
+    }
+  };
+  if (Array.isArray(IDE_TASKS)) {
+    for (let i = 0; i < IDE_TASKS.length; i++) {
+      const t = IDE_TASKS[i];
+      if (t && t.noteId === kId) {
+        pushUnique(t.id);
+      }
+    }
+  }
+  if (noteTasks.length === 0 && CANONICAL_NOTE_TASKS_MAP[kId]) {
+    CANONICAL_NOTE_TASKS_MAP[kId].filter((tid) => tIds.some((id) => String(id) === String(tid))).forEach(pushUnique);
+  }
+  return noteTasks;
+}
+
+export function findOwnerNoteForTask(tid, sk) {
+  if (!sk || !sk.kIds) return null;
+  if (getSkillBeadsPlan) {
+    const plan = getSkillBeadsPlan(sk);
+    const hit = plan.find((c) => c.taskIds.some((t) => String(t) === String(tid)));
+    if (hit) return hit.kId;
+  }
+  for (let i = 0; i < sk.kIds.length; i++) {
+    const kId = sk.kIds[i];
+    const tasks = getMatchingTasksForNote(kId, sk);
+    if (tasks.some((t) => String(t) === String(tid))) return kId;
+  }
+  return sk.kIds[0] || null;
+}
+
+export function findOwnerNoteForDeckId(deckIdOrKey) {
+  if (!deckIdOrKey) return null;
+  const keyStr = String(deckIdOrKey).trim();
+  const hasCardIdx = keyStr.indexOf(':') > 0;
+  const rawId = keyStr.split(':')[0].trim();
+  const baseId = rawId.includes('@') ? rawId : rawId.split('@')[0];
+
+  // 1. Если колода открыта в контексте навыка pySkillViewState (внутри урока #/skill/...)
+  if (
+    pySkillViewState &&
+    pySkillViewState.kId &&
+    typeof pySkillViewState.sid !== 'undefined' &&
+    globalThis.location?.hash &&
+    location.hash.includes('/skill/')
+  ) {
+    const curSk = PY_SKILLS_BY_ID !== undefined ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
+    if (curSk && Array.isArray(curSk.fIds) && (curSk.fIds.includes(rawId) || curSk.fIds.includes(baseId))) {
+      if (hasCardIdx && ALL_NOTES_COMBINED !== undefined) {
+        const cObjSkill = _resolveCardObjectByKey(keyStr);
+        if (cObjSkill && cObjSkill.noteId && ALL_NOTES_COMBINED[cObjSkill.noteId]) {
+          return cObjSkill.noteId;
+        }
+      }
+      return pySkillViewState.kId;
+    }
+  }
+
+  // 1.2. Прямой SSOT-маппинг из данных самой карточки (card.noteId)
+  if (hasCardIdx && ALL_NOTES_COMBINED !== undefined) {
+    if (!runtimeCache.cardOwnerNoteCache) runtimeCache.cardOwnerNoteCache = {};
+    if (runtimeCache.cardOwnerNoteCache[keyStr]) return runtimeCache.cardOwnerNoteCache[keyStr];
+    const directCard = _resolveCardObjectByKey(keyStr);
+    if (directCard && typeof directCard.noteId === 'string' && ALL_NOTES_COMBINED[directCard.noteId]) {
+      runtimeCache.cardOwnerNoteCache[keyStr] = directCard.noteId;
+      return directCard.noteId;
+    }
+  }
+
+  // 2. Ищем по всем юнитам и навыкам всех треков
+  if (ALL_UNITS_COMBINED !== undefined) {
+    for (let i = 0; i < ALL_UNITS_COMBINED.length; i++) {
+      const u = ALL_UNITS_COMBINED[i];
+      if (!u || !Array.isArray(u.skills)) continue;
+      for (let j = 0; j < u.skills.length; j++) {
+        const sk = u.skills[j];
+        if (!sk || !Array.isArray(sk.fIds)) continue;
+        if (sk.fIds.includes(rawId) || sk.fIds.includes(baseId)) {
+          if (Array.isArray(sk.kIds)) {
+            for (let k = 0; k < sk.kIds.length; k++) {
+              const kid = sk.kIds[k];
+              const matched = getMatchingDecksForNote(kid, sk);
+              if (Array.isArray(matched) && (matched.includes(rawId) || matched.includes(baseId))) {
+                return kid;
+              }
+            }
+            if (sk.kIds.length > 0) return sk.kIds[0];
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Fallback: прямой поиск по CANONICAL_NOTE_DECKS_MAP
+  if (CANONICAL_NOTE_DECKS_MAP !== undefined) {
+    for (const kid in CANONICAL_NOTE_DECKS_MAP) {
+      const decks = CANONICAL_NOTE_DECKS_MAP[kid];
+      if (Array.isArray(decks)) {
+        if (decks.includes(rawId) || decks.includes(baseId)) {
+          return kid;
+        }
+        if ((rawId === 'Ф-229' || baseId === 'Ф-229') && decks.includes('Ф-005')) return kid;
+        if ((rawId === 'Ф-231' || baseId === 'Ф-231') && decks.includes('Ф-006')) return kid;
+      }
+    }
+  }
+
+  return null;
+}
+
+export function buildNoteRemediationContext(noteId, noteObj) {
+  const empty = {
+    focusSteps: [],
+    errorRatio: 0,
+    deckSize: 0,
+    reason: '',
+    failedTasksCount: 0,
+    failedCardsCount: 0,
+    partialCardsCount: 0,
+  };
+  if (!noteId || state === undefined || !state.noteSrs) return empty;
+  const entry = state.noteSrs[noteId];
+  if (!entry || typeof entry !== 'object') return empty;
+
+  const steps = noteObj && Array.isArray(noteObj.steps) ? noteObj.steps : [];
+  const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards : [];
+  const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards : [];
+  const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks : [];
+  const savedFocus = Array.isArray(entry.focusSteps)
+    ? Array.from(new Set(entry.focusSteps.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < steps.length)))
+    : [];
+
+  if (failedCards.length === 0 && partialCards.length === 0 && failedTasks.length === 0 && savedFocus.length === 0) {
+    return empty;
+  }
+
+  let deckSize = 0;
+  try {
+    const linked = findLinkedSkillAndDeckForNote(noteId);
+    if (linked && linked.deckId && ALL_DECKS_COMBINED[linked.deckId]) {
+      deckSize = (ALL_DECKS_COMBINED[linked.deckId].cards || []).length;
+    }
+  } catch (_e) {
+    logRuntimeWarning('domain/note_srs', _e);
+  }
+  const errorRatio =
+    deckSize > 0
+      ? Math.min(1, (failedCards.length + partialCards.length * 0.5) / deckSize)
+      : failedTasks.length > 0
+        ? 1
+        : savedFocus.length > 0
+          ? 0.5
+          : 0;
+
+  let reason = '';
+  if (failedTasks.length > 0 && (failedCards.length > 0 || partialCards.length > 0)) {
+    reason = 'mixed';
+  } else if (failedTasks.length > 0) {
+    reason = 'task';
+  } else if (failedCards.length > 0 || partialCards.length > 0) {
+    reason = 'card';
+  } else if (savedFocus.length > 0) {
+    reason = 'saved';
+  }
+
+  if (steps.length <= 1) {
+    return {
+      focusSteps: steps.length === 1 ? [0] : [],
+      errorRatio: errorRatio,
+      deckSize: deckSize,
+      reason: reason,
+      failedTasksCount: failedTasks.length,
+      failedCardsCount: failedCards.length,
+      partialCardsCount: partialCards.length,
+    };
+  }
+
+  const stepWeights = new Map();
+  const hardStepsSet = new Set();
+  const addVote = (idx, weight, isHard) => {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= steps.length) return;
+    stepWeights.set(idx, (stepWeights.get(idx) || 0) + weight);
+    if (isHard) hardStepsSet.add(idx);
+  };
+
+  failedTasks.forEach((tid) => {
+    {
+      const tObj = _resolveTaskObjectById(tid);
+      if (!tObj) return;
+      if (selectBestNoteStepForTask) {
+        const pick = selectBestNoteStepForTask(steps, tObj, { noteId });
+        if (pick && Number.isInteger(pick.stepIdx) && pick.exact) {
+          addVote(pick.stepIdx, 5.0, true);
+        }
+      }
+    }
+  });
+
+  failedCards.forEach((cardKey) => {
+    {
+      const card = _resolveCardObjectByKey(cardKey);
+      if (!card) return;
+      const isLeech = isCardLeechForNote(cardKey);
+      if (selectBestNoteStepForCard) {
+        const pick = selectBestNoteStepForCard(steps, card, { noteId });
+        if (pick && Number.isInteger(pick.stepIdx) && pick.exact) {
+          addVote(pick.stepIdx, isLeech ? 3.5 : 2.5, true);
+        }
+      }
+    }
+  });
+
+  partialCards.forEach((cardKey) => {
+    {
+      const card = _resolveCardObjectByKey(cardKey);
+      if (!card) return;
+      if (selectBestNoteStepForCard) {
+        const pick = selectBestNoteStepForCard(steps, card, { noteId });
+        if (pick && Number.isInteger(pick.stepIdx) && pick.exact) {
+          addVote(pick.stepIdx, 1.5, false);
+        }
+      }
+    }
+  });
+
+  if (stepWeights.size === 0 && savedFocus.length > 0) {
+    savedFocus.forEach((idx) => {
+      addVote(idx, 2.0, true);
+    });
+  }
+
+  let focusSteps = [];
+  if (hardStepsSet.size > 0) {
+    // Включаем все уникальные параграфы по реальным ошибкам (задачи + карточки) без отбрасывания слабых по весу
+    const combined = new Set(hardStepsSet);
+    // Подмешиваем partialCards, если суммарно остаёмся в точечном режиме (< steps.length)
+    Array.from(stepWeights.entries())
+      .filter((p) => !combined.has(p[0]))
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+      .forEach((p) => {
+        if (combined.size + 1 < steps.length) combined.add(p[0]);
+      });
+    focusSteps = Array.from(combined).sort((a, b) => a - b);
+  } else if (stepWeights.size > 0) {
+    focusSteps = Array.from(stepWeights.keys()).sort((a, b) => a - b);
+  }
+
+  return {
+    focusSteps: focusSteps,
+    errorRatio: errorRatio,
+    deckSize: deckSize,
+    reason: reason,
+    failedTasksCount: failedTasks.length,
+    failedCardsCount: failedCards.length,
+    partialCardsCount: partialCards.length,
+  };
+}
+
+// Фиксированный график повторения конспектов в днях

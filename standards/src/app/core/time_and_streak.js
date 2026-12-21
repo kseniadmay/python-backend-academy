@@ -90,20 +90,6 @@ export function formatEffectiveDateHuman() {
   return `${days[eff.getDay()]}, ${eff.getDate()} ${months[eff.getMonth()]} ${eff.getFullYear()}`;
 }
 
-export function _v0_bumpStreak() {
-  const today = todayStr();
-  if (state.lastVisit === today) return;
-  if (state.lastVisit) {
-    const prev = new Date(state.lastVisit);
-    const diffDays = Math.round((new Date(today).getTime() - prev.getTime()) / 86400000);
-    state.streak = diffDays === 1 ? state.streak + 1 : 1;
-  } else {
-    state.streak = 1;
-  }
-  state.lastVisit = today;
-  saveState(state);
-}
-
 export function parseVisitTimestamp(v) {
   if (!v || typeof v !== 'string') return 0;
   const s = v.trim();
@@ -188,7 +174,7 @@ export function addDaysToDateKey(baseDateKey, days) {
     return (
       dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
     );
-  } catch (e) {
+  } catch (_e) {
     return dateIsoKey();
   }
 }

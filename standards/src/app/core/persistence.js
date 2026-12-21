@@ -6,9 +6,7 @@ import {
 } from '../domain/lesson_engine.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
 import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
-import { _v0_saveIdeDraft, _v0_setIdeTaskSolved } from '../domain/tracks.js';
 import { syncActiveEditorDrafts } from '../views/cards_hub.js';
-import { render } from '../views/router.js';
 import {
   ACADEMY_SCHEMA_VERSION,
   IDE_DRAFTS_KEY,
@@ -17,7 +15,7 @@ import {
   STORE_KEY,
   WIN_NAME_PREFIX,
 } from './constants.js';
-import { IDE_TASKS } from './py_runtime.js';
+import { IDE_TASKS, IDE_TASKS_BY_ID } from './py_runtime.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import {
@@ -76,19 +74,6 @@ export function performFullProgressSave(options) {
     }
   }
   return true;
-}
-
-export function _v0_saveState(s) {
-  try {
-    if (s && typeof s === 'object') {
-      sanitizeAcademyState(s);
-      if (s === state) localStorage.setItem(STORE_KEY, JSON.stringify(s));
-      writeWindowNameBackup(s);
-      syncToIndexedDBAsync(s);
-    }
-  } catch (e) {
-    logRuntimeWarning('core/persistence', e);
-  }
 }
 
 export let _wnCacheRaw = '';
@@ -381,7 +366,7 @@ export function _performSaveStateNow(s, forceBackup) {
   const serialized = JSON.stringify(target);
   try {
     localStorage.setItem(STORE_KEY, serialized);
-  } catch (e) {
+  } catch (_e) {
     try {
       evictOlderIdeDrafts();
       localStorage.setItem(STORE_KEY, JSON.stringify(target));
@@ -413,7 +398,7 @@ export function _performSaveStateNow(s, forceBackup) {
   runtimeCache.saveStatePendingTarget = null;
 }
 
-export function _v1_saveState(s) {
+export function localSaveState(s) {
   runtimeCache.stateRevision = (runtimeCache.stateRevision || 1) + 1;
   runtimeCache.saveStatePendingTarget = s || state;
   if (runtimeCache.saveStateTimer) clearTimeout(runtimeCache.saveStateTimer);
@@ -459,7 +444,7 @@ export function getIdeSolvedMap() {
     });
     _ideSolvedCache = { r1, r2, wn, ct, out };
     return out;
-  } catch (e) {
+  } catch (_e) {
     return {};
   }
 }
@@ -508,33 +493,109 @@ export function getIdeDraft(taskId, fallback) {
       return cleaned;
     }
     return fallback;
-  } catch (e) {
+  } catch (_e) {
     return fallback;
   }
 }
-
-export const localSaveState = _v1_saveState;
 
 export function saveState(s) {
   localSaveState(s);
   scheduleProgressSync();
 }
 
-export const localSaveIdeDraft = _v0_saveIdeDraft;
+export function localSaveIdeDraft(taskId, codeStr) {
+  if (taskId === undefined || taskId === null || typeof codeStr !== 'string') return;
+  let dr = {};
+  try {
+    dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    dr[taskId] = codeStr;
+    localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+  } catch (_e) {
+    try {
+      dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+      const keys = Object.keys(dr);
+      const dropKeys = keys.length > 10 ? keys.slice(0, Math.max(1, Math.floor(keys.length / 2))) : keys;
+      dropKeys.forEach((k) => {
+        delete dr[k];
+      });
+      dr[taskId] = codeStr;
+      localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+    } catch (_e2) {
+      try {
+        dr = { [taskId]: codeStr };
+        localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+      } catch (e3) {
+        logRuntimeWarning('core/persistence', e3);
+      }
+    }
+  }
+}
 
 export function saveIdeDraft(taskId, codeStr) {
   localSaveIdeDraft(taskId, codeStr);
   scheduleProgressSync();
 }
 
-export const localSetIdeTaskSolved = _v0_setIdeTaskSolved;
+export function localSetIdeTaskSolved(taskId, codeStr) {
+  if (IDE_TASKS_BY_ID[taskId] || String(taskId).indexOf('boss-') === 0) {
+    try {
+      ensureExtendedState();
+      if (state) {
+        if (!Array.isArray(state.completedTasks)) state.completedTasks = [];
+        const normTid = typeof taskId === 'number' || /^\d+$/.test(String(taskId)) ? Number(taskId) : taskId;
+        if (!state.completedTasks.includes(normTid) && !state.completedTasks.includes(String(normTid))) {
+          state.completedTasks.push(normTid);
+          saveState(state);
+        }
+      }
+    } catch (_se) {
+      logRuntimeWarning('core/persistence', _se);
+    }
+
+    try {
+      let st = {};
+      IDE_STATUS_KEYS.forEach((k) => {
+        const parsed = safeParseJsonObj(localStorage.getItem(k));
+        if (parsed) st = mergeIdeStatusMaps(st, parsed);
+      });
+      st[taskId] = 'mastered';
+      const ser = JSON.stringify(st);
+      localStorage.setItem('practice-ide-status', ser);
+      try {
+        localStorage.setItem('practice-ide-status-backup', ser);
+      } catch (ignore) {
+        logRuntimeWarning('core/persistence', ignore);
+      }
+      writeWindowNameBackup(state, st);
+      syncToIndexedDBAsync(state, st);
+    } catch (_e) {
+      try {
+        evictOlderIdeDrafts();
+        const st = safeParseJsonObj(localStorage.getItem('practice-ide-status')) || {};
+        st[taskId] = 'mastered';
+        const ser = JSON.stringify(st);
+        localStorage.setItem('practice-ide-status', ser);
+        try {
+          localStorage.setItem('practice-ide-status-backup', ser);
+        } catch (ignore) {
+          logRuntimeWarning('core/persistence', ignore);
+        }
+      } catch (e2) {
+        logRuntimeWarning('core/persistence', e2);
+      }
+    }
+  }
+  if (codeStr) {
+    saveIdeDraft(taskId, codeStr);
+  }
+}
 
 export function setIdeTaskSolved(taskId, codeStr) {
   localSetIdeTaskSolved(taskId, codeStr);
   scheduleProgressSync();
 }
 
-export function init_core_persistence_0() {
+export function bindCrossTabProgressSync() {
   // Cross-tab live synchronization via storage event
   window.addEventListener('storage', function (e) {
     if (!e || !e.key) return;
@@ -588,7 +649,7 @@ export function init_core_persistence_0() {
   restoreFromIndexedDBIfNeeded();
 }
 
-export function init_core_persistence_1() {
+export function bindCrossTabIdeStorageSync() {
   window.addEventListener('storage', function (e) {
     if (e && (e.key === 'practice-ide-status' || e.key === 'practice-ide-status-backup' || e.key === IDE_DRAFTS_KEY))
       scheduleProgressSync();

@@ -358,6 +358,10 @@ def _check_js_logic_ratchet():
     _dyn_style = 0
     _max_fn_loc = 0
     _max_fn_name = ""
+    _max_file_loc = 0
+    _max_file_name = ""
+    _v0_legacy = 0
+    _machine_names = 0
     _pat_dup_cls = _re.compile(r'<[a-zA-Z0-9_-]+[^>]*\bclass="[^"]*"[^>]*\bclass="[^"]*"')
     _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
     _pat_tu = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*!==\s*['\"]undefined['\"]")
@@ -367,6 +371,8 @@ def _check_js_logic_ratchet():
     _pat_ihtml = _re.compile(r"\.innerHTML\s*=")
     _pat_dstyle = _re.compile(r'\bstyle="[^"]*\$\{[^"]*"')
     _pat_fn_hdr = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(")
+    _pat_v0_legacy = _re.compile(r"\b(?:_v[0-9]+_[A-Za-z0-9_]+|_orig[A-Z][A-Za-z0-9_]*)\b")
+    _pat_machine_name = _re.compile(r"\b(?:handleClickGroup\d+|init_[a-z_]+_\d+)\b")
 
     def _measure_max_fn_loc(src: str, fname: str) -> tuple[int, str]:
         best_loc, best_name = 0, ""
@@ -519,6 +525,11 @@ def _check_js_logic_ratchet():
         if _rel != "core/html.js":
             _raw_inner_html_outside_core += _ih_cnt
         _dyn_style += len(_pat_dstyle.findall(_t))
+        _v0_legacy += len(_pat_v0_legacy.findall(_no_cmt))
+        _machine_names += len(_pat_machine_name.findall(_no_cmt))
+        _file_loc = len(_t.splitlines())
+        if _file_loc > _max_file_loc:
+            _max_file_loc, _max_file_name = _file_loc, _rel
         _floc, _fname = _measure_max_fn_loc(_t, _rel)
         if _floc > _max_fn_loc:
             _max_fn_loc, _max_fn_name = _floc, _fname
@@ -614,8 +625,11 @@ def _check_js_logic_ratchet():
     assert _raw_inner_html <= 2 and _raw_inner_html_outside_core == 0, (
         f"JS ratchet: raw .innerHTML = {_raw_inner_html} (outside core/html.js: {_raw_inner_html_outside_core}, max 2 / 0)"
     )
-    assert _dyn_style <= 30, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 30)"
+    assert _dyn_style <= 29, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 29)"
     assert _max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)"
+    assert _max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)"
+    assert _v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)"
+    assert _machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)"
     assert _broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)"
     assert _raw_rgba == 0, f"CSS token ratchet: raw rgba(R,G,B,A) outside tokens = {_raw_rgba} (max 0)"
     assert _raw_hex == 0, f"CSS token ratchet: raw #hex outside tokens = {_raw_hex} (max 0)"
@@ -625,9 +639,11 @@ def _check_js_logic_ratchet():
     assert len(_width_media) <= 4, f"CSS breakpoint ratchet: unique width @media = {len(_width_media)} ({sorted(_width_media)}, max 4)"
     print(
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
-        f"max_fn_loc={_max_fn_loc}/150, win={_window_assigns}/15, var={_var_decls}/0, "
+        f"max_fn_loc={_max_fn_loc}/150, max_file_loc={_max_file_loc}/700, "
+        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, "
+        f"win={_window_assigns}/15, var={_var_decls}/0, "
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
-        f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, dyn_style={_dyn_style}/30, "
+        f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, dyn_style={_dyn_style}/29, "
         f"broken_root={_broken_root}/0, raw_rgba={_raw_rgba}/0, raw_hex={_raw_hex}/0, "
         f"u_d={_u_d_classes}/0, magic_z={_magic_zindex}/0, cross_file_sels={_cross_file_sels}/0, "
         f"width_media={len(_width_media)}/4 OK"

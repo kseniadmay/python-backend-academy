@@ -90,7 +90,7 @@ export const SoundFx = {
       if (!this._ctx) this._ctx = new Ctx();
       if (this._ctx.state === 'suspended' && this._ctx?.resume) this._ctx.resume();
       return this._ctx;
-    } catch (e) {
+    } catch (_e) {
       return null;
     }
   },

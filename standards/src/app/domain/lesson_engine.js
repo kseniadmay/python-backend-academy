@@ -14,10 +14,10 @@ import {
   state,
   unitTestState,
 } from '../core/store.js';
-import { getPyodide, lessonStageSequence, render } from '../views/router.js';
+import { lessonStageSequence, render } from '../views/router.js';
 import { ALL_PY_SKILLS, awardXp, PY_SKILLS_BY_ID, resolveSkillOrUnit, skillHasIdeTasks } from './tracks.js';
 
-export function _v0_ensureLessonState(id) {
+function initBaseLessonState(id) {
   if (!lessonState || lessonState.lessonId !== id) {
     const l = LESSONS[id];
     set_lessonState({
@@ -61,96 +61,12 @@ export function _v0_ensureLessonState(id) {
   }
 }
 
-export function _v0_answerLessonCheck(i) {
-  if (!lessonState || lessonState.checkRevealed) return;
-  lessonState.checkAnswers[lessonState.checkIdx] = i;
-  lessonState.checkRevealed = true;
-  render();
-}
-
-export function _v0_advanceLessonStage(next) {
-  if (!lessonState) return;
-  if (next === 'next-check') {
-    lessonState.checkIdx++;
-    lessonState.checkRevealed = false;
-    render();
-    return;
-  }
-  lessonState.stage = next;
-  render();
-}
-
-export function _v0_lessonHint(stage) {
-  if (!lessonState) return;
-  const ta = document.getElementById('lesson-code');
-  if (ta) lessonState[stage + 'Code'] = ta.value;
-  const max = LESSONS[lessonState.lessonId][stage].hints.length - 1;
-  lessonState[stage + 'HintLevel'] = Math.min(max, lessonState[stage + 'HintLevel'] + 1);
-  render();
-}
-
 export function markLessonComplete(id) {
   if (state.completedLessons.indexOf(id) === -1) state.completedLessons.push(id);
   saveState(state);
 }
 
-export async function _v0_verifyLessonStage(stage) {
-  if (!lessonState) return;
-  const ta = document.getElementById('lesson-code');
-  const code = ta ? ta.value : lessonState[stage + 'Code'];
-  lessonState[stage + 'Code'] = code;
-  lessonState[stage + 'Status'] = 'running';
-  lessonState[stage + 'Output'] = '';
-  render();
-  const block = LESSONS[lessonState.lessonId][stage];
-  let output = '',
-    passed = false,
-    message = '';
-  let loaded = true;
-  let pyodide = null;
-  try {
-    pyodide = await getPyodide();
-  } catch (e) {
-    loaded = false;
-  }
-  if (!loaded) {
-    lessonState[stage + 'Status'] = 'error';
-    lessonState[stage + 'Output'] = 'Не получилось загрузить песочницу. Проверь соединение и попробуй ещё раз.';
-    render();
-    return;
-  }
-  pyodide.setStdout({
-    batched: function (s) {
-      output += s + '\n';
-    },
-  });
-  pyodide.setStderr({
-    batched: function (s) {
-      output += s + '\n';
-    },
-  });
-  try {
-    pyodide.runPython(code + '\n' + block.test);
-    try {
-      passed = !!pyodide.globals.get('__result__');
-      const m = pyodide.globals.get('__message__');
-      message = m ? String(m) : '';
-    } catch (e) {
-      passed = false;
-      message = 'Не удалось прочитать результат проверки.';
-    }
-  } catch (err) {
-    passed = false;
-    message = String(err);
-  }
-  lessonState[stage + 'Status'] = passed ? 'pass' : 'fail';
-  lessonState[stage + 'Output'] = output;
-  lessonState[stage + 'Message'] = message;
-  if (passed && stage === 'task') markLessonComplete(lessonState.lessonId);
-  render();
-}
-
-export function _v0_verifyCommandStage(stage) {
+function evaluateCommandStage(stage) {
   if (!lessonState) return;
   const ta = document.getElementById('lesson-code');
   const raw = ta ? ta.value : '';
@@ -356,11 +272,9 @@ export function saveLessonDraftState() {
   saveState(state);
 }
 
-export const _origEnsureLessonState = _v0_ensureLessonState;
-
 export function ensureLessonState(id) {
   const wasDifferent = !lessonState || lessonState.lessonId !== id;
-  _origEnsureLessonState(id);
+  initBaseLessonState(id);
   if (wasDifferent && lessonState && lessonState.lessonId === id) {
     ensureExtendedState();
     const saved = state.lessonDrafts && state.lessonDrafts[id];
@@ -397,8 +311,6 @@ export function ensureLessonState(id) {
   }
 }
 
-export const _origAnswerLessonCheck = _v0_answerLessonCheck;
-
 export function answerLessonCheck(i) {
   if (!lessonState || lessonState.checkRevealed) return;
   const l = lessonState ? LESSONS[lessonState.lessonId] : null;
@@ -411,27 +323,39 @@ export function answerLessonCheck(i) {
     } catch (e) {
       logRuntimeWarning('domain/lesson_engine', e);
     }
-  _origAnswerLessonCheck(i);
+  lessonState.checkAnswers[lessonState.checkIdx] = i;
+  lessonState.checkRevealed = true;
+  render();
   if (isCorrect) {
     awardXp(15);
   }
   saveLessonDraftState();
 }
 
-export const _origLessonHint = _v0_lessonHint;
-
 export function lessonHint(stage) {
-  _origLessonHint(stage);
+  if (lessonState) {
+    const ta = document.getElementById('lesson-code');
+    if (ta) lessonState[stage + 'Code'] = ta.value;
+    const max = LESSONS[lessonState.lessonId][stage].hints.length - 1;
+    lessonState[stage + 'HintLevel'] = Math.min(max, lessonState[stage + 'HintLevel'] + 1);
+    render();
+  }
   saveLessonDraftState();
 }
-
-export const _origAdvanceLessonStage = _v0_advanceLessonStage;
 
 export function advanceLessonStage(next) {
   if (lessonState && lessonState.stage === 'theory' && next === 'check') {
     awardXp(10);
   }
-  _origAdvanceLessonStage(next);
+  if (lessonState) {
+    if (next === 'next-check') {
+      lessonState.checkIdx++;
+      lessonState.checkRevealed = false;
+    } else {
+      lessonState.stage = next;
+    }
+    render();
+  }
   saveLessonDraftState();
 }
 
@@ -486,10 +410,8 @@ export async function verifyLessonStage(stage) {
   render();
 }
 
-export const _origVerifyCommandStage = _v0_verifyCommandStage;
-
 export function verifyCommandStage(stage) {
-  _origVerifyCommandStage(stage);
+  evaluateCommandStage(stage);
   if (lessonState && lessonState[stage + 'Status'] === 'pass') {
     awardXp(15);
     const seq = lessonStageSequence(LESSONS[lessonState.lessonId]);

@@ -3,7 +3,7 @@ import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { pySkillViewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
-import { getEchelonMeta, getEchelonProgress } from '../domain/echelons.js';
+import { getEchelonProgress } from '../domain/echelons.js';
 import { ensurePySkillState } from '../domain/lesson_engine.js';
 import {
   findOwnerNoteForTask,
@@ -20,11 +20,8 @@ import {
   cleanUnitTitle,
   getEffectiveSkillTier,
   getSkillBeadsPlan,
-  getSkillFreshnessStatus,
-  getSkillMP,
   getTrackForSkill,
   getUnitCompletionSummary,
-  todayXp,
 } from '../domain/tracks.js';
 import {
   buildDockQuantaRowHTML,
@@ -355,7 +352,7 @@ function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
     }
   }
 
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
   const emptyCardsNotice =
     cards.length === 0
       ? `<div style="font-size:32px;margin-bottom:12px;">🗂</div><h2 class="u-zen-title-lg-tight">Карточки в разработке</h2><p class="u-zen-sub-muted">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
@@ -396,7 +393,7 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
   const pyRescueOpen =
     !pySkillViewState.cardFlipped && (pySkillViewState.rescueCardKey === pyCardKey || isCardRescuePrimed(pyCardKey));
   const pyRescueHTML = pyRescueOpen ? buildActiveRescueScaffoldHTML(curCard.a, curCard.q, pyCardKey) : '';
-  const isLight = isLightThemeActive();
+  const _isLight = isLightThemeActive();
 
   return `
     <div class="cards-hub-content u-w100-700-c">

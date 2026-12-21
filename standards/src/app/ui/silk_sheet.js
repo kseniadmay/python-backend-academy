@@ -138,7 +138,7 @@ function renderUnitSyllabusSilkChips(chipsEl, uObj) {
   const totalCount = lessonsMeta.length;
   const doneCount = lessonsMeta.filter((it) => it.materialsDone).length;
   const nextIdx = lessonsMeta.findIndex((it) => !it.materialsDone);
-  const targetIdx = nextIdx >= 0 ? nextIdx : 0;
+  const targetIdx = Math.max(nextIdx, 0);
   const targetItem = lessonsMeta[targetIdx];
   _currentSilkData.targetSkillId = targetItem ? targetItem.skill.id : null;
   _currentSilkData.needsExamOnly = Boolean(unitSum.allMaterialsDone && !unitSum.isUnitTestPassed);
