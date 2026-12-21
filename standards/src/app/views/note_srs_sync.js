@@ -1,7 +1,9 @@
+import { html } from '../core/html.js';
+
 // Reference Hub View (#/docs) — Complete Cheat Sheet & Set/Dict/List/SQL/Git Reference
 
 export function viewDocsHub() {
-  return `
+  return html`
 
     <div class="container docs-hub">
 

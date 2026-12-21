@@ -1,5 +1,5 @@
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, pySkillViewState } from '../core/store.js';
@@ -196,12 +196,12 @@ export function handleSrsNoteChunkMoreClick(e) {
       newEl.className = 'feed-chunk feed-chunk-new lesson-theory';
       newEl.setAttribute('data-chunk-idx', String(nextCIdx));
       newEl.style.overflow = 'visible';
-      renderTrustedHtml(newEl, decorateFn(chunks[nextCIdx] || ''));
+      renderHtml(newEl, trustedNoteHtml(decorateFn(chunks[nextCIdx] || '')));
       feedContainer.appendChild(newEl);
 
       const srsBeadsEl = document.getElementById('srs-note-quanta-beads');
       if (srsBeadsEl) {
-        renderTrustedHtml(srsBeadsEl, buildSrsNoteChunkBeadsHTML(nextCIdx, chunks.length));
+        renderHtml(srsBeadsEl, buildSrsNoteChunkBeadsHTML(nextCIdx, chunks.length));
         srsBeadsEl.setAttribute('aria-label', `Часть ${nextCIdx + 1} из ${chunks.length}`);
       }
 
@@ -210,13 +210,13 @@ export function handleSrsNoteChunkMoreClick(e) {
         srsChunkMoreBtn.removeAttribute('data-srs-note-chunk-more');
         if (srsCtx.nextStepIdx >= 0) {
           srsChunkMoreBtn.setAttribute('data-srs-note-next-step', srsCtx.nextStepIdx);
-          renderTrustedHtml(
+          renderHtml(
             srsChunkMoreBtn,
-            `<span>${srsCtx.isFocusedNoteMode ? 'К следующему параграфу' : 'Следующий шаг'}</span>`
+            html`<span>${srsCtx.isFocusedNoteMode ? 'К следующему параграфу' : 'Следующий шаг'}</span>`
           );
         } else {
           srsChunkMoreBtn.setAttribute('data-srs-note-finish', '1');
-          renderTrustedHtml(srsChunkMoreBtn, `<span>Дальше</span>`);
+          renderHtml(srsChunkMoreBtn, html`<span>Дальше</span>`);
         }
       }
 

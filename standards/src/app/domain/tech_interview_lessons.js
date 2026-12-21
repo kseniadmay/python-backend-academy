@@ -8,7 +8,7 @@ import {
   TECH_STAGE_TASK_TITLES,
 } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { renderHtml } from '../core/html.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
@@ -197,7 +197,7 @@ export function ensureTechTaskTimerTicker() {
         if (slot && !slot.firstElementChild) {
           const hasH = Boolean(document.querySelector('[data-ti-ide-hint]:not([disabled])'));
           const hasC = Boolean(document.querySelector('[data-ti-open-cheat-modal]'));
-          renderTrustedHtml(slot, buildTiBudgetNudgeHTML(tid, rec.budgetSec, hasH, hasC));
+          renderHtml(slot, buildTiBudgetNudgeHTML(tid, rec.budgetSec, hasH, hasC));
         }
       }
     }

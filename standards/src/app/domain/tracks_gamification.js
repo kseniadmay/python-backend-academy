@@ -1,6 +1,6 @@
 import { emitSparksBurst, registerAwardXp } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -172,7 +172,7 @@ export function awardXp(amount, anchorEl) {
   try {
     const dayVal = todayXp();
     document.querySelectorAll('.sprint-xp-pill').forEach(function (el) {
-      renderTrustedHtml(el, `🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
+      renderHtml(el, html`🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
       el.title = `Прогрев горна за сутки: ${dayVal}°C`;
     });
   } catch (e) {
@@ -240,7 +240,7 @@ export function buildCPythonMemoryDiagramHTML(activeK, skillId) {
 
       <div class="cpython-mem-title">🔬 CPython Memory Layout · ${isDictOrSet ? 'Compact Dict Hash Table' : 'PyObject & Pointer Array'}</div>
 
-      <svg class="cpython-mem-svg" viewBox="0 0 380 54" width="100%" height="54" role="img" aria-label="Схема ссылок в памяти CPython" style="display:block;margin-bottom:6px;">
+      <svg class="cpython-mem-svg s-trac-3" viewBox="0 0 380 54" width="100%" height="54" role="img" aria-label="Схема ссылок в памяти CPython">
 
         <rect x="2" y="6" width="102" height="42" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.2"/>
         <text x="10" y="22" font-size="9.5" font-weight="700" fill="currentColor">Stack Frame</text>
@@ -260,7 +260,7 @@ export function buildCPythonMemoryDiagramHTML(activeK, skillId) {
 
         <div class="cpython-mem-box">
 
-          <div style="font-weight:700;color:var(--moss-deep);margin-bottom:3px;">PyObject Header (24 B)</div>
+          <div class="s-trac-2">PyObject Header (24 B)</div>
 
           <div><code>ob_refcnt</code> · счётчик ссылок GC</div>
 
@@ -272,7 +272,7 @@ export function buildCPythonMemoryDiagramHTML(activeK, skillId) {
 
         <div class="cpython-mem-box">
 
-          <div style="font-weight:700;color:var(--clay-deep);margin-bottom:3px;">Compact Dict (Python 3.6+)</div>
+          <div class="s-trac-1">Compact Dict (Python 3.6+)</div>
 
           <div><code>dk_indices</code> · разреженная таблица индексов (1–8 B)</div>
 

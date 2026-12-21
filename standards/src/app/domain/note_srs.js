@@ -409,7 +409,7 @@ export function getNoteSrsBadgeHTML(noteId) {
 
           <div class="note-srs-ladder">${ladderHTML}</div>
 
-          <button type="button" class="btn btn-clay" data-srs-note-pass="${noteId}" style="padding:3px 10px;font-size:0.72rem;border-radius:8px;font-weight:700;">✓ Закрепить</button>
+          <button type="button" class="btn btn-clay s-note-1" data-srs-note-pass="${noteId}">✓ Закрепить</button>
 
         </div>
 

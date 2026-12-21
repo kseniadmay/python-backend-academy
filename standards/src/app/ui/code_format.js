@@ -84,7 +84,7 @@ export function formatRichInlineText(rawStr) {
       lang || ''
     );
     fencedVault.push(
-      `<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="margin:10px 0;text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>`
+      `<pre class="quiz-question-code fc-code-block notranslate s-code-3" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
     );
     return tok;
   });
@@ -290,11 +290,9 @@ export function formatCardQuestionHTML(rawText) {
       ? `<div class="fc-q-statement u-question-title">${formatRichInlineText(leadText)}</div>`
       : '';
 
-    const trailHTML = trailText
-      ? `<div class="fc-q-statement" style="font-size:1.05rem;font-weight:600;margin-top:10px;line-height:1.45;">${formatRichInlineText(trailText)}</div>`
-      : '';
+    const trailHTML = trailText ? `<div class="fc-q-statement s-code-2">${formatRichInlineText(trailText)}</div>` : '';
 
-    return `${leadHTML}<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>${trailHTML}`;
+    return `${leadHTML}<pre class="quiz-question-code fc-code-block notranslate s-code-1" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>${trailHTML}`;
   }
 
   // 1. Паттерн "При <code>...</code>: <вопрос>?" или "При `...`: <вопрос>?"

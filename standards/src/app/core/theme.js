@@ -1,6 +1,6 @@
 import { currentRoute, requestRender } from './app_bus.js';
 import { ICONS, STORE_KEY } from './constants.js';
-import { renderTrustedHtml } from './html.js';
+import { html, renderHtml } from './html.js';
 import { getIdeSolvedMap, saveState } from './persistence.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
@@ -19,7 +19,7 @@ export function effectiveDark() {
 
 export function applyThemeIcon() {
   const dark = effectiveDark();
-  const pillHTML = `
+  const pillHTML = html`
     <span class="theme-pill-track">
       <span class="theme-pill-icon theme-pill-sun" aria-hidden="true">${ICONS.sun}</span>
       <span class="theme-pill-icon theme-pill-moon" aria-hidden="true">${ICONS.moon}</span>
@@ -28,20 +28,20 @@ export function applyThemeIcon() {
   const elD = document.getElementById('theme-toggle-d');
   const elM = document.getElementById('theme-toggle-m');
   if (elD) {
-    renderTrustedHtml(elD, pillHTML);
+    renderHtml(elD, pillHTML);
     elD.setAttribute('aria-checked', dark ? 'true' : 'false');
     elD.classList.toggle('theme-dark', dark);
     elD.classList.toggle('theme-light', !dark);
   }
   if (elM) {
-    renderTrustedHtml(elM, pillHTML);
+    renderHtml(elM, pillHTML);
     elM.setAttribute('aria-checked', dark ? 'true' : 'false');
     elM.classList.toggle('theme-dark', dark);
     elM.classList.toggle('theme-light', !dark);
   }
   const elDrawer = document.getElementById('drawer-theme-btn');
   if (elDrawer) {
-    renderTrustedHtml(elDrawer, pillHTML);
+    renderHtml(elDrawer, pillHTML);
     elDrawer.setAttribute('aria-checked', dark ? 'true' : 'false');
     elDrawer.classList.toggle('theme-dark', dark);
     elDrawer.classList.toggle('theme-light', !dark);

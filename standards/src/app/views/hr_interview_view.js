@@ -100,7 +100,7 @@ export function renderHrSprintRoomHTML() {
 
     innerHTML = `
       <div class="hr-rehearsal-wrapper">
-        <div class="mock-subtabs-bar" role="tablist" aria-label="Разделы репетиции HR" style="margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line-soft);">
+        <div class="mock-subtabs-bar s-hrv-16" role="tablist" aria-label="Разделы репетиции HR">
           <button type="button" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'questions' ? 'active' : ''}" data-hr-rehearsal-subtab="questions">
             <span>Вопросы</span>
             <span class="mock-subtab-badge">${HR_GENERAL_QUESTIONS.length}</span>
@@ -126,9 +126,9 @@ export function renderHrSprintRoomHTML() {
   const hrSubNavHTML =
     mockInterviewState.hrSubTab !== 'path' && mockInterviewState.hrSubTab !== 'notes'
       ? `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <button type="button" class="btn btn-ghost ti-touch-btn" data-hr-subtab="path" style="padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-size:0.80rem;font-weight:600;">← К этапам</button>
-      <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">${hrSubLabels[mockInterviewState.hrSubTab] || ''}</span>
+    <div class="s-hrv-15">
+      <button type="button" class="btn btn-ghost ti-touch-btn s-hrv-14" data-hr-subtab="path">← К этапам</button>
+      <span class="s-hrv-13">${hrSubLabels[mockInterviewState.hrSubTab] || ''}</span>
     </div>
   `
       : '';
@@ -468,9 +468,9 @@ export function renderHrNotesTabHTML() {
         <div class="srs-note-card">
           <div class="srs-note-top-row u-stage-bar">
             <nav class="srs-note-breadcrumbs u-stage-crumbs" aria-label="Путь конспекта">
-              <button type="button" class="srs-breadcrumb-track" data-hr-subtab="path" title="К этапам HR-скрининга" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;white-space:nowrap;">${hrNoteShieldSvg}<span>${curStage ? `Этап ${curStage.stepNum}` : 'HR-скрининг'}</span></button>
+              <button type="button" class="srs-breadcrumb-track s-hrv-12" data-hr-subtab="path" title="К этапам HR-скрининга">${hrNoteShieldSvg}<span>${curStage ? `Этап ${curStage.stepNum}` : 'HR-скрининг'}</span></button>
               <span class="srs-breadcrumb-sep">/</span>
-              <span class="srs-breadcrumb-topic" style="color:var(--ink-soft);font-weight:600;">${escapeHtmlStr(curNote.title)}</span>
+              <span class="srs-breadcrumb-topic s-hrv-11">${escapeHtmlStr(curNote.title)}</span>
             </nav>
             <div class="srs-top-right-group u-inline-row u-gap-8 u-shrink-0">
               <button type="button" class="btn btn-ghost srs-return-to-card-btn c-hr-done-toggle ${isCurRead ? 'is-read' : ''}" data-hr-toggle-note-done="${curNote.id}">${isCurRead ? '✓ Изучено' : 'Отметить'}</button>
@@ -478,7 +478,7 @@ export function renderHrNotesTabHTML() {
           </div>
           ${pathBaseBannerHTML}
           <h2 class="srs-note-step-title u-my-bar">${formatRichInlineText(secMeta.title || curNote.title)}</h2>
-          <div class="note-canvas-body" style="color:var(--ink);font-size:0.96rem;line-height:1.72;">
+          <div class="note-canvas-body s-hrv-10">
             ${curSecIdx === 0 && curNote.summary ? `<div class="hr-note-lead-card"><p class="hr-note-lead-text">${escapeHtmlStr(curNote.summary)}</p></div>` : ''}
             <div class="scroll-feed feed-container u-card-answer-flow" id="hr-note-feed">${feedChunksHTML}</div>
           </div>
@@ -511,10 +511,10 @@ function buildHrTaskPassExtraHTML(curTask) {
     }
   }
   return `
-    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft);">
+    <div class="s-hrv-9">
       <div class="c-accent-eyebrow">Разбор эталонного решения</div>
-      <pre style="margin:4px 0 6px 0;padding:8px 10px;background:var(--velvet-tray);border:1px solid var(--velvet-border);border-radius:8px;font-family:var(--font-m);font-size:0.78rem;color:var(--ink);white-space:pre-wrap;">${escapeHtmlStr(curTask.solution)}</pre>
-      <div style="font-size:0.76rem;color:var(--ink-soft);line-height:1.45;"><b>Сложность:</b> ${escapeHtmlStr(curTask.complexity || 'Время: O(N), Память: O(N)')}</div>
+      <pre class="s-hrv-8">${escapeHtmlStr(curTask.solution)}</pre>
+      <div class="s-hrv-7"><b>Сложность:</b> ${escapeHtmlStr(curTask.complexity || 'Время: O(N), Память: O(N)')}</div>
       ${nextBtnHTML}
     </div>`;
 }
@@ -579,7 +579,7 @@ export function renderHrTasksTabHTML() {
     0
   );
   const hrBreadcrumbsHTML = `
-    <nav class="srs-note-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:0.78rem;line-height:1.4;margin:0 0 10px 0;padding:0;">
+    <nav class="srs-note-breadcrumbs s-hrv-6" aria-label="Путь задачи">
       <button type="button" class="srs-breadcrumb-track u-ink u-fw-700 u-nowrap" data-hr-subtab="path" title="К этапам HR-скрининга">${curTaskStage ? `Этап ${curTaskStage.stepNum}` : 'HR-скрининг'}</button>
       <span class="srs-breadcrumb-sep">/</span>
       <span class="srs-breadcrumb-topic u-ink-soft u-fw-600 u-nowrap">Задача ${curTaskIdx + 1} из ${stageTasks.length}</span>
@@ -589,17 +589,17 @@ export function renderHrTasksTabHTML() {
 
   const hrLeftExtraHTML = `${
     curTask.vocalPlan
-      ? `<details style="border:1px solid var(--velvet-border);border-radius:10px;padding:9px 12px;margin-top:12px;background:var(--velvet-tray);"><summary style="cursor:pointer;font-size:0.80rem;font-weight:600;color:var(--ink-soft);list-style:none;display:flex;justify-content:space-between;align-items:center;"><span>Что проговорить вслух интервьюеру</span><span class="u-fs-72 u-muted">Раскрыть ▾</span></summary><div style="font-size:0.84rem;color:var(--ink);margin-top:8px;line-height:1.5;">${formatTaskRichHTML(curTask.vocalPlan, { inline: true })}</div></details>`
+      ? `<details class="s-hrv-5"><summary class="s-hrv-4"><span>Что проговорить вслух интервьюеру</span><span class="u-fs-72 u-muted">Раскрыть ▾</span></summary><div class="s-hrv-3">${formatTaskRichHTML(curTask.vocalPlan, { inline: true })}</div></details>`
       : ''
   }${
     hintLevel > 0
-      ? `<div class="u-mt-8"><button type="button" class="btn btn-ghost" data-hr-task-reset-hints="true" style="padding:5px 11px;font-size:0.76rem;border:1px solid var(--line);color:var(--ink-muted);border-radius:8px;">↺ Скрыть подсказки</button></div>`
+      ? `<div class="u-mt-8"><button type="button" class="btn btn-ghost s-hrv-2" data-hr-task-reset-hints="true">↺ Скрыть подсказки</button></div>`
       : ''
   }`;
   const hasNextHrTask = curTaskIdx < stageTasks.length - 1;
 
   return `
-    <div style="width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box;">
+    <div class="s-hrv-1">
       ${taskBeadsHTML}
       ${buildCanonicalIdeSplitHTML({
         breadcrumbsHTML: hrBreadcrumbsHTML,

@@ -1,4 +1,4 @@
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { escapeHtmlStr, html, renderHtml, safeAttr } from '../core/html.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState } from '../core/store.js';
@@ -17,9 +17,7 @@ export function updateThermodynamicPills() {
       const nextClass = cdData.cssClass
         ? `cooldown-pill sidebar-deck-cell ${cdData.cssClass}`
         : 'cooldown-pill sidebar-deck-cell';
-      const nextTipHtml =
-        `<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>` +
-        (cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : '');
+      const nextTipHtml = html`<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>${cdData.tooltipDesc ? html`<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}`;
       const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
       if (cdPill.__lastThermoStyleKey !== styleKey) {
         cdPill.__lastThermoStyleKey = styleKey;
@@ -31,9 +29,10 @@ export function updateThermodynamicPills() {
         cdPill.style.opacity = '1';
         cdPill.style.cursor = 'default';
       }
-      if (cdLabel.__lastHtml !== cdData.labelHtml) {
-        cdLabel.__lastHtml = cdData.labelHtml;
-        renderTrustedHtml(cdLabel, cdData.labelHtml);
+      const nextLabelStr = String(cdData.labelHtml);
+      if (cdLabel.__lastHtml !== nextLabelStr) {
+        cdLabel.__lastHtml = nextLabelStr;
+        renderHtml(cdLabel, cdData.labelHtml);
       }
       let tipEl = cdPill.querySelector('.glass-hud-tooltip');
       if (!tipEl) {
@@ -41,9 +40,10 @@ export function updateThermodynamicPills() {
         tipEl.className = 'glass-hud-tooltip';
         cdPill.appendChild(tipEl);
       }
-      if (tipEl.__lastHtml !== nextTipHtml) {
-        tipEl.__lastHtml = nextTipHtml;
-        renderTrustedHtml(tipEl, nextTipHtml);
+      const nextTipStr = String(nextTipHtml);
+      if (tipEl.__lastHtml !== nextTipStr) {
+        tipEl.__lastHtml = nextTipStr;
+        renderHtml(tipEl, nextTipHtml);
       }
     }
   });
@@ -51,7 +51,7 @@ export function updateThermodynamicPills() {
     ensureExtendedState();
     const dayVal = todayXp();
     document.querySelectorAll('.sprint-xp-pill').forEach(function (el) {
-      renderTrustedHtml(el, `🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
+      renderHtml(el, html`🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
       el.title = `Прогрев горна за сутки: ${dayVal}°C`;
     });
   } catch (_e) {
@@ -213,12 +213,11 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
 }
 
 function buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteProgress, m) {
-  const closeSvg =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  const closeSvg = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
   if (isPractice) {
-    return `${m.pracTotal > 0 ? `<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.pracStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.pracTotal}</span></div>` : ''}<a href="#/srs" class="srs-header-close-btn zen-vector-btn u-plat-01" title="К плану на день" aria-label="К плану на день">${closeSvg}</a>`;
+    return html`${m.pracTotal > 0 ? html`<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.pracStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.pracTotal}</span></div>` : ''}<a href="#/srs" class="srs-header-close-btn zen-vector-btn u-plat-01" title="К плану на день" aria-label="К плану на день">${closeSvg}</a>`;
   }
-  const closeLink = `<a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01" ${isForcedNote ? 'data-srs-exit-force-note' : ''} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">${closeSvg}</a>`;
+  const closeLink = html`<a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01"${safeAttr('data-srs-exit-force-note', isForcedNote)} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">${closeSvg}</a>`;
   if (isNotes) {
     if (isForcedNote || !(noteProgress && typeof noteProgress.total === 'number' && noteProgress.total > 0))
       return closeLink;
@@ -228,21 +227,20 @@ function buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteP
         ? 'Вернуться к нужному параграфу'
         : 'Свернуть в пошаговый режим'
       : 'Показать весь конспект';
-    return `<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.noteStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.noteTotal}</span></div><button type="button" class="btn btn-ghost note-util-btn zen-vector-btn c-zen-icon-btn ${isFull ? 'is-active' : ''}" data-srs-note-toggle-full title="${fullTitle}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></button>${closeLink}`;
+    return html`<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.noteStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.noteTotal}</span></div><button type="button" class="btn btn-ghost note-util-btn zen-vector-btn c-zen-icon-btn ${isFull ? 'is-active' : ''}" data-srs-note-toggle-full title="${fullTitle}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></button>${closeLink}`;
   }
-  const boltSvg =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>';
+  const boltSvg = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>`;
   const counterHTML = !isForcedNote
-    ? `<div class="zen-counter-3a u-plat-06" title="${m.goalTitle}"><span class="srs-emoji-kern srs-header-bolt-icon u-ink u-inline-row u-lh-1">${String(m.iconStr).includes('⚡') ? boltSvg : m.iconStr}</span><span class="zen-counter-cur u-ink u-fw-800 u-lh-1 u-ib">${m.displaySprintNum}</span><span class="zen-counter-sep u-counter-sep u-lh-1 u-ib">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78 u-lh-1 u-ib">${m.totalSprintsToday}</span></div>`
+    ? html`<div class="zen-counter-3a u-plat-06" title="${m.goalTitle}"><span class="srs-emoji-kern srs-header-bolt-icon u-ink u-inline-row u-lh-1">${String(m.iconStr).includes('⚡') ? boltSvg : m.iconStr}</span><span class="zen-counter-cur u-ink u-fw-800 u-lh-1 u-ib">${m.displaySprintNum}</span><span class="zen-counter-sep u-counter-sep u-lh-1 u-ib">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78 u-lh-1 u-ib">${m.totalSprintsToday}</span></div>`
     : '';
-  return `${counterHTML}${closeLink}`;
+  return html`${counterHTML}${closeLink}`;
 }
 
 export function buildThermoProgressTrackHTML(pct, bg, opts = {}) {
   const fillCls = opts.echelon ? 'srs-header-progress-fill-echelon' : 'srs-header-progress-fill';
   const trackMod = opts.thin ? ' c-srs-track--thin' : '';
-  const titleAttr = opts.title ? ` title="${escapeHtmlStr(opts.title)}"` : '';
-  return `<div class="srs-header-progress-track c-srs-track${trackMod}" style="--p-w:${pct}%;--p-bg:${bg};"${titleAttr}><div class="srs-header-progress-glow c-srs-glow"></div><div class="${fillCls} c-srs-fill"${titleAttr}></div></div>`;
+  const titleAttr = opts.title ? safeAttr('title', opts.title) : '';
+  return html`<div class="srs-header-progress-track c-srs-track${trackMod}" style="--p-w:${pct}%;--p-bg:${bg};"${titleAttr}><div class="srs-header-progress-glow c-srs-glow"></div><div class="${fillCls} c-srs-fill"${titleAttr}></div></div>`;
 }
 
 export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProgress) {
@@ -255,7 +253,7 @@ export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, n
   const thermo = getThermodynamicProgressStyle(m.currentHeatPct);
   const progressFillTitle = `${thermo.title} (Исходный накал: ${m.baseHeat}%)`;
 
-  return `
+  return html`
     <header class="srs-unified-header-bar u-plat-10">
       <div class="u-plat-05"><span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : isPractice ? 'Практика SRS' : 'Карточки SRS'}</span></div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-28 u-shrink-0">${buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteProgress, m)}</div>

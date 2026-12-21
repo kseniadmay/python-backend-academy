@@ -1,7 +1,7 @@
 import { LESSONS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { ICONS, NOTE_STEP_CHECKS } from '../core/constants.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -339,7 +339,7 @@ function handleLessonChunkMore(chunkMoreBtn) {
   const newEl = document.createElement('div');
   newEl.className = 'feed-chunk feed-chunk-new lesson-theory';
   newEl.setAttribute('data-chunk-idx', String(nextCIdx));
-  renderTrustedHtml(newEl, chunks[nextCIdx]);
+  renderHtml(newEl, trustedNoteHtml(chunks[nextCIdx]));
   feedContainer.appendChild(newEl);
 
   if (nextCIdx + 1 >= chunks.length) {
@@ -349,7 +349,7 @@ function handleLessonChunkMore(chunkMoreBtn) {
       chunkMoreBtn.textContent = `Следующий шаг (${curSIdx + 2}/${steps.length}) (+5°C)`;
     } else {
       chunkMoreBtn.setAttribute('data-lesson-next', 'check');
-      renderTrustedHtml(chunkMoreBtn, `Дальше: мини-проверка (+5°C) ${ICONS.arrowRight}`);
+      renderHtml(chunkMoreBtn, html`Дальше: мини-проверка (+5°C) ${ICONS.arrowRight}`);
     }
   }
   const cardParent = feedContainer.closest('.interactive-step-card');
@@ -401,7 +401,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
   const newEl = document.createElement('div');
   newEl.className = 'feed-chunk feed-chunk-new lesson-theory';
   newEl.setAttribute('data-chunk-idx', String(nextCIdx));
-  renderTrustedHtml(newEl, chunks[nextCIdx]);
+  renderHtml(newEl, trustedNoteHtml(chunks[nextCIdx]));
   feedContainer.appendChild(newEl);
 
   if (nextCIdx + 1 >= chunks.length) {
@@ -413,11 +413,11 @@ function handlePySkillChunkMore(chunkMoreBtn) {
     chunkMoreBtn.removeAttribute('data-chunk-more');
     if (curSIdx + 1 < steps.length) {
       chunkMoreBtn.setAttribute('data-py-next-step', curSIdx + 1);
-      renderTrustedHtml(chunkMoreBtn, '<span>Следующий шаг</span>');
+      renderHtml(chunkMoreBtn, html`<span>Следующий шаг</span>`);
     } else {
       const cta = getNoteCompletionCta(activeK, sk);
       chunkMoreBtn.setAttribute(cta.attrName, cta.attrVal);
-      renderTrustedHtml(chunkMoreBtn, `<span>${cta.text}</span>`);
+      renderHtml(chunkMoreBtn, html`<span>${cta.text}</span>`);
     }
   }
   const cardParent =
@@ -507,7 +507,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
       const curStep = curNote?.steps?.[pySkillViewState.stepIdx || 0] || null;
       const prevChunks = curStep ? splitStepHtmlIntoChunks(curStep.html || '', curStep.title || '') : [];
       if (prevChunks.length > 1) {
-        renderTrustedHtml(beadsContainer, buildSrsNoteChunkBeadsHTML(pySkillViewState.chunkIdx, prevChunks.length));
+        renderHtml(beadsContainer, buildSrsNoteChunkBeadsHTML(pySkillViewState.chunkIdx, prevChunks.length));
         beadsContainer.setAttribute('aria-label', `Часть ${pySkillViewState.chunkIdx + 1} из ${prevChunks.length}`);
       } else {
         beadsContainer.querySelectorAll('.dock-quantum-bead').forEach((b, idx) => {
@@ -540,7 +540,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
           actBtn.removeAttribute(a);
         });
         actBtn.setAttribute('data-chunk-more', 'py');
-        renderTrustedHtml(actBtn, '<span>Дальше</span>');
+        renderHtml(actBtn, html`<span>Дальше</span>`);
       }
     }
     return;

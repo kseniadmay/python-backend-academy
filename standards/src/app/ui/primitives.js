@@ -178,6 +178,16 @@ export function uiBeadsTrail(opts) {
 }
 
 /**
+ * 9a. Полоса заполнения прогресс-бара (единая точка динамической ширины).
+ * @param {string} className
+ * @param {number} percent
+ */
+export function uiProgressFill(className, percent) {
+  const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+  return html`<div class="${className}" style="width:${pct}%"></div>`;
+}
+
+/**
  * 9. Прогресс-бар (динамическая ширина передаётся через % для визуальной точности).
  * @param {{
  *   percent: number,
@@ -191,7 +201,7 @@ export function uiProgressBar(opts) {
   const trackCls = opts.trackClass || 'progress-track';
   const fillCls = opts.fillClass || 'progress-fill';
   const wrapCls = opts.className || '';
-  return html`<div class="${trackCls} ${wrapCls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="${fillCls}" style="width:${pct}%"></div></div>`;
+  return html`<div class="${trackCls} ${wrapCls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">${uiProgressFill(fillCls, pct)}</div>`;
 }
 
 /**

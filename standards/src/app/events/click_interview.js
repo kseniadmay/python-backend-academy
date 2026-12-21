@@ -1,6 +1,6 @@
 import { TECH_INTERVIEW_CARDS, TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
@@ -284,7 +284,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
 
   if (e.target.closest('[data-open-events-modal]')) {
     const modalEl = ensureEventsModal();
-    renderTrustedHtml(modalEl, renderEventsModalHTML());
+    renderHtml(modalEl, renderEventsModalHTML());
     modalEl.style.display = 'flex';
     return true;
   }
@@ -304,7 +304,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
     });
     saveState(state);
     const modalEl = ensureEventsModal();
-    renderTrustedHtml(modalEl, renderEventsModalHTML());
+    renderHtml(modalEl, renderEventsModalHTML());
     render();
     return true;
   }
@@ -320,7 +320,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
     }
     saveState(state);
     const modalEl = ensureEventsModal();
-    renderTrustedHtml(modalEl, renderEventsModalHTML());
+    renderHtml(modalEl, renderEventsModalHTML());
     render();
     return true;
   }
@@ -334,7 +334,7 @@ export function handleHrEventCrudAndLevelClick(e) {
     state.scheduledEvents = (state.scheduledEvents || []).filter((x) => x.id !== evId);
     saveState(state);
     const modalEl = ensureEventsModal();
-    renderTrustedHtml(modalEl, renderEventsModalHTML());
+    renderHtml(modalEl, renderEventsModalHTML());
     render();
     return true;
   }
@@ -404,9 +404,9 @@ export function handleHrEventCrudAndLevelClick(e) {
     if (statsEl) {
       const wc = newText.trim().split(/\s+/).length;
       const sec = Math.round((wc / 120) * 60);
-      renderTrustedHtml(
+      renderHtml(
         statsEl,
-        `<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`
+        html`<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`
       );
     }
     render();

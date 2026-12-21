@@ -1,6 +1,6 @@
 import { HR_SCREENING_PATH } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, state } from '../core/store.js';
 import { getHrStageCards, getHrStageFilterKey } from '../domain/tech_interview_helpers.js';
@@ -31,13 +31,13 @@ function renderHrStageSilkChips(chipsEl, hrStageObj) {
   const tasksDone = hrStageObj.taskIds.length > 0 ? stTasksDone === hrStageObj.taskIds.length : false;
   const step3 =
     hrStageObj.taskIds.length > 0
-      ? `<button type="button" class="hr-sheet-step-card ${tasksDone ? 'step--done' : ''}" data-hr-path-open-task="${firstUnsolvedTask}"><div class="hr-step-left"><span class="hr-step-indicator">${tasksDone ? '✓' : '3'}</span><div class="hr-step-content"><span class="hr-step-title">⚡ Задачи в Zen IDE</span><span class="hr-step-desc">Решено ${stTasksDone} из ${hrStageObj.taskIds.length} задач · ~25 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`
-      : `<button type="button" class="hr-sheet-step-card" data-hr-subtab="${hrStageObj.practiceTab}"><div class="hr-step-left"><span class="hr-step-indicator">3</span><div class="hr-step-content"><span class="hr-step-title">🎯 ${escapeHtmlStr(hrStageObj.practiceLabel)}</span><span class="hr-step-desc">Репетиция и тайминг ответа · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`;
-  renderTrustedHtml(
+      ? html`<button type="button" class="hr-sheet-step-card ${tasksDone ? 'step--done' : ''}" data-hr-path-open-task="${firstUnsolvedTask}"><div class="hr-step-left"><span class="hr-step-indicator">${tasksDone ? '✓' : '3'}</span><div class="hr-step-content"><span class="hr-step-title">⚡ Задачи в Zen IDE</span><span class="hr-step-desc">Решено ${stTasksDone} из ${hrStageObj.taskIds.length} задач · ~25 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`
+      : html`<button type="button" class="hr-sheet-step-card" data-hr-subtab="${hrStageObj.practiceTab}"><div class="hr-step-left"><span class="hr-step-indicator">3</span><div class="hr-step-content"><span class="hr-step-title">🎯 ${hrStageObj.practiceLabel}</span><span class="hr-step-desc">Репетиция и тайминг ответа · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`;
+  renderHtml(
     chipsEl,
-    `
+    html`
     <button type="button" class="hr-sheet-step-card ${notesDone ? 'step--done' : ''}" data-hr-path-open-note="${firstUnreadNote}"><div class="hr-step-left"><span class="hr-step-indicator">${notesDone ? '✓' : '1'}</span><div class="hr-step-content"><span class="hr-step-title">📖 Теоретический конспект</span><span class="hr-step-desc">Освоено ${stNotesDone} из ${hrStageObj.noteIds.length} тем · ~15 мин</span></div></div><span class="hr-step-arrow">➔</span></button>
-    <button type="button" class="hr-sheet-step-card ${cardsDone ? 'step--done' : ''}" data-hr-path-open-cards="${getHrStageFilterKey(hrStageObj)}"><div class="hr-step-left"><span class="hr-step-indicator">${cardsDone ? '✓' : '2'}</span><div class="hr-step-content"><span class="hr-step-title">🗂 Карточки: ${escapeHtmlStr(hrStageObj.cardLabel)}</span><span class="hr-step-desc">Сдано ${stCardsDone} из ${stCards.length} карточек · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>
+    <button type="button" class="hr-sheet-step-card ${cardsDone ? 'step--done' : ''}" data-hr-path-open-cards="${getHrStageFilterKey(hrStageObj)}"><div class="hr-step-left"><span class="hr-step-indicator">${cardsDone ? '✓' : '2'}</span><div class="hr-step-content"><span class="hr-step-title">🗂 Карточки: ${hrStageObj.cardLabel}</span><span class="hr-step-desc">Сдано ${stCardsDone} из ${stCards.length} карточек · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>
     ${step3}
   `
   );
@@ -91,16 +91,15 @@ function renderHrExamSilkChips(chipsEl, isLightTheme) {
   const readyCount = items.filter((x) => x.done).length;
   const readyPct = Math.round((readyCount / items.length) * 100);
   const doneIndCls = isLightTheme ? 'hr-ind--done-light' : 'hr-ind--done-dark';
-  renderTrustedHtml(
+  renderHtml(
     chipsEl,
-    `
+    html`
     <div class="hr-exam-readiness-bar ${isLightTheme ? 'is-light' : 'is-dark'}">
       <span class="hr-exam-readiness-bar__title">ГОТОВНОСТЬ К СОЗВОНУ: ${readyCount} ИЗ 5 РУБЕЖЕЙ (${readyPct}%)</span>
-      <span class="hr-exam-readiness-bar__sub">${escapeHtmlStr(ui.hrExamSub || 'Screening Prep')}</span>
+      <span class="hr-exam-readiness-bar__sub">${ui.hrExamSub || 'Screening Prep'}</span>
     </div>
-    ${items
-      .map(
-        (it, idx) => `
+    ${items.map(
+      (it, idx) => html`
       <div class="hr-sheet-step-card ${it.done ? 'step--done' : ''} u-cursor-default u-mb-6">
         <div class="hr-step-left">
           <span class="hr-step-indicator ${it.done ? doneIndCls : ''}">${it.done ? '✓' : idx + 1}</span>
@@ -112,8 +111,7 @@ function renderHrExamSilkChips(chipsEl, isLightTheme) {
         <span class="hr-exam-badge ${it.done ? 'is-done' : ''}">${it.done ? `✓ ${it.badge}` : 'В процессе'}</span>
       </div>
     `
-      )
-      .join('')}
+    )}
   `
   );
 }
@@ -145,26 +143,24 @@ function renderUnitSyllabusSilkChips(chipsEl, uObj) {
     _currentSilkData.needsExamOnly = Boolean(unitSum.allMaterialsDone && !unitSum.isUnitTestPassed);
   }
   chipsEl.className = 'sheet-syllabus-list';
-  renderTrustedHtml(
+  renderHtml(
     chipsEl,
-    lessonsMeta
-      .map((it, idx) => {
-        const numStr = String(idx + 1).padStart(2, '0');
-        const isNext = !unitSum.allMaterialsDone && idx === nextIdx;
-        const rowCls =
-          it.done || it.materialsDone ? 'syl-row-btn--done' : isNext ? 'syl-row-btn--next' : 'syl-row-btn--todo';
-        let statusHtml = '<span class="syl-status syl-status--todo">—</span>';
-        if (it.done) statusHtml = '<span class="syl-status syl-status--done">сдан</span>';
-        else if (it.materialsDone) statusHtml = '<span class="syl-status syl-status--done">материалы ✓</span>';
-        else if (isNext)
-          statusHtml =
-            it.doneMaterials > 0
-              ? `<span class="syl-status syl-status--next">${it.mp}% · ▶</span>`
-              : '<span class="syl-status syl-status--next">▶ далее</span>';
-        else if (it.doneMaterials > 0) statusHtml = `<span class="syl-status syl-status--next">${it.mp}%</span>`;
-        return `<button type="button" class="syl-row-btn ${rowCls}" data-py-open-skill="${it.skill.id}" title="${escapeHtmlStr(it.rawTitle)}"><span class="syl-left"><span class="syl-idx">${numStr}</span><span class="syl-name">${escapeHtmlStr(it.mainTitle)}</span></span>${statusHtml}</button>`;
-      })
-      .join('')
+    html`${lessonsMeta.map((it, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      const isNext = !unitSum.allMaterialsDone && idx === nextIdx;
+      const rowCls =
+        it.done || it.materialsDone ? 'syl-row-btn--done' : isNext ? 'syl-row-btn--next' : 'syl-row-btn--todo';
+      let statusHtml = html`<span class="syl-status syl-status--todo">—</span>`;
+      if (it.done) statusHtml = html`<span class="syl-status syl-status--done">сдан</span>`;
+      else if (it.materialsDone) statusHtml = html`<span class="syl-status syl-status--done">материалы ✓</span>`;
+      else if (isNext)
+        statusHtml =
+          it.doneMaterials > 0
+            ? html`<span class="syl-status syl-status--next">${it.mp}% · ▶</span>`
+            : html`<span class="syl-status syl-status--next">▶ далее</span>`;
+      else if (it.doneMaterials > 0) statusHtml = html`<span class="syl-status syl-status--next">${it.mp}%</span>`;
+      return html`<button type="button" class="syl-row-btn ${rowCls}" data-py-open-skill="${it.skill.id}" title="${it.rawTitle}"><span class="syl-left"><span class="syl-idx">${numStr}</span><span class="syl-name">${it.mainTitle}</span></span>${statusHtml}</button>`;
+    })}`
   );
   return {
     totalCount,
@@ -205,7 +201,7 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
     }
     if (btn) {
       btn.className = 'sheet-action-btn sheet-action-btn--primary dominant-btn';
-      renderTrustedHtml(btn, '<span class="silk-btn-label">Начать репетицию питча</span>');
+      renderHtml(btn, html`<span class="silk-btn-label">Начать репетицию питча</span>`);
       resetSilkBtnInline(btn);
     }
   } else if (syllabusSummary) {
@@ -236,8 +232,8 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
       const label =
         allMaterialsDone && !isUnitTestPassed
           ? 'Сдать рубежный зачёт'
-          : `${allDone ? 'Повторить' : unitPct > 0 ? 'Продолжить' : 'Начать'}: ${String(targetIdx + 1).padStart(2, '0')} · ${escapeHtmlStr(targetItem.mainTitle)}`;
-      renderTrustedHtml(btn, `<span class="silk-btn-label">${label}</span>`);
+          : `${allDone ? 'Повторить' : unitPct > 0 ? 'Продолжить' : 'Начать'}: ${String(targetIdx + 1).padStart(2, '0')} · ${targetItem.mainTitle}`;
+      renderHtml(btn, html`<span class="silk-btn-label">${label}</span>`);
       resetSilkBtnInline(btn);
     }
   } else if (status === 'completed') {
@@ -250,9 +246,9 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
     if (descEl) descEl.style.display = 'none';
     if (btn) {
       btn.className = 'sheet-action-btn sheet-action-btn--primary dominant-btn';
-      renderTrustedHtml(
+      renderHtml(
         btn,
-        `<span class="silk-btn-label">${hrStageCurrent ? 'Повторить материалы этапа' : 'Повторить'}</span>`
+        html`<span class="silk-btn-label">${hrStageCurrent ? 'Повторить материалы этапа' : 'Повторить'}</span>`
       );
       resetSilkBtnInline(btn);
     }
@@ -265,10 +261,7 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
     }
     if (btn) {
       btn.className = 'sheet-action-btn sheet-action-btn--primary dominant-btn';
-      renderTrustedHtml(
-        btn,
-        `<span class="silk-btn-label">${hrStageCurrent ? 'Продолжить этап' : 'Продолжить'}</span>`
-      );
+      renderHtml(btn, html`<span class="silk-btn-label">${hrStageCurrent ? 'Продолжить этап' : 'Продолжить'}</span>`);
       resetSilkBtnInline(btn);
     }
   } else if (status === 'exam') {
@@ -278,7 +271,7 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
     }
     if (btn) {
       btn.className = 'sheet-action-btn sheet-action-btn--primary';
-      renderTrustedHtml(btn, '<span class="silk-btn-label">Начать аттестацию</span>');
+      renderHtml(btn, html`<span class="silk-btn-label">Начать аттестацию</span>`);
       btn.style.background = isLightTheme
         ? ''
         : 'linear-gradient(180deg, rgba(245, 158, 11, 0.28) 0%, rgba(180, 83, 9, 0.25) 100%)';
@@ -292,7 +285,7 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
     }
     if (btn) {
       btn.className = 'sheet-action-btn sheet-action-btn--primary dominant-btn';
-      renderTrustedHtml(btn, `<span class="silk-btn-label">${hrStageCurrent ? 'Начать этап' : 'Начать урок'}</span>`);
+      renderHtml(btn, html`<span class="silk-btn-label">${hrStageCurrent ? 'Начать этап' : 'Начать урок'}</span>`);
       resetSilkBtnInline(btn);
     }
   }
@@ -324,7 +317,7 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
   /** @type {Record<string, any> | null} */
   let syllabusSummary = null;
   if (chipsEl) {
-    renderTrustedHtml(chipsEl, '');
+    renderHtml(chipsEl, '');
     const hrStageObj = HR_SCREENING_PATH.find((st) => st.id === uid);
     if (hrStageObj) renderHrStageSilkChips(chipsEl, hrStageObj);
     else if (uid === 'hr-exam') renderHrExamSilkChips(chipsEl, isLightTheme);
@@ -356,7 +349,7 @@ export function openChapterSheet(chapNum, chapTitle, doneCount, totalCount, chap
   const isChapDone = chapStatus === 'done' || chapStatus === 'completed' || doneN >= totalN;
 
   if (chipsEl) {
-    renderTrustedHtml(chipsEl, '');
+    renderHtml(chipsEl, '');
     chipsEl.className = '';
   }
   if (pctEl) {
@@ -380,7 +373,7 @@ export function openChapterSheet(chapNum, chapTitle, doneCount, totalCount, chap
   }
   if (btn) {
     btn.className = 'sheet-action-btn sheet-action-btn--primary';
-    renderTrustedHtml(btn, `<span class="silk-btn-label">${isChapDone ? 'Обзор главы' : 'Перейти к главе'}</span>`);
+    renderHtml(btn, html`<span class="silk-btn-label">${isChapDone ? 'Обзор главы' : 'Перейти к главе'}</span>`);
     btn.style.background = '';
     btn.style.border = '';
     btn.style.boxShadow = '';

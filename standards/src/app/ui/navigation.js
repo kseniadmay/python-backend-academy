@@ -2,7 +2,7 @@ import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { currentRoute, registerNavRenderer } from '../core/app_bus.js';
 import { ICONS, NAV_ITEMS, UNIFIED_NAV_SECTIONS } from '../core/constants.js';
 import { formatDurationHuman } from '../core/date_utils.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { html, joinHtml, renderHtml, safeAttr } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -267,7 +267,7 @@ export function getDominantHeroCardData() {
       pct: srsPct,
       dashBtnText: 'Открыть план дня',
       secondaryHref: lessonDirectRoute,
-      secondaryHtml: `Или продолжить урок: <b>${escapeHtmlStr(cleanSkillTitle)}</b>`,
+      secondaryHtml: html`Или продолжить урок: <b>${cleanSkillTitle}</b>`,
     };
   } else {
     res = {
@@ -298,15 +298,15 @@ export function getDominantHeroCardData() {
 
 export function renderDominantHeroCard(isMobile) {
   const d = getDominantHeroCardData();
-  const clickAttr = isMobile ? 'data-ui-click="close-mobile-drawer"' : '';
-  return `
+  const clickAttr = isMobile ? safeAttr('data-ui-click', 'close-mobile-drawer') : '';
+  return html`
     <div class="card-laser c-hero-card--base${isMobile ? ' c-hero-card--mob' : ''}">
       <div class="top-meta-row${isMobile ? ' u-mb-4-sm' : ''}">
         <span class="step-pill"><span class="pulse-dot"></span></span>
         <span class="eta-chip">${d.eta}</span>
       </div>
-      <div class="card-mission-title${isMobile ? ' c-hero-title--mob' : ''}">${escapeHtmlStr(d.title)}</div>
-      <a href="${d.href}" ${clickAttr} class="dominant-btn c-hero-btn--base${isMobile ? ' c-hero-btn--mob' : ''}" title="${d.tip}">
+      <div class="card-mission-title${isMobile ? ' c-hero-title--mob' : ''}">${d.title}</div>
+      <a href="${d.href}"${clickAttr} class="dominant-btn c-hero-btn--base${isMobile ? ' c-hero-btn--mob' : ''}" title="${d.tip}">
         <span>${d.btnText}</span>
       </a>
     </div>
@@ -336,22 +336,22 @@ function buildSrsNavSublistHTML(
 
   const cardsDotHtml =
     (Number(cardSrsStats.dueTodayCardsCount) || 0) > 0
-      ? `<span class="nav-sub-breath-dot" title="Есть карточки для повторения"></span>`
+      ? html`<span class="nav-sub-breath-dot" title="Есть карточки для повторения"></span>`
       : '';
   const notesDotHtml =
     (Number(noteSrsStats.dueCount) || 0) > 0
-      ? `<span class="nav-sub-breath-dot" title="Есть конспекты для повторения"></span>`
+      ? html`<span class="nav-sub-breath-dot" title="Есть конспекты для повторения"></span>`
       : '';
   const practiceDotHtml =
     (Number(pracSrsStats.availableToday) || 0) > 0
-      ? `<span class="nav-sub-breath-dot" title="Есть задачи для повторения"></span>`
+      ? html`<span class="nav-sub-breath-dot" title="Есть задачи для повторения"></span>`
       : '';
 
-  return `
+  return html`
     <div class="nav-sub-list ${isSrsActive ? 'has-active-child' : ''}" id="${isMobile ? 'drawer' : 'sidebar'}-srs-sublist">
-      <a href="#/practice-review" class="nav-sub-item ${isPracticeReviewActive ? 'active' : ''}" data-route="/practice-review" data-srs-subtab="practice" ${clickAttr}><span>Практика</span>${practiceDotHtml}</a>
-      <a href="#/cards" class="nav-sub-item ${isCardsActive ? 'active' : ''}" data-route="/cards" data-srs-subtab="cards" ${clickAttr}><span>Карточки</span>${cardsDotHtml}</a>
-      <a href="#/notes-review" class="nav-sub-item ${isNotesActive ? 'active' : ''}" data-route="/notes-review" data-srs-subtab="notes" ${clickAttr}><span>Конспекты</span>${notesDotHtml}</a>
+      <a href="#/practice-review" class="nav-sub-item ${isPracticeReviewActive ? 'active' : ''}" data-route="/practice-review" data-srs-subtab="practice"${clickAttr}><span>Практика</span>${practiceDotHtml}</a>
+      <a href="#/cards" class="nav-sub-item ${isCardsActive ? 'active' : ''}" data-route="/cards" data-srs-subtab="cards"${clickAttr}><span>Карточки</span>${cardsDotHtml}</a>
+      <a href="#/notes-review" class="nav-sub-item ${isNotesActive ? 'active' : ''}" data-route="/notes-review" data-srs-subtab="notes"${clickAttr}><span>Конспекты</span>${notesDotHtml}</a>
     </div>`;
 }
 
@@ -366,10 +366,10 @@ function buildMockNavSublistHTML(isMobile, activeRoute, clickAttr) {
         : tiState && tiState.activeMode === 'tech'
           ? 'tech'
           : 'hr';
-  return `
+  return html`
     <div class="nav-sub-list ${isMockRouteActive ? 'has-active-child' : ''}" id="${isMobile ? 'drawer' : 'sidebar'}-mock-sublist">
-      <a href="#/mock/hr" class="nav-sub-item ${isMockRouteActive && curMode === 'hr' ? 'active' : ''}" data-route="/mock/hr" data-screening-mode="hr" ${clickAttr}><span>HR-скрининг</span></a>
-      <a href="#/mock/tech" class="nav-sub-item ${isMockRouteActive && curMode === 'tech' ? 'active' : ''}" data-route="/mock/tech" data-screening-mode="tech" ${clickAttr}><span>Техническое интервью</span></a>
+      <a href="#/mock/hr" class="nav-sub-item ${isMockRouteActive && curMode === 'hr' ? 'active' : ''}" data-route="/mock/hr" data-screening-mode="hr"${clickAttr}><span>HR-скрининг</span></a>
+      <a href="#/mock/tech" class="nav-sub-item ${isMockRouteActive && curMode === 'tech' ? 'active' : ''}" data-route="/mock/tech" data-screening-mode="tech"${clickAttr}><span>Техническое интервью</span></a>
     </div>`;
 }
 
@@ -384,15 +384,15 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
     (Number(noteSrsStats.dueCount) || 0) > 0 ||
     (Number(pracSrsStats.availableToday) || 0) > 0;
 
-  return UNIFIED_NAV_SECTIONS.map((section) => {
-    const headerHtml = section.title
-      ? isMobile
-        ? `<div class="drawer-nav-section-title">${section.title}</div>`
-        : `<div class="nav-group-label">${section.title}</div>`
-      : '';
+  return joinHtml(
+    UNIFIED_NAV_SECTIONS.map((section) => {
+      const headerHtml = section.title
+        ? isMobile
+          ? html`<div class="drawer-nav-section-title">${section.title}</div>`
+          : html`<div class="nav-group-label">${section.title}</div>`
+        : '';
 
-    const linksHtml = section.routes
-      .map((r) => {
+      const linksHtml = section.routes.map((r) => {
         const it = NAV_ITEMS.find((item) => item.route === r);
         if (!it) return '';
 
@@ -415,12 +415,13 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
         const cls = isMobile
           ? `drawer-nav-link ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`
           : `navlink ${isActive ? 'active' : ''} ${hasActiveChild ? 'has-active-child' : ''}`;
-        const clickAttr = isMobile ? 'data-ui-click="close-mobile-drawer"' : '';
+        const clickAttr = isMobile ? safeAttr('data-ui-click', 'close-mobile-drawer') : '';
 
+        /** @type {import('../core/html.js').TrustedHtml | string} */
         let dotHtml = '';
         if (it.route === '/srs') {
           dotHtml = hasDueCards
-            ? `<span class="activity-dot${isMobile ? ' u-ml-auto' : ''}" title="Есть темы для повторения"></span>`
+            ? html`<span class="activity-dot${isMobile ? ' u-ml-auto' : ''}" title="Есть темы для повторения"></span>`
             : '';
         } else if (it.route === '/mock') {
           const activeEv = getActiveScheduledEvent();
@@ -430,7 +431,7 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
                 runtimeCache.privateProfileData.ui &&
                 runtimeCache.privateProfileData.ui.sidebarMockDotTitle) ||
               'Активна подготовка к собеседованию';
-            dotHtml = `<span class="swr-pulse-dot u-ml-auto" title="${escapeHtmlStr(mockDotTitle)}"></span>`;
+            dotHtml = html`<span class="swr-pulse-dot u-ml-auto" title="${mockDotTitle}"></span>`;
           }
         }
 
@@ -450,15 +451,16 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
               ? buildMockNavSublistHTML(isMobile, activeRoute, clickAttr)
               : '';
 
+        const iconPart = ICONS[it.icon] || '';
         if (isMobile) {
-          return `<a href="#${it.route}" class="${cls}" ${clickAttr}><div class="u-row u-gap-10">${ICONS[it.icon] || ''}<span>${it.label}</span></div>${dotHtml}</a>${subListHtml}`;
+          return html`<a href="#${it.route}" class="${cls}"${clickAttr}><div class="u-row u-gap-10">${iconPart}<span>${it.label}</span></div>${dotHtml}</a>${subListHtml}`;
         }
-        return `<a href="#${it.route}" class="${cls}" data-route="${it.route}">${ICONS[it.icon] || ''}<span>${it.label}</span>${dotHtml}</a>${subListHtml}`;
-      })
-      .join('');
+        return html`<a href="#${it.route}" class="${cls}" data-route="${it.route}">${iconPart}<span>${it.label}</span>${dotHtml}</a>${subListHtml}`;
+      });
 
-    return headerHtml + linksHtml;
-  }).join('');
+      return html`${headerHtml}${linksHtml}`;
+    })
+  );
 }
 
 // 4. Single Source of Truth for Unified Sidebar Footer HUD
@@ -467,26 +469,28 @@ export function buildUnifiedSidebarFootHTML(isMobile) {
   const _pomoTime = pomoState && pomoState.timeStr ? pomoState.timeStr : '15:00';
   const prefix = isMobile ? 'drawer' : 'sidebar';
   const _streakDays = state && state.streak ? state.streak : 0;
+  const closeForceAttr = isMobile ? safeAttr('data-ui-click', 'close-mobile-drawer-force') : '';
+  const themeClickAttr = isMobile ? safeAttr('data-ui-click', 'toggle-theme') : '';
 
-  return `
+  return html`
     <div class="sidebar-hud-deck" id="${prefix}-hud-capsule">
-      <button class="sidebar-hud-search-btn" id="${prefix}-quick-search-btn" data-open-quick-search="" ${isMobile ? 'data-ui-click="close-mobile-drawer-force"' : ''} type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
+      <button class="sidebar-hud-search-btn" id="${prefix}-quick-search-btn" data-open-quick-search=""${closeForceAttr} type="button" aria-label="Быстрый поиск по темам" title="Быстрый поиск (Ctrl+K)">
         ${ICONS.search}
         <span>Поиск...</span>
       </button>
-      <button class="theme-pill-toggle" id="${isMobile ? 'drawer-theme-btn' : 'theme-toggle-d'}" ${isMobile ? 'data-ui-click="toggle-theme"' : ''} role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
+      <button class="theme-pill-toggle" id="${isMobile ? 'drawer-theme-btn' : 'theme-toggle-d'}"${themeClickAttr} role="switch" aria-checked="true" aria-label="Сменить тему оформления" title="Сменить тему оформления">
         <span class="theme-pill-track">
           <span class="theme-pill-icon theme-pill-sun" aria-hidden="true">${ICONS.sun}</span>
           <span class="theme-pill-icon theme-pill-moon" aria-hidden="true">${ICONS.moon}</span>
           <span class="theme-pill-thumb" aria-hidden="true"></span>
         </span>
       </button>
-      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal="" ${isMobile ? 'data-ui-click="close-mobile-drawer-force"' : ''} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
+      <button class="icon-btn-compact sidebar-settings-btn btn-ghost" id="${prefix}-settings-btn" data-open-settings-modal=""${closeForceAttr} type="button" title="Настройки" aria-label="Настройки">${ICONS.settings}</button>
       <div class="cooldown-pill sidebar-deck-cell ${cdData.cssClass}" id="${prefix}-cooldown-pill" style="cursor:default;${cdData.pillStyle || ''}">
         <span id="${prefix}-cooldown-label">${cdData.labelHtml}</span>
         <div class="glass-hud-tooltip">
           <div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>
-          ${cdData.tooltipDesc ? `<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}
+          ${cdData.tooltipDesc ? html`<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}
         </div>
       </div>
     </div>
@@ -501,16 +505,18 @@ export function renderNav() {
     runtimeCache.desktopSidebarNeedsSync = false;
     if (heroBox) {
       const nextHeroHtml = renderDominantHeroCard(false);
-      if (heroBox.__lastHtml !== nextHeroHtml) {
-        heroBox.__lastHtml = nextHeroHtml;
-        renderTrustedHtml(heroBox, nextHeroHtml);
+      const nextHeroStr = String(nextHeroHtml);
+      if (heroBox.__lastHtml !== nextHeroStr) {
+        heroBox.__lastHtml = nextHeroStr;
+        renderHtml(heroBox, nextHeroHtml);
       }
     }
     if (desk) {
       const nextDeskHtml = renderUnifiedNavLinks(false);
-      if (desk.__lastHtml !== nextDeskHtml) {
-        desk.__lastHtml = nextDeskHtml;
-        renderTrustedHtml(desk, nextDeskHtml);
+      const nextDeskStr = String(nextDeskHtml);
+      if (desk.__lastHtml !== nextDeskStr) {
+        desk.__lastHtml = nextDeskStr;
+        renderHtml(desk, nextDeskHtml);
       }
       updateSidebarLevelBadge();
 
@@ -593,20 +599,22 @@ export function renderNav() {
       });
       return;
     }
-    renderTrustedHtml(
+    renderHtml(
       tb,
-      mobItems
-        .map((it) => {
+      joinHtml(
+        mobItems.map((it) => {
           const lbl = it.shortLabel || it.label;
           const act = isMobTabActive(it.route);
           const dotHtml =
-            it.hasDueDot && hasDueMob ? '<span class="tabbar__due-dot" title="Есть темы для повторения"></span>' : '';
-          return `<a href="#${it.route}" class="tabbar__item ${act ? 'active' : ''}" data-route="${it.route}">
+            it.hasDueDot && hasDueMob
+              ? html`<span class="tabbar__due-dot" title="Есть темы для повторения"></span>`
+              : '';
+          return html`<a href="#${it.route}" class="tabbar__item ${act ? 'active' : ''}" data-route="${it.route}">
         <span class="tabbar__icon-wrap">${ICONS[it.icon] || ICONS.dot}${dotHtml}</span>
         <span>${lbl}</span>
       </a>`;
         })
-        .join('')
+      )
     );
   });
 }

@@ -1,3 +1,4 @@
+import { html } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
@@ -465,8 +466,8 @@ function buildThermodynamicVisualPayload(pct) {
   const iconStr = pct < 25 ? '🥀' : pct < 50 ? '🌱' : pct < 75 ? '🌹' : pct < 90 ? '🌺' : '✨';
   const cssClass = isTriumph ? 'optics-dazzling-triumph' : '';
   const labelHtml = isTriumph
-    ? '<span class="dazzling-gold-text">✨ 100%</span>'
-    : `<span class="c-thermo-label${pct >= 90 ? ' c-thermo-label--hot' : ''}">${iconStr} ${pct}%</span>`;
+    ? html`<span class="dazzling-gold-text">✨ 100%</span>`
+    : html`<span class="c-thermo-label${pct >= 90 ? ' c-thermo-label--hot' : ''}">${iconStr} ${pct}%</span>`;
   return {
     pct,
     cssClass,

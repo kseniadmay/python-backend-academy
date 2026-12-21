@@ -25,8 +25,8 @@ function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
       <div class="card srs-empty-glow-card srs-zen-rest-screen c-zen-rest-card">
         <div class="c-zen-spark">✨</div>
         <div class="c-zen-pill-tag">Точечный разбор ошибок</div>
-        <h2 style="font-size:1.45rem;font-weight:800;color:var(--ink);margin:0 0 10px;">Параграфов на разбор ошибок нет</h2>
-        <p style="font-size:0.92rem;color:var(--ink-muted);max-width:520px;margin:0 auto 24px;line-height:1.6;">
+        <h2 class="s-nsh-20">Параграфов на разбор ошибок нет</h2>
+        <p class="s-nsh-19">
           Конспекты не повторяются целиком по таймеру – сюда автоматически попадают только конкретные параграфы по ошибкам в карточках или задачах.
         </p>
         <div class="u-flex u-gap-10 u-justify-center u-mb-24 u-wrap">
@@ -34,8 +34,8 @@ function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
           <span class="cocoon-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>
         </div>
         <div class="u-row-center u-gap-12 u-wrap">
-          <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;text-decoration:none;">${escapeHtmlStr(notesDonePrimaryText)}</a>
-          <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">К плану на день</a>
+          <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-nsh-18">${escapeHtmlStr(notesDonePrimaryText)}</a>
+          <a href="#/srs" class="btn btn-ghost srs-notes-btn s-nsh-17">К плану на день</a>
         </div>
       </div>
     </div>`;
@@ -55,7 +55,7 @@ function buildNotesSrsActionAreaHTML(curItem, opts) {
   } = opts;
   if (isCompleted) {
     return `
-      <div class="finish-rating-panel" style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;">
+      <div class="finish-rating-panel s-nsh-16">
         <div class="fc-rate-row note-rate-row rating-buttons-grid u-grid-3">
           <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again u-rate-btn-fail" data-srs-note-reset="${curItem.noteId}">
             <span class="srs-btn-title rate-label u-title-sm">Сложно</span>
@@ -132,7 +132,7 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
     );
   }
   return `
-    <div class="srs-deck-beads-bar srs-beads-pure-floating" style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;padding:0;background:transparent;border:none;box-shadow:none;width:100%;">
+    <div class="srs-deck-beads-bar srs-beads-pure-floating s-nsh-15">
       <div class="srs-beads-necklace fc-beads-necklace u-stage-dots">
         ${beadsHTML.join('')}
       </div>
@@ -168,7 +168,7 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
         <div class="${isFocusStepInFull ? 'ide-note-focus-step ' : ''}c-note-step-block${i < steps.length - 1 ? ' c-note-step-block--sep' : ''}">
           ${
             sTitle
-              ? `<h4 style="font-size:1.05rem;font-weight:700;color:var(--ink-soft, #cbd5e1);margin:0 0 10px;line-height:1.35;">${formatRichInlineText(
+              ? `<h4 class="s-nsh-14">${formatRichInlineText(
                   sTitle
                     .replace(/^[✦✧★\s]+/g, '')
                     .replace(/[✦✧★]/g, '')
@@ -176,11 +176,11 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
                 )}${isFocusStepInFull ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</h4>`
               : ''
           }
-          <div class="lesson-theory" style="font-size:0.94rem;line-height:1.7;">${sHtml}</div>
+          <div class="lesson-theory s-nsh-13">${sHtml}</div>
         </div>`;
     })
     .join('');
-  return `<div class="note-review-body" style="line-height:1.7;font-size:0.94rem;color:var(--ink);">${inner}</div>`;
+  return `<div class="note-review-body s-nsh-12">${inner}</div>`;
 }
 
 function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
@@ -223,8 +223,8 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
             : 'целевой параграф';
   const focusMetaStripHTML = hasFocusTarget
     ? `
-      <div class="srs-note-focus-strip" data-srs-focus-mode="${isFocusedNoteMode ? 'paragraph' : 'full'}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 10px;">
-        <span class="ide-note-focus-badge" style="margin-left:0;">
+      <div class="srs-note-focus-strip s-nsh-11" data-srs-focus-mode="${isFocusedNoteMode ? 'paragraph' : 'full'}">
+        <span class="ide-note-focus-badge s-nsh-10">
           ${
             isFocusedNoteMode
               ? `Параграф ${sIdx + 1} из ${steps.length}${activeStepIndices.length > 1 ? ` · ${activePos + 1} из ${activeStepIndices.length}` : ''} · ${focusReasonText}`
@@ -237,16 +237,16 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
       </div>`
     : '';
   return `
-    <div class="srs-note-top-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;padding-bottom:0;border-bottom:none;width:100%;box-sizing:border-box;">
-      <nav class="srs-note-breadcrumbs" aria-label="Путь конспекта" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-b, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
-        <a href="#/path" class="srs-breadcrumb-track" title="К юнитам" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;">${noteShieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
+    <div class="srs-note-top-row s-nsh-9">
+      <nav class="srs-note-breadcrumbs s-nsh-8" aria-label="Путь конспекта">
+        <a href="#/path" class="srs-breadcrumb-track s-nsh-7" title="К юнитам">${noteShieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
         <span class="srs-breadcrumb-sep u-crumb-sep">/</span>
         ${
           displayLessonTitle && displayLessonTitle !== cleanTitle
-            ? `<a href="#/path" class="srs-breadcrumb-topic" style="color:var(--ink, #f8fafc);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:nowrap;flex-shrink:0;" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a><span class="srs-breadcrumb-sep u-crumb-sep">/</span>`
+            ? `<a href="#/path" class="srs-breadcrumb-topic s-nsh-6" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a><span class="srs-breadcrumb-sep u-crumb-sep">/</span>`
             : ''
         }
-        <span class="srs-breadcrumb-skill" style="color:var(--emerald);font-weight:700;font-size:0.78rem;font-family:var(--font-b, 'Onest', sans-serif);letter-spacing:-0.01em;white-space:normal;overflow:visible;line-height:1.35;" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
+        <span class="srs-breadcrumb-skill s-nsh-5" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
       </nav>
       ${
         forcedId
@@ -364,7 +364,7 @@ export function viewNotesSrsHub(noteSrsStats) {
     totalChunks,
   });
   const titleRawText = (!isFullMode ? pureStepTitle || cleanTitle : cleanTitle).trim();
-  const titleFormattedHTML = `<span style="color:var(--ink);font-weight:700;letter-spacing:-0.015em;">${formatRichInlineText(titleRawText)}</span>`;
+  const titleFormattedHTML = `<span class="s-nsh-4">${formatRichInlineText(titleRawText)}</span>`;
   const topMetaHTML = buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, {
     hasFocusTarget,
     isFocusedNoteMode,
@@ -377,7 +377,7 @@ export function viewNotesSrsHub(noteSrsStats) {
   const bodyContentHTML = isFullMode
     ? buildNotesSrsFullModeBodyHTML(steps, remCtx)
     : `
-      <div class="scroll-feed feed-container" id="srs-note-feed" style="min-height:auto;display:flex;flex-direction:column;justify-content:flex-start;overflow:visible;">
+      <div class="scroll-feed feed-container s-nsh-3" id="srs-note-feed">
         ${chunks
           .slice(0, curChunkIdx + 1)
           .map(
@@ -393,8 +393,8 @@ export function viewNotesSrsHub(noteSrsStats) {
     <main class="srs-card-stage u-stage-shell">
       <div class="srs-note-card">
         ${topMetaHTML}
-        <h2 class="srs-note-step-title" style="margin:8px 0 16px 0;">${titleFormattedHTML}</h2>
-        <div class="note-canvas-body" id="srs-note-text" style="color:var(--ink);font-size:0.94rem;line-height:1.7;">${bodyContentHTML}</div>
+        <h2 class="srs-note-step-title s-nsh-2">${titleFormattedHTML}</h2>
+        <div class="note-canvas-body s-nsh-1" id="srs-note-text">${bodyContentHTML}</div>
       </div>
     </main>
     <footer class="srs-action-dock note-action-dock srs-action-dock-container srs-note-fixed-dock">

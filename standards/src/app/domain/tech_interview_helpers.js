@@ -11,6 +11,7 @@ import {
   TECH_STAGE_TASK_TITLES,
 } from '../../data/chunks_bridge.js';
 import { TI_TURBO_SRS_MS } from '../core/constants.js';
+import { html } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { state } from '../core/store.js';
@@ -44,18 +45,7 @@ export function formatTiTimerClock(sec) {
 
 export function buildTiBudgetNudgeHTML(taskId, budgetSec, hasHints, hasCheat) {
   const mins = Math.round((Number(budgetSec) || 900) / 60);
-  return (
-    `<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}">` +
-    `<span>Бюджет времени (${mins} мин) вышел — самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span>` +
-    `<div class="ti-ide-budget-nudge__actions">` +
-    (hasHints
-      ? `<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>`
-      : '') +
-    (hasCheat ? `<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : '') +
-    `<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button>` +
-    `</div>` +
-    `</div>`
-  );
+  return html`<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}"><span>Бюджет времени (${mins} мин) вышел — самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span><div class="ti-ide-budget-nudge__actions">${hasHints ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>` : ''}${hasCheat ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : ''}<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button></div></div>`;
 }
 
 export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallbackTheoryIdx) {

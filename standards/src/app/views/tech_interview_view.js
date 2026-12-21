@@ -14,7 +14,7 @@ import { pluralizeRu } from '../domain/tracks_utils.js';
 
 export function buildTechTheoryReviewDockHTML(theoryKey) {
   return `
-    <div class="srs-rating-grid card-rating-grid hr-rating-grid" id="ti-theory-review-dock" style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;width:100%;">
+    <div class="srs-rating-grid card-rating-grid hr-rating-grid s-tiv-12" id="ti-theory-review-dock">
       <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn u-plat-12" data-ti-theory-review="again" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
         <span class="srs-btn-title">Не помню</span>
       </button>
@@ -47,7 +47,7 @@ export function buildTechTurboSrsGridHTML(opts) {
     const remText = formatTiTurboInterval(Math.max(60000, Number(entry.nextDue) - now));
     const nextActionHTML =
       itemType !== 'task'
-        ? `<button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single ti-touch-btn" data-ti-lesson-next="true" style="height:44px;border-radius:10px;font-size:0.90rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;"><span>Далее</span></button>`
+        ? `<button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single ti-touch-btn s-tiv-11" data-ti-lesson-next="true"><span>Далее</span></button>`
         : '';
     return `<div class="ti-srs-locked-wrap${extraCls}"${idAttr}${styleAttr}><div class="ti-srs-locked-bar" role="status"><span class="ti-srs-locked-bar__status">✓ Оценено: ${escapeHtmlStr(gradeTitle)}</span><span class="ti-srs-locked-bar__due">Повтор через ${escapeHtmlStr(remText)}</span></div>${nextActionHTML}</div>`;
   }
@@ -197,7 +197,7 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
         <div class="ti-bento-drawer">
           <div class="ti-bento-drawer__head">
             <span>${drawerTitle}</span>
-            <button type="button" class="ti-bento-srs__toggle" data-ti-toggle-srs-drawer="1" style="padding:2px 4px;">Свернуть ✕</button>
+            <button type="button" class="ti-bento-srs__toggle s-tiv-10" data-ti-toggle-srs-drawer="1">Свернуть ✕</button>
           </div>
           <div class="ti-bento-drawer__list">${rowsHTML}</div>
         </div>
@@ -227,9 +227,9 @@ export function renderTechInterviewSrsHTML() {
   const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
 
   const headerBarHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
-      <div style="min-width:0;flex-shrink:0;display:flex;align-items:center;height:30px;">
-        <span class="srs-header-mode-title" style="display:inline-flex;align-items:center;gap:7px;height:30px;line-height:30px;font-size:0.80rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.01em;box-sizing:border-box;"><span class="srs-live-status-dot"></span>Турбо SRS техсобеса</span>
+    <header class="srs-unified-header-bar s-tiv-9">
+      <div class="s-tiv-8">
+        <span class="srs-header-mode-title s-tiv-7"><span class="srs-live-status-dot"></span>Турбо SRS техсобеса</span>
       </div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-30 u-shrink-0">
         <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
@@ -317,16 +317,16 @@ export function renderTechInterviewSrsHTML() {
     const waitText = info.nextUpcoming > now ? formatTiTurboInterval(info.nextUpcoming - now) : 'скоро';
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-wide">
-        <h3 style="margin:0 0 8px 0;font-size:1.18rem;font-weight:800;color:var(--emerald);">На сейчас всё повторено</h3>
-        <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:440px;margin-left:auto;margin-right:auto;">В графике Турбо SRS: <strong>${info.totalScheduled}</strong>. Ближайший повтор через <strong>${waitText}</strong>.</p>
+        <h3 class="s-tiv-6">На сейчас всё повторено</h3>
+        <p class="s-tiv-5">В графике Турбо SRS: <strong>${info.totalScheduled}</strong>. Ближайший повтор через <strong>${waitText}</strong>.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-srs-start-btn ti-touch-btn u-mw-260 u-mx-auto" data-ti-subview="path">Вернуться к этапам</button>
       </div>
     `;
   } else {
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-wide">
-        <h3 style="margin:0 0 8px 0;font-size:1.18rem;font-weight:800;color:var(--ink);">Очередь Турбо SRS пока пуста</h3>
-        <p style="margin:0 0 18px 0;font-size:0.88rem;color:var(--ink-soft);line-height:1.55;max-width:460px;margin-left:auto;margin-right:auto;">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) — созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
+        <h3 class="s-tiv-4">Очередь Турбо SRS пока пуста</h3>
+        <p class="s-tiv-3">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) — созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-srs-start-btn ti-touch-btn u-mw-260 u-mx-auto" data-ti-subview="path">Открыть этапы техсобеса</button>
       </div>
     `;
@@ -335,8 +335,8 @@ export function renderTechInterviewSrsHTML() {
   const upcomingHTML =
     upcoming.length > 0
       ? `
-    <details class="ti-srs-due-card ti-srs-due-card--calm" style="margin-top:12px;padding:12px 16px;" ${info.due.length === 0 ? 'open' : ''}>
-      <summary style="font-size:0.80rem;font-weight:700;color:var(--ink-soft);cursor:pointer;user-select:none;">Запланировано в графике (${upcoming.length})</summary>
+    <details class="ti-srs-due-card ti-srs-due-card--calm s-tiv-2" ${info.due.length === 0 ? 'open' : ''}>
+      <summary class="s-tiv-1">Запланировано в графике (${upcoming.length})</summary>
       <div class="ti-srs-due-list u-mt-10">
         ${upcoming
           .slice(0, 20)

@@ -1,7 +1,7 @@
 import { NODES } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
 import { MATRIX_DOMAIN_META } from '../core/constants.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { html, joinHtml, renderHtml } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -29,6 +29,7 @@ import {
 import { getNoteSrsInfo } from '../domain/note_srs.js';
 import { getSkillMP, getTrackForSkill, MASTERY_TRACKS, PY_SKILLS_BY_ID, resolveSkillOrUnit } from '../domain/tracks.js';
 import { getCleanSkillFids } from '../domain/tracks_utils.js';
+import { uiProgressFill } from '../ui/primitives.js';
 
 export function getAllTrackSkills() {
   const res = [];
@@ -45,7 +46,7 @@ export function getAllTrackSkills() {
 }
 
 export function renderDashProgressBarHTML(pct) {
-  return `<div class="dash-progress"><div class="dash-progress__fill${pct <= 0 ? ' is-zero' : ''}" style="width:${pct}%;"></div></div>`;
+  return html`<div class="dash-progress">${uiProgressFill(`dash-progress__fill${pct <= 0 ? ' is-zero' : ''}`, pct)}</div>`;
 }
 
 export function stageProgress() {
@@ -175,10 +176,10 @@ export function getMatrixGroups() {
 
 export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayKey) {
   if (!skillsList.length) {
-    return `<div style="padding:28px 10px;text-align:center;color:var(--ink-muted);font-size:0.86rem;">По выбранному фильтру или запросу навыки не найдены.</div>`;
+    return html`<div class="s-mhl-1">По выбранному фильтру или запросу навыки не найдены.</div>`;
   }
-  return skillsList
-    .map((s) => {
+  return joinHtml(
+    skillsList.map((s) => {
       const mp = getSkillMP(s.id);
       const isSrs = isSkillSrsDue(s, todayKey);
       const st = isSrs ? 'srs' : mp >= 100 ? 'mastered' : mp > 0 ? 'inprogress' : 'ahead';
@@ -196,23 +197,23 @@ export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayK
       const domainTitle = getMatrixDomainTitle(s.trackKey);
       const href = getMatrixSkillHref(s);
 
-      return `
+      return html`
       <a href="${href}" class="mx-skill-link${rowCls}">
         <span class="mx-skill-link__left">
           <span class="mx-skill-disc${discCls}" aria-hidden="true">${discGlyph}</span>
           <span class="mx-skill-link__titles">
-            <span class="mx-skill-link__name">${escapeHtmlStr(cleanTitle)}</span>
-            ${showDomainSubtitle ? `<span class="mx-skill-link__domain">${escapeHtmlStr(domainTitle)}</span>` : ''}
+            <span class="mx-skill-link__name">${cleanTitle}</span>
+            ${showDomainSubtitle ? html`<span class="mx-skill-link__domain">${domainTitle}</span>` : ''}
           </span>
         </span>
         <span class="mx-skill-link__right">
-          ${isSrs ? '<span class="mx-srs-mini">SRS</span>' : ''}
+          ${isSrs ? html`<span class="mx-srs-mini">SRS</span>` : ''}
           <span class="mx-skill-link__pct">${mp}%</span>
           <span class="mx-skill-link__go" aria-hidden="true"></span>
         </span>
       </a>`;
     })
-    .join('');
+  );
 }
 
 export function getMatrixFilteredSkills(groups) {
@@ -275,7 +276,7 @@ export function updateMatrixSkillsSectionDOM() {
     });
   }
   if (listEl) {
-    renderTrustedHtml(listEl, renderMatrixSkillRowsHTML(res.filtered, res.isGlobalSearch, res.todayKey));
+    renderHtml(listEl, renderMatrixSkillRowsHTML(res.filtered, res.isGlobalSearch, res.todayKey));
   }
 }
 
@@ -286,13 +287,11 @@ export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey)
     const cleanTitle = cleanMatrixSkillTitle(s.title);
     const domTitle = getMatrixDomainTitle(s.trackKey);
     const href = getMatrixSkillHref(s);
-    const titleEsc = escapeHtmlStr(cleanTitle);
-    const domEsc = escapeHtmlStr(domTitle);
-    return `<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${titleEsc} · ${mp}%" aria-label="${titleEsc} (${mp}%)" data-ui-heat-title="${titleEsc}" data-ui-heat-dom="${domEsc}" data-ui-heat-pct="${mp}"></a>`;
+    return html`<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${cleanTitle} · ${mp}%" aria-label="${cleanTitle} (${mp}%)" data-ui-heat-title="${cleanTitle}" data-ui-heat-dom="${domTitle}" data-ui-heat-pct="${mp}"></a>`;
   };
 
   const list = kmHeatMode === 'all' ? allSkills : activeGroupSkills || allSkills;
-  return `<div class="mx-heat-grid" role="list" aria-label="Тепловая карта навыков">${list.map(renderTile).join('')}</div>`;
+  return html`<div class="mx-heat-grid" role="list" aria-label="Тепловая карта навыков">${list.map(renderTile)}</div>`;
 }
 
 export function getKhanTrackSkills(targetKey) {
@@ -366,9 +365,9 @@ export function calculateKhanMastery(targetKey = 'all') {
 export function previewMatrixHeatTile(title, domTitle, mp) {
   const el = document.getElementById('mx-heat-preview');
   if (!el) return;
-  renderTrustedHtml(
+  renderHtml(
     el,
-    `<span class="u-fw-600 u-ink">${escapeHtmlStr(title)}</span><span class="mx-num u-muted u-shrink-0">${escapeHtmlStr(domTitle)} · ${mp}%</span>`
+    html`<span class="u-fw-600 u-ink">${title}</span><span class="mx-num u-muted u-shrink-0">${domTitle} · ${mp}%</span>`
   );
 }
 

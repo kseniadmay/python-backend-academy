@@ -1,4 +1,5 @@
 import { ICONS, SANDBOX_DEFAULT } from '../core/constants.js';
+import { html } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -9,7 +10,7 @@ export function viewSandbox() {
   ensureExtendedState();
   const savedCode =
     typeof state.sandboxDraft === 'string' && state.sandboxDraft.length > 0 ? state.sandboxDraft : SANDBOX_DEFAULT;
-  return `
+  return html`
     <div class="container">
       <h1 class="u-mb-6">Песочница</h1>
       <p class="meta u-mb-18">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>

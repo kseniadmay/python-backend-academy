@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { html } from '../core/html.js';
 import { state } from '../core/store.js';
 import {
   getEchelonMeta,
@@ -9,10 +9,11 @@ import {
 } from '../domain/echelons.js';
 import { ALL_UNITS_COMBINED } from '../domain/tracks.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
+import { uiProgressFill } from '../ui/primitives.js';
 export function renderPathModeSwitcherHTML() {
   const mode = state && state.pathViewMode === 'pro' ? 'pro' : 'game';
 
-  return `
+  return html`
 
     <div class="path-mode-switcher-wrap">
 
@@ -49,29 +50,28 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
   const orderedEchelons = getOrderedEchelons();
 
-  const cards = orderedEchelons
-    .map((em) => {
-      const prog = getEchelonProgress(em.id);
+  const cards = orderedEchelons.map((em) => {
+    const prog = getEchelonProgress(em.id);
 
-      const tUnits = prog.units || [];
+    const tUnits = prog.units || [];
 
-      const tCompletedUnits = tUnits.filter(isUnitCompleted).length;
+    const tCompletedUnits = tUnits.filter(isUnitCompleted).length;
 
-      const tTotalUnits = tUnits.length;
+    const tTotalUnits = tUnits.length;
 
-      const isDev = Boolean(prog.isInDevelopment);
+    const isDev = Boolean(prog.isInDevelopment);
 
-      const tPct = isDev ? 0 : prog.pct || 0;
+    const tPct = isDev ? 0 : prog.pct || 0;
 
-      const isActive = curId === em.id;
+    const isActive = curId === em.id;
 
-      const statsText = isDev
-        ? `В разработке · ${prog.plannedUnitsCount} ${pluralizeRu(prog.plannedUnitsCount, 'урок', 'урока', 'уроков')}`
-        : `${tCompletedUnits} из ${tTotalUnits} ${pluralizeRu(tTotalUnits, 'урок', 'урока', 'уроков')} сдано`;
+    const statsText = isDev
+      ? `В разработке · ${prog.plannedUnitsCount} ${pluralizeRu(prog.plannedUnitsCount, 'урок', 'урока', 'уроков')}`
+      : `${tCompletedUnits} из ${tTotalUnits} ${pluralizeRu(tTotalUnits, 'урок', 'урока', 'уроков')} сдано`;
 
-      return `
+    return html`
 
-      <div class="echelon-prog-card ${isActive ? 'is-active' : ''}" data-select-echelon="${em.id}" role="button" tabindex="0" aria-label="${escapeHtmlStr(em.label)}. ${escapeHtmlStr(statsText)}.">
+      <div class="echelon-prog-card ${isActive ? 'is-active' : ''}" data-select-echelon="${em.id}" role="button" tabindex="0" aria-label="${em.label}. ${statsText}.">
 
         <div class="echelon-prog-card-top">
 
@@ -79,7 +79,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
             <span class="echelon-prog-card-icon">${em.icon}</span>
 
-            <span class="echelon-prog-card-title">Эшелон ${em.tier} · ${escapeHtmlStr(em.title)}</span>
+            <span class="echelon-prog-card-title">Эшелон ${em.tier} · ${em.title}</span>
 
           </div>
 
@@ -87,7 +87,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
         </div>
 
-        <div class="echelon-prog-card-desc">${escapeHtmlStr(em.desc)}</div>
+        <div class="echelon-prog-card-desc">${em.desc}</div>
 
         <div class="cd-bar cd-bar-track u-progress-thin"><div class="cd-fill cd-bar-fill" style="width:${isDev ? 0 : Math.max(5, tPct)}%;background:${em.gradient || em.color};"></div></div>
 
@@ -97,8 +97,8 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
           ${
             isActive
-              ? '<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩАЯ ПРОГРАММА ✓</span>'
-              : `<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="${em.id}">ВЫБРАТЬ ПРОГРАММУ ➔</button>`
+              ? html`<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩАЯ ПРОГРАММА ✓</span>`
+              : html`<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="${em.id}">ВЫБРАТЬ ПРОГРАММУ ➔</button>`
           }
 
         </div>
@@ -106,8 +106,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
       </div>
 
     `;
-    })
-    .join('');
+  });
 
   const isAllActive = curId === 'all';
 
@@ -117,9 +116,9 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
   const allPct = Math.round((allUnitsDone / Math.max(1, allUnitsTotal)) * 100);
 
-  const allCard = `
+  const allCard = html`
 
-    <div class="echelon-prog-card ${isAllActive ? 'is-active' : ''}" data-select-echelon="all" role="button" tabindex="0" style="margin-top:4px;" aria-label="Сквозной курс, все ${allUnitsTotal} уроков.">
+    <div class="echelon-prog-card ${isAllActive ? 'is-active' : ''} s-pem-1" data-select-echelon="all" role="button" tabindex="0" aria-label="Сквозной курс, все ${allUnitsTotal} уроков.">
 
       <div class="echelon-prog-card-top">
 
@@ -137,7 +136,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
       <div class="echelon-prog-card-desc">Единый непрерывный маршрут через все ${allUnitsTotal} доступных уроков от первого сервиса до уровня Middle и BigTech.</div>
 
-      <div class="cd-bar cd-bar-track u-progress-thin"><div class="cd-fill cd-bar-fill" style="width:${Math.max(5, allPct)}%;"></div></div>
+      <div class="cd-bar cd-bar-track u-progress-thin">${uiProgressFill('cd-fill cd-bar-fill', Math.max(5, allPct))}</div>
 
       <div class="echelon-prog-card-meta-row">
 
@@ -145,8 +144,8 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
         ${
           isAllActive
-            ? '<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩИЙ МАРШРУТ ✓</span>'
-            : '<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="all">ВЫБРАТЬ ВСЕ ➔</button>'
+            ? html`<span class="echelon-prog-card-btn echelon-prog-card-btn--active">ТЕКУЩИЙ МАРШРУТ ✓</span>`
+            : html`<button type="button" class="echelon-prog-card-btn echelon-prog-card-btn--select" data-select-echelon="all">ВЫБРАТЬ ВСЕ ➔</button>`
         }
 
       </div>
@@ -155,7 +154,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
   `;
 
-  return cards + allCard;
+  return html`${cards}${allCard}`;
 }
 
 export function renderPathMobileStatsHTML(
@@ -193,7 +192,7 @@ export function renderPathMobileStatsHTML(
 
   const xpLabel = xpCount > 0 ? `${xpCount} XP` : '0 XP';
 
-  return `
+  return html`
 
     <div class="path-mobile-stats" role="status" aria-label="Программа, прогресс главы и серия занятий">
 

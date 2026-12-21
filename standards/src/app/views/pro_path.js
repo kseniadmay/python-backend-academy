@@ -39,7 +39,7 @@ function renderProPathEmptyEchelon(curEchId) {
             <div class="pro-hero-breadcrumb-line u-kicker-mono">
               <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
                 <span>${devMeta.icon} Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.shortTitle)}</span>
-                <span style="font-size:0.6rem;opacity:0.8;">▼</span>
+                <span class="s-prp-9">▼</span>
               </span>
               <span class="u-dim-35">•</span>
               <span>В разработке</span>
@@ -51,7 +51,7 @@ function renderProPathEmptyEchelon(curEchId) {
           <div class="pro-hero-card-head">
             <div class="pro-hero-card-left">
               <h2 class="pro-hero-title">${devMeta.icon} ${escapeHtmlStr(devMeta.title)} — раздел в разработке</h2>
-              <p class="pro-hero-desc" style="font-size:0.88rem;color:var(--ink-soft);line-height:1.5;max-width:580px;margin:6px 0 12px;">Скоро появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
+              <p class="pro-hero-desc s-prp-8">Скоро появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
             </div>
             <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
           </div>
@@ -104,7 +104,7 @@ function buildProPathHeroCardHTML(
         <div class="pro-hero-top pro-hero-top--has-tabs">
           <button type="button" class="pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
             <span>${curEchId === 'all' ? 'Все эшелоны' : `Эшелон ${curTierNum}`}</span>
-            <span style="font-size:0.62rem;opacity:0.65;" aria-hidden="true">▾</span>
+            <span class="s-prp-7" aria-hidden="true">▾</span>
           </button>
           <button type="button" class="path-mode-btn" data-set-path-mode="game" title="Переключиться в игровой режим (Змейка)">${ROUTE_ICONS.snake}<span>Змейка</span></button>
         </div>
@@ -134,14 +134,14 @@ function buildProPathHeroCardHTML(
       ${proEchelonTabsHTML}
       <div class="pro-hero-card-head">
         <div class="pro-hero-card-left">
-          <h2 class="pro-hero-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 class="pro-hero-title s-prp-6">
             <span>${curEchelonMeta.icon} Эшелон освоен на 100%</span>
             <span class="c-pro-ready-chip">100% READY</span>
           </h2>
-          <p class="pro-hero-desc" style="font-size:0.88rem;color:var(--ink-soft);line-height:1.5;max-width:580px;margin-bottom:12px;">
+          <p class="pro-hero-desc s-prp-5">
             Поздравляем! Вы закрыли все ${allUnits.length} уроков и задачи Zen IDE этапа «${escapeHtmlStr(curEchelonMeta.title)}».
           </p>
-          <div class="pro-hero-meta-badges" style="display:flex;gap:10px;margin-bottom:16px;font-family:var(--font-m,monospace);font-size:0.72rem;">
+          <div class="pro-hero-meta-badges s-prp-4">
             <span class="c-pro-mastery-tag">💎 100% мастерства</span>
             <span class="c-pro-market-tag">⚡ Market Ready</span>
           </div>
@@ -280,7 +280,7 @@ function buildProHybridSrsHTML() {
         <div class="ti-bento-srs__sub">${proSrsParts.join(' · ')}</div>
       </div>
       <div class="ti-bento-srs__foot">
-        <a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-bento-srs__cta" style="text-decoration:none;">Повторить</a>
+        <a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-bento-srs__cta s-prp-3">Повторить</a>
       </div>
     </section>`;
 }
@@ -397,7 +397,7 @@ export function viewProPath(options) {
             <button type="button" class="pro-hero-cta c-pro-done-cta c-pro-done-cta--full" data-select-echelon="${nextEchMetaPro.id}" data-ui-click="close-echelon-triumph">
               <span>${nextEchMetaPro.icon} Открыть Эшелон ${nextEchMetaPro.tier}: ${escapeHtmlStr(nextEchMetaPro.shortTitle)} ➔</span>
             </button>
-            <button type="button" class="btn-ghost" data-ui-click="close-echelon-triumph" style="color:#94a3b8;font-size:0.85rem;cursor:pointer;background:transparent;border:none;">Остаться на этом экране</button>
+            <button type="button" class="btn-ghost s-prp-2" data-ui-click="close-echelon-triumph">Остаться на этом экране</button>
           </div>
         </div>
       </div>
@@ -449,7 +449,7 @@ export function viewOldStagesMap() {
     return state.pathViewMode === 'pro'
       ? `
 
-      <div class="container" style="padding-bottom:10px;">
+      <div class="container s-prp-1">
 
         ${modeSwitcherHTML}
 

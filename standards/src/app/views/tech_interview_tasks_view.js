@@ -1,6 +1,6 @@
 import { STAR_SCENARIOS, TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { formatPomo } from '../core/audio.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html } from '../core/html.js';
 import { getIdeDraft } from '../core/persistence.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -75,9 +75,7 @@ export function buildTechIdeTaskSplitHTML(opts) {
     tabAttr: 'data-ti-drawer-tab',
     toggleAttr: 'data-ti-console-toggle="1"',
     dataAttr: 'data-ti-drawer="1"',
-    passExtraHTML: runOutput
-      ? `<pre style="margin:6px 0 0;font-family:var(--font-m, monospace);font-size:0.76rem;white-space:pre-wrap;color:var(--ink-soft);">${escapeHtmlStr(runOutput)}</pre>`
-      : '',
+    passExtraHTML: runOutput ? `<pre class="s-ttv-40">${escapeHtmlStr(runOutput)}</pre>` : '',
   });
 
   const hintsHTML = buildSocraticHintsListHTML(socraticHints, hintLvl, {
@@ -156,7 +154,7 @@ export function renderTechInterviewTasksHTML() {
   if (activeMeta) ti.activeTaskId = activeMeta.taskId;
 
   const headerBarHTML = `
-    <header class="srs-unified-header-bar" style="position:relative;display:flex;justify-content:space-between;align-items:center;height:28px;min-height:28px;gap:8px;margin-bottom:24px;padding:0;background:transparent;border:none;box-shadow:none;box-sizing:border-box;">
+    <header class="srs-unified-header-bar s-ttv-39">
       <div class="u-plat-05">
         <span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>Задачи техсобеса</span>
       </div>
@@ -188,7 +186,7 @@ export function renderTechInterviewTasksHTML() {
       return `
       <button type="button" class="ti-tasks-drawer-stage-btn ${filter === st.id ? 'active' : ''}" data-ti-tasks-filter="${st.id}">
         <span>${String(st.stepNum).padStart(2, '0')} · ${escapeHtmlStr(cleanName)}</span>
-        <span style="font-family:var(--font-m);font-size:0.71rem;opacity:0.75;">${stDone}/${stTasks.length}</span>
+        <span class="s-ttv-38">${stDone}/${stTasks.length}</span>
       </button>
     `;
     })
@@ -209,12 +207,12 @@ export function renderTechInterviewTasksHTML() {
       `
           )
           .join('')
-      : `<div style="padding:14px 8px;text-align:center;font-size:0.82rem;color:var(--ink-muted);">По этому фильтру задач нет.</div>`;
+      : `<div class="s-ttv-37">По этому фильтру задач нет.</div>`;
 
   const filterDrawerHTML = filtersOpen
     ? `
     <div class="ti-cards-filter-drawer u-mb-14">
-      <div class="ti-cards-filter-quick" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="ti-cards-filter-quick s-ttv-36">
         <button type="button" class="ti-cards-filter-seg ${filter === 'all' ? 'active' : ''}" data-ti-tasks-filter="all">
           <span>Все</span><span class="ti-cards-filter-seg-cnt">${allMeta.length}</span>
         </button>
@@ -236,7 +234,7 @@ export function renderTechInterviewTasksHTML() {
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-compact">
         <h3 class="u-zen-title-xs">Задач по фильтру нет</h3>
-        <p style="margin:0 0 18px;font-size:0.88rem;color:var(--ink-soft);">Сбросьте фильтр, чтобы открыть все ${allMeta.length} задач техсобеса.</p>
+        <p class="s-ttv-35">Сбросьте фильтр, чтобы открыть все ${allMeta.length} задач техсобеса.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-mw-240 u-mx-auto" data-ti-tasks-filter="all">Показать все задачи</button>
       </div>
     `;
@@ -252,7 +250,7 @@ export function renderTechInterviewTasksHTML() {
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-compact">
         <h3 class="u-zen-title-xs">Загружаем базу задач Zen IDE...</h3>
-        <p style="margin:0 0 18px;font-size:0.86rem;color:var(--ink-soft);">Если загрузка задержалась, нажмите «Повторить».</p>
+        <p class="s-ttv-34">Если загрузка задержалась, нажмите «Повторить».</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-mw-240 u-mx-auto" data-ti-ide-retry="1">Повторить загрузку</button>
       </div>
     `;
@@ -262,20 +260,22 @@ export function renderTechInterviewTasksHTML() {
       pool.findIndex((x) => x.taskId === activeMeta.taskId)
     );
     const hasNext = pool.length > 1;
-    bodyHTML = buildTechIdeTaskSplitHTML({
-      ti,
-      task: activeMeta.task,
-      stage: activeMeta.stage,
-      cheatStageId: activeMeta.stageId,
-      cheatIdx: activeMeta.theoryIdx,
-      stageBadgeText: `Этап ${activeMeta.stageNum} · ${activeMeta.stageShort} · ${posInPool + 1} / ${Math.max(1, pool.length)}`,
-      nextBtnAttr: 'data-ti-tasks-next="true"',
-      nextBtnLabel: hasNext ? 'Следующая задача' : 'К этапам',
-    });
+    bodyHTML = String(
+      buildTechIdeTaskSplitHTML({
+        ti,
+        task: activeMeta.task,
+        stage: activeMeta.stage,
+        cheatStageId: activeMeta.stageId,
+        cheatIdx: activeMeta.theoryIdx,
+        stageBadgeText: `Этап ${activeMeta.stageNum} · ${activeMeta.stageShort} · ${posInPool + 1} / ${Math.max(1, pool.length)}`,
+        nextBtnAttr: 'data-ti-tasks-next="true"',
+        nextBtnLabel: hasNext ? 'Следующая задача' : 'К этапам',
+      })
+    );
   }
 
   return `
-    <div class="cards-hub-container cards-hub-theory ti-ide-lesson-wide" style="max-width:1140px;margin:0 auto;width:100%;padding:0;box-sizing:border-box;">
+    <div class="cards-hub-container cards-hub-theory ti-ide-lesson-wide s-ttv-33">
       ${headerBarHTML}
       ${filterDrawerHTML}
       ${bodyHTML}
@@ -308,7 +308,7 @@ export function renderUnifiedStarSplitHTML() {
   if (ev) {
     const passFlag = !!(ev.passed || ev.pass);
     if (Array.isArray(ev.checks)) {
-      const rows = ev.checks.map((c) => `<div style="margin:4px 0;">${c.ok ? '✓' : '✗'} ${c.label}</div>`).join('');
+      const rows = ev.checks.map((c) => `<div class="s-ttv-32">${c.ok ? '✓' : '✗'} ${c.label}</div>`).join('');
       evalBlock = `
         <div class="mock-glass-box ${passFlag ? 'mock-glass-box--emerald' : 'mock-glass-box--carmine'} u-mt-14">
           <strong class="${passFlag ? 'c-star-pass' : 'c-star-fail'}">Оценка STAR-ответа: ${ev.score} из ${ev.total} критериев</strong>
@@ -320,7 +320,7 @@ export function renderUnifiedStarSplitHTML() {
           <div class="u-fw-800 u-mb-6 ${passFlag ? 'c-star-pass' : 'c-star-fail'}">
             ${passFlag ? '✓ Отличный STAR-ответ (все 4 фазы раскрыты)' : '⚠️ Ответ не полон:'}
           </div>
-          <div style="font-size:0.86rem;line-height:1.55;color:var(--ink);">${escapeHtmlStr(ev.feedback || '')}</div>
+          <div class="s-ttv-31">${escapeHtmlStr(ev.feedback || '')}</div>
         </div>`;
     }
   }
@@ -335,17 +335,17 @@ export function renderUnifiedStarSplitHTML() {
         <aside class="mock-split-rail mock-split-rail--keep-mobile">
           <div class="mock-split-rail-head">
             <span>Сценарии STAR</span>
-            <span style="font-family:var(--font-m);color:var(--emerald);">${STAR_SCENARIOS.length}</span>
+            <span class="s-ttv-30">${STAR_SCENARIOS.length}</span>
           </div>
           ${scenRailHTML}
 
-          <div class="mock-glass-box" style="margin-top:12px;padding:11px 12px;">
-            <div style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">🎤 Таймер устного питча (2 мин)</div>
+          <div class="mock-glass-box s-ttv-29">
+            <div class="s-ttv-28">🎤 Таймер устного питча (2 мин)</div>
             <div class="u-row-between u-gap-8">
-              <strong id="star-pitch-display" class="pitch-timer-display" style="font-family:var(--font-m);font-size:1.15rem;color:var(--emerald);">${formatPomo(mockInterviewState.pitchSecondsLeft || 120)}</strong>
+              <strong id="star-pitch-display" class="pitch-timer-display s-ttv-27">${formatPomo(mockInterviewState.pitchSecondsLeft || 120)}</strong>
               <div class="u-flex u-gap-5">
-                <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:0.75rem;border:1px solid var(--line);border-radius:8px;" data-star-pitch-toggle>${mockInterviewState.pitchRunning ? '⏸' : '▶ 02:00'}</button>
-                <button type="button" class="btn btn-ghost" style="padding:4px 8px;font-size:0.75rem;border:1px solid var(--line);border-radius:8px;" data-star-pitch-reset>↺</button>
+                <button type="button" class="btn btn-ghost s-ttv-26" data-star-pitch-toggle>${mockInterviewState.pitchRunning ? '⏸' : '▶ 02:00'}</button>
+                <button type="button" class="btn btn-ghost s-ttv-25" data-star-pitch-reset>↺</button>
               </div>
             </div>
           </div>
@@ -353,9 +353,9 @@ export function renderUnifiedStarSplitHTML() {
 
         <div class="mock-split-main">
           <div class="u-mb-14">
-            <div style="font-family:var(--font-m);font-size:0.73rem;font-weight:700;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Методика STAR · Situation · Task · Action · Result</div>
+            <div class="s-ttv-24">Методика STAR · Situation · Task · Action · Result</div>
             <h3 class="u-zen-title-sm">${escapeHtmlStr(curScen.title)}</h3>
-            <div class="mock-glass-box" style="font-size:0.86rem;color:var(--ink);">
+            <div class="mock-glass-box s-ttv-23">
               <b>Вопрос интервьюера:</b> ${escapeHtmlStr(curScen.prompt)}
             </div>
           </div>
@@ -371,7 +371,7 @@ export function renderUnifiedStarSplitHTML() {
             </div>
             <div class="star-quadrant-card">
               <label class="meta u-fw-700 u-flex-between u-mb-4"><span>A — Action (Личный вклад: «Я…»)</span><span>${String(mockInterviewState.starA || '').trim().length >= 35 ? '✓' : 'глагол «Я»'}</span></label>
-              <textarea id="star-a-input" class="code-editor" style="min-height:84px;border-radius:12px;padding:10px 12px;" placeholder="Например: Я снял план через EXPLAIN ANALYZE, добавил индекс и selectinload...">${escapeHtmlStr(mockInterviewState.starA)}</textarea>
+              <textarea id="star-a-input" class="code-editor s-ttv-22" placeholder="Например: Я снял план через EXPLAIN ANALYZE, добавил индекс и selectinload...">${escapeHtmlStr(mockInterviewState.starA)}</textarea>
             </div>
             <div class="star-quadrant-card">
               <label class="meta u-fw-700 u-flex-between u-mb-4"><span>R — Result (Метрики: мс, %, RPS)</span><span>${/(\d+|%|мс|ms|сек|раз|x)/i.test(String(mockInterviewState.starR || '')) ? '✓' : 'числа/%'}</span></label>
@@ -379,9 +379,9 @@ export function renderUnifiedStarSplitHTML() {
             </div>
           </div>
 
-          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-primary dominant-btn" data-star-evaluate style="padding:10px 22px;font-weight:700;border-radius:12px;">✓ Проверить ответ по чек-листу STAR</button>
-            <button type="button" class="btn btn-ghost" data-star-fill-demo style="border:1px solid var(--line);padding:10px 16px;border-radius:12px;">Заполнить эталонный пример</button>
+          <div class="s-ttv-21">
+            <button type="button" class="btn btn-primary dominant-btn s-ttv-20" data-star-evaluate>✓ Проверить ответ по чек-листу STAR</button>
+            <button type="button" class="btn btn-ghost s-ttv-19" data-star-fill-demo>Заполнить эталонный пример</button>
           </div>
 
           ${evalBlock}
@@ -398,7 +398,7 @@ export function buildHrOfferTaxBreakdownHTML(salary) {
   const tkGrossTotal = Math.round(grossSalary * 1.3);
   if (ui.offerTaxMode === 'ip_npd') {
     const npdGross = Math.round(sal / 0.94);
-    return `
+    return html`
       <div class="u-section-eyebrow">
         📊 Налоговые режимы для ${sal.toLocaleString('ru-RU')} ₽ на руки:
       </div>
@@ -424,7 +424,7 @@ export function buildHrOfferTaxBreakdownHTML(salary) {
       </div>
     `;
   }
-  return `
+  return html`
     <div class="u-section-eyebrow">
       📊 Пересчёт вилки для ${sal.toLocaleString('ru-RU')} ₽ на руки:
     </div>
@@ -454,59 +454,57 @@ export function buildHrOfferTaxBreakdownHTML(salary) {
 export function renderEventsModalHTML() {
   const events = ensureScheduledEventsState();
 
-  const eventsListHTML = events
-    .map((ev) => {
-      const diffMs = ev.date - Date.now();
-      const diffHours = Math.max(0, Math.round(diffMs / (3600 * 1000)));
-      const dateStr = new Date(ev.date).toLocaleString('ru-RU', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+  const eventsListHTML = events.map((ev) => {
+    const diffMs = ev.date - Date.now();
+    const diffHours = Math.max(0, Math.round(diffMs / (3600 * 1000)));
+    const dateStr = new Date(ev.date).toLocaleString('ru-RU', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
 
-      return `
+    return html`
       <div class="c-event-row${ev.active && !ev.completed ? ' c-event-row--active' : ''}">
         <div>
           <div class="u-row u-gap-8">
-            <span style="font-size:0.95rem;font-weight:700;color:var(--text);">${escapeHtmlStr(ev.title)}</span>
+            <span class="s-ttv-18">${ev.title}</span>
             <span class="c-event-type${ev.type === 'hr' ? ' c-event-type--hr' : ''}">
               ${ev.type === 'hr' ? 'HR-скрининг' : 'Тех-интервью'}
             </span>
-            ${ev.active && !ev.completed ? '<span style="color:#f59e0b;font-size:0.75rem;font-weight:700;">[АКТИВНО]</span>' : ''}
-            ${ev.completed ? '<span style="color:var(--emerald);font-size:0.75rem;font-weight:700;">[ПРОЙДЕНО ✓]</span>' : ''}
+            ${ev.active && !ev.completed ? html`<span class="s-ttv-17">[АКТИВНО]</span>` : ''}
+            ${ev.completed ? html`<span class="s-ttv-16">[ПРОЙДЕНО ✓]</span>` : ''}
           </div>
-          <div style="font-size:0.82rem;color:var(--text-sub);margin-top:4px;">
-            Компания: <b>${escapeHtmlStr(ev.company)}</b> · Дата: <b>${dateStr}</b> (~${diffHours} ч.)
+          <div class="s-ttv-15">
+            Компания: <b>${ev.company}</b> · Дата: <b>${dateStr}</b> (~${diffHours} ч.)
           </div>
         </div>
 
-        <div style="display:flex;gap:6px;">
-          ${!ev.active && !ev.completed ? `<button class="btn btn-ghost" data-set-active-event="${ev.id}" style="padding:4px 10px;font-size:0.76rem;border:1px solid rgba(245,158,11,0.40);color:#f59e0b;">Сделать активным</button>` : ''}
-          ${!ev.completed ? `<button class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--md" data-complete-event="${ev.id}">✓ Пройдено</button>` : ''}
-          <button class="btn btn-ghost" data-delete-event="${ev.id}" style="padding:4px 8px;font-size:0.76rem;color:#f43f5e;" title="Удалить">✕</button>
+        <div class="s-ttv-14">
+          ${!ev.active && !ev.completed ? html`<button class="btn btn-ghost s-ttv-13" data-set-active-event="${ev.id}">Сделать активным</button>` : ''}
+          ${!ev.completed ? html`<button class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--md" data-complete-event="${ev.id}">✓ Пройдено</button>` : ''}
+          <button class="btn btn-ghost s-ttv-12" data-delete-event="${ev.id}" title="Удалить">✕</button>
         </div>
       </div>
     `;
-    })
-    .join('');
+  });
 
-  return `
-    <div class="modal-card" style="max-width:580px;width:92%;background:var(--card-bg);border:1.5px solid rgba(245,158,11,0.40);border-radius:var(--r-lg);padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.10);padding-bottom:12px;">
-        <h3 style="margin:0;font-size:1.2rem;font-weight:800;color:var(--text);">📅 Управление собеседованиями</h3>
-        <button class="btn btn-ghost" data-close-events-modal style="padding:4px 10px;font-size:1.1rem;">✕</button>
+  return html`
+    <div class="modal-card s-ttv-11">
+      <div class="s-ttv-10">
+        <h3 class="s-ttv-9">📅 Управление собеседованиями</h3>
+        <button class="btn btn-ghost s-ttv-8" data-close-events-modal>✕</button>
       </div>
 
-      <div style="margin-bottom:20px;">
-        <div style="font-size:0.8rem;font-weight:700;color:var(--text-sub);text-transform:uppercase;margin-bottom:8px;">Запланированные события:</div>
+      <div class="s-ttv-7">
+        <div class="s-ttv-6">Запланированные события:</div>
         ${eventsListHTML}
       </div>
 
-      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r-md);padding:16px;">
-        <div style="font-size:0.82rem;font-weight:700;color:#f59e0b;text-transform:uppercase;margin-bottom:10px;">+ Добавить новое собеседование</div>
+      <div class="s-ttv-5">
+        <div class="s-ttv-4">+ Добавить новое собеседование</div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div class="s-ttv-3">
           <div>
             <label class="u-label-sub">Тип события:</label>
             <select class="u-plat-03" id="new-ev-type">
@@ -520,7 +518,7 @@ export function renderEventsModalHTML() {
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="s-ttv-2">
           <div>
             <label class="u-label-sub">Название:</label>
             <input class="u-plat-03" type="text" id="new-ev-title" value="HR-скрининг">
@@ -536,7 +534,7 @@ export function renderEventsModalHTML() {
           </div>
         </div>
 
-        <button class="btn btn-primary" data-add-event style="width:100%;padding:10px;font-weight:700;">Сохранить событие</button>
+        <button class="btn btn-primary s-ttv-1" data-add-event>Сохранить событие</button>
       </div>
     </div>
   `;

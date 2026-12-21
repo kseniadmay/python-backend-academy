@@ -158,7 +158,7 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
             <span class="echelon-interactive-pill u-pointer" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
               <span>${echelonLabel}</span><span class="u-badge-tiny">▼</span>
             </span>
-            <span style="font-size:11.5px; font-weight:700; color:#94a3b8;">В разработке</span>
+            <span class="s-psp-8">В разработке</span>
           </div>
           <button type="button" class="path-mode-btn c-path-mode-pill" data-set-path-mode="pro">
             <span>💼 Про</span>
@@ -167,9 +167,9 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
         <div class="c-path-empty-card">
           <div class="u-zen-emoji">${curEchMeta ? curEchMeta.icon : '🛠️'}</div>
           <div class="topic-badge u-mb-10">В разработке</div>
-          <h2 style="margin:0 0 10px;font-size:1.3rem;">${devTitle}</h2>
-          <p class="meta" style="margin:0 auto 18px;max-width:440px;line-height:1.55;">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <h2 class="s-psp-7">${devTitle}</h2>
+          <p class="meta s-psp-6">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
+          <div class="s-psp-5">
             <button type="button" class="btn btn-primary" data-select-echelon="${nextAvailMeta.id}">${nextAvailMeta.icon} Перейти к Эшелону ${nextAvailMeta.tier} · ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
             <button type="button" class="btn btn-ghost" data-open-echelon-modal="1">Все эшелоны</button>
           </div>
@@ -305,8 +305,8 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
         <g class="chapter-milestone-pill ${isDone ? 'milestone--done' : isActive ? 'milestone--active' : 'milestone--future'}" id="chapter-${cb.chapterNum}-pill" data-chapter-num="${cb.chapterNum}" data-chapter-title="${escapeHtmlStr(cleanCurTitle)}" data-done-count="${curCompletedCount}" data-total-count="${cb.unitsCount}" data-chapter-status="${isDone ? 'done' : isActive ? 'active' : 'future'}" transform="translate(${pt.x}, ${pt.y})">
           <rect class="milestone-hit" x="${-halfPill - 8}" y="-22" width="${pillWidth + 16}" height="44" rx="22" fill="transparent" pointer-events="all"/>
           <rect class="milestone-rect" x="${-halfPill}" y="-20" width="${pillWidth}" height="40" rx="20" fill="${rectFill}" stroke="${rectStroke}" stroke-width="1.3" filter="${rectShadow}"/>
-          <foreignObject x="${innerX}" y="-14" width="${innerWidth}" height="28" style="pointer-events:none;overflow:visible;">
-            <div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:100%;overflow:hidden;">
+          <foreignObject x="${innerX}" y="-14" width="${innerWidth}" height="28" class="s-psp-4">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="s-psp-3">
               <span class="c-gate-title${isDone ? ' c-gate-title--done' : !isActive ? ' c-gate-title--muted' : ''}" title="${escapeHtmlStr(chapterHeading)}">${escapeHtmlStr(chapterHeading)}</span>
               <span class="c-gate-status${isDone ? ' c-gate-status--done' : isActive ? ' c-gate-status--active' : ''}">${statusText}</span>
             </div>
@@ -507,14 +507,14 @@ export function viewPathSerpentine(options) {
             <span class="echelon-interactive-pill u-pointer" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
               <span>${echelonLabel}</span><span class="u-badge-tiny">▼</span>
             </span>
-            <span style="font-size:11.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px;">Глава ${activeChapterNum}: ${curChapterCompletedCount}/${curChapterTotalCount} ✓</span>
+            <span class="s-psp-2">Глава ${activeChapterNum}: ${curChapterCompletedCount}/${curChapterTotalCount} ✓</span>
           </div>
           <button type="button" class="path-mode-btn c-path-mode-pill" data-set-path-mode="pro" title="Переключиться в Профессиональный режим">
             <span>💼 Про</span>
           </button>
         </header>
 
-        <svg class="path-serpentine-svg trail-svg-canvas hr-path-svg-wrap" viewBox="0 0 760 ${totalH}" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:760px; display:block; margin: 0 auto; overflow:visible;">
+        <svg class="path-serpentine-svg trail-svg-canvas hr-path-svg-wrap s-psp-1" viewBox="0 0 760 ${totalH}" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="zenPathProgressGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${isLight ? '#8b5cf6' : '#34d399'}"/><stop offset="100%" stop-color="${isLight ? '#6d28d9' : '#10b981'}"/>

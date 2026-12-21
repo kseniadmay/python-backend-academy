@@ -1,6 +1,6 @@
 import { TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -326,7 +326,7 @@ export function handleTechInterviewChunkMoreClick(e) {
         newChunkEl.className = 'feed-chunk feed-chunk-new lesson-theory';
         newChunkEl.setAttribute('data-chunk-idx', String(nextChunkIdx));
         newChunkEl.style.overflow = 'visible';
-        renderTrustedHtml(newChunkEl, sectionChunks[nextChunkIdx] || '');
+        renderHtml(newChunkEl, trustedNoteHtml(sectionChunks[nextChunkIdx] || ''));
         feedEl.appendChild(newChunkEl);
 
         if (nextChunkIdx + 1 >= totalChunks) {

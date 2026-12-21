@@ -1,6 +1,6 @@
 import { LESSON_ORDER, NODES_BY_ID, STAGES } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { html } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import {
   kmActiveTrack,
@@ -22,6 +22,7 @@ import {
 import { getSkillMP, getTrackForUnit } from '../domain/tracks.js';
 import { getEffectiveUnitTier } from '../domain/tracks_echelon_meta.js';
 import { cleanUnitTitle, UNITS_BY_ID } from '../domain/tracks_utils.js';
+import { uiProgressFill } from '../ui/primitives.js';
 import { viewDiagnostic } from './diagnostic_view.js';
 import {
   getAllTrackSkills,
@@ -36,7 +37,7 @@ import {
 
 function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
   const { totalMastered, totalSrs, totalInProg, totalAhead, totalPct, wEm, wRb, wAm, wGr } = totals;
-  return `
+  return html`
     <section class="mx-summary" aria-label="Сводка зрелости и тепловая карта">
       <div class="mx-summary__top">
         <div>
@@ -49,7 +50,7 @@ function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
             <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--emerald u-m0"></span><b>${totalMastered}</b> освоено</span>
             <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--amber u-m0"></span><b>${totalInProg}</b> в работе</span>
             <span class="mx-kpi-dock__item"><span class="mx-st-dot mx-st-dot--graphite u-m0"></span><b>${totalAhead}</b> впереди</span>
-            ${totalSrs > 0 ? `<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" data-ui-click="focus-matrix-srs"><span class="mx-st-dot mx-st-dot--ruby u-m0"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
+            ${totalSrs > 0 ? html`<button type="button" class="mx-kpi-dock__item mx-kpi-dock__item--ruby" data-ui-click="focus-matrix-srs"><span class="mx-st-dot mx-st-dot--ruby u-m0"></span><b class="mx-num">${totalSrs}</b> освежить</button>` : ''}
           </div>
         </div>
       </div>
@@ -59,9 +60,7 @@ function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
           ['rb', wRb],
           ['am', wAm],
           ['gr', wGr],
-        ]
-          .map(([k, w]) => `<div class="mx-seg-bar__p mx-seg-bar__p--${k}" style="width:${w}%"></div>`)
-          .join('')}
+        ].map(([k, w]) => uiProgressFill(`mx-seg-bar__p mx-seg-bar__p--${k}`, Number(w)))}
       </div>
       <div class="mx-heat-wrap">
         <div class="mx-heat-head">
@@ -135,57 +134,53 @@ export function viewMap() {
     { id: 'ahead', label: 'Впереди' },
   ];
   const gridCls = 'mx-domains-grid' + (kmGroupBy === 'echelons' ? ' mx-domains-grid--echelons' : '');
-  return `
+  return html`
     <div class="mx-page">
       ${buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML)}
       <section aria-label="Направления и эшелоны">
         <div class="${gridCls}">
-          ${groups
-            .map((g) => {
-              const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
-              return `
-              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" data-ui-track="${escapeHtmlStr(g.key)}">
+          ${groups.map((g) => {
+            const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
+            return html`
+              <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" data-ui-track="${g.key}">
                 <div class="mx-domain-card__head">
                   <div class="mx-domain-card__top">
-                    <span class="mx-domain-card__name">${escapeHtmlStr(g.title)}</span>
+                    <span class="mx-domain-card__name">${g.title}</span>
                     <span class="mx-domain-card__pct ${g.pct >= 75 ? 'is-strong' : ''}">${g.pct}%</span>
                   </div>
                   <div class="mx-domain-card__meta">
                     <span class="mx-meta-full"><b class="mx-num">${g.mastered}</b> из <b class="mx-num">${g.total}</b> освоено</span>
                     <span class="mx-meta-short"><b class="mx-num">${g.mastered}</b> / <b class="mx-num">${g.total}</b></span>
-                    ${g.srsCount > 0 ? `<span class="mx-srs-mini">SRS · ${g.srsCount}</span>` : ''}
+                    ${g.srsCount > 0 ? html`<span class="mx-srs-mini">SRS · ${g.srsCount}</span>` : ''}
                   </div>
                 </div>
                 ${renderDashProgressBarHTML(g.pct)}
               </button>`;
-            })
-            .join('')}
+          })}
         </div>
       </section>
       <section class="mx-crystal mx-skills-panel" id="mx-skills-section" aria-label="Список навыков">
         <div class="mx-skills-head">
           <div class="mx-skills-head__top">
             <div>
-              <h2 class="mx-skills-head__title" id="mx-focus-title">${res.isGlobalSearch ? 'Результаты поиска по всем направлениям' : escapeHtmlStr(res.activeGroup ? res.activeGroup.title : '')}</h2>
+              <h2 class="mx-skills-head__title" id="mx-focus-title">${res.isGlobalSearch ? 'Результаты поиска по всем направлениям' : res.activeGroup ? res.activeGroup.title : ''}</h2>
               <p class="mx-skills-head__sub" id="mx-focus-sub">${res.isGlobalSearch ? 'Найдено навыков: ' + res.filtered.length : 'Показано ' + res.filtered.length + ' из ' + res.counts.all + ' навыков'}</p>
             </div>
             <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="u-muted u-shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="mx-search-input" type="search" class="mx-search-input" value="${escapeHtmlStr(kmSearchQuery)}" data-ui-input="search-matrix-skills" placeholder="Найти навык...">
+              <input id="mx-search-input" type="search" class="mx-search-input" value="${kmSearchQuery}" data-ui-input="search-matrix-skills" placeholder="Найти навык...">
             </label>
           </div>
           <div class="mx-controls-bar">
             <div class="mx-tablist" id="mx-filter-tablist" role="tablist" aria-label="Фильтр навыков">
-              ${filterDefs
-                .map(
-                  (f) => `
+              ${filterDefs.map(
+                (f) => html`
                 <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
                   <span>${f.label}</span>
                   <span class="mx-tab__cnt">${res.counts[f.id]}</span>
                 </button>
               `
-                )
-                .join('')}
+              )}
             </div>
           </div>
         </div>
@@ -197,47 +192,55 @@ export function viewMap() {
   `;
 }
 
-function buildBaseTopicViewHTML(id) {
+/**
+ * @param {string} id
+ * @param {import('../core/html.js').TrustedHtml | string} [extraFooter]
+ */
+function buildBaseTopicViewHTML(id, extraFooter = '') {
   if (id === 'diag') return viewDiagnostic();
 
   const n = NODES_BY_ID[id];
 
   if (!n)
-    return `<div class="container"><p>Тема не найдена.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
+    return html`<div class="container"><p>Тема не найдена.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
 
   const st = nodeState(n);
 
   const stageTitle = STAGES[n.stage].title;
 
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let tag = '';
 
-  if (st === 'mastered') tag = `<span class="state-tag state-tag--mastered">${ICONS.check} Пройдено</span>`;
-  else if (st === 'available') tag = `<span class="state-tag state-tag--available">${ICONS.dot} Можно начинать</span>`;
-  else tag = `<span class="state-tag state-tag--locked">${ICONS.lock} Пока закрыто</span>`;
+  if (st === 'mastered') tag = html`<span class="state-tag state-tag--mastered">${ICONS.check} Пройдено</span>`;
+  else if (st === 'available')
+    tag = html`<span class="state-tag state-tag--available">${ICONS.dot} Можно начинать</span>`;
+  else tag = html`<span class="state-tag state-tag--locked">${ICONS.lock} Пока закрыто</span>`;
 
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let lockedBlock = '';
 
   if (st === 'locked') {
-    const names = unmetPrereqs(n)
-      .map((p) => `<a href="#/topic/${p}" class="prereq-pill">${NODES_BY_ID[p].title}</a>`)
-      .join('');
+    const names = unmetPrereqs(n).map(
+      (p) => html`<a href="#/topic/${p}" class="prereq-pill">${NODES_BY_ID[p].title}</a>`
+    );
 
-    lockedBlock = `<div class="notice"><strong>Нужно сначала закрыть:</strong><div class="prereq-list">${names}</div></div>`;
+    lockedBlock = html`<div class="notice"><strong>Нужно сначала закрыть:</strong><div class="prereq-list">${names}</div></div>`;
   }
 
   const lessonIds = LESSON_ORDER[n.id] || [];
 
   const earnedViaLessons = st === 'mastered' && !state.mastered.includes(n.id);
 
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let masteryBlock = '';
 
   if (st !== 'locked') {
     if (st === 'mastered' && earnedViaLessons) {
-      masteryBlock = `<div class="mastery-box"><p class="meta">${ICONS.check} Все уроки модуля пройдены по-настоящему — эта тема закрыта честно, без ручной отметки.</p></div>`;
+      masteryBlock = html`<div class="mastery-box"><p class="meta">${ICONS.check} Все уроки модуля пройдены по-настоящему — эта тема закрыта честно, без ручной отметки.</p></div>`;
     } else if (st === 'mastered') {
-      masteryBlock = `<div class="mastery-box"><p class="meta u-mb-8">Отмечено как известная тема.</p><button class="btn btn-ghost" data-unmaster="${n.id}">Отменить отметку</button></div>`;
+      masteryBlock = html`<div class="mastery-box"><p class="meta u-mb-8">Отмечено как известная тема.</p><button class="btn btn-ghost" data-unmaster="${n.id}">Отменить отметку</button></div>`;
     } else {
-      masteryBlock = `<div class="mastery-box"><p class="meta u-mb-8">Можно пройти по урокам ниже, а если тема и так знакома целиком — отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
+      masteryBlock = html`<div class="mastery-box"><p class="meta u-mb-8">Можно пройти по урокам ниже, а если тема и так знакома целиком — отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
     }
   }
 
@@ -247,17 +250,15 @@ function buildBaseTopicViewHTML(id) {
     return state.completedLessons.includes(lid);
   }).length;
 
-  const outlineHTML = n.outline
-    .map(function (o) {
-      if (typeof o === 'string') {
-        return `<li>${ICONS.bullet}<span>${o} <span class="meta">— скоро</span></span></li>`;
-      }
+  const outlineHTML = n.outline.map(function (o) {
+    if (typeof o === 'string') {
+      return html`<li>${ICONS.bullet}<span>${o} <span class="meta">— скоро</span></span></li>`;
+    }
 
-      const done = state.completedLessons.includes(o.lessonId);
+    const done = state.completedLessons.includes(o.lessonId);
 
-      return `<li><a href="#/lesson/${o.lessonId}">${done ? ICONS.check : ICONS.dot}<span>${o.title}${done ? ' <span class="meta">— пройдено</span>' : ''}</span></a></li>`;
-    })
-    .join('');
+    return html`<li><a href="#/lesson/${o.lessonId}">${done ? ICONS.check : ICONS.dot}<span>${o.title}${done ? html` <span class="meta">— пройдено</span>` : ''}</span></a></li>`;
+  });
 
   let contentNotice;
 
@@ -272,7 +273,7 @@ function buildBaseTopicViewHTML(id) {
       'Полный урок ещё не готов: сначала короткая теория и мгновенная мини-проверка, потом практика с подсказками и итоговое задание. Появится в одной из ближайших сессий.';
   }
 
-  return `
+  return html`
 
     <div class="container">
 
@@ -286,7 +287,7 @@ function buildBaseTopicViewHTML(id) {
 
       <p>${n.summary}</p>
 
-      <h3 style="margin:20px 0 4px;">Что внутри</h3>
+      <h3 class="s-smx-9">Что внутри</h3>
 
       <ul class="outline-list">
 
@@ -299,6 +300,8 @@ function buildBaseTopicViewHTML(id) {
       <div class="notice u-mt-16">${contentNotice}</div>
 
       ${masteryBlock}
+
+      ${extraFooter}
 
     </div>`;
 }
@@ -325,9 +328,9 @@ export function nodeCardHTML(n) {
 
   const eMeta = getEchelonMeta(minTier);
 
-  const parallelBadge = n.stage === 1 ? `<span class="node-parallel-badge">🔀 Параллельная ветка</span>` : '';
+  const parallelBadge = n.stage === 1 ? html`<span class="node-parallel-badge">🔀 Параллельная ветка</span>` : '';
 
-  return `
+  return html`
 
     <button class="node-card node-card--${st}" data-open="${n.id}">
 
@@ -335,7 +338,7 @@ export function nodeCardHTML(n) {
 
         <span class="node-card__num">${n.bonus ? 'бонус' : '№ ' + n.num}</span>
 
-        <span class="echelon-badge ${eMeta.badgeClass}" style="margin-left:auto;margin-right:6px;">${eMeta.shortLabel}</span>
+        <span class="echelon-badge ${eMeta.badgeClass} s-smx-8">${eMeta.shortLabel}</span>
 
         ${icon}
 
@@ -347,9 +350,9 @@ export function nodeCardHTML(n) {
 
       ${parallelBadge}
 
-      ${unitIds.length ? `<p class="node-card__prereq" style="color:var(--moss-deep);font-weight:600;">Связанные уроки: ${unitIds.join(', ')}</p>` : ''}
+      ${unitIds.length ? html`<p class="node-card__prereq s-smx-7">Связанные уроки: ${unitIds.join(', ')}</p>` : ''}
 
-      ${prereqNames.length ? `<p class="node-card__prereq">Требует: ${prereqNames.join(', ')}</p>` : ''}
+      ${prereqNames.length ? html`<p class="node-card__prereq">Требует: ${prereqNames.join(', ')}</p>` : ''}
 
     </button>`;
 }
@@ -357,37 +360,34 @@ export function nodeCardHTML(n) {
 export function viewTopic(id) {
   if (id === 'diag') return viewDiagnostic();
 
-  const baseHtml = buildBaseTopicViewHTML(id);
-
   const unitIds = NODE_TO_UNITS_MAP[id] || [];
 
-  if (!unitIds.length) return baseHtml;
+  if (!unitIds.length) return buildBaseTopicViewHTML(id);
 
-  const unitCards = unitIds
-    .map((uid) => {
-      const u = UNITS_BY_ID[uid];
+  const unitCards = unitIds.map((uid) => {
+    const u = UNITS_BY_ID[uid];
 
-      if (!u) return '';
+    if (!u) return '';
 
-      const tr = getTrackForUnit(uid);
+    const tr = getTrackForUnit(uid);
 
-      const effTier = getEffectiveUnitTier(uid);
+    const effTier = getEffectiveUnitTier(uid);
 
-      const eMeta = INTERVIEW_ECHELONS[effTier] || INTERVIEW_ECHELONS[2];
+    const eMeta = INTERVIEW_ECHELONS[effTier] || INTERVIEW_ECHELONS[2];
 
-      const uMp = u.skills.reduce((a, s) => a + getSkillMP(s.id), 0);
+    const uMp = u.skills.reduce((a, s) => a + getSkillMP(s.id), 0);
 
-      const uMax = u.skills.length * 100;
+    const uMax = u.skills.length * 100;
 
-      const firstSkill = u.skills[0];
+    const firstSkill = u.skills[0];
 
-      return `
+    return html`
 
-      <div class="panel" style="margin:0;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+      <div class="panel s-smx-6">
 
         <div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <div class="s-smx-5">
 
             <span class="echelon-badge ${eMeta.badgeClass}">${eMeta.shortLabel}</span>
 
@@ -395,25 +395,24 @@ export function viewTopic(id) {
 
           </div>
 
-          <div style="font-weight:700;font-size:.92rem;">Урок ${u.id} · ${cleanUnitTitle(u.id, u.title)}</div>
+          <div class="s-smx-4">Урок ${u.id} · ${cleanUnitTitle(u.id, u.title)}</div>
 
-          <div class="meta" style="font-size:.78rem;">Навыков: ${u.skills.length} · Конспекты + Карточки + Практика IDE</div>
+          <div class="meta s-smx-3">Навыков: ${u.skills.length} · Конспекты + Карточки + Практика IDE</div>
 
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="s-smx-2">
 
-          ${firstSkill ? `<button class="btn btn-primary u-btn-xs" data-py-open-skill="${firstSkill.id}">Открыть урок ${u.id}</button>` : ''}
+          ${firstSkill ? html`<button class="btn btn-primary u-btn-xs" data-py-open-skill="${firstSkill.id}">Открыть урок ${u.id}</button>` : ''}
 
           <a href="#${tr.routePrefix}/unittest/${u.id}" class="btn btn-ghost u-btn-xs">Unit Test ${u.id}</a>
 
         </div>
 
       </div>`;
-    })
-    .join('');
+  });
 
-  const bridgeBlock = `
+  const bridgeBlock = html`
 
     <div class="panel u-mt-18">
 
@@ -421,7 +420,7 @@ export function viewTopic(id) {
 
       <h3 class="u-mb-8">Связанные уроки (теория, флеш-карточки и задачи в IDE)</h3>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+      <div class="s-smx-1">
 
         ${unitCards}
 
@@ -429,5 +428,5 @@ export function viewTopic(id) {
 
     </div>`;
 
-  return baseHtml.replace(/<\/div>\s*$/, bridgeBlock + '</div>');
+  return buildBaseTopicViewHTML(id, bridgeBlock);
 }

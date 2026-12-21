@@ -1,6 +1,6 @@
 import { requestRender } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { html, joinHtml, safeAttr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap, saveState } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -11,6 +11,7 @@ import { hasDeckCardAt } from '../domain/track_loader.js';
 import { ALL_DECKS_COMBINED, getSkillMP, getTrackForSkill } from '../domain/tracks.js';
 import { pluralizeRuCards } from '../domain/tracks_utils.js';
 import { getDominantHeroCardData } from '../ui/navigation.js';
+import { uiProgressFill } from '../ui/primitives.js';
 import { calculateKhanMastery, renderDashProgressBarHTML } from './matrix_helpers.js';
 
 function pluralizeRuTopics(n) {
@@ -24,7 +25,7 @@ function pluralizeRuTopics(n) {
 
 function buildDashboardHorizonHTML(d) {
   const echTier = d.activeEchProg ? d.activeEchProg.tier : 1;
-  const echTitle = d.activeEchProg ? escapeHtmlStr(d.activeEchProg.shortTitle || '') : 'Старт';
+  const echTitle = d.activeEchProg ? d.activeEchProg.shortTitle || '' : 'Старт';
   const echPct = d.activeEchProg ? Number(d.activeEchProg.pct) || 0 : 0;
 
   const horizonEchelons = getOrderedEchelons()
@@ -40,13 +41,12 @@ function buildDashboardHorizonHTML(d) {
       : 'Эшелон закрыт ✓'
     : '';
 
-  const horizonNodesHTML = horizonEchelons
-    .map((p) => {
-      const isDone = p.pct >= 100;
-      const isCur = !isDone && d.activeEchProg && p.id === d.activeEchProg.id;
-      const shortName = escapeHtmlStr(p.shortTitle || p.title || 'Эшелон ' + p.tier);
-      const mark = isDone ? '✓' : isCur ? '●' : 'Э' + p.tier;
-      return `
+  const horizonNodesHTML = horizonEchelons.map((p) => {
+    const isDone = p.pct >= 100;
+    const isCur = !isDone && d.activeEchProg && p.id === d.activeEchProg.id;
+    const shortName = p.shortTitle || p.title || 'Эшелон ' + p.tier;
+    const mark = isDone ? '✓' : isCur ? '●' : 'Э' + p.tier;
+    return html`
         <a href="#/map" class="dash-horizon__node${isDone ? ' is-done' : isCur ? ' is-current' : ''}">
           <div class="dash-horizon__node-top">
             <span class="dash-horizon__node-name"><span class="dash-horizon__node-mark" aria-hidden="true">${mark}</span><span>${shortName}</span></span>
@@ -54,19 +54,18 @@ function buildDashboardHorizonHTML(d) {
           </div>
           ${renderDashProgressBarHTML(p.pct)}
         </a>`;
-    })
-    .join('');
+  });
 
-  return `
+  return html`
     <div class="dash-glass dash-horizon">
       <div class="dash-horizon__head">
         <div class="dash-rhythm__left">
-          <span class="dash-rhythm__rank">${escapeHtmlStr(d.readinessRank)}</span>
-          ${d.activeEchProg ? `<span class="dash-rhythm__ech-pill">Эшелон ${echTier} · ${echTitle} <b>${echPct}%</b></span>` : ''}
+          <span class="dash-rhythm__rank">${d.readinessRank}</span>
+          ${d.activeEchProg ? html`<span class="dash-rhythm__ech-pill">Эшелон ${echTier} · ${echTitle} <b>${echPct}%</b></span>` : ''}
         </div>
-        ${horizonRemainingText ? `<span class="dash-horizon__remaining">${horizonRemainingText}</span>` : ''}
+        ${horizonRemainingText ? html`<span class="dash-horizon__remaining">${horizonRemainingText}</span>` : ''}
       </div>
-      ${horizonNodesHTML ? `<div class="dash-horizon__rail" style="--ech-count:${Math.max(1, Math.min(6, horizonEchelons.length))};">${horizonNodesHTML}</div>` : ''}
+      ${horizonNodesHTML.length > 0 ? html`<div class="dash-horizon__rail" style="--ech-count:${Math.max(1, Math.min(6, horizonEchelons.length))};">${horizonNodesHTML}</div>` : ''}
     </div>`;
 }
 
@@ -84,15 +83,15 @@ function buildDashboardRhythmStripHTML(d) {
     last7Days.push({ iso, xp: xpVal });
   }
   const streakLitCount = Math.min(7, Math.max(0, d.streakDays));
-  return last7Days
-    .map((day, idx) => {
+  return joinHtml(
+    last7Days.map((day, idx) => {
       if (hasRealHistory) {
         const cls = day.xp >= d.dailyGoal ? ' is-goal' : day.xp > 0 ? ' is-hit' : '';
-        return `<span class="dash-rhythm-cell${cls}" title="${day.iso}: ${day.xp} XP"></span>`;
+        return html`<span class="dash-rhythm-cell${cls}" title="${day.iso}: ${day.xp} XP"></span>`;
       }
-      return `<span class="dash-rhythm-cell${streakLitCount > 0 && idx >= 7 - streakLitCount ? ' is-hit' : ''}"></span>`;
+      return html`<span class="dash-rhythm-cell${streakLitCount > 0 && idx >= 7 - streakLitCount ? ' is-hit' : ''}"></span>`;
     })
-    .join('');
+  );
 }
 
 function computeDashboardCapitalStats() {
@@ -174,9 +173,8 @@ function buildDashboardTracksSectionHTML() {
   );
   const tracksHTML =
     filteredTracks.length > 0
-      ? filteredTracks
-          .map(
-            (tr) => `
+      ? filteredTracks.map(
+          (tr) => html`
           <a href="#/map" data-ui-track="${tr.key}" class="dash-glass dash-track-item">
             <div class="dash-track-item__top">
               <span class="dash-track-item__name">${tr.name}</span>
@@ -185,11 +183,10 @@ function buildDashboardTracksSectionHTML() {
             ${renderDashProgressBarHTML(tr.pct)}
             <div class="dash-track-item__sub"><span class="dash-track-item__role">${tr.role}</span><span class="dash-track-item__count">${tr.countLabel}</span></div>
           </a>`
-          )
-          .join('')
-      : `<div class="dash-glass" style="grid-column:1/-1;padding:16px;font-size:0.82rem;color:var(--dash-muted);text-align:center;">В этой категории пока нет направлений — продолжай текущий маршрут.</div>`;
+        )
+      : html`<div class="dash-glass s-dsh-1">В этой категории пока нет направлений — продолжай текущий маршрут.</div>`;
 
-  return `
+  return html`
     <div class="dash-tracks-wrap">
       <div class="dash-tracks-head">
         <span class="dash-tracks__title">Направления бэкенда</span>
@@ -222,40 +219,36 @@ export function viewDashboard() {
       : `${d.tXp} из ${d.dailyGoal} XP сегодня`;
 
   const stagesHTML = !d.isSrs
-    ? `<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages
-        .map((st, idx) => {
-          const upperLabel =
-            st.key === 'theory'
-              ? 'ТЕОРИЯ'
-              : st.key === 'cards'
-                ? 'КАРТОЧКИ'
-                : st.key === 'practice'
-                  ? 'ПРАКТИКА'
-                  : 'ЗАЧЁТ';
-          return `<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
-        })
-        .join('')}</div>`
+    ? html`<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages.map((st, idx) => {
+        const upperLabel =
+          st.key === 'theory'
+            ? 'ТЕОРИЯ'
+            : st.key === 'cards'
+              ? 'КАРТОЧКИ'
+              : st.key === 'practice'
+                ? 'ПРАКТИКА'
+                : 'ЗАЧЁТ';
+        return html`<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
+      })}</div>`
     : '';
 
-  const moduleRowsHTML = d.curUnitSkills
-    .map((sk, idx) => {
-      const skTitle = String(sk.title || '')
-        .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
-        .replace(/^[·•-]\s*/, '')
-        .replace(/\s*\([^)]*\)\s*$/, '')
-        .trim();
-      const isDone = getSkillMP(sk.id) >= 100;
-      const isCur = d.focusTargetSk && sk.id === d.focusTargetSk.id;
-      const trk = getTrackForSkill(sk.id);
-      const skHref = trk ? `#${trk.routePrefix}/skill/${sk.id}` : `#/lesson/${sk.id}`;
-      return `<a href="${skHref}" class="dash-spoiler__row${isCur ? ' is-cur' : ''}"><span>${idx + 1}. ${escapeHtmlStr(skTitle)}</span><span class="c-dash-spoiler-mark${isDone || isCur ? ' c-dash-spoiler-mark--active' : ''}">${isDone ? '✓' : isCur ? '●' : '○'}</span></a>`;
-    })
-    .join('');
+  const moduleRowsHTML = d.curUnitSkills.map((sk, idx) => {
+    const skTitle = String(sk.title || '')
+      .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
+      .replace(/^[·•-]\s*/, '')
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .trim();
+    const isDone = getSkillMP(sk.id) >= 100;
+    const isCur = d.focusTargetSk && sk.id === d.focusTargetSk.id;
+    const trk = getTrackForSkill(sk.id);
+    const skHref = trk ? `#${trk.routePrefix}/skill/${sk.id}` : `#/lesson/${sk.id}`;
+    return html`<a href="${skHref}" class="dash-spoiler__row${isCur ? ' is-cur' : ''}"><span>${idx + 1}. ${skTitle}</span><span class="c-dash-spoiler-mark${isDone || isCur ? ' c-dash-spoiler-mark--active' : ''}">${isDone ? '✓' : isCur ? '●' : '○'}</span></a>`;
+  });
 
   const heroSub = d.isSrs && d.srsDue > 15 ? 'Спокойный мини-спринт из 15 карточек — остальное подождёт' : d.sub;
   const ctaLabel = d.isSrs && d.srsDue > 15 ? 'Начать спринт (15)' : d.dashBtnText || 'Продолжить';
 
-  return `
+  return html`
     <div class="container dashboard-container dash-stage">
       ${buildDashboardHorizonHTML(d)}
       <div class="dash-glass dash-dock">
@@ -285,21 +278,21 @@ export function viewDashboard() {
         </a>
       </div>
       <div class="dash-card ${d.isSrs ? 'dash-card--srs' : ''}">
-        <div class="dash-eyebrow"><span class="pulse-dot ${d.isSrs ? 'dash-dot--amber' : ''}" aria-hidden="true"></span><span>${escapeHtmlStr(d.eyebrow)}</span></div>
-        <h1 class="dash-title">${escapeHtmlStr(d.dashTitle)}</h1>
-        <p class="dash-sub">${escapeHtmlStr(heroSub)}</p>
+        <div class="dash-eyebrow"><span class="pulse-dot ${d.isSrs ? 'dash-dot--amber' : ''}" aria-hidden="true"></span><span>${d.eyebrow}</span></div>
+        <h1 class="dash-title">${d.dashTitle}</h1>
+        <p class="dash-sub">${heroSub}</p>
         ${stagesHTML}
-        ${d.pct > 0 ? `<div class="dash-progress-row"><div class="dash-progress" role="progressbar" aria-valuenow="${d.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс"><div class="dash-progress__fill" style="width:${d.pct}%;"></div></div><span class="dash-progress-pct">${d.pct}%</span></div>` : ''}
+        ${d.pct > 0 ? html`<div class="dash-progress-row"><div class="dash-progress" role="progressbar" aria-valuenow="${d.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс">${uiProgressFill('dash-progress__fill', d.pct)}</div><span class="dash-progress-pct">${d.pct}%</span></div>` : ''}
         <div class="dash-cta-row">
-          <a href="${d.href}" class="dominant-btn btn-dominant-cta cocoon-focus-cta dash-cta" title="${escapeHtmlStr(d.tip)}"><span>${escapeHtmlStr(ctaLabel)}</span></a>
+          <a href="${d.href}" class="dominant-btn btn-dominant-cta cocoon-focus-cta dash-cta" title="${d.tip}"><span>${ctaLabel}</span></a>
           <a href="${d.secondaryHref}" class="dash-secondary">${d.secondaryHtml}</a>
         </div>
       </div>
       ${
         d.curUnitSkills.length > 0
-          ? `<details class="dash-glass dash-spoiler" ${state.dashAccordionOpen ? 'open' : ''} ontoggle="state.dashAccordionOpen = this.open; try{saveState(state);}catch(e){ globalThis.console?.warn?.('[academy]', e); }">
+          ? html`<details class="dash-glass dash-spoiler"${safeAttr('open', Boolean(state.dashAccordionOpen))} ontoggle="state.dashAccordionOpen = this.open; try{saveState(state);}catch(e){ globalThis.console?.warn?.('[academy]', e); }">
           <summary>
-            <span class="dash-spoiler__title"><span class="dash-spoiler__chev" aria-hidden="true">▸</span><span>Темы модуля: ${escapeHtmlStr(d.cleanUnitTitle)}</span></span>
+            <span class="dash-spoiler__title"><span class="dash-spoiler__chev" aria-hidden="true">▸</span><span>Темы модуля: ${d.cleanUnitTitle}</span></span>
             <span class="dash-spoiler__meta"><span>${d.unitDoneCount} из ${d.unitTotal}</span><a href="#/path" class="dash-spoiler__path" data-ui-stop="1">Путь обучения</a></span>
           </summary>
           <div class="dash-spoiler__list">${moduleRowsHTML}</div>

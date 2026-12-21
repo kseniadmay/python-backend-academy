@@ -1,6 +1,6 @@
 import { LESSONS, NODES } from '../../data/chunks_bridge.js';
 import { ACADEMY_SCHEMA_VERSION, IDE_DRAFTS_KEY, PRE_RESET_BACKUP_KEY } from '../core/constants.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { html, joinHtml, renderHtml } from '../core/html.js';
 import {
   countSolvedIdeTasks,
   getIdeSolvedMap,
@@ -48,7 +48,6 @@ import {
   totalWebMP,
 } from '../domain/tracks.js';
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
-import { escapeHtml } from '../ui/zen_ide_shell.js';
 import { syncActiveEditorDrafts } from './cards_hub_modes.js';
 
 function collectQuickSearchMatches(q) {
@@ -134,13 +133,13 @@ export function ensureQuickSearchModal() {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', 'Быстрый поиск по курсу');
-  renderTrustedHtml(
+  renderHtml(
     modal,
-    `<div class="search-modal-card">
+    html`<div class="search-modal-card">
       <div class="search-modal-input-row">
-        <svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--ink-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="icon s-qsh-11" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" class="search-modal-input" id="sidebar-search-input" placeholder="Поиск тем, навыков и модулей..." autocomplete="off" />
-        <span class="search-kbd" style="font-size:0.68rem;cursor:pointer;" id="sidebar-search-esc-btn">ESC</span>
+        <span class="search-kbd s-qsh-10" id="sidebar-search-esc-btn">ESC</span>
       </div>
       <div class="search-modal-results" id="sidebar-search-results"></div>
     </div>`
@@ -160,20 +159,17 @@ export function ensureQuickSearchModal() {
     const q = (query || '').trim().toLowerCase();
     const matches = collectQuickSearchMatches(q);
     if (matches.length === 0) {
-      renderTrustedHtml(
-        res,
-        '<div class="u-p-18 u-muted u-fs-85 u-tc">Ничего не найдено по запросу «' + escapeHtml(q) + '»</div>'
-      );
+      renderHtml(res, html`<div class="u-p-18 u-muted u-fs-85 u-tc">Ничего не найдено по запросу «${q}»</div>`);
       return;
     }
-    renderTrustedHtml(
+    renderHtml(
       res,
-      matches
-        .map(
+      joinHtml(
+        matches.map(
           (m, idx) =>
-            `<a href="${m.href}" class="search-result-item" data-search-idx="${idx}"><div style="display:flex;flex-direction:column;gap:3px;overflow:hidden;"><strong style="font-size:0.9rem;color:var(--ink);">${escapeHtml(m.title || '')}</strong><span style="font-size:0.75rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.summary || '')}</span></div><span style="font-size:0.7rem;color:var(--ink-soft);font-family:var(--font-m);flex-shrink:0;margin-left:12px;">${m.badge}</span></a>`
+            html`<a href="${m.href}" class="search-result-item" data-search-idx="${idx}"><div class="s-qsh-9"><strong class="s-qsh-8">${m.title || ''}</strong><span class="s-qsh-7">${m.summary || ''}</span></div><span class="s-qsh-6">${m.badge}</span></a>`
         )
-        .join('')
+      )
     );
     res.querySelectorAll('.search-result-item').forEach((item) => {
       item.addEventListener('click', () => closeQuickSearchModal());
@@ -428,9 +424,9 @@ export function openHandoverModal() {
 
   modal.className = 'modal-backdrop';
 
-  renderTrustedHtml(
+  renderHtml(
     modal,
-    `
+    html`
 
     <div class="modal-card">
 
@@ -444,9 +440,9 @@ export function openHandoverModal() {
 
       <p class="meta">Скопируй этот блок и вставь в начале нового чата с ИИ-ассистентом, чтобы он мгновенно понял архитектуру курса и твой текущий прогресс:</p>
 
-      <textarea id="handover-md-box" class="code-editor" style="min-height:190px;font-size:.8rem;" readonly>${escapeHtmlStr(md)}</textarea>
+      <textarea id="handover-md-box" class="code-editor s-qsh-5" readonly>${md}</textarea>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px;">
+      <div class="s-qsh-4">
 
         <button class="btn btn-primary" data-copy-handover>📋 Скопировать промпт для нового чата</button>
 
@@ -454,11 +450,11 @@ export function openHandoverModal() {
 
       <h3 class="u-mb-6">Экспорт / Импорт прогресса (JSON · безопасное слияние без потери данных)</h3>
 
-      <textarea id="handover-json-box" class="code-editor" style="min-height:80px;font-size:.78rem;">${escapeHtmlStr(jsonStr)}</textarea>
+      <textarea id="handover-json-box" class="code-editor s-qsh-3">${jsonStr}</textarea>
 
-      <div id="handover-import-status" class="meta" style="margin-top:6px;min-height:1.2em;"></div>
+      <div id="handover-import-status" class="meta s-qsh-2"></div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+      <div class="s-qsh-1">
 
         <button class="btn btn-clay" data-import-json>📥 Восстановить / объединить из JSON</button>
 
@@ -468,7 +464,7 @@ export function openHandoverModal() {
 
         <input type="file" id="handover-file-input" accept=".json,application/json" class="u-hidden">
 
-        ${hasPreReset ? `<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>` : ''}
+        ${hasPreReset ? html`<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>` : ''}
 
       </div>
 

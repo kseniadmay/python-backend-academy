@@ -1,10 +1,11 @@
 import { registerToastHandlers } from '../core/app_bus.js';
 import { SoundFx } from '../core/audio.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { uiProgressFill } from './primitives.js';
 
 /**
  * @param {string} msg
@@ -29,14 +30,11 @@ export function showToast(msg, type = 'info', action = null) {
 
     const icon = type === 'info' ? 'ℹ️' : type === 'warn' ? '⚠️' : '⚡';
 
-    const safeMsg = escapeHtmlStr(msg);
-
     if (action && action.text) {
       toast.style.pointerEvents = 'auto';
-      const actionText = escapeHtmlStr(action.text);
-      renderTrustedHtml(
+      renderHtml(
         toast,
-        `<span>${icon}</span> <span>${safeMsg}</span> <button type="button" id="academy-toast-action-btn" class="c-toast-action-btn">${actionText}</button>`
+        html`<span>${icon}</span> <span>${msg}</span> <button type="button" id="academy-toast-action-btn" class="c-toast-action-btn">${action.text}</button>`
       );
       const actionBtn = document.getElementById('academy-toast-action-btn');
       if (actionBtn) {
@@ -52,7 +50,7 @@ export function showToast(msg, type = 'info', action = null) {
       }
     } else {
       toast.style.pointerEvents = 'none';
-      renderTrustedHtml(toast, `<span>${icon}</span> <span>${safeMsg}</span>`);
+      renderHtml(toast, html`<span>${icon}</span> <span>${msg}</span>`);
     }
 
     toast.style.opacity = '1';
@@ -182,15 +180,15 @@ function createSparkParticle(color, index, originX, originY) {
     spark.style.boxShadow = `0 0 6px ${color}, 0 0 10px #ffffff`;
   } else if (isClusterSparkle) {
     const sSize = 16 + Math.round(Math.random() * 8);
-    renderTrustedHtml(
+    renderHtml(
       spark,
-      `<svg viewBox="0 0 32 32" width="${sSize}" height="${sSize}" class="u-overflow-visible"><path d="M16,2 Q16,16 30,16 Q16,16 16,30 Q16,16 2,16 Q16,16 16,2 Z" fill="${color}"/><circle cx="16" cy="16" r="2.2" fill="#ffffff"/><path d="M26,2 Q26,6 30,6 Q26,6 26,10 Q26,6 22,6 Q26,6 26,2 Z" fill="#ffffff"/></svg>`
+      html`<svg viewBox="0 0 32 32" width="${sSize}" height="${sSize}" class="u-overflow-visible"><path d="M16,2 Q16,16 30,16 Q16,16 16,30 Q16,16 2,16 Q16,16 16,2 Z" fill="${color}"/><circle cx="16" cy="16" r="2.2" fill="#ffffff"/><path d="M26,2 Q26,6 30,6 Q26,6 26,10 Q26,6 22,6 Q26,6 26,2 Z" fill="#ffffff"/></svg>`
     );
   } else {
     const sSize = isBigSparkle ? 14 + Math.round(Math.random() * 6) : 9 + Math.round(Math.random() * 4);
-    renderTrustedHtml(
+    renderHtml(
       spark,
-      `<svg viewBox="0 0 24 24" width="${sSize}" height="${sSize}" class="u-overflow-visible"><path d="M12,0 Q12,12 24,12 Q12,12 12,24 Q12,12 0,12 Q12,12 12,0 Z" fill="${color}"/><circle cx="12" cy="12" r="${isBigSparkle ? 2 : 1.4}" fill="#ffffff"/></svg>`
+      html`<svg viewBox="0 0 24 24" width="${sSize}" height="${sSize}" class="u-overflow-visible"><path d="M12,0 Q12,12 24,12 Q12,12 12,24 Q12,12 0,12 Q12,12 12,0 Z" fill="${color}"/><circle cx="12" cy="12" r="${isBigSparkle ? 2 : 1.4}" fill="#ffffff"/></svg>`
     );
   }
   return spark;
@@ -335,17 +333,17 @@ export function openFinaleDiplomaModal() {
   if (!overlay || !box || !body) return;
   box.className = 'finale-modal-box';
   const xpCount = (state && state.xp) || 0;
-  renderTrustedHtml(
+  renderHtml(
     body,
-    `
+    html`
     <div class="c-cel-badge-gold">Академический диплом инженера</div>
-    <div style="font-size:48px;filter:drop-shadow(0 0 18px rgba(245,158,11,0.55));margin-bottom:8px;">🏆</div>
+    <div class="s-efx-12">🏆</div>
     <h3 class="u-stat-val">Поздравляем с триумфом!</h3>
-    <div style="font-size:11px;color:var(--ink-muted);font-family:monospace;margin-bottom:14px;letter-spacing:0.04em;">ID СЕРТИФИКАТА: PBA-2026-ENG-84920</div>
-    <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:18px;">Вы успешно завершили все главы программы подготовки и аттестационные испытания. Статус квалифицированного специалиста Python Backend подтвержден в реестре выпускников (${xpCount} XP).</p>
+    <div class="s-efx-11">ID СЕРТИФИКАТА: PBA-2026-ENG-84920</div>
+    <p class="s-efx-10">Вы успешно завершили все главы программы подготовки и аттестационные испытания. Статус квалифицированного специалиста Python Backend подтвержден в реестре выпускников (${xpCount} XP).</p>
     <div class="c-cel-stat-box c-cel-stat-box--row">
-      <div><div style="font-size:15px;font-weight:800;color:var(--emerald);">100%</div><div class="u-stat-micro">Мастерство</div></div>
-      <div><div style="font-size:15px;font-weight:800;color:var(--ink);">5 / 5</div><div class="u-stat-micro">Аттестаций</div></div>
+      <div><div class="s-efx-9">100%</div><div class="u-stat-micro">Мастерство</div></div>
+      <div><div class="s-efx-8">5 / 5</div><div class="u-stat-micro">Аттестаций</div></div>
       <div><div class="c-cel-stat-gold">${xpCount}</div><div class="u-stat-micro">Баллов XP</div></div>
     </div>
     <button type="button" class="path-finale-btn-diploma u-btn-nav-lg" data-ui-click="close-finale-modal">
@@ -363,14 +361,14 @@ export function openFinalePortalModal() {
   const body = document.getElementById('path-finale-modal-body');
   if (!overlay || !box || !body) return;
   box.className = 'finale-modal-box portal';
-  renderTrustedHtml(
+  renderHtml(
     body,
-    `
+    html`
     <div class="c-cel-badge-emerald">Квантовый переход · Высшая лига</div>
     <div class="c-cel-icon-glow">🌀</div>
     <h3 class="u-stat-val">Врата Highload & Senior открыты</h3>
-    <p style="font-size:13px;color:var(--ink-muted);line-height:1.5;margin-bottom:16px;">Фундамент заложен. Выберите специализацию для перехода на продвинутый уровень распределенных и высоконагруженных систем:</p>
-    <div style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:18px;">
+    <p class="s-efx-7">Фундамент заложен. Выберите специализацию для перехода на продвинутый уровень распределенных и высоконагруженных систем:</p>
+    <div class="s-efx-6">
       <div class="c-cel-perk-box">
         <div class="c-cel-perk-title">1. Distributed SQL & ClickHouse</div>
         <div class="u-stat-sub">Шардирование, репликация, колоночные хранилища</div>
@@ -398,20 +396,20 @@ export function openFinaleLockedModal(completedChaps, totalChaps, masteryPct) {
   const body = document.getElementById('path-finale-modal-body');
   if (!overlay || !box || !body) return;
   box.className = 'finale-modal-box locked';
-  renderTrustedHtml(
+  renderHtml(
     body,
-    `
-    <div style="display:inline-block;padding:3px 12px;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.25);border-radius:9999px;color:#94a3b8;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Заблокировано</div>
-    <div style="font-size:44px;opacity:0.8;margin-bottom:8px;">🔒</div>
+    html`
+    <div class="s-efx-5">Заблокировано</div>
+    <div class="s-efx-4">🔒</div>
     <h3 class="u-stat-val">Путь инженера продолжается</h3>
-    <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:16px;">Финальный пьедестал и переход в квантовые врата откроются при 100% прохождении программы.</p>
+    <p class="s-efx-3">Финальный пьедестал и переход в квантовые врата откроются при 100% прохождении программы.</p>
     <div class="c-cel-stat-box">
-      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">Текущий прогресс: <b>${completedChaps} из ${totalChaps} глав (${masteryPct}%)</b></div>
+      <div class="s-efx-2">Текущий прогресс: <b>${completedChaps} из ${totalChaps} глав (${masteryPct}%)</b></div>
       <div class="c-cel-prog-track">
-        <div class="c-cel-prog-fill" style="width:${masteryPct}%;"></div>
+        ${uiProgressFill('c-cel-prog-fill', masteryPct)}
       </div>
     </div>
-    <button type="button" class="path-finale-btn-diploma" data-ui-click="close-finale-modal" style="font-size:13px;padding:10px 18px;">
+    <button type="button" class="path-finale-btn-diploma s-efx-1" data-ui-click="close-finale-modal">
       Продолжить обучение ➔
     </button>
   `

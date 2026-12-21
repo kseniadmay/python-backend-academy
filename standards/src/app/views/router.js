@@ -1,7 +1,7 @@
 import { LESSONS } from '../../data/chunks_bridge.js';
 import { currentRoute, registerRenderer } from '../core/app_bus.js';
 import { formatPomo, theoryAudioPlayer } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml, renderTrustedHtml } from '../core/html.js';
 import { localSaveState } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -84,12 +84,12 @@ function renderTrackRoute(route, root) {
   const param = m[3];
   const learningMod = getLoadedViewBundle('learning');
   if (!sub) {
-    renderTrustedHtml(root, learningMod ? learningMod.viewPythonMastery(trackKey) : '');
+    renderHtml(root, learningMod ? learningMod.viewPythonMastery(trackKey) : '');
     return `/${trackKey}`;
   }
   if (sub === 'boss' && !param) {
     const interviewMod = getLoadedViewBundle('interview');
-    renderTrustedHtml(
+    renderHtml(
       root,
       trackKey === 'hr' || !interviewMod
         ? learningMod
@@ -105,7 +105,7 @@ function renderTrackRoute(route, root) {
   }
   if (sub === 'unittest' && param) {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewPythonUnitTest(param, trackKey) : '');
+    renderHtml(root, secMod ? secMod.viewPythonUnitTest(param, trackKey) : '');
     return `/${trackKey}`;
   }
   return null;
@@ -132,12 +132,12 @@ function renderCardsOrNotesRoute(route, root) {
     try {
       renderTrustedHtml(root, viewCardsHub());
     } catch (_secondErr) {
-      renderTrustedHtml(
+      renderHtml(
         root,
-        `<div class="container cards-hub-container" style="padding:40px 20px;text-align:center;color:var(--ink);">
-          <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:12px;">Очередь повторений обновляется</h2>
-          <p style="color:var(--ink-muted);margin-bottom:20px;">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
-          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass" style="padding:12px 24px;text-decoration:none;display:inline-flex;">Обновить экран ➔</a>
+        html`<div class="container cards-hub-container s-rout-4">
+          <h2 class="s-rout-3">Очередь повторений обновляется</h2>
+          <p class="s-rout-2">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
+          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass s-rout-1">Обновить экран ➔</a>
         </div>`
       );
     }
@@ -262,7 +262,7 @@ function renderResolvedSkillOrFallback(idOrUid, root) {
     const tr = getTrackForSkill(resolved.id);
     return tr ? tr.routePrefix : '/map';
   }
-  renderTrustedHtml(root, viewDashboard());
+  renderHtml(root, viewDashboard());
   return '/';
 }
 
@@ -283,7 +283,7 @@ function dispatchRouteView(route, root) {
   }
   if (route === '/practice-review' || route.indexOf('/practice-review?') === 0) {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewPracticeReview() : '');
+    renderHtml(root, secMod ? secMod.viewPracticeReview() : '');
     return '/practice-review';
   }
   if (
@@ -301,12 +301,12 @@ function dispatchRouteView(route, root) {
       if (IDE_TASKS_BY_ID[tid]) selectPracticeTask(tid);
     }
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewPracticeHub() : '');
+    renderHtml(root, secMod ? secMod.viewPracticeHub() : '');
     return '/practice';
   }
   if (route === '/docs' || route === '/reference') {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewDocsHub() : '');
+    renderHtml(root, secMod ? secMod.viewDocsHub() : '');
     return '/docs';
   }
   if (route === '/path') {
@@ -327,24 +327,24 @@ function dispatchRouteView(route, root) {
   if (route === '/map' || route === '/matrix' || route === '/skills') {
     document.body.classList.remove('path-scrolled');
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewMap() : '');
+    renderHtml(root, secMod ? secMod.viewMap() : '');
     return '/map';
   }
   if (route === '/sandbox') {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewSandbox() : '');
+    renderHtml(root, secMod ? secMod.viewSandbox() : '');
     return route;
   }
   if (route === '/diagnostic' || route === '/lesson/quiz') {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewDiagnostic() : '');
+    renderHtml(root, secMod ? secMod.viewDiagnostic() : '');
     return '/';
   }
   if (route.indexOf('/skill/') === 0) return renderResolvedSkillOrFallback(route.slice(7), root);
   if (route.indexOf('/unit/') === 0) return renderResolvedSkillOrFallback(route.slice(6), root);
   if (route.indexOf('/topic/') === 0) {
     const secMod = getLoadedViewBundle('secondary');
-    renderTrustedHtml(root, secMod ? secMod.viewTopic(route.slice(7)) : '');
+    renderHtml(root, secMod ? secMod.viewTopic(route.slice(7)) : '');
     return '/';
   }
   if (route.indexOf('/lesson/') === 0) {
@@ -369,7 +369,7 @@ function dispatchRouteView(route, root) {
   );
   if (mTrackLesson) return renderResolvedSkillOrFallback(mTrackLesson[1], root);
 
-  renderTrustedHtml(root, viewDashboard());
+  renderHtml(root, viewDashboard());
   return '/';
 }
 

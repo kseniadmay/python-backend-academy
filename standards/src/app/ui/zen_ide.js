@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { pySkillViewState, state } from '../core/store.js';
@@ -89,18 +89,16 @@ export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, cu
     }
   });
 
-  const barBtns = tokens
-    .map(
-      (t) =>
-        `<button type="button" class="py-key-btn py-acc-btn ${t.isSpecial ? 'py-acc-btn--special' : ''}" data-insert-token="${escapeHtmlStr(t.val)}" data-target-editor="${editorId}">${escapeHtmlStr(t.label)}</button>`
-    )
-    .join('');
+  const barBtns = tokens.map(
+    (t) =>
+      html`<button type="button" class="py-key-btn py-acc-btn ${t.isSpecial ? 'py-acc-btn--special' : ''}" data-insert-token="${t.val}" data-target-editor="${editorId}">${t.label}</button>`
+  );
 
   const barHTML = hideAccessoryBar
     ? ''
-    : `<div class="py-accessory-bar" role="toolbar" aria-label="Быстрый ввод символов Python">${barBtns}</div>`;
+    : html`<div class="py-accessory-bar" role="toolbar" aria-label="Быстрый ввод символов Python">${barBtns}</div>`;
 
-  return `
+  return html`
 
     <div class="py-editor-shell ${hideAccessoryBar ? 'py-editor-shell--clean' : ''}" data-editor-shell="${editorId}">
 
@@ -110,7 +108,7 @@ export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, cu
 
         <div class="line-numbers-gutter" id="${editorId}-gutter" aria-hidden="true">${nums.join('\n')}</div>
 
-        <textarea id="${editorId}" class="code-editor" spellcheck="false" style="min-height:${mh}px;">${escapeHtmlStr(raw)}</textarea>
+        <textarea id="${editorId}" class="code-editor" spellcheck="false" style="min-height:${mh}px;">${raw}</textarea>
 
       </div>
 
@@ -210,8 +208,8 @@ export function buildTapToFillExerciseHTML(_activeK, skillId) {
   return `
     <div class="tap-chip-card u-mt-10">
       <div class="topic-badge u-mb-6">Zero-Keyboard Scaffolding · Интерактив</div>
-      <p style="font-size:.88rem;line-height:1.48;margin-bottom:8px;color:var(--ink);">${ex.prompt}</p>
-      <div class="tap-code-slot-container" style="margin:8px 0;">
+      <p class="s-zid-8">${ex.prompt}</p>
+      <div class="tap-code-slot-container s-zid-7">
         <code>${ex.codePrefix}<span class="tap-code-slot ${curVal ? (isDone ? 'filled selected-correct' : 'filled selected-wrong') : 'empty'}">${curVal ? escapeHtmlStr(curVal) : '[ ? ]'}</span>${ex.codeSuffix}</code>
       </div>
       <div class="tap-chips-bank-label">Банк токенов (тапни для выбора):</div>
@@ -258,7 +256,7 @@ export function buildSprintFinishCelebrationHTML(cel) {
   const nextBtnHTML = nextKid
     ? `
 
-    <button type="button" class="btn-glass-emerald btn-lg" style="width:100%;max-width:380px;justify-content:center;margin-bottom:8px;" data-py-select-k="${nextKid}" data-dismiss-celebration>📖 Продолжить чтение конспектов ➔</button>
+    <button type="button" class="btn-glass-emerald btn-lg s-zid-6" data-py-select-k="${nextKid}" data-dismiss-celebration>📖 Продолжить чтение конспектов ➔</button>
 
     <button type="button" class="btn btn-ghost u-w-full u-mw-380 u-justify-center" data-py-tab="cards" data-dismiss-celebration>🃏 Перейти к карточкам</button>
 
@@ -274,15 +272,15 @@ export function buildSprintFinishCelebrationHTML(cel) {
     <div class="celebration-modal-overlay c-cel-modal-overlay">
       <div class="sprint-finish-card c-sprint-finish-card">
 
-        <div class="sprint-finish-orb" style="font-size:2.2rem;margin-bottom:6px;">✨</div>
+        <div class="sprint-finish-orb s-zid-5">✨</div>
 
         <div class="cocoon-focus-eyebrow u-mb-6">Конспект закреплён${xpBadge}</div>
 
-        <h2 style="font-size:1.35rem;margin-bottom:8px;">«${escapeHtmlStr(cleanTitle)}» ${isAlreadyRead ? 'повторён' : 'усвоен'}!</h2>
+        <h2 class="s-zid-4">«${escapeHtmlStr(cleanTitle)}» ${isAlreadyRead ? 'повторён' : 'усвоен'}!</h2>
 
-        <p class="meta" style="max-width:440px;margin:0 auto 14px;font-size:.9rem;">Отличный темп! Закрепи изученное или переходи к следующей теме:</p>
+        <p class="meta s-zid-3">Отличный темп! Закрепи изученное или переходи к следующей теме:</p>
 
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:14px;">
+        <div class="s-zid-2">
 
           ${nextBtnHTML}
 
@@ -526,7 +524,7 @@ export function buildSocraticDiffHTML(rawOutput) {
       </div>
     `;
   }
-  return `<div class="ide-fail-card"><div class="ide-fail-diag" style="white-space:pre-wrap;font-family:var(--font-m, monospace);font-size:0.78rem;">${escapeHtmlStr(str)}</div></div>`;
+  return `<div class="ide-fail-card"><div class="ide-fail-diag s-zid-1">${escapeHtmlStr(str)}</div></div>`;
 }
 
 export {

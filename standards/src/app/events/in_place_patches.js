@@ -1,4 +1,4 @@
-import { renderTrustedHtml } from '../core/html.js';
+import { html, joinHtml, renderHtml, safeAttr, trustedCodeHtml, trustedNoteHtml } from '../core/html.js';
 import { getIdeDraft, getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { cardsHubState, practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
@@ -199,21 +199,14 @@ export function patchSrsActiveCardInPlace(isDueStream) {
   const qHTML = formatCardQuestionHTML(curCard.q);
   const aHTML = formatCardAnswerHTML(curCard.a);
 
-  renderTrustedHtml(
+  renderHtml(
     frontFace,
-    buildFlashcardTopFrontHTML(curCardKey, curIdx, total, 'data-hub-rescue', showRescue, showCounter) +
-      `<div class="fc-card-body fc-q u-card-prompt-top" id="srs-card-prompt">${qHTML}</div>` +
-      rescueHTML
+    html`${buildFlashcardTopFrontHTML(curCardKey, curIdx, total, 'data-hub-rescue', showRescue, showCounter)}<div class="fc-card-body fc-q u-card-prompt-top" id="srs-card-prompt">${trustedCodeHtml(qHTML)}</div>${rescueHTML ? trustedCodeHtml(rescueHTML) : ''}`
   );
 
-  renderTrustedHtml(
+  renderHtml(
     backFace,
-    buildFlashcardTopBackHTML(curCardKey, curIdx, total, 'data-action="flip-card"', true, showCounter) +
-      `<div class="fc-card-body u-card-pad-y">` +
-      `<div class="fc-q-sub c-fc-q-sub">${qHTML}</div>` +
-      `<div class="fc-divider c-fc-divider"></div>` +
-      `<div class="fc-a-mastery u-prompt-body" id="srs-card-answer">${aHTML}</div>` +
-      `</div>`
+    html`${buildFlashcardTopBackHTML(curCardKey, curIdx, total, 'data-action="flip-card"', true, showCounter)}<div class="fc-card-body u-card-pad-y"><div class="fc-q-sub c-fc-q-sub">${trustedCodeHtml(qHTML)}</div><div class="fc-divider c-fc-divider"></div><div class="fc-a-mastery u-prompt-body" id="srs-card-answer">${trustedCodeHtml(aHTML)}</div></div>`
   );
 
   void cardEl.offsetWidth;
@@ -259,12 +252,13 @@ export function patchSrsActiveCardInPlace(isDueStream) {
       const titleText = isPreReloadDone
         ? `Шаг ${stepDisp} из ${endIdx - startIdx} · Пройдено в этом спринте`
         : `Шаг ${stepDisp} из ${endIdx - startIdx} (Карточка ${i + 1})`;
-      const interactiveAttrs = isPreReloadDone
-        ? 'aria-disabled="true"'
-        : `${attrName}="${i}" role="button" tabindex="0"`;
-      jewels.push(`<span class="${cls}" ${interactiveAttrs} title="${titleText}"></span>`);
+      jewels.push(
+        isPreReloadDone
+          ? html`<span class="${cls}" aria-disabled="true" title="${titleText}"></span>`
+          : html`<span class="${cls}"${safeAttr(attrName, i)} role="button" tabindex="0" title="${titleText}"></span>`
+      );
     }
-    renderTrustedHtml(necklace, jewels.join(''));
+    renderHtml(necklace, joinHtml(jewels));
   }
 
   patchSrsHeaderProgressInPlace();
@@ -299,26 +293,19 @@ export function patchPySkillCardInPlace() {
 
   resetCardFlipInstant(cardEl);
 
-  renderTrustedHtml(
+  renderHtml(
     frontFace,
-    buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false) +
-      `<div class="fc-card-body fc-q u-card-prompt-alt" id="srs-card-prompt">${qHTML}</div>` +
-      pyRescueHTML
+    html`${buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false)}<div class="fc-card-body fc-q u-card-prompt-alt" id="srs-card-prompt">${trustedCodeHtml(qHTML)}</div>${pyRescueHTML ? trustedCodeHtml(pyRescueHTML) : ''}`
   );
 
-  renderTrustedHtml(
+  renderHtml(
     backFace,
-    buildFlashcardTopBackHTML(pyCardKey, qPos, qLen, 'data-py-flip-card', true, true, false) +
-      `<div class="fc-card-body u-card-pad-y">` +
-      `<div class="fc-q-sub c-fc-q-sub">${qHTML}</div>` +
-      `<div class="fc-divider c-fc-divider"></div>` +
-      `<div class="fc-a-mastery u-prompt-body" id="srs-card-answer">${aHTML}</div>` +
-      `</div>`
+    html`${buildFlashcardTopBackHTML(pyCardKey, qPos, qLen, 'data-py-flip-card', true, true, false)}<div class="fc-card-body u-card-pad-y"><div class="fc-q-sub c-fc-q-sub">${trustedCodeHtml(qHTML)}</div><div class="fc-divider c-fc-divider"></div><div class="fc-a-mastery u-prompt-body" id="srs-card-answer">${trustedCodeHtml(aHTML)}</div></div>`
   );
 
   const cardBeadsEl = document.getElementById('py-card-quanta-beads');
   if (cardBeadsEl) {
-    renderTrustedHtml(cardBeadsEl, buildPySkillCardBeadsHTML(qPos, qLen));
+    renderHtml(cardBeadsEl, buildPySkillCardBeadsHTML(qPos, qLen));
     cardBeadsEl.setAttribute('aria-label', `Карточка ${qPos + 1} из ${qLen}`);
   }
 
@@ -363,18 +350,19 @@ export function patchPySkillTheoryStepInPlace() {
   const titleText = pureStepTitle || cleanStepTitle || cleanNoteTitle;
   const h2El = cardClean.querySelector('h2 > span') || cardClean.querySelector('h2');
   if (h2El) {
-    renderTrustedHtml(h2El, formatRichInlineText(titleText));
+    renderHtml(h2El, trustedCodeHtml(formatRichInlineText(titleText)));
   }
 
-  renderTrustedHtml(
+  renderHtml(
     feedContainer,
-    chunks
-      .slice(0, curChunkIdx + 1)
-      .map(
-        (ch, ci) =>
-          `<div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'}" data-chunk-idx="${ci}">${ch}</div>`
-      )
-      .join('')
+    joinHtml(
+      chunks
+        .slice(0, curChunkIdx + 1)
+        .map(
+          (ch, ci) =>
+            html`<div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'}" data-chunk-idx="${ci}">${trustedNoteHtml(ch)}</div>`
+        )
+    )
   );
 
   const isRead = Array.isArray(state.readNotes) ? state.readNotes.includes(activeK) : false;
@@ -406,7 +394,7 @@ export function patchPySkillTheoryStepInPlace() {
         })
       );
     } else if (beadsContainer) {
-      renderTrustedHtml(beadsContainer, buildPySkillTheoryBeadsHTML(steps, activeK, stepIdx, isRead));
+      renderHtml(beadsContainer, buildPySkillTheoryBeadsHTML(steps, activeK, stepIdx, isRead));
       beadsContainer.setAttribute('aria-label', `Параграф ${stepIdx + 1} из ${steps.length}`);
     }
   } else if (beadsContainer) {
@@ -435,7 +423,7 @@ export function patchPySkillTheoryStepInPlace() {
     ctaBtn.setAttribute(cta.attrName, cta.attrVal);
     finishBtnText = cta.text;
   }
-  renderTrustedHtml(ctaBtn, `<span>${finishBtnText}</span>`);
+  renderHtml(ctaBtn, html`<span>${finishBtnText}</span>`);
 
   const srStep = document.querySelector('.echelon-clean-meta .sr-only');
   if (srStep) {

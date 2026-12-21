@@ -1,6 +1,6 @@
 import { playSound, togglePomodoro } from '../core/audio.js';
 import { ACADEMY_SCHEMA_VERSION, IDE_DRAFTS_KEY, PRE_RESET_BACKUP_KEY } from '../core/constants.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { getIdeSolvedMap, performFullProgressSave, saveState } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { uiSession } from '../core/runtime_cache.js';
@@ -309,12 +309,12 @@ export function handleBackupDownloadClick(e) {
     }
     const btn = e.target.closest('[data-action="quick-save-backup"]');
     if (btn) {
-      const origHtml = btn.innerHTML;
-      renderTrustedHtml(btn, '<span>✓</span> <span>Сохранено!</span>');
+      const origNodes = Array.from(btn.childNodes);
+      renderHtml(btn, html`<span>✓</span> <span>Сохранено!</span>`);
       btn.style.background = isLightThemeActive() ? '#6d28d9' : '#059669';
       setTimeout(function () {
         if (btn) {
-          renderTrustedHtml(btn, origHtml);
+          btn.replaceChildren(...origNodes);
           btn.style.background = '';
         }
       }, 2000);

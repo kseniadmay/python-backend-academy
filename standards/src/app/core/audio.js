@@ -1,5 +1,4 @@
 import { emitAwardXp, requestRender } from './app_bus.js';
-import { renderTrustedHtml } from './html.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { pomoState, state } from './store.js';
 
@@ -554,7 +553,7 @@ export const theoryAudioPlayer = {
     const playBtn = bar.querySelector('[data-audio-play]');
     const rateBtn = bar.querySelector('[data-audio-rate]');
     const statusText = bar.querySelector('.audio-status-text');
-    if (playBtn) renderTrustedHtml(playBtn, this.isPlaying && !this.isPaused ? '⏸' : '▶');
+    if (playBtn) playBtn.textContent = this.isPlaying && !this.isPaused ? '⏸' : '▶';
     if (rateBtn) rateBtn.textContent = `${this.rate}x`;
     if (statusText)
       statusText.textContent =

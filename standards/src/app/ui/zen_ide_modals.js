@@ -1,5 +1,5 @@
 import { HR_PRACTICE_TASKS, MODULE_BOSS_TASKS, TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
-import { escapeHtmlStr, renderTrustedHtml } from '../core/html.js';
+import { escapeHtmlStr, html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -26,7 +26,7 @@ export function formatWholeStepHtml(stepObj, decorateFn) {
   const bodyHtml = fn(String(stepObj.html || '')).trim();
   const titleStr = String(stepObj.title || '').trim();
   if (titleStr && !/^<h[1-5]\b/i.test(bodyHtml)) {
-    return `<h3 class="ide-note-step-heading" style="margin:0 0 10px;font-size:1.04rem;font-weight:800;">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
+    return `<h3 class="ide-note-step-heading s-zmd-4">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
   }
   return bodyHtml;
 }
@@ -197,15 +197,15 @@ export function openFloatingTheoryModal(opts) {
   const expandLabel = cfg.expandLabel || 'Показать весь конспект';
   const collapseLabel = cfg.collapseLabel || 'Свернуть до нужного параграфа';
   const bodyInitialHtml = showExcerptFirst
-    ? `<div class="ide-note-excerpt-pill">${escapeHtmlStr(pillText)}</div><div data-ti-cheat-view="excerpt">${cfg.excerptHtml}</div><div data-ti-cheat-view="full" class="u-hidden">${cfg.fullHtml}</div><button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>${escapeHtmlStr(expandLabel)}</span><span>▾</span></button>`
-    : cfg.fullHtml || '';
+    ? html`<div class="ide-note-excerpt-pill">${pillText}</div><div data-ti-cheat-view="excerpt">${trustedNoteHtml(cfg.excerptHtml)}</div><div data-ti-cheat-view="full" class="u-hidden">${trustedNoteHtml(cfg.fullHtml)}</div><button type="button" class="ide-note-expand-btn" data-ti-cheat-toggle-full="1"><span>${expandLabel}</span><span>▾</span></button>`
+    : trustedNoteHtml(cfg.fullHtml || '');
 
-  renderTrustedHtml(
+  renderHtml(
     panel,
-    `<div class="ti-cheat-float__header" title="Потяните, чтобы переместить окно">
+    html`<div class="ti-cheat-float__header" title="Потяните, чтобы переместить окно">
       <div class="ti-cheat-float__title-wrap">
-        <div class="ti-cheat-float__kicker">${escapeHtmlStr(cfg.kicker || 'Конспект')}</div>
-        <div class="ti-cheat-float__title">${escapeHtmlStr(cfg.title || '')}</div>
+        <div class="ti-cheat-float__kicker">${cfg.kicker || 'Конспект'}</div>
+        <div class="ti-cheat-float__title">${cfg.title || ''}</div>
       </div>
       <div class="ti-cheat-float__actions">
         <button type="button" class="ti-ide-icon-chip ${mem.pinned ? 'is-active' : ''}" data-ti-cheat-pin="1" title="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}" aria-label="${mem.pinned ? 'Открепить окно' : 'Закрепить поверх редактора'}" aria-pressed="${mem.pinned ? 'true' : 'false'}">
@@ -216,7 +216,7 @@ export function openFloatingTheoryModal(opts) {
         </button>
       </div>
     </div>
-    <div class="ti-cheat-float__body lesson-theory">${cfg.headerExtraHtml || ''}${bodyInitialHtml}</div>`
+    <div class="ti-cheat-float__body lesson-theory">${cfg.headerExtraHtml ? trustedNoteHtml(cfg.headerExtraHtml) : ''}${bodyInitialHtml}</div>`
   );
 
   backdrop.appendChild(panel);
@@ -236,11 +236,9 @@ export function openFloatingTheoryModal(opts) {
       if (exEl) exEl.style.display = expanded ? 'none' : '';
       if (fullEl) fullEl.style.display = expanded ? '' : 'none';
       if (pillEl) pillEl.style.display = expanded ? 'none' : '';
-      renderTrustedHtml(
+      renderHtml(
         toggleFullBtn,
-        expanded
-          ? `<span>${escapeHtmlStr(collapseLabel)}</span><span>▴</span>`
-          : `<span>${escapeHtmlStr(expandLabel)}</span><span>▾</span>`
+        expanded ? html`<span>${collapseLabel}</span><span>▴</span>` : html`<span>${expandLabel}</span><span>▾</span>`
       );
       if (expanded && cfg.focusStepSelector) {
         const el = panel.querySelector(cfg.focusStepSelector);
@@ -382,9 +380,9 @@ export function openIdeNoteModal(noteId, taskId) {
     .join('');
 
   const srsBoostBannerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);margin-bottom:12px;">
-      <span style="font-size:0.78rem;color:var(--ink-soft);">Закрепить теорию перед попыткой?</span>
-      <button type="button" class="btn btn-ghost" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${taskId || ''}" style="min-height:36px;padding:4px 10px;font-size:0.78rem;font-weight:700;">🃏 Поднять 3 карточки в SRS</button>
+    <div class="s-zmd-3">
+      <span class="s-zmd-2">Закрепить теорию перед попыткой?</span>
+      <button type="button" class="btn btn-ghost s-zmd-1" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${taskId || ''}">🃏 Поднять 3 карточки в SRS</button>
     </div>`;
 
   const validNoteRefs =

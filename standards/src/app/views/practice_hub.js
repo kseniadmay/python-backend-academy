@@ -1,6 +1,6 @@
 import { requestRender } from '../core/app_bus.js';
 import { ICONS } from '../core/constants.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { html, safeAttr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeDraft, getIdeSolvedMap } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
@@ -27,7 +27,7 @@ function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
     remaining: practiceReviewState.queue.length,
   });
   const solvedMap = getIdeSolvedMap();
-  return `
+  return html`
     <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide u-mw-1180 u-mx-auto u-w-full u-box">
       ${headerBarHTML}
       ${buildUnifiedZenIdeHTML({
@@ -62,20 +62,22 @@ function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
 
 function renderPracticeReviewEmpty(curDomain, stats) {
   const limitPill =
-    stats.dailyLimit > 0 ? `<span class="prac-review-pill">🎯 Лимит: <b>${stats.dailyLimit}/день</b></span>` : '';
+    stats.dailyLimit > 0 ? html`<span class="prac-review-pill">🎯 Лимит: <b>${stats.dailyLimit}/день</b></span>` : '';
   const allDomainAvailable = curDomain !== 'all' ? getPracticeSrsStats('all').availableToday : 0;
   const nextSrs = getNextSrsStream('practice');
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let primaryCtaHTML = '';
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let secondaryLinksHTML = '';
   if (allDomainAvailable > 0) {
-    primaryCtaHTML = `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta" data-prac-review-domain="all">Показать все модули (${allDomainAvailable})</button>`;
-    secondaryLinksHTML = `<a href="#/srs" class="srs-today-zen-link">К плану на день</a>`;
+    primaryCtaHTML = html`<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta" data-prac-review-domain="all">Показать все модули (${allDomainAvailable})</button>`;
+    secondaryLinksHTML = html`<a href="#/srs" class="srs-today-zen-link">К плану на день</a>`;
   } else if (nextSrs) {
-    primaryCtaHTML = `<a href="${nextSrs.href}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">${escapeHtmlStr(nextSrs.nextLabel)}</a>`;
-    secondaryLinksHTML = `<a href="#/srs" class="srs-today-zen-link">К плану на день</a><a href="#/practice" class="srs-today-zen-link">Новые задачи</a>`;
+    primaryCtaHTML = html`<a href="${nextSrs.href}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">${nextSrs.nextLabel}</a>`;
+    secondaryLinksHTML = html`<a href="#/srs" class="srs-today-zen-link">К плану на день</a><a href="#/practice" class="srs-today-zen-link">Новые задачи</a>`;
   } else {
-    primaryCtaHTML = `<a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">К плану на день</a>`;
-    secondaryLinksHTML = `<a href="#/practice" class="srs-today-zen-link">Перейти к новым задачам</a>`;
+    primaryCtaHTML = html`<a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta prac-review-cta">К плану на день</a>`;
+    secondaryLinksHTML = html`<a href="#/practice" class="srs-today-zen-link">Перейти к новым задачам</a>`;
   }
   const emptyTitle =
     allDomainAvailable > 0
@@ -94,7 +96,7 @@ function renderPracticeReviewEmpty(curDomain, stats) {
     total: (stats.reviewedToday || 0) + (stats.availableToday || 0),
     remaining: stats.availableToday || 0,
   });
-  return `
+  return html`
     <div class="prac-review-wrap">
       ${emptyHeaderHTML}
       <div class="prac-review-card">
@@ -102,8 +104,8 @@ function renderPracticeReviewEmpty(curDomain, stats) {
         <h2 class="prac-review-card-h2">${emptyTitle}</h2>
         <p class="prac-review-card-p">${emptyText}</p>
         <div class="prac-review-pills">
-          ${stats.reviewedToday > 0 ? `<span class="prac-review-pill">✓ Сделано сегодня: <b>${stats.reviewedToday}</b></span>` : `<span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>`}
-          ${stats.scheduledCount > 0 ? `<span class="prac-review-pill">📅 В расписании: <b>${stats.scheduledCount}</b></span>` : ''}
+          ${stats.reviewedToday > 0 ? html`<span class="prac-review-pill">✓ Сделано сегодня: <b>${stats.reviewedToday}</b></span>` : html`<span class="prac-review-pill">⚡ В очереди: <b>${stats.availableToday}</b></span>`}
+          ${stats.scheduledCount > 0 ? html`<span class="prac-review-pill">📅 В расписании: <b>${stats.scheduledCount}</b></span>` : ''}
           ${limitPill}
         </div>
         ${primaryCtaHTML}
@@ -130,7 +132,7 @@ export function viewPracticeReview() {
         });
     }
     const loadingHeaderHTML = buildSrsHeaderBarHTML('practice', 0, 0, { current: 0, total: 0, remaining: 0 });
-    return `
+    return html`
       <div class="prac-review-wrap">
         ${loadingHeaderHTML}
         <div class="prac-review-card">
@@ -188,13 +190,13 @@ function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
         )
       : 0;
   const socraticHints = buildSocraticHintsForTask(curTask);
-  const swiperHTML = `
-    <div style="display:inline-flex;gap:4px;align-items:center;" class="prac-inline-swiper">
-      <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="-1" ${filtered.length <= 1 ? 'disabled' : ''} title="Предыдущая задача">‹</button>
-      <span style="font-size:.75rem;font-weight:700;color:var(--ink-muted);">${filtered.length > 0 ? `${curFilteredIdx + 1}/${filtered.length}` : '0/0'}</span>
-      <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="1" ${filtered.length <= 1 ? 'disabled' : ''} title="Следующая задача">›</button>
+  const swiperHTML = html`
+    <div class="prac-inline-swiper s-prh-18">
+      <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="-1"${safeAttr('disabled', filtered.length <= 1)} title="Предыдущая задача">‹</button>
+      <span class="s-prh-17">${filtered.length > 0 ? `${curFilteredIdx + 1}/${filtered.length}` : '0/0'}</span>
+      <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="1"${safeAttr('disabled', filtered.length <= 1)} title="Следующая задача">›</button>
     </div>`;
-  const backBtnHTML = `<button type="button" class="btn btn-ghost" data-prac-back-catalog style="padding:4px 10px;font-size:0.76rem;margin-right:4px;" title="Вернуться к каталогу задач">← К каталогу</button>`;
+  const backBtnHTML = html`<button type="button" class="btn btn-ghost s-prh-16" data-prac-back-catalog title="Вернуться к каталогу задач">← К каталогу</button>`;
   const zenIdeHTML = buildUnifiedZenIdeHTML({
     task: curTask,
     editorId: 'prac-code-editor',
@@ -221,14 +223,14 @@ function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
     accSliceOpen: !!practiceHubState.accSliceOpen,
     accSocratesOpen: !!practiceHubState.accSocratesOpen,
   });
-  return `
-    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide practice-hub-ide-wrap" style="max-width:1180px;">
+  return html`
+    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide practice-hub-ide-wrap s-prh-15">
       <div class="u-row-between u-mb-12">
         <div class="u-row u-gap-10">
-          <button type="button" class="btn btn-ghost" data-prac-back-catalog style="padding:6px 12px;font-size:0.82rem;font-weight:700;">← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
-          <span style="font-size:0.82rem;color:var(--ink-muted);">Zen IDE тренажёр</span>
+          <button type="button" class="btn btn-ghost s-prh-14" data-prac-back-catalog>← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
+          <span class="s-prh-13">Zen IDE тренажёр</span>
         </div>
-        <a href="practice_ide.html" target="_blank" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Открыть полноэкранный тренажёр ↗</a>
+        <a href="practice_ide.html" target="_blank" class="btn btn-ghost s-prh-12">Открыть полноэкранный тренажёр ↗</a>
       </div>
       ${zenIdeHTML}
     </div>`;
@@ -250,37 +252,37 @@ function buildPracticeHubChipsBarHTML(pracEchFilterVal, tiers) {
   let statusLabel = 'Все статусы';
   if (practiceHubState.statusFilter === 'unsolved') statusLabel = '⏳ Не решено';
   else if (practiceHubState.statusFilter === 'solved') statusLabel = '✓ Решено';
-  return `
+  return html`
     <div class="prac-chips-bar prac-quick-chips">
       <label class="prac-chip-select-pill prac-chip prac-chip--echelon ${practiceHubState.echelonFilter !== 'all' ? 'is-active active' : ''}" title="Фильтр по эшелону собеседования">
         <select id="prac-echelon-filter" class="prac-chip-select">
-          <option value="all" ${pracEchFilterVal === 'all' ? 'selected' : ''}>🎯 Все 4 эшелона (${IDE_TASKS.length})</option>
-          ${orderedEchPrac.map((ech) => `<option value="${ech.id}" ${pracEchFilterVal === ech.id ? 'selected' : ''}>${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</option>`).join('')}
-          <option value="gaps" ${pracEchFilterVal === 'gaps' ? 'selected' : ''}>🎯 Пробелы диагностики</option>
+          <option value="all"${safeAttr('selected', pracEchFilterVal === 'all')}>🎯 Все 4 эшелона (${IDE_TASKS.length})</option>
+          ${orderedEchPrac.map((ech) => html`<option value="${ech.id}"${safeAttr('selected', pracEchFilterVal === ech.id)}>${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</option>`)}
+          <option value="gaps"${safeAttr('selected', pracEchFilterVal === 'gaps')}>🎯 Пробелы диагностики</option>
         </select>
         <span class="prac-chip-display">${echelonLabel} ▾</span>
       </label>
       <label class="prac-chip-select-pill prac-chip prac-chip--cat ${practiceHubState.catFilter !== 'all' ? 'is-active active' : ''}" title="Фильтр по стеку">
         <select id="prac-cat-filter" class="prac-chip-select">
-          <option value="all" ${practiceHubState.catFilter === 'all' ? 'selected' : ''}>🌐 Все модули (401)</option>
-          <option value="python" ${practiceHubState.catFilter === 'python' ? 'selected' : ''}>🐍 Python Core 1.1–1.9</option>
-          <option value="backend" ${practiceHubState.catFilter === 'backend' ? 'selected' : ''}>⚙️ Backend, SQL, FastAPI, Docker</option>
+          <option value="all"${safeAttr('selected', practiceHubState.catFilter === 'all')}>🌐 Все модули (401)</option>
+          <option value="python"${safeAttr('selected', practiceHubState.catFilter === 'python')}>🐍 Python Core 1.1–1.9</option>
+          <option value="backend"${safeAttr('selected', practiceHubState.catFilter === 'backend')}>⚙️ Backend, SQL, FastAPI, Docker</option>
         </select>
         <span class="prac-chip-display">${catLabel} ▾</span>
       </label>
       <label class="prac-chip-select-pill prac-chip prac-chip--tier ${practiceHubState.tierFilter !== 'all' ? 'is-active active' : ''}" title="Фильтр по уровню сложности">
         <select id="prac-tier-filter" class="prac-chip-select">
-          <option value="all" ${practiceHubState.tierFilter === 'all' ? 'selected' : ''}>Все уровни (🥚..👑)</option>
-          ${tiers.map((tr) => `<option value="${tr}" ${practiceHubState.tierFilter === tr ? 'selected' : ''}>${tr.replace('Уровень ', 'Ур. ')}</option>`).join('')}
+          <option value="all"${safeAttr('selected', practiceHubState.tierFilter === 'all')}>Все уровни (🥚..👑)</option>
+          ${tiers.map((tr) => html`<option value="${tr}"${safeAttr('selected', practiceHubState.tierFilter === tr)}>${tr.replace('Уровень ', 'Ур. ')}</option>`)}
         </select>
         <span class="prac-chip-display">${tierLabel} ▾</span>
       </label>
       <button type="button" class="prac-chip-btn prac-chip prac-search-toggle ${practiceHubState.searchOpen || practiceHubState.search ? 'is-active active' : ''}" data-toggle-prac-search title="Поиск задачи">🔍</button>
       <label class="prac-chip-select-pill prac-chip prac-chip--status ${practiceHubState.statusFilter !== 'all' ? 'is-active active' : ''}" title="Фильтр по статусу решения">
         <select id="prac-status-filter" class="prac-chip-select">
-          <option value="all" ${practiceHubState.statusFilter === 'all' ? 'selected' : ''}>Все статусы</option>
-          <option value="unsolved" ${practiceHubState.statusFilter === 'unsolved' ? 'selected' : ''}>⏳ Не решённые</option>
-          <option value="solved" ${practiceHubState.statusFilter === 'solved' ? 'selected' : ''}>✓ Решённые</option>
+          <option value="all"${safeAttr('selected', practiceHubState.statusFilter === 'all')}>Все статусы</option>
+          <option value="unsolved"${safeAttr('selected', practiceHubState.statusFilter === 'unsolved')}>⏳ Не решённые</option>
+          <option value="solved"${safeAttr('selected', practiceHubState.statusFilter === 'solved')}>✓ Решённые</option>
         </select>
         <span class="prac-chip-display">${statusLabel} ▾</span>
       </label>
@@ -361,46 +363,44 @@ export function viewPracticeHub() {
   const chipsBarHTML = buildPracticeHubChipsBarHTML(pracEchFilterVal, tiers);
   const searchBarHTML =
     practiceHubState.searchOpen || practiceHubState.search
-      ? `
+      ? html`
     <div class="prac-search-bar-row">
-      <input id="prac-search-input" type="text" class="code-editor prac-search-field" placeholder="Поиск по названию или #ID…" value="${escapeHtmlStr(practiceHubState.search)}">
-      ${practiceHubState.search ? `<button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:.78rem;" data-clear-prac-search>✕ Очистить</button>` : ''}
+      <input id="prac-search-input" type="text" class="code-editor prac-search-field" placeholder="Поиск по названию или #ID…" value="${practiceHubState.search}">
+      ${practiceHubState.search ? html`<button type="button" class="btn btn-ghost s-prh-11" data-clear-prac-search>✕ Очистить</button>` : ''}
     </div>`
       : '';
-  const catalogCardsHTML = filtered
-    .map((t) => {
-      const solved = solvedMap[t.id] === 'solved';
-      const ech = getTaskInterviewTier(t.id);
-      return `
+  const catalogCardsHTML = filtered.map((t) => {
+    const solved = solvedMap[t.id] === 'solved';
+    const ech = getTaskInterviewTier(t.id);
+    return html`
       <div class="panel prac-task-card c-prac-card ${solved ? 'is-solved' : ''}" data-open-prac-task="${t.id}">
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span class="badge" style="background:rgba(217,119,6,0.15);color:var(--amber);font-size:0.72rem;padding:2px 7px;border-radius:6px;font-weight:700;">${escapeHtmlStr(t.tier)}</span>
-            ${solved ? `<span class="state-tag state-tag--mastered" style="margin:0;font-size:0.72rem;display:inline-flex;align-items:center;gap:4px;">${ICONS.checkSm}<span>Решено</span></span>` : `<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
+          <div class="s-prh-10">
+            <span class="badge s-prh-9">${t.tier}</span>
+            ${solved ? html`<span class="state-tag state-tag--mastered s-prh-8">${ICONS.checkSm}<span>Решено</span></span>` : html`<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
           </div>
-          <div style="font-weight:700;font-size:0.92rem;color:var(--ink);line-height:1.35;">#${t.id} ${escapeHtmlStr(t.title)}</div>
-          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">${escapeHtmlStr(t.topic || '')}</div>
+          <div class="s-prh-7">#${t.id} ${t.title}</div>
+          <div class="s-prh-6">${t.topic || ''}</div>
         </div>
-        <div style="display:flex;justify-content:flex-end;align-items:center;font-size:0.75rem;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);">
-          <span style="color:var(--accent);font-weight:600;">Решать в Zen IDE ➔</span>
+        <div class="s-prh-5">
+          <span class="s-prh-4">Решать в Zen IDE ➔</span>
         </div>
       </div>
     `;
-    })
-    .join('');
-  return `
+  });
+  return html`
     <div class="container">
       <div class="prac-hero-header">
         <div>
           <div class="topic-badge">Интегрированный тренажёр с IDE · ${Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 404} задачи · 7 уровней (🥚 → 👑)</div>
           <h1>💻 Банк задач (${totalSolved} / ${IDE_TASKS.length} решено)</h1>
         </div>
-        <a href="practice_ide.html" target="_blank" class="btn btn-ghost" style="padding:8px 13px;font-size:.82rem;">Открыть полноэкранный IDE-тренажёр ↗</a>
+        <a href="practice_ide.html" target="_blank" class="btn btn-ghost s-prh-3">Открыть полноэкранный IDE-тренажёр ↗</a>
       </div>
       ${chipsBarHTML}
       ${searchBarHTML}
-      <div class="prac-catalog-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:14px;margin-top:16px;">
-        ${catalogCardsHTML || '<div class="panel" style="padding:32px;text-align:center;grid-column:1/-1;color:var(--ink-muted);">Задачи по заданным фильтрам не найдены.</div>'}
+      <div class="prac-catalog-grid s-prh-2">
+        ${catalogCardsHTML.length > 0 ? catalogCardsHTML : html`<div class="panel s-prh-1">Задачи по заданным фильтрам не найдены.</div>`}
       </div>
     </div>`;
 }

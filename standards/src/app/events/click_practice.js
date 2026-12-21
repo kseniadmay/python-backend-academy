@@ -1,6 +1,6 @@
 import { HR_NOTES, HR_PRACTICE_TASKS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
 import { mockInterviewState, pySkillViewState, state } from '../core/store.js';
@@ -327,7 +327,7 @@ export function handleHrNoteCompletionAndChunkClick(e) {
       newChunkEl.className = 'feed-chunk feed-chunk-new lesson-theory';
       newChunkEl.setAttribute('data-chunk-idx', String(nextChunkIdx));
       newChunkEl.style.overflow = 'visible';
-      renderTrustedHtml(newChunkEl, sectionChunks[nextChunkIdx] || '');
+      renderHtml(newChunkEl, trustedNoteHtml(sectionChunks[nextChunkIdx] || ''));
       feedEl.appendChild(newChunkEl);
 
       if (nextChunkIdx + 1 >= totalChunks) {

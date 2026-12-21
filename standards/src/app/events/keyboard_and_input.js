@@ -4,7 +4,7 @@
 import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { currentRoute } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { getIdeDraft, saveIdeDraft, saveState } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -311,9 +311,9 @@ function handleDocumentInput(e) {
     if (statsEl) {
       const wc = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
       const sec = Math.round((wc / 120) * 60);
-      renderTrustedHtml(
+      renderHtml(
         statsEl,
-        `<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`
+        html`<span>Слов: <b class="u-ink">${wc}</b></span> · <span>~<b class="u-ink">${sec}</b> сек</span>`
       );
     }
     return;
@@ -326,7 +326,7 @@ function handleDocumentInput(e) {
     const phraseEl = document.getElementById('hr-salary-phrase-text');
     if (phraseEl) phraseEl.textContent = getHrOfferSalaryPhrase(sal);
     const taxBox = document.getElementById('hr-tax-breakdown-box');
-    if (taxBox) renderTrustedHtml(taxBox, buildHrOfferTaxBreakdownHTML(sal));
+    if (taxBox) renderHtml(taxBox, buildHrOfferTaxBreakdownHTML(sal));
     return;
   }
   if (id === 'prac-search-input' || id === 'prac-docs-search-input') {

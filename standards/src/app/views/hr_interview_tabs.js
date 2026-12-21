@@ -61,19 +61,19 @@ export function renderHrQuestionsTabHTML() {
           </div>
           <h2 class="srs-note-step-title u-my-bar">${escapeHtmlStr(curQ.title)}</h2>
           <div class="note-canvas-body">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;">
+            <div class="s-hrt-63">
               <div class="hr-criteria-box">
-                <b style="color:var(--emerald);display:block;margin-bottom:4px;">Что ищет рекрутер</b>
+                <b class="s-hrt-62">Что ищет рекрутер</b>
                 ${escapeHtmlStr(curQ.whatHrWants)}
               </div>
               <div class="hr-redflag-box">
-                <b style="color:#fda4af;display:block;margin-bottom:4px;">Красные флаги</b>
+                <b class="s-hrt-61">Красные флаги</b>
                 ${escapeHtmlStr(curQ.redFlags)}
               </div>
             </div>
             <div class="u-mb-12">
-              <label style="font-size:0.80rem;font-weight:700;color:var(--ink-muted);display:block;margin-bottom:6px;">Ваш ответ своими словами (автосохранение):</label>
-              <textarea id="hr-q-editor" class="code-editor" data-q-id="${curQ.id}" style="width:100%;box-sizing:border-box;min-height:92px;font-family:var(--font-b);font-size:0.9rem;line-height:1.6;padding:12px;border-radius:14px;"
+              <label class="s-hrt-60">Ваш ответ своими словами (автосохранение):</label>
+              <textarea id="hr-q-editor" class="code-editor s-hrt-59" data-q-id="${curQ.id}"
                 placeholder="Напишите ключевые тезисы вашего ответа на этот вопрос...">${escapeHtmlStr(myDraft)}</textarea>
             </div>
             <div class="u-mb-12">
@@ -85,7 +85,7 @@ export function renderHrQuestionsTabHTML() {
               mockInterviewState.hrQShowIdeal
                 ? `
               <div class="hr-ideal-answer-box">
-                <b style="color:var(--emerald);display:block;margin-bottom:6px;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.04em;">✓ Эталонный ответ:</b>
+                <b class="s-hrt-58">✓ Эталонный ответ:</b>
                 ${escapeHtmlStr(curQ.ideal)}
               </div>
             `
@@ -129,28 +129,28 @@ export function renderHrPitchTabHTML() {
   };
 
   return `
-    <div class="mock-flat-split" style="grid-template-columns:280px minmax(0,1fr);">
-      <aside class="mock-split-rail mock-split-rail--keep-mobile" style="gap:10px;padding-right:16px;">
+    <div class="mock-flat-split s-hrt-57">
+      <aside class="mock-split-rail mock-split-rail--keep-mobile s-hrt-56">
         <div class="u-row-between u-gap-8">
           <div>
-            <div style="font-size:0.96rem;font-weight:800;color:var(--ink);">⏱ Elevator Pitch</div>
+            <div class="s-hrt-55">⏱ Elevator Pitch</div>
             <div class="u-fs-74 u-muted">Норматив: 90–120с</div>
           </div>
           <div class="u-inline-center-6">
-            <button type="button" class="btn btn-primary dominant-btn" data-star-pitch-toggle style="padding:6px 12px;font-size:0.78rem;font-weight:700;border-radius:10px;">
+            <button type="button" class="btn btn-primary dominant-btn s-hrt-54" data-star-pitch-toggle>
               ${mockInterviewState.pitchRunning ? '⏸ Пауза' : '▶ Старт'}
             </button>
-            <button type="button" class="btn btn-ghost" data-star-pitch-reset title="Сбросить таймер" style="padding:6px 9px;font-size:0.78rem;border:1px solid var(--line);border-radius:10px;">↺</button>
+            <button type="button" class="btn btn-ghost s-hrt-53" data-star-pitch-reset title="Сбросить таймер">↺</button>
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:center;padding:6px 0;">
-          <div style="position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;">
-            <svg width="104" height="104" viewBox="0 0 110 110" style="transform:rotate(-90deg);">
+        <div class="s-hrt-52">
+          <div class="s-hrt-51">
+            <svg width="104" height="104" viewBox="0 0 110 110" class="s-hrt-50">
               <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" />
               <circle id="star-pitch-ring" cx="55" cy="55" r="46" fill="none" stroke="${ringColor}" stroke-width="6"
                 stroke-dasharray="${ringCircum}" stroke-dashoffset="${ringOffset}" stroke-linecap="round"
-                style="transition:stroke-dashoffset 0.8s ease, stroke 0.3s ease;" />
+                class="s-hrt-49" />
             </svg>
             <div id="star-pitch-display" class="c-timer-display c-timer-display--pitch${ringColor === 'var(--danger)' ? ' c-timer-display--danger' : ringColor === '#f59e0b' ? ' c-timer-display--warn' : ''}">
               ${formatPomo(secLeft)}
@@ -158,17 +158,17 @@ export function renderHrPitchTabHTML() {
           </div>
         </div>
 
-        <div class="mock-glass-box" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;">
-          <span style="font-size:0.75rem;color:var(--ink-muted);">Форма речи:</span>
+        <div class="mock-glass-box s-hrt-48">
+          <span class="s-hrt-47">Форма речи:</span>
           <div class="u-flex u-gap-5">
             <button type="button" class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--sm" data-hr-pitch-persona="fem">👩 Она</button>
-            <button type="button" class="btn btn-ghost" data-hr-pitch-persona="masc" style="padding:3px 9px;font-size:0.74rem;border-radius:8px;border:1px solid var(--line);color:var(--ink-muted);">👨 Он</button>
+            <button type="button" class="btn btn-ghost s-hrt-46" data-hr-pitch-persona="masc">👨 Он</button>
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:0.72rem;font-weight:800;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Суфлёр 4 фаз</span>
+        <div class="s-hrt-45">
+          <div class="s-hrt-44">
+            <span class="s-hrt-43">Суфлёр 4 фаз</span>
             <button type="button" class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--xs" data-hr-filter-pitch="true">🗂️ Карточки ➔</button>
           </div>
           <div class="${getStepClass(1)}"><span class="step-time">00–20с</span> <b>Кто вы:</b> Python/FastAPI бэкенд</div>
@@ -178,32 +178,32 @@ export function renderHrPitchTabHTML() {
         </div>
       </aside>
 
-      <div class="mock-split-main" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="mock-split-main s-hrt-42">
+        <div class="s-hrt-41">
           <div>
-            <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:var(--ink);">📝 Черновик самопрезентации</h3>
+            <h3 class="s-hrt-40">📝 Черновик самопрезентации</h3>
             <div class="u-fs-76 u-muted">Автосохранение при наборе текста</div>
           </div>
-          <div id="hr-pitch-stats" style="font-size:0.80rem;color:var(--ink-muted);">
+          <div id="hr-pitch-stats" class="s-hrt-39">
             <span>Слов: <b class="u-ink">${wordCount}</b></span> · <span>~<b class="u-ink">${estSeconds}</b> сек</span>
           </div>
         </div>
 
-        <textarea id="hr-pitch-editor" class="code-editor" style="min-height:200px;resize:vertical;font-family:var(--font-b);font-size:0.9rem;line-height:1.62;padding:13px;border-radius:14px;"
+        <textarea id="hr-pitch-editor" class="code-editor s-hrt-38"
           placeholder="Напишите ваш рассказ: Кто вы ➔ Стек и проект ➔ Факты ➔ Почему эта вакансия...">${escapeHtmlStr(userText)}</textarea>
 
         <div class="mock-glass-box mock-glass-box--emerald">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:0.78rem;font-weight:800;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;">⭐ Эталонный питч</span>
+          <div class="s-hrt-37">
+            <span class="s-hrt-36">⭐ Эталонный питч</span>
             <button type="button" class="btn btn-ghost c-accent-outline-btn c-accent-outline-btn--sm" data-paste-pitch-template="true">Скопировать в блокнот 📋</button>
           </div>
-          <div style="font-size:0.84rem;line-height:1.58;color:var(--ink);">
+          <div class="s-hrt-35">
             ${escapeHtmlStr(getHrPitchTemplate(false)).replace(/\n\n/g, '<br><br>')}
           </div>
         </div>
 
-        <div class="mock-glass-box" style="font-size:0.80rem;">
-          <b style="color:var(--ink);display:block;margin-bottom:4px;">💡 Чек-лист перед звонком:</b>
+        <div class="mock-glass-box s-hrt-34">
+          <b class="s-hrt-33">💡 Чек-лист перед звонком:</b>
           <div>✓ Стек: Python 3.11+, FastAPI, PostgreSQL, SQLAlchemy, Docker, pytest, Git.</div>
           <div>✓ Реальный сервис и ваша личная роль в нём без пустых клише.</div>
         </div>
@@ -276,9 +276,9 @@ function renderHrTermsFinishedHTML(topControlsBar, currentStage) {
         </div>
         <h2 class="u-zen-title-lg">${currentStage ? 'Карточки этапа успешно отработаны' : 'Карточки закреплены в долговременной памяти'}</h2>
         <p class="u-zen-sub-muted-tall">Ключевые формулировки проработаны.</p>
-        <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:460px;margin:0 auto;">
+        <div class="s-hrt-32">
           ${primaryCta}
-          <button type="button" class="btn btn-ghost" data-hr-restart-cards="true" style="padding:9px 18px;border:1px solid var(--line);border-radius:12px;font-size:0.84rem;font-weight:600;">Повторить карточки ещё раз ↺</button>
+          <button type="button" class="btn btn-ghost s-hrt-31" data-hr-restart-cards="true">Повторить карточки ещё раз ↺</button>
         </div>
       </div>
     </div>`;
@@ -323,10 +323,10 @@ export function renderHrTermsTabHTML() {
   const topControlsBar = buildHrTermsControlsBarHTML(allCards, weakCards, filter, knownCount, pct);
 
   if (filter === 'weak' && weakCards.length === 0) {
-    return `<div class="hr-terms-wrapper">${topControlsBar}<div class="card srs-empty-glow-card u-zen-empty-lg"><div class="u-zen-emoji">✨</div><h3 style="margin:0 0 8px 0;font-size:1.28rem;font-weight:800;color:var(--emerald);">В «Зоне риска» пусто!</h3><p class="u-zen-sub-soft">Все разобранные карточки закреплены в памяти. Нажмите «Все», чтобы повторить колоду целиком.</p><button type="button" class="btn btn-primary dominant-btn u-btn-primary-lg" data-hr-filter="all">Показать все карточки (${allCards.length})</button></div></div>`;
+    return `<div class="hr-terms-wrapper">${topControlsBar}<div class="card srs-empty-glow-card u-zen-empty-lg"><div class="u-zen-emoji">✨</div><h3 class="s-hrt-30">В «Зоне риска» пусто!</h3><p class="u-zen-sub-soft">Все разобранные карточки закреплены в памяти. Нажмите «Все», чтобы повторить колоду целиком.</p><button type="button" class="btn btn-primary dominant-btn u-btn-primary-lg" data-hr-filter="all">Показать все карточки (${allCards.length})</button></div></div>`;
   }
   if (filteredCards.length === 0) {
-    return `<div class="hr-terms-wrapper">${topControlsBar}<div class="card srs-empty-glow-card u-zen-empty-lg"><div class="u-zen-emoji">🧭</div><h3 style="margin:0 0 8px 0;font-size:1.24rem;font-weight:800;color:var(--ink);">Все карточки здесь уже знакомы по Пути</h3><p class="u-zen-sub-soft">Отключите фильтр, чтобы прогнать устные формулировки даже по знакомым темам.</p><button type="button" class="btn btn-primary dominant-btn u-btn-primary-lg" data-hr-toggle-hide-path="true">Показать все карточки</button></div></div>`;
+    return `<div class="hr-terms-wrapper">${topControlsBar}<div class="card srs-empty-glow-card u-zen-empty-lg"><div class="u-zen-emoji">🧭</div><h3 class="s-hrt-29">Все карточки здесь уже знакомы по Пути</h3><p class="u-zen-sub-soft">Отключите фильтр, чтобы прогнать устные формулировки даже по знакомым темам.</p><button type="button" class="btn btn-primary dominant-btn u-btn-primary-lg" data-hr-toggle-hide-path="true">Показать все карточки</button></div></div>`;
   }
   if (mockInterviewState.hrTermFinished) return renderHrTermsFinishedHTML(topControlsBar, currentStage);
 
@@ -350,7 +350,7 @@ export function renderHrTermsTabHTML() {
 
   const formattedQ = formatCardQuestionHTML(card.q);
   const thesesHTML = showTheses
-    ? `<div class="hr-theses-card" style="margin-top:4px;padding:12px 15px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);text-align:left;animation:fadeIn 0.24s cubic-bezier(0.16,1,0.3,1);"><div style="font-size:0.72rem;font-weight:800;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">4 опорных тезиса для ответа:</div><div style="display:flex;flex-direction:column;gap:5px;">${(card.keywords || []).map((kw) => `<div class="hr-theses-item" style="font-size:0.85rem;line-height:1.48;color:var(--ink-soft);display:flex;align-items:flex-start;gap:8px;"><span class="hr-theses-bullet u-emerald u-fw-700">•</span><span>${formatRichInlineText(kw)}</span></div>`).join('')}</div></div>`
+    ? `<div class="hr-theses-card s-hrt-28"><div class="s-hrt-27">4 опорных тезиса для ответа:</div><div class="s-hrt-26">${(card.keywords || []).map((kw) => `<div class="hr-theses-item s-hrt-25"><span class="hr-theses-bullet u-emerald u-fw-700">•</span><span>${formatRichInlineText(kw)}</span></div>`).join('')}</div></div>`
     : '';
 
   return `
@@ -361,7 +361,7 @@ export function renderHrTermsTabHTML() {
             <div class="card-face card-front fc-card-front">
               <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group u-flex-1-min0-8">
-                  <span class="srs-card-status-badge" style="display:inline-flex;align-items:center;padding:0 10px;height:24px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:0.72rem;font-weight:700;color:var(--ink-soft);white-space:nowrap;">${escapeHtmlStr(card.catLabel)}</span>
+                  <span class="srs-card-status-badge s-hrt-24">${escapeHtmlStr(card.catLabel)}</span>
                   ${cardStatusBadge}${pathKnownBadge}
                 </div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
@@ -403,7 +403,7 @@ export function renderHrTermsTabHTML() {
             <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent" data-hr-rate="3" data-card-id="${card.id}"><span class="srs-btn-title">Хорошо</span><span class="kbd-badge hide-on-mobile u-micro-dim">2</span></button>
           </div>
         </footer>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+        <div class="s-hrt-23">
           <button type="button" class="btn btn-ghost u-btn-pill-md" data-hr-prev="true" ${curIdx === 0 ? 'disabled' : ''}>← Предыдущая</button>
           <div class="hide-on-mobile u-fs-76 u-muted">Горячие клавиши: <b>Пробел</b> — оборот · <b>1–2</b> — оценка · <b>H</b> — тезисы</div>
           <button type="button" class="btn btn-ghost u-btn-pill-md" data-hr-next="true" ${curIdx === filteredCards.length - 1 ? 'disabled' : ''}>Следующая →</button>
@@ -430,9 +430,9 @@ export function renderHrOfferTabHTML() {
   const uncomfortableHTML = HR_UNCOMFORTABLE_QUESTIONS.map(
     (uq) => `
     <div class="mock-glass-box u-mb-10">
-      <h4 style="margin:0 0 6px 0;font-size:0.95rem;font-weight:700;color:#fbbf24;">${escapeHtmlStr(uq.q)}</h4>
-      <div style="font-size:0.80rem;color:#fda4af;margin-bottom:5px;"><b>Ловушка:</b> ${escapeHtmlStr(uq.trap)}</div>
-      <div style="font-size:0.80rem;color:var(--emerald);margin-bottom:8px;"><b>Формула:</b> ${escapeHtmlStr(uq.formula)}</div>
+      <h4 class="s-hrt-22">${escapeHtmlStr(uq.q)}</h4>
+      <div class="s-hrt-21"><b>Ловушка:</b> ${escapeHtmlStr(uq.trap)}</div>
+      <div class="s-hrt-20"><b>Формула:</b> ${escapeHtmlStr(uq.formula)}</div>
       <div class="mock-glass-box mock-glass-box--emerald u-input-box">
         ${escapeHtmlStr(uq.answer)}
       </div>
@@ -442,23 +442,23 @@ export function renderHrOfferTabHTML() {
 
   const companyQuestionsHTML = HR_QUESTIONS_TO_COMPANY.map(
     (qc) => `
-    <div class="mock-glass-box" style="margin-bottom:8px;padding:11px 14px;">
-      <div style="font-family:var(--font-m);font-size:0.72rem;font-weight:800;color:var(--emerald);text-transform:uppercase;margin-bottom:3px;letter-spacing:0.04em;">${escapeHtmlStr(qc.title)}</div>
-      <div style="font-size:0.88rem;font-weight:700;color:var(--ink);margin-bottom:4px;">${escapeHtmlStr(qc.q)}</div>
-      <div style="font-size:0.80rem;color:var(--ink-muted);line-height:1.45;"><i>Зачем задавать:</i> ${escapeHtmlStr(qc.why)}</div>
+    <div class="mock-glass-box s-hrt-19">
+      <div class="s-hrt-18">${escapeHtmlStr(qc.title)}</div>
+      <div class="s-hrt-17">${escapeHtmlStr(qc.q)}</div>
+      <div class="s-hrt-16"><i>Зачем задавать:</i> ${escapeHtmlStr(qc.why)}</div>
     </div>
   `
   ).join('');
 
   return `
-    <div class="mock-flat-split" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;">
-      <div class="mock-split-pane-sep" style="display:flex;flex-direction:column;gap:16px;">
+    <div class="mock-flat-split s-hrt-15">
+      <div class="mock-split-pane-sep s-hrt-14">
         <div class="mock-glass-box mock-glass-box--amber">
           <div class="u-row u-gap-8 u-mb-8">
-            <span style="font-size:1.1rem;">📑</span>
-            <h3 style="margin:0;font-size:1.02rem;font-weight:800;color:#fbbf24;">${escapeHtmlStr(offerTitle)}</h3>
+            <span class="s-hrt-13">📑</span>
+            <h3 class="s-hrt-12">${escapeHtmlStr(offerTitle)}</h3>
           </div>
-          <div style="font-size:0.84rem;line-height:1.55;color:var(--ink-soft);margin-bottom:10px;">
+          <div class="s-hrt-11">
             ${escapeHtmlStr(offerDesc)}
           </div>
           <div class="mock-glass-box mock-glass-box--emerald u-input-box">
@@ -468,17 +468,17 @@ export function renderHrOfferTabHTML() {
         </div>
 
         <div>
-          <h3 style="margin:0 0 10px 0;font-size:1.10rem;font-weight:800;color:var(--ink);">💰 Конструктор вилки</h3>
-          <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+          <h3 class="s-hrt-10">💰 Конструктор вилки</h3>
+          <div class="s-hrt-9">
             <button type="button" class="mock-subtab-btn ${lvl === 'junior' ? 'active' : ''}" data-hr-lvl="junior">${escapeHtmlStr(lvlLabels.junior || 'Junior')}</button>
             <button type="button" class="mock-subtab-btn ${lvl === 'junior_plus' ? 'active' : ''}" data-hr-lvl="junior_plus">${escapeHtmlStr(lvlLabels.junior_plus || 'Junior+')}</button>
             <button type="button" class="mock-subtab-btn ${lvl === 'middle' ? 'active' : ''}" data-hr-lvl="middle">${escapeHtmlStr(lvlLabels.middle || 'Middle-')}</button>
           </div>
 
           <div class="u-mb-12">
-            <label style="font-size:0.80rem;font-weight:700;color:var(--ink-muted);display:block;margin-bottom:5px;">Сумма «на руки» (руб.):</label>
+            <label class="s-hrt-8">Сумма «на руки» (руб.):</label>
             <input type="number" id="hr-salary-input" value="${salary}" step="5000" min="35000" max="300000"
-              style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:12px;padding:9px 13px;color:var(--ink);font-size:1.05rem;font-weight:700;">
+              class="s-hrt-7">
           </div>
 
           <div id="hr-tax-breakdown-box" class="mock-glass-box u-mb-12">
@@ -486,22 +486,22 @@ export function renderHrOfferTabHTML() {
           </div>
 
           <div class="mock-glass-box mock-glass-box--emerald u-mb-10">
-            <div style="font-family:var(--font-m);font-size:0.72rem;font-weight:800;color:var(--emerald);text-transform:uppercase;margin-bottom:4px;letter-spacing:0.04em;">Готовая фраза для HR:</div>
-            <div id="hr-salary-phrase-text" style="font-size:0.88rem;line-height:1.55;color:var(--ink);">${escapeHtmlStr(phraseText)}</div>
+            <div class="s-hrt-6">Готовая фраза для HR:</div>
+            <div id="hr-salary-phrase-text" class="s-hrt-5">${escapeHtmlStr(phraseText)}</div>
           </div>
 
-          <button type="button" class="btn btn-primary dominant-btn" data-copy-salary-phrase style="width:100%;padding:10px;font-weight:700;border-radius:12px;">📋 Скопировать фразу</button>
+          <button type="button" class="btn btn-primary dominant-btn s-hrt-4" data-copy-salary-phrase>📋 Скопировать фразу</button>
         </div>
 
         <div class="mock-flat-section">
-          <h3 style="margin:0 0 8px 0;font-size:1.05rem;font-weight:800;color:var(--ink);">🙋 Топ-5 вопросов к компании</h3>
+          <h3 class="s-hrt-3">🙋 Топ-5 вопросов к компании</h3>
           ${companyQuestionsHTML}
         </div>
       </div>
 
       <div class="mock-split-main">
-        <h3 style="margin:0 0 4px 0;font-size:1.10rem;font-weight:800;color:var(--ink);">🛡️ 4 неудобных вопроса HR</h3>
-        <div style="font-size:0.80rem;color:var(--ink-muted);margin-bottom:12px;">Разбор ловушек и дипломатичные формулировки</div>
+        <h3 class="s-hrt-2">🛡️ 4 неудобных вопроса HR</h3>
+        <div class="s-hrt-1">Разбор ловушек и дипломатичные формулировки</div>
         ${uncomfortableHTML}
       </div>
     </div>

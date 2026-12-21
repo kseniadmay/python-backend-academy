@@ -14,6 +14,7 @@ import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
 import { getTechInterviewStats } from '../domain/tech_interview_sync.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
 import { getThermodynamicProgressStyle } from '../ui/beads_and_srs_ui.js';
+import { uiProgressFill } from '../ui/primitives.js';
 import { buildTechInterviewBentoHubHTML } from './tech_interview_view.js';
 
 export function renderScreeningBannerHTML() {
@@ -34,16 +35,16 @@ export function renderScreeningBannerHTML() {
 
   return `
     <div class="sprint-war-room-banner u-mb-16">
-      <div class="swr-content" style="position:relative;z-index:2;">
+      <div class="swr-content s-tpv-14">
         <div class="swr-badge">
           <span class="swr-pulse-dot"></span>
           <span>${escapeHtmlStr(badgeTitle)} · ДО ИНТЕРВЬЮ: ${timeLabel}</span>
         </div>
-        <h2 class="swr-title" style="margin:4px 0 6px 0;font-size:1.25rem;font-weight:800;color:var(--ink);">${escapeHtmlStr(ev.title)} (${escapeHtmlStr(ev.company)})</h2>
-        <p class="swr-desc" style="margin:0;font-size:0.86rem;color:var(--ink-soft);">${escapeHtmlStr(bannerDesc)}</p>
+        <h2 class="swr-title s-tpv-13">${escapeHtmlStr(ev.title)} (${escapeHtmlStr(ev.company)})</h2>
+        <p class="swr-desc s-tpv-12">${escapeHtmlStr(bannerDesc)}</p>
       </div>
-      <div class="swr-actions" style="position:relative;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-primary dominant-btn" data-open-hr-sprint="true" style="padding:9px 18px;font-weight:700;">${escapeHtmlStr(bannerCta)}</button>
+      <div class="swr-actions s-tpv-11">
+        <button class="btn btn-primary dominant-btn s-tpv-10" data-open-hr-sprint="true">${escapeHtmlStr(bannerCta)}</button>
       </div>
     </div>
   `;
@@ -102,8 +103,8 @@ export function buildSpectralProgressBarHTML(pct, ariaLabel) {
   const label = escapeHtmlStr(ariaLabel || 'Прогресс маршрута');
   return `
     <div class="ti-spectral-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${safePct}" title="${label}: ${safePct}%">
-      ${safePct > 0 ? `<div class="ti-spectral-glow" style="width:${safePct}%;"></div>` : ''}
-      <div class="ti-spectral-fill" style="width:${safePct}%;"></div>
+      ${safePct > 0 ? `${uiProgressFill('ti-spectral-glow', safePct)}` : ''}
+      ${uiProgressFill('ti-spectral-fill', safePct)}
     </div>
   `;
 }
@@ -223,7 +224,7 @@ export function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute) {
           <button type="button" class="mock-context-company" data-toggle-inline-event-editor="true" title="Настроить целевое событие и дедлайн">
             <span>${escapeHtmlStr(companyShort)}</span>
             ${isUpcoming ? `<span class="mock-target-time">~${timeLabel}</span>` : ''}
-            <span class="hide-on-mobile" style="opacity:0.5;">✎</span>
+            <span class="hide-on-mobile s-tpv-9">✎</span>
           </button>
           <span class="mock-context-dot" aria-hidden="true">·</span>
           <span class="mock-context-pct" title="${escapeHtmlStr(thermo.title)}">${pctDisplay}</span>
@@ -256,12 +257,12 @@ export function buildMockEventEditorHTML() {
   if (!mockInterviewState.showEventEditor) return '';
   const ev = getActiveScheduledEvent();
   return `
-    <div class="mock-glass-box" style="margin-bottom:16px;animation:fadeIn 0.2s ease;">
+    <div class="mock-glass-box s-tpv-8">
       <div class="u-row-between u-mb-12">
-        <span style="font-size:0.78rem;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:0.04em;">Целевое событие и дедлайн</span>
-        <button type="button" class="btn btn-ghost" data-toggle-inline-event-editor="true" style="padding:2px 8px;font-size:0.8rem;">✕ Свернуть</button>
+        <span class="s-tpv-7">Целевое событие и дедлайн</span>
+        <button type="button" class="btn btn-ghost s-tpv-6" data-toggle-inline-event-editor="true">✕ Свернуть</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
+      <div class="s-tpv-5">
         <div>
           <label class="u-field-label">Компания:</label>
           <input type="text" id="hr-inline-company" value="${escapeHtmlStr(ev ? ev.company : 'Целевая компания')}" class="code-editor u-field-input">
@@ -283,16 +284,16 @@ export function buildMockEventEditorHTML() {
         </div>
       </div>
       <div class="u-row-between u-wrap u-gap-10">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div class="s-tpv-4">
           <span class="u-fs-74 u-muted">Пресет:</span>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="24">+24ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="48">+48ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="72">+72ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="168">+7 дней</button>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-ghost" data-toggle-inline-event-editor="true" style="padding:6px 14px;font-size:0.82rem;">Отмена</button>
-          <button type="button" class="btn btn-primary dominant-btn" data-save-inline-event="true" style="padding:6px 18px;font-size:0.82rem;font-weight:700;">Сохранить</button>
+        <div class="s-tpv-3">
+          <button type="button" class="btn btn-ghost s-tpv-2" data-toggle-inline-event-editor="true">Отмена</button>
+          <button type="button" class="btn btn-primary dominant-btn s-tpv-1" data-save-inline-event="true">Сохранить</button>
         </div>
       </div>
     </div>
@@ -382,7 +383,7 @@ export function buildRouteChaptersHTML(chapters) {
 
       const chPctNum = ch.isDone ? 100 : Math.max(0, Math.min(100, Number(ch.pct) || 0));
       const statLabel = chPctNum > 0 ? `${chPctNum}%` : '';
-      const edgeBarHTML = `<div class="route-stage-card__edge-bar" aria-hidden="true">${chPctNum > 0 ? `<div class="route-stage-card__edge-fill" style="width:${chPctNum}%;"></div>` : ''}</div>`;
+      const edgeBarHTML = `<div class="route-stage-card__edge-bar" aria-hidden="true">${chPctNum > 0 ? `${uiProgressFill('route-stage-card__edge-fill', chPctNum)}` : ''}</div>`;
       const subText = ch.subtitle || ch.goal || '';
       const eyebrowText = ch.eyebrowLabel || `Этап ${String(ch.stepNum)}`;
 

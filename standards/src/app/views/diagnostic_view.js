@@ -1,14 +1,16 @@
 import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
+import { html, safeAttr, trustedCodeHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { diagState, set_diagState, state } from '../core/store.js';
 import { applyDiagnosticCalibration, diagCategories } from '../domain/diagnostic.js';
 import { isMastered } from '../domain/echelons.js';
 import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
+import { uiProgressFill } from '../ui/primitives.js';
 
 export function diagOfferHTML() {
-  return `
+  return html`
     <div class="container">
       <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
       <div class="topic-badge">Диагностика · развилка</div>
@@ -23,7 +25,7 @@ export function diagOfferHTML() {
 
 export function diagIntroHTML() {
   ensureExtendedState();
-  return `
+  return html`
     <div class="container">
       <div class="diag-header-row">
         <a href="#/" class="back-link">${ICONS.chevronLeft} К результатам</a>
@@ -31,13 +33,13 @@ export function diagIntroHTML() {
       </div>
       <h1 class="u-mb-10">Калибровка приоритетов перед стартом</h1>
       <p>${CORE_QUESTIONS.length} вопросов по ключевым темам <b>⚡ Техскрининга</b> — Python Core, словари/хеширование, типизация/GIL, Git, базовый SQL/JOIN, HTTP/REST и Big-O. Это не экзамен, а умная калибровка твоего маршрута:</p>
-      <ul style="margin:8px 0 16px 20px;line-height:1.55;">
+      <ul class="s-dgn-11">
         <li>За каждый верный блок связанные навыки автоматически получают <b>50 MP (Знакомство)</b> — ты не тратишь время на очевидное;</li>
         <li>Вопросы с ошибками формируют <b>Очередь приоритета №1 («Пробелы скрининга»)</b> на Дашборде и в модулях;</li>
         <li>В конце по желанию можно открыть продвинутый блок (${ADVANCED_QUESTIONS.length} вопросов по ООП и алгоритмам).</li>
       </ul>
-      <div class="panel" style="margin-bottom:18px;padding:14px 16px;">
-        <div style="font-weight:700;margin-bottom:6px;">4 волны готовности к рынку:</div>
+      <div class="panel s-dgn-10">
+        <div class="s-dgn-9">4 волны готовности к рынку:</div>
         <p class="meta u-m0">Программа ведёт последовательно через 4 эшелона: <b>🌱 Старт</b> (первый сервис и отклики) → <b>⚡ Junior</b> (боевой стек и оффер) → <b>🚀 Junior+</b> (продакшен и глубина) → <b>🏛️ Middle и BigTech</b> (System Design, графы/DP и второй стек).</p>
       </div>
       <div class="u-flex u-gap-10 u-wrap u-mt-18">
@@ -75,59 +77,57 @@ export function diagQuestionHTML(pool, label) {
   const hasSelection = chosen !== undefined && chosen !== null;
   const isRevealed = !!ds.revealed;
   const isCorrect = chosen === q.correct;
-  const optsHTML = q.options
-    .map(function (opt, i) {
-      let cls = 'quiz-opt';
-      if (isRevealed) {
-        if (i === q.correct) cls += ' quiz-opt--correct';
-        else if (i === chosen) cls += ' quiz-opt--wrong';
-      } else if (i === chosen) {
-        cls += ' quiz-opt--selected';
-      }
-      return `<button class="${cls}" data-diag-answer="${i}" ${isRevealed ? 'disabled' : ''}><b>${String.fromCharCode(65 + i)}.</b> ${formatRichInlineText(opt)}</button>`;
-    })
-    .join('');
+  const optsHTML = q.options.map(function (opt, i) {
+    let cls = 'quiz-opt';
+    if (isRevealed) {
+      if (i === q.correct) cls += ' quiz-opt--correct';
+      else if (i === chosen) cls += ' quiz-opt--wrong';
+    } else if (i === chosen) {
+      cls += ' quiz-opt--selected';
+    }
+    return html`<button class="${cls}" data-diag-answer="${i}"${safeAttr('disabled', isRevealed)}><b>${String.fromCharCode(65 + i)}.</b> ${trustedCodeHtml(formatRichInlineText(opt))}</button>`;
+  });
   const idkSelected = chosen === -1;
-  const idkBtnHTML = `<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''}" style="margin-top:4px;border-style:dashed;opacity:.92;" data-diag-answer="-1" ${isRevealed ? 'disabled' : ''}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
+  const idkBtnHTML = html`<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''} s-dgn-8" data-diag-answer="-1"${safeAttr('disabled', isRevealed)}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
   const prevBtnHTML =
-    ds.idx > 0 ? `<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : `<span></span>`;
+    ds.idx > 0 ? html`<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : html`<span></span>`;
   const actionRowHTML = hasSelection
-    ? `<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
+    ? html`<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
         ${prevBtnHTML}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
-          ${!isRevealed ? `<button class="btn btn-clay" data-diag-confirm>✓ Проверить ответ</button>` : ''}
+        <div class="s-dgn-7">
+          ${!isRevealed ? html`<button class="btn btn-clay" data-diag-confirm>✓ Проверить ответ</button>` : ''}
           <button class="btn btn-primary" data-diag-next>${ds.idx + 1 < pool.length ? 'Следующий вопрос' : 'Завершить блок'} ${ICONS.arrowRight}</button>
         </div>
       </div>`
-    : `<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
+    : html`<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
         ${prevBtnHTML}
         <span class="meta">Выбери вариант ответа (можно изменить выбор до перехода дальше)</span>
       </div>`;
   const bottomSheetHTML = isRevealed
-    ? `
+    ? html`
     <div class="academy-bottom-sheet ${isCorrect ? 'academy-bottom-sheet--correct' : 'academy-bottom-sheet--wrong'}">
       <div class="bs-title-row">
         <span>${isCorrect ? '✓ Правильно! (Ответ уровня Senior)' : chosen === -1 ? '🤷 Честный выбор — тема добавлена в маршрут' : '✕ Не совсем.'}</span>
         <span class="bs-badge">${isCorrect ? '✓ Верно' : 'Диагностика'}</span>
       </div>
-      <div class="bs-explain-text">${formatRichInlineText(q.explain)}</div>
-      <div style="display:flex;gap:10px;align-items:center;width:100%;">
-        ${ds.idx > 0 ? `<button class="btn btn-ghost" style="padding:12px 16px;color:var(--ink-soft);" data-diag-prev>← Назад</button>` : ''}
+      <div class="bs-explain-text">${trustedCodeHtml(formatRichInlineText(q.explain))}</div>
+      <div class="s-dgn-6">
+        ${ds.idx > 0 ? html`<button class="btn btn-ghost s-dgn-5" data-diag-prev>← Назад</button>` : ''}
         <button class="${isCorrect ? 'btn-action-emerald' : 'btn-action-ruby'} btn-sprint-cta u-flex-1" data-diag-next>
           ${ds.idx + 1 < pool.length ? 'Следующий вопрос ➔' : 'Завершить блок ➔'}
         </button>
       </div>
     </div>`
     : '';
-  return `
+  return html`
     <div class="container ${isRevealed ? 'u-pb-200' : 'u-pb-32'}">
       <div class="diag-header-row">
         <a href="#/" class="back-link">${ICONS.chevronLeft} К результатам</a>
         <div class="topic-badge">${label} · вопрос ${ds.idx + 1} из ${pool.length}</div>
       </div>
-      <div class="progress-bar"><div class="progress-bar__fill" style="width:${pct}%"></div></div>
+      <div class="progress-bar">${uiProgressFill('progress-bar__fill', pct)}</div>
       <div class="panel">
-        <div class="quiz-question-prompt">${formatQuizQuestionPromptHTML(q.text)}</div>
+        <div class="quiz-question-prompt">${trustedCodeHtml(formatQuizQuestionPromptHTML(q.text))}</div>
         <div>${optsHTML}${idkBtnHTML}</div>
         ${!isRevealed ? actionRowHTML : ''}
       </div>
@@ -144,40 +144,38 @@ export function diagResultsHTML() {
   const totalQ = cats.reduce(function (a, c) {
     return a + c.total;
   }, 0);
-  const catsHTML = cats
-    .map(function (c) {
-      const pctCat = c.total > 0 ? Math.round((c.score / c.total) * 100) : 0;
-      let action;
-      if (c.perfect && isMastered(c.id))
-        action = `<p class="meta u-moss-deep">${ICONS.check} Подтверждено (100% без ошибок)</p>`;
-      else if (c.perfect)
-        action = `<p class="meta u-moss-deep">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
-      else if (c.score === 0)
-        action = `<p class="meta" style="color:var(--Danger);">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
-      else if (c.optional)
-        action = `<p class="meta">Частичное знакомство (${pctCat}%) — тема включена в программу с разбором пробелов.</p>`;
-      else
-        action = `<p class="meta">Есть пробелы (${c.score}/${c.total}) — добавлено в персональный маршрут Эшелона 1.</p>`;
-      return `<div class="panel u-mb-0"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно (${pctCat}%)</p>${action}</div>`;
-    })
-    .join('');
+  const catsHTML = cats.map(function (c) {
+    const pctCat = c.total > 0 ? Math.round((c.score / c.total) * 100) : 0;
+    let action;
+    if (c.perfect && isMastered(c.id))
+      action = html`<p class="meta u-moss-deep">${ICONS.check} Подтверждено (100% без ошибок)</p>`;
+    else if (c.perfect)
+      action = html`<p class="meta u-moss-deep">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
+    else if (c.score === 0)
+      action = html`<p class="meta s-dgn-4">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
+    else if (c.optional)
+      action = html`<p class="meta">Частичное знакомство (${pctCat}%) — тема включена в программу с разбором пробелов.</p>`;
+    else
+      action = html`<p class="meta">Есть пробелы (${c.score}/${c.total}) — добавлено в персональный маршрут Эшелона 1.</p>`;
+    return html`<div class="panel u-mb-0"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно (${pctCat}%)</p>${action}</div>`;
+  });
   const gapButtons = (cal.gaps || [])
     .slice(0, 8)
     .map((sid) => {
       const sk = PY_SKILLS_BY_ID[sid];
       if (!sk) return '';
-      return `<button class="btn btn-clay" style="padding:6px 11px;font-size:.8rem;" data-py-open-skill="${sid}">🚨 ${sid.replace('s-', '')} · ${sk.title}</button>`;
+      return html`<button class="btn btn-clay s-dgn-3" data-py-open-skill="${sid}">🚨 ${sid.replace('s-', '')} · ${sk.title}</button>`;
     })
-    .join('');
-  const calibratedNotice = `
-    <div class="panel" style="margin-top:18px;border-left:4px solid var(--moss);">
+    .filter(Boolean);
+  const calibratedNotice = html`
+    <div class="panel s-dgn-2">
       <div class="topic-badge">Калибровка Матрицы Мастерства выполнена</div>
       <h3 class="u-mb-6">Зачтено базовое знакомство (50 MP): ${cal.passedSkills.length} · Пробелов в Очереди №1: ${cal.gaps.length}</h3>
       <p class="meta u-mb-10">${cal.gaps.length > 0 ? 'Темы с ошибками или ответом «Не знаю» НЕ зачтены и поставлены в приоритет №1:' : 'Все проверенные навыки скрининга получили базовые 50 MP! Для полного мастерства (100 MP) нужно пройти практику кода и тесты.'}</p>
-      ${gapButtons ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${gapButtons}</div>` : ''}
+      ${gapButtons.length > 0 ? html`<div class="s-dgn-1">${gapButtons}</div>` : ''}
       <button class="btn-quick-start" data-quick-microstep="">⚡ Начать закрывать пробелы по шагам</button>
     </div>`;
-  return `
+  return html`
     <div class="container">
       <div class="diag-header-row">
         <a href="#/" class="back-link">${ICONS.chevronLeft} К результатам</a>

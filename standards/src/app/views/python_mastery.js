@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { html } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap } from '../core/persistence.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import {
@@ -33,9 +33,10 @@ import {
   getUnitEchelonId,
 } from '../domain/tracks_echelon_meta.js';
 import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
+import { uiProgressFill } from '../ui/primitives.js';
 
 function renderMpProgressBarHTML(pct, extraCls = '') {
-  return `<div class="mp-progress-track${extraCls ? ' ' + extraCls : ''}"><div class="mp-progress-fill" style="width:${pct}%;"></div></div>`;
+  return html`<div class="mp-progress-track${extraCls ? ' ' + extraCls : ''}">${uiProgressFill('mp-progress-fill', pct)}</div>`;
 }
 
 export function buildPriorityRoadmapWidgetHTML(opts) {
@@ -52,51 +53,49 @@ export function buildPriorityRoadmapWidgetHTML(opts) {
     openGaps.length > 0
       ? PY_SKILLS_BY_ID[openGaps[0]]
       : getFirstUnmasteredSkillInEchelon(firstTodoEch ? firstTodoEch.id : 'start', o.trackKey);
-  const cardsHTML = echelons
-    .map((ep) => {
-      const meta = getEchelonMeta(ep.id);
-      const statusLine = ep.isInDevelopment
-        ? `<span class="meta">🛠️ Скоро · ${ep.plannedUnitsCount} ${pluralizeRu(ep.plannedUnitsCount, 'урок', 'урока', 'уроков')} в разработке</span>`
-        : `<span class="meta">${ep.curMp} / ${ep.maxMp} MP (${ep.unitsCount} ${pluralizeRu(ep.unitsCount, 'урок', 'урока', 'уроков')})</span>`;
-      const actionHTML = ep.isInDevelopment
-        ? `<span class="meta" style="font-size:.73rem;opacity:.8;">В разработке</span>`
-        : `<button class="link-quiet" style="font-size:.75rem;font-weight:600;" data-open-echelon-next="${ep.id}">Изучать →</button>`;
-      return `
+  const cardsHTML = echelons.map((ep) => {
+    const meta = getEchelonMeta(ep.id);
+    const statusLine = ep.isInDevelopment
+      ? html`<span class="meta">🛠️ Скоро · ${ep.plannedUnitsCount} ${pluralizeRu(ep.plannedUnitsCount, 'урок', 'урока', 'уроков')} в разработке</span>`
+      : html`<span class="meta">${ep.curMp} / ${ep.maxMp} MP (${ep.unitsCount} ${pluralizeRu(ep.unitsCount, 'урок', 'урока', 'уроков')})</span>`;
+    const actionHTML = ep.isInDevelopment
+      ? html`<span class="meta s-pms-24">В разработке</span>`
+      : html`<button class="link-quiet s-pms-23" data-open-echelon-next="${ep.id}">Изучать →</button>`;
+    return html`
       <div class="echelon-card">
         <div>
           <div class="echelon-card__header">
             <span class="echelon-badge ${ep.badgeClass}">${meta.label}</span>
             <span class="echelon-pct-chip">${ep.isInDevelopment ? 'Скоро' : ep.pct + '%'}</span>
           </div>
-          <div class="meta" style="font-size:.76rem;line-height:1.38;margin-bottom:6px;">${meta.desc}</div>
+          <div class="meta s-pms-22">${meta.desc}</div>
         </div>
         <div>
           ${renderMpProgressBarHTML(ep.isInDevelopment ? 0 : ep.pct, 'u-mp-track-sm')}
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.75rem;margin-top:4px;">
+          <div class="s-pms-21">
             ${statusLine}
             ${actionHTML}
           </div>
         </div>
       </div>`;
-    })
-    .join('');
-  const gapsBanner = `
+  });
+  const gapsBanner = html`
     <div class="c-gaps-banner">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="s-pms-20">
         <span class="badge c-gaps-badge">🎯 Следующий рубеж</span>
-        <span style="font-size:.84rem;color:var(--ink);">Следующий рубеж: ${firstTodoEch ? escapeHtmlStr(firstTodoEch.title) : 'Старт'}${openGaps.length > 0 ? ` · Точек внимания: <b>${openGaps.length}</b>` : ''}</span>
+        <span class="s-pms-19">Следующий рубеж: ${firstTodoEch ? firstTodoEch.title : 'Старт'}${openGaps.length > 0 ? html` · Точек внимания: <b>${openGaps.length}</b>` : ''}</span>
       </div>
-      <a href="#/path" class="link-quiet" style="font-size:.8rem;font-weight:600;">К Пути обучения ➔</a>
+      <a href="#/path" class="link-quiet s-pms-18">К Пути обучения ➔</a>
     </div>`;
-  return `
+  return html`
     <div class="priority-roadmap-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+      <div class="s-pms-17">
         <div>
           <div class="topic-badge u-mb-4">🎯 4 волны готовности к рынку</div>
           <h3 class="u-m0">От первого рабочего сервиса до уровня Middle и BigTech</h3>
         </div>
         <div class="u-row u-gap-8 u-wrap">
-          ${nextSk ? `<button class="btn btn-clay u-pad-sm u-fs-78" data-priority-next-skill="${nextSk.id}">🚀 Следующий приоритетный шаг</button>` : ''}
+          ${nextSk ? html`<button class="btn btn-clay u-pad-sm u-fs-78" data-priority-next-skill="${nextSk.id}">🚀 Следующий приоритетный шаг</button>` : ''}
         </div>
       </div>
       <div class="echelon-grid">${cardsHTML}</div>
@@ -105,7 +104,7 @@ export function buildPriorityRoadmapWidgetHTML(opts) {
 }
 
 function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, emptyTierFallbackNotice) {
-  const priorityBarHTML = `
+  const priorityBarHTML = html`
     <div class="panel u-pad-card u-mb-16">
       <div class="u-row-between u-wrap u-gap-10">
         <div class="u-row u-gap-6 u-wrap">
@@ -116,22 +115,20 @@ function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, e
         <div class="u-row u-gap-6 u-wrap">
           <span class="meta u-fw-600">Фильтр эшелона:</span>
           <button class="btn ${trackTierFilter === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-xxs" data-track-tier-filter="all">Все</button>
-          ${orderedEchelons
-            .map(
-              (ech) => `
+          ${orderedEchelons.map(
+            (ech) => html`
           <button class="btn ${activeTierId === ech.id ? 'btn-primary' : 'btn-ghost'} u-btn-xxs" data-track-tier-filter="${ech.id}">${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</button>`
-            )
-            .join('')}
+          )}
         </div>
       </div>
       ${emptyTierFallbackNotice}
     </div>`;
   const backendPartsBarHTML =
     tr.key === 'backend'
-      ? `
+      ? html`
     <div class="panel u-pad-card u-mb-16">
-      <div class="meta" style="margin-bottom:8px;font-weight:600;">Навигация по 8 частям Модуля 03 · ⚙️ Backend (от фреймворков с нуля до продакшен-архитектуры):</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="meta s-pms-16">Навигация по 8 частям Модуля 03 · ⚙️ Backend (от фреймворков с нуля до продакшен-архитектуры):</div>
+      <div class="s-pms-15">
         <button class="btn ${backendPartFilter === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="all">Все 8 частей (3.1–3.8)</button>
         <button class="btn ${backendPartFilter === '3.1' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.1">⚡ Часть I: FastAPI и Pydantic v2 (3.1)</button>
         <button class="btn ${backendPartFilter === '3.2' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.2">🎸 Часть II: Django и ORM (3.2)</button>
@@ -141,7 +138,7 @@ function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, e
       </div>
     </div>`
       : '';
-  return `${priorityBarHTML}${backendPartsBarHTML}`;
+  return html`${priorityBarHTML}${backendPartsBarHTML}`;
 }
 
 function buildMasteryUnitCardHTML(tr, u) {
@@ -150,19 +147,18 @@ function buildMasteryUnitCardHTML(tr, u) {
   const uPct = Math.round((uMp / (uMax || 1)) * 100);
   const utPassed = state.passedUnitTests.includes(u.id);
   const effTier = getEffectiveUnitTier(u.id);
-  const skillsRows = u.skills
-    .map((s) => {
-      const mp = getSkillMP(s.id);
-      const mpTier = getMpBadgeTier(mp);
-      const isGap = (state.diagnosticGaps || []).includes(s.id) && mp < 100;
-      return `
+  const skillsRows = u.skills.map((s) => {
+    const mp = getSkillMP(s.id);
+    const mpTier = getMpBadgeTier(mp);
+    const isGap = (state.diagnosticGaps || []).includes(s.id) && mp < 100;
+    return html`
         <div class="skill-row">
           <div class="skill-row__left">
             <button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="${mpLabel(mp)}">${mp >= 100 ? '👑' : mp}</button>
             <div class="u-min-w-0 u-flex-grow">
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;">
-                <a href="#${tr.routePrefix}/skill/${s.id}" class="skill-row__title" style="font-weight:600;text-decoration:none;font-size:.96rem;">${s.id} · ${s.title}</a>
-                ${isGap ? `<span class="echelon-badge echelon-badge--gap">🎯 Пробел диагностики</span>` : ''}
+              <div class="s-pms-14">
+                <a href="#${tr.routePrefix}/skill/${s.id}" class="skill-row__title s-pms-13">${s.id} · ${s.title}</a>
+                ${isGap ? html`<span class="echelon-badge echelon-badge--gap">🎯 Пробел диагностики</span>` : ''}
               </div>
             </div>
           </div>
@@ -170,19 +166,18 @@ function buildMasteryUnitCardHTML(tr, u) {
             <a href="#${tr.routePrefix}/skill/${s.id}" class="btn btn-ghost skill-row__open-btn u-btn-sm">Открыть →</a>
           </div>
         </div>`;
-    })
-    .join('');
-  return `
+  });
+  return html`
       <div class="unit-card" data-unit-card="${u.id}" data-unit-tier="${effTier}">
         <div class="unit-card__head">
           <div class="u-min-w-0 u-flex-grow">
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+            <div class="s-pms-12">
               <span class="topic-badge u-m0">Урок ${u.id} · ${uMp}/${uMax} MP · ${uPct}%</span>
             </div>
-            <h2>${escapeHtmlStr(cleanUnitTitle(u.id, u.title))}</h2>
+            <h2>${cleanUnitTitle(u.id, u.title)}</h2>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:none;">
-            <a href="#${tr.routePrefix}/unittest/${u.id}" class="btn ${utPassed ? 'btn-primary' : 'btn-clay unit-test-btn'}" style="padding:7px 11px;font-size:.78rem;white-space:nowrap;">
+          <div class="s-pms-11">
+            <a href="#${tr.routePrefix}/unittest/${u.id}" class="btn ${utPassed ? 'btn-primary' : 'btn-clay unit-test-btn'} s-pms-10">
               ${utPassed ? '👑 Зачёт сдан' : '⚡ Рубежный зачёт ' + u.id}
             </a>
           </div>
@@ -216,20 +211,19 @@ export function viewPythonMastery(trackKey) {
   const totalSolvedIde = countSolvedIdeTasks(getIdeSolvedMap());
   const sortMode = state.unitSortMode || 'priority';
   const orderedEchelons = getOrderedEchelons();
-  const matrixSquares = trackSkills
-    .map((s) => {
-      const mp = getSkillMP(s.id);
-      const mpTier = getMpBadgeTier(mp);
-      const effTier = getEffectiveSkillTier(s.id);
-      return `<button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="[Эшелон ${effTier}] ${s.id} ${s.title} — ${mpLabel(mp)}">${mp >= 100 ? '👑' : mp || ''}</button>`;
-    })
-    .join('');
+  const matrixSquares = trackSkills.map((s) => {
+    const mp = getSkillMP(s.id);
+    const mpTier = getMpBadgeTier(mp);
+    const effTier = getEffectiveSkillTier(s.id);
+    return html`<button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="[Эшелон ${effTier}] ${s.id} ${s.title} — ${mpLabel(mp)}">${mp >= 100 ? '👑' : mp || ''}</button>`;
+  });
   let visibleUnits =
     tr.key === 'backend' && backendPartFilter !== 'all'
       ? trackData.units.filter((u) =>
           backendPartFilter === 'prod' ? ['3.5', '3.6', '3.7', '3.8'].includes(u.id) : u.id === backendPartFilter
         )
       : trackData.units.slice();
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let emptyTierFallbackNotice = '';
   const activeTierId = trackTierFilter === 'all' ? 'all' : resolveEchelonId(trackTierFilter);
   if (trackTierFilter !== 'all') {
@@ -238,7 +232,7 @@ export function viewPythonMastery(trackKey) {
     if (byTier.length > 0) {
       visibleUnits = byTier;
     } else {
-      emptyTierFallbackNotice = `<div class="notice" style="margin-top:10px;padding:8px 12px;font-size:.82rem;">В этом модуле нет уроков из «${escapeHtmlStr(emFilter.title)}» — показаны все уроки модуля.</div>`;
+      emptyTierFallbackNotice = html`<div class="notice s-pms-9">В этом модуле нет уроков из «${emFilter.title}» — показаны все уроки модуля.</div>`;
     }
   }
   if (sortMode === 'priority') {
@@ -256,7 +250,7 @@ export function viewPythonMastery(trackKey) {
   const firstUnitHTML = unitsHTML.length > 0 ? unitsHTML[0] : '';
   const restUnitsHTML =
     unitsHTML.length > 1
-      ? `<details class="cocoon-details"><summary><span>📚 Остальные уроки (${unitsHTML.length - 1} из ${unitsHTML.length}) · раскрыть ▾</span></summary>${unitsHTML.slice(1).join('')}</details>`
+      ? html`<details class="cocoon-details"><summary><span>📚 Остальные уроки (${unitsHTML.length - 1} из ${unitsHTML.length}) · раскрыть ▾</span></summary>${unitsHTML.slice(1)}</details>`
       : '';
   const nextTrackSk = getFirstUnmasteredSkillInEchelon(null, tr.key) || trackSkills[0];
   const nextTrackKId =
@@ -265,31 +259,31 @@ export function viewPythonMastery(trackKey) {
     '';
   const nextTrackNote = (nextTrackKId && ALL_NOTES_COMBINED && ALL_NOTES_COMBINED[nextTrackKId]) || null;
   const nextTrackTitle = nextTrackNote ? (nextTrackNote.title || '').replace(/^К-\d+\s*[:·•-]\s*/i, '').trim() : '';
-  return `
+  return html`
     <div class="container">
       <div class="cd-box u-mb-10">
         <div class="cd-top">
           <span class="cd-title">${tr.shortTitle || tr.title}<span class="sr-only"> ${tr.title}</span></span>
           <span class="cd-count">${curMp} / ${maxMp} MP (${pct}%)</span>
         </div>
-        <div class="cd-bar cd-bar-track"><div class="cd-fill cd-bar-fill" style="width:${Math.max(6, pct)}%;"></div></div>
+        <div class="cd-bar cd-bar-track">${uiProgressFill('cd-fill cd-bar-fill', Math.max(6, pct))}</div>
       </div>
       <div class="cocoon-focus-card u-mb-10">
         <div class="cocoon-focus-eyebrow">✨ Фокус модуля · ${tr.courseUnitRange}<span class="sr-only"> ${tr.badge}</span></div>
         <div class="cocoon-focus-title">${nextTrackSk ? nextTrackSk.id + ' · ' + nextTrackSk.title : tr.title}</div>
         <div class="cocoon-focus-desc">${
           tr.key === 'hr'
-            ? `Следующий шаг: ${nextTrackTitle ? `«${escapeHtmlStr(nextTrackTitle)}»` : 'теория темы'} (1. Конспект → 2. Карточки → 3. Рубежный зачёт).`
-            : `Следующий шаг: ${nextTrackTitle ? `«${escapeHtmlStr(nextTrackTitle)}»` : 'теория темы'} (1. Теория → 2. Карточки для запоминания → 3. Практика в IDE) с разбором Junior vs Senior.`
+            ? `Следующий шаг: ${nextTrackTitle ? `«${nextTrackTitle}»` : 'теория темы'} (1. Конспект → 2. Карточки → 3. Рубежный зачёт).`
+            : `Следующий шаг: ${nextTrackTitle ? `«${nextTrackTitle}»` : 'теория темы'} (1. Теория → 2. Карточки для запоминания → 3. Практика в IDE) с разбором Junior vs Senior.`
         }</div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="s-pms-8">
           <button class="btn-glass-emerald btn-sprint-cta" data-quick-microstep="${tr.key}">⚡ Быстрый микро-шаг ➔</button>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <a href="#${tr.routePrefix}/unittest/course" class="btn-glass-ruby" style="flex:1;padding:8px 12px;font-size:.8rem;">🏆 Вызов (${tr.courseUnitRange})</a>
+          <div class="s-pms-7">
+            <a href="#${tr.routePrefix}/unittest/course" class="btn-glass-ruby s-pms-6">🏆 Вызов (${tr.courseUnitRange})</a>
             ${
               tr.key === 'hr'
-                ? `<a href="#/path" class="btn btn-ghost u-btn-sm-tall">🗺️ Путь обучения</a>`
-                : `<a href="#${tr.routePrefix}/boss" class="btn ${(state.passedBosses || []).includes(tr.key) ? 'btn-primary' : 'btn-ghost'} u-btn-sm-tall">👑 ${(state.passedBosses || []).includes(tr.key) ? 'Босс взят' : 'Босс модуля'}</a>`
+                ? html`<a href="#/path" class="btn btn-ghost u-btn-sm-tall">🗺️ Путь обучения</a>`
+                : html`<a href="#${tr.routePrefix}/boss" class="btn ${(state.passedBosses || []).includes(tr.key) ? 'btn-primary' : 'btn-ghost'} u-btn-sm-tall">👑 ${(state.passedBosses || []).includes(tr.key) ? 'Босс взят' : 'Босс модуля'}</a>`
             }
             <a href="#/docs" class="btn btn-ghost u-btn-sm-tall">📚 Справочник Python</a>
           </div>
@@ -298,22 +292,22 @@ export function viewPythonMastery(trackKey) {
       <details class="cocoon-details cocoon-details--compact">
         <summary><span>🗺️ Матрица навыков (${trackSkills.length}) и эшелоны</span><span class="meta">${masteredSkills}/${trackSkills.length} 👑 ▾</span></summary>
         <div class="mastery-banner">
-          <div style="flex:1;min-width:260px;">
+          <div class="s-pms-5">
             <div class="meta">Система Мастерства (4 ступени: Не начато → Знакомство → Практика → Мастерство)<span class="sr-only"> Khan Academy Mastery System</span></div>
-            <div style="display:flex;align-items:baseline;gap:12px;margin-top:2px;">
-              <span style="font-family:var(--font-d);font-size:2.2rem;font-weight:700;color:var(--moss-deep);">${curMp}</span>
+            <div class="s-pms-4">
+              <span class="s-pms-3">${curMp}</span>
               <span class="meta">из ${maxMp} MP (${pct}%) · Решено задач IDE: <b>${totalSolvedIde}/401</b></span>
             </div>
             ${renderMpProgressBarHTML(pct)}
             <div class="matrix-legend">
-              <span><i class="m-sq m-sq--100" style="width:14px;height:14px;font-size:.55rem;">👑</i> Мастерство 100 MP (${masteredSkills})</span>
+              <span><i class="m-sq m-sq--100 s-pms-2">👑</i> Мастерство 100 MP (${masteredSkills})</span>
               <span><i class="m-sq m-sq--80 u-icon-14"></i> Практика 80 MP (${proficientSkills})</span>
               <span><i class="m-sq m-sq--50 u-icon-14"></i> Знакомство 50 MP (${familiarSkills})</span>
               <span><i class="m-sq m-sq--0 u-icon-14"></i> Не начато 0 MP (${trackSkills.length - masteredSkills - proficientSkills - familiarSkills})</span>
             </div>
           </div>
           <div>
-            <div class="meta" style="margin-bottom:6px;font-weight:600;">Карта ${trackSkills.length} навыков (нажми на клетку):</div>
+            <div class="meta s-pms-1">Карта ${trackSkills.length} навыков (нажми на клетку):</div>
             <div style="display:grid;grid-template-columns:repeat(${tr.cols || 7}, 26px);gap:5px;">
               ${matrixSquares}
             </div>

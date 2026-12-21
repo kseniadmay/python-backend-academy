@@ -363,8 +363,15 @@ def _check_js_logic_ratchet():
     _v0_legacy = 0
     _machine_names = 0
     _ts_suppress = 0
+    _static_style = 0
+    _raw_trusted_html_ext = 0
+    _render_trusted_html_ext = 0
+    _render_trusted_html_outside_router = 0
     _pat_dup_cls = _re.compile(r'<[a-zA-Z0-9_-]+[^>]*\bclass="[^"]*"[^>]*\bclass="[^"]*"')
     _pat_ts_suppress = _re.compile(r"@ts-(?:ignore|expect-error|nocheck)\b")
+    _pat_any_style = _re.compile(r'\bstyle="([^"]*)"')
+    _pat_raw_trusted_html = _re.compile(r"\btrustedHtml\s*\(")
+    _pat_render_trusted_html = _re.compile(r"\brenderTrustedHtml\s*\(")
     _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
     _pat_tu = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*!==\s*['\"]undefined['\"]")
     _pat_win = _re.compile(r"\bwindow\.[A-Za-z_$][A-Za-z0-9_$]*\s*=(?!=)")
@@ -527,6 +534,15 @@ def _check_js_logic_ratchet():
         if _rel != "core/html.js":
             _raw_inner_html_outside_core += _ih_cnt
         _dyn_style += len(_pat_dstyle.findall(_t))
+        for _sm in _pat_any_style.finditer(_t):
+            if "${" not in _sm.group(1):
+                _static_style += 1
+        if _rel != "core/html.js":
+            _raw_trusted_html_ext += len(_pat_raw_trusted_html.findall(_no_cmt))
+            _rth_cnt = len(_pat_render_trusted_html.findall(_no_cmt))
+            _render_trusted_html_ext += _rth_cnt
+            if _rel != "views/router.js":
+                _render_trusted_html_outside_router += _rth_cnt
         _v0_legacy += len(_pat_v0_legacy.findall(_no_cmt))
         _machine_names += len(_pat_machine_name.findall(_no_cmt))
         _ts_suppress += len(_pat_ts_suppress.findall(_t))
@@ -697,7 +713,13 @@ def _check_js_logic_ratchet():
     assert _raw_inner_html <= 2 and _raw_inner_html_outside_core == 0, (
         f"JS ratchet: raw .innerHTML = {_raw_inner_html} (outside core/html.js: {_raw_inner_html_outside_core}, max 2 / 0)"
     )
-    assert _dyn_style <= 29, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 29)"
+    assert _static_style == 0, f"JS ratchet: static inline style=\"...\" = {_static_style} (max 0)"
+    assert _dyn_style <= 25, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 25)"
+    assert _raw_trusted_html_ext <= 4, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 4)"
+    assert _render_trusted_html_ext <= 11 and _render_trusted_html_outside_router == 0, (
+        f"JS XSS ratchet: renderTrustedHtml() = {_render_trusted_html_ext} "
+        f"(outside views/router.js: {_render_trusted_html_outside_router}, max 11 / 0)"
+    )
     assert _max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)"
     assert _max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)"
     assert _v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)"
@@ -719,7 +741,9 @@ def _check_js_logic_ratchet():
         f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, "
         f"win={_window_assigns}/15, var={_var_decls}/0, "
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
-        f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, dyn_style={_dyn_style}/29, "
+        f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, static_style={_static_style}/0, "
+        f"dyn_style={_dyn_style}/25, trusted_html={_raw_trusted_html_ext}/4, "
+        f"render_trusted={_render_trusted_html_ext}/11, "
         f"broken_root={_broken_root}/0, raw_rgba={_raw_rgba}/0, raw_hex={_raw_hex}/0, "
         f"u_d={_u_d_classes}/0, magic_z={_magic_zindex}/0, cross_file_sels={_cross_file_sels}/0, "
         f"width_media={len(_width_media)}/4 OK"

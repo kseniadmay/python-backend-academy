@@ -149,7 +149,7 @@ function formatSemicolonAnswerParts(s) {
       );
       if (!hasTerminalPunctuation(normalized) && !normalized.endsWith(';') && !normalized.endsWith(':'))
         normalized += '.';
-      return `<div class="fc-answer-item"><span class="fc-answer-bullet" style="display:none !important;"></span><span class="fc-answer-text">${formatRichInlineText(normalized)}</span></div>`;
+      return `<div class="fc-answer-item"><span class="fc-answer-bullet"></span><span class="fc-answer-text">${formatRichInlineText(normalized)}</span></div>`;
     })
     .join('');
   return `<div class="fc-answer-multiline">${itemsHtml}</div>`;
@@ -254,7 +254,7 @@ export function formatTechCardRichHTML(rawStr) {
     const escaped = escapeHtmlStr(decoded);
     const highlighted = highlightSyntax(escaped, lang || '');
     blocks.push(
-      `<pre class="quiz-question-code fc-code-block notranslate" translate="no" style="margin:10px 0 4px;text-align:left;"><code class="notranslate" translate="no">${highlighted}</code></pre>`
+      `<pre class="quiz-question-code fc-code-block notranslate s-caf-2" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
     );
     return token;
   });
@@ -268,7 +268,7 @@ export function formatTechCardRichHTML(rawStr) {
       return tok;
     }
   );
-  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong style="color:var(--ink);font-weight:700;">$1</strong>');
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="s-caf-1">$1</strong>');
   boldVault.forEach((mHtml, idx) => {
     html = html.split('\uE000TIBOLDMASK' + idx + '\uE001').join(mHtml);
   });

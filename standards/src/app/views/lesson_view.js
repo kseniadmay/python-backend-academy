@@ -8,6 +8,7 @@ import { getSkillMP, resolveSkillOrUnit } from '../domain/tracks.js';
 import { pluralRuTopics } from '../domain/tracks_utils.js';
 import { decorateCodeBlocksWithRunBtn, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
+import { uiProgressFill } from '../ui/primitives.js';
 import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import { viewPythonSkill } from './python_skill.js';
 
@@ -86,9 +87,9 @@ function buildBaseLessonStageHTML(stage) {
     <div class="container">
       ${lessonBackLink()}
       <div class="topic-badge">Урок · ${label}</div>
-      <p style="font-size:1.05rem;">${block.prompt}</p>
+      <p class="s-lsn-13">${block.prompt}</p>
       ${editorHTML}
-      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <div class="s-lsn-12">
         <button class="btn btn-primary" ${verifyAttr}="${stage}">${ICONS.play} Проверить</button>
         <button class="btn btn-ghost" data-lesson-hint="${stage}" ${hintLevel >= block.hints.length ? 'disabled' : ''}>Подсказка</button>
       </div>
@@ -205,18 +206,18 @@ export function lessonTheoryHTML() {
         </div>
       </div>
       <div class="countdown-shift-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-weight:800;font-size:.9rem;">
+        <div class="s-lsn-11">
           <span>🎯 Готовность: ${e1.pct}% ➔ ${Math.min(100, e1.pct + 2)}%</span>
-          <span style="color:var(--moss);">⏳ Осталось ${remE1} ${pluralRuTopics(remE1)}!</span>
+          <span class="s-lsn-10">⏳ Осталось ${remE1} ${pluralRuTopics(remE1)}!</span>
         </div>
-        <div class="cd-bar cd-bar-track"><div class="cd-fill cd-bar-fill" style="width:${Math.max(8, Math.min(100, e1.pct + 2))}%;"></div></div>
+        <div class="cd-bar cd-bar-track">${uiProgressFill('cd-fill cd-bar-fill', Math.max(8, Math.min(100, e1.pct + 2)))}</div>
       </div>
     </div>`
     : '';
   const primaryLessonActionHTML = `
-    <div class="floating-step-nav" style="display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--glass-border);flex-wrap:nowrap;flex:none;box-shadow:none;background:transparent;border-left:none;border-right:none;border-bottom:none;border-radius:0;padding-left:0;padding-right:0;">
+    <div class="floating-step-nav s-lsn-9">
       ${backBtnHTML}
-      <div style="display:flex;gap:10px;align-items:center;flex:1;justify-content:center;min-width:0;">
+      <div class="s-lsn-8">
         ${primaryActionHTML}
       </div>
     </div>`;
@@ -225,18 +226,18 @@ export function lessonTheoryHTML() {
       <summary><span>🧭 Навигация: ${escapeHtmlStr(NODES_BY_ID[l.nodeId].title)}</span><span class="meta">Все шаги (${steps.length}) ▾</span></summary>
       <div class="sprint-step-header">
         <div class="microstep-dots">${dots}</div>
-        <span class="meta" style="font-size:.73rem;white-space:nowrap;">Шаг ${sIdx + 1}/${steps.length}<span class="sr-only"> Микро-шаг ${sIdx + 1} из ${steps.length}</span></span>
+        <span class="meta s-lsn-7">Шаг ${sIdx + 1}/${steps.length}<span class="sr-only"> Микро-шаг ${sIdx + 1} из ${steps.length}</span></span>
       </div>
       ${lessonBackLink()}
-      <h1 style="font-size:1.15rem;margin:6px 0 8px;">${l.title}</h1>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h1 class="s-lsn-6">${l.title}</h1>
+      <div class="s-lsn-5">
         <button class="link-quiet" data-lstep-toggle-full>${lessonMicroState.fullMode ? 'По шагам' : 'Показать весь текст'}</button>
         <button class="btn btn-primary u-btn-compact" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
       </div>
     </details>`;
   const body = lessonMicroState.fullMode
     ? `${navDrawerHTML}<div class="microstep-card"><div class="lesson-theory">${decorateCodeBlocksWithRunBtn(l.theory)}</div></div>`
-    : `<div class="card interactive-step-card" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between;min-height:280px;">
+    : `<div class="card interactive-step-card s-lsn-4">
         <div class="u-flex-1">${feedHTML}</div>
         ${primaryLessonActionHTML}
       </div>
@@ -266,7 +267,7 @@ export function lessonTheoryHTML() {
 }
 
 function renderSprintProgressTrackHTML(pct) {
-  return `<div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>`;
+  return `<div class="sprint-progress-track">${uiProgressFill('sprint-progress-fill', pct)}</div>`;
 }
 
 export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
@@ -340,9 +341,9 @@ export function lessonCheckHTML() {
       .join('');
     questionBodyHTML = `
       <div class="tap-chip-card">
-        <p style="font-size:1.02rem;line-height:1.52;margin-bottom:12px;color:var(--ink);">${promptText}</p>
+        <p class="s-lsn-3">${promptText}</p>
         <div class="tap-code-slot-container">
-          <span style="color:var(--ink-soft);font-size:.84rem;">Подстановка: </span>
+          <span class="s-lsn-2">Подстановка: </span>
           <span class="tap-code-slot ${slotClass}">${slotText}</span>
         </div>
         <div class="tap-chips-bank-label">Банк токенов (Zero-Keyboard Scaffolding):</div>
@@ -416,7 +417,7 @@ export function lessonStageHTML(stage) {
       .replace(/&quot;/g, '"')
       .replace(/&#39;/g, "'")
       .replace(/&amp;/g, '&');
-    return buildCodeEditorWithGutterHTML('lesson-code', unesc, 200);
+    return String(buildCodeEditorWithGutterHTML('lesson-code', unesc, 200));
   });
   return raw;
 }
@@ -430,7 +431,7 @@ export function lessonDoneHTML() {
   const finishCard = `
     <div class="sprint-finish-card u-mt-16">
       <div class="sprint-finish-orb">👑</div>
-      <h2 style="font-size:1.45rem;font-weight:800;margin-bottom:8px;">Урок завершён!</h2>
+      <h2 class="s-lsn-1">Урок завершён!</h2>
       <div class="daily-activity-strip">
         <div class="daily-activity-head">
           <span>✓ Дневная активность выполнена!</span>

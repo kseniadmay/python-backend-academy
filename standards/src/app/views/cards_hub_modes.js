@@ -162,26 +162,26 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
     const cleanNextDeckTitle = nextDeck ? (nextDeck.title || nextDeckId).replace(/^Ф-\d+\s*[:·•-]\s*/i, '').trim() : '';
     const dueBtn =
       srsGlobalStats.dueTodayCardsCount > 0
-        ? `<button type="button" class="btn btn-burgundy" data-hub-review-due style="padding:6px 12px;font-size:.78rem;font-weight:700;" title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsGlobalStats.dueTodayCardsCount}</b>)</button>`
+        ? `<button type="button" class="btn btn-burgundy s-chm-16" data-hub-review-due title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsGlobalStats.dueTodayCardsCount}</b>)</button>`
         : `<button type="button" class="btn btn-ghost u-pad-sm u-fs-78" data-hub-review-due title="Вернуться к суточной очереди повторения">⚡ Суточная очередь</button>`;
     const revPill =
       state.reviewedDecks.length > 0
         ? `<span class="cocoon-pill u-fs-78">Изучено: <b>${state.reviewedDecks.length} / ${allDeckIds.length}</b></span>`
         : `<span class="cocoon-pill u-fs-78">🌱 <b>0 изучено</b> · Старт повторения</span>`;
     return `
-      <div class="container cards-hub-container" style="padding-bottom:84px;max-width:760px;margin:0 auto;">
+      <div class="container cards-hub-container s-chm-15">
         ${buildSrsDailyProgressBarHTML()}${flowTabsHTML}
-        <div class="cards-hub-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="cards-hub-header s-chm-14">
           <div>
             <span class="sr-only">Интервальное повторение RemNote · 287 колод · 6 135 карточек</span>
-            <h1 style="margin:0;font-size:1.45rem;font-weight:800;">🎉 Колода изучена!</h1>
-            <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">Тема: <span style="color:var(--gold);font-weight:600;">${cleanCurDeckTitle}</span></div>
+            <h1 class="s-chm-13">🎉 Колода изучена!</h1>
+            <div class="s-chm-12">Тема: <span class="s-chm-11">${cleanCurDeckTitle}</span></div>
           </div>
-          <div class="cards-hub-header-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="cards-hub-header-actions s-chm-10">
             ${dueBtn}${revPill}
             <a href="#/docs" class="btn btn-ghost u-btn-sm-tight" data-hub-cheatsheet title="Открыть инженерный справочник">💡 Шпаргалка</a>
             ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn btn-ghost u-btn-sm-tight">💻 К практике темы</a>` : ''}
-            <a href="#/" class="btn btn-ghost" style="padding:6px 11px;font-size:.78rem;text-decoration:none;" title="Вернуться к карте обучения">🗺️ На Путь</a>
+            <a href="#/" class="btn btn-ghost s-chm-9" title="Вернуться к карте обучения">🗺️ На Путь</a>
           </div>
         </div>
         <div class="cards-hub-controls">
@@ -189,14 +189,14 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
             <select id="cards-echelon-filter" class="srs-deck-filter-select u-btn-auto-sm">${filters.echelonOpts}</select>
             <select id="cards-unit-select" class="srs-deck-filter-select u-btn-auto-sm">${filters.unitOpts}</select>
           </div>
-          <select id="cards-deck-select" class="srs-deck-filter-select" style="min-height:auto;padding:8px 10px;font-size:.85rem;font-weight:600;">${deckOpts}</select>
+          <select id="cards-deck-select" class="srs-deck-filter-select s-chm-8">${deckOpts}</select>
         </div>
-        <div class="panel srs-zen-rest-screen" style="padding:32px 24px;text-align:center;margin-top:20px;border-radius:24px;">
-          <div style="font-size:3rem;margin-bottom:12px;">🏆</div>
-          <h2 style="margin:0 0 10px;">Все ${cards.length} ${pluralizeRu(cards.length, 'карточка', 'карточки', 'карточек')} колоды «${cleanCurDeckTitle}» успешно пройдены!</h2>
-          <p class="meta" style="max-width:540px;margin:0 auto 24px;line-height:1.55;">Колода успешно добавлена в интервальное повторение. Теперь закрепите теорию практическим написанием кода в тренажёре или переходите к следующей теме.</p>
-          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;">
-            ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:300px;">💻 Перейти к практике темы</a>` : ''}
+        <div class="panel srs-zen-rest-screen s-chm-7">
+          <div class="s-chm-6">🏆</div>
+          <h2 class="s-chm-5">Все ${cards.length} ${pluralizeRu(cards.length, 'карточка', 'карточки', 'карточек')} колоды «${cleanCurDeckTitle}» успешно пройдены!</h2>
+          <p class="meta s-chm-4">Колода успешно добавлена в интервальное повторение. Теперь закрепите теорию практическим написанием кода в тренажёре или переходите к следующей теме.</p>
+          <div class="s-chm-3">
+            ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-chm-2">💻 Перейти к практике темы</a>` : ''}
             ${nextDeckId ? `<button class="btn btn-clay btn-lg u-radius-12" data-hub-next-deck="${nextDeckId}">Следующая колода: ${cleanNextDeckTitle}</button>` : ''}
             <button class="btn btn-ghost btn-lg u-radius-12" data-hub-restart-deck>🔄 Повторить колоду сначала</button>
           </div>
@@ -207,7 +207,7 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
   const showActiveRescue =
     !cardsHubState.flipped && (cardsHubState.rescueCardKey === curCardKey || isCardRescuePrimed(curCardKey));
   return `
-    <div class="container cards-hub-container" style="max-width:700px;margin:0 auto;padding-bottom:84px;">
+    <div class="container cards-hub-container s-chm-1">
       ${buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0)}
       ${buildSrsDeckContextBarHTML(cleanCurDeckTitle, cards.length, cIdx, makeDeckPreviewGetter(cardsHubState.deckId, cards), 'data-hub-goto-card', filters.echelonOpts, filters.unitOpts, deckOpts)}
       ${buildCardsHubFlipStageHTML(curCardKey, cIdx, cards.length, cur, !!cardsHubState.flipped, showActiveRescue)}

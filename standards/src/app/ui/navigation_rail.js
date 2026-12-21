@@ -181,7 +181,7 @@ function renderRightRailHorizonSection(ctx) {
       <div class="coddy-rail-stream u-mt-6">
         <div class="coddy-rail-stream-item is-exam ${ctx.examUnlocked ? 'coddy-rail-stream-item--clickable' : ''}" data-rail-jump-exam="${ctx.chNum}" title="${ctx.examUnlocked ? 'Сдать рубежный зачёт главы' : 'Рубежный зачёт (откроется после завершения всех уроков главы)'}">
           <div class="coddy-rail-stream-left">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#f59e0b;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(245,158,11,0.55));" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="s-nrl-11" aria-hidden="true">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/>
               <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
             </svg>
@@ -201,13 +201,13 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
     const nextAvailMeta = getEchelonMeta(getDefaultActiveEchelonId());
     return `
       <aside class="path-right-rail" aria-label="Панель фокуса (в разработке)">
-        <div class="panel" style="padding:18px;border-radius:20px;">
+        <div class="panel s-nrl-10">
           <div class="u-row u-gap-8 u-mb-8">
-            <span style="font-size:1.35rem;">${devMeta.icon}</span>
-            <div style="font-weight:800;font-size:0.95rem;color:var(--ink);">Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.title)}</div>
+            <span class="s-nrl-9">${devMeta.icon}</span>
+            <div class="s-nrl-8">Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.title)}</div>
           </div>
-          <p class="meta" style="font-size:0.8rem;line-height:1.45;margin:0 0 14px;">Уроки этого раздела скоро появятся (4 темы по самопрезентации и переговорам). Вы можете перейти к практическим эшелонам.</p>
-          <button type="button" class="btn btn-primary" data-select-echelon="${nextAvailMeta.id}" style="width:100%;font-size:0.82rem;padding:9px 12px;">Перейти: ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
+          <p class="meta s-nrl-7">Уроки этого раздела скоро появятся (4 темы по самопрезентации и переговорам). Вы можете перейти к практическим эшелонам.</p>
+          <button type="button" class="btn btn-primary s-nrl-6" data-select-echelon="${nextAvailMeta.id}">Перейти: ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
         </div>
       </aside>`;
   }
@@ -225,7 +225,7 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
     <aside class="coddy-right-rail path-right-rail" aria-label="Панель фокуса и прогресса">
       <span class="u-hidden" aria-hidden="true">${ctx.echUnits.length} тем</span>
       <span class="u-hidden" aria-hidden="true">✨ Первые 5 карточек откроются сразу после сдачи Урока 1.</span>
-      <svg width="0" height="0" style="position:absolute;visibility:hidden;" aria-hidden="true">
+      <svg width="0" height="0" class="s-nrl-5" aria-hidden="true">
         <defs>
           <linearGradient id="railFlameGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient>
           <linearGradient id="railZapGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${isLight ? '#7c3aed' : '#34d399'}"/><stop offset="100%" stop-color="${isLight ? '#d97706' : '#06b6d4'}"/></linearGradient>
@@ -234,7 +234,7 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
       <div class="coddy-rail-hud">
         <div class="coddy-rail-hud-header">
           <div class="coddy-rail-hud-badge">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--emerald);flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="s-nrl-4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
             <span class="coddy-rail-chapter-meta">Гл. ${ctx.chNum} · ${escapeHtmlStr(cleanChapTitle)}</span>
           </div>
           <button type="button" class="coddy-rail-zen-toggle" data-toggle-zen-rail="1" title="Дзен-режим: свернуть панель для чистого фокуса на Пути" aria-label="Свернуть радар">
@@ -245,7 +245,7 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
         <div class="coddy-rail-hud-body">
           <div class="coddy-rail-stats-capsule">
             <div class="coddy-rail-capsule-item" title="Ударный темп дней подряд">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="url(#railFlameGrad)" stroke="none" aria-hidden="true" style="filter:drop-shadow(0 0 6px rgba(245,158,11,0.5));"><path d="M12 2c-.5 2.5-2.5 4.5-4 6.5C6.5 10.5 5 13 5 16a7 7 0 0 0 14 0c0-4-3-7.5-5-9.5-.5 2-2 3.5-3 4.5 0-3 1-6.5 1-9z"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="url(#railFlameGrad)" stroke="none" aria-hidden="true" class="s-nrl-3"><path d="M12 2c-.5 2.5-2.5 4.5-4 6.5C6.5 10.5 5 13 5 16a7 7 0 0 0 14 0c0-4-3-7.5-5-9.5-.5 2-2 3.5-3 4.5 0-3 1-6.5 1-9z"/></svg>
               <div><span class="coddy-rail-capsule-val is-streak">${userStreak}</span> <span class="coddy-rail-capsule-label">${streakText}</span></div>
             </div>
             <div class="coddy-rail-capsule-sep"></div>
@@ -331,8 +331,7 @@ export function buildSevenDayHeatmapHTML() {
         if (streak > 0) {
           cls = 'heat-cell heat-cell--today-pending';
 
-          valText =
-            '<span class="today-pending-spark" style="display:inline-flex;align-items:center;justify-content:center;color:var(--amber);font-size:0.75rem;">⚡</span>';
+          valText = '<span class="today-pending-spark s-nrl-2">⚡</span>';
 
           dotCls = 'today-pending-dot';
 
@@ -340,7 +339,7 @@ export function buildSevenDayHeatmapHTML() {
         } else {
           cls = 'heat-cell heat-cell--today-pending today-start-badge';
 
-          valText = '<span class="today-glow-flame" style="opacity:0.55;">🔥</span>';
+          valText = '<span class="today-glow-flame s-nrl-1">🔥</span>';
 
           dotCls = 'today-pending-dot';
 

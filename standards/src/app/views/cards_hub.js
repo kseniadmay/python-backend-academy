@@ -1,5 +1,5 @@
 import { requestRender } from '../core/app_bus.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, safeAttrList } from '../core/html.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -225,28 +225,26 @@ export function buildFlashcardTopBackHTML(
   showTheoryAnchor = true
 ) {
   const statusHTML = '';
-  const safeKey = escapeHtmlStr(cardKey || '');
+  const safeKey = String(cardKey || '');
   const safeIdx = Math.max(0, Number(idx) || 0) + 1;
   const safeTotal = Math.max(1, Number(total) || 1);
   const escHtml = showEscKbd
-    ? ` <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint c-fc-kbd">Esc</kbd></span>`
+    ? html` <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint c-fc-kbd">Esc</kbd></span>`
     : '';
   const linkedKid = showTheoryAnchor ? findOwnerNoteForDeckId(cardKey) : null;
   const linkedNote = linkedKid && ALL_NOTES_COMBINED !== undefined ? ALL_NOTES_COMBINED[linkedKid] : null;
   const rawNoteTitle = linkedNote && linkedNote.title ? linkedNote.title : '';
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid
-    ? `
-                  <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${escapeHtmlStr(cleanNoteTitle)}" aria-label="Открыть конспект «${escapeHtmlStr(cleanNoteTitle)}»">
+    ? html`
+                  <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${cleanNoteTitle}" aria-label="Открыть конспект «${cleanNoteTitle}»">
                     <span class="theory-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>`
     : '';
-  const checkIconSvg =
-    '<svg class="fc-pill-icon u-block-shrink0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const flipIconSvg =
-    '<svg class="fc-pill-icon u-block-shrink0" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
-  return `
+  const checkIconSvg = html`<svg class="fc-pill-icon u-block-shrink0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  const flipIconSvg = html`<svg class="fc-pill-icon u-block-shrink0" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>`;
+  return html`
               <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group u-flex-1-min0-8">
                   <span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span>
@@ -254,8 +252,8 @@ export function buildFlashcardTopBackHTML(
                 </div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   ${theoryBtnHTML}
-                  ${showCounter ? `<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" ${backBtnAttrs}>${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
+                  ${showCounter ? html`<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02"${safeAttrList(backBtnAttrs)}>${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
                 </div>
               </div>`;
 }
@@ -277,8 +275,8 @@ export function buildSrsSprintFinishHTML(
           ${
             isZenPhase
               ? `
-          <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:20px;padding:44px 28px;text-align:center;border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-            <div style="position:relative;width:116px;height:116px;margin:8px auto 18px;display:flex;align-items:center;justify-content:center;">
+          <div class="card srs-empty-glow-card srs-zen-rest-screen s-chb-14">
+            <div class="s-chb-13">
               <div class="c-breath-ring"></div>
               <div class="c-breath-core">
                 Вдох
@@ -287,13 +285,13 @@ export function buildSrsSprintFinishHTML(
             <div class="c-zen-pill-tag">
               Спринт ${safeSprintNum} завершён · 15 карточек пройдено
             </div>
-            <h2 style="font-size:1.42rem;font-weight:800;color:var(--ink);margin:0 0 8px;">Дзен-пауза · Дайте глазам 20 секунд покоя</h2>
-            <p style="font-size:0.92rem;color:var(--ink-muted);max-width:460px;margin:0 auto 24px;line-height:1.6;">
+            <h2 class="s-chb-12">Дзен-пауза · Дайте глазам 20 секунд покоя</h2>
+            <p class="s-chb-11">
               Сделайте глубокий вдох и переведите взгляд вдаль. Короткий отдых помогает перевести разобранные 15 карточек в долговременную память.
             </p>
-            <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;">
+            <div class="s-chb-10">
               <button type="button" data-action="skip-srs-zen-pause" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Перейти к итогам спринта</button>
-              <button type="button" data-action="start-next-srs-sprint" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;">Следующий спринт без паузы</button>
+              <button type="button" data-action="start-next-srs-sprint" class="btn btn-ghost srs-notes-btn s-chb-9">Следующий спринт без паузы</button>
             </div>
           </div>
           `
@@ -304,16 +302,16 @@ export function buildSrsSprintFinishHTML(
               Спринт ${safeSprintNum} завершён · Память в тонусе
             </div>
             <h2 class="u-zen-title-xl">15 карточек закреплены в памяти</h2>
-            <p style="font-size:0.92rem;color:var(--ink-muted);max-width:460px;margin:0 auto 20px;line-height:1.6;">
+            <p class="s-chb-8">
               Ровный темп микрообучения без перегрузки.
             </p>
             <div class="u-flex u-gap-10 u-justify-center u-mb-24 u-wrap">
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
             </div>
-            <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;max-width:360px;margin:0 auto;">
+            <div class="s-chb-7">
               <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Следующий спринт (15 карточек)</button>
-              <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:10px 18px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">К плану на день</a>
+              <a href="#/srs" class="btn btn-ghost srs-notes-btn s-chb-6">К плану на день</a>
             </div>
           </div>
           `
@@ -448,17 +446,17 @@ export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
         <div class="c-zen-spark">✨</div>
         <div class="c-zen-pill-tag">Дзен-пауза · Память в тонусе</div>
         <h2 class="u-zen-title-xl">Очередь повторений чиста</h2>
-        <p style="font-size:0.92rem;color:var(--ink-muted);max-width:480px;margin:0 auto 20px;line-height:1.6;">
+        <p class="s-chb-5">
           Все карточки на сегодня закреплены в долговременной памяти.${nextSrsAfterCards ? ' Можно перейти к следующему потоку или вернуться к плану дня.' : ' Время для нового материала на Пути!'}
         </p>
-        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;">
+        <div class="s-chb-4">
           <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
           <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
         </div>
         <div class="u-row-center u-gap-12 u-wrap">
-          <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta" style="max-width:340px;">${escapeHtmlStr(cardsDonePrimaryText)}</a>
-          <a href="#/srs" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;">К плану на день</a>
-          <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn" style="padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .18s ease;"><span class="u-inline-icon-adj">🔄</span><span>Повторить ещё раз</span></button>
+          <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-chb-3">${escapeHtmlStr(cardsDonePrimaryText)}</a>
+          <a href="#/srs" class="btn btn-ghost srs-notes-btn s-chb-2">К плану на день</a>
+          <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn s-chb-1"><span class="u-inline-icon-adj">🔄</span><span>Повторить ещё раз</span></button>
         </div>
       </div>
     </div>`;

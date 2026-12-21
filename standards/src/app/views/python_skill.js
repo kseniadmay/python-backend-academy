@@ -126,7 +126,7 @@ function buildPySkillHeaderAndEyebrowHTML(
 
   const srsHeaderHTML = `
     <header class="srs-unified-header-bar u-plat-15">
-      <div class="srs-header-left-spacer" style="width:28px;height:28px;display:none;flex-shrink:0;"></div>
+      <div class="srs-header-left-spacer s-psk-21"></div>
 
       <div class="srs-header-title-wrap u-min-w-0 u-flex-grow u-row u-gap-10 u-h-30 u-justify-start">
         <span class="srs-header-mode-title u-stage-badge">
@@ -136,7 +136,7 @@ function buildPySkillHeaderAndEyebrowHTML(
       </div>
 
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-30 u-shrink-0">
-        <a href="#/path" class="srs-header-close-btn" style="width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border-radius:50%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-top:1px solid rgba(255,255,255,0.20);color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;text-decoration:none;box-sizing:border-box;transition:all .15s ease;" title="Закрыть (На Путь)" aria-label="Закрыть (На Путь)">✕</a>
+        <a href="#/path" class="srs-header-close-btn s-psk-20" title="Закрыть (На Путь)" aria-label="Закрыть (На Путь)">✕</a>
       </div>
 
       ${buildThermoProgressTrackHTML(displayEchPct, lessonBarBg, { echelon: true, title: `Прогресс эшелона: ${displayEchPct}%` })}
@@ -158,12 +158,12 @@ function buildPySkillHeaderAndEyebrowHTML(
     breadcrumbParentTitle && breadcrumbParentTitle !== activeItemTitle && breadcrumbParentTitle !== cleanItemBreadcrumb
   );
   const eyebrowDotsHTML = `
-    <div class="topic-eyebrow-track" style="max-width:100%;margin:14px 0 8px;padding:0;">
-      <div style="display:flex;flex-direction:column;gap:16px;width:100%;">
-        <div style="display:flex;justify-content:center;width:100%;">
+    <div class="topic-eyebrow-track s-psk-19">
+      <div class="s-psk-18">
+        <div class="s-psk-17">
           ${dotsNecklaceHTML}
         </div>
-        <nav class="srs-note-breadcrumbs" aria-label="Путь урока" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;flex:1 1 auto;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0;padding:0;">
+        <nav class="srs-note-breadcrumbs s-psk-16" aria-label="Путь урока">
           <a href="#/path" class="srs-breadcrumb-track u-plat-07" title="На Путь обучения">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
           <span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span>
           ${
@@ -240,9 +240,9 @@ function renderPySkillTheoryTab(
 
   const bodyHTML = `
     <main class="srs-card-stage srs-stage-seamless u-stage-shell">
-      <div class="srs-note-content-area srs-note-card-clean" style="width:100%;background:transparent;border:none;box-shadow:none;padding:0;">
-        <h2 style="font-size:1.42rem;font-weight:800;color:var(--ink);letter-spacing:-0.02em;margin:0 0 16px;line-height:1.35;text-align:left;">
-          <span style="color:var(--ink);font-weight:800;letter-spacing:-0.02em;">${formatRichInlineText(pureStepTitle || cleanStepTitle || cleanNoteTitle)}</span>
+      <div class="srs-note-content-area srs-note-card-clean s-psk-15">
+        <h2 class="s-psk-14">
+          <span class="s-psk-13">${formatRichInlineText(pureStepTitle || cleanStepTitle || cleanNoteTitle)}</span>
         </h2>
 
         ${feedHTML}
@@ -347,17 +347,17 @@ function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
   const _isLight = isLightThemeActive();
   const emptyCardsNotice =
     cards.length === 0
-      ? `<div style="font-size:32px;margin-bottom:12px;">🗂</div><h2 class="u-zen-title-lg-tight">Карточки в разработке</h2><p class="u-zen-sub-muted">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
+      ? `<div class="s-psk-12">🗂</div><h2 class="u-zen-title-lg-tight">Карточки в разработке</h2><p class="u-zen-sub-muted">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
       : `<div class="c-deck-done-circle">✓</div><h2 class="u-zen-title-lg-tight">Колода освоена</h2><p class="u-zen-sub-muted">Все карточки темы изучены. Материал перенесён в график интервальных повторений.</p>`;
 
   return `
-    <div class="card srs-empty-glow-card srs-zen-rest-screen" style="margin-top:0;padding:36px 24px;text-align:center;border-radius:28px;position:relative;overflow:hidden;max-width:700px;margin-left:auto;margin-right:auto;">
+    <div class="card srs-empty-glow-card srs-zen-rest-screen s-psk-11">
       ${emptyCardsNotice}
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;max-width:100%;">
-        <button type="button" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta" ${nextActionAttr} style="max-width:420px;width:100%;height:auto !important;min-height:48px !important;white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;text-align:center !important;line-height:1.35 !important;padding:12px 18px !important;">
-          <span style="white-space:normal;overflow-wrap:anywhere;">${escapeHtmlStr(nextActionBtnText)}</span>
+      <div class="s-psk-10">
+        <button type="button" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta c-sk-done-cta" ${nextActionAttr}>
+          <span class="s-psk-9">${escapeHtmlStr(nextActionBtnText)}</span>
         </button>
-        ${cards.length > 0 ? `<button type="button" class="btn btn-ghost" data-py-restart-deck style="margin-top:10px;padding:9px 18px;border-radius:12px;font-size:0.84rem;color:var(--ink-muted);border:1px solid rgba(255,255,255,0.12);" title="Повторить все карточки этой колоды заново">🔄 Повторить карточки темы</button>` : ''}
+        ${cards.length > 0 ? `<button type="button" class="btn btn-ghost s-psk-8" data-py-restart-deck title="Повторить все карточки этой колоды заново">🔄 Повторить карточки темы</button>` : ''}
       </div>
     </div>`;
 }
@@ -390,7 +390,7 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
   return `
     <div class="cards-hub-content u-w100-700-c">
       <main class="srs-card-stage fc-stage u-w100-700-3d">
-        <div class="fc-card demo-card ${pySkillViewState.cardFlipped ? 'is-flipped fc-card--flipped' : ''}" id="srs-active-card" data-flipped="${pySkillViewState.cardFlipped ? 'true' : 'false'}" data-py-flip-card style="width:100%;max-width:700px;box-sizing:border-box;cursor:pointer;">
+        <div class="fc-card demo-card ${pySkillViewState.cardFlipped ? 'is-flipped fc-card--flipped' : ''} s-psk-7" id="srs-active-card" data-flipped="${pySkillViewState.cardFlipped ? 'true' : 'false'}" data-py-flip-card>
           <div class="card-face card-front fc-card-front">
             ${buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false)}
             <div class="fc-card-body fc-q u-card-prompt-alt" id="srs-card-prompt">${formatCardQuestionHTML(curCard.q)}</div>
@@ -467,7 +467,7 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
       .map((st, i) => {
         const dTitle = (st.title || 'Шаг ' + (i + 1)).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
         return `<div class="u-mb-14">
-          <h4 style="font-size:0.95rem;font-weight:700;color:var(--ink-soft, #cbd5e1);margin:0 0 6px;">${formatRichInlineText(dTitle)}</h4>
+          <h4 class="s-psk-6">${formatRichInlineText(dTitle)}</h4>
           <div>${decorateCodeBlocksWithRunBtn(st.html || '')}</div>
         </div>`;
       })
@@ -518,11 +518,11 @@ function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
       : `Рубежный зачёт сдан (+20%, прогресс темы ${examUnitSum ? examUnitSum.unitPct : 20}%). Для 100% осталось пройти: ${examRemParts.join(', ')}.`
     : 'Проверьте понимание материала на концептуальных вопросах (порог 75%). Зачёт добавляет +20% — 100% открывается после прохождения всех конспектов, карточек, задач и зачёта.';
   return `
-    <div class="card srs-empty-glow-card" style="margin-top:0;padding:34px 24px;text-align:center;border-radius:28px;max-width:700px;margin-left:auto;margin-right:auto;">
-      <div style="font-size:32px;margin-bottom:10px;">${isExamPassed ? '👑' : '🏆'}</div>
+    <div class="card srs-empty-glow-card s-psk-5">
+      <div class="s-psk-4">${isExamPassed ? '👑' : '🏆'}</div>
       <h2 class="u-zen-title-lg">Рубежный зачёт: ${escapeHtmlStr(cleanUnitTitleVal)}</h2>
-      <p style="font-size:0.92rem;color:var(--ink-muted);line-height:1.5;margin:0 auto 20px;max-width:480px;">${examDescText}</p>
-      <a href="#${tr.routePrefix}/unittest/${sk.unitId}" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta" style="max-width:360px;width:100%;text-decoration:none;display:inline-flex;justify-content:center;">
+      <p class="s-psk-3">${examDescText}</p>
+      <a href="#${tr.routePrefix}/unittest/${sk.unitId}" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta s-psk-2">
         <span>${isExamPassed ? 'Пройти зачёт ещё раз' : 'Начать рубежный зачёт'}</span>
       </a>
     </div>`;
@@ -617,7 +617,7 @@ export function viewPythonSkill(sid) {
   } else if (pySkillViewState.tab === 'cards') {
     bodyHTML = renderPySkillCardsTab(sk, activeF, beadsPlan, tIds);
   } else if (pySkillViewState.tab === 'code') {
-    bodyHTML = renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap);
+    bodyHTML = String(renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap));
   } else if (pySkillViewState.tab === 'exam') {
     bodyHTML = renderPySkillExamTab(sk, tr, cleanUnitTitleVal);
   }
@@ -634,7 +634,7 @@ export function viewPythonSkill(sid) {
   }
   if (pySkillViewState.tab === 'cards') {
     return `
-      <div class="container cards-hub-container lesson-monolith-shell" style="max-width:700px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div class="container cards-hub-container lesson-monolith-shell s-psk-1">
         ${srsHeaderHTML}
         ${eyebrowDotsHTML}
         ${bodyHTML}

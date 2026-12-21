@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, joinHtml, safeAttr, safeAttrList, trustedCodeHtml } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { getTaskCanonicalNoteId } from '../domain/note_resolvers.js';
@@ -60,15 +60,16 @@ export function buildZenTerminalDrawerHTML(opts) {
     (runStatus === 'pass' && uiSession.ideRunReportsByOutput ? uiSession.ideRunReportsByOutput.__PASS__ : null) ||
     null;
 
+  /** @type {import('../core/html.js').TrustedHtml | string} */
   let drawerBody = '';
   if (drawerTab === 'stdout') {
     const termText =
       cachedRep && cachedRep.stdout
         ? cachedRep.stdout
         : runOutput || '[Python 3.12 Sandboxed Session]\n>>> Вывод print() появится здесь после запуска.';
-    drawerBody = `<pre style="margin:0;font-family:var(--font-m, monospace);font-size:0.78rem;white-space:pre-wrap;color:inherit;">${escapeHtmlStr(termText)}</pre>`;
+    drawerBody = html`<pre class="s-zsh-11">${termText}</pre>`;
   } else if (runStatus === 'running') {
-    drawerBody = `<div class="test-running-shimmer" style="color:var(--amber);font-size:0.80rem;">⚡ Выполняю проверки в песочнице…</div>`;
+    drawerBody = html`<div class="test-running-shimmer s-zsh-10">⚡ Выполняю проверки в песочнице…</div>`;
   } else if (runStatus === 'pass') {
     const passCases =
       cachedRep && cachedRep.passed && Array.isArray(cachedRep.cases)
@@ -76,48 +77,45 @@ export function buildZenTerminalDrawerHTML(opts) {
         : [];
     const casesListHtml =
       passCases.length > 0
-        ? `<div class="ide-case-list">${passCases
-            .slice(0, 5)
-            .map((c) => {
-              const valPart =
-                c.op === 'bool'
-                  ? ''
-                  : `<span class="ide-case-arrow">→</span><span class="ide-case-val">${escapeHtmlStr(c.actual || c.expected || '')}</span>`;
-              return `<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${escapeHtmlStr(c.expr || 'Проверка')}</span>${valPart}</span></div>`;
-            })
-            .join('')}</div>`
+        ? html`<div class="ide-case-list">${passCases.slice(0, 5).map((c) => {
+            const valPart =
+              c.op === 'bool'
+                ? ''
+                : html`<span class="ide-case-arrow">→</span><span class="ide-case-val">${c.actual || c.expected || ''}</span>`;
+            return html`<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${c.expr || 'Проверка'}</span>${valPart}</span></div>`;
+          })}</div>`
         : '';
     const countLabel = passCases.length > 0 ? ` (${passCases.length} из ${passCases.length})` : '';
-    drawerBody =
-      opts.passHTML ||
-      `
+    drawerBody = opts.passHTML
+      ? trustedCodeHtml(opts.passHTML)
+      : html`
       <div class="c-ide-tests-pass">✓ Все тесты пройдены${countLabel}</div>
-      <div style="font-size:0.74rem;opacity:0.85;margin-top:2px;">${opts.passSubtitle || 'Задание успешно решено и закреплено.'}</div>
+      <div class="s-zsh-9">${opts.passSubtitle || 'Задание успешно решено и закреплено.'}</div>
       ${casesListHtml}
-      ${opts.passExtraHTML || ''}
+      ${opts.passExtraHTML ? trustedCodeHtml(opts.passExtraHTML) : ''}
     `;
   } else if (runStatus === 'fail') {
-    drawerBody =
-      opts.failHTML ||
-      `
-      ${buildSocraticDiffHTML(runOutput)}
-      ${opts.failExtraHTML !== undefined ? opts.failExtraHTML : `<div style="margin-top:8px;font-size:0.74rem;color:var(--amber);display:flex;align-items:center;gap:6px;"><span>💡</span> <span>Нужна подсказка? Нажмите иконку лампочки рядом с условием.</span></div>`}
+    drawerBody = opts.failHTML
+      ? trustedCodeHtml(opts.failHTML)
+      : html`
+      ${trustedCodeHtml(buildSocraticDiffHTML(runOutput))}
+      ${opts.failExtraHTML !== undefined ? trustedCodeHtml(opts.failExtraHTML) : html`<div class="s-zsh-8"><span>💡</span> <span>Нужна подсказка? Нажмите иконку лампочки рядом с условием.</span></div>`}
     `;
   } else {
-    drawerBody = `<div style="color:var(--ink-muted);font-size:0.78rem;">Готов к проверке. Нажмите «Проверить решение» или Ctrl+Enter.</div>`;
+    drawerBody = html`<div class="s-zsh-7">Готов к проверке. Нажмите «Проверить решение» или Ctrl+Enter.</div>`;
   }
 
-  return `
-    <div class="vscode-mini-drawer ${drawerCollapsed ? 'is-collapsed' : ''}" ${dataAttr}>
+  return html`
+    <div class="vscode-mini-drawer ${drawerCollapsed ? 'is-collapsed' : ''}"${safeAttrList(dataAttr)}>
       <div class="drawer-nav-bar">
         <div class="drawer-tabs-group">
-          <button type="button" class="drawer-tab-btn ${drawerTab !== 'stdout' ? 'is-active ' : ''}${runStatus === 'pass' ? 'c-drawer-tab--pass' : runStatus === 'fail' ? 'c-drawer-tab--fail' : 'c-drawer-tab--idle'}" ${tabAttr}="tests">
+          <button type="button" class="drawer-tab-btn ${drawerTab !== 'stdout' ? 'is-active ' : ''}${runStatus === 'pass' ? 'c-drawer-tab--pass' : runStatus === 'fail' ? 'c-drawer-tab--fail' : 'c-drawer-tab--idle'}"${safeAttr(tabAttr, 'tests')}>
             <span class="drawer-status-dot ${statusDotClass}"></span>
             <span>${testsTabTitle}</span>
           </button>
-          <button type="button" class="drawer-tab-btn ${drawerTab === 'stdout' ? 'is-active' : ''}" ${tabAttr}="stdout">Терминал</button>
+          <button type="button" class="drawer-tab-btn ${drawerTab === 'stdout' ? 'is-active' : ''}"${safeAttr(tabAttr, 'stdout')}>Терминал</button>
         </div>
-        ${drawerCollapsed ? '' : `<button type="button" class="drawer-toggle-btn" ${toggleAttr} title="Свернуть терминал">Свернуть</button>`}
+        ${drawerCollapsed ? '' : html`<button type="button" class="drawer-toggle-btn"${safeAttrList(toggleAttr)} title="Свернуть терминал">Свернуть</button>`}
       </div>
       <div class="drawer-body-panel${drawerCollapsed ? ' u-is-hidden' : ''}">
         ${drawerBody}
@@ -129,19 +127,18 @@ export function buildZenTerminalDrawerHTML(opts) {
 export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
   const list = Array.isArray(hints) ? hints : [];
   const lvl = Math.max(0, Math.min(Number(hintLevel) || 0, list.length));
-  if (lvl === 0) return '';
+  if (lvl === 0) return html``;
   const cfg = opts || {};
   const fmt = cfg.formatFn instanceof Function ? cfg.formatFn : (v) => v;
-  return list
-    .slice(0, lvl)
-    .map(
-      (h, i) => `
+  return joinHtml(
+    list.slice(0, lvl).map(
+      (h, i) => html`
     <div class="socratic-hint ti-socratic-hint">
       <div class="ti-socratic-hint__head">Подсказка ${i + 1} / ${list.length}</div>
-      <div>${fmt(h)}</div>
+      <div>${trustedCodeHtml(fmt(h))}</div>
     </div>`
     )
-    .join('');
+  );
 }
 
 export function buildZenEditorTopbarHTML(opts) {
@@ -154,30 +151,30 @@ export function buildZenEditorTopbarHTML(opts) {
   const resetBtnClass = cfg.resetBtnClass || 'zen-editor-reset-btn btn-reset-code';
   const resetAttr = cfg.resetAttr || '';
   const resetTitle = cfg.resetTitle || 'Сбросить код к исходному шаблону';
-  const resetAria = cfg.resetAriaLabel ? ` aria-label="${escapeHtmlStr(cfg.resetAriaLabel)}"` : '';
-  const resetText = cfg.resetLabel !== undefined ? cfg.resetLabel : ' <span>Сбросить</span>';
-  const toolsExtra = cfg.toolsExtraHTML || '';
-  const nameHTML =
-    cfg.customFileHTML ||
-    `
+  const resetAria = cfg.resetAriaLabel ? safeAttr('aria-label', cfg.resetAriaLabel) : '';
+  const resetText = cfg.resetLabel !== undefined ? cfg.resetLabel : html` <span>Сбросить</span>`;
+  const toolsExtra = cfg.toolsExtraHTML ? trustedCodeHtml(cfg.toolsExtraHTML) : '';
+  const nameHTML = cfg.customFileHTML
+    ? trustedCodeHtml(cfg.customFileHTML)
+    : html`
     <div class="zen-editor-filename">
       <span class="${dotClass}"></span>
-      <span>${escapeHtmlStr(filename)}</span>
+      <span>${filename}</span>
     </div>`;
-  return `
+  return html`
     <div class="${barClass}">
       ${nameHTML}
       <div class="${toolsClass}">
         ${toolsExtra}
         <span class="${kbdClass}">Ctrl+Enter</span>
-        <button type="button" class="${resetBtnClass}" ${resetAttr} title="${escapeHtmlStr(resetTitle)}"${resetAria}>↺${resetText}</button>
+        <button type="button" class="${resetBtnClass}"${safeAttrList(resetAttr)} title="${resetTitle}"${resetAria}>↺${resetText}</button>
       </div>
     </div>`;
 }
 
 export function buildZenEditorFrameHTML(opts) {
   const cfg = opts || {};
-  const tag = cfg.tag || 'div';
+  const isSection = cfg.tag === 'section';
   const frameClass = cfg.frameClass || 'zen-editor-frame';
   const topbarHTML = buildZenEditorTopbarHTML(cfg);
   const editorBodyHTML = buildCodeEditorWithGutterHTML(
@@ -187,48 +184,43 @@ export function buildZenEditorFrameHTML(opts) {
     null,
     true
   );
-  const drawerHTML = cfg.drawerHTML || '';
-  const afterDrawerHTML = cfg.afterDrawerHTML || '';
-  return `
-    <${tag} class="${frameClass}">
-      ${topbarHTML}
-      ${editorBodyHTML}
-      ${drawerHTML}
-      ${afterDrawerHTML}
-    </${tag}>`;
+  const drawerHTML = cfg.drawerHTML ? trustedCodeHtml(cfg.drawerHTML) : '';
+  const afterDrawerHTML = cfg.afterDrawerHTML ? trustedCodeHtml(cfg.afterDrawerHTML) : '';
+  return isSection
+    ? html`<section class="${frameClass}">${topbarHTML}${editorBodyHTML}${drawerHTML}${afterDrawerHTML}</section>`
+    : html`<div class="${frameClass}">${topbarHTML}${editorBodyHTML}${drawerHTML}${afterDrawerHTML}</div>`;
 }
 
 export function buildCanonicalIdeDockHTML(opts) {
   const cfg = opts || {};
-  if (cfg.customDockHTML) return cfg.customDockHTML;
+  if (cfg.customDockHTML) return trustedCodeHtml(cfg.customDockHTML);
   const isPassed = !!cfg.isPassed;
   const runAttr = cfg.runAttr || '';
   const runStatus = cfg.runStatus || null;
   const isRunning = runStatus === 'running';
   const nextAttr = cfg.nextAttr || '';
   const nextLabel = cfg.nextLabel || 'Далее';
-  const nextDisabled = cfg.nextDisabled ? ' disabled' : '';
   const nextBtnHTML = nextAttr
-    ? `<button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec ${nextAttr}${nextDisabled}><span>${escapeHtmlStr(nextLabel)}</span></button>`
+    ? html`<button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec"${safeAttrList(nextAttr)}${safeAttr('disabled', Boolean(cfg.nextDisabled))}><span>${nextLabel}</span></button>`
     : '';
-  const passedTopHTML = cfg.passedTopHTML || '';
+  const passedTopHTML = cfg.passedTopHTML ? trustedCodeHtml(cfg.passedTopHTML) : '';
 
   if (isPassed) {
-    if (cfg.passedDockHTML) return cfg.passedDockHTML;
-    return `
-      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+    if (cfg.passedDockHTML) return trustedCodeHtml(cfg.passedDockHTML);
+    return html`
+      <div class="s-zsh-6">
         ${passedTopHTML}
-        <div class="ti-ide-dock" ${!nextBtnHTML ? 'u-grid-1' : ''}">
-          <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec u-flex-1" ${runAttr}>
+        <div class="ti-ide-dock${!nextBtnHTML ? ' u-grid-1' : ''}">
+          <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec u-flex-1"${safeAttrList(runAttr)}>
             <span>${isRunning ? 'Проверяю...' : 'Проверить снова'}</span>
           </button>
           ${nextBtnHTML}
         </div>
       </div>`;
   }
-  return `
+  return html`
     <div class="ti-ide-dock ${!nextBtnHTML ? 'u-grid-1' : ''}">
-      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" ${runAttr}>
+      <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center"${safeAttrList(runAttr)}>
         <span>${isRunning ? 'Проверяю...' : 'Проверить решение'}</span>
       </button>
       ${nextBtnHTML}
@@ -242,15 +234,15 @@ export function buildCanonicalIdeSplitHTML(opts) {
   const hintAttr = cfg.hintAttr || '';
   const noteBtnAttr = cfg.noteBtnAttr || '';
   const noteBtnTitle = cfg.noteBtnTitle || 'Открыть конспект темы';
-  const stageBadgeHTML = cfg.stageBadgeHTML || '';
+  const stageBadgeHTML = cfg.stageBadgeHTML ? trustedCodeHtml(cfg.stageBadgeHTML) : '';
   const isSolved = !!cfg.isSolved;
-  const topRightExtraHTML = cfg.topRightExtraHTML || '';
+  const topRightExtraHTML = cfg.topRightExtraHTML ? trustedCodeHtml(cfg.topRightExtraHTML) : '';
   const topRowHTML =
     isSolved || stageBadgeHTML || topRightExtraHTML
-      ? `<div class="ti-ide-spec-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      ? html`<div class="ti-ide-spec-top s-zsh-5">
          <div class="u-inline-row u-gap-8 u-wrap">${stageBadgeHTML}</div>
          <div class="u-inline-row u-gap-8 u-wrap">
-           ${isSolved ? '<span class="ti-ide-spec-badge">✓ Решена</span>' : ''}
+           ${isSolved ? html`<span class="ti-ide-spec-badge">✓ Решена</span>` : ''}
            ${topRightExtraHTML}
          </div>
        </div>`
@@ -260,11 +252,11 @@ export function buildCanonicalIdeSplitHTML(opts) {
   const hasNoteChip = Boolean(noteBtnAttr);
   const iconClusterHTML =
     hasHintChip || hasNoteChip
-      ? `<div class="ti-ide-icon-cluster">
+      ? html`<div class="ti-ide-icon-cluster">
          ${
            hasHintChip
-             ? `
-           <button type="button" class="ti-ide-icon-chip ${hintLevel > 0 ? 'is-active' : ''}" ${hintAttr} title="Наставник Сократ (${hintLevel}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLevel} из ${socraticHints.length})" ${hintLevel >= socraticHints.length ? 'disabled' : ''}>
+             ? html`
+           <button type="button" class="ti-ide-icon-chip ${hintLevel > 0 ? 'is-active' : ''}"${safeAttrList(hintAttr)} title="Наставник Сократ (${hintLevel}/${socraticHints.length})" aria-label="Наставник Сократ (${hintLevel} из ${socraticHints.length})"${safeAttr('disabled', hintLevel >= socraticHints.length)}>
              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
            </button>
          `
@@ -272,8 +264,8 @@ export function buildCanonicalIdeSplitHTML(opts) {
          }
          ${
            hasNoteChip
-             ? `
-           <button type="button" class="ti-ide-icon-chip" ${noteBtnAttr} title="${escapeHtmlStr(noteBtnTitle)}" aria-label="${escapeHtmlStr(noteBtnTitle)}">
+             ? html`
+           <button type="button" class="ti-ide-icon-chip"${safeAttrList(noteBtnAttr)} title="${noteBtnTitle}" aria-label="${noteBtnTitle}">
              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
            </button>
          `
@@ -286,7 +278,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
     tag: 'section',
     frameClass: 'zen-editor-frame ti-ide-editor-frame',
     barClass: 'ti-ide-editor-bar',
-    customFileHTML: `<span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:0.80rem;font-weight:700;color:var(--ink);"><span class="srs-live-status-dot"></span>solution.py</span>`,
+    customFileHTML: html`<span class="s-zsh-4"><span class="srs-live-status-dot"></span>solution.py</span>`,
     toolsClass: 'ti-ide-editor-tools',
     toolsExtraHTML: cfg.toolsExtraHTML || '',
     kbdClass: 'ti-ide-kbd-hint hide-on-mobile',
@@ -314,21 +306,21 @@ export function buildCanonicalIdeSplitHTML(opts) {
     passedTopHTML: cfg.passedTopHTML,
   });
 
-  return `
-    ${cfg.mobileSheetHTML || ''}
+  return html`
+    ${cfg.mobileSheetHTML ? trustedCodeHtml(cfg.mobileSheetHTML) : ''}
     <div class="ti-ide-split">
       <div class="ti-ide-col-left">
         <section class="ti-ide-spec-card">
-          ${cfg.breadcrumbsHTML || ''}
+          ${cfg.breadcrumbsHTML ? trustedCodeHtml(cfg.breadcrumbsHTML) : ''}
           ${topRowHTML}
           <div class="ti-ide-head-row">
-            <h2 class="ti-ide-spec-title">${escapeHtmlStr(cfg.title || 'Задача')}</h2>
+            <h2 class="ti-ide-spec-title">${cfg.title || 'Задача'}</h2>
             ${iconClusterHTML}
           </div>
-          <div class="ti-ide-spec-desc">${cfg.descHTML || ''}</div>
-          ${cfg.examplesHTML || ''}
-          ${cfg.leftExtraHTML || ''}
-          ${cfg.hintsHTML ? `<div class="ti-ide-socrat-wrap">${cfg.hintsHTML}</div>` : ''}
+          <div class="ti-ide-spec-desc">${cfg.descHTML ? trustedCodeHtml(cfg.descHTML) : ''}</div>
+          ${cfg.examplesHTML ? trustedCodeHtml(cfg.examplesHTML) : ''}
+          ${cfg.leftExtraHTML ? trustedCodeHtml(cfg.leftExtraHTML) : ''}
+          ${cfg.hintsHTML ? html`<div class="ti-ide-socrat-wrap">${trustedCodeHtml(cfg.hintsHTML)}</div>` : ''}
         </section>
       </div>
       <div class="ti-ide-col-right">
@@ -368,7 +360,7 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
   const taskUnitsHref = '#' + ((sk && sk.routePrefix) || (unit && unit.routePrefix) || '/path');
   if (!showUnit && !shortSkill) return '';
   return `
-    <nav class="srs-note-breadcrumbs zen-task-breadcrumbs" aria-label="Путь задачи" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-family:var(--font-d, 'Onest', sans-serif);font-size:0.78rem;line-height:1.4;white-space:normal;overflow:visible;letter-spacing:-0.01em;margin:0 0 10px;padding:0;">
+    <nav class="srs-note-breadcrumbs zen-task-breadcrumbs s-zsh-3" aria-label="Путь задачи">
       <a href="${taskUnitsHref}" class="srs-breadcrumb-track u-plat-07" title="К юнитам">${shieldSvg}<span>Эшелон ${tier}</span></a>
       ${showUnit ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><a href="${taskUnitsHref}" class="srs-breadcrumb-topic u-plat-08" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>` : ''}
       ${shortSkill ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><span class="srs-breadcrumb-skill u-plat-09" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>` : ''}
@@ -503,7 +495,7 @@ export function buildUnifiedZenIdeHTML(params) {
 
   const conditionHTML = `<div class="lesson-theory zen-task-desc"><h3 class="zen-task-title">${escapeHtmlStr(tObj.title || 'Задание')}</h3>${cleanDesc ? `<div>${cleanDesc}</div>` : ''}</div>${ioCardHtml || buildCanonicalExamplesHTML(tObj, cleanDesc)}`;
   const sliceAccordionHTML = spec.sliceVisual
-    ? `<div class="zen-accordion ${accSliceOpen ? 'is-open' : ''}" data-zen-accordion="slice"><div class="zen-accordion-header" data-zen-toggle-acc="slice"><span>📐 Анатомия среза <span style="font-family:var(--font-m, monospace);opacity:0.65;font-weight:500;">[start:stop:step]</span></span><span class="acc-meta-right"><span class="acc-icon">${accSliceOpen ? '▲' : '▾'}</span></span></div><div class="zen-accordion-content ${accSliceOpen ? 'u-is-block' : 'u-is-hidden'}">${spec.sliceVisual}</div></div>`
+    ? `<div class="zen-accordion ${accSliceOpen ? 'is-open' : ''}" data-zen-accordion="slice"><div class="zen-accordion-header" data-zen-toggle-acc="slice"><span>📐 Анатомия среза <span class="s-zsh-2">[start:stop:step]</span></span><span class="acc-meta-right"><span class="acc-icon">${accSliceOpen ? '▲' : '▾'}</span></span></div><div class="zen-accordion-content ${accSliceOpen ? 'u-is-block' : 'u-is-hidden'}">${spec.sliceVisual}</div></div>`
     : '';
   const miniDrawerHTML = buildZenTerminalDrawerHTML({
     runStatus,
@@ -526,7 +518,7 @@ export function buildUnifiedZenIdeHTML(params) {
     context !== 'mock' && runStatus === 'pass' ? buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) : '';
   const triumphBannerHTML =
     context === 'mock'
-      ? `<div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}"><div><div class="triumph-text-title">🏆 Задача решена чисто!</div><div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">Задание решено и добавлено в прогресс эшелона</div></div><button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button></div>`
+      ? `<div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}"><div><div class="triumph-text-title">🏆 Задача решена чисто!</div><div class="s-zsh-1">Задание решено и добавлено в прогресс эшелона</div></div><button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button></div>`
       : '';
   const mobileProblemSheetHTML = `<div class="zen-problem-sheet-backdrop" id="zen-problem-sheet" data-close-zen-problem-sheet role="dialog" aria-modal="true" aria-label="Условие задачи"><div class="zen-problem-sheet" data-ui-stop="1"><div class="zen-problem-sheet-head"><span>📋 Условие задачи</span><button type="button" class="btn btn-ghost zen-problem-sheet-close" data-close-zen-problem-sheet aria-label="Закрыть">✕ Закрыть</button></div><div class="zen-problem-sheet-body">${conditionHTML}${sliceAccordionHTML}</div></div></div>`;
 

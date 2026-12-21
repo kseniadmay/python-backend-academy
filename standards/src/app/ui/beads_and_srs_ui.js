@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, joinHtml, safeAttr } from '../core/html.js';
 import { cardsHubState, state } from '../core/store.js';
 import { findOwnerNoteForDeckId } from '../domain/note_srs.js';
 import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
@@ -113,7 +113,7 @@ export function buildSrsDailyProgressBarHTML() {
 export function buildDockQuantaBeadsHTML(opts) {
   const cfg = opts || {};
   const total = Math.max(0, Number(cfg.total) || 0);
-  if (total <= 0) return '';
+  if (total <= 0) return html``;
   const cur = Math.max(0, Math.min(Number(cfg.currentIdx) || 0, total - 1));
   let startIdx = 0;
   let endIdx = total;
@@ -132,16 +132,15 @@ export function buildDockQuantaBeadsHTML(opts) {
       cls += ' dock-quantum-bead--edge';
     }
     const title = cfg.getTitle ? String(cfg.getTitle(i, total) || '') : `${i + 1} / ${total}`;
-    const safeTitle = escapeHtmlStr(title);
     if (cfg.jumpAttr) {
       dots.push(
-        `<span class="${cls}" ${cfg.jumpAttr}="${i}" role="button" tabindex="0" title="${safeTitle}" aria-label="${safeTitle}"></span>`
+        html`<span class="${cls}"${safeAttr(cfg.jumpAttr, i)} role="button" tabindex="0" title="${title}" aria-label="${title}"></span>`
       );
     } else {
-      dots.push(`<span class="${cls}" title="${safeTitle}" aria-hidden="true"></span>`);
+      dots.push(html`<span class="${cls}" title="${title}" aria-hidden="true"></span>`);
     }
   }
-  return dots.join('');
+  return joinHtml(dots);
 }
 
 export function buildDockQuantaRowHTML(opts) {
@@ -301,7 +300,7 @@ export function buildSrsFlowTabsHTML(activeTab, dueCardsCount, dueNotesCount) {
 
   return `
 
-    <div class="srs-flow-selector" role="tablist" aria-label="Потоки повторения" style="display:inline-flex;align-items:center;gap:4px;height:30px;background:transparent;border:none;padding:0;margin:0;box-sizing:border-box;">
+    <div class="srs-flow-selector s-bds-5" role="tablist" aria-label="Потоки повторения">
 
       <button type="button" class="srs-flow-tab-btn c-srs-tab ${isCards ? 'srs-flow-tab-active is-active' : ''}" data-srs-switch-tab="cards" role="tab" aria-selected="${isCards ? 'true' : 'false'}" >
         <span>Карточки</span>
@@ -325,9 +324,9 @@ export function buildFlashcardNoteFooterHTML(cardKey) {
 
   return `
               <div class="fc-card-footer c-fc-footer">
-                <button type="button" class="srs-card-note-link-btn" data-srs-force-note="${kId}" data-srs-force-card="${escapeHtmlStr(cardKey || '')}" title="Открыть параграф конспекта «${escapeHtmlStr(cleanNoteTitle)}»" style="display:inline-flex;align-items:center;gap:7px;max-width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);padding:5px 12px;border-radius:999px;color:var(--ink-muted);font-size:0.75rem;font-weight:600;text-decoration:none;cursor:pointer;transition:all .18s ease;box-sizing:border-box;overflow:hidden;">
-                  <span style="font-size:0.84rem;flex-shrink:0;line-height:1;display:inline-flex;align-items:center;transform:translateY(-0.5px);">📖</span>
-                  <span style="color:var(--ink-soft);opacity:0.75;flex-shrink:0;">Конспект:</span>
+                <button type="button" class="srs-card-note-link-btn s-bds-4" data-srs-force-note="${kId}" data-srs-force-card="${escapeHtmlStr(cardKey || '')}" title="Открыть параграф конспекта «${escapeHtmlStr(cleanNoteTitle)}»">
+                  <span class="s-bds-3">📖</span>
+                  <span class="s-bds-2">Конспект:</span>
                   <span class="srs-card-note-link-title c-fc-note-title">${escapeHtmlStr(cleanNoteTitle)}</span>
                   <span class="c-fc-note-arrow">➔</span>
                 </button>
@@ -344,7 +343,7 @@ export function buildFlashcardTopFrontHTML(
   showTheoryAnchor = true
 ) {
   const statusHTML = '';
-  const safeKey = escapeHtmlStr(cardKey || '');
+  const safeKey = String(cardKey || '');
   const safeIdx = Math.max(0, Number(idx) || 0) + 1;
   const safeTotal = Math.max(1, Number(total) || 1);
   const linkedKid = showTheoryAnchor ? findOwnerNoteForDeckId(cardKey) : null;
@@ -352,13 +351,13 @@ export function buildFlashcardTopFrontHTML(
   const rawNoteTitle = linkedNote && linkedNote.title ? linkedNote.title : '';
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid
-    ? `
-                  <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${escapeHtmlStr(cleanNoteTitle)}" aria-label="Открыть конспект «${escapeHtmlStr(cleanNoteTitle)}»">
+    ? html`
+                  <button type="button" class="srs-card-theory-anchor" data-srs-force-note="${linkedKid}" data-srs-force-card="${safeKey}" title="Конспект: ${cleanNoteTitle}" aria-label="Открыть конспект «${cleanNoteTitle}»">
                     <span class="theory-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
                     <span class="theory-text hide-on-mobile">Теория</span>
                   </button>`
     : '';
-  return `
+  return html`
               <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group u-flex-1-min0-8">
                   <span class="srs-card-vopros-chip">Вопрос</span>
@@ -367,13 +366,13 @@ export function buildFlashcardTopFrontHTML(
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   <div class="fc-actions-dock">
                     ${theoryBtnHTML}
-                    ${linkedKid ? `<div class="fc-action-divider hide-on-mobile"></div>` : ''}
-                    <button type="button" class="fc-top-rescue-btn ${isRescueOpen ? 'is-active' : ''}" ${rescueAttrName}="${safeKey}" title="💡 Зацепка (H)" aria-pressed="${isRescueOpen ? 'true' : 'false'}">
+                    ${linkedKid ? html`<div class="fc-action-divider hide-on-mobile"></div>` : ''}
+                    <button type="button" class="fc-top-rescue-btn ${isRescueOpen ? 'is-active' : ''}"${safeAttr(rescueAttrName, safeKey)} title="💡 Зацепка (H)" aria-pressed="${isRescueOpen ? 'true' : 'false'}">
                       <span class="rescue-icon u-inline-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-ib-mid"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg></span>
                       <span class="rescue-text hide-on-mobile">Зацепка</span>
                     </button>
                   </div>
-                  ${showCounter ? `<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
+                  ${showCounter ? html`<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
                 </div>
               </div>`;
 }
@@ -460,7 +459,7 @@ export function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15, necklaceId 
   }
   const idAttr = necklaceId ? ` id="${escapeHtmlStr(necklaceId)}"` : '';
   return `
-    <div class="srs-deck-beads-bar srs-beads-pure-floating" style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;padding:0;background:transparent;border:none;box-shadow:none;width:100%;">
+    <div class="srs-deck-beads-bar srs-beads-pure-floating s-bds-1">
       <div${idAttr} class="srs-beads-necklace fc-beads-necklace u-stage-dots">
         ${beadsHTML.join('')}
       </div>

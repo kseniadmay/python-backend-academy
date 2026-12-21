@@ -1,5 +1,5 @@
 import { currentRoute } from '../core/app_bus.js';
-import { renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
@@ -33,13 +33,13 @@ export function openMobileDrawer() {
   else if (mCount >= 25) _level = 'Junior 2';
   else if (mCount >= 10) _level = 'Junior 1';
 
-  renderTrustedHtml(
+  renderHtml(
     modal,
-    `
+    html`
     <div class="mobile-side-drawer-panel">
       <!-- Header with Clickable Logo & Level Badge -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);">
-        <div style="display:flex;align-items:center;gap:10px;cursor:default;user-select:none;">
+      <div class="s-nch-8">
+        <div class="s-nch-7">
           <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
             <circle cx="18" cy="6" r="2.2" fill="currentColor"/>
@@ -47,13 +47,13 @@ export function openMobileDrawer() {
             <path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4" stroke="currentColor" stroke-width="2"/>
           </svg>
           <div>
-            <div style="font-family:var(--font-d);font-size:1.12rem;font-weight:800;color:var(--ink);line-height:1.15;">Academy</div>
-            <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:500;">Python Backend</div>
+            <div class="s-nch-6">Academy</div>
+            <div class="s-nch-5">Python Backend</div>
           </div>
         </div>
         <div class="u-row u-gap-8">
-          <button class="btn btn-ghost mobile-drawer-close-btn" style="padding:0;border-radius:10px;width:34px;height:34px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--ink-soft);transition:all 0.15s;" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button class="btn btn-ghost mobile-drawer-close-btn s-nch-4" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="s-nch-3" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
       </div>
@@ -64,10 +64,10 @@ export function openMobileDrawer() {
       <!-- Unified Nav Groups (Top, Тренажёры, Инструменты) -->
       ${renderUnifiedNavLinks(true, curRoute)}
 
-      <div style="flex:1 1 auto;min-height:4px;"></div>
+      <div class="s-nch-2"></div>
 
       <!-- Unified Footer HUD -->
-      <div class="sidebar-foot" style="margin-top:auto;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+      <div class="sidebar-foot s-nch-1">
         ${buildUnifiedSidebarFootHTML(true)}
       </div>
     </div>
@@ -253,7 +253,7 @@ export function mountAmbientChromeAndSidebarShell() {
 
       topSettingsBtn.setAttribute('aria-label', 'Настройки');
 
-      renderTrustedHtml(topSettingsBtn, '⚙️');
+      topSettingsBtn.textContent = '⚙️';
 
       const rightContainer = topbar.querySelector('div[style*="display:flex"]');
 
