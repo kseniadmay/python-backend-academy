@@ -52,8 +52,8 @@ function getTestContext() {
         academyHtml.indexOf('function viewCardsHub(')
       ),
       cardsDueModeSlice: academyHtml.slice(
-        academyHtml.indexOf('if(cardsHubState.dueMode){'),
-        academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)')
+        academyHtml.indexOf('function renderCardsHubDueMode('),
+        academyHtml.indexOf('function renderCardsHubFreeDeckMode(')
       )
     };
   }
@@ -164,7 +164,7 @@ function loadCardRenderersAndDecks() {
   const { etalonyHtmlRaw: html } = getTestContext();
 
   function extractConst(name) {
-    const re = new RegExp('(?:^|\\n)\\s*const\\s+' + name + '\\s*=');
+    const re = new RegExp('(?:^|[\\n>])\\s*(?:const|var|let)\\s+' + name + '\\s*=\\s*(?=[\\{\\[])');
     const m = re.exec(html);
     assert(m, 'Не найдена константа ' + name);
     return 'var ' + name + ' = ' + extractBraceBlock(html, m.index + m[0].length) + ';';
@@ -178,13 +178,34 @@ function loadCardRenderersAndDecks() {
     return html.slice(m.index, bodyStart).trim() + ' ' + extractBraceBlock(html, bodyStart);
   }
 
-  const sandbox = { window: {}, console, RegExp, Set, Map, Array, Object, String, Number, Boolean, Math, JSON };
+  const sandbox = {
+    window: {},
+    uiSession: { rescueMaskRevealed: Object.create(null) },
+    console, RegExp, Set, Map, Array, Object, String, Number, Boolean, Math, JSON
+  };
   sandbox.window = sandbox;
+  ['BIG_O_PATTERNS', 'PY_KEYWORDS', 'PY_BUILTINS', 'SQL_KEYWORDS', 'BASH_COMMANDS'].forEach((cn) => {
+    const re = new RegExp('(?:^|\\n)\\s*(?:const|var|let)\\s+' + cn + '\\s*=');
+    const m = re.exec(html);
+    if (m) {
+      const start = m.index + m[0].length;
+      const tail = html.slice(start).trimStart();
+      if (tail.startsWith('[') || tail.startsWith('{')) {
+        vm.runInNewContext('var ' + cn + ' = ' + extractBraceBlock(html, start) + ';', sandbox);
+      } else {
+        const lineEnd = html.indexOf(';\n', start);
+        if (lineEnd !== -1) vm.runInNewContext('var ' + cn + ' = ' + html.slice(start, lineEnd) + ';', sandbox);
+      }
+    }
+  });
   [
     'escapeHtmlStr', '_escCodeHtml', '_decodeCodeEntities', 'detectCodeLang',
+    'normalizeMathFormulaInner', 'tagInlineCodeAtoms', 'highlightWithRegex',
+    'capitalizeSentenceStart', 'hasTerminalPunctuation', 'formatSemicolonAnswerParts',
     'highlightPythonTokens', 'highlightSyntax', 'autoWrapInlineCodeSegments',
     'formatRichInlineText', 'formatCardQuestionHTML', 'formatCardAnswerHTML',
-    'formatTechCardRichHTML', 'formatTaskRichHTML', 'buildActiveRescueScaffoldHTML'
+    'formatTechCardRichHTML', 'formatTaskRichHTML', '_resolveCardObjectByKey',
+    'buildActiveRescueScaffoldHTML'
   ].forEach(fn => vm.runInNewContext(extractFunc(fn), sandbox));
 
   const masteryNames = [
@@ -197,6 +218,7 @@ function loadCardRenderersAndDecks() {
 
   const allDecks = {};
   masteryNames.forEach(mn => Object.assign(allDecks, sandbox[mn].decks || {}));
+  sandbox.ALL_DECKS_COMBINED = allDecks;
   const cardsJson = JSON.parse(fs.readFileSync(cardsJsonPath, 'utf8'));
 
   _cardsBundleCache = {

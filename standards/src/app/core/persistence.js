@@ -1,0 +1,606 @@
+import {
+  saveLessonDraftState,
+  savePracticeHubPosState,
+  saveReadingPosition,
+  saveUnitTestDraftState,
+} from '../domain/lesson_engine.js';
+import { saveCardsHubPosState } from '../domain/srs.js';
+import { loadTechInterviewState } from '../domain/tech_interview_srs.js';
+import { _v0_saveIdeDraft, _v0_setIdeTaskSolved } from '../domain/tracks.js';
+import { syncActiveEditorDrafts } from '../views/cards_hub.js';
+import { render } from '../views/router.js';
+import {
+  ACADEMY_SCHEMA_VERSION,
+  IDE_DRAFTS_KEY,
+  IDE_STATUS_KEYS,
+  LEGACY_ACADEMY_KEYS,
+  STORE_KEY,
+  WIN_NAME_PREFIX,
+} from './constants.js';
+import { IDE_TASKS } from './py_runtime.js';
+import { runtimeCache } from './runtime_cache.js';
+import { logRuntimeWarning } from './safe_runtime.js';
+import {
+  ensureExtendedState,
+  mergeIdeDraftMaps,
+  mergeIdeStatusMaps,
+  mergeProgressStates,
+  safeParseJsonObj,
+  sanitizeAcademyState,
+} from './state_sanitize.js';
+import { set_state, state } from './store.js';
+import { applyProgressSyncUiUpdate, canonicalProgressSignature, scheduleProgressSync } from './sync.js';
+import { dateIsoKey } from './time_and_streak.js';
+
+export function performFullProgressSave(options) {
+  const opts = options || {};
+  try {
+    syncActiveEditorDrafts();
+    saveLessonDraftState();
+    saveReadingPosition();
+    saveUnitTestDraftState();
+    saveCardsHubPosState();
+    savePracticeHubPosState();
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+  ensureExtendedState();
+  sanitizeAcademyState(state);
+  saveState(state);
+  if (opts.download) {
+    try {
+      const schemaVer = ACADEMY_SCHEMA_VERSION !== undefined ? ACADEMY_SCHEMA_VERSION : 3;
+      const exportObj = {
+        schemaVersion: schemaVer,
+        exportedAt: new Date().toISOString(),
+        academyState: state,
+        ideStatus: getIdeSolvedMap(),
+        ideDrafts: safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {},
+        techInterviewState: loadTechInterviewState(),
+      };
+      const jsonStr = JSON.stringify(exportObj, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const datePart = dateIsoKey(new Date());
+      a.download = 'python_backend_academy_backup_' + datePart + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1500);
+    } catch (err) {
+      console.warn('Backup download failed:', err);
+    }
+  }
+  return true;
+}
+
+export function _v0_saveState(s) {
+  try {
+    if (s && typeof s === 'object') {
+      sanitizeAcademyState(s);
+      if (s === state) localStorage.setItem(STORE_KEY, JSON.stringify(s));
+      writeWindowNameBackup(s);
+      syncToIndexedDBAsync(s);
+    }
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+}
+
+export let _wnCacheRaw = '';
+
+export let _wnCacheVal = null;
+
+export let _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
+
+export function readWindowNameBackup() {
+  try {
+    const wn = String(window.name || '');
+    if (wn.indexOf(WIN_NAME_PREFIX) !== 0) {
+      return null;
+    }
+    if (wn === _wnCacheRaw) {
+      return _wnCacheVal;
+    }
+    const parsed = safeParseJsonObj(wn.slice(WIN_NAME_PREFIX.length));
+    _wnCacheRaw = wn;
+    _wnCacheVal = parsed;
+    return parsed;
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+  return null;
+}
+
+export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap) {
+  try {
+    const prevWn = readWindowNameBackup() || {};
+    const curDrafts = ideDraftsMap || safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || prevWn.ideDrafts || {};
+    let resolvedIdeStatus = ideStatusMap;
+    if (!resolvedIdeStatus) {
+      if (_ideSolvedCache && _ideSolvedCache.out) {
+        resolvedIdeStatus = _ideSolvedCache.out;
+      } else {
+        resolvedIdeStatus = {};
+        IDE_STATUS_KEYS.forEach((k) => {
+          const parsed = safeParseJsonObj(localStorage.getItem(k));
+          if (parsed) resolvedIdeStatus = mergeIdeStatusMaps(resolvedIdeStatus, parsed);
+        });
+        if (prevWn.ideStatus) resolvedIdeStatus = mergeIdeStatusMaps(resolvedIdeStatus, prevWn.ideStatus);
+        if (state && Array.isArray(state.completedTasks)) {
+          state.completedTasks.forEach((tid) => {
+            if (tid !== null && tid !== undefined) resolvedIdeStatus[tid] = 'solved';
+          });
+        }
+      }
+    }
+    const payload = {
+      academyState: academySt || prevWn.academyState || state,
+      ideStatus: resolvedIdeStatus,
+      ideDrafts: curDrafts,
+    };
+    const nextWn = WIN_NAME_PREFIX + JSON.stringify(payload);
+    window.name = nextWn;
+    _wnCacheRaw = nextWn;
+    _wnCacheVal = payload;
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+}
+
+export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap) {
+  try {
+    if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
+    const curDrafts = ideDraftsMap || safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const req = indexedDB.open('AcademyProgressDB', 1);
+    req.onupgradeneeded = function (ev) {
+      try {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('snapshots')) {
+          db.createObjectStore('snapshots');
+        }
+      } catch (err) {
+        logRuntimeWarning('core/persistence', err);
+      }
+    };
+    req.onsuccess = function (ev) {
+      try {
+        const db = ev.target.result;
+        const tx = db.transaction('snapshots', 'readwrite');
+        const store = tx.objectStore('snapshots');
+        store.put(
+          {
+            academyState: academySt,
+            ideStatus: ideStatusMap || getIdeSolvedMap(),
+            ideDrafts: curDrafts,
+            savedAt: Date.now(),
+          },
+          'latest'
+        );
+      } catch (err) {
+        logRuntimeWarning('core/persistence', err);
+      }
+    };
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+}
+
+export function restoreFromIndexedDBIfNeeded() {
+  try {
+    if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
+    const req = indexedDB.open('AcademyProgressDB', 1);
+    req.onupgradeneeded = function (ev) {
+      try {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('snapshots')) {
+          db.createObjectStore('snapshots');
+        }
+      } catch (err) {
+        logRuntimeWarning('core/persistence', err);
+      }
+    };
+    req.onsuccess = function (ev) {
+      try {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('snapshots')) return;
+        const tx = db.transaction('snapshots', 'readonly');
+        const getReq = tx.objectStore('snapshots').get('latest');
+        getReq.onsuccess = function () {
+          try {
+            const snap = getReq.result;
+            if (!snap || typeof snap !== 'object') return;
+            let changed = false;
+            if (snap.academyState && typeof snap.academyState === 'object') {
+              const prevXp = state.xp || 0;
+              const prevLessons = (state.completedLessons || []).length;
+              const prevNotes = (state.readNotes || []).length;
+              set_state(mergeProgressStates(state, snap.academyState));
+              if (
+                (state.xp || 0) > prevXp ||
+                (state.completedLessons || []).length > prevLessons ||
+                (state.readNotes || []).length > prevNotes
+              ) {
+                changed = true;
+              }
+            }
+            if (snap.ideStatus && typeof snap.ideStatus === 'object') {
+              const curIde = getIdeSolvedMap();
+              const mergedIde = mergeIdeStatusMaps(curIde, snap.ideStatus);
+              if (Object.keys(mergedIde).length > Object.keys(curIde).length) {
+                const ideSer = JSON.stringify(mergedIde);
+                try {
+                  localStorage.setItem('practice-ide-status', ideSer);
+                } catch (err) {
+                  logRuntimeWarning('core/persistence', err);
+                }
+                try {
+                  localStorage.setItem('practice-ide-status-backup', ideSer);
+                } catch (err) {
+                  logRuntimeWarning('core/persistence', err);
+                }
+                changed = true;
+              }
+            }
+            if (snap.ideDrafts && typeof snap.ideDrafts === 'object') {
+              const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+              const mergedDr = mergeIdeDraftMaps(curDr, snap.ideDrafts);
+              if (Object.keys(mergedDr).length > Object.keys(curDr).length) {
+                try {
+                  localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
+                } catch (err) {
+                  logRuntimeWarning('core/persistence', err);
+                }
+                changed = true;
+              }
+            }
+            if (changed) {
+              localSaveState(state);
+              applyProgressSyncUiUpdate();
+            }
+          } catch (err) {
+            logRuntimeWarning('core/persistence', err);
+          }
+        };
+      } catch (err) {
+        logRuntimeWarning('core/persistence', err);
+      }
+    };
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+}
+
+// Hydrate & merge across all legacy/current localStorage keys and window.name so updates never lose data
+
+export function hydrateAndMergeAllProgressSources() {
+  ensureExtendedState();
+  let combined = ensureExtendedState(Object.assign({}, state));
+  LEGACY_ACADEMY_KEYS.forEach((k) => {
+    try {
+      const parsed = safeParseJsonObj(localStorage.getItem(k));
+      if (parsed) {
+        const candidate = parsed.academyState && typeof parsed.academyState === 'object' ? parsed.academyState : parsed;
+        combined = mergeProgressStates(combined, candidate);
+      }
+    } catch (e) {
+      logRuntimeWarning('core/persistence', e);
+    }
+  });
+  const wnSnap = readWindowNameBackup();
+  if (wnSnap && wnSnap.academyState) {
+    combined = mergeProgressStates(combined, wnSnap.academyState);
+  }
+  set_state(Object.assign(state, combined));
+  ensureExtendedState();
+  sanitizeAcademyState(state);
+  // Also merge IDE status keys + window.name ideStatus + legacy state.completedTasks
+  let combinedIde = {};
+  IDE_STATUS_KEYS.forEach((k) => {
+    try {
+      const parsed = safeParseJsonObj(localStorage.getItem(k));
+      if (parsed) combinedIde = mergeIdeStatusMaps(combinedIde, parsed);
+    } catch (e) {
+      logRuntimeWarning('core/persistence', e);
+    }
+  });
+  if (wnSnap && wnSnap.ideStatus) {
+    combinedIde = mergeIdeStatusMaps(combinedIde, wnSnap.ideStatus);
+  }
+  if (Array.isArray(state.completedTasks) && state.completedTasks.length > 0) {
+    const legacyTaskMap = {};
+    state.completedTasks.forEach((tid) => {
+      if (tid !== null && tid !== undefined) legacyTaskMap[tid] = 'mastered';
+    });
+    combinedIde = mergeIdeStatusMaps(combinedIde, legacyTaskMap);
+  }
+  if (Object.keys(combinedIde).length > 0) {
+    try {
+      const ideJson = JSON.stringify(combinedIde);
+      localStorage.setItem('practice-ide-status', ideJson);
+      localStorage.setItem('practice-ide-status-backup', ideJson);
+    } catch (e) {
+      logRuntimeWarning('core/persistence', e);
+    }
+  }
+  // Also merge IDE drafts from window.name if present
+  if (wnSnap && wnSnap.ideDrafts && typeof wnSnap.ideDrafts === 'object') {
+    try {
+      const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+      const mergedDr = mergeIdeDraftMaps(curDr, wnSnap.ideDrafts);
+      if (Object.keys(mergedDr).length > 0) {
+        localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
+      }
+    } catch (e) {
+      logRuntimeWarning('core/persistence', e);
+    }
+  }
+}
+
+export function evictOlderIdeDrafts() {
+  try {
+    const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const keys = Object.keys(dr);
+    if (keys.length > 0) {
+      keys.slice(0, Math.max(1, Math.ceil(keys.length / 2))).forEach((k) => {
+        delete dr[k];
+      });
+      localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+    }
+  } catch (e) {
+    logRuntimeWarning('core/persistence', e);
+  }
+}
+
+export function _performSaveStateNow(s, forceBackup) {
+  let target = ensureExtendedState(s || runtimeCache.saveStatePendingTarget || state);
+  if (!runtimeCache.isResettingProgress) {
+    try {
+      const existingRaw = safeParseJsonObj(localStorage.getItem(STORE_KEY));
+      if (existingRaw && typeof existingRaw === 'object') {
+        const hasHigherProgress =
+          (existingRaw.xp || 0) > (target.xp || 0) ||
+          (existingRaw.completedLessons || []).length > (target.completedLessons || []).length ||
+          (existingRaw.readNotes || []).length > (target.readNotes || []).length ||
+          (existingRaw.reviewedDecks || []).length > (target.reviewedDecks || []).length;
+        if (hasHigherProgress) {
+          target = mergeProgressStates(existingRaw, target);
+          if (target !== state) Object.assign(state, target);
+        }
+      }
+    } catch (ignore) {
+      logRuntimeWarning('core/persistence', ignore);
+    }
+  }
+  target.schemaVersion = ACADEMY_SCHEMA_VERSION;
+  target.updatedAt = Date.now();
+  const serialized = JSON.stringify(target);
+  try {
+    localStorage.setItem(STORE_KEY, serialized);
+  } catch (e) {
+    try {
+      evictOlderIdeDrafts();
+      localStorage.setItem(STORE_KEY, JSON.stringify(target));
+    } catch (e2) {
+      logRuntimeWarning('core/persistence', e2);
+    }
+  }
+  const now = Date.now();
+  if (forceBackup || now - (runtimeCache.lastBackupMirrorAt || 0) >= 15000) {
+    runtimeCache.lastBackupMirrorAt = now;
+    try {
+      localStorage.setItem('py_backend_academy_v1', serialized);
+    } catch (ignore) {
+      logRuntimeWarning('core/persistence', ignore);
+    }
+    try {
+      localStorage.setItem('py-backend-academy-v2', serialized);
+    } catch (ignore) {
+      logRuntimeWarning('core/persistence', ignore);
+    }
+    try {
+      localStorage.setItem('academy_state_backup_v1', serialized);
+    } catch (ignore) {
+      logRuntimeWarning('core/persistence', ignore);
+    }
+    writeWindowNameBackup(target);
+    syncToIndexedDBAsync(target);
+  }
+  runtimeCache.saveStatePendingTarget = null;
+}
+
+export function _v1_saveState(s) {
+  runtimeCache.stateRevision = (runtimeCache.stateRevision || 1) + 1;
+  runtimeCache.saveStatePendingTarget = s || state;
+  if (runtimeCache.saveStateTimer) clearTimeout(runtimeCache.saveStateTimer);
+  runtimeCache.saveStateTimer = setTimeout(function () {
+    runtimeCache.saveStateTimer = null;
+    _performSaveStateNow(runtimeCache.saveStatePendingTarget || state, false);
+  }, 180);
+}
+
+// Sync with standalone IDE trainer localStorage ('practice-ide-status' and 'practice-ide-drafts')
+
+export function getIdeSolvedMap() {
+  try {
+    const r1 = localStorage.getItem('practice-ide-status') || '';
+    const r2 = localStorage.getItem('practice-ide-status-backup') || '';
+    const wn = String(window.name || '');
+    const ct =
+      state && Array.isArray(state.completedTasks) && state.completedTasks.length ? state.completedTasks.join(',') : '';
+    if (
+      _ideSolvedCache.out !== null &&
+      _ideSolvedCache.r1 === r1 &&
+      _ideSolvedCache.r2 === r2 &&
+      _ideSolvedCache.wn === wn &&
+      _ideSolvedCache.ct === ct
+    ) {
+      return _ideSolvedCache.out;
+    }
+    let merged = {};
+    [r1, r2].forEach((raw) => {
+      const parsed = safeParseJsonObj(raw);
+      if (parsed) merged = mergeIdeStatusMaps(merged, parsed);
+    });
+    const wnSnap = readWindowNameBackup();
+    if (wnSnap && wnSnap.ideStatus) merged = mergeIdeStatusMaps(merged, wnSnap.ideStatus);
+    if (state && Array.isArray(state.completedTasks)) {
+      state.completedTasks.forEach((tid) => {
+        if (tid !== null && tid !== undefined) merged[tid] = 'mastered';
+      });
+    }
+    const out = {};
+    Object.keys(merged).forEach((k) => {
+      out[k] = merged[k] === 'mastered' || merged[k] === 'solved' ? 'solved' : merged[k];
+    });
+    _ideSolvedCache = { r1, r2, wn, ct, out };
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+
+export function countSolvedIdeTasks(solvedMap) {
+  const sm = solvedMap || getIdeSolvedMap();
+  return IDE_TASKS.filter((t) => sm[t.id] === 'solved').length;
+}
+
+export function getIdeDraft(taskId, fallback) {
+  try {
+    const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    let draft = dr[taskId] !== undefined ? dr[taskId] : undefined;
+    if (draft === undefined) {
+      const wn = readWindowNameBackup();
+      if (wn && wn.ideDrafts && wn.ideDrafts[taskId] !== undefined) draft = wn.ideDrafts[taskId];
+    }
+    if (typeof draft === 'string') {
+      // Автоисцеление битой кодировки (mojibake U+FFFD) из устаревших черновиков localStorage
+      if (draft.includes('\uFFFD')) {
+        const saneLines = draft.split('\n').filter((l) => !l.includes('\uFFFD'));
+        const saneCode = saneLines.join('\n').trim();
+        if (!saneCode) return fallback;
+        draft = saneCode;
+      }
+      const isLegacyStub =
+        draft.includes('# TODO') ||
+        draft.includes('# Заполните значения целевых переменных') ||
+        draft.includes('# Задача #');
+      const nonCommentLines = draft.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
+      const isOnlyStubValues =
+        nonCommentLines.length === 0 ||
+        nonCommentLines.every(
+          (l) => l.includes('= None') || l.trim() === 'pass' || l.startsWith('import ') || l.startsWith('from ')
+        );
+      if (isLegacyStub && isOnlyStubValues) {
+        return fallback;
+      }
+      let cleaned = draft
+        .replace(/^#\s*Задача\s*#\d+:.*$/gm, '')
+        .replace(/^#\s*Заполните значения.*$/gm, '')
+        .replace(/^#\s*Напишите ваше решение.*$/gm, '')
+        .replace(/^#\s*TODO:.*$/gm, '')
+        .replace(/\s*#\s*TODO\b/g, '');
+      cleaned = cleaned.replace(/^\n+/, '');
+      return cleaned;
+    }
+    return fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+export const localSaveState = _v1_saveState;
+
+export function saveState(s) {
+  localSaveState(s);
+  scheduleProgressSync();
+}
+
+export const localSaveIdeDraft = _v0_saveIdeDraft;
+
+export function saveIdeDraft(taskId, codeStr) {
+  localSaveIdeDraft(taskId, codeStr);
+  scheduleProgressSync();
+}
+
+export const localSetIdeTaskSolved = _v0_setIdeTaskSolved;
+
+export function setIdeTaskSolved(taskId, codeStr) {
+  localSetIdeTaskSolved(taskId, codeStr);
+  scheduleProgressSync();
+}
+
+export function init_core_persistence_0() {
+  // Cross-tab live synchronization via storage event
+  window.addEventListener('storage', function (e) {
+    if (!e || !e.key) return;
+    const rawVal = typeof e.newValue === 'string' ? e.newValue : localStorage.getItem(e.key);
+    if (!rawVal) return;
+    try {
+      if (LEGACY_ACADEMY_KEYS.includes(e.key)) {
+        const inc = safeParseJsonObj(rawVal);
+        if (inc) {
+          const candidate = inc.academyState && typeof inc.academyState === 'object' ? inc.academyState : inc;
+          const prevRoute = state && state.lastRoute;
+          const beforeSig = canonicalProgressSignature(state);
+          set_state(mergeProgressStates(state, candidate));
+          if (prevRoute) state.lastRoute = prevRoute;
+          writeWindowNameBackup(state);
+          const afterSig = canonicalProgressSignature(state);
+          const activeTag =
+            document.activeElement && document.activeElement.tagName
+              ? document.activeElement.tagName.toLowerCase()
+              : '';
+          if (beforeSig !== afterSig && activeTag !== 'textarea' && activeTag !== 'input') {
+            applyProgressSyncUiUpdate();
+          }
+        }
+      } else if (IDE_STATUS_KEYS.includes(e.key)) {
+        const incIde = safeParseJsonObj(rawVal);
+        if (incIde) {
+          const prevIde = getIdeSolvedMap();
+          const mergedIde = mergeIdeStatusMaps(prevIde, incIde);
+          writeWindowNameBackup(state, mergedIde);
+          const ideChanged = canonicalProgressSignature
+            ? canonicalProgressSignature(prevIde) !== canonicalProgressSignature(mergedIde)
+            : JSON.stringify(prevIde) !== JSON.stringify(mergedIde);
+          const activeTag =
+            document.activeElement && document.activeElement.tagName
+              ? document.activeElement.tagName.toLowerCase()
+              : '';
+          if (ideChanged && activeTag !== 'textarea' && activeTag !== 'input') {
+            applyProgressSyncUiUpdate();
+          }
+        }
+      } else if (e.key === IDE_DRAFTS_KEY) {
+        const incDr = safeParseJsonObj(rawVal);
+        if (incDr) writeWindowNameBackup(state, null, incDr);
+      }
+    } catch (err) {
+      logRuntimeWarning('core/persistence', err);
+    }
+  });
+  hydrateAndMergeAllProgressSources();
+  restoreFromIndexedDBIfNeeded();
+}
+
+export function init_core_persistence_1() {
+  window.addEventListener('storage', function (e) {
+    if (e && (e.key === 'practice-ide-status' || e.key === 'practice-ide-status-backup' || e.key === IDE_DRAFTS_KEY))
+      scheduleProgressSync();
+  });
+}
+
+export function flushSaveState(forceBackup) {
+  if (runtimeCache.saveStateTimer) {
+    clearTimeout(runtimeCache.saveStateTimer);
+    runtimeCache.saveStateTimer = null;
+  }
+  if (runtimeCache.saveStatePendingTarget || forceBackup) {
+    _performSaveStateNow(runtimeCache.saveStatePendingTarget || state, forceBackup !== false);
+  }
+}

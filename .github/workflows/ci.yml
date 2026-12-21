@@ -38,11 +38,39 @@ jobs:
       - name: Install Node dependencies
         run: npm install
 
+      - name: Run Backend lint and type checks (ruff + mypy)
+        run: |
+          python -m ruff check backend/
+          python -m mypy backend/app/
+
       - name: Run Backend API unit tests
         run: python -m unittest discover -s backend/tests -v
 
+      - name: Build & verify canonical SPA (Invariant 0)
+        run: python scripts/build.py
+
       - name: Run Verification Pipeline (RemNote + Syntax & Canonical Benchmark)
         run: python verify_all.py --quick
+
+      - name: Run Frontend JS typecheck and linter (tsc + biome)
+        run: |
+          npx tsc -p jsconfig.json --noEmit
+          npx biome check standards/src/app
+
+      - name: Run Architecture, CSS & JS Guards
+        run: |
+          python scripts/visual_precommit_check.py
+          node tests/test_dry_architecture.js
+          node tests/test_dom_init_smoke.js
+          node tests/test_mobile_perf_guard.js
+          node tests/test_descriptor_suite.js
+          node tests/test_cards_trainer_regression.js
+          node tests/test_cards_inline_code_consistency.js
+          node tests/test_cards_char_layout_guard.js
+          node tests/test_srs_zero_jitter_invariants.js
+          node tests/test_notes_atomicity.js
+          node tests/test_notes_paragraph_focus.js
+          node tests/test_closed_loop_coverage.js
 
       - name: Run Full Line-by-Line E2E Click Walkthrough (Desktop + Mobile)
         run: |
@@ -140,7 +168,7 @@ jobs:
 
               echo "🏗️ Собираю чистую копию Академии..."
               cd "$APP_DIR"
-              python3 scripts/assemble_academy.py
+              python3 scripts/build.py
 
               echo "🔄 Запускаю службу Академии..."
               systemctl --user restart academy.service
@@ -164,7 +192,7 @@ jobs:
               git reset --hard origin/main
 
               echo "🏗️ Сборка академии из актуальных исходников..."
-              python3 scripts/assemble_academy.py
+              python3 scripts/build.py
 
               echo "🔄 Перезапуск службы Академии..."
               systemctl --user restart academy.service

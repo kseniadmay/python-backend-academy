@@ -7,20 +7,23 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node scripts/server.js",
+    "start": "python backend/run.py",
     "test": "python verify_all.py --quick",
-    "test:backend": "python -m unittest",
+    "test:backend": "python -m unittest discover -s backend/tests -v",
     "test:e2e": "node tests/test_e2e_click_walkthrough.js",
     "test:e2e:full": "node tests/test_e2e_click_walkthrough.js --full",
-    "test:server": "node -e \"process.exit(0)\"",
     "verify": "python verify_all.py --quick",
     "verify:full": "python verify_all.py --full",
-    "build": "python scripts/assemble_academy.py",
+    "build": "python scripts/build.py",
+    "typecheck": "tsc -p jsconfig.json --noEmit",
+    "lint": "biome check standards/src/app",
+    "format": "biome check --write standards/src/app",
     "check": "python scripts/quick_precommit_check.py",
-    "sync:standards": "python scripts/sync_etalons.py",
     "sync:etalons": "python scripts/sync_etalons.py"
   },
-  "dependencies": {
-    "pg": "^8.16.3"
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }

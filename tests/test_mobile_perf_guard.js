@@ -5,8 +5,8 @@
  * test_mobile_perf_guard.js
  *
  * Автоматический страж мобильного отклика (INP Guard) и бюджета стейта:
- * 1. Статический контроль CSS (touch-action, contain), GPU-анимаций искр и UTF-8 чтения HTTP body.
- * 2. Бюджет размера (< 250 КБ) и чистоты (0 символов U+FFFD) после санитизации в клиенте и server.js.
+ * 1. Статический контроль CSS (touch-action, contain) и GPU-анимаций искр.
+ * 2. Бюджет размера (< 250 КБ) и чистоты (0 символов U+FFFD) после санитизации в клиенте.
  * 3. Мобильный рендер (innerWidth = 390): пропуск скрытого десктопного сайдбара, in-place обновление .tabbar, потолок времени render().
  * 4. In-place переключение шагов теории, карточек SRS и защита от двойного render() на hashchange.
  */
@@ -20,19 +20,18 @@ const { rootDir, getTestContext, assertCanonicalEtalonSync } = require('./test_h
 const ctx = getTestContext();
 const htmlRaw = ctx.etalonyHtmlRaw;
 const htmlNorm = ctx.etalonyHtml;
-const serverPath = path.join(rootDir, 'scripts', 'server.js');
-const serverJs = fs.readFileSync(serverPath, 'utf8');
 
 // =========================================================================
-// 1. Статический контроль эталона и server.js
+// 1. Статический контроль эталона
 // =========================================================================
 assertCanonicalEtalonSync();
 
 const touchActionMatch = htmlNorm.match(/a,\s*button,[\s\S]*?\.tabbar__item[\s\S]*?\{[^}]*touch-action\s*:\s*manipulation/i);
 assert(touchActionMatch, 'CSS обязан задавать touch-action:manipulation для интерактивных элементов и .tabbar__item');
 
-const containMatch = htmlNorm.match(/\.dash-horizon[\s\S]*?\.srs-note-card-clean\s*\{[^}]*contain\s*:\s*layout\s+style/i);
-assert(containMatch, 'CSS обязан задавать contain:layout style для изолированных контейнеров (.srs-note-card-clean)');
+const containDashMatch = htmlNorm.match(/\.dash-horizon[^{]*\{[^}]*contain\s*:\s*layout\s+style/i);
+const containNoteMatch = htmlNorm.match(/\.srs-note-card-clean[^{]*\{[^}]*contain\s*:\s*layout\s+style/i);
+assert(containDashMatch && containNoteMatch, 'CSS обязан задавать contain:layout style для изолированных контейнеров (.dash-horizon, .srs-note-card-clean)');
 
 const sparksStart = htmlNorm.indexOf('function triggerSparksBurst(');
 assert(sparksStart !== -1, 'Не найдена функция triggerSparksBurst');
@@ -40,13 +39,6 @@ const sparksEnd = htmlNorm.indexOf('\nfunction ', sparksStart + 30);
 const sparksBody = htmlNorm.slice(sparksStart, sparksEnd !== -1 ? sparksEnd : sparksStart + 5000);
 assert(!sparksBody.includes('drop-shadow('), 'В SVG-искрах triggerSparksBurst запрещён дорогой filter:drop-shadow(...)');
 assert(!sparksBody.includes('brightness('), 'В keyframe-анимациях triggerSparksBurst запрещён покадровый filter:brightness(...)');
-
-const readBodyStart = serverJs.indexOf('function readRequestBody(');
-assert(readBodyStart !== -1, 'В scripts/server.js не найдена функция readRequestBody');
-const readBodyEnd = serverJs.indexOf('function syncAuthorized(', readBodyStart);
-const readBodyFn = serverJs.slice(readBodyStart, readBodyEnd !== -1 ? readBodyEnd : readBodyStart + 800);
-assert(readBodyFn.includes('Buffer.concat('), 'readRequestBody в scripts/server.js обязан декодировать тело через Buffer.concat(...)');
-assert(!/body\s*\+=\s*chunk/.test(readBodyFn), 'readRequestBody не должен склеивать Buffer-чанки строковым body += chunk');
 
 // =========================================================================
 // 2. Синтетический стресс-слепок с порчей U+FFFD + опциональный живой дамп
@@ -106,31 +98,6 @@ const dirtyState = {
   ]
 };
 
-// Проверка server.js sanitizeAcademyStateServer
-const srvFnMatch = serverJs.match(/function sanitizeServerKey[\s\S]*?\nfunction readRequestBody/);
-assert(srvFnMatch, 'В scripts/server.js должна присутствовать sanitizeAcademyStateServer');
-const srvCtx = { console };
-vm.createContext(srvCtx);
-vm.runInContext(srvFnMatch[0].replace(/\nfunction readRequestBody$/, ''), srvCtx);
-
-const srvCleaned = srvCtx.sanitizeAcademyStateServer(JSON.parse(JSON.stringify(dirtyState)));
-const srvJson = JSON.stringify(srvCleaned);
-const srvBytes = Buffer.byteLength(srvJson, 'utf8');
-assert.strictEqual((srvJson.match(/\uFFFD/g) || []).length, 0, 'server.js оставил U+FFFD в dirtyState');
-assert(srvBytes < 250 * 1024, `Размер стейта после server.js санитизации превысил 250 КБ: ${srvBytes}`);
-assert.strictEqual(srvCleaned.xp, 4250);
-assert.strictEqual(srvCleaned.streak, 14);
-assert.deepStrictEqual(Array.from(srvCleaned.readNotes), ['К-001', 'К-004']);
-assert.deepStrictEqual(Array.from(srvCleaned.reviewedDecks), ['Ф-001', 'Ф-005']);
-assert.strictEqual(srvCleaned.noteSrs['К-004'].step, 2);
-assert.strictEqual(srvCleaned.cardSrs['Ф-025:3'].reps, 3);
-assert.strictEqual(srvCleaned.cardRatings['Ф-025:3'], 4);
-assert.strictEqual(srvCleaned.completedNoteSteps['К-004:1'], true);
-assert.strictEqual(srvCleaned.unlockedChunks['skill:К-005:1:2'], true);
-assert.strictEqual(srvCleaned.unlockedChunks['lesson:1.1:0:1'], true);
-assert.strictEqual(srvCleaned.bugReports.length, 1);
-assert.strictEqual(srvCleaned.bugReports[0].text, 'Баг отступа на мобилке');
-
 const liveDumpPath = path.join(rootDir, 'data', 'phone_live_state_dump.json');
 let liveAcademyRaw = null;
 if (fs.existsSync(liveDumpPath)) {
@@ -138,10 +105,6 @@ if (fs.existsSync(liveDumpPath)) {
   liveAcademyRaw = typeof dump.academy_state_v1 === 'string'
     ? JSON.parse(dump.academy_state_v1)
     : dump.academy_state_v1;
-  const liveSrv = srvCtx.sanitizeAcademyStateServer(JSON.parse(JSON.stringify(liveAcademyRaw)));
-  const liveSrvJson = JSON.stringify(liveSrv);
-  assert.strictEqual((liveSrvJson.match(/\uFFFD/g) || []).length, 0, 'server.js оставил U+FFFD в живом дампе');
-  assert(Buffer.byteLength(liveSrvJson, 'utf8') < 250 * 1024, 'Стейт живого дампа в server.js превысил 250 КБ');
 }
 
 // =========================================================================

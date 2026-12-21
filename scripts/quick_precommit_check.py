@@ -78,8 +78,9 @@ def main() -> int:
         if not os.path.isfile(f):
             continue
         if f.endswith('.js'):
-            # Части одного IIFE из standards/src/app/*.js проверяются целиком после склейки, а не по отдельности
-            if f.replace('\\', '/').startswith('standards/src/app/'):
+            norm_f = f.replace('\\', '/')
+            # ES-модули standards/src/app/** и standards/src/data/** проверяются бандлером + biome + tsc
+            if norm_f.startswith('standards/src/app/') or norm_f.startswith('standards/src/data/'):
                 app_parts_changed = True
                 continue
             if has_node:
@@ -110,16 +111,39 @@ def main() -> int:
                 return 1
 
     if app_parts_changed and has_node:
-        app_dir = os.path.join(_ROOT, 'standards', 'src', 'app')
-        if os.path.isdir(app_dir):
-            part_files = sorted(
-                os.path.join(app_dir, name) for name in os.listdir(app_dir) if name.endswith('.js')
+        npx_bin = shutil.which('npx') or shutil.which('npx.cmd')
+        if npx_bin:
+            c_esb = subprocess.run(
+                [npx_bin, 'esbuild', 'standards/src/app/index.js', '--bundle', '--format=iife', '--target=es2020'],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
             )
-            combined = ''.join(open(pf, encoding='utf-8').read() for pf in part_files)
-            c_app = subprocess.run(['node', '--check'], input=combined, text=True, encoding='utf-8', capture_output=True)
-            if c_app.returncode != 0:
-                print(f'[HOOK ERROR] Ошибка синтаксиса JS в склеенном standards/src/app/*.js:\n{c_app.stderr}')
+            if c_esb.returncode != 0:
+                print(f'[HOOK ERROR] Ошибка сборки ES-модулей (esbuild):\n{c_esb.stderr}')
                 return 1
+            c_tsc = subprocess.run(
+                [npx_bin, 'tsc', '-p', 'jsconfig.json', '--noEmit'],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            if c_tsc.returncode != 0:
+                print(f'[HOOK ERROR] Ошибка проверки типов JS (tsc --checkJs):\n{c_tsc.stdout or c_tsc.stderr}')
+                return 1
+            c_bio = subprocess.run(
+                [npx_bin, 'biome', 'check', 'standards/src/app'],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            if c_bio.returncode != 0:
+                print(f'[HOOK ERROR] Ошибка линтера/форматтера JS (biome):\n{c_bio.stdout or c_bio.stderr}')
+                return 1
+            print('✓ [Pre-Commit] ES-модули (esbuild + tsc --checkJs + biome) проверены.')
 
     # Защита педагогики активного микрообучения: при правках стандартов, академии или тестов валидируем конспекты, DOM и карточки
     html_or_notes_changed = any(
@@ -203,7 +227,6 @@ def main() -> int:
     perf_or_sync_changed = any(
         f.endswith('standards.html')
         or f.endswith('academy.html')
-        or f.endswith('server.js')
         or f.endswith('sync_service.py')
         or 'test_mobile_perf_guard' in f
         for f in files

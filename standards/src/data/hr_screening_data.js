@@ -1,9 +1,10 @@
+// @ts-nocheck
 /* ================= HR SCREENING SPRINT MODE (INTERVIEW PREP) ================= */
 
 
 /* ================= ПОЛНЫЙ ЦИКЛ ПОДГОТОВКИ К HR-СКРИНИНГУ ================= */
 
-const HR_NOTES = [
+export const HR_NOTES = [
   {
     "id": "hr-note-1",
     "title": "Анатомия и психология HR-скрининга: как думает рекрутер",
@@ -619,7 +620,7 @@ const HR_NOTES = [
   }
 ];
 
-const HR_PRACTICE_TASKS = [
+export const HR_PRACTICE_TASKS = [
   {
     id: 'hr-task-1',
     title: "Дедупликация списка с сохранением порядка",
@@ -879,7 +880,7 @@ def test_sql_structure():
   }
 ];
 
-const HR_GENERAL_QUESTIONS = [
+export const HR_GENERAL_QUESTIONS = [
   {
     id: 'gq-1',
     title: '1. Расскажите о себе и вашем опыте',
@@ -1059,19 +1060,19 @@ const HR_GENERAL_QUESTIONS = [
   }
 ];
 
-const HR_PITCH_TEMPLATE = `Python изучаю больше двух лет, бэкенд-разработкой занимаюсь около года — самостоятельно, по документации и на пет-проектах.
+export const HR_PITCH_TEMPLATE = `Python изучаю больше двух лет, бэкенд-разработкой занимаюсь около года — самостоятельно, по документации и на пет-проектах.
 
 Мой первый цельный проект — RecipeAPI: на нём прорабатывала полный цикл до деплоя — REST API, JWT-аутентификацию, Redis, Docker, PostgreSQL и тесты. После монолитного Django перешла к FastAPI и Pydantic v2 — сделала на нём интерактивную учебную платформу с тестами и API.
 
 Сейчас готова к полной загрузке, интересен ваш стек на FastAPI, реальные продуктовые задачи и работа под ревью команды. Готова ответить на ваши вопросы.`;
 
-const HR_PITCH_TEMPLATE_MALE = `Я — Python Backend-разработчик. Мой основной стек: Python 3.11+, FastAPI и Django, реляционные базы данных PostgreSQL, кэширование в Redis и контейнеризация через Docker Compose.
+export const HR_PITCH_TEMPLATE_MALE = `Я — Python Backend-разработчик. Мой основной стек: Python 3.11+, FastAPI и Django, реляционные базы данных PostgreSQL, кэширование в Redis и контейнеризация через Docker Compose.
 
 В недавнем проекте проектировал и реализовывал модульный REST API: спроектировал реляционную схему базы данных, настроил автоматические миграции в Alembic, реализовал JWT-аутентификацию пользователей с разграничением прав и хешированием паролей. Для ускорения ресурсоёмких выборок внедрил кэширование в Redis с инвалидацией ключей. Весь сервис упаковал в Docker Compose для изолированного запуска, а ключевые эндпоинты и бизнес-логику покрыл автотестами на pytest с использованием фикстур и моков.
 
 В вашей вакансии меня привлекли задачи по бэкенду и фокус на надёжность сервиса. Готов ответить на любые вопросы по проекту, технологиям и коду.`;
 
-const HR_KEYWORD_CARDS = [
+export const HR_KEYWORD_CARDS = [
   {
     id: 'hr-pitch-1',
     cat: 'pitch',
@@ -1450,7 +1451,7 @@ const HR_KEYWORD_CARDS = [
       'Isolation — параллельные транзакции не мешают друг другу',
       'Durability — сохранность на диске после COMMIT'
     ],
-    ideal: '<ul class="u-d-ffd16b"><li>`Atomicity` (атомарность) — всё или ничего: либо транзакция прошла целиком, либо полностью откатилась.</li><li>`Consistency` (согласованность) — данные остаются корректными и не нарушают правила и ограничения базы.</li><li>`Isolation` (изоляция) — параллельные запросы не мешают друг другу и не видят чужих незавершённых изменений.</li><li>`Durability` (надёжность) — подтверждённые данные (`COMMIT`) уже сохранены и не пропадут после сбоя.</li></ul>'
+    ideal: '<ul class="u-bullet-list"><li>`Atomicity` (атомарность) — всё или ничего: либо транзакция прошла целиком, либо полностью откатилась.</li><li>`Consistency` (согласованность) — данные остаются корректными и не нарушают правила и ограничения базы.</li><li>`Isolation` (изоляция) — параллельные запросы не мешают друг другу и не видят чужих незавершённых изменений.</li><li>`Durability` (надёжность) — подтверждённые данные (`COMMIT`) уже сохранены и не пропадут после сбоя.</li></ul>'
   },
   {
     id: 'hr-db-5',
@@ -1730,7 +1731,7 @@ const HR_KEYWORD_CARDS = [
       'Starlette отвечает за маршруты, запросы, middleware и WebSocket',
       'FastAPI сверху добавляет Pydantic, Swagger и Depends'
     ],
-    ideal: '<ul class="u-d-ffd16b"><li>`ASGI` — это стандарт общения между сервером (например, Uvicorn) и асинхронным Python-приложением, современная замена `WSGI` для работы с `async`/`await` и WebSocket.</li><li>`Starlette` — лёгкий асинхронный фреймворк в основе FastAPI: берёт на себя маршруты, запросы, middleware и WebSocket, а FastAPI сверху добавляет Pydantic, Swagger и `Depends`.</li></ul>'
+    ideal: '<ul class="u-bullet-list"><li>`ASGI` — это стандарт общения между сервером (например, Uvicorn) и асинхронным Python-приложением, современная замена `WSGI` для работы с `async`/`await` и WebSocket.</li><li>`Starlette` — лёгкий асинхронный фреймворк в основе FastAPI: берёт на себя маршруты, запросы, middleware и WebSocket, а FastAPI сверху добавляет Pydantic, Swagger и `Depends`.</li></ul>'
   },
   {
     id: 'hr-fa-2',
@@ -2193,7 +2194,7 @@ const HR_KEYWORD_CARDS = [
   }
 ];
 
-const HR_UNCOMFORTABLE_QUESTIONS = [
+export const HR_UNCOMFORTABLE_QUESTIONS = [
   {
     id: 'uq-change',
     q: '«Почему вы меняете сферу деятельности и идёте в бэкенд?»',
@@ -2224,7 +2225,7 @@ const HR_UNCOMFORTABLE_QUESTIONS = [
   }
 ];
 
-const HR_QUESTIONS_TO_COMPANY = [
+export const HR_QUESTIONS_TO_COMPANY = [
   {
     id: 'qc-onboarding',
     title: '1. Онбординг и наставничество',
@@ -2258,7 +2259,7 @@ const HR_QUESTIONS_TO_COMPANY = [
 ];
 
 
-const HR_SCREENING_PATH = [
+export const HR_SCREENING_PATH = [
   {
     id: 'stage-1',
     stepNum: 1,
@@ -2364,4 +2365,3 @@ function getHrStageCards(st){
 function getHrStageFilterKey(st){
   return getHrStageCardCats(st).join(',');
 }
-

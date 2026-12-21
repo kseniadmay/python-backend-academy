@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { extractBraceBlock } = require('./test_helpers');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACADEMY_PATH = path.join(ROOT, 'academy.html');
@@ -69,18 +70,21 @@ assert(content.includes('.fc-stage {\n    display: flex;\n    flex-direction: co
 console.log('✓ [5/12] [Zero-Jitter] Мобильная геометрия сцены карточки стабильно зафиксирована (240px).');
 
 // 6. Инвариант единого оптического свечения всех точек активности (Deep Neon Breath, 0 маяков)
+const hasDotGradient =
+  content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') ||
+  content.includes('background: radial-gradient(circle at 35% 35%, var(--pal-white) 0%, var(--pal-emerald-200) 30%, var(--pal-emerald-400) 65%, var(--pal-emerald-600) 100%);');
+const hasDotBorder =
+  content.includes('border: 0.8px solid #6ee7b7;') ||
+  content.includes('border: 0.8px solid var(--pal-emerald-300);');
 assert(content.includes('.pulse-dot {\n    width: 7px;\n    height: 7px;\n    min-width: 7px;\n    min-height: 7px;\n    max-width: 7px;\n    max-height: 7px;\n    border-radius: 50%;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
-       content.includes('border: 0.8px solid #6ee7b7;'),
-  '❌ ZERO-JITTER VIOLATION: .pulse-dot в Hero-карточке сайдбара обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
+       hasDotGradient && hasDotBorder,
+  '❌ ZERO-JITTER VIOLATION: .pulse-dot в Hero-карточке сайдбара обязан быть унифицирован до 7px, изумрудного градиента и микроободка #6ee7b7.');
 assert(content.includes('.activity-dot{\n    width:7px;\n    height:7px;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
-       content.includes('border: 0.8px solid #6ee7b7;'),
-  '❌ ZERO-JITTER VIOLATION: .activity-dot обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
+       hasDotGradient && hasDotBorder,
+  '❌ ZERO-JITTER VIOLATION: .activity-dot обязан быть унифицирован до 7px, изумрудного градиента и микроободка #6ee7b7.');
 assert(content.includes('.srs-live-status-dot {\n    width: 7px;\n    height: 7px;\n    min-width: 7px;\n    min-height: 7px;') &&
-       content.includes('background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a7f3d0 30%, #34d399 65%, #059669 100%);') &&
-       content.includes('border: 0.8px solid #6ee7b7;'),
-  '❌ ZERO-JITTER VIOLATION: .srs-live-status-dot обязан быть унифицирован до 7px, изумрудного 3D-градиента и микроободка #6ee7b7.');
+       hasDotGradient && hasDotBorder,
+  '❌ ZERO-JITTER VIOLATION: .srs-live-status-dot обязан быть унифицирован до 7px, изумрудного градиента и микроободка #6ee7b7.');
 console.log('✓ [6/12] [Zero-Jitter] Полная оптическая идентичность всех точек активности (7px, #34d399, единый ореол) соблюдена.');
 
 // 7. Инвариант строгого запрета 2-секундного зацикленного подёргивания и масштабирования бусин
@@ -95,7 +99,9 @@ assert(content.includes('animation: bead-pulse-emerald 2.8s infinite ease-in-out
   '❌ BEACON VIOLATION: Активная бусина обязана дышать через bead-pulse-emerald 2.8s');
 assert(content.includes('animation: bead-ping-wave 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;'), 
   '❌ BEACON VIOLATION: Волна маяка активной бусины обязана анимироваться через bead-ping-wave 2.8s');
-assert(content.includes('.dot-jewel.active::after') && content.includes('border: 1.2px solid rgba(52, 211, 153, 0.90);'),
+assert(content.includes('.dot-jewel.active::after') &&
+       (content.includes('border: 1.2px solid rgba(52, 211, 153, 0.90);') ||
+        content.includes('border: 1.2px solid rgba(var(--rgb-emerald-400), 0.90);')),
   '❌ BEACON VIOLATION: Псевдоэлемент волны маяка .dot-jewel.active::after обязан быть активен и иметь изумрудный контур.');
 console.log('✓ [8/14] [Zero-Jitter] Квантовый маяк активной бусины (ядро + расходящаяся кольцевая волна 2.8s) аппаратно зафиксирован.');
 
@@ -193,7 +199,7 @@ console.log('✓ [18/22] [Tech Zero-Jitter] Подавление transition в i
 // 19. Инвариант Техсобеса: точечный переворот карточки на месте (без пересоздания #view-root)
 assert(content.includes('function patchTiCardFlipInPlace(isFlipped)'),
   '❌ TECH-JITTER VIOLATION: Функция patchTiCardFlipInPlace(isFlipped) обязана существовать для переворота карточек Техсобеса на месте.');
-const tiFlipHandlerMatch = content.match(/if\(e\.target\.closest\('\[data-ti-flip\]'\)\)\{([\s\S]*?)return;\s*\}/);
+const tiFlipHandlerMatch = content.match(/if\s*\(e\.target\.closest\(['"]\[data-ti-flip\]['"]\)\)\s*\{([\s\S]*?)return(?:\s+true)?;\s*\}/);
 assert(tiFlipHandlerMatch &&
        tiFlipHandlerMatch[1].includes('patchTiCardFlipInPlace(') &&
        !/\brender\(\)/.test(tiFlipHandlerMatch[1]),
@@ -201,27 +207,28 @@ assert(tiFlipHandlerMatch &&
 console.log('✓ [19/22] [Tech Zero-Jitter] Переворот карточки Техсобеса выполняется точечно на месте (patchTiCardFlipInPlace).');
 
 // 20. Инвариант Техсобеса: сохранение скролла и фокуса редактора на локальных действиях
-const preserveHelperMatch = content.match(/function rerenderTiPreservingScroll\(\)\{([\s\S]*?)\n\}/);
-assert(preserveHelperMatch &&
-       preserveHelperMatch[1].includes('runSilentUiRerender()') &&
-       preserveHelperMatch[1].includes('selectionStart') &&
-       preserveHelperMatch[1].includes('preventScroll: true'),
+const preserveHelperIdx = content.indexOf('function rerenderTiPreservingScroll()');
+const preserveHelperBody = preserveHelperIdx !== -1 ? extractBraceBlock(content, preserveHelperIdx) : '';
+assert(preserveHelperBody &&
+       preserveHelperBody.includes('runSilentUiRerender()') &&
+       preserveHelperBody.includes('selectionStart') &&
+       preserveHelperBody.includes('preventScroll: true'),
   '❌ TECH-JITTER VIOLATION: rerenderTiPreservingScroll() обязан сохранять scrollY и состояние активного #ti-ide-editor (фокус с preventScroll, курсор, scrollTop).');
 const tiLocalHandlers = [
-  { name: 'data-ti-toggle-srs-drawer', re: /if\(e\.target\.closest\('\[data-ti-toggle-srs-drawer\]'\)\)\{([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-tasks-toggle-filters', re: /if\(e\.target\.closest\('\[data-ti-tasks-toggle-filters\]'\)\)\{([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-ide-hint', re: /const tiIdeHintBtn = e\.target\.closest\('\[data-ti-ide-hint\]'\);([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-console-toggle', re: /const tiConsoleToggleBtn = e\.target\.closest\('\[data-ti-console-toggle\]'\);([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-drawer-tab', re: /const tiDrawerTabBtn = e\.target\.closest\('\[data-ti-drawer-tab\]'\);([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-ide-reset', re: /const tiIdeResetBtn = e\.target\.closest\('\[data-ti-ide-reset\]'\);([\s\S]*?)return;\s*\}/ },
-  { name: 'data-ti-toggle-filters', re: /if\(e\.target\.closest\('\[data-ti-toggle-filters\]'\)\)\{([\s\S]*?)return;\s*\}/ }
+  { name: 'data-ti-toggle-srs-drawer', re: /if\s*\(e\.target\.closest\(['"]\[data-ti-toggle-srs-drawer\]['"]\)\)\s*\{([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-tasks-toggle-filters', re: /if\s*\(e\.target\.closest\(['"]\[data-ti-tasks-toggle-filters\]['"]\)\)\s*\{([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-ide-hint', re: /const tiIdeHintBtn = e\.target\.closest\(['"]\[data-ti-ide-hint\]['"]\);([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-console-toggle', re: /const tiConsoleToggleBtn = e\.target\.closest\(['"]\[data-ti-console-toggle\]['"]\);([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-drawer-tab', re: /const tiDrawerTabBtn = e\.target\.closest\(['"]\[data-ti-drawer-tab\]['"]\);([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-ide-reset', re: /const tiIdeResetBtn = e\.target\.closest\(['"]\[data-ti-ide-reset\]['"]\);([\s\S]*?)return(?:\s+true)?;\s*\}/ },
+  { name: 'data-ti-toggle-filters', re: /if\s*\(e\.target\.closest\(['"]\[data-ti-toggle-filters\]['"]\)\)\s*\{([\s\S]*?)return(?:\s+true)?;\s*\}/ }
 ];
 for (const h of tiLocalHandlers) {
   const m = content.match(h.re);
   assert(m && m[1].includes('rerenderTiPreservingScroll()') && !/\brender\(\)/.test(m[1]),
     `❌ TECH-JITTER VIOLATION: Локальный обработчик [${h.name}] обязан использовать rerenderTiPreservingScroll() вместо голого render().`);
 }
-const tiIdeRunMatch = content.match(/const tiIdeRunBtn = e\.target\.closest\('\[data-ti-ide-run\]'\);([\s\S]*?)const tiIdeResetBtn/);
+const tiIdeRunMatch = content.match(/const tiIdeRunBtn = e\.target\.closest\(['"]\[data-ti-ide-run\]['"]\);([\s\S]*?)const tiIdeResetBtn/);
 assert(tiIdeRunMatch &&
        (tiIdeRunMatch[1].match(/rerenderTiPreservingScroll\(\)/g) || []).length >= 2 &&
        !/\brender\(\)/.test(tiIdeRunMatch[1]),
@@ -229,25 +236,29 @@ assert(tiIdeRunMatch &&
 console.log('✓ [20/22] [Tech Zero-Jitter] Локальные действия в Техсобесе и Zen IDE сохраняют скролл и позицию курсора.');
 
 // 21. Инвариант Техсобеса: запрет догоняющего render() + scrollTo({ top: 0, behavior: 'smooth' })
-assert(content.includes('function renderTiTopInstant()') && content.includes("window.scrollTo({ top: 0, behavior: 'instant' })"),
+assert(content.includes('function renderTiTopInstant()') && /window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*['"]instant['"]\s*\}\)/.test(content),
   '❌ TECH-JITTER VIOLATION: renderTiTopInstant() обязан мгновенно позиционировать экран сверху (behavior: instant) внутри silent-режима.');
-const tiHandlersSliceStart = content.indexOf("const screeningModeBtn = e.target.closest('[data-screening-mode]');");
-const tiHandlersSliceEnd = content.indexOf("if(e.target.closest('[data-open-events-modal]'))");
-assert(tiHandlersSliceStart !== -1 && tiHandlersSliceEnd > tiHandlersSliceStart,
+const tiHandlersAnchorA = content.search(/const screeningModeBtn = e\.target\.closest\(['"]\[data-screening-mode\]['"]\);/);
+const tiHandlersAnchorB = content.search(/if\s*\(e\.target\.closest\(['"]\[data-open-events-modal\]['"]\)\)/);
+assert(tiHandlersAnchorA !== -1 && tiHandlersAnchorB !== -1,
   'Не удалось найти блок обработчиков Техсобеса для проверки scrollTo.');
-const tiHandlersSlice = content.slice(tiHandlersSliceStart, tiHandlersSliceEnd);
-assert(!/render\(\);\s*\n\s*window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*'smooth'\s*\}\)/.test(tiHandlersSlice),
+const tiNextFileAfterA = content.indexOf('// standards/src/app/', tiHandlersAnchorA + 1);
+const tiSlicePracticePart = content.slice(tiHandlersAnchorA, tiNextFileAfterA !== -1 ? tiNextFileAfterA : tiHandlersAnchorA + 25000);
+const tiInterviewFileStart = content.lastIndexOf('// standards/src/app/', tiHandlersAnchorB);
+const tiSliceInterviewPart = content.slice(tiInterviewFileStart !== -1 ? tiInterviewFileStart : Math.max(0, tiHandlersAnchorB - 15000), tiHandlersAnchorB);
+const tiHandlersSlice = tiSlicePracticePart + '\n' + tiSliceInterviewPart;
+assert(!/render\(\);\s*\n\s*window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*['"]smooth['"]\s*\}\)/.test(tiHandlersSlice),
   "❌ TECH-JITTER VIOLATION: В обработчиках Техсобеса запрещена связка render() + window.scrollTo({ top: 0, behavior: 'smooth' }) (вызывает двойной рывок). Используйте renderTiTopInstant().");
 console.log('✓ [21/22] [Tech Zero-Jitter] Догоняющий smooth-скролл после перерисовки DOM в Техсобесе исключён.');
 
 // 22. Инвариант Техсобеса: защита от фоновых и двойных перерисовок при старте и чтении
-assert(content.includes("document.getElementById('ti-ide-editor') || document.getElementById('ti-note-feed') || document.getElementById('ti-active-card')"),
+assert(/document\.getElementById\(['"]ti-ide-editor['"]\)\s*\|\|\s*document\.getElementById\(['"]ti-note-feed['"]\)\s*\|\|\s*document\.getElementById\(['"]ti-active-card['"]\)/.test(content),
   '❌ TECH-JITTER VIOLATION: loadAuthAndPrivateProfile обязан защищать открытые #ti-ide-editor, #ti-note-feed и #ti-active-card от фонового перерендера.');
-assert(content.includes("const _needsTasksForBoot = (_bootH.indexOf('/mock') !== -1"),
+assert(/const _needsTasksForBoot = _bootH\.indexOf\(['"]\/mock['"]\) !== -1|const _needsTasksForBoot = \(_bootH\.indexOf\(['"]\/mock['"]\) !== -1/.test(content),
   '❌ TECH-JITTER VIOLATION: runUnifiedInitialBoot обязан ждать загрузку tasks_bundle.js для маршрутов Техсобеса до показа первого кадра.');
-const screeningModeMatch = content.match(/const screeningModeBtn = e\.target\.closest\('\[data-screening-mode\]'\);([\s\S]*?)const tiSubviewBtn/);
+const screeningModeMatch = content.match(/const screeningModeBtn = e\.target\.closest\(['"]\[data-screening-mode\]['"]\);([\s\S]*?)const tiSubviewBtn/);
 assert(screeningModeMatch &&
-       screeningModeMatch[1].includes('if(hashChanged){') &&
+       /if\s*\(hashChanged\)\s*\{/.test(screeningModeMatch[1]) &&
        !/window\.location\.hash = targetHash;[\s\S]{0,160}\brender\(\);/.test(screeningModeMatch[1]),
   '❌ TECH-JITTER VIOLATION: [data-screening-mode] не должен вызывать повторный render() сразу после смены window.location.hash.');
 console.log('✓ [22/22] [Tech Zero-Jitter] Фоновые и двойные ререндеры при старте, профиле и смене режима Техсобеса заблокированы.');

@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 
 const rootDir = path.resolve(__dirname, '..');
 const standardsPath = path.join(rootDir, 'standards', 'standards.html');
@@ -98,24 +99,100 @@ function extractAllNotes(srcHtml) {
   return notesMap;
 }
 
-// --- 1. Извлечение движка квантования splitStepHtmlIntoChunks & getStepChunks ---
+// --- 1. Извлечение движка квантования splitStepHtmlIntoChunks & getStepChunks через VM ---
 function extractChunkingEngine(srcHtml) {
-  const normStart = srcHtml.indexOf('function _escCodeHtml(');
-  const normEnd = srcHtml.indexOf('window.splitStepHtmlIntoChunks = splitStepHtmlIntoChunks;', normStart);
-  assert(normStart !== -1, 'highlightSyntax/_escCodeHtml must exist');
-  const codeBlock1 = srcHtml.slice(normStart, normEnd);
-
-  const gfnStart = srcHtml.indexOf('function getStepChunks(');
-  assert(gfnStart !== -1, 'getStepChunks must exist');
-  const gfnEnd = srcHtml.indexOf('window.getStepChunks = getStepChunks;', gfnStart);
-  const codeBlock2 = srcHtml.slice(gfnStart, gfnEnd);
-
-  const evalCode = `
-    ${codeBlock1}
-    ${codeBlock2}
-    return { highlightPythonTokens, highlightSyntax, normalizeCodeSnippets, extractConsoleOutputs, renderConsoleOutputHtml, splitLongParagraphs, splitLongCodeSnippets, decorateCodeBlocksWithRunBtn, splitStepHtmlIntoChunks, getStepChunks };
-  `;
-  return new Function(evalCode)();
+  const elements = {};
+  const makeEl = (id = '', tag = 'div') => ({
+    id,
+    tagName: tag.toUpperCase(),
+    innerHTML: '',
+    textContent: '',
+    value: '',
+    style: { setProperty() {} },
+    dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    children: [],
+    setAttribute() {},
+    getAttribute: () => null,
+    removeAttribute() {},
+    hasAttribute: () => false,
+    appendChild(c) { return c; },
+    removeChild() {},
+    remove() {},
+    addEventListener() {},
+    removeEventListener() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: () => null,
+    getBoundingClientRect: () => ({ top: 0, left: 0, width: 100, height: 40 }),
+    scrollIntoView() {},
+    focus() {},
+  });
+  const storage = {};
+  const sandbox = {
+    console: { log() {}, warn() {}, error() {} },
+    Math, Date, JSON, RegExp, Map, Set, Array, Object, Number, String, Boolean, Error, Promise, parseInt, parseFloat, isNaN,
+    setTimeout: () => 0,
+    clearTimeout() {},
+    setInterval: () => 0,
+    clearInterval() {},
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
+    location: { hash: '#/', href: 'http://localhost/', search: '', pathname: '/', origin: 'http://localhost' },
+    history: { replaceState() {}, pushState() {} },
+    navigator: { userAgent: 'node-test' },
+    localStorage: {
+      getItem: (k) => (k in storage ? storage[k] : null),
+      setItem: (k, v) => { storage[k] = String(v); },
+      removeItem: (k) => { delete storage[k]; },
+    },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    innerWidth: 1280,
+    innerHeight: 800,
+    scrollTo() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+    fetch: () => Promise.resolve({ ok: false, status: 404, json: async () => ({}), text: async () => '' }),
+    document: {
+      documentElement: makeEl('html', 'html'),
+      body: makeEl('body', 'body'),
+      head: makeEl('head', 'head'),
+      title: 'Academy',
+      readyState: 'complete',
+      createElement: (tag) => makeEl('', tag),
+      getElementById(id) { if (!elements[id]) elements[id] = makeEl(id); return elements[id]; },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener() {},
+      removeEventListener() {},
+    },
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  sandbox.globalThis = sandbox;
+  const ctx = vm.createContext(sandbox);
+  const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = scriptRe.exec(srcHtml)) !== null) {
+    const code = m[1].trim();
+    if (!code) continue;
+    vm.runInContext(code, ctx);
+  }
+  assert(typeof ctx.splitStepHtmlIntoChunks === 'function', 'splitStepHtmlIntoChunks must be exposed on window');
+  assert(typeof ctx.getStepChunks === 'function', 'getStepChunks must be exposed on window');
+  return {
+    highlightPythonTokens: ctx.highlightPythonTokens,
+    highlightSyntax: ctx.highlightSyntax,
+    normalizeCodeSnippets: ctx.normalizeCodeSnippets,
+    extractConsoleOutputs: ctx.extractConsoleOutputs,
+    renderConsoleOutputHtml: ctx.renderConsoleOutputHtml,
+    splitLongParagraphs: ctx.splitLongParagraphs,
+    splitLongCodeSnippets: ctx.splitLongCodeSnippets,
+    decorateCodeBlocksWithRunBtn: ctx.decorateCodeBlocksWithRunBtn,
+    splitStepHtmlIntoChunks: ctx.splitStepHtmlIntoChunks,
+    getStepChunks: ctx.getStepChunks,
+  };
 }
 
 const allNotes = extractAllNotes(standardsHtml);

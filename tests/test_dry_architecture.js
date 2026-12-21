@@ -132,8 +132,8 @@ console.log(`  ✓ База знаний 100% чиста: ${unitKeys.length} ю�
 console.log('\n▶ [4/6] Проверка DRY в компонентах интерфейса (Single Engine Policy)...');
 
 const requiredSingleEngines = [
-  { name: 'Единый экран решения задач Zen IDE', fn: 'function buildUnifiedZenIdeHTML(params){' },
-  { name: 'Единый сократический дифф ошибок', fn: 'function buildSocraticDiffHTML(rawOutput){' },
+  { name: 'Единый экран решения задач Zen IDE', fn: 'function buildUnifiedZenIdeHTML(params)' },
+  { name: 'Единый сократический дифф ошибок', fn: 'function buildSocraticDiffHTML(rawOutput)' },
   { name: 'Единый редактор с номерами строк', fn: 'function buildCodeEditorWithGutterHTML(' },
   { name: 'Единое ожерелье микро-шагов', fn: 'function buildUnifiedMicroStepperHTML(' },
   { name: 'Единый прогресс-трекер карточек SRS', fn: 'function buildFcProgressHeaderHTML(' },
@@ -151,8 +151,8 @@ requiredSingleEngines.forEach(eng => {
 });
 
 // Проверка вызова единого Zen IDE в спринте и банке задач
-assert(htmlContent.includes("bodyHTML = buildUnifiedZenIdeHTML({"), '[DRY ERROR] Спринт урока обязан вызывать buildUnifiedZenIdeHTML');
-assert(htmlContent.includes("const zenIdeHTML = buildUnifiedZenIdeHTML({"), '[DRY ERROR] Банк задач обязан вызывать buildUnifiedZenIdeHTML');
+assert(/(?:bodyHTML\s*=|return)\s+buildUnifiedZenIdeHTML\(\{/.test(htmlContent), '[DRY ERROR] Спринт урока обязан вызывать buildUnifiedZenIdeHTML');
+assert(/const zenIdeHTML = buildUnifiedZenIdeHTML\(\{/.test(htmlContent), '[DRY ERROR] Банк задач обязан вызывать buildUnifiedZenIdeHTML');
 console.log('  ✓ Все 12 ключевых UI-компонентов используют централизованные генераторы без дублирования разметки');
 
 
@@ -171,8 +171,8 @@ assert(htmlContent.includes('function getEchelonProgress('), '[DRY ERROR] Отс
 assert(htmlContent.includes('function todayXp('), '[DRY ERROR] Отсутствует единая функция todayXp!');
 
 // Проверка констант хранилища LocalStorage (не хардкодить строки ключей повторно)
-assert(htmlContent.includes("const STORE_KEY = 'academy_state_v1';"), '[DRY ERROR] Отсутствует константа STORE_KEY');
-assert(htmlContent.includes("const IDE_DRAFTS_KEY = 'practice-ide-drafts';"), '[DRY ERROR] Отсутствует константа IDE_DRAFTS_KEY');
+assert(/(?:const|var)\s+STORE_KEY\s*=\s*['"]academy_state_v1['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа STORE_KEY');
+assert(/(?:const|var)\s+IDE_DRAFTS_KEY\s*=\s*['"]practice-ide-drafts['"];/.test(htmlContent), '[DRY ERROR] Отсутствует константа IDE_DRAFTS_KEY');
 console.log('  ✓ Геймификация, начисление XP, стрик и ключи хранилища централизованы');
 
 

@@ -4,7 +4,7 @@
 visual_precommit_check.py
 
 Быстрый (< 0.4с) статический CSS- и дизайн-гейт для Python Backend Academy:
-1. Баланс скобок {}, незакрытых комментариев /* */ и строк во всех <style> и frontend/css/*.css.
+1. Баланс скобок {}, незакрытых комментариев /* */ и строк во всех <style> и standards/src/styles/*.css.
 2. Invariant 0: побайтовый паритет standards/standards.html == academy.html.
 3. Инварианты визуального движка (Onest, JetBrains Mono, tabular-nums, палитры Dark/Light,
    backdrop-filter: none, contain: layout style, парная светлая тема матрицы #/map).
@@ -24,7 +24,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 
 # Ratchet-потолки для standards/standards.html (исторический хвост может только уменьшаться)
-MAX_LEGACY_ONLY_LIGHT = 4
+MAX_LEGACY_ONLY_LIGHT = 1
 MAX_IMPORTANT = 17
 MAX_LEGACY_ONLY_NOT_DARK = 111
 MAX_LEGACY_NON_NONE_BACKDROP = 222
@@ -126,7 +126,7 @@ def analyze_css_metrics(clean_css: str) -> dict:
         sel = " ".join(m.group(1).split())
         if not sel:
             continue
-        has_light = bool(re.search(r'data-theme\s*=\s*["\']light["\']', sel))
+        has_light = bool(re.search(r'(?<!:not\()\[data-theme\s*=\s*["\']light["\']\]', sel))
         has_not_dark = bool(re.search(r':not\(\s*\[data-theme\s*=\s*["\']dark["\']\]\s*\)', sel))
         if not (has_light or has_not_dark):
             continue
@@ -160,7 +160,7 @@ def check_staged_diff_light_pairing() -> list[str]:
     """Проверяет добавленные строки в git diff --cached на одиночные селекторы светлой темы."""
     errors = []
     res = subprocess.run(
-        ["git", "diff", "--cached", "-U2", "--", "standards/standards.html", "frontend/css"],
+        ["git", "diff", "--cached", "-U12", "--", "standards/standards.html", "standards/src/styles"],
         cwd=_ROOT,
         capture_output=True,
         text=True,
@@ -170,18 +170,48 @@ def check_staged_diff_light_pairing() -> list[str]:
     if res.returncode != 0 or not res.stdout:
         return errors
 
-    lines = res.stdout.splitlines()
-    for idx, line in enumerate(lines):
-        if not line.startswith("+") or line.startswith("+++"):
+    # Собираем только актуальные строки (контекст и добавления), исключая удалённые '-' строки
+    raw_lines = res.stdout.splitlines()
+    new_lines: list[tuple[bool, str]] = []
+    for ln in raw_lines:
+        if ln.startswith("+++") or ln.startswith("---") or ln.startswith("diff "):
+            new_lines.append((False, "@@"))
             continue
-        body = line[1:].strip()
+        if ln.startswith("@@"):
+            new_lines.append((False, "@@"))
+            continue
+        if ln.startswith("-"):
+            continue
+        if ln.startswith("+"):
+            new_lines.append((True, ln[1:]))
+        elif ln.startswith(" "):
+            new_lines.append((False, ln[1:]))
+
+    for idx, (is_added, raw) in enumerate(new_lines):
+        if not is_added:
+            continue
+        body = raw.strip()
         if not re.search(r'\[data-theme\s*=\s*["\']light["\']\]', body):
             continue
         if ":root" in body:
             continue
-        # Проверяем окно +-2 строки (селекторы часто разбиты на 2 строки через запятую)
-        window = "\n".join(lines[max(0, idx - 2):min(len(lines), idx + 3)])
-        if not re.search(r':not\(\s*\[data-theme\s*=\s*["\']dark["\']\]\s*\)', window):
+        # Собираем весь селекторный заголовок текущего CSS-правила (вверх до '}' / '@@', вниз до '{')
+        lo = idx
+        while lo > 0 and lo > idx - 25:
+            prev = new_lines[lo - 1][1].strip()
+            if prev == "@@" or "}" in prev or ";" in prev or prev.startswith("@media"):
+                break
+            lo -= 1
+        hi = idx
+        while hi + 1 < len(new_lines) and hi < idx + 25:
+            if "{" in new_lines[hi][1]:
+                break
+            nxt = new_lines[hi + 1][1].strip()
+            if nxt == "@@" or "}" in nxt:
+                break
+            hi += 1
+        header_block = "\n".join(x[1] for x in new_lines[lo:hi + 1])
+        if not re.search(r':not\(\s*\[data-theme\s*=\s*["\']dark["\']\]\s*\)', header_block):
             errors.append(
                 f"Новый непарный light-селектор в staged diff (нужна пара html:not([data-theme=\"dark\"])): {body[:110]}"
             )
@@ -226,11 +256,8 @@ def run_checks() -> int:
             clean_parts.append(clean)
         combined_clean_css = "\n".join(clean_parts)
 
-    # 2. Проверка модульных CSS-файлов и бандла
-    css_files = sorted((_ROOT / "frontend" / "css").rglob("*.css")) if (_ROOT / "frontend" / "css").is_dir() else []
-    bundle_path = _ROOT / "frontend" / "dist" / "bundle.css"
-    if bundle_path.is_file():
-        css_files.append(bundle_path)
+    # 2. Проверка модульных CSS-файлов в standards/src/styles/
+    css_files = sorted((_ROOT / "standards" / "src" / "styles").glob("*.css"))
     for cf in css_files:
         raw = cf.read_text(encoding="utf-8")
         clean, unclosed_cmt = strip_css_comments(raw)
@@ -300,7 +327,7 @@ def _check_platinum_ratchets():
     _pat_ev = _re.compile(r'on(click|input|change|keydown|keyup|submit|mouseenter|mouseleave|mouseover|mouseout|focus|blur)="', _re.I)
     _ev_cnt = 0
     _st_cnt = _Counter()
-    for _p in sorted(_app.glob("*.js")):
+    for _p in sorted(_app.rglob("*.js")):
         _t = _p.read_text("utf-8")
         _ev_cnt += len(_pat_ev.findall(_t))
         for _m in _re.findall(r'style="([^"${}]+)"', _t):
@@ -316,18 +343,295 @@ def _check_platinum_ratchets():
 # === JS_LOGIC_PLATINUM_RATCHET ===
 def _check_js_logic_ratchet():
     import re as _re
-    from collections import defaultdict as _dd, Counter as _C
+    from collections import defaultdict as _dd
     _app = _ROOT / "standards" / "src" / "app"
+    _css = _ROOT / "standards" / "src" / "styles"
     _locs = _dd(list)
-    _js = ""
-    for _p in sorted(_app.glob("*.js")):
+    _dup_class = 0
+    _typeof_fn = 0
+    _typeof_undef = 0
+    _window_assigns = 0
+    _var_decls = 0
+    _empty_catch = 0
+    _raw_inner_html = 0
+    _raw_inner_html_outside_core = 0
+    _dyn_style = 0
+    _max_fn_loc = 0
+    _max_fn_name = ""
+    _pat_dup_cls = _re.compile(r'<[a-zA-Z0-9_-]+[^>]*\bclass="[^"]*"[^>]*\bclass="[^"]*"')
+    _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
+    _pat_tu = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*!==\s*['\"]undefined['\"]")
+    _pat_win = _re.compile(r"\bwindow\.[A-Za-z_$][A-Za-z0-9_$]*\s*=(?!=)")
+    _pat_var = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?var\s+")
+    _pat_ecatch = _re.compile(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}")
+    _pat_ihtml = _re.compile(r"\.innerHTML\s*=")
+    _pat_dstyle = _re.compile(r'\bstyle="[^"]*\$\{[^"]*"')
+    _pat_fn_hdr = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(")
+
+    def _measure_max_fn_loc(src: str, fname: str) -> tuple[int, str]:
+        best_loc, best_name = 0, ""
+        for m in _pat_fn_hdr.finditer(src):
+            start_line = src.count("\n", 0, m.start())
+            p = m.end() - 1
+            pdepth = 0
+            while p < len(src):
+                ch = src[p]
+                if ch == "(":
+                    pdepth += 1
+                elif ch == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                p += 1
+            brace_pos = src.find("{", p)
+            if brace_pos == -1:
+                continue
+            depth = 0
+            i = brace_pos
+            n = len(src)
+            in_s = in_d = in_lc = in_bc = in_rx = in_rxc = esc = False
+            rx_ok = True
+            tpl_stack: list[int] = []  # глубина '{' внутри каждого активного ${...}
+            in_tpl = False
+            while i < n:
+                c = src[i]
+                nxt = src[i + 1] if i + 1 < n else ""
+                if in_lc:
+                    if c == "\n":
+                        in_lc = False
+                    i += 1
+                    continue
+                if in_bc:
+                    if c == "*" and nxt == "/":
+                        in_bc = False
+                        i += 2
+                        continue
+                    i += 1
+                    continue
+                if in_rx:
+                    if esc:
+                        esc = False
+                    elif c == "\\":
+                        esc = True
+                    elif c == "[":
+                        in_rxc = True
+                    elif c == "]":
+                        in_rxc = False
+                    elif c == "/" and not in_rxc:
+                        in_rx = False
+                        rx_ok = False
+                    i += 1
+                    continue
+                if in_s:
+                    if esc:
+                        esc = False
+                    elif c == "\\":
+                        esc = True
+                    elif c == "'":
+                        in_s = False
+                        rx_ok = False
+                    i += 1
+                    continue
+                if in_d:
+                    if esc:
+                        esc = False
+                    elif c == "\\":
+                        esc = True
+                    elif c == '"':
+                        in_d = False
+                        rx_ok = False
+                    i += 1
+                    continue
+                if in_tpl:
+                    if esc:
+                        esc = False
+                    elif c == "\\":
+                        esc = True
+                    elif c == "`":
+                        in_tpl = False
+                        rx_ok = False
+                    elif c == "$" and nxt == "{":
+                        tpl_stack.append(depth)
+                        depth += 1
+                        in_tpl = False
+                        rx_ok = True
+                        i += 2
+                        continue
+                    i += 1
+                    continue
+                if c == "/" and nxt == "/":
+                    in_lc = True
+                    i += 2
+                    continue
+                if c == "/" and nxt == "*":
+                    in_bc = True
+                    i += 2
+                    continue
+                if c == "'":
+                    in_s = True
+                elif c == '"':
+                    in_d = True
+                elif c == "`":
+                    in_tpl = True
+                elif c == "/" and rx_ok:
+                    in_rx = True
+                elif c == "{":
+                    depth += 1
+                    rx_ok = True
+                elif c == "}":
+                    depth -= 1
+                    if tpl_stack and depth == tpl_stack[-1]:
+                        tpl_stack.pop()
+                        in_tpl = True
+                    else:
+                        rx_ok = False
+                        if depth == 0:
+                            end_line = src.count("\n", 0, i)
+                            loc = end_line - start_line + 1
+                            if loc > best_loc:
+                                best_loc = loc
+                                best_name = f"{fname}:{m.group(1)}"
+                            break
+                elif c in "=(:,;!&|?+-*%^~<>[":
+                    rx_ok = True
+                elif not c.isspace():
+                    if c.isalnum() or c in "_$":
+                        tail = src[max(0, i - 8):i + 1]
+                        rx_ok = bool(_re.search(r"\b(?:return|typeof|delete|void|throw|case|in|of|else|await|yield)$", tail))
+                    else:
+                        rx_ok = False
+                i += 1
+        return best_loc, best_name
+
+    for _p in sorted(_app.rglob("*.js")):
         _t = _p.read_text("utf-8")
-        _js += "\n" + _t
-        for _m in _re.finditer(r'(?m)^[ \t]*(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(', _t):
-            _locs[_m.group(1)].append(_p.name)
+        _rel = str(_p.relative_to(_app)).replace("\\", "/")
+        _no_cmt = _re.sub(r"(?m)/\*[\s\S]*?\*/|//[^\n]*$", "", _t)
+        for _m in _pat_fn_hdr.finditer(_t):
+            _locs[_m.group(1)].append(_rel)
+        _typeof_fn += len(_pat_tf.findall(_no_cmt))
+        _typeof_undef += len(_pat_tu.findall(_no_cmt))
+        _window_assigns += len(_pat_win.findall(_no_cmt))
+        _var_decls += len(_pat_var.findall(_no_cmt))
+        _empty_catch += len(_pat_ecatch.findall(_no_cmt))
+        _ih_cnt = len(_pat_ihtml.findall(_no_cmt))
+        _raw_inner_html += _ih_cnt
+        if _rel != "core/html.js":
+            _raw_inner_html_outside_core += _ih_cnt
+        _dyn_style += len(_pat_dstyle.findall(_t))
+        _floc, _fname = _measure_max_fn_loc(_t, _rel)
+        if _floc > _max_fn_loc:
+            _max_fn_loc, _max_fn_name = _floc, _fname
+        for _ln in _t.splitlines():
+            if _pat_dup_cls.search(_ln) and "includes('class=" not in _ln and "startsWith(" not in _ln:
+                _dup_class += 1
     _dup = sum(1 for _v in _locs.values() if len(_v) >= 2)
+
+    # Elite CSS Design-System Tier-S ratchets (strict zeros)
+    _broken_root = 0
+    _raw_rgba = 0
+    _raw_hex = 0
+    _u_d_classes = 0
+    _magic_zindex = 0
+    _width_media = set()
+    _sel_files = _dd(set)
+
+    _pat_prot = _re.compile(
+        r'/\*[\s\S]*?\*/|url\([^)]*\)'
+        r'|(?:^|[\n}])\s*(?::root(?:\[data-theme=["\'][^"\']+["\']\]|:not\(\[data-theme=["\'][^"\']+["\']\]\)|,\s*(?::root|html)(?:\[[^\]]+\])?)*)\s*\{[^}]*\}'
+        r'|--[a-zA-Z0-9_-]+\s*:[^;{}]+;'
+    )
+    _pat_raw_rgba = _re.compile(r'rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,')
+    _pat_hex_val = _re.compile(r':[^;{}]*#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b')
+    _pat_ud = _re.compile(r'\bu-d-[a-f0-9]{6}\b')
+    _pat_z = _re.compile(r'z-index\s*:\s*([^;}\n]+)')
+    _pat_media = _re.compile(r'@media\s*([^{]+)\{')
+
+    def _split_top_sels(hdr: str) -> list[str]:
+        parts, buf, pdepth = [], [], 0
+        for ch in hdr:
+            if ch == '(':
+                pdepth += 1
+            elif ch == ')':
+                pdepth = max(0, pdepth - 1)
+            elif ch == ',' and pdepth == 0:
+                s = _re.sub(r'\s+', ' ', ''.join(buf).strip())
+                if s:
+                    parts.append(s)
+                buf = []
+                continue
+            buf.append(ch)
+        s = _re.sub(r'\s+', ' ', ''.join(buf).strip())
+        if s:
+            parts.append(s)
+        return parts
+
+    for _p in sorted(_css.glob("*.css")):
+        _raw = _p.read_text("utf-8")
+        _clean = _re.sub(r'/\*[\s\S]*?\*/', '', _raw)
+        _broken_root += len(_re.findall(r'\bhtml[^\s,{]*\s+:root\b', _clean))
+        _stripped = _pat_prot.sub('', _raw)
+        _raw_rgba += len(_pat_raw_rgba.findall(_stripped))
+        _raw_hex += len(_pat_hex_val.findall(_stripped))
+        _u_d_classes += len(_pat_ud.findall(_clean))
+        for _zm in _pat_z.finditer(_clean):
+            _zv = _zm.group(1).strip().replace('!important', '').strip()
+            if _zv not in ('auto', 'inherit', 'initial', 'unset') and not _zv.startswith('var(--z-'):
+                _magic_zindex += 1
+        for _mm in _pat_media.finditer(_clean):
+            _mq = _re.sub(r'\s+', ' ', _mm.group(1).strip())
+            if 'width' in _mq:
+                _width_media.add(_mq)
+        # Top-level (non-media) selectors across files
+        _depth, _buf = 0, []
+        for _ch in _clean:
+            if _ch == '{':
+                if _depth == 0:
+                    _sel = _re.sub(r'\s+', ' ', ''.join(_buf).strip())
+                    if _sel and not _sel.startswith('@'):
+                        for _sp in _split_top_sels(_sel):
+                            _sel_files[_sp].add(_p.name)
+                _buf = []
+                _depth += 1
+            elif _ch == '}':
+                _depth = max(0, _depth - 1)
+                _buf = []
+            elif _depth == 0:
+                _buf.append(_ch)
+
+    for _p in sorted(_app.rglob("*.js")):
+        _u_d_classes += len(_pat_ud.findall(_p.read_text("utf-8")))
+
+    _cross_file_sels = sum(1 for _fs in _sel_files.values() if len(_fs) > 1)
+
     assert _dup <= 0, f"JS ratchet: duplicate function decls = {_dup} (max 0)"
-    print(f"  [JS Logic Ratchet] dup_fn_decls={_dup}/0 OK")
+    assert _dup_class == 0, f"HTML template ratchet: duplicate class= on single tag = {_dup_class} (max 0)"
+    assert _typeof_fn == 0, f"JS ratchet: typeof === 'function' guards = {_typeof_fn} (max 0)"
+    assert _typeof_undef <= 15, f"JS ratchet: typeof !== 'undefined' guards = {_typeof_undef} (max 15)"
+    assert _window_assigns <= 15, f"JS ratchet: window.* = assigns = {_window_assigns} (max 15)"
+    assert _var_decls == 0, f"JS ratchet: var declarations = {_var_decls} (max 0)"
+    assert _empty_catch == 0, f"JS ratchet: empty catch blocks = {_empty_catch} (max 0)"
+    assert _raw_inner_html <= 2 and _raw_inner_html_outside_core == 0, (
+        f"JS ratchet: raw .innerHTML = {_raw_inner_html} (outside core/html.js: {_raw_inner_html_outside_core}, max 2 / 0)"
+    )
+    assert _dyn_style <= 30, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 30)"
+    assert _max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)"
+    assert _broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)"
+    assert _raw_rgba == 0, f"CSS token ratchet: raw rgba(R,G,B,A) outside tokens = {_raw_rgba} (max 0)"
+    assert _raw_hex == 0, f"CSS token ratchet: raw #hex outside tokens = {_raw_hex} (max 0)"
+    assert _u_d_classes == 0, f"CSS utility ratchet: legacy .u-d-xxxxxx classes = {_u_d_classes} (max 0)"
+    assert _magic_zindex == 0, f"CSS z-index ratchet: raw numeric z-index = {_magic_zindex} (max 0)"
+    assert _cross_file_sels == 0, f"CSS DRY ratchet: cross-file duplicate selectors = {_cross_file_sels} (max 0)"
+    assert len(_width_media) <= 4, f"CSS breakpoint ratchet: unique width @media = {len(_width_media)} ({sorted(_width_media)}, max 4)"
+    print(
+        f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
+        f"max_fn_loc={_max_fn_loc}/150, win={_window_assigns}/15, var={_var_decls}/0, "
+        f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
+        f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, dyn_style={_dyn_style}/30, "
+        f"broken_root={_broken_root}/0, raw_rgba={_raw_rgba}/0, raw_hex={_raw_hex}/0, "
+        f"u_d={_u_d_classes}/0, magic_z={_magic_zindex}/0, cross_file_sels={_cross_file_sels}/0, "
+        f"width_media={len(_width_media)}/4 OK"
+    )
 
 if __name__ == "__main__":
     _check_platinum_ratchets()

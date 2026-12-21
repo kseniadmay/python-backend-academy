@@ -130,7 +130,7 @@ const pyTasks = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'content',
 const sliceNegTask = pyTasks.find(t => t.noteId === 'К-003' && t.noteStepIndex === 1);
 assert(sliceNegTask, 'Ожидалась задача для К-003 с noteStepIndex === 1');
 
-const canonMatch = academyHtml.match(/const CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
+const canonMatch = academyHtml.match(/(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{[\s\S]*?\});/);
 const canonMap = canonMatch ? new Function('return ' + canonMatch[1])() : {};
 const k003DeckId = (canonMap['К-003'] || [])[0] || '';
 assert(k003DeckId && cardsJson[k003DeckId], 'Не найдена каноническая колода для К-003');
@@ -254,8 +254,8 @@ assert.strictEqual(forcedSession.isFocusedNoteMode, true, 'Открытие те
 assert.deepStrictEqual(forcedSession.activeStepIndices, [4], 'Фокус должен быть на параграфе 4');
 
 // 9. Проверка отсутствия старого бага sIdx + 1 в обработчике data-srs-note-chunk-more
-const chunkMoreStart = academyHtml.indexOf("const srsChunkMoreBtn = e.target.closest('[data-srs-note-chunk-more]');");
-const chunkMoreEnd = academyHtml.indexOf("const srsNoteFinishBtn = e.target.closest('[data-srs-note-finish]');", chunkMoreStart);
+const chunkMoreStart = academyHtml.search(/const srsChunkMoreBtn = e\.target\.closest\(['"]\[data-srs-note-chunk-more\]['"]\);/);
+const chunkMoreEnd = academyHtml.slice(chunkMoreStart).search(/const srsNoteFinishBtn = e\.target\.closest\(['"]\[data-srs-note-finish\]['"]\);/) + chunkMoreStart;
 assert(chunkMoreStart > 0 && chunkMoreEnd > chunkMoreStart, 'Обработчик srsChunkMoreBtn не найден');
 const chunkMoreBlock = academyHtml.slice(chunkMoreStart, chunkMoreEnd);
 assert(chunkMoreBlock.includes('resolveSrsNoteSessionContext'), 'srsChunkMoreBtn обязан использовать resolveSrsNoteSessionContext');

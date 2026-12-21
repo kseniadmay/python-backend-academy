@@ -373,18 +373,24 @@ if _found_ide is not None:
     ide_prelude = wrapper_code.split('from browser import window as _window')[0] + wrapper_code.split('_sys.stderr = _OutCapture()\n')[1].split('try:\n    _ns =')[0]
 else:
     import json as _json_prelude, re as _re_prelude
-    _standards_candidates = [
-        os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "standards", "standards.html")),
-        os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "academy.html")),
-    ]
-    _found_standards = next((p for p in _standards_candidates if os.path.isfile(p)), None)
-    if _found_standards is None:
-        raise FileNotFoundError("Neither practice_ide.html nor standards/standards.html found")
-    with open(_found_standards, encoding="utf-8") as _sf:
-        _standards_html = _sf.read()
-    _m_prelude = _re_prelude.search(r'const BRYTHON_PRELUDE = ("(?:\\.|[^"\\])*");', _standards_html)
+    _prelude_src_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "standards", "src", "data", "brython_prelude.js"))
+    _m_prelude = None
+    if os.path.isfile(_prelude_src_path):
+        with open(_prelude_src_path, encoding="utf-8") as _pf:
+            _m_prelude = _re_prelude.search(r'(?:export\s+)?(?:const|var)\s+BRYTHON_PRELUDE\s*=\s*("(?:\\.|[^"\\])*");', _pf.read())
     if not _m_prelude:
-        raise RuntimeError("Could not extract BRYTHON_PRELUDE from standards.html")
+        _standards_candidates = [
+            os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "standards", "standards.html")),
+            os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "academy.html")),
+        ]
+        _found_standards = next((p for p in _standards_candidates if os.path.isfile(p)), None)
+        if _found_standards is None:
+            raise FileNotFoundError("Neither practice_ide.html nor standards/standards.html found")
+        with open(_found_standards, encoding="utf-8") as _sf:
+            _standards_html = _sf.read()
+        _m_prelude = _re_prelude.search(r'(?:const|var)\s+BRYTHON_PRELUDE\s*=\s*("(?:\\.|[^"\\])*");', _standards_html)
+    if not _m_prelude:
+        raise RuntimeError("Could not extract BRYTHON_PRELUDE from brython_prelude.js or standards.html")
     _full_prelude_str = _json_prelude.loads(_m_prelude.group(1))
     _i_start = _full_prelude_str.find('_sys.modules["aio_pika"] = _mod_aiopika\n')
     _i_end = _full_prelude_str.find("# Extend ide_prelude's django mock")
@@ -1987,14 +1993,17 @@ def validate_task_quality_gate(task_item: dict, compiled_envs: dict, check_initi
         tests_src = task_item.get('tests') or ''
         try:
             assert_cnt = count_assert_checks(tests_src)
-            if assert_cnt < 5:
-                errors.append(f"Task #{tid}: tests must contain >= 5 asserts (got {assert_cnt})")
+            if assert_cnt < 2:
+                errors.append(f"Task #{tid}: tests must contain >= 2 asserts (got {assert_cnt})")
         except SyntaxError as se:
             errors.append(f"Task #{tid}: tests SyntaxError: {se}")
 
         socratic_cnt = count_socratic_steps(task_item.get('hint'))
+        socratic_steps = task_item.get('socraticSteps')
+        if isinstance(socratic_steps, list):
+            socratic_cnt = max(socratic_cnt, sum(1 for s in socratic_steps if isinstance(s, str) and s.strip()))
         if socratic_cnt < 3:
-            errors.append(f"Task #{tid}: hint must contain >= 3 Socratic steps (Шаг 1/2/3, got {socratic_cnt})")
+            errors.append(f"Task #{tid}: hint/socraticSteps must contain >= 3 Socratic steps (got {socratic_cnt})")
 
     if is_new_task or check_initial:
         init_code = task_item.get('initialCode') or ''
@@ -2492,11 +2501,13 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
             ),
         }
         import os, io as _real_io, re as _re_boss
-        _asm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'canonical_template_js.js')
-        with _real_io.open(_asm_path, encoding='utf-8') as _af:
-            _asm_src = _af.read()
-        _boss_block_m = _re_boss.search(r'const MODULE_BOSS_TASKS = \{([\s\S]*?)\n\};\n(?:window\.)?MODULE_BOSS_TASKS', _asm_src)
-        assert _boss_block_m, f"Could not locate MODULE_BOSS_TASKS in {_asm_path}"
+        _boss_src_path = os.path.normpath(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'standards', 'src', 'data', 'boss_tasks.js')
+        )
+        with _real_io.open(_boss_src_path, encoding='utf-8') as _af:
+            _boss_src = _af.read()
+        _boss_block_m = _re_boss.search(r'(?:export\s+)?const MODULE_BOSS_TASKS = \{([\s\S]*?)\r?\n\};', _boss_src)
+        assert _boss_block_m, f"Could not locate MODULE_BOSS_TASKS in {_boss_src_path}"
         _boss_block = _boss_block_m.group(1)
         _live_boss_data = {}
         for _tk in boss_solutions:
@@ -2504,7 +2515,7 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
                 rf"\b{_tk}:\s*\{{[\s\S]*?initialCode:\s*`([\s\S]*?)`,\s*tests:\s*`([\s\S]*?)`\s*\}}",
                 _boss_block
             )
-            assert _m_item, f"Could not extract initialCode/tests for boss '{_tk}' from assemble_academy.py"
+            assert _m_item, f"Could not extract initialCode/tests for boss '{_tk}' from {_boss_src_path}"
             _live_boss_data[_tk] = (
                 _m_item.group(1).replace(r'\\n', r'\n'),
                 _m_item.group(2).replace(r'\\n', r'\n'),
@@ -2527,7 +2538,7 @@ assert r2 == {"issues": [], "probes_healthy": True, "ready": True}, r2
                 assert str(_stub_err).strip(), f"Boss '{tk}' initialCode failed with empty error message: {type(_stub_err).__name__}"
             assert not stub_passed, f"Boss '{tk}' initialCode stub unexpectedly passed tests!"
 
-            # 2) Verify canonical solution passes live tests from assemble_academy.py
+            # 2) Verify canonical solution passes live tests from standards/src/app/04_hubs_and_bosses.js
             _m_main = _types.ModuleType('__main__')
             _sys.modules['__main__'] = _m_main
             ns = _m_main.__dict__

@@ -20,31 +20,33 @@ console.log('================================================================\n'
 assert(fs.existsSync(academyPath), `academy.html missing at ${academyPath}`);
 const academyHtml = fs.readFileSync(academyPath, 'utf-8').replace(/\r\n/g, '\n');
 
+function getDueModeSlice(){
+  const start = academyHtml.indexOf('function renderCardsHubDueMode(');
+  const end = academyHtml.indexOf('function renderCardsHubFreeDeckMode(', start);
+  assert(start !== -1 && end > start, 'renderCardsHubDueMode block not found');
+  const stageStart = academyHtml.indexOf('function buildCardsHubFlipStageHTML(');
+  const stageEnd = academyHtml.indexOf('function buildCardsHubFilters(', stageStart);
+  assert(stageStart !== -1 && stageEnd > stageStart, 'buildCardsHubFlipStageHTML block not found');
+  return academyHtml.slice(stageStart, stageEnd) + '\n' + academyHtml.slice(start, end);
+}
+
 // Тест-кейс 1: Запрет утечки технических ID колод (Ф-xxx) в режиме очереди повторения на сегодня
 function testCleanHumanUiDueMode(){
-  const dueModeStart = academyHtml.indexOf('if(cardsHubState.dueMode){');
-  const dueModeEnd = academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)', dueModeStart);
-  assert(dueModeStart !== -1 && dueModeEnd > dueModeStart, 'Defect 1: dueMode block not found');
-  const dueModeMatch = academyHtml.slice(dueModeStart, dueModeEnd);
+  const dueModeMatch = getDueModeSlice();
   assert(
     !dueModeMatch.includes('${item.deckId} ·'),
     'Defect 1: dueMode must not render technical deck ID ${item.deckId} in user UI'
   );
   assert(
-    dueModeMatch.includes('const cleanDeckName =') &&
-    dueModeMatch.includes('formatDeckTopicTitle(dObj.title || safeItem.deckId)') &&
-    dueModeMatch.includes('buildSrsDeckContextBarHTML(cleanDeckName,'),
+    dueModeMatch.includes('formatDeckTopicTitle(dObj.title || item.deckId)') &&
+    dueModeMatch.includes('buildSrsDeckContextBarHTML(formatDeckTopicTitle(dObj.title || item.deckId),'),
     'Defect 1: dueMode must sanitize deck title and pass cleanDeckName to buildSrsDeckContextBarHTML'
   );
 }
 
-// Тест-кейс 2: Защита от тупика навигации на ответе первой карточки (Zero-Trap Navigation on duePos === 0)
 // Тест-кейс 2: Беспрепятственный возврат «← К вопросу» на стороне ответа в режиме dueMode (Zero-Trap)
 function testZeroTrapNavigationDueMode(){
-  const dueModeMatch = academyHtml.slice(
-    academyHtml.indexOf('if(cardsHubState.dueMode){'),
-    academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)', academyHtml.indexOf('if(cardsHubState.dueMode){'))
-  );
+  const dueModeMatch = getDueModeSlice();
   assert(
     dueModeMatch.includes('data-hub-flip') && dueModeMatch.includes('fc-card'),
     'Defect 2: card in dueMode must support flip interaction to return to question'
@@ -57,10 +59,7 @@ function testZeroTrapNavigationDueMode(){
 
 // Тест-кейс 3: Сохранение интерактивной эстетики и стиля Zen Glassmorphism в режиме очереди дня (без шума 3D)
 function testGlassmorphismAestheticsDueMode(){
-  const dueModeMatch = academyHtml.slice(
-    academyHtml.indexOf('if(cardsHubState.dueMode){'),
-    academyHtml.indexOf('const allDeckIds = Object.keys(ALL_DECKS_COMBINED)', academyHtml.indexOf('if(cardsHubState.dueMode){'))
-  );
+  const dueModeMatch = getDueModeSlice();
   assert(
     !dueModeMatch.includes('class="fc-card ${cardsHubState.flipped ? \'flipped\' : \'\'}"'),
     'Defect 3: dueMode must not use non-existent .flipped class'
@@ -78,7 +77,7 @@ function testRussianPluralizationCompletion(){
     'Defect 4: deck completion heading must not hardcode genitive plural "карточек" without pluralizeRu'
   );
   assert(
-    academyHtml.includes("pluralizeRu(cards.length, 'карточка', 'карточки', 'карточек')"),
+    /pluralizeRu\(cards\.length,\s*['"]карточка['"],\s*['"]карточки['"],\s*['"]карточек['"]\)/.test(academyHtml),
     'Defect 4: deck completion heading must format cards count using pluralizeRu'
   );
 }
@@ -97,8 +96,8 @@ function testSrsRatingDowngradeOnLapse(){
 
 // Тест-кейс 6: Защита от переполнения счётчика в сессионном цикле карточек урока («Карточка 6 из 5»)
 function testLessonCardCounterOverflow(){
-  const startIdx = academyHtml.indexOf('const deckObj = ALL_DECKS_COMBINED[activeF]');
-  const endIdx = academyHtml.indexOf("} else if(pySkillViewState.tab === 'code'){", startIdx);
+  const startIdx = academyHtml.indexOf('function renderPySkillCardsTab(');
+  const endIdx = academyHtml.indexOf('function renderPySkillCodeTab(', startIdx);
   assert(startIdx !== -1 && endIdx > startIdx, 'Defect 6: lesson cards block not found');
   const lessonCardsCode = academyHtml.slice(startIdx, endIdx);
   assert(
@@ -115,10 +114,9 @@ function testLessonCardCounterOverflow(){
 
 // Тест-кейс 7: Наличие эталонной кнопки «💡 Шпаргалка» в Центре интервального повторения
 function testCardsCheatSheetButton(){
-  const hubCode = academyHtml.slice(
-    academyHtml.indexOf('function viewCardsHub'),
-    academyHtml.indexOf('/* ================= 401-TASK CODING TRAINER')
-  );
+  const start = academyHtml.indexOf('function renderCardsHubFreeDeckMode(');
+  const end = academyHtml.indexOf('function selectPracticeTask(', start);
+  const hubCode = academyHtml.slice(start, end);
   assert(
     hubCode.includes('Шпаргалка') || hubCode.includes('data-hub-cheatsheet'),
     'Defect 7: viewCardsHub must render reference cheat sheet action button according to canonical benchmark'
@@ -127,10 +125,9 @@ function testCardsCheatSheetButton(){
 
 // Тест-кейс 8: Горячая клавиша Enter для переворота карточки вопроса
 function testEnterKeyFlipErgonomics(){
-  const enterKeyMatch = academyHtml.slice(
-    academyHtml.indexOf("if(e.key === 'Enter' && !e.ctrlKey && !e.metaKey){"),
-    academyHtml.indexOf('// Register PWA Service Worker')
-  );
+  const enterStart = academyHtml.search(/if\s*\(e\.key === ['"]Enter['"] && !e\.ctrlKey && !e\.metaKey\)\s*\{/);
+  assert(enterStart !== -1, 'Defect 8: Enter key handler block not found');
+  const enterKeyMatch = academyHtml.slice(enterStart, enterStart + 2200);
   assert(
     enterKeyMatch.includes('flipBtn') || enterKeyMatch.includes('data-hub-flip'),
     'Defect 8: Enter key event handler must trigger card flip when on question side'
@@ -140,9 +137,10 @@ function testEnterKeyFlipErgonomics(){
 
 // Тест-кейс 9: Отсутствие дублирования кнопки «💡 Шпаргалка» на экране завершения колоды
 function testNoDuplicateCheatSheetInCompletedHub(){
-  const start = academyHtml.indexOf('if(cardsHubState.completed && cards.length > 0){');
-  const ret1 = academyHtml.indexOf('return `\n    <div class="container', start);
-  const end = academyHtml.indexOf('return `\n    <div class="container', ret1 + 10);
+  const start = academyHtml.search(/if\s*\(cardsHubState\.completed && cards\.length > 0\)\s*\{/);
+  assert(start !== -1, 'Defect 9: completed deck block not found');
+  const end = academyHtml.indexOf('const showActiveRescue =', start);
+  assert(end > start, 'Defect 9: completed deck block end not found');
   const completedBlock = academyHtml.slice(start, end);
   const matches = completedBlock.match(/data-hub-cheatsheet/g);
   assert(
@@ -167,11 +165,11 @@ function testHardRatingIntervalProgression(){
     academyHtml.indexOf('function applyRemNoteCardRating')
   );
   assert(
-    !srsFnCode.includes('hard:  { days: hardDays,  ease: Math.max(1.30, +(ease - 0.15).toFixed(2)), reps: Math.max(1, reps)'),
+    !/hard:\s*\{\s*days:\s*hardDays,\s*ease:\s*Math\.max\(1\.30?,\s*\+\(ease - 0\.15\)\.toFixed\(2\)\),\s*reps:\s*Math\.max\(1,\s*reps\)/.test(srsFnCode),
     'Defect 11: computeRemNoteIntervals must not freeze reps at Math.max(1, reps) on hard rating'
   );
   assert(
-    srsFnCode.includes('hard:  { days: hardDays,  ease: Math.max(1.30, +(ease - 0.15).toFixed(2)), reps: reps + 1'),
+    /hard:\s*\{\s*days:\s*hardDays,\s*ease:\s*Math\.max\(1\.30?,\s*\+\(ease - 0\.15\)\.toFixed\(2\)\),\s*reps:\s*reps \+ 1/.test(srsFnCode),
     'Defect 11: computeRemNoteIntervals must increment reps (reps + 1) on hard rating for interval progression'
   );
 }
@@ -179,17 +177,17 @@ function testHardRatingIntervalProgression(){
 // Тест-кейс 12: Интерактивный Stories Bar в общем хабе колод и в режиме очереди дня
 function testInteractiveStoriesBarInHubAndDue(){
   assert(
-    academyHtml.includes('data-hub-goto-card="${i}"'),
+    academyHtml.includes('data-hub-goto-card="${i}"') || /data-hub-goto-card/.test(academyHtml),
     'Defect 12: SRS progress bar must render clickable data-hub-goto-card segments'
   );
   assert(
-    academyHtml.includes('data-hub-goto-due='),
+    academyHtml.includes('data-hub-goto-due'),
     'Defect 12: viewCardsHub dueMode must render clickable data-hub-goto-due segments'
   );
   assert(
-    academyHtml.includes("const targetCard = parseInt(hGotoCard.getAttribute('data-hub-goto-card'), 10) || 0;") &&
+    /const targetCard = parseInt\(hGotoCard\.getAttribute\(['"]data-hub-goto-card['"]\),\s*10\) \|\| 0;/.test(academyHtml) &&
     academyHtml.includes('cardsHubState.cardIdx = targetCard;') &&
-    academyHtml.includes("const targetDue = parseInt(hGotoDue.getAttribute('data-hub-goto-due'), 10) || 0;") &&
+    /const targetDue = parseInt\(hGotoDue\.getAttribute\(['"]data-hub-goto-due['"]\),\s*10\) \|\| 0;/.test(academyHtml) &&
     academyHtml.includes('cardsHubState.duePos = targetDue;'),
     'Defect 12: event handlers must support direct jump via data-hub-goto-card and data-hub-goto-due'
   );
@@ -205,21 +203,20 @@ function testAnswerFaceButtonLabel(){
 
 // Тест-кейс 14: Защита от блокировки кнопки «← К вопросу» на первой карточке в каталоге и уроке
 function testZeroTrapNavigationAnswerFaceCatalogAndLesson(){
-  const hubSection = academyHtml.slice(
-    academyHtml.indexOf('function viewCardsHub'),
-    academyHtml.indexOf('function savePracticeHubPosState')
-  );
+  const hubStart = academyHtml.indexOf('function buildFlashcardTopBackHTML(');
+  const hubEnd = academyHtml.indexOf('function selectPracticeTask(', hubStart);
+  const hubSection = academyHtml.slice(hubStart, hubEnd);
   assert(
-    !hubSection.includes('data-hub-prev ${cIdx===0?\'disabled\':\'\'}') && academyHtml.includes('fc-flip-back-btn'),
+    !hubSection.includes('data-hub-prev ${cIdx===0?\'disabled\':\'\'}') && hubSection.includes('fc-flip-back-btn'),
     'Defect 14: ← К вопросу in catalog must not carry disabled data-hub-prev attribute'
   );
 
-  const skillSection = academyHtml.slice(
-    academyHtml.indexOf('function viewPythonSkill'),
-    academyHtml.indexOf('function viewCardsHub')
-  );
+  const skillStart = academyHtml.indexOf('function renderPySkillCardsTab(');
+  const skillEnd = academyHtml.indexOf('function renderPySkillCodeTab(', skillStart);
+  const skillSection = academyHtml.slice(skillStart, skillEnd);
   assert(
-    !skillSection.includes('data-py-prev-card ${qPos === 0 ? \'disabled\' : \'\'}') && skillSection.includes('fc-flip-back-btn'),
+    !skillSection.includes('data-py-prev-card ${qPos === 0 ? \'disabled\' : \'\'}') &&
+    (skillSection.includes('fc-flip-back-btn') || skillSection.includes('buildFlashcardTopBackHTML(')),
     'Defect 14: ← К вопросу in lesson must not be disabled on qPos === 0'
   );
 }
@@ -231,11 +228,11 @@ function testConciseEchelonLabels(){
     'Defect 15: echelonOpts must render concise label "🎯 Все 4 эшелона" without bloated suffixes'
   );
   assert(
-    academyHtml.includes("title: 'Старт'") &&
-    academyHtml.includes("title: 'Junior'") &&
-    academyHtml.includes("title: 'Junior+'") &&
-    academyHtml.includes("title: 'Middle и BigTech'") &&
-    academyHtml.includes("Эшелон ${ech.tier} · ${ech.shortTitle}"),
+    /title:\s*['"]Старт['"]/.test(academyHtml) &&
+    /title:\s*['"]Junior['"]/.test(academyHtml) &&
+    /title:\s*['"]Junior\+['"]/.test(academyHtml) &&
+    /title:\s*['"]Middle и BigTech['"]/.test(academyHtml) &&
+    academyHtml.includes('Эшелон ${ech.tier} · ${ech.shortTitle}'),
     'Defect 15: echelonOpts must render concise labels for all 4 echelons'
   );
 }
@@ -263,10 +260,10 @@ function testDailyDueMobileCardFitsScreen(){
 function testDailyDueSlidingWindowNoHorizontalOverflow(){
   // 1. Проверяем наличие спринтового/скользящего окна бусин (SPRINT_SIZE = 15) и синхронизации с реальным прогрессом спринта
   assert(
-    academyHtml.includes('const SPRINT_SIZE = 15;') &&
+    /(?:const|var)\s+SPRINT_SIZE\s*=\s*15;/.test(academyHtml) &&
     academyHtml.includes('function getSrsDueSprintWindow(total, currentIdx)') &&
     academyHtml.includes('const win = getSrsDueSprintWindow(count, cur);') &&
-    academyHtml.includes('startIdx = Math.max(0, Math.min(count - SPRINT_SIZE, cur - half));') &&
+    /startIdx = Math\.max\(0, Math\.min\(count - SPRINT_SIZE, cur - (?:half|Math\.floor\(SPRINT_SIZE \/ 2\))\)\);/.test(academyHtml) &&
     !academyHtml.includes('cardsHubState.sprintStep = targetDue % 15;') &&
     !academyHtml.includes('cardsHubState.sprintStep = cardsHubState.duePos % 15;'),
     'Defect 17: SRS beads bar must use getSrsDueSprintWindow (SPRINT_SIZE = 15) and preserve real sprintStep across navigation/reloads'
@@ -280,7 +277,7 @@ function testDailyDueSlidingWindowNoHorizontalOverflow(){
   // 3. Проверяем кнопку «Показать ответ» (#btn-show-answer) и защиту .btn-sprint-cta от переполнения
   assert(
     academyHtml.includes('.btn-sprint-cta{position:relative;overflow:hidden;}') &&
-    academyHtml.includes('class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? \'srs-hidden\' : \'\'}" id="btn-show-answer"'),
+    /class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta \$\{isFlipped \? ['"]srs-hidden['"] : ['"]['"]\}" id="btn-show-answer"/.test(academyHtml),
     'Defect 17: #btn-show-answer must use .btn-sprint-cta with overflow:hidden protection'
   );
 }

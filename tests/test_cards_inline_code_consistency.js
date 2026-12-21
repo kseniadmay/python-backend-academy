@@ -33,7 +33,7 @@ console.log('--- Запуск теста консистентности инла
   const content = rawContent.replace(/\r\n/g, '\n');
 
   // А) Мобильный таббар скрыт на десктопе
-  assert(content.includes('@media (min-width: 881px)'), `${fileName}: должно быть медиа-правило для десктопа`);
+  assert(content.includes('@media (min-width: 961px)'), `${fileName}: должно быть медиа-правило для десктопа`);
   assert(content.includes('.tabbar,\n    #tabbar {\n      display: none;\n      pointer-events: none;'), `${fileName}: таббар должен быть полностью скрыт на десктопе`);
 
   // Б) Троеточие с доп. настройками убрано из хедера карточек
@@ -56,7 +56,7 @@ console.log('--- Запуск теста консистентности инла
   assert(content.includes('>Не знаю<'), `${fileName}: первая кнопка оценки должна называться "Не знаю"`);
 
   // Ж) Функция formatCardAnswerHTML и структурирование ответов с точкой с запятой
-  assert(content.includes("if(s.includes(';') && !s.includes('```'))"), `${fileName}: formatCardAnswerHTML должна разбивать ответы с ';'`);
+  assert(/if\s*\(\s*s\.includes\(\s*['"];['"]\s*\)\s*&&\s*!s\.includes\(\s*['"]```['"]\s*\)\s*\)/.test(content), `${fileName}: formatCardAnswerHTML должна разбивать ответы с ';'`);
   assert(content.includes('fc-answer-multiline'), `${fileName}: должен быть контейнер fc-answer-multiline для списков ответов`);
   assert(content.includes('fc-answer-item'), `${fileName}: должны быть пункты fc-answer-item`);
   assert(content.includes('fc-answer-bullet'), `${fileName}: должны быть маркеры fc-answer-bullet`);

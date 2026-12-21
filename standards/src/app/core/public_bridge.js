@@ -1,0 +1,185 @@
+/**
+ * Единый публичный мост для внешнего окружения, тестов и снежинок/скриптов (<= 15 window.*).
+ */
+
+import {
+  ECHELONS_BY_ID,
+  getEchelonDisplayNum,
+  getEchelonProgress,
+  getEchelonUnits,
+  getEchelonUnitsAndChapters,
+  getOrderedEchelonIds,
+  resolveEchelonId,
+} from '../domain/echelons.js';
+import { applyNoteReview, buildNoteRemediationContext, findOwnerNoteForDeckId } from '../domain/note_srs.js';
+import {
+  collectDueCardsQueue,
+  getEffectiveSrsQueueResetAt,
+  getSpacedRepetitionStats,
+  resetSrsQueueKeepHistory,
+} from '../domain/srs.js';
+import {
+  ALL_DECKS_COMBINED,
+  ALL_NOTES_COMBINED,
+  ALL_UNITS_COMBINED,
+  getOrderedEchelons,
+  getTrackForUnit,
+  PY_SKILLS_BY_ID,
+  skillHasIdeTasks,
+} from '../domain/tracks.js';
+import {
+  patchPySkillCardInPlace,
+  patchPySkillTheoryStepInPlace,
+  patchSrsActiveCardInPlace,
+} from '../events/in_place_patches.js';
+import { buildFcProgressHeaderHTML } from '../ui/beads_and_srs_ui.js';
+import {
+  decorateCodeBlocksWithRunBtn,
+  extractConsoleOutputs,
+  getStepChunks,
+  normalizeCodeSnippets,
+  renderConsoleOutputHtml,
+  splitLongCodeSnippets,
+  splitLongParagraphs,
+  splitStepHtmlIntoChunks,
+} from '../ui/chunking.js';
+import {
+  _resolveCardObjectByKey,
+  buildActiveRescueScaffoldHTML,
+  highlightPythonTokens,
+  highlightSyntax,
+} from '../ui/code_format.js';
+import {
+  checkHorizonBeacon,
+  closeSilkSheet,
+  handleSilkActionClick,
+  openChapterSheet,
+  openSilkSheet,
+} from '../ui/silk_sheet.js';
+import { boostNoteCardsIntoSrsQueue, selectBestNoteStepForCard } from '../ui/zen_ide.js';
+import { viewNotesSrsHub } from '../views/notes_srs_hub.js';
+import { viewPathSerpentine } from '../views/path_serpentine.js';
+import { viewProPath } from '../views/pro_path.js';
+import { viewPythonSkill } from '../views/python_skill.js';
+import { render } from '../views/router.js';
+import {
+  closeQuickSearchModal,
+  healNoteSrsFromTaskSuccess,
+  openQuickSearchModal,
+  openSettingsModal,
+  resolveSrsNoteSessionContext,
+  syncNoteSrsFromCardRating,
+  syncNoteSrsFromTaskFailure,
+} from '../views/settings_and_search.js';
+import { SRS_QUEUE_RESET_EPOCH_TS } from './constants.js';
+import { IDE_TASKS_BY_ID } from './py_runtime.js';
+import { runtimeCache, uiSession } from './runtime_cache.js';
+import { mergeProgressStates, sanitizeAcademyState } from './state_sanitize.js';
+import { cardsHubState, set_state, state } from './store.js';
+import { dateIsoKey } from './time_and_streak.js';
+
+export function installPublicBridge() {
+  if (!globalThis.window) return;
+  Object.assign(window, {
+    SRS_QUEUE_RESET_EPOCH_TS,
+    ECHELONS_BY_ID,
+    ALL_UNITS_COMBINED,
+    ALL_NOTES_COMBINED,
+    ALL_DECKS_COMBINED,
+    IDE_TASKS_BY_ID,
+    PY_SKILLS_BY_ID,
+    cardsHubState,
+    uiSession,
+    dateIsoKey,
+    sanitizeAcademyState,
+    mergeProgressStates,
+    skillHasIdeTasks,
+    getEchelonUnits,
+    getEchelonUnitsAndChapters,
+    getEchelonProgress,
+    getOrderedEchelonIds,
+    getOrderedEchelons,
+    getTrackForUnit,
+    getEchelonDisplayNum,
+    resolveEchelonId,
+    collectDueCardsQueue,
+    getSpacedRepetitionStats,
+    getEffectiveSrsQueueResetAt,
+    resetSrsQueueKeepHistory,
+    applyNoteReview,
+    buildNoteRemediationContext,
+    findOwnerNoteForDeckId,
+    boostNoteCardsIntoSrsQueue,
+    _resolveCardObjectByKey,
+    buildActiveRescueScaffoldHTML,
+    selectBestNoteStepForCard,
+    syncNoteSrsFromCardRating,
+    syncNoteSrsFromTaskFailure,
+    healNoteSrsFromTaskSuccess,
+    resolveSrsNoteSessionContext,
+    viewNotesSrsHub,
+    highlightPythonTokens,
+    highlightSyntax,
+    normalizeCodeSnippets,
+    extractConsoleOutputs,
+    renderConsoleOutputHtml,
+    splitLongParagraphs,
+    splitLongCodeSnippets,
+    decorateCodeBlocksWithRunBtn,
+    splitStepHtmlIntoChunks,
+    getStepChunks,
+    buildFcProgressHeaderHTML,
+    viewPathSerpentine,
+    viewProPath,
+    viewPythonSkill,
+    openSettingsModal,
+    openQuickSearchModal,
+    closeQuickSearchModal,
+    render,
+    renderApp: render,
+    patchPySkillTheoryStepInPlace,
+    patchPySkillCardInPlace,
+    patchSrsActiveCardInPlace,
+    openSilkSheet,
+    openChapterSheet,
+    closeSilkSheet,
+    handleSilkActionClick,
+    checkHorizonBeacon,
+  });
+
+  Object.defineProperties(window, {
+    state: {
+      configurable: true,
+      get: () => state,
+      set: (v) => set_state(v),
+    },
+    __desktopSidebarNeedsSync: {
+      configurable: true,
+      get: () => runtimeCache.desktopSidebarNeedsSync,
+      set: (v) => {
+        runtimeCache.desktopSidebarNeedsSync = v;
+      },
+    },
+    __dueCardsQueueMemo: {
+      configurable: true,
+      get: () => runtimeCache.dueCardsQueueMemo,
+      set: (v) => {
+        runtimeCache.dueCardsQueueMemo = v;
+      },
+    },
+    __srsStatsMemo: {
+      configurable: true,
+      get: () => runtimeCache.srsStatsMemo,
+      set: (v) => {
+        runtimeCache.srsStatsMemo = v;
+      },
+    },
+    __cardOwnerNoteCache: {
+      configurable: true,
+      get: () => runtimeCache.cardOwnerNoteCache,
+      set: (v) => {
+        runtimeCache.cardOwnerNoteCache = v;
+      },
+    },
+  });
+}
