@@ -135,6 +135,7 @@ jobs:
             echo "🚀 Начало автоматического Docker-деплоя на vps-host..."
 
             APP_DIR=/home/fury/python-backend-academy
+            COMPOSE_ARGS="-f docker-compose.yml -f docker-compose.vps.yml"
 
             wait_for_readyz() {
               for check_attempt in $(seq 1 20); do
@@ -144,8 +145,8 @@ jobs:
                 sleep 2
               done
               echo "❌ Академия не прошла проверку /readyz."
-              docker compose ps || true
-              docker compose logs --tail=60 academy || true
+              docker compose $COMPOSE_ARGS ps || true
+              docker compose $COMPOSE_ARGS logs --tail=60 academy || true
               return 1
             }
 
@@ -181,10 +182,10 @@ jobs:
                 if [ "$result" -ne 0 ]; then
                   if [ -d "$BACKUP_DIR" ]; then
                     echo "⚠️ Ошибка переустановки; возвращаю предыдущий каталог Академии..."
-                    (cd "$APP_DIR" && docker compose down) || true
+                    (cd "$APP_DIR" && docker compose $COMPOSE_ARGS down) || true
                     if [ -e "$APP_DIR" ]; then mv "$APP_DIR" "$FAILED_DIR" || true; fi
                     if mv "$BACKUP_DIR" "$APP_DIR"; then
-                      (cd "$APP_DIR" && docker compose up -d) || true
+                      (cd "$APP_DIR" && docker compose $COMPOSE_ARGS up -d) || true
                       if [ -e "$FAILED_DIR" ]; then rm -rf -- "$FAILED_DIR" || true; fi
                     fi
                   fi
@@ -210,13 +211,13 @@ jobs:
               if [ -d "$APP_DIR/data/private" ]; then cp -a "$APP_DIR/data/private/." "$NEW_DIR/data/private/"; fi
 
               echo "🛑 Останавливаю старый контейнер для безопасной замены каталога..."
-              docker compose down || true
+              docker compose $COMPOSE_ARGS down || true
               mv "$APP_DIR" "$BACKUP_DIR"
               mv "$NEW_DIR" "$APP_DIR"
 
               cd "$APP_DIR"
               echo "🏗️ Пересобираю и запускаю Docker-контейнер..."
-              docker compose up -d --build --remove-orphans
+              docker compose $COMPOSE_ARGS up -d --build --remove-orphans
               if ! wait_for_readyz; then
                 exit 1
               fi
@@ -233,7 +234,7 @@ jobs:
 
               mkdir -p data/db data/private
               echo "🏗️ Сборка и перезапуск Docker-контейнера..."
-              docker compose up -d --build --remove-orphans
+              docker compose $COMPOSE_ARGS up -d --build --remove-orphans
               wait_for_readyz
             fi
 

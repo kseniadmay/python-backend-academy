@@ -49,14 +49,16 @@ def hash_password(
         maxmem=64 * 1024 * 1024,
         dklen=_SCRYPT_DKLEN,
     )
-    return f'{_SCRYPT_SCHEME}${n}${r}${p}${_b64url_encode(salt)}${_b64url_encode(derived)}'
+    return f'{_SCRYPT_SCHEME}:{n}:{r}:{p}:{_b64url_encode(salt)}:{_b64url_encode(derived)}'
 
 
 def verify_password_hash(password: str, encoded_hash: str) -> bool:
-    """Проверяет пароль по scrypt-хэшу в constant-time режиме. При невалидном формате возвращает False."""
+    """Проверяет пароль по scrypt-хэшу (разделитель ':' или '$') в constant-time режиме."""
     if not password or not encoded_hash:
         return False
-    parts = encoded_hash.strip().split('$')
+    raw = encoded_hash.strip()
+    sep = ':' if raw.startswith(f'{_SCRYPT_SCHEME}:') else '$'
+    parts = raw.split(sep)
     if len(parts) != 6 or parts[0] != _SCRYPT_SCHEME:
         return False
     try:

@@ -12,12 +12,13 @@ from backend.tests.conftest import TEST_ADMIN_HASH, TEST_ADMIN_PASSWORD, TEST_AD
 
 def test_scrypt_password_hashing_and_rejection_of_plaintext() -> None:
     encoded = hash_password('MySuperSecret#99', n=1024, r=8, p=1)
-    assert encoded.startswith('scrypt$1024$8$1$')
+    assert encoded.startswith('scrypt:1024:8:1:')
     assert verify_password_hash('MySuperSecret#99', encoded) is True
+    assert verify_password_hash('MySuperSecret#99', encoded.replace(':', '$')) is True
     assert verify_password_hash('wrong-password', encoded) is False
     # Открытый текст или повреждённый формат никогда не проходят
     assert verify_password_hash('plain', 'plain') is False
-    assert verify_password_hash('plain', 'scrypt$bad$format') is False
+    assert verify_password_hash('plain', 'scrypt:bad:format') is False
     assert verify_password_hash('', encoded) is False
 
 

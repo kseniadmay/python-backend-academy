@@ -15,8 +15,8 @@
    cd /home/fury/python-backend-academy
    python3 -m backend.app.core.security hash-password
    ```
-   Скопировать полученную строку `scrypt$...` в `.env`:
-   - добавить `ADMIN_PASSWORD_HASH=scrypt$...`
+   Скопировать полученную строку `scrypt:...` в `.env`:
+   - добавить `ADMIN_PASSWORD_HASH=scrypt:...`
    - удалить старую строку `ADMIN_PASSWORD=...`
    - убедиться, что `SESSION_SECRET` содержит минимум 32 случайных символа, `SITE_LOCK_ENABLED=true`, `TRUST_PROXY_HEADERS=true`, `APP_ENV=production`.
 3. **Подготовить каталоги для томов и перенести существующий прогресс (если был JSON):**
