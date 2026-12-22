@@ -96,6 +96,7 @@ class TestSecurityAndReadyzApi(unittest.TestCase):
         self.assertTrue(body['ok'])
         self.assertTrue(body['checks']['sqlite']['ok'])
         self.assertTrue(body['checks']['manifest']['ok'])
+        self.assertTrue(body['checks']['manifest']['version'])
         self.assertGreater(body['checks']['manifest']['tracksCount'], 0)
         self.assertIn('no-store', ok_res.headers.get('cache-control', ''))
 
@@ -105,7 +106,7 @@ class TestSecurityAndReadyzApi(unittest.TestCase):
             tracks_dir = tmp_root / 'content' / 'tracks'
             tracks_dir.mkdir(parents=True)
             (tracks_dir / 'manifest.json').write_text(
-                json.dumps({'v': 'test123', 'tracks': {'python': {'file': 'python.json'}}}),
+                json.dumps({'version': 'test123', 'tracks': {'python': {'file': 'python.json'}}}),
                 encoding='utf-8',
             )
             db_file = tmp_root / 'academy.sqlite3'
@@ -116,6 +117,7 @@ class TestSecurityAndReadyzApi(unittest.TestCase):
                 res_file_db = self.client.get('/readyz')
                 self.assertEqual(res_file_db.status_code, 200)
                 self.assertEqual(res_file_db.json()['checks']['sqlite']['mode'], 'file')
+                self.assertEqual(res_file_db.json()['checks']['manifest']['version'], 'test123')
 
             # Отсутствующий manifest.json -> 503
             (tracks_dir / 'manifest.json').unlink()

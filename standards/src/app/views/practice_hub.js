@@ -230,7 +230,6 @@ function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
           <button type="button" class="btn btn-ghost s-prh-14" data-prac-back-catalog>← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
           <span class="s-prh-13">Zen IDE тренажёр</span>
         </div>
-        <a href="practice_ide.html" target="_blank" class="btn btn-ghost s-prh-12">Открыть полноэкранный тренажёр ↗</a>
       </div>
       ${zenIdeHTML}
     </div>`;
@@ -395,7 +394,6 @@ export function viewPracticeHub() {
           <div class="topic-badge">Интегрированный тренажёр с IDE · ${Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 404} задачи · 7 уровней (🥚 → 👑)</div>
           <h1>💻 Банк задач (${totalSolved} / ${IDE_TASKS.length} решено)</h1>
         </div>
-        <a href="practice_ide.html" target="_blank" class="btn btn-ghost s-prh-3">Открыть полноэкранный IDE-тренажёр ↗</a>
       </div>
       ${chipsBarHTML}
       ${searchBarHTML}

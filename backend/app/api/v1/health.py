@@ -25,7 +25,7 @@ def _check_manifest() -> dict[str, Any]:
         return {'ok': False, 'error': 'manifest_empty_tracks'}
     return {
         'ok': True,
-        'version': str(data.get('v') or ''),
+        'version': str(data.get('version') or data.get('v') or ''),
         'tracksCount': len(data['tracks']),
     }
 
