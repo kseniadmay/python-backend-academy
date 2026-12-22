@@ -10,17 +10,17 @@
 
 <p>
   <strong>Личная EdTech-платформа подготовки по Python Backend</strong><br />
-  Модульное offline-first SPA + PWA с исполнением Python в браузере, базой знаний в Markdown и асинхронным FastAPI BFF в Docker.
+  Offline-first SPA + PWA с Python в браузере, базой знаний в Markdown и асинхронным FastAPI BFF.
 </p>
 
 <p>
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-0d1016?style=flat-square&logo=python&logoColor=34d399" alt="Python 3.12" /></a>
-  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.115+-0d1016?style=flat-square&logo=fastapi&logoColor=10b981" alt="FastAPI" /></a>
-  <a href="https://www.sqlalchemy.org/"><img src="https://img.shields.io/badge/SQLAlchemy-2.0%20async-0d1016?style=flat-square&logo=sqlalchemy&logoColor=f59e0b" alt="SQLAlchemy 2.0" /></a>
-  <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-non--root%20%7C%20read--only-0d1016?style=flat-square&logo=docker&logoColor=38bdf8" alt="Docker" /></a>
-  <a href="#интерфейс"><img src="https://img.shields.io/badge/PWA-offline--first-0d1016?style=flat-square&logo=pwa&logoColor=a78bfa" alt="PWA" /></a>
-  <a href="https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kseniadmay/python-backend-academy/ci.yml?branch=main&style=flat-square&label=CI&color=059669" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0d1016?style=flat-square&color=334155" alt="MIT License" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-059669?style=flat-square&labelColor=1e293b&logo=python&logoColor=ffffff" alt="Python 3.12" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.115+-0d9488?style=flat-square&labelColor=1e293b&logo=fastapi&logoColor=ffffff" alt="FastAPI" /></a>
+  <a href="https://www.sqlalchemy.org/"><img src="https://img.shields.io/badge/SQLAlchemy-2.0%20async-b45309?style=flat-square&labelColor=1e293b&logo=sqlalchemy&logoColor=ffffff" alt="SQLAlchemy 2.0" /></a>
+  <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-non--root%20%7C%20read--only-0284c7?style=flat-square&labelColor=1e293b&logo=docker&logoColor=ffffff" alt="Docker" /></a>
+  <a href="#интерфейс"><img src="https://img.shields.io/badge/PWA-offline--first-6d28d9?style=flat-square&labelColor=1e293b&logo=pwa&logoColor=ffffff" alt="PWA" /></a>
+  <a href="https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kseniadmay/python-backend-academy/ci.yml?branch=main&style=flat-square&label=CI&labelColor=1e293b&color=059669" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square&labelColor=1e293b" alt="MIT License" /></a>
 </p>
 
 <p>
@@ -35,9 +35,9 @@
 <br />
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="scripts/visual_baselines/dashboard_desktop.png" />
-  <source media="(prefers-color-scheme: light)" srcset="scripts/visual_baselines/dashboard_light_desktop.png" />
-  <img src="scripts/visual_baselines/dashboard_desktop.png" alt="Дашборд Python Backend Academy" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/dashboard_dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/dashboard_light.png" />
+  <img src="docs/assets/readme/dashboard_dark.png" alt="Дашборд Python Backend Academy" width="100%" />
 </picture>
 
 <sub>Дашборд платформы – темы «Вечерний Обсидиан» и «Утренний Шёлк» подстраиваются под системную тему GitHub автоматически.</sub>
@@ -50,7 +50,7 @@
 
 | Контент | Интерактив | Сборка и производительность | Качество кода |
 | :--- | :--- | :--- | :--- |
-| **246** конспектов в Markdown | **1 069** практических задач в браузере | **1.46 МБ** App Shell (`257 КБ` gzip) | `ruff` (с `S`) · `mypy` py312 · `Biome` · `tsc` = **0** |
+| **246** конспектов в Markdown | **1 069** практических задач в браузере | **1.46 МБ** App Shell · `257 КБ` gzip | `ruff` · `mypy` · `Biome` · `tsc` = **0** |
 | **6 276** карточек FSRS/SRS | **295** колод + повторение конспектов | **116** ES-модулей со строгим DAG | **27** pytest бэкенда + **27** JS unit-тестов |
 | **8** модулей · **49** тем · **134** навыка | **4** эшелона от старта до Middle | `CLS = 0` · `LCP < 1200 мс` · PWA | Playwright a11y/CWV + E2E (**434** экрана) |
 
@@ -62,29 +62,37 @@
   <tr>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="scripts/visual_baselines/path_game_seed_desktop.png" />
-        <source media="(prefers-color-scheme: light)" srcset="scripts/visual_baselines/path_game_light_desktop.png" />
-        <img src="scripts/visual_baselines/path_game_seed_desktop.png" alt="Путь обучения" width="100%" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/path_dark.png" />
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/path_light.png" />
+        <img src="docs/assets/readme/path_dark.png" alt="Путь обучения" width="100%" />
       </picture>
       <p align="center"><strong>Путь обучения</strong><br /><sub>4 эшелона готовности, 49 тем, главы и рубежные зачёты</sub></p>
     </td>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="scripts/visual_baselines/cards_hub_revealed_desktop.png" />
-        <source media="(prefers-color-scheme: light)" srcset="scripts/visual_baselines/cards_hub_light_revealed_desktop.png" />
-        <img src="scripts/visual_baselines/cards_hub_revealed_desktop.png" alt="Интервальное повторение SRS" width="100%" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/cards_dark.png" />
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/cards_light.png" />
+        <img src="docs/assets/readme/cards_dark.png" alt="Интервальное повторение SRS" width="100%" />
       </picture>
       <p align="center"><strong>Карточки SRS</strong><br /><sub>Чистый суточный поток FSRS/SRS, подсказка и 4-ступенчатая оценка</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="scripts/visual_baselines/skill_python_1_1_1_desktop.png" alt="Конспекты и сквозная цепь бусин" width="100%" />
-      <p align="center"><strong>Сквозная цепь урока</strong><br /><sub>Конспект ➔ карточки ➔ практика в Zen IDE ➔ рубежный зачёт</sub></p>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/lesson_dark.png" />
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/lesson_light.png" />
+        <img src="docs/assets/readme/lesson_dark.png" alt="Конспекты и сквозная цепь бусин" width="100%" />
+      </picture>
+      <p align="center"><strong>Сквозная цепь урока</strong><br /><sub>Конспект с кодом и схемами ➔ карточки ➔ практика ➔ рубежный зачёт</sub></p>
     </td>
     <td width="50%" valign="top">
-      <img src="scripts/visual_baselines/sandbox_desktop.png" alt="Песочница Python в браузере" width="100%" />
-      <p align="center"><strong>Python прямо в браузере</strong><br /><sub>Brython 3.13 (&lt; 50 мс) + Pyodide WASM fallback без серверного exec()</sub></p>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ide_dark.png" />
+        <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/ide_light.png" />
+        <img src="docs/assets/readme/ide_dark.png" alt="Практика в Zen IDE с выполнением Python в браузере" width="100%" />
+      </picture>
+      <p align="center"><strong>Практика в Zen IDE</strong><br /><sub>Исполнение Python и автотесты в браузере (Brython 3.13 + Pyodide WASM)</sub></p>
     </td>
   </tr>
 </table>
@@ -95,35 +103,48 @@
 
 ```mermaid
 flowchart TB
-    subgraph SRC["Источники контента и UI"]
-        KB["knowledge_base/ · 542 Markdown-файла"]
-        TASKS["data/content/ · 1 069 задач"]
-        SSOT["standards/src/ · 116 ES-модулей + 10 CSS-слоёв"]
+    subgraph SRC["Источники"]
+        KB["knowledge_base/<br/>542 Markdown"]
+        TASKS["data/content/<br/>1 069 задач"]
+        SSOT["standards/src/<br/>116 ES + 10 CSS"]
     end
 
     BUILD["scripts/build.py · esbuild --splitting --minify"]
 
-    subgraph CLIENT["Браузер · Offline-First SPA и PWA"]
-        SHELL["academy.html · App Shell 1.46 МБ + sw.js"]
-        CHUNKS["Ленивые JS/JSON-чанки треков и задач"]
-        PY["Brython 3.13 + Pyodide 0.26 WASM"]
+    subgraph CLIENT["Браузер · SPA + PWA"]
+        SHELL["academy.html · 1.46 МБ + sw.js"]
+        CHUNKS["Ленивые JS/JSON-чанки"]
+        PY["Brython 3.13 + Pyodide WASM"]
+        SHELL <--> CHUNKS
+        SHELL <--> PY
     end
 
-    subgraph BFF["FastAPI BFF · Docker · Python 3.12"]
-        MW["ASGI Middleware · CSP · CSRF · Rate Limit · 413 · request_id"]
-        LAYERS["api/v1 ➔ services ➔ repositories"]
-        DB["SQLAlchemy 2.0 Async + Alembic · SQLite WAL / PostgreSQL"]
+    subgraph BFF["FastAPI BFF · Docker"]
+        API["ASGI Middleware · api/v1 ➔ services ➔ repos"]
+        DB["SQLAlchemy 2.0 Async · SQLite WAL / PG"]
+        API --> DB
     end
 
     KB --> BUILD
     TASKS --> BUILD
     SSOT --> BUILD
     BUILD --> SHELL
-    BUILD --> CHUNKS
-    SHELL <--> PY
-    SHELL <--> CHUNKS
-    SHELL <-->|"HTTPS · JSON · ETag/304"| MW
-    MW --> LAYERS --> DB
+    BUILD -. "статика · ETag/304" .-> API
+    SHELL <-->|"HTTPS · JSON · Sync"| API
+
+    classDef srcNode fill:#1e293b,stroke:#475569,color:#f8fafc
+    classDef buildNode fill:#065f46,stroke:#10b981,color:#ecfdf5
+    classDef clientNode fill:#1e1b4b,stroke:#6366f1,color:#eef2ff
+    classDef bffNode fill:#172554,stroke:#3b82f6,color:#eff6ff
+
+    class KB,TASKS,SSOT srcNode
+    class BUILD buildNode
+    class SHELL,CHUNKS,PY clientNode
+    class API,DB bffNode
+
+    style SRC fill:transparent,stroke:#64748b,stroke-dasharray:4 4
+    style CLIENT fill:transparent,stroke:#6366f1,stroke-dasharray:4 4
+    style BFF fill:transparent,stroke:#3b82f6,stroke-dasharray:4 4
 ```
 
 **Ключевые решения:**
@@ -163,7 +184,7 @@ flowchart TB
 | `POST` | `/api/v1/sync` | ACID-слияние и сохранение прогресса (`409` при конфликте) | Admin cookie / Bearer |
 | `GET` | `/api/v1/sync/revisions` | Постраничный журнал ревизий с SHA-256 | Admin cookie |
 | `POST` | `/api/v1/sync/revisions/{id}/restore` | Откат состояния прогресса к выбранной ревизии | Admin cookie |
-| `GET` / `POST` / `DELETE` | `/api/v1/feedback`, `/api/v1/feedback/{id}` | Очередь замечаний и удаление обработанных записей | Auth / Admin cookie |
+| `GET` `POST` `DELETE` | `/api/v1/feedback`, `/api/v1/feedback/{id}` | Очередь замечаний и удаление обработанных записей | Auth / Admin cookie |
 | `GET` | `/healthz`, `/readyz` | Liveness и честная readiness-проба (БД, Alembic, manifest, SPA) | Public |
 
 <sub>Совместимые клиентские маршруты (`/api/sync`, `/api/bug-report`, `/api/ping`) поддерживаются через `backend/app/api/legacy_compat.py`.</sub>
@@ -274,6 +295,7 @@ python-backend-academy/
 │   └── src/                  # app/ (116 ES-модулей + types.d.ts), styles/ (10 слоёв), data/, template
 ├── data/content/             # Контент курса и ленивые чанки (tracks/, chunks/, tasks/)
 ├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6 276 карточек)
+├── docs/assets/readme/       # Парные Dark/Light витринные скриншоты для README
 ├── scripts/                  # Конвейер сборки (build.py, assemble_standards.py) и аудита
 ├── tests/                    # Модульные (tests/unit/), a11y/CWV, E2E и регрессионные JS-стражи
 ├── deploy/                   # docker-entrypoint.sh и инструкция продакшен-деплоя (README.md)
@@ -293,4 +315,4 @@ python-backend-academy/
 
 ---
 
-**Документация:** [Серверное ядро (`backend/README.md`)](backend/README.md) · [Продакшен-деплой (`deploy/README.md`)](deploy/README.md) · [Дизайн-система (`DESIGN.md`)](DESIGN.md) · [Лицензия (`MIT`)](LICENSE)
+**Документация:** [Серверное ядро](backend/README.md) · [Продакшен-деплой](deploy/README.md) · [Дизайн-система](DESIGN.md) · [Лицензия MIT](LICENSE)
