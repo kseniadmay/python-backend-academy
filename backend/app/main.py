@@ -10,70 +10,105 @@ from starlette.middleware.gzip import GZipMiddleware
 from backend.app.api.legacy_compat import legacy_router
 from backend.app.api.v1.router import api_v1_router
 from backend.app.core.config import settings
-from backend.app.core.middleware import NO_STORE_HEADERS, site_lock_and_headers_middleware
+from backend.app.core.errors import register_exception_handlers
+from backend.app.core.logging_config import configure_logging
+from backend.app.core.middleware import NO_STORE_HEADERS, AcademySecurityMiddleware
 from backend.app.core.network import get_local_ip
 from backend.app.core.static_serving import render_login_page_html, resolve_and_serve_static
+from backend.app.db.legacy_import import import_legacy_json_if_needed
+from backend.app.db.migrations import upgrade_database_to_head
+from backend.app.db.session import DatabaseManager
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
-)
+configure_logging(log_format=settings.LOG_FORMAT, log_level=settings.LOG_LEVEL)
 logger = logging.getLogger('academy')
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
-    local_ip = get_local_ip()
-    port = settings.PORT
-    logger.info('Python Backend Academy – FastAPI Core запущен')
-    logger.info('Рабочая директория: %s', settings.ROOT_DIR)
-    logger.info('Локальный адрес на ПК: http://127.0.0.1:%s/#/ (Swagger: http://127.0.0.1:%s/docs)', port, port)
-    logger.info('Локальный адрес (Wi-Fi): http://%s:%s/#/', local_ip, port)
-    if settings.ALLOW_CODE_RUNNER and settings.HOST not in {'127.0.0.1', 'localhost', '::1'}:
-        logger.warning(
-            'ALLOW_CODE_RUNNER=true при HOST=%s – для публичного окружения рекомендуется ALLOW_CODE_RUNNER=false',
-            settings.HOST,
-        )
-    if settings.SITE_LOCK_ENABLED and settings.using_ephemeral_session_secret:
-        logger.warning(
-            'SITE_LOCK_ENABLED=true, но SESSION_SECRET не задан – сессии будут сбрасываться после перезапуска',
-        )
-    yield
+def create_app(
+    database_url: str | None = None,
+    *,
+    run_migrations_on_startup: bool = True,
+) -> FastAPI:
+    """Фабрика FastAPI-приложения с изолированным DatabaseManager и жизненным циклом."""
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
+        settings.validate_production_config()
+        effective_url = database_url or settings.effective_database_url
+        db_manager = DatabaseManager(effective_url)
+        application.state.db_manager = db_manager
+
+        if run_migrations_on_startup:
+            await upgrade_database_to_head(db_manager.engine, effective_url)
+        else:
+            await db_manager.create_all_tables()
+
+        async with db_manager.session_factory() as session:
+            imported = await import_legacy_json_if_needed(session, settings.DATA_DIR)
+            if imported['sync'] or imported['feedback']:
+                logger.info('Выполнен одноразовый перенос legacy JSON в БД: %s', imported)
+
+        local_ip = get_local_ip()
+        port = settings.PORT
+        logger.info('Python Backend Academy – FastAPI Core запущен (env=%s)', settings.APP_ENV)
+        logger.info('Рабочая директория: %s', settings.ROOT_DIR)
+        logger.info('Локальный адрес: http://127.0.0.1:%s/#/ | LAN: http://%s:%s/#/', port, local_ip, port)
+
+        if settings.SITE_LOCK_ENABLED and settings.using_ephemeral_session_secret:
+            logger.warning(
+                'SITE_LOCK_ENABLED=true, но SESSION_SECRET не задан – сессии будут сбрасываться после перезапуска',
+            )
+        if settings.SITE_LOCK_ENABLED and not settings.ADMIN_PASSWORD_HASH:
+            logger.warning('SITE_LOCK_ENABLED=true, но ADMIN_PASSWORD_HASH не задан – вход будет закрыт')
+
+        try:
+            yield
+        finally:
+            await db_manager.dispose()
+            logger.info('Соединения БД корректно закрыты')
+
+    docs_url = '/docs' if settings.api_docs_enabled else None
+    redoc_url = '/redoc' if settings.api_docs_enabled else None
+    openapi_url = '/openapi.json' if settings.api_docs_enabled else None
+
+    application = FastAPI(
+        title='Python Backend Academy API',
+        description='Асинхронный FastAPI BFF платформы Python Backend Academy (SQLAlchemy 2.0 + Alembic)',
+        version='2.0.0',
+        lifespan=lifespan,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
+    )
+
+    register_exception_handlers(application)
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins_list,
+        allow_credentials=False,
+        allow_methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allow_headers=['Authorization', 'Content-Type', 'X-Request-ID'],
+    )
+    application.add_middleware(GZipMiddleware, minimum_size=1024)
+    application.add_middleware(AcademySecurityMiddleware)
+
+    @application.get('/robots.txt', include_in_schema=False)
+    async def robots_txt() -> PlainTextResponse:
+        body = 'User-agent: *\nDisallow: /\n' if settings.SITE_LOCK_ENABLED else 'User-agent: *\nAllow: /\n'
+        return PlainTextResponse(body, media_type='text/plain; charset=utf-8')
+
+    @application.get('/login', include_in_schema=False)
+    async def login_page() -> HTMLResponse:
+        return HTMLResponse(render_login_page_html(settings.ROOT_DIR), headers=dict(NO_STORE_HEADERS))
+
+    application.include_router(legacy_router)
+    application.include_router(api_v1_router)
+
+    @application.get('/{full_path:path}')
+    async def serve_spa_or_static(full_path: str, request: Request) -> Response:
+        return resolve_and_serve_static(full_path, settings.ROOT_DIR, request)
+
+    return application
 
 
-app = FastAPI(
-    title='Python Backend Academy API',
-    description='Высокопроизводительное ядро платформы подготовки Junior+ Python Backend разработчиков',
-    version='1.0.0',
-    lifespan=lifespan,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.allowed_origins_list,
-    allow_credentials=False,
-    allow_methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allow_headers=['Authorization', 'Content-Type'],
-)
-app.add_middleware(GZipMiddleware, minimum_size=1024)
-app.middleware('http')(site_lock_and_headers_middleware)
-
-
-@app.get('/robots.txt', include_in_schema=False)
-def robots_txt() -> PlainTextResponse:
-    body = 'User-agent: *\nDisallow: /\n' if settings.SITE_LOCK_ENABLED else 'User-agent: *\nAllow: /\n'
-    return PlainTextResponse(body, media_type='text/plain; charset=utf-8')
-
-
-@app.get('/login', include_in_schema=False)
-def login_page() -> HTMLResponse:
-    return HTMLResponse(render_login_page_html(settings.ROOT_DIR), headers=dict(NO_STORE_HEADERS))
-
-
-app.include_router(legacy_router)
-app.include_router(api_v1_router)
-
-
-@app.get('/{full_path:path}')
-async def serve_spa_or_static(full_path: str, request: Request) -> Response:
-    return resolve_and_serve_static(full_path, settings.ROOT_DIR, request)
+app = create_app()

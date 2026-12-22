@@ -22,7 +22,7 @@ private_router = APIRouter(prefix='/private', tags=['Private Profile'])
 
 
 @auth_router.post('/login', response_model=AuthLoginResponse)
-def login(payload: LoginRequest, request: Request, response: Response) -> AuthLoginResponse:
+async def login(payload: LoginRequest, request: Request, response: Response) -> AuthLoginResponse:
     response.headers['Cache-Control'] = 'no-store'
     if not verify_admin_credentials(payload.username, payload.password):
         raise HTTPException(
@@ -35,14 +35,14 @@ def login(payload: LoginRequest, request: Request, response: Response) -> AuthLo
 
 
 @auth_router.post('/logout', response_model=AuthLogoutResponse)
-def logout(request: Request, response: Response) -> AuthLogoutResponse:
+async def logout(request: Request, response: Response) -> AuthLogoutResponse:
     response.headers['Cache-Control'] = 'no-store'
     clear_session_cookie(response, request)
     return AuthLogoutResponse(authenticated=False)
 
 
 @auth_router.get('/me', response_model=AuthMeResponse)
-def auth_me(request: Request, response: Response) -> AuthMeResponse:
+async def auth_me(request: Request, response: Response) -> AuthMeResponse:
     response.headers['Cache-Control'] = 'no-store'
     username = get_authenticated_admin(request)
     return AuthMeResponse(
@@ -53,7 +53,7 @@ def auth_me(request: Request, response: Response) -> AuthMeResponse:
 
 
 @private_router.get('/profile')
-def get_private_profile(
+async def get_private_profile(
     response: Response,
     _admin: str = Depends(require_admin),
 ) -> dict[str, Any]:

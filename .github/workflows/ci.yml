@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       fresh_clone:
-        description: 'Заново клонировать каталог Академии на VPS, сохранив конфигурацию и локальный прогресс'
+        description: 'Заново клонировать каталог Академии на VPS, сохранив .env, data/db и data/private'
         required: false
         type: boolean
         default: false
@@ -22,10 +22,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.13
+      - name: Set up Python 3.12 (matches Docker production runtime)
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.12'
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -43,11 +43,14 @@ jobs:
           python -m ruff check backend/ scripts/
           python -m mypy backend/app/
 
-      - name: Run Backend API unit tests
-        run: python -m unittest discover -s backend/tests -v
+      - name: Run Backend pytest suite (DB, Alembic, concurrency, security, API)
+        run: python -m pytest backend/tests -v
 
       - name: Build & verify canonical SPA (Invariant 0)
         run: python scripts/build.py
+
+      - name: Build production Docker image (smoke check)
+        run: docker build -t python-backend-academy:ci-smoke .
 
       - name: Run Verification Pipeline (RemNote + Syntax & Canonical Benchmark)
         run: python verify_all.py --quick
@@ -80,7 +83,7 @@ jobs:
           node tests/test_e2e_click_walkthrough.js --full
 
   deploy:
-    name: Auto Deploy to vps-host VPS
+    name: Auto Deploy to vps-host VPS (Docker Compose)
     needs: verify
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
@@ -91,16 +94,27 @@ jobs:
           SERVER_USER: ${{ secrets.SERVER_USER }}
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
           DEPLOY_EVENT_NAME: ${{ github.event_name }}
           DEPLOY_FRESH_CLONE: ${{ inputs.fresh_clone }}
           DEPLOY_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           KEY_FILE="$(mktemp)"
-          trap 'rm -f -- "$KEY_FILE"' EXIT
+          KNOWN_HOSTS_FILE="$(mktemp)"
+          trap 'rm -f -- "$KEY_FILE" "$KNOWN_HOSTS_FILE"' EXIT
           printf '%s\n' "$SERVER_SSH_KEY" > "$KEY_FILE"
           chmod 600 "$KEY_FILE"
           SSH_PORT="${SERVER_PORT:-22}"
+
+          SSH_HOST_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
+          if [ -n "${SERVER_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$SERVER_KNOWN_HOSTS" > "$KNOWN_HOSTS_FILE"
+            chmod 600 "$KNOWN_HOSTS_FILE"
+            SSH_HOST_OPTS=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$KNOWN_HOSTS_FILE")
+          else
+            echo "⚠️ Секрет SERVER_KNOWN_HOSTS не задан; рекомендуется добавить его для строгого host key pinning."
+          fi
 
           rc=0
           for attempt in 1 2 3; do
@@ -108,33 +122,54 @@ jobs:
             set +e
             ssh -i "$KEY_FILE" -p "$SSH_PORT" \
               -o BatchMode=yes \
-              -o StrictHostKeyChecking=no \
-              -o UserKnownHostsFile=/dev/null \
+              "${SSH_HOST_OPTS[@]}" \
               -o ConnectTimeout=25 \
               -o ConnectionAttempts=2 \
               -o ServerAliveInterval=10 \
               "${SERVER_USER}@${SERVER_HOST}" \
               "bash -s -- '$DEPLOY_EVENT_NAME' '$DEPLOY_FRESH_CLONE' '$DEPLOY_RUN_ID'" <<'REMOTE_SCRIPT'
-            set -e
+            set -euo pipefail
             EVENT_NAME="$1"
             FRESH_CLONE="$2"
             RUN_ID="$3"
-            echo "🚀 Начало автоматического деплоя на сервер vps-host..."
+            echo "🚀 Начало автоматического Docker-деплоя на vps-host..."
 
             APP_DIR=/home/fury/python-backend-academy
 
             wait_for_readyz() {
-              for check_attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+              for check_attempt in $(seq 1 20); do
                 if curl --fail --silent --max-time 3 http://127.0.0.1:8765/readyz >/dev/null; then
                   return 0
                 fi
                 sleep 2
               done
               echo "❌ Академия не прошла проверку /readyz."
-              systemctl --user status academy.service --no-pager || true
-              journalctl --user -u academy.service -n 40 --no-pager || true
+              docker compose ps || true
+              docker compose logs --tail=60 academy || true
               return 1
             }
+
+            backup_sqlite_db() {
+              mkdir -p "$APP_DIR/data/db"
+              if [ -f "$APP_DIR/data/db/academy.sqlite3" ]; then
+                echo "💾 Создаю горячий бэкап SQLite перед деплоем..."
+                BACKUP_FILE="$APP_DIR/data/db/academy.backup-${RUN_ID}.sqlite3"
+                if command -v sqlite3 >/dev/null 2>&1; then
+                  sqlite3 "$APP_DIR/data/db/academy.sqlite3" ".backup '$BACKUP_FILE'"
+                elif docker compose ps --status running --services 2>/dev/null | grep -qx academy; then
+                  docker compose exec -T academy python -c "import sqlite3; s=sqlite3.connect('/app/data/db/academy.sqlite3'); d=sqlite3.connect('/app/data/db/academy.backup-${RUN_ID}.sqlite3'); s.backup(d); d.close(); s.close()"
+                else
+                  cp -a "$APP_DIR/data/db/academy.sqlite3" "$BACKUP_FILE"
+                fi
+                # Оставляем последние 5 бэкапов
+                ls -1t "$APP_DIR/data/db"/academy.backup-*.sqlite3 2>/dev/null | tail -n +6 | xargs -r rm -f --
+              fi
+            }
+
+            if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+              echo "❌ Docker / docker compose не найден на VPS. Установите Docker по инструкции deploy/README.md."
+              exit 1
+            fi
 
             if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FRESH_CLONE" = "true" ]; then
               NEW_DIR="/home/fury/python-backend-academy.fresh-${RUN_ID}"
@@ -146,10 +181,10 @@ jobs:
                 if [ "$result" -ne 0 ]; then
                   if [ -d "$BACKUP_DIR" ]; then
                     echo "⚠️ Ошибка переустановки; возвращаю предыдущий каталог Академии..."
-                    systemctl --user stop academy.service || true
+                    (cd "$APP_DIR" && docker compose down) || true
                     if [ -e "$APP_DIR" ]; then mv "$APP_DIR" "$FAILED_DIR" || true; fi
                     if mv "$BACKUP_DIR" "$APP_DIR"; then
-                      systemctl --user restart academy.service || true
+                      (cd "$APP_DIR" && docker compose up -d) || true
                       if [ -e "$FAILED_DIR" ]; then rm -rf -- "$FAILED_DIR" || true; fi
                     fi
                   fi
@@ -159,58 +194,50 @@ jobs:
               trap rollback_fresh_clone EXIT
 
               if [ ! -d "$APP_DIR/.git" ]; then
-                echo "❌ Текущий каталог проекта не найден или не является Git-клоном; остановка без удаления данных."
+                echo "❌ Текущий каталог проекта не найден или не является Git-клоном."
                 exit 1
               fi
-              if [ -e "$NEW_DIR" ] || [ -e "$BACKUP_DIR" ] || [ -e "$FAILED_DIR" ]; then
-                echo "❌ Найден каталог предыдущего незавершённого переустановочного запуска; остановка без удаления данных."
-                exit 1
-              fi
+
+              cd "$APP_DIR"
+              backup_sqlite_db
 
               echo "📥 Клонирую чистую копию main во временный каталог..."
               git clone --depth 1 --single-branch --branch main https://github.com/kseniadmay/python-backend-academy.git "$NEW_DIR"
 
-              # Сохраняем только runtime-конфигурацию и локальный sync-state Академии.
               if [ -f "$APP_DIR/.env" ]; then install -m 600 "$APP_DIR/.env" "$NEW_DIR/.env"; fi
-              if [ -f "$APP_DIR/data/progress_sync.json" ]; then
-                mkdir -p "$NEW_DIR/data"
-                install -m 600 "$APP_DIR/data/progress_sync.json" "$NEW_DIR/data/progress_sync.json"
-              fi
+              mkdir -p "$NEW_DIR/data/db" "$NEW_DIR/data/private"
+              if [ -d "$APP_DIR/data/db" ]; then cp -a "$APP_DIR/data/db/." "$NEW_DIR/data/db/"; fi
+              if [ -d "$APP_DIR/data/private" ]; then cp -a "$APP_DIR/data/private/." "$NEW_DIR/data/private/"; fi
 
-              echo "🛑 Останавливаю службу для безопасной замены каталога..."
-              systemctl --user stop academy.service
+              echo "🛑 Останавливаю старый контейнер для безопасной замены каталога..."
+              docker compose down || true
               mv "$APP_DIR" "$BACKUP_DIR"
               mv "$NEW_DIR" "$APP_DIR"
 
-              echo "🏗️ Собираю чистую копию Академии..."
               cd "$APP_DIR"
-              python3 scripts/build.py
-
-              echo "🔄 Запускаю службу Академии..."
-              systemctl --user restart academy.service
+              echo "🏗️ Пересобираю и запускаю Docker-контейнер..."
+              docker compose up -d --build --remove-orphans
               if ! wait_for_readyz; then
-                echo "❌ Академия не прошла проверку /readyz; возвращаю предыдущую установку."
                 exit 1
               fi
 
-              echo "🧹 Удаляю резервную копию старого кода после успешной проверки..."
               rm -rf -- "$BACKUP_DIR"
               trap - EXIT
             else
               cd "$APP_DIR"
+              backup_sqlite_db
+
               echo "📦 Получение свежего кода из GitHub..."
               git fetch origin main
               git reset --hard origin/main
 
-              echo "🏗️ Сборка академии из актуальных исходников..."
-              python3 scripts/build.py
-
-              echo "🔄 Перезапуск службы Академии..."
-              systemctl --user restart academy.service
+              mkdir -p data/db data/private
+              echo "🏗️ Сборка и перезапуск Docker-контейнера..."
+              docker compose up -d --build --remove-orphans
               wait_for_readyz
             fi
 
-            echo "✅ Сервер vps-host успешно обновлён и работает!"
+            echo "✅ Сервер vps-host успешно обновлён в Docker и прошёл /readyz!"
           REMOTE_SCRIPT
             rc=$?
             set -e

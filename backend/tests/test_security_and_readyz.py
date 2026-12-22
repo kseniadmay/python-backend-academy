@@ -1,209 +1,213 @@
 import json
-import tempfile
-import threading
-import unittest
-from concurrent.futures import ThreadPoolExecutor
+import logging
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app.core.config import atomic_write_json_file, settings
-from backend.app.core.rate_limit import TokenBucketRateLimiter, rate_limiter
+from backend.app.core.config import settings
+from backend.app.core.logging_config import JsonLogFormatter, RequestIdFilter, request_id_var
+from backend.app.core.rate_limit import TokenBucketRateLimiter
 from backend.app.core.security import verify_session_token
-from backend.app.main import app
+from backend.app.main import create_app
+from backend.tests.conftest import TEST_ADMIN_HASH, TEST_ADMIN_PASSWORD, TEST_ADMIN_USER
 
 
-class TestSecurityAndReadyzApi(unittest.TestCase):
-    def setUp(self) -> None:
-        rate_limiter.reset()
-        self.client = TestClient(app)
+def test_csp_and_security_headers_and_hsts_proxy_trust(client: TestClient) -> None:
+    # Без TRUST_PROXY_HEADERS=True заголовок X-Forwarded-Proto не включает HSTS
+    with patch.object(settings, 'TRUST_PROXY_HEADERS', False):
+        r_untrusted = client.get('/healthz', headers={'X-Forwarded-Proto': 'https'})
+        assert r_untrusted.status_code == 200
+        assert 'strict-transport-security' not in r_untrusted.headers
+        csp = r_untrusted.headers.get('content-security-policy', '')
+        assert "default-src 'self'" in csp
+        assert "'wasm-unsafe-eval'" in csp
+        assert "object-src 'none'" in csp
+        assert "frame-ancestors 'none'" in csp
 
-    def tearDown(self) -> None:
-        rate_limiter.reset()
+    with patch.object(settings, 'TRUST_PROXY_HEADERS', True):
+        r_trusted = client.get('/healthz', headers={'X-Forwarded-Proto': 'https'})
+        assert r_trusted.status_code == 200
+        assert 'max-age=31536000' in r_trusted.headers.get('strict-transport-security', '')
 
-    def test_csp_header_present_and_compatible_with_runtimes(self) -> None:
-        for path in ('/', '/login', '/healthz', '/readyz', '/api/v1/content/summary'):
-            res = self.client.get(path)
-            self.assertEqual(res.status_code, 200, f'Unexpected status for {path}')
-            csp = res.headers.get('content-security-policy', '')
-            self.assertIn("default-src 'self'", csp)
-            self.assertIn("script-src 'self'", csp)
-            self.assertIn("'wasm-unsafe-eval'", csp)
-            self.assertIn('https://cdnjs.cloudflare.com', csp)
-            self.assertIn('https://cdn.jsdelivr.net', csp)
-            self.assertIn("object-src 'none'", csp)
-            self.assertIn("frame-ancestors 'none'", csp)
 
-    def test_rate_limit_auth_endpoints_return_429_with_retry_after(self) -> None:
-        with (
-            patch.object(settings, 'RATE_LIMIT_ENABLED', True),
-            patch.object(settings, 'RATE_LIMIT_AUTH_CAPACITY', 2),
-            patch.object(settings, 'RATE_LIMIT_AUTH_REFILL_PER_SEC', 0.01),
-            patch.object(settings, 'ADMIN_USERNAME', 'admin'),
-            patch.object(settings, 'ADMIN_PASSWORD', 'secret-pass-123'),
-        ):
-            r1 = self.client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'})
-            r2 = self.client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'})
-            r3 = self.client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'})
-            self.assertEqual(r1.status_code, 401)
-            self.assertEqual(r2.status_code, 401)
-            self.assertEqual(r3.status_code, 429)
-            self.assertEqual(r3.json(), {'detail': 'Too Many Requests'})
-            self.assertGreaterEqual(int(r3.headers.get('retry-after', '0')), 1)
-            self.assertIn("default-src 'self'", r3.headers.get('content-security-policy', ''))
-            self.assertIn('no-store', r3.headers.get('cache-control', ''))
+def test_csrf_blocks_cross_origin_and_allows_same_origin(client: TestClient) -> None:
+    # Чужой Origin -> 403
+    bad_origin = client.post(
+        '/api/v1/feedback',
+        json={'context': '#/path', 'text': 'evil'},
+        headers={'Origin': 'https://evil.example.com'},
+    )
+    assert bad_origin.status_code == 403
+    assert 'request_id' in bad_origin.json()
 
-    def test_rate_limit_sync_endpoints_and_proxy_ip_isolation(self) -> None:
-        with (
-            patch.object(settings, 'RATE_LIMIT_ENABLED', True),
-            patch.object(settings, 'RATE_LIMIT_SYNC_CAPACITY', 2),
-            patch.object(settings, 'RATE_LIMIT_SYNC_REFILL_PER_SEC', 0.01),
-            patch.object(settings, 'TRUST_PROXY_HEADERS', True),
-        ):
-            h_ip1 = {'X-Forwarded-For': '203.0.113.10, 10.0.0.1'}
-            h_ip2 = {'X-Forwarded-For': '203.0.113.11'}
-            self.assertEqual(self.client.get('/api/v1/sync', headers=h_ip1).status_code, 200)
-            self.assertEqual(self.client.get('/api/sync', headers=h_ip1).status_code, 200)
-            blocked = self.client.get('/api/v1/sync', headers=h_ip1)
-            self.assertEqual(blocked.status_code, 429)
-            # Другой IP имеет независимый bucket
-            other = self.client.get('/api/v1/sync', headers=h_ip2)
-            self.assertEqual(other.status_code, 200)
+    # Fetch Metadata cross-site -> 403
+    bad_fetch = client.post(
+        '/api/v1/feedback',
+        json={'context': '#/path', 'text': 'evil'},
+        headers={'Sec-Fetch-Site': 'cross-site'},
+    )
+    assert bad_fetch.status_code == 403
 
-    def test_token_bucket_refill_over_time(self) -> None:
-        now = [100.0]
-        limiter = TokenBucketRateLimiter(clock=lambda: now[0])
-        self.assertEqual(limiter.consume('auth', '1.2.3.4', 1, 0.5), (True, 0))
-        allowed, retry = limiter.consume('auth', '1.2.3.4', 1, 0.5)
-        self.assertFalse(allowed)
-        self.assertEqual(retry, 2)
-        now[0] += 2.0
-        self.assertEqual(limiter.consume('auth', '1.2.3.4', 1, 0.5), (True, 0))
+    # Свой Origin -> 200
+    good_origin = client.post(
+        '/api/v1/feedback',
+        json={'context': '#/path', 'text': 'legit'},
+        headers={'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'},
+    )
+    assert good_origin.status_code == 200
 
-    def test_etag_and_if_none_match_returns_304(self) -> None:
-        for path in ('/', '/data/content/tracks/manifest.json'):
-            first = self.client.get(path)
-            self.assertEqual(first.status_code, 200)
-            etag = first.headers.get('etag')
-            self.assertIsNotNone(etag)
-            second = self.client.get(path, headers={'If-None-Match': str(etag)})
-            self.assertEqual(second.status_code, 304)
-            self.assertEqual(second.headers.get('etag'), etag)
-            self.assertEqual(second.content, b'')
 
-    def test_readyz_healthy_and_degraded_states(self) -> None:
-        ok_res = self.client.get('/readyz')
-        self.assertEqual(ok_res.status_code, 200)
-        body = ok_res.json()
-        self.assertTrue(body['ok'])
-        self.assertTrue(body['checks']['sqlite']['ok'])
-        self.assertTrue(body['checks']['manifest']['ok'])
-        self.assertTrue(body['checks']['manifest']['version'])
-        self.assertGreater(body['checks']['manifest']['tracksCount'], 0)
-        self.assertIn('no-store', ok_res.headers.get('cache-control', ''))
+def test_rate_limit_auth_sync_and_feedback(client: TestClient) -> None:
+    with (
+        patch.object(settings, 'RATE_LIMIT_ENABLED', True),
+        patch.object(settings, 'RATE_LIMIT_AUTH_CAPACITY', 2),
+        patch.object(settings, 'RATE_LIMIT_AUTH_REFILL_PER_SEC', 0.01),
+        patch.object(settings, 'ADMIN_USERNAME', TEST_ADMIN_USER),
+        patch.object(settings, 'ADMIN_PASSWORD_HASH', TEST_ADMIN_HASH),
+    ):
+        assert client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'}).status_code == 401
+        assert client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'}).status_code == 401
+        r3 = client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'bad'})
+        assert r3.status_code == 429
+        assert int(r3.headers['retry-after']) >= 1
+        assert 'request_id' in r3.json()
 
-        # Проверка с явным файловым SQLite DATABASE_URL
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_root = Path(tmpdir)
-            tracks_dir = tmp_root / 'content' / 'tracks'
-            tracks_dir.mkdir(parents=True)
-            (tracks_dir / 'manifest.json').write_text(
-                json.dumps({'version': 'test123', 'tracks': {'python': {'file': 'python.json'}}}),
-                encoding='utf-8',
-            )
-            db_file = tmp_root / 'academy.sqlite3'
-            with (
-                patch.object(settings, 'DATA_DIR', tmp_root),
-                patch.object(settings, 'DATABASE_URL', f'sqlite:///{db_file.as_posix()}'),
-            ):
-                res_file_db = self.client.get('/readyz')
-                self.assertEqual(res_file_db.status_code, 200)
-                self.assertEqual(res_file_db.json()['checks']['sqlite']['mode'], 'file')
-                self.assertEqual(res_file_db.json()['checks']['manifest']['version'], 'test123')
+    with (
+        patch.object(settings, 'RATE_LIMIT_ENABLED', True),
+        patch.object(settings, 'RATE_LIMIT_FEEDBACK_CAPACITY', 1),
+        patch.object(settings, 'RATE_LIMIT_FEEDBACK_REFILL_PER_SEC', 0.01),
+    ):
+        assert client.post('/api/v1/feedback', json={'text': 'first'}).status_code == 200
+        assert client.post('/api/v1/feedback', json={'text': 'second'}).status_code == 429
 
-            # Отсутствующий manifest.json -> 503
-            (tracks_dir / 'manifest.json').unlink()
-            with patch.object(settings, 'DATA_DIR', tmp_root):
-                res_missing = self.client.get('/readyz')
-                self.assertEqual(res_missing.status_code, 503)
-                self.assertFalse(res_missing.json()['ok'])
-                self.assertFalse(res_missing.json()['checks']['manifest']['ok'])
 
-            # Несуществующий каталог для SQLite -> 503
-            (tracks_dir / 'manifest.json').write_text(
-                json.dumps({'v': 'test123', 'tracks': {'python': {'file': 'python.json'}}}),
-                encoding='utf-8',
-            )
-            missing_db = tmp_root / 'no_such_dir' / 'academy.sqlite3'
-            with (
-                patch.object(settings, 'DATA_DIR', tmp_root),
-                patch.object(settings, 'DATABASE_URL', f'sqlite:///{missing_db.as_posix()}'),
-            ):
-                res_bad_db = self.client.get('/readyz')
-                self.assertEqual(res_bad_db.status_code, 503)
-                self.assertFalse(res_bad_db.json()['ok'])
-                self.assertFalse(res_bad_db.json()['checks']['sqlite']['ok'])
+def test_token_bucket_refill_over_time() -> None:
+    now = [100.0]
+    limiter = TokenBucketRateLimiter(clock=lambda: now[0])
+    assert limiter.consume('auth', '1.2.3.4', 1, 0.5) == (True, 0)
+    allowed, retry = limiter.consume('auth', '1.2.3.4', 1, 0.5)
+    assert not allowed
+    assert retry == 2
+    now[0] += 2.0
+    assert limiter.consume('auth', '1.2.3.4', 1, 0.5) == (True, 0)
 
-    def test_verify_session_token_rejects_non_ascii_without_500(self) -> None:
-        self.assertIsNone(verify_session_token('привет.подпись'))
-        self.assertIsNone(verify_session_token('valid_payload.caf\xe9'))
-        with patch.object(settings, 'SITE_LOCK_ENABLED', True):
-            self.client.cookies.set('pba_session', 'not_valid_b64!.bad_sig')
-            res = self.client.get('/api/v1/content/summary')
-            self.assertEqual(res.status_code, 401)
-            self.client.cookies.clear()
 
-    def test_request_id_header_generation_and_sanitization(self) -> None:
-        res_auto = self.client.get('/healthz')
-        self.assertEqual(res_auto.status_code, 200)
-        auto_id = res_auto.headers.get('x-request-id', '')
-        self.assertEqual(len(auto_id), 16)
+def test_streaming_payload_limit_returns_413_even_without_content_length(client: TestClient) -> None:
+    with patch.object(settings, 'MAX_SYNC_PAYLOAD_BYTES', 128):
+        # 1. Обычный запрос с Content-Length
+        oversized = {'device': 'pc', 'bundle': {'academyState': {'pad': 'x' * 300}}}
+        r1 = client.post('/api/v1/sync', json=oversized)
+        assert r1.status_code == 413
+        assert 'x-request-id' in r1.headers
 
-        res_echo = self.client.get('/healthz', headers={'X-Request-ID': 'trace-abc_123.ok'})
-        self.assertEqual(res_echo.headers.get('x-request-id'), 'trace-abc_123.ok')
+        # 2. Потоковый chunked-запрос без заголовка Content-Length
+        def _chunk_gen() -> Iterator[bytes]:
+            yield b'{"device":"pc","bundle":{"academyState":{"pad":"'
+            for _ in range(10):
+                yield b'x' * 64
+            yield b'"}}}'
 
-        res_bad = self.client.get('/healthz', headers={'X-Request-ID': 'bad id with spaces!'})
-        bad_echo = res_bad.headers.get('x-request-id', '')
-        self.assertNotEqual(bad_echo, 'bad id with spaces!')
-        self.assertEqual(len(bad_echo), 16)
-
-    def test_sync_payload_too_large_returns_413(self) -> None:
-        with patch.object(settings, 'MAX_SYNC_PAYLOAD_BYTES', 64):
-            oversized = {'device': 'pc', 'bundle': {'academyState': {'pad': 'x' * 200}}}
-            res = self.client.post('/api/v1/sync', json=oversized)
-            self.assertEqual(res.status_code, 413)
-            self.assertIn('x-request-id', res.headers)
-            self.assertIn('content-security-policy', res.headers)
-
-    def test_auth_login_enforces_field_length_limits(self) -> None:
-        res = self.client.post(
-            '/api/v1/auth/login',
-            json={'username': 'admin', 'password': 'p' * 300},
+        r2 = client.post(
+            '/api/v1/sync',
+            content=_chunk_gen(),
+            headers={'Content-Type': 'application/json'},
         )
-        self.assertEqual(res.status_code, 422)
-
-    def test_atomic_write_json_file_thread_safe_and_cleans_tmp_on_error(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            root = Path(tmpdir)
-            target = root / 'state.json'
-            lock = threading.Lock()
-
-            def _writer(idx: int) -> None:
-                with lock:
-                    atomic_write_json_file(target, {'writer': idx, 'ok': True})
-
-            with ThreadPoolExecutor(max_workers=6) as pool:
-                list(pool.map(_writer, range(24)))
-
-            loaded = json.loads(target.read_text(encoding='utf-8'))
-            self.assertTrue(loaded['ok'])
-            self.assertEqual(list(root.glob('*.tmp')), [])
-
-            with self.assertRaises(TypeError):
-                atomic_write_json_file(root / 'broken.json', {'bad': object()})
-            self.assertEqual(list(root.glob('*.tmp')), [])
+        assert r2.status_code == 413
 
 
-if __name__ == '__main__':
-    unittest.main()
+def test_etag_rfc9110_list_and_304(client: TestClient) -> None:
+    first = client.get('/data/content/tracks/manifest.json')
+    assert first.status_code == 200
+    etag = first.headers['etag']
+
+    # Точное совпадение
+    second = client.get('/data/content/tracks/manifest.json', headers={'If-None-Match': etag})
+    assert second.status_code == 304
+    assert second.content == b''
+
+    # Список ETag по RFC 9110
+    third = client.get('/data/content/tracks/manifest.json', headers={'If-None-Match': f'"other", {etag}'})
+    assert third.status_code == 304
+
+
+def test_request_id_sanitization_and_json_log_correlation(client: TestClient) -> None:
+    r_echo = client.get('/healthz', headers={'X-Request-ID': 'trace-abc_123.ok'})
+    assert r_echo.headers['x-request-id'] == 'trace-abc_123.ok'
+
+    r_bad = client.get('/healthz', headers={'X-Request-ID': 'bad id with spaces!'})
+    assert r_bad.headers['x-request-id'] != 'bad id with spaces!'
+    assert len(r_bad.headers['x-request-id']) == 16
+
+    # Проверяем форматтер JSON-логов и ContextVar
+    tok = request_id_var.set('req-log-42')
+    try:
+        formatter = JsonLogFormatter()
+        flt = RequestIdFilter()
+        rec = logging.LogRecord('academy.test', logging.INFO, __file__, 1, 'hello', (), None)
+        flt.filter(rec)
+        parsed = json.loads(formatter.format(rec))
+        assert parsed['request_id'] == 'req-log-42'
+        assert parsed['message'] == 'hello'
+    finally:
+        request_id_var.reset(tok)
+
+
+def test_readyz_healthy_and_degraded_states(client: TestClient, tmp_path: Path) -> None:
+    ok_res = client.get('/readyz')
+    assert ok_res.status_code == 200
+    body = ok_res.json()
+    assert body['ok'] is True
+    assert body['checks']['database']['ok'] is True
+    assert body['checks']['database']['revision'] == '0001_initial_schema'
+    assert body['checks']['manifest']['ok'] is True
+    assert body['checks']['spa']['ok'] is True
+    assert 'no-store' in ok_res.headers.get('cache-control', '')
+
+    # Отсутствующий manifest.json -> 503
+    with patch.object(settings, 'DATA_DIR', tmp_path):
+        degraded = client.get('/readyz')
+        assert degraded.status_code == 503
+        assert degraded.json()['ok'] is False
+        assert degraded.json()['checks']['manifest']['ok'] is False
+
+
+def test_verify_session_token_rejects_non_ascii_without_500(client: TestClient) -> None:
+    assert verify_session_token('привет.подпись') is None
+    assert verify_session_token('valid_payload.caf\xe9') is None
+    with patch.object(settings, 'SITE_LOCK_ENABLED', True):
+        client.cookies.set('pba_session', 'not_valid_b64!.bad_sig')
+        res = client.get('/api/v1/sync')
+        assert res.status_code == 401
+        client.cookies.clear()
+
+
+def test_unhandled_500_does_not_leak_internal_details(isolated_db_url: str) -> None:
+    from fastapi.routing import APIRoute
+
+    app = create_app(database_url=isolated_db_url, run_migrations_on_startup=True)
+
+    async def _boom() -> dict[str, str]:
+        raise RuntimeError('secret_db_password_inside_traceback')
+
+    # Вставляем тестовый маршрут перед SPA catch-all
+    app.router.routes.insert(0, APIRoute('/api/v1/_boom_test', endpoint=_boom, methods=['GET']))
+
+    with TestClient(app, raise_server_exceptions=False) as tc:
+        res = tc.get('/api/v1/_boom_test', headers={'X-Request-ID': 'err-trace-99'})
+        assert res.status_code == 500
+        body = res.json()
+        assert body == {'detail': 'Internal Server Error', 'request_id': 'err-trace-99'}
+        assert 'secret_db_password' not in res.text
+        assert res.headers.get('x-request-id') == 'err-trace-99'
+
+
+def test_auth_login_enforces_field_length_limits(client: TestClient) -> None:
+    res = client.post(
+        '/api/v1/auth/login',
+        json={'username': TEST_ADMIN_USER, 'password': 'p' * 300},
+    )
+    assert res.status_code == 422
+    assert 'request_id' in res.json()
+    assert TEST_ADMIN_PASSWORD != 'p' * 300

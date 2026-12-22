@@ -1,56 +1,70 @@
 import time
-from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
-from backend.app.api.v1.feedback import list_reports, submit_report
-from backend.app.api.v1.health import build_readiness_response, get_health
-from backend.app.api.v1.sync import pull_progress, push_progress
-from backend.app.core.security import require_sync_auth
-from backend.app.schemas.common import HealthResponse, ReadinessResponse
+from backend.app.api.deps import get_db_manager, get_feedback_service, get_sync_service
+from backend.app.api.v1.health import build_readiness_response
+from backend.app.core.security import require_sync_auth, require_write_auth
+from backend.app.db.session import DatabaseManager
+from backend.app.schemas.common import HealthResponse, PingResponse, ReadinessResponse
 from backend.app.schemas.feedback import BugReportCreate, BugReportListResponse, BugReportResponse
 from backend.app.schemas.progress import SyncPullResponse, SyncPushRequest, SyncPushResponse
+from backend.app.services.feedback_service import FeedbackService
+from backend.app.services.sync_service import SyncService
 
 legacy_router = APIRouter(tags=['Legacy Compatibility'])
 
 
 @legacy_router.get('/healthz', response_model=HealthResponse)
-def legacy_healthz() -> HealthResponse:
-    return get_health()
+async def legacy_healthz() -> HealthResponse:
+    return HealthResponse(ok=True)
 
 
 @legacy_router.get('/readyz', response_model=ReadinessResponse)
-def legacy_readyz() -> JSONResponse:
-    return build_readiness_response()
+async def legacy_readyz(
+    db_manager: DatabaseManager = Depends(get_db_manager),
+) -> JSONResponse:
+    return await build_readiness_response(db_manager)
 
 
-@legacy_router.get('/api/ping')
-def legacy_ping() -> dict[str, Any]:
-    return {'status': 'ok', 'time': int(time.time() * 1000)}
+@legacy_router.get('/api/ping', response_model=PingResponse)
+async def legacy_ping() -> PingResponse:
+    return PingResponse(status='ok', time=int(time.time() * 1000))
 
 
 @legacy_router.get('/api/bug-report', response_model=BugReportListResponse)
-def legacy_get_bug_reports() -> BugReportListResponse:
-    return list_reports()
+async def legacy_get_bug_reports(
+    _auth: str = Depends(require_write_auth),
+    service: FeedbackService = Depends(get_feedback_service),
+) -> BugReportListResponse:
+    return await service.list_reports()
 
 
 @legacy_router.post('/api/bug-report', response_model=BugReportResponse)
-def legacy_post_bug_report(report: BugReportCreate) -> BugReportResponse:
-    return submit_report(report)
+async def legacy_post_bug_report(
+    report: BugReportCreate,
+    _auth: str = Depends(require_write_auth),
+    service: FeedbackService = Depends(get_feedback_service),
+) -> BugReportResponse:
+    return await service.add_report(report)
 
 
 @legacy_router.get('/api/sync', response_model=SyncPullResponse)
-def legacy_get_sync(
-    _auth: str | None = Depends(require_sync_auth)
+async def legacy_get_sync(
+    _auth: str | None = Depends(require_sync_auth),
+    service: SyncService = Depends(get_sync_service),
 ) -> SyncPullResponse:
-    return pull_progress(_auth=_auth)
+    return await service.pull_progress()
 
 
 @legacy_router.post('/api/sync', response_model=SyncPushResponse)
-def legacy_post_sync(
+async def legacy_post_sync(
     payload: SyncPushRequest,
     response: Response,
-    _auth: str | None = Depends(require_sync_auth)
+    _auth: str | None = Depends(require_sync_auth),
+    service: SyncService = Depends(get_sync_service),
 ) -> SyncPushResponse:
-    return push_progress(payload=payload, response=response, _auth=_auth)
+    result, http_status = await service.process_push(payload)
+    response.status_code = http_status
+    return result

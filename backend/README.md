@@ -1,44 +1,61 @@
 # Серверное ядро FastAPI (`backend/`)
 
-Локальный бэкенд платформы **Python Backend Academy** на базе **FastAPI**, **Pydantic v2** и **Python 3.13** со слоистой структурой (`api` → `schemas` → `services` → `core`) и файловым JSON-хранилищем.
+Асинхронный FastAPI BFF платформы **Python Backend Academy** на базе **Python 3.12**, **SQLAlchemy 2.0 (`AsyncSession`)**, **Alembic**, **Pydantic v2** и **SQLite WAL** (с прозрачной поддержкой PostgreSQL через `DATABASE_URL`).
 
 ---
 
-## Структура
+## Архитектура
+
+Слоистая структура с инъекцией зависимостей (`api` -> `services` -> `repositories` -> `db`):
 
 ```text
 backend/
+├── alembic.ini
+├── alembic/
+│   ├── env.py                     # Async Alembic runner (SQLite WAL + PostgreSQL)
+│   └── versions/
+│       └── 0001_initial_schema.py # Таблицы sync_state, sync_revisions, feedback_reports
 ├── app/
-│   ├── api/                # HTTP-роутеры
-│   │   ├── v1/             # Content, SRS, Notes, Practice, Mock и Sync API v1
-│   │   └── legacy_compat.py  # Эндпоинты обратной совместимости (/api/sync, /healthz)
-│   ├── core/               # Конфигурация (Pydantic Settings), авторизация по токену, сетевые утилиты
-│   ├── schemas/            # Pydantic v2 схемы валидации и DTO
-│   ├── services/           # Бизнес-логика (ContentService, SyncService, SrsService, CodeRunnerService)
-│   └── main.py             # FastAPI-приложение, Lifespan, CORS и раздача статики по allowlist
-├── tests/                  # Модульные тесты REST API и проверок безопасности
-├── requirements.txt        # Зависимости для запуска сервера
-├── requirements-dev.txt    # Зависимости для запуска с нуля и тестирования (httpx, pytest)
-└── run.py                  # Точка входа для локального запуска
+│   ├── api/
+│   │   ├── deps.py                # FastAPI Depends (AsyncSession, сервисы)
+│   │   ├── legacy_compat.py       # /healthz, /readyz, /api/ping, /api/sync, /api/bug-report
+│   │   └── v1/                    # health, auth (+ private/profile), sync (+ revisions/restore), feedback
+│   ├── core/                      # config, logging_config (JSON/request_id), errors, middleware (ASGI), security (scrypt/CSRF), rate_limit, static_serving
+│   ├── db/                        # base, models, session (WAL + BEGIN IMMEDIATE), migrations, legacy_import
+│   ├── repositories/              # SyncRepository, FeedbackRepository
+│   ├── schemas/                   # Pydantic v2 DTO
+│   ├── services/                  # SyncService, sync_merge, FeedbackService
+│   ├── templates/login.html       # Вынесенный шаблон страницы входа
+│   └── main.py                    # Фабрика create_app() и lifespan
+├── tests/                         # Тесты БД, миграций, конкурентности, безопасности, API и observability
+├── requirements.txt
+├── requirements-dev.txt
+└── run.py
 ```
 
 ---
 
-## Быстрый запуск и тесты
+## Локальный запуск и команды
 
 ```bash
-# Установка зависимостей (включая тестовые):
+# Установка зависимостей:
 pip install -r backend/requirements-dev.txt
 
-# Запуск локального сервера (по умолчанию 127.0.0.1:8080):
+# Генерация scrypt-хэша пароля для ADMIN_PASSWORD_HASH в .env:
+python -m backend.app.core.security hash-password
+
+# Применение миграций Alembic:
+alembic -c backend/alembic.ini upgrade head
+
+# Локальный запуск (127.0.0.1:8080):
 python -m backend.run
 
-# Запуск тестов бэкенда:
-python -m unittest discover -s backend/tests -v
+# Линтер, типы и тесты бэкенда:
+python -m ruff check backend/ scripts/
+python -m mypy backend/app/
+python -m pytest backend/tests -v
 ```
 
-- **Swagger UI**: [http://127.0.0.1:8080/docs](http://127.0.0.1:8080/docs)
-- **ReDoc**: [http://127.0.0.1:8080/redoc](http://127.0.0.1:8080/redoc)
-- **Health Check**: [http://127.0.0.1:8080/api/v1/health](http://127.0.0.1:8080/api/v1/health)
-
-> **Предупреждение о безопасности:** `CodeRunnerService` (`/api/v1/practice/run` и `/api/v1/mock/evaluate`) исполняет код через встроенный `exec()` без песочницы (sandbox) и таймаутов. Используйте его только локально; в публичном окружении отключайте через `ALLOW_CODE_RUNNER=false`.
+- **Swagger UI** (отключается в `APP_ENV=production`): `http://127.0.0.1:8080/docs`
+- **Liveness**: `http://127.0.0.1:8080/healthz`
+- **Readiness** (SQLAlchemy + Alembic + `manifest.json` + `academy.html`): `http://127.0.0.1:8080/readyz`

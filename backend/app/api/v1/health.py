@@ -1,13 +1,13 @@
-import contextlib
 import json
-import sqlite3
-from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
+from backend.app.api.deps import get_db_manager
 from backend.app.core.config import settings
+from backend.app.db.migrations import get_expected_alembic_head
+from backend.app.db.session import DatabaseManager
 from backend.app.schemas.common import HealthResponse, ReadinessResponse
 
 router = APIRouter(prefix='/health', tags=['Health'])
@@ -30,38 +30,24 @@ def _check_manifest() -> dict[str, Any]:
     }
 
 
-def _check_sqlite() -> dict[str, Any]:
-    db_url = (settings.DATABASE_URL or '').strip()
-    if db_url.startswith('sqlite:///'):
-        raw_target = db_url.removeprefix('sqlite:///')
-        target = raw_target
-        if target != ':memory:':
-            db_path = Path(target)
-            if not db_path.parent.is_dir():
-                return {'ok': False, 'error': 'sqlite_dir_missing'}
-            target = str(db_path)
-        try:
-            with contextlib.closing(sqlite3.connect(target, timeout=2.0)) as conn:
-                row = conn.execute('SELECT 1').fetchone()
-            return {'ok': bool(row and row[0] == 1), 'mode': 'file' if target != ':memory:' else 'memory'}
-        except sqlite3.Error as exc:
-            return {'ok': False, 'error': f'sqlite_error: {type(exc).__name__}'}
-
-    if not settings.DATA_DIR.is_dir():
-        return {'ok': False, 'error': 'data_dir_missing'}
+def _check_spa_entry() -> dict[str, Any]:
+    spa_path = settings.ROOT_DIR / 'academy.html'
+    if not spa_path.is_file():
+        return {'ok': False, 'error': 'academy_html_missing'}
     try:
-        with contextlib.closing(sqlite3.connect(':memory:', timeout=2.0)) as conn:
-            row = conn.execute('SELECT 1').fetchone()
-        return {'ok': bool(row and row[0] == 1), 'mode': 'memory'}
-    except sqlite3.Error as exc:
-        return {'ok': False, 'error': f'sqlite_error: {type(exc).__name__}'}
+        size = spa_path.stat().st_size
+    except OSError as exc:
+        return {'ok': False, 'error': f'academy_html_stat_error: {type(exc).__name__}'}
+    return {'ok': size > 0, 'sizeBytes': size}
 
 
-def build_readiness_response() -> JSONResponse:
-    """Проверяет готовность SQLite и манифеста треков."""
+async def build_readiness_response(db_manager: DatabaseManager) -> JSONResponse:
+    """Проверяет реальную готовность БД (SQLAlchemy + Alembic), manifest.json и academy.html."""
+    expected_head = get_expected_alembic_head()
     checks: dict[str, dict[str, Any]] = {
-        'sqlite': _check_sqlite(),
+        'database': await db_manager.check_health(expected_alembic_head=expected_head),
         'manifest': _check_manifest(),
+        'spa': _check_spa_entry(),
     }
     ready = all(bool(item.get('ok')) for item in checks.values())
     payload = ReadinessResponse(ok=ready, checks=checks).model_dump()
@@ -69,16 +55,14 @@ def build_readiness_response() -> JSONResponse:
 
 
 @router.get('', response_model=HealthResponse)
-def get_health() -> HealthResponse:
-    """
-    Проверка жизнеспособности сервиса.
-    """
+async def get_health() -> HealthResponse:
+    """Liveness-проба сервиса."""
     return HealthResponse(ok=True)
 
 
 @router.get('/ready', response_model=ReadinessResponse)
-def get_readiness() -> JSONResponse:
-    """
-    Проверка готовности сервиса (SQLite и manifest.json треков).
-    """
-    return build_readiness_response()
+async def get_readiness(
+    db_manager: DatabaseManager = Depends(get_db_manager),
+) -> JSONResponse:
+    """Readiness-проба сервиса (БД, Alembic, manifest.json и academy.html)."""
+    return await build_readiness_response(db_manager)

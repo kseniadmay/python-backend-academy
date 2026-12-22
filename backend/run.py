@@ -8,7 +8,11 @@ def main() -> None:
         'backend.app.main:app',
         host=settings.HOST,
         port=settings.PORT,
-        reload=False
+        workers=max(1, settings.UVICORN_WORKERS),
+        proxy_headers=settings.TRUST_PROXY_HEADERS,
+        forwarded_allow_ips='*' if settings.TRUST_PROXY_HEADERS else None,
+        access_log=False,
+        reload=False,
     )
 
 

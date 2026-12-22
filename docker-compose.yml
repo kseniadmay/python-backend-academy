@@ -1,0 +1,33 @@
+services:
+  academy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: python-backend-academy:latest
+    container_name: python-backend-academy
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      LOG_FORMAT: json
+      DATABASE_URL: sqlite+aiosqlite:////app/data/db/academy.sqlite3
+    ports:
+      - "127.0.0.1:8765:8080"
+    volumes:
+      - ./data/db:/app/data/db
+      - ./data/private:/app/data/private:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
