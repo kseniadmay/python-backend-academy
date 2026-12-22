@@ -1,5 +1,6 @@
 import logging
 import re
+import threading
 import time
 from typing import Any
 
@@ -418,24 +419,27 @@ def sanitize_academy_state(s: Any) -> Any:
 class SyncService:
     def __init__(self) -> None:
         settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
 
     def read_sync_record(self) -> dict[str, Any] | None:
         """
         Считывает текущее сохраненное состояние прогресса из хранилища.
         """
-        data = read_json_file(settings.progress_sync_file, default=None, logger=logger)
-        if isinstance(data, dict) and 'bundle' in data:
-            bundle = data.get('bundle')
-            if isinstance(bundle, dict) and isinstance(bundle.get('academyState'), dict):
-                bundle['academyState'] = sanitize_academy_state(bundle['academyState'])
-            return data
-        return None
+        with self._lock:
+            data = read_json_file(settings.progress_sync_file, default=None, logger=logger)
+            if isinstance(data, dict) and 'bundle' in data:
+                bundle = data.get('bundle')
+                if isinstance(bundle, dict) and isinstance(bundle.get('academyState'), dict):
+                    bundle['academyState'] = sanitize_academy_state(bundle['academyState'])
+                return data
+            return None
 
     def write_sync_record(self, record: dict[str, Any]) -> None:
         """
         Атомарно записывает состояние прогресса через единый слой хранения.
         """
-        atomic_write_json_file(settings.progress_sync_file, record)
+        with self._lock:
+            atomic_write_json_file(settings.progress_sync_file, record)
 
     def process_push(self, payload: SyncPushRequest) -> tuple[bool, dict[str, Any], int]:
         """
@@ -447,64 +451,65 @@ class SyncService:
         client_id = str(payload.clientId or payload.device or 'unknown')
         base_updated_at = payload.baseUpdatedAt or 0
 
-        stored = self.read_sync_record()
-        now_ms = int(time.time() * 1000)
+        with self._lock:
+            stored = self.read_sync_record()
+            now_ms = int(time.time() * 1000)
 
-        if stored:
-            stored_client_id = str(stored.get('clientId') or stored.get('device') or '')
-            stored_updated_at = int(stored.get('updatedAt', 0))
+            if stored:
+                stored_client_id = str(stored.get('clientId') or stored.get('device') or '')
+                stored_updated_at = int(stored.get('updatedAt', 0))
 
-            # Lost-update guard: если другое устройство успело запушить более свежий бандл
-            is_stale = (
-                stored_client_id
-                and stored_client_id != client_id
-                and stored_updated_at > (base_updated_at + settings.SYNC_DEVICE_TTL_MS)
-            )
-
-            if is_stale:
-                logger.warning(
-                    'Конфликт устройств (%s vs %s) — требуется повторное слияние',
-                    payload.device,
-                    stored.get('device')
+                # Lost-update guard: если другое устройство успело запушить более свежий бандл
+                is_stale = (
+                    stored_client_id
+                    and stored_client_id != client_id
+                    and stored_updated_at > (base_updated_at + settings.SYNC_DEVICE_TTL_MS)
                 )
-                return False, {
-                    'ok': False,
-                    'conflict': True,
-                    'updatedAt': stored_updated_at,
-                    'device': stored.get('device'),
-                    'bundle': stored.get('bundle')
-                }, 409
 
-        # Безопасное глубокое объединение прогресса (включая cardSrs, noteSrs, readNotes, reviewedDecks)
-        next_bundle = bundle
-        if stored and stored.get('bundle'):
-            stored_bundle = stored['bundle']
-            next_bundle = {
-                'academyState': merge_academy_states(
-                    stored_bundle.get('academyState'),
-                    bundle.get('academyState')
-                ),
-                'ideStatus': {**(stored_bundle.get('ideStatus') or {}), **(bundle.get('ideStatus') or {})},
-                'ideDrafts': {**(stored_bundle.get('ideDrafts') or {}), **(bundle.get('ideDrafts') or {})}
+                if is_stale:
+                    logger.warning(
+                        'Конфликт устройств (%s vs %s) — требуется повторное слияние',
+                        payload.device,
+                        stored.get('device')
+                    )
+                    return False, {
+                        'ok': False,
+                        'conflict': True,
+                        'updatedAt': stored_updated_at,
+                        'device': stored.get('device'),
+                        'bundle': stored.get('bundle')
+                    }, 409
+
+            # Безопасное глубокое объединение прогресса (включая cardSrs, noteSrs, readNotes, reviewedDecks)
+            next_bundle = bundle
+            if stored and stored.get('bundle'):
+                stored_bundle = stored['bundle']
+                next_bundle = {
+                    'academyState': merge_academy_states(
+                        stored_bundle.get('academyState'),
+                        bundle.get('academyState')
+                    ),
+                    'ideStatus': {**(stored_bundle.get('ideStatus') or {}), **(bundle.get('ideStatus') or {})},
+                    'ideDrafts': {**(stored_bundle.get('ideDrafts') or {}), **(bundle.get('ideDrafts') or {})}
+                }
+            elif isinstance(next_bundle.get('academyState'), dict):
+                next_bundle['academyState'] = sanitize_academy_state(next_bundle['academyState'])
+
+            new_record = {
+                'updatedAt': now_ms,
+                'device': str(payload.device or 'unknown'),
+                'clientId': client_id,
+                'bundle': next_bundle
             }
-        elif isinstance(next_bundle.get('academyState'), dict):
-            next_bundle['academyState'] = sanitize_academy_state(next_bundle['academyState'])
 
-        new_record = {
-            'updatedAt': now_ms,
-            'device': str(payload.device or 'unknown'),
-            'clientId': client_id,
-            'bundle': next_bundle
-        }
+            self.write_sync_record(new_record)
+            logger.info('Прогресс успешно сохранен (устройство: %s, timestamp: %s)', payload.device, now_ms)
 
-        self.write_sync_record(new_record)
-        logger.info('Прогресс успешно сохранен (устройство: %s, timestamp: %s)', payload.device, now_ms)
-
-        return True, {
-            'ok': True,
-            'updatedAt': now_ms,
-            'bundle': next_bundle
-        }, 200
+            return True, {
+                'ok': True,
+                'updatedAt': now_ms,
+                'bundle': next_bundle
+            }, 200
 
 
 sync_service = SyncService()

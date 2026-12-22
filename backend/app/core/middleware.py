@@ -1,3 +1,5 @@
+import re
+import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import Request
@@ -6,6 +8,8 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 from backend.app.core.config import settings
 from backend.app.core.rate_limit import rate_limiter
 from backend.app.core.security import get_authenticated_admin
+
+_SAFE_REQUEST_ID_RE = re.compile(r'^[A-Za-z0-9._-]{1,64}$')
 
 CONTENT_SECURITY_POLICY: str = (
     "default-src 'self'; "
@@ -74,11 +78,36 @@ def _resolve_rate_limit_rule(path: str) -> tuple[str, int, float] | None:
     return None
 
 
-def apply_security_headers(response: Response, path: str) -> Response:
-    """Проставляет security-заголовки (включая CSP), no-store для API/auth/probes и X-Robots-Tag при SITE_LOCK."""
+def _resolve_request_id(request: Request) -> str:
+    incoming = request.headers.get('x-request-id', '').strip()
+    if incoming and _SAFE_REQUEST_ID_RE.match(incoming):
+        return incoming
+    return uuid.uuid4().hex[:16]
+
+
+def _is_sync_write(method: str, path: str) -> bool:
+    return method in {'POST', 'PUT'} and (path.startswith('/api/v1/sync') or path.startswith('/api/sync'))
+
+
+def apply_security_headers(
+    response: Response,
+    path: str,
+    request_id: str | None = None,
+    *,
+    force_no_store: bool = False,
+) -> Response:
+    """Проставляет security-заголовки (включая CSP), X-Request-ID, no-store и X-Robots-Tag при SITE_LOCK."""
     for key, val in SECURITY_HEADERS.items():
         response.headers.setdefault(key, val)
-    if path.startswith('/api/') or path.startswith('/healthz') or path.startswith('/readyz') or path == '/login':
+    if request_id:
+        response.headers['X-Request-ID'] = request_id
+    if (
+        force_no_store
+        or path.startswith('/api/')
+        or path.startswith('/healthz')
+        or path.startswith('/readyz')
+        or path == '/login'
+    ):
         for key, val in NO_STORE_HEADERS.items():
             response.headers[key] = val
     if settings.SITE_LOCK_ENABLED:
@@ -90,8 +119,10 @@ async def site_lock_and_headers_middleware(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    """Глобальный HTTP middleware: rate limiting, блокировка сайта (SITE_LOCK) и security-заголовки."""
+    """Глобальный HTTP middleware: X-Request-ID, rate limiting, лимит sync-тела, SITE_LOCK и security-заголовки."""
     path = request.url.path
+    request_id = _resolve_request_id(request)
+    request.state.request_id = request_id
 
     if settings.RATE_LIMIT_ENABLED:
         rule = _resolve_rate_limit_rule(path)
@@ -104,7 +135,7 @@ async def site_lock_and_headers_middleware(
                     status_code=429,
                     headers={'Retry-After': str(retry_after)},
                 )
-                return apply_security_headers(limited_resp, path)
+                return apply_security_headers(limited_resp, path, request_id)
 
     if settings.SITE_LOCK_ENABLED and path not in SITE_LOCK_ALLOWLIST and not get_authenticated_admin(request):
         blocked_resp: Response
@@ -112,12 +143,23 @@ async def site_lock_and_headers_middleware(
             blocked_resp = JSONResponse({'detail': 'Unauthorized'}, status_code=401)
         else:
             blocked_resp = RedirectResponse(url='/login', status_code=302)
-        for key, val in SECURITY_HEADERS.items():
-            blocked_resp.headers.setdefault(key, val)
-        for key, val in NO_STORE_HEADERS.items():
-            blocked_resp.headers[key] = val
-        blocked_resp.headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive'
-        return blocked_resp
+        return apply_security_headers(blocked_resp, path, request_id, force_no_store=True)
+
+    if _is_sync_write(request.method, path) and settings.MAX_SYNC_PAYLOAD_BYTES > 0:
+        max_bytes = settings.MAX_SYNC_PAYLOAD_BYTES
+        raw_cl = request.headers.get('content-length')
+        too_large = False
+        if raw_cl is not None:
+            try:
+                too_large = int(raw_cl) > max_bytes
+            except ValueError:
+                too_large = False
+        if not too_large:
+            body_bytes = await request.body()
+            too_large = len(body_bytes) > max_bytes
+        if too_large:
+            large_resp = JSONResponse({'detail': 'Payload Too Large'}, status_code=413)
+            return apply_security_headers(large_resp, path, request_id)
 
     response = await call_next(request)
-    return apply_security_headers(response, path)
+    return apply_security_headers(response, path, request_id)

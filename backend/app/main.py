@@ -25,10 +25,19 @@ logger = logging.getLogger('academy')
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     local_ip = get_local_ip()
     port = settings.PORT
-    logger.info('Python Backend Academy — FastAPI Core запущен')
+    logger.info('Python Backend Academy – FastAPI Core запущен')
     logger.info('Рабочая директория: %s', settings.ROOT_DIR)
     logger.info('Локальный адрес на ПК: http://127.0.0.1:%s/#/ (Swagger: http://127.0.0.1:%s/docs)', port, port)
     logger.info('Локальный адрес (Wi-Fi): http://%s:%s/#/', local_ip, port)
+    if settings.ALLOW_CODE_RUNNER and settings.HOST not in {'127.0.0.1', 'localhost', '::1'}:
+        logger.warning(
+            'ALLOW_CODE_RUNNER=true при HOST=%s – для публичного окружения рекомендуется ALLOW_CODE_RUNNER=false',
+            settings.HOST,
+        )
+    if settings.SITE_LOCK_ENABLED and settings.using_ephemeral_session_secret:
+        logger.warning(
+            'SITE_LOCK_ENABLED=true, но SESSION_SECRET не задан – сессии будут сбрасываться после перезапуска',
+        )
     yield
 
 

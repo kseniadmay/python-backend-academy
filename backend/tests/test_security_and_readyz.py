@@ -1,13 +1,16 @@
 import json
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app.core.config import settings
+from backend.app.core.config import atomic_write_json_file, settings
 from backend.app.core.rate_limit import TokenBucketRateLimiter, rate_limiter
+from backend.app.core.security import verify_session_token
 from backend.app.main import app
 
 
@@ -141,6 +144,65 @@ class TestSecurityAndReadyzApi(unittest.TestCase):
                 self.assertEqual(res_bad_db.status_code, 503)
                 self.assertFalse(res_bad_db.json()['ok'])
                 self.assertFalse(res_bad_db.json()['checks']['sqlite']['ok'])
+
+    def test_verify_session_token_rejects_non_ascii_without_500(self) -> None:
+        self.assertIsNone(verify_session_token('привет.подпись'))
+        self.assertIsNone(verify_session_token('valid_payload.caf\xe9'))
+        with patch.object(settings, 'SITE_LOCK_ENABLED', True):
+            self.client.cookies.set('pba_session', 'not_valid_b64!.bad_sig')
+            res = self.client.get('/api/v1/content/summary')
+            self.assertEqual(res.status_code, 401)
+            self.client.cookies.clear()
+
+    def test_request_id_header_generation_and_sanitization(self) -> None:
+        res_auto = self.client.get('/healthz')
+        self.assertEqual(res_auto.status_code, 200)
+        auto_id = res_auto.headers.get('x-request-id', '')
+        self.assertEqual(len(auto_id), 16)
+
+        res_echo = self.client.get('/healthz', headers={'X-Request-ID': 'trace-abc_123.ok'})
+        self.assertEqual(res_echo.headers.get('x-request-id'), 'trace-abc_123.ok')
+
+        res_bad = self.client.get('/healthz', headers={'X-Request-ID': 'bad id with spaces!'})
+        bad_echo = res_bad.headers.get('x-request-id', '')
+        self.assertNotEqual(bad_echo, 'bad id with spaces!')
+        self.assertEqual(len(bad_echo), 16)
+
+    def test_sync_payload_too_large_returns_413(self) -> None:
+        with patch.object(settings, 'MAX_SYNC_PAYLOAD_BYTES', 64):
+            oversized = {'device': 'pc', 'bundle': {'academyState': {'pad': 'x' * 200}}}
+            res = self.client.post('/api/v1/sync', json=oversized)
+            self.assertEqual(res.status_code, 413)
+            self.assertIn('x-request-id', res.headers)
+            self.assertIn('content-security-policy', res.headers)
+
+    def test_auth_login_enforces_field_length_limits(self) -> None:
+        res = self.client.post(
+            '/api/v1/auth/login',
+            json={'username': 'admin', 'password': 'p' * 300},
+        )
+        self.assertEqual(res.status_code, 422)
+
+    def test_atomic_write_json_file_thread_safe_and_cleans_tmp_on_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            target = root / 'state.json'
+            lock = threading.Lock()
+
+            def _writer(idx: int) -> None:
+                with lock:
+                    atomic_write_json_file(target, {'writer': idx, 'ok': True})
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                list(pool.map(_writer, range(24)))
+
+            loaded = json.loads(target.read_text(encoding='utf-8'))
+            self.assertTrue(loaded['ok'])
+            self.assertEqual(list(root.glob('*.tmp')), [])
+
+            with self.assertRaises(TypeError):
+                atomic_write_json_file(root / 'broken.json', {'bad': object()})
+            self.assertEqual(list(root.glob('*.tmp')), [])
 
 
 if __name__ == '__main__':

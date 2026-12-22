@@ -1,8 +1,9 @@
+import contextlib
 import json
 import logging
 import os
 import secrets
-import time
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -35,14 +36,30 @@ def read_json_file(
 
 def atomic_write_json_file(file_path: Path, data: Any) -> None:
     """
-    Атомарно сериализует данные в JSON-файл через временный файл и rename,
-    гарантируя целостность данных при конкурентной записи или внезапном сбое.
+    Атомарно сериализует данные в JSON-файл через уникальный временный файл,
+    fsync и os.replace(), гарантируя целостность при конкурентной записи или сбое.
     """
     file_path.parent.mkdir(parents=True, exist_ok=True)
-    temp_file = file_path.with_suffix(f'.{os.getpid()}.{int(time.time() * 1000)}.tmp')
-    with open(temp_file, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    temp_file.replace(file_path)
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode='w',
+            encoding='utf-8',
+            dir=file_path.parent,
+            prefix=f'.{file_path.name}.',
+            suffix='.tmp',
+            delete=False,
+        ) as tmp_file:
+            temp_path = Path(tmp_file.name)
+            json.dump(data, tmp_file, ensure_ascii=False, indent=2)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.replace(temp_path, file_path)
+        temp_path = None
+    finally:
+        if temp_path is not None:
+            with contextlib.suppress(OSError):
+                temp_path.unlink(missing_ok=True)
 
 
 class Settings(BaseSettings):
@@ -66,13 +83,14 @@ class Settings(BaseSettings):
     # Локальный dev-раннер кода на базе exec(); в публичном окружении рекомендуется false
     ALLOW_CODE_RUNNER: bool = True
 
-    # Rate Limiting (in-memory token bucket по IP)
+    # Rate Limiting (in-memory token bucket по IP) и лимит тела синка
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_AUTH_CAPACITY: int = 20
     RATE_LIMIT_AUTH_REFILL_PER_SEC: float = 0.5
     RATE_LIMIT_SYNC_CAPACITY: int = 60
     RATE_LIMIT_SYNC_REFILL_PER_SEC: float = 2.0
     TRUST_PROXY_HEADERS: bool = False
+    MAX_SYNC_PAYLOAD_BYTES: int = 2 * 1024 * 1024
 
     # Site-wide lock & personal profile
     SITE_LOCK_ENABLED: bool = False
@@ -92,6 +110,10 @@ class Settings(BaseSettings):
         if not self.SESSION_SECRET:
             self.SESSION_SECRET = _EPHEMERAL_SESSION_SECRET
         return self
+
+    @property
+    def using_ephemeral_session_secret(self) -> bool:
+        return self.SESSION_SECRET == _EPHEMERAL_SESSION_SECRET
 
     @property
     def allowed_origins_list(self) -> list[str]:

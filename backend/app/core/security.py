@@ -96,8 +96,13 @@ def verify_session_token(token: str | None) -> str | None:
     if len(parts) != 2:
         return None
     payload_b64, sig_b64 = parts
-    expected_sig = _sign_payload(payload_b64)
-    if not hmac.compare_digest(sig_b64.encode('ascii'), expected_sig.encode('ascii')):
+    try:
+        expected_sig = _sign_payload(payload_b64)
+        sig_bytes = sig_b64.encode('ascii')
+        expected_bytes = expected_sig.encode('ascii')
+    except UnicodeEncodeError:
+        return None
+    if not hmac.compare_digest(sig_bytes, expected_bytes):
         return None
 
     try:
