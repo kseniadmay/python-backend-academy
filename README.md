@@ -1,48 +1,43 @@
 # PYTHON BACKEND ACADEMY
 
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)](https://fastapi.tiangolo.com/)
 [![PWA: offline-ready](https://img.shields.io/badge/PWA-offline--ready-brightgreen)](#возможности)
 [![CI](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml/badge.svg)](https://github.com/kseniadmay/python-backend-academy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Личная EdTech-платформа и система управления знаниями и практикой по Python Backend.  
-Проект объединяет клиентское SPA (HTML/JS/PWA), базу знаний в Markdown и модульный сервер на FastAPI.  
-Поддерживает автономную работу в браузере, интервальное повторение карточек (SRS), встроенную песочницу для практики и развёртывание на VPS.
+Личная EdTech-платформа и система управления знаниями и практикой по Python Backend.
+Проект объединяет клиентское SPA (модульный ES-фронтенд + PWA), базу знаний в Markdown и единый сервер на FastAPI.
+Поддерживает автономную работу в браузере, интервальное повторение карточек (FSRS/SRS), встроенную практику Python без бэкенда и развёртывание на VPS.
 
 ## Стек технологий
 
-- Python 3.13
-- FastAPI 0.115+ / Uvicorn
-- Pydantic v2 / pydantic-settings
-- Vanilla JavaScript / HTML5 / CSS3 (PWA, Service Worker)
-- Brython (исполнение Python-кода в браузере)
-- Markdown / JSON (база знаний и файловое хранилище прогресса)
-- `unittest` / Node.js (автотесты бэкенда, БД и JS-инвариантов)
+- **Backend:** Python 3.10+ (проверено на 3.10 в проде и 3.13 в CI), FastAPI 0.115+, Uvicorn, Pydantic v2 / `pydantic-settings`, SQLite
+- **Frontend:** Vanilla JavaScript (116 ES-модулей со строгим DAG), HTML5, CSS3 (10 слоёв дизайн-токенов), `esbuild --splitting --minify`, PWA + Service Worker
+- **Браузерный Python-рантайм:** Brython 3.13.0 (мгновенный старт `< 50 мс`) + Pyodide 0.26.4 (WebAssembly fallback для CPython/SQLite)
+- **Качество и тесты:** `ruff`, `mypy`, `unittest` (55 тестов бэкенда), TypeScript `tsc --checkJs` (`strictNullChecks`), `Biome`, `node --test` (27 модульных тестов), Playwright (a11y/CWV + E2E)
 
 ## Возможности
 
 ### Основные функции
 
-- **Практика в Zen IDE**: 1 069 задач с автотестами, наводящими подсказками и встроенными шпаргалками  
-_Реализация:_ Brython в браузере или локальный FastAPI-раннер (`CodeRunnerService`)
+- **Практика в Zen IDE**: 1 069 задач с автотестами, 4-уровневыми подсказками Сократа и шпаргалками  
+  _Реализация:_ Brython + Pyodide WASM в браузере (или локальный dev-раннер `CodeRunnerService`)
 
-- **Конспекты и теория**: 246 структурированных конспектов по 8 модулям курса (49 юнитов, 134 навыка, 4 уровня освоения)  
-_Реализация:_ исходники в Markdown (`knowledge_base/`) и модульный SSOT `standards/src/`, сборка через `scripts/assemble_standards.py` и `scripts/build.py`
+- **Конспекты и теория**: 246 структурированных конспектов по 8 модулям курса (49 юнитов, 134 навыка, 4 эшелона готовности)  
+  _Реализация:_ база в Markdown (`knowledge_base/`) и модульный SSOT `standards/src/`, сборка через `python scripts/build.py`
 
-- **Интервальное повторение**: 295 колод / 6 276 карточек с графиком повторения прочитанных конспектов  
-_Реализация:_ алгоритмы SuperMemo-2 / FSRS и сохранение прогресса на клиенте и сервере
+- **Интервальное повторение**: 295 колод / 6 276 карточек с чистым суточным потоком (Daily Due Stream) и повторением конспектов  
+  _Реализация:_ алгоритмы FSRS/SRS и сохранение прогресса на клиенте (`localStorage`) с кросс-девайс синхронизацией
 
-- **Пошаговый разбор задач**: сценарии самостоятельной практики с наводящими подсказками и проверкой решений  
-_Реализация:_ эндпоинты `/api/v1/mock/*` и клиентские сценарии SPA
+- **Симулятор собеседований**: лайв-кодинг и разбор сценариев с подсказками и проверкой решений  
+  _Реализация:_ маршруты `/api/v1/mock/*` и клиентские сценарии SPA (`#/mock`)
 
 ### Системные возможности
 
-- **REST API и синхронизация**: выдача контента, прогресса, черновиков и перенос состояния между устройствами  
-_Реализация:_ FastAPI + Pydantic v2 + Swagger/ReDoc
-
-- **Автономная работа (PWA)**: запуск прямо из файла `academy.html` и работа без сети  
-_Реализация:_ Service Worker (`sw.js`) и `manifest.json`
+- **Тонкий App Shell + ленивые чанки**: `academy.html` (`1.46 МБ`, `257 КБ` gzip) с ленивой подгрузкой треков (`data/content/tracks/`), JSON-чанков (`data/content/chunks/`) и задач (`data/content/tasks/`) + автономная сборка одним файлом `--standalone`
+- **REST API, безопасность и наблюдаемость**: FastAPI + Pydantic v2, `Content-Security-Policy`, `SITE_LOCK`, token-bucket rate limiter, `ETag`/`304`, пробы `/healthz` и `/readyz` (проверка SQLite и `manifest.json`)
+- **Автономная работа (PWA)**: Service Worker (`sw.js`) с автообновляемым списком чанков и `manifest.json`
 
 ## Установка и запуск
 
@@ -64,11 +59,14 @@ source .venv/bin/activate   # Linux/macOS
 ### 3. Установка зависимостей
 
 ```bash
-# Зависимости для запуска сервера
+# Зависимости сервера
 pip install -r backend/requirements.txt
 
-# Зависимости для разработки и запуска тестов (включая httpx и pytest)
+# Зависимости разработки и тестов (ruff, mypy, httpx, pytest)
 pip install -r backend/requirements-dev.txt
+
+# Инструменты сборки и проверки фронтенда (esbuild, TypeScript, Biome)
+npm install
 ```
 
 ### 4. Настройка переменных окружения (опционально)
@@ -83,36 +81,46 @@ cp .env.example .env
 
 ```bash
 python -m backend.run
+# или
+npm start
 ```
 
-На Windows также доступен скрипт `.\start_fastapi.cmd`.
+На Windows также доступны ярлыки `.\start_fastapi.cmd` и `.\start_mobile.cmd` (оба запускают FastAPI-сервер).
 
-> **Важно про безопасность:** встроенный `CodeRunnerService` (`/api/v1/practice/run` и `/api/v1/mock/evaluate`) – это строго локальный dev-инструмент, который выполняет Python-код через `exec()` без изолированной песочницы (sandbox) и жёстких ограничений окружения. Не используйте его в публичном доступе без отключения через `ALLOW_CODE_RUNNER=false`.
+> **Важно про безопасность:** встроенный `CodeRunnerService` (`/api/v1/practice/run` и `/api/v1/mock/evaluate`) – это строго локальный dev-инструмент на базе `exec()` без изолированной песочницы. В публичном окружении отключайте его через `ALLOW_CODE_RUNNER=false` (в браузере задачи выполняются через Brython/Pyodide).
 
-### Альтернативные режимы запуска
+### Сборка SPA и автономный режим
 
-- **Без сервера (офлайн)**: откройте файл `academy.html` в любом современном браузере.
-- **Со смартфона в локальной сети**: установите Node-зависимости (`npm install`) и запустите `node scripts/server.js` (на Windows – `.\start_mobile.cmd`).
+```bash
+# Основная сборка: тонкий App Shell + ленивые JS/JSON чанки + обновление sw.js
+python scripts/build.py
+
+# Сборка для отладки без минификации
+python scripts/build.py --dev
+
+# Автономная офлайн-сборка одним самодостаточным файлом academy.html
+python scripts/build.py --standalone
+```
 
 ## Документация API
 
 После запуска сервера доступны:
 
-- **Веб-интерфейс платформы**: корневой адрес локального сервера
+- **Веб-интерфейс платформы**: `/`
 - **Swagger UI**: `/docs`
 - **ReDoc**: `/redoc`
-- **Health Check**: `/api/v1/health`
+- **Liveness / Readiness Probes**: `/healthz`, `/readyz` (`/api/v1/health`, `/api/v1/health/ready`)
 
 ## Модули курса
 
 0. **Карьера и портфолио** – структура технического резюме, оформление проектов на GitHub, презентация решений и метод STAR.
-1. **Python Core** – модель памяти, структуры данных, итераторы, ООП, типизация.
-2. **Web и протоколы** – HTTP/HTTPS, WebSockets, сокеты, REST API.
-3. **Бэкенд и API** – FastAPI, Django, `asyncio`, Pydantic.
-4. **Алгоритмы** – оценка сложности Big-O, поиск, структуры данных, графы.
-5. **Базы данных** – PostgreSQL, транзакции, индексы, SQLAlchemy ORM.
-6. **Архитектура** – принципы SOLID, слоистое разделение ответственности, паттерны проектирования.
-7. **Инфраструктура** – Docker, CI/CD, Celery, Redis.
+1. **Python Core** – модель памяти, структуры данных, итераторы, ООП, типизация, `asyncio`, `pytest`.
+2. **Web и протоколы** – HTTP/HTTPS, WebSockets, сокеты, REST API, безопасность OWASP.
+3. **Бэкенд и API** – FastAPI, Pydantic v2, аутентификация/JWT, слоистый API, Django/DRF/Flask.
+4. **Алгоритмы** – оценка сложности Big-O, поиск, структуры данных, деревья, графы, DP.
+5. **Базы данных** – PostgreSQL, транзакции, индексы, SQLAlchemy 2.0, Redis.
+6. **Архитектура** – принципы SOLID, Clean/DDD, паттерны GoF, System Design.
+7. **Инфраструктура** – Git, Linux, Docker, CI/CD, очереди, наблюдаемость.
 
 ## Основные эндпоинты API
 
@@ -122,118 +130,114 @@ python -m backend.run
 `GET /api/v1/content/modules` – список модулей и тем  
 `GET /api/v1/content/tasks` – список практических задач  
 `GET /api/v1/content/search` – поиск по базе знаний  
-`GET /api/v1/path/overview` – обзор учебного маршрута по уровням  
+`GET /api/v1/path/overview` – обзор учебного маршрута по эшелонам
 
 ### Интервальное повторение и конспекты
 
 `GET /api/v1/srs/due` – карточки к повторению на сегодня  
 `POST /api/v1/srs/rate` – оценка карточки и пересчёт интервала  
 `GET /api/v1/notes/due` – конспекты к повторению  
-`POST /api/v1/notes/progress` – сохранение прогресса чтения конспекта  
+`POST /api/v1/notes/progress` – сохранение прогресса чтения конспекта
 
-### Практика, синхронизация и состояние
+### Практика, синхронизация и эксплуатация
 
-`POST /api/v1/practice/run` – локальный запуск решения задачи  
-`POST /api/v1/mock/evaluate` – проверка решения в режиме пошагового разбора  
+`POST /api/v1/practice/run` – локальный запуск решения задачи (`ALLOW_CODE_RUNNER=true`)  
+`POST /api/v1/mock/evaluate` – проверка решения в симуляторе собеседования  
 `GET /api/v1/sync` – получение сохранённого прогресса  
 `POST /api/v1/sync` – отправка локального прогресса на сервер  
-`GET /api/v1/health` – проверка доступности сервиса  
+`GET /healthz` – проверка жизнеспособности процесса  
+`GET /readyz` – проверка готовности (SQLite + `data/content/tracks/manifest.json`)
 
-## Тестирование
+## Тестирование и проверки качества
 
 ```bash
-# Тесты FastAPI-бэкенда
-python -m pytest backend/tests -q
+# Бэкенд: линт, типы (Python 3.10) и 55 unit-тестов
+python -m ruff check backend/ scripts/
+python -m mypy backend/app/
+npm run test:backend
 
-# Все Python-тесты (бэкенд, SQLite и конкурентность)
-python -m unittest discover -s . -v
-
-# Быстрая проверка базы знаний, синтаксиса JS и эталона
+# Сборка SPA и быстрая верификация базы знаний, синтаксиса и эталона (Invariant 0)
+python scripts/build.py
 python verify_all.py --quick
 
-# Архитектурный тест соответствия принципу DRY
-node tests/test_dry_architecture.js
+# Фронтенд: строгий typecheck (strictNullChecks), Biome, 27 unit-тестов и CSS/JS-гейты
+npm run typecheck
+npm run lint
+npm run test:unit
+python scripts/visual_precommit_check.py
 
-# Проверка покрытия контура, атомарности конспектов и оформления карточек
-node tests/test_closed_loop_coverage.js
-node tests/test_notes_atomicity.js
-node tests/test_cards_inline_code_consistency.js
-
-# Сборка эталона и синхронизация SPA
-python scripts/build.py
+# Аудит доступности (a11y/CWV), полный E2E-обход и аудит учебного контента
+npm run test:a11y
+npm run test:e2e:full
+python scripts/audit_content_acceptance.py --tier all --strict
 ```
 
 ## Ключевые решения
 
-- **Модульный SSOT вместо дублирования** – интерфейс, данные и стили собираются из `standards/src/` в единый `academy.html` без ручной рассинхронизации.
-- **Локальное исполнение Python (Brython)** – задачи работают прямо в браузере без серверного `exec()` в публичном доступе.
-- **Офлайн-first и SRS** – Service Worker позволяет учиться без сети, а прогресс SuperMemo-2 / FSRS синхронизируется с FastAPI-бэкендом.
+- **Модульный SSOT и строгий DAG** – фронтенд разбит на 116 ES-модулей (`core -> domain -> ui -> views -> events -> root`) и 10 CSS-слоёв в `standards/src/`, собираемых через `esbuild --splitting --minify` с побайтовой синхронизацией `standards/standards.html == academy.html`.
+- **Двухконтурный браузерный Python** – задачи исполняются локально в браузере (Brython 3.13.0 + авто-fallback на Pyodide 0.26.4 WASM) с сохранением `Content-Security-Policy`.
+- **Офлайн-first и кросс-девайс синк** – Service Worker прекэширует все треки и чанки, а состояние прогресса и FSRS/SRS синхронизируется с FastAPI.
 
 ## Архитектура
 
 ```text
 ┌───────────────────┐      ┌──────────────────────┐
 │  knowledge_base/  │      │     data/content/    │
-│ (542 .md файла)   │      │  (1069 задач, тесты) │
+│  (542 .md файла)  │      │ (1069 задач, чанки)  │
 └─────────┬─────────┘      └──────────┬───────────┘
           │                           │
           └─────────────┬─────────────┘
-                        ▼ scripts/assemble_standards.py
-┌─────────────────────────────────────────────────┐
-│        МОДУЛЬНЫЙ SSOT (standards/src/)          │
-│  app/ (9) + data/ (9) + styles/ (9) + template  │
-└───────────────────────┬─────────────────────────┘
-                        ▼ standards.html -> academy.html
-┌─────────────────────────────────────────────────┐
-│             ВЕБ-ЯДРО ПЛАТФОРМЫ (PWA)            │
-│  academy.html + index.html + sw.js + Brython    │
-└───────────────────────┬─────────────────────────┘
-                        │ HTTP / JSON (/api/v1/*)
+                        ▼ python scripts/build.py (esbuild --splitting)
+┌──────────────────────────────────────────────────────────┐
+│              МОДУЛЬНЫЙ SSOT (standards/src/)             │
+│  app/ (116 ES-модулей) + styles/ (10 слоёв) + data/      │
+└───────────────────────┬──────────────────────────────────┘
+                        ▼ standards.html == academy.html + chunks + sw.js
+┌──────────────────────────────────────────────────────────┐
+│            ТОНКИЙ APP SHELL & PWA В БРАУЗЕРЕ             │
+│  academy.html + tracks/chunks + Brython + Pyodide WASM   │
+└───────────────────────┬──────────────────────────────────┘
+                        │ HTTP / JSON (/api/v1/*, CSP, ETag, Rate Limit)
                         ▼
-┌─────────────────────────────────────────────────┐
-│                 FastAPI BACKEND                 │
-│   api/v1 ─► schemas ─► services ─► JSON / data  │
-└─────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│                     FastAPI BACKEND                      │
+│   api/v1 -> schemas -> services -> SQLite / JSON data    │
+└──────────────────────────────────────────────────────────┘
 ```
-
-Компоненты:
-
-- `academy.html` / `frontend/` – клиентское SPA, стили, логика обучения и локальное исполнение кода в Brython
-- `knowledge_base/` и `data/content/` – исходные Markdown-конспекты, колоды карточек и 1069 задач
-- `standards/src/` – модульный SSOT интерфейса (`app/` 9, `data/` 9, `styles/` 9, `template.html`, `head.js`, `tail.js`), собираемый через `scripts/assemble_standards.py` в `standards/standards.html` → `academy.html`
-- `backend/` – сервер на FastAPI для выдачи контента, синхронизации прогресса и локального запуска кода
 
 ## Структура проекта
 
 ```text
 python-backend-academy/
-├── backend/                  # Серверное ядро FastAPI
+├── backend/                  # Единый сервер FastAPI (Python 3.10+, ruff=0, mypy=0)
 │   ├── app/
-│   │   ├── api/              # Роутеры v1 и маршруты совместимости
-│   │   ├── core/             # Настройки (Pydantic Settings), авторизация, утилиты
+│   │   ├── api/              # Роутеры v1 (/api/v1/*), /healthz, /readyz и legacy_compat
+│   │   ├── core/             # Настройки, CSP/SITE_LOCK middleware, rate_limit, static_serving
 │   │   ├── schemas/          # Pydantic v2 схемы и DTO
-│   │   ├── services/         # Бизнес-логика (Content, Sync, SRS, CodeRunner)
-│   │   └── main.py           # Инициализация FastAPI и раздача статики
-│   ├── tests/                # 47 тестов бэкенда
+│   │   ├── services/         # Бизнес-логика (Content, Sync, SRS, Notes, CodeRunner)
+│   │   └── main.py           # Инициализация FastAPI
+│   ├── tests/                # 55 unit-тестов бэкенда
 │   ├── requirements.txt      # Runtime-зависимости сервера
-│   ├── requirements-dev.txt  # Зависимости для разработки и тестов
-│   └── run.py                # Точка входа для локального запуска
-├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6 276 карточек)
-├── data/                     # Контент курса (content/) и файлы синхронизации
-├── frontend/                 # Модульный JS/CSS и собранные ассеты (dist/)
-├── scripts/                  # Скрипты сборки (build.py, assemble_standards.py) и проверки
+│   ├── requirements-dev.txt  # Зависимости разработки и тестов
+│   └── run.py                # Точка входа uvicorn
 ├── standards/                # Канонический эталон (standards.html) и модульный SSOT
-│   └── src/                  # app/ (9), data/ (9), styles/ (9), template.html, head/tail
-├── tests/                    # Тесты БД, конкурентности и JS-регрессии
-├── deploy/                   # Конфигурации systemd для развёртывания
-├── docs/                     # Архитектурные спецификации
-├── academy.html              # Главное клиентское SPA (100% синхронно с эталоном)
+│   └── src/                  # app/ (116 ES-модулей + types.d.ts), styles/ (10 слоёв), data/, template
+├── data/content/             # Контент курса и ленивые чанки (tracks/, chunks/, tasks/)
+├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6 276 карточек)
+├── scripts/                  # Конвейер сборки (build.py, assemble_standards.py) и аудита
+├── tests/                    # Модульные (tests/unit/), a11y/CWV, E2E и регрессионные JS-стражи
+├── deploy/                   # Конфигурация systemd для VPS (academy_fastapi.service)
+├── docs/                     # Архитектурные спецификации и журналы решений
+├── academy.html              # Тонкий App Shell SPA (побайтово равен standards/standards.html)
 ├── index.html                # Стартовый шлюз PWA
-├── sw.js                     # Service Worker для офлайн-режима
+├── sw.js                     # Service Worker для офлайн-режима (автообновляется сборщиком)
 ├── manifest.json             # Метаданные PWA
 ├── verify_all.py             # Сквозная проверка базы знаний, JS и эталона
+├── pyproject.toml            # Конфигурация ruff и mypy (Python 3.10)
+├── jsconfig.json / biome.json / package.json
 ├── .env.example              # Шаблон переменных окружения
-├── DESIGN.md                 # Единый свод правил стиля, дизайна и визуала
+├── DESIGN.md                 # Единый канон стиля, дизайна и визуала (SSOT)
+├── PROJECT_CONTEXT.md        # Канон архитектуры, сборки, маршрутизации и контента (SSOT)
 └── README.md                 # Документация проекта
 ```
 

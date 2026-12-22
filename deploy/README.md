@@ -8,8 +8,7 @@
 
 | Файл | Описание |
 |---|---|
-| [`systemd/academy_fastapi.service`](systemd/academy_fastapi.service) | Юнит systemd для запуска модульного бэкенда на **FastAPI** (`python3 -m backend.run`) |
-| [`systemd/academy_node.service`](systemd/academy_node.service) | Юнит systemd для легковесного Node.js сервера синхронизации (`node scripts/server.js`) |
+| [`systemd/academy_fastapi.service`](systemd/academy_fastapi.service) | Юнит systemd для запуска единого бэкенда на **FastAPI** (`python3 -m backend.run`) |
 
 ---
 
