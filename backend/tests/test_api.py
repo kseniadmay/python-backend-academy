@@ -224,3 +224,51 @@ def test_static_serving_allowlist_and_removed_stub_routes(client: TestClient) ->
     )
     for path in blocked:
         assert client.get(path).status_code in (404, 405), f'Путь {path} должен быть закрыт'
+
+
+def test_sync_merge_handles_malformed_types_and_skips_duplicate_revisions(client: TestClient) -> None:
+    base = {
+        'xp': 500,
+        'streak': 7,
+        'bestStreak': 10,
+        'diagScore': 8,
+        'diagCompleted': True,
+    }
+    malformed = {
+        'xp': 'not-a-number',
+        'streak': True,
+        'bestStreak': float('inf'),
+        'diagScore': float('nan'),
+        'diagCompleted': False,
+        'cardSrs': {'Ф-001:0': {'reps': 'oops', 'interval': float('nan'), 'ease': float('inf')}},
+        'noteSrs': {'К-001': {'step': 'bad', 'interval': None}},
+    }
+    merged = merge_academy_states(base, malformed)
+    assert merged['xp'] == 500
+    assert merged['streak'] == 7
+    assert merged['bestStreak'] == 10
+    assert merged['diagScore'] == 8
+    assert merged['diagCompleted'] is True
+    # Сериализация со строгим allow_nan=False не падает
+    json.dumps(merged, allow_nan=False)
+
+    # Идентичный повторный пуш не плодит дубликаты в sync_revisions
+    payload = {
+        'bundle': {'academyState': {'xp': 123, 'readNotes': ['К-001']}, 'ideStatus': {}, 'ideDrafts': {}},
+        'baseUpdatedAt': 0,
+        'device': 'pc\r\nFAKE LOG',
+        'clientId': 'dedup-client',
+    }
+    assert client.post('/api/v1/sync', json=payload).status_code == 200
+    assert client.post('/api/v1/sync', json=payload).status_code == 200
+
+    with (
+        patch.object(settings, 'ADMIN_USERNAME', TEST_ADMIN_USER),
+        patch.object(settings, 'ADMIN_PASSWORD_HASH', TEST_ADMIN_HASH),
+    ):
+        assert client.post(
+            '/api/v1/auth/login',
+            json={'username': TEST_ADMIN_USER, 'password': TEST_ADMIN_PASSWORD},
+        ).status_code == 200
+        revs = client.get('/api/v1/sync/revisions').json()['revisions']
+        assert len(revs) == 1

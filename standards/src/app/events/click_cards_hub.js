@@ -265,8 +265,8 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
     cardsHubState.reviewedDueIndices = cardsHubState.reviewedDueIndices || {};
     cardsHubState.reviewedDueIndices[cardsHubState.duePos] = true;
     const ck = `${curItem.deckId}:${curItem.cardIdx}`;
-    applyRemNoteCardRating(ck, r);
     const earnedDegrees = computeThermodynamicDegreeDelta(ck, r);
+    applyRemNoteCardRating(ck, r);
     hRate._skipSparksInAward = true;
     scheduleHubRateEffects(hRate, rSound, e ? { clientX: e.clientX, clientY: e.clientY } : null, earnedDegrees);
     if (earnedDegrees > 0) awardXp(earnedDegrees, hRate);
@@ -379,13 +379,14 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
 function handleFreeDeckCardRate(hRate, r, rSound, e) {
   /** @type {string | null} */
   let ckFree = null;
+  let earnedXpFree = 0;
   if (cardsHubState.deckId) {
     cardsHubState.reviewedCardIndices = cardsHubState.reviewedCardIndices || {};
     cardsHubState.reviewedCardIndices[cardsHubState.cardIdx || 0] = true;
     ckFree = `${cardsHubState.deckId}:${cardsHubState.cardIdx || 0}`;
+    earnedXpFree = computeThermodynamicDegreeDelta(ckFree, r);
     applyRemNoteCardRating(ckFree, r);
   }
-  const earnedXpFree = computeThermodynamicDegreeDelta(ckFree, r);
   hRate._skipSparksInAward = true;
   scheduleHubRateEffects(hRate, rSound, e ? { clientX: e.clientX, clientY: e.clientY } : null, earnedXpFree);
   if (earnedXpFree > 0) awardXp(earnedXpFree, hRate);

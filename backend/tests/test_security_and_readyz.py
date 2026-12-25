@@ -204,10 +204,68 @@ def test_unhandled_500_does_not_leak_internal_details(isolated_db_url: str) -> N
 
 
 def test_auth_login_enforces_field_length_limits(client: TestClient) -> None:
+    secret_long = 'VerySecretPass_' + 'p' * 285
     res = client.post(
         '/api/v1/auth/login',
-        json={'username': TEST_ADMIN_USER, 'password': 'p' * 300},
+        json={'username': TEST_ADMIN_USER, 'password': secret_long},
     )
     assert res.status_code == 422
     assert 'request_id' in res.json()
-    assert TEST_ADMIN_PASSWORD != 'p' * 300
+    assert 'VerySecretPass_' not in res.text
+    assert secret_long != TEST_ADMIN_PASSWORD
+
+
+def test_head_requests_return_200_on_public_and_health_routes(client: TestClient) -> None:
+    for path in ('/', '/academy.html', '/sw.js', '/robots.txt', '/login', '/healthz', '/readyz'):
+        res = client.head(path)
+        assert res.status_code == 200, f'HEAD {path} вернул {res.status_code}'
+        assert res.content == b''
+
+
+def test_site_lock_allows_bearer_sync_sw_logout_and_returns_401_json_for_chunks(client: TestClient) -> None:
+    with (
+        patch.object(settings, 'SITE_LOCK_ENABLED', True),
+        patch.object(settings, 'SYNC_TOKEN', 'sync-secret-tok'),
+    ):
+        assert client.get('/sw.js').status_code == 200
+        assert client.post('/api/v1/auth/logout').status_code == 200
+
+        chunk_res = client.get('/data/content/tracks/manifest.json', follow_redirects=False)
+        assert chunk_res.status_code == 401
+        assert chunk_res.json().get('detail') == 'Unauthorized'
+
+        assert client.get('/api/v1/sync').status_code == 401
+        sync_res = client.get('/api/v1/sync', headers={'Authorization': 'Bearer sync-secret-tok'})
+        assert sync_res.status_code == 200
+
+
+def test_production_config_fails_closed_without_auth_guards() -> None:
+    import pytest
+
+    with (
+        patch.object(settings, 'APP_ENV', 'production'),
+        patch.object(settings, 'SITE_LOCK_ENABLED', False),
+        patch.object(settings, 'SYNC_TOKEN', ''),
+        patch.object(settings, 'ALLOWED_ORIGINS', 'https://app.example.com'),
+        pytest.raises(RuntimeError, match='SITE_LOCK_ENABLED=true или заданный SYNC_TOKEN'),
+    ):
+        settings.validate_production_config()
+
+
+def test_readyz_fails_when_alembic_version_empty(isolated_db_url: str) -> None:
+    import sqlite3
+
+    app = create_app(database_url=isolated_db_url, run_migrations_on_startup=True)
+    with TestClient(app) as tc:
+        assert tc.get('/readyz').status_code == 200
+        db_file = isolated_db_url.replace('sqlite+aiosqlite:///', '', 1)
+        conn = sqlite3.connect(db_file)
+        try:
+            conn.execute('DELETE FROM alembic_version')
+            conn.commit()
+        finally:
+            conn.close()
+        res = tc.get('/readyz')
+        assert res.status_code == 503
+        assert res.json()['checks']['database']['ok'] is False
+        assert res.json()['checks']['database']['error'] == 'alembic_missing'

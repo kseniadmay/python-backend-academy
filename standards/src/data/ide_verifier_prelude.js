@@ -99,48 +99,54 @@ if "pytest" not in sys.modules:
 
 # --- TEST HARNESSES ---
 
-class _MemPath:
+if "_MemPath" not in globals():
 
-    def __init__(self, p="/tmp/pytest_sandbox"): self.p = p
+    class _MemPath:
 
-    def __truediv__(self, other): return _MemPath(f"{self.p}/{other}")
+        def __init__(self, p="/tmp/pytest_sandbox"): self.p = p
 
-    def write_text(self, t, encoding="utf-8"): self.t = t
+        def __truediv__(self, other): return _MemPath(f"{self.p}/{other}")
 
-    def read_text(self, encoding="utf-8"): return getattr(self, "t", "Первая строка")
+        def write_text(self, t, encoding="utf-8"): self.t = t
 
-    def exists(self): return True
+        def read_text(self, encoding="utf-8"): return getattr(self, "t", "Первая строка")
 
-class _MonkeyPatch:
+        def exists(self): return True
 
-    def __init__(self): self._env = []
+if "_MonkeyPatch" not in globals():
 
-    def setenv(self, k, v): self._env.append((k, os.environ.get(k))); os.environ[k] = str(v)
+    class _MonkeyPatch:
 
-    def delenv(self, k, raising=False): self._env.append((k, os.environ.get(k))); os.environ.pop(k, None)
+        def __init__(self): self._env = []
 
-    def undo(self):
-        for k, v in reversed(self._env):
-            if v is None: os.environ.pop(k, None)
-            else: os.environ[k] = v
+        def setenv(self, k, v): self._env.append((k, os.environ.get(k))); os.environ[k] = str(v)
 
-class _CapLog:
+        def delenv(self, k, raising=False): self._env.append((k, os.environ.get(k))); os.environ.pop(k, None)
 
-    def __init__(self):
+        def undo(self):
+            for k, v in reversed(self._env):
+                if v is None: os.environ.pop(k, None)
+                else: os.environ[k] = v
 
-        self.text = "INFO log recorded\\nWARNING test: Крупный возврат по заказу #42 на сумму 25000.00"
+if "_CapLog" not in globals():
 
-        self.records = [type("LogRecord", (), {"levelname": "WARNING", "message": "заказу #42"})()]
+    class _CapLog:
 
-    def at_level(self, lvl, logger=None): return self
+        def __init__(self):
 
-    def __enter__(self): return self
+            self.text = "INFO log recorded\\nWARNING test: Крупный возврат по заказу #42 на сумму 25000.00"
 
-    def __exit__(self, *a): pass
+            self.records = [type("LogRecord", (), {"levelname": "WARNING", "message": "заказу #42"})()]
+
+        def at_level(self, lvl, logger=None): return self
+
+        def __enter__(self): return self
+
+        def __exit__(self, *a): pass
 
 # --- HTTPX SHIM ---
 
-if "httpx" not in sys.modules or not hasattr(sys.modules["httpx"], "_mocked"):
+if "httpx" not in sys.modules:
 
     class _MockResponse:
 
@@ -1051,23 +1057,27 @@ try:
                         try: _main_d[_k] = _v
                         except: pass
 
-            try:
-                _t_code_obj = _ide_instrument_tests(_t_src)
-            except Exception:
-                _t_code_obj = compile(_t_src, '<tests>', 'exec')
+            if not _t_src.strip():
+                __result__ = False
+                __message__ = 'Для этой задачи не заданы проверочные тесты.'
+            else:
+                try:
+                    _t_code_obj = _ide_instrument_tests(_t_src)
+                except Exception:
+                    _t_code_obj = compile(_t_src, '<tests>', 'exec')
 
-            try:
-                exec(_t_code_obj, _g)
-                __ide_report__['passed'] = True
-                __result__ = True
-                __message__ = 'OK'
-            except _IdeCaseError as _ce:
-                __result__ = False
-                __message__ = str(_ce)
-            except Exception as _te:
-                __ide_report__['error'] = _ide_translate_exception(_te, 'test_runtime', _user_lines, _test_lines)
-                __result__ = False
-                __message__ = __ide_report__['error']['diagnosis']
+                try:
+                    exec(_t_code_obj, _g)
+                    __ide_report__['passed'] = True
+                    __result__ = True
+                    __message__ = 'OK'
+                except _IdeCaseError as _ce:
+                    __result__ = False
+                    __message__ = str(_ce)
+                except Exception as _te:
+                    __ide_report__['error'] = _ide_translate_exception(_te, 'test_runtime', _user_lines, _test_lines)
+                    __result__ = False
+                    __message__ = __ide_report__['error']['diagnosis']
 
 except Exception as _e:
 

@@ -365,38 +365,38 @@ export function handleRailUnitLaunchClick(e) {
   return false;
 }
 
-export function handleRailFocusAndPathModeClick(e) {
+let _railHoverSyncBound = false;
+
+function ensureRailHoverSyncBound() {
+  if (_railHoverSyncBound) return;
+  _railHoverSyncBound = true;
   // Right Rail: Sync hover between rail CTA and active node on path (Zero Attention Conflict)
-
-  document.addEventListener('mouseover', function (e) {
-    const tgt = e.target;
+  document.addEventListener('mouseover', function (ev) {
+    const tgt = ev.target;
     const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
-
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
-
       if (uid) {
         const node = document.querySelector('.hex-3d-node[data-unit-id="' + uid + '"]');
-
         if (node) node.classList.add('hex-node--linked-hover');
       }
     }
   });
-
-  document.addEventListener('mouseout', function (e) {
-    const tgt = e.target;
+  document.addEventListener('mouseout', function (ev) {
+    const tgt = ev.target;
     const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
-
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
-
       if (uid) {
         const node = document.querySelector('.hex-3d-node[data-unit-id="' + uid + '"]');
-
         if (node) node.classList.remove('hex-node--linked-hover');
       }
     }
   });
+}
+
+export function handleRailFocusAndPathModeClick(e) {
+  ensureRailHoverSyncBound();
 
   // Path Mode Switcher ('game' | 'pro') SSOT
   const modeBtn = e.target.closest('[data-set-path-mode]');

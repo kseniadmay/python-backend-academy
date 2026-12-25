@@ -1,5 +1,40 @@
+import math
 import re
 from typing import Any
+
+
+def _safe_int(val: Any, default: int = 0) -> int:
+    if val is None or isinstance(val, bool):
+        return default
+    if isinstance(val, int):
+        return val
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(num):
+        return default
+    return int(num)
+
+
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return default
+    return num if math.isfinite(num) else default
+
+
+def _sanitize_non_finite_json(obj: Any) -> Any:
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else 0
+    if isinstance(obj, dict):
+        return {k: _sanitize_non_finite_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_non_finite_json(item) for item in obj]
+    return obj
 
 _BUG_JUNK_RE = re.compile(r'[\ufffd\x00-\x08\x0b\x0c\x0e-\x1f]+')
 _CTRL_JUNK_RE = re.compile(r'[\ufffd\x00-\x1f]+')
@@ -52,13 +87,13 @@ def _merge_srs_entries(base_map: Any, incoming_map: Any, progress_key: str) -> d
             if rev_b != rev_a:
                 pick_b = rev_b > rev_a
             else:
-                ts_a = int(entry_a.get('reviewedAt') or entry_a.get('lastSignalAt') or 0)
-                ts_b = int(entry_b.get('reviewedAt') or entry_b.get('lastSignalAt') or 0)
+                ts_a = _safe_int(entry_a.get('reviewedAt') or entry_a.get('lastSignalAt'))
+                ts_b = _safe_int(entry_b.get('reviewedAt') or entry_b.get('lastSignalAt'))
                 if ts_a != ts_b:
                     pick_b = ts_b > ts_a
                 else:
-                    prog_a = int(entry_a.get(progress_key) or 0)
-                    prog_b = int(entry_b.get(progress_key) or 0)
+                    prog_a = _safe_int(entry_a.get(progress_key))
+                    prog_b = _safe_int(entry_b.get(progress_key))
                     pick_b = prog_b >= prog_a
             merged[k] = dict(entry_b if pick_b else entry_a)
         elif isinstance(entry_b, dict):
@@ -148,8 +183,8 @@ def sanitize_academy_state(s: Any) -> Any:
             if cur is None:
                 clean_notes[ck] = dict(v)
             else:
-                v_rank = (int(v.get('step') or 0), int(v.get('interval') or 0), str(v.get('lastReview') or ''))
-                c_rank = (int(cur.get('step') or 0), int(cur.get('interval') or 0), str(cur.get('lastReview') or ''))
+                v_rank = (_safe_int(v.get('step')), _safe_int(v.get('interval')), str(v.get('lastReview') or ''))
+                c_rank = (_safe_int(cur.get('step')), _safe_int(cur.get('interval')), str(cur.get('lastReview') or ''))
                 if v_rank > c_rank:
                     clean_notes[ck] = dict(v)
         s['noteSrs'] = clean_notes
@@ -166,15 +201,15 @@ def sanitize_academy_state(s: Any) -> Any:
             else:
                 card_rank = (
                     str(v.get('lastReview') or ''),
-                    int(v.get('reviewedAt') or v.get('lastSignalAt') or 0),
-                    int(v.get('reps') or 0),
-                    int(v.get('interval') or 0),
+                    _safe_int(v.get('reviewedAt') or v.get('lastSignalAt')),
+                    _safe_int(v.get('reps')),
+                    _safe_int(v.get('interval')),
                 )
                 cur_card_rank = (
                     str(cur.get('lastReview') or ''),
-                    int(cur.get('reviewedAt') or cur.get('lastSignalAt') or 0),
-                    int(cur.get('reps') or 0),
-                    int(cur.get('interval') or 0),
+                    _safe_int(cur.get('reviewedAt') or cur.get('lastSignalAt')),
+                    _safe_int(cur.get('reps')),
+                    _safe_int(cur.get('interval')),
                 )
                 if card_rank > cur_card_rank:
                     clean_cards[ck] = dict(v)
@@ -186,11 +221,8 @@ def sanitize_academy_state(s: Any) -> Any:
             ck = _sanitize_card_key(k)
             if not ck:
                 continue
-            try:
-                num = float(v or 0)
-            except (TypeError, ValueError):
-                num = 0.0
-            cur_val = float(clean_ratings.get(ck) or 0)
+            num = _safe_float(v, 0.0)
+            cur_val = _safe_float(clean_ratings.get(ck), 0.0)
             best = max(cur_val, num)
             clean_ratings[ck] = int(best) if best.is_integer() else best
         s['cardRatings'] = clean_ratings
@@ -241,8 +273,8 @@ def sanitize_academy_state(s: Any) -> Any:
                         continue
                     if cdp_k not in clean_dp or (
                         isinstance(dp_v, dict)
-                        and int(dp_v.get('sessionLearned') or 0)
-                        > int((clean_dp[cdp_k] or {}).get('sessionLearned') or 0)
+                        and _safe_int(dp_v.get('sessionLearned'))
+                        > _safe_int((clean_dp[cdp_k] or {}).get('sessionLearned'))
                     ):
                         clean_dp[cdp_k] = dp_v
                 pos['deckPositions'] = clean_dp
@@ -258,7 +290,7 @@ def sanitize_academy_state(s: Any) -> Any:
                 if not isinstance(item, dict):
                     continue
                 did = _sanitize_academy_key(item.get('deckId'), 'Ф-')
-                cidx = int(item.get('cardIdx') or 0)
+                cidx = _safe_int(item.get('cardIdx'))
                 ckey = f'{did}:{cidx}'
                 if ckey not in seen_dq:
                     seen_dq.add(ckey)
@@ -280,22 +312,10 @@ def sanitize_academy_state(s: Any) -> Any:
             if tid_int <= 0:
                 continue
             tk = str(tid_int)
-            try:
-                interval_val = max(0.0, float(v.get('interval') or 0))
-            except (TypeError, ValueError):
-                interval_val = 0.0
-            try:
-                ease_val = max(1.3, float(v.get('ease') or 2.5))
-            except (TypeError, ValueError):
-                ease_val = 2.5
-            try:
-                reps_val = max(0, int(v.get('reps') or 0))
-            except (TypeError, ValueError):
-                reps_val = 0
-            try:
-                lapses_val = max(0, int(v.get('lapses') or 0))
-            except (TypeError, ValueError):
-                lapses_val = 0
+            interval_val = max(0.0, _safe_float(v.get('interval'), 0.0))
+            ease_val = max(1.3, _safe_float(v.get('ease'), 2.5))
+            reps_val = max(0, _safe_int(v.get('reps'), 0))
+            lapses_val = max(0, _safe_int(v.get('lapses'), 0))
             clean_entry: dict[str, Any] = {
                 'interval': int(interval_val) if interval_val.is_integer() else round(interval_val, 2),
                 'ease': round(ease_val, 2),
@@ -318,13 +338,10 @@ def sanitize_academy_state(s: Any) -> Any:
         s['taskSrs'] = clean_tasks
 
     if 'practiceDailyLimit' in s:
-        try:
-            lim = int(s['practiceDailyLimit'])
-        except (TypeError, ValueError):
-            lim = 0
+        lim = _safe_int(s['practiceDailyLimit'], 0)
         s['practiceDailyLimit'] = lim if lim in (0, 3, 5, 10) else 0
 
-    return s
+    return _sanitize_non_finite_json(s)
 
 
 def merge_academy_states(
@@ -335,6 +352,14 @@ def merge_academy_states(
     a = stored_state if isinstance(stored_state, dict) else {}
     b = incoming_state if isinstance(incoming_state, dict) else {}
     merged: dict[str, Any] = {**a, **b}
+
+    for num_key in ('xp', 'streak', 'bestStreak', 'streakFreezes', 'mockCompletedCount', 'diagScore', 'diagTotal'):
+        if num_key in a or num_key in b:
+            merged[num_key] = max(_safe_int(a.get(num_key), 0), _safe_int(b.get(num_key), 0))
+    if 'bestStreak' in merged or 'streak' in merged:
+        merged['bestStreak'] = max(_safe_int(merged.get('bestStreak'), 0), _safe_int(merged.get('streak'), 0))
+    if 'diagCompleted' in a or 'diagCompleted' in b:
+        merged['diagCompleted'] = bool(a.get('diagCompleted') or b.get('diagCompleted'))
 
     for key in _UNION_LIST_KEYS:
         if key in a or key in b:
@@ -348,12 +373,10 @@ def merge_academy_states(
             map_b: dict[str, Any] = raw_b if isinstance(raw_b, dict) else {}
             combined: dict[str, Any] = {**map_a, **map_b}
             for sub_key in set(map_a.keys()).intersection(map_b.keys()):
-                try:
-                    combined[sub_key] = max(float(map_a[sub_key] or 0), float(map_b[sub_key] or 0))
-                    if float(combined[sub_key]).is_integer():
-                        combined[sub_key] = int(combined[sub_key])
-                except (TypeError, ValueError):
-                    combined[sub_key] = map_b[sub_key]
+                val_a = _safe_float(map_a[sub_key], 0.0)
+                val_b = _safe_float(map_b[sub_key], 0.0)
+                best_val = max(val_a, val_b)
+                combined[sub_key] = int(best_val) if best_val.is_integer() else best_val
             merged[key] = combined
 
     if isinstance(a.get('noteSrs'), dict) or isinstance(b.get('noteSrs'), dict):
@@ -363,7 +386,7 @@ def merge_academy_states(
         merged['taskSrs'] = _merge_srs_entries(a.get('taskSrs'), b.get('taskSrs'), 'reps')
 
     if 'practiceDailyLimit' in a or 'practiceDailyLimit' in b:
-        b_newer = int(b.get('updatedAt') or 0) >= int(a.get('updatedAt') or 0)
+        b_newer = _safe_int(b.get('updatedAt')) >= _safe_int(a.get('updatedAt'))
         if b_newer and 'practiceDailyLimit' in b:
             merged['practiceDailyLimit'] = b['practiceDailyLimit']
         elif 'practiceDailyLimit' in a:
@@ -376,8 +399,10 @@ def merge_academy_states(
         if not isinstance(merged.get('cardRatings'), dict):
             merged['cardRatings'] = {}
         for ck, srs_item in merged['cardSrs'].items():
-            if isinstance(srs_item, dict) and isinstance(srs_item.get('lastGrade'), (int, float)) and srs_item['lastGrade'] > 0:
-                merged['cardRatings'][ck] = int(srs_item['lastGrade'])
+            if isinstance(srs_item, dict):
+                lg = _safe_float(srs_item.get('lastGrade'), 0.0)
+                if lg > 0:
+                    merged['cardRatings'][ck] = int(lg)
 
     for bool_key in ('completedNoteSteps', 'unlockedChunks'):
         raw_bool_a = a.get(bool_key)
@@ -399,8 +424,8 @@ def merge_academy_states(
         merged['readingPositions'] = {**pos_a, **pos_b}
 
     merged['srsQueueResetAt'] = max(
-        int(a.get('srsQueueResetAt') or 0),
-        int(b.get('srsQueueResetAt') or 0),
+        _safe_int(a.get('srsQueueResetAt')),
+        _safe_int(b.get('srsQueueResetAt')),
         1796922700000,
     )
 

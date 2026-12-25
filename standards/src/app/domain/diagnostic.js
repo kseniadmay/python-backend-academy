@@ -173,14 +173,7 @@ export function selectDiagAnswer(i) {
 
 export function confirmDiagAnswer() {
   if (!diagState || diagState.revealed) return;
-  const pool =
-    diagState.stage === 'advanced'
-      ? typeof DIAGNOSTIC_ADV_POOL !== 'undefined'
-        ? DIAGNOSTIC_ADV_POOL
-        : []
-      : typeof DIAGNOSTIC_CORE_POOL !== 'undefined'
-        ? DIAGNOSTIC_CORE_POOL
-        : [];
+  const pool = diagState.stage === 'advanced' ? ADVANCED_QUESTIONS : CORE_QUESTIONS;
   const q = pool[diagState.idx];
   const ansArr = diagState.stage === 'advanced' ? diagState.advAnswers : diagState.coreAnswers;
   const chosen = ansArr && typeof ansArr[diagState.idx] === 'number' ? ansArr[diagState.idx] : undefined;

@@ -124,7 +124,7 @@ export function bumpStreak() {
         state.streak = Math.max(1, (state.streak || 0) + 1);
       } else {
         if ((state.streakFreezes || 0) > 0) state.streakFreezes = 0;
-        state.streak = Math.max(1, state.streak || 1);
+        state.streak = 1;
       }
     } else {
       state.streak = Math.max(1, state.streak || 1);

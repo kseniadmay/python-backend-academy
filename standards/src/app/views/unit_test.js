@@ -17,8 +17,8 @@ import { uiProgressFill } from '../ui/primitives.js';
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
   const answers = unitTestState ? unitTestState.answers : [];
   const score = questions.filter((q, i) => answers[i] === q.correct).length;
-  const pct = Math.round((score / questions.length) * 100);
-  const passed = pct >= 75;
+  const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+  const passed = questions.length > 0 && pct >= 75;
   const finishedUnitObj = !isCourse ? ALL_UNITS_COMBINED.find((x) => x.id === unitId) : null;
   const finishedUnitSum = finishedUnitObj ? getUnitCompletionSummary(finishedUnitObj) : null;
   const remParts = [];
@@ -129,6 +129,19 @@ export function viewPythonUnitTest(unitId, trackKey) {
     return renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions);
   }
   const q = questions[ut.idx];
+  if (!questions.length || !q) {
+    return html`
+      <div class="container">
+        <div class="diag-header-row">
+          <a href="#/path" class="back-link">${ICONS.chevronLeft} На Путь</a>
+          <div class="topic-badge">${title}</div>
+        </div>
+        <div class="microstep-card">
+          <h1>Вопросы для этого зачёта пока не загружены</h1>
+          <div class="s-utt-3"><a href="#/path" class="btn btn-primary">Вернуться к маршруту</a></div>
+        </div>
+      </div>`;
+  }
   const answeredSel = ut.answers[ut.idx];
   const pendingSel = typeof ut.pending === 'number' ? ut.pending : answeredSel;
   const rev = ut.revealed;

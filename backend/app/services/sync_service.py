@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import re
 import time
 from typing import Any
 
@@ -28,10 +29,37 @@ __all__ = [
 ]
 
 
+_LOG_CONTROL_RE = re.compile(r'[\r\n\x00-\x1f]+')
+
+
+def _safe_log_str(val: str | None) -> str:
+    return _LOG_CONTROL_RE.sub(' ', str(val or '')).strip()[:128]
+
+
 def _serialize_bundle(bundle: dict[str, Any]) -> tuple[str, str]:
-    raw = json.dumps(bundle, ensure_ascii=False, separators=(',', ':'))
+    raw = json.dumps(bundle, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     digest = hashlib.sha256(raw.encode('utf-8')).hexdigest()
     return raw, digest
+
+
+def _merge_ide_status(base_map: Any, inc_map: Any) -> dict[str, Any]:
+    out: dict[str, Any] = dict(base_map) if isinstance(base_map, dict) else {}
+    inc = inc_map if isinstance(inc_map, dict) else {}
+    solved_vals = {'mastered', 'solved', 'passed'}
+    for k, v in inc.items():
+        if out.get(k) in solved_vals and v not in solved_vals:
+            continue
+        out[k] = v
+    return out
+
+
+def _merge_ide_drafts(base_map: Any, inc_map: Any) -> dict[str, Any]:
+    out: dict[str, Any] = dict(base_map) if isinstance(base_map, dict) else {}
+    inc = inc_map if isinstance(inc_map, dict) else {}
+    for k, v in inc.items():
+        if (isinstance(v, str) and v.strip()) or k not in out:
+            out[k] = v
+    return out
 
 
 def _parse_bundle(bundle_json: str) -> dict[str, Any]:
@@ -81,7 +109,11 @@ class SyncService:
                 and stored_updated_at > (base_updated_at + settings.SYNC_DEVICE_TTL_MS)
             )
             if is_stale:
-                logger.warning('Конфликт устройств (%s vs %s) – требуется повторное слияние', device, stored.device)
+                logger.warning(
+                    'Конфликт устройств (%s vs %s) – требуется повторное слияние',
+                    _safe_log_str(device),
+                    _safe_log_str(stored.device),
+                )
                 stored_bundle = _parse_bundle(stored.bundle_json)
                 return (
                     SyncPushResponse(
@@ -104,15 +136,18 @@ class SyncService:
                     stored_bundle.get('academyState'),
                     bundle.get('academyState'),
                 ),
-                'ideStatus': {**(stored_bundle.get('ideStatus') or {}), **(bundle.get('ideStatus') or {})},
-                'ideDrafts': {**(stored_bundle.get('ideDrafts') or {}), **(bundle.get('ideDrafts') or {})},
+                'ideStatus': _merge_ide_status(stored_bundle.get('ideStatus'), bundle.get('ideStatus')),
+                'ideDrafts': _merge_ide_drafts(stored_bundle.get('ideDrafts'), bundle.get('ideDrafts')),
             }
         else:
-            next_bundle = dict(bundle)
-            if isinstance(next_bundle.get('academyState'), dict):
-                next_bundle['academyState'] = sanitize_academy_state(next_bundle['academyState'])
+            next_bundle = {
+                'academyState': merge_academy_states({}, bundle.get('academyState')),
+                'ideStatus': _merge_ide_status({}, bundle.get('ideStatus')),
+                'ideDrafts': _merge_ide_drafts({}, bundle.get('ideDrafts')),
+            }
 
         bundle_json, payload_sha = _serialize_bundle(next_bundle)
+        is_duplicate_payload = stored is not None and stored.payload_sha256 == payload_sha
         await self._repo.upsert_state(
             updated_at_ms=now_ms,
             device=device,
@@ -120,19 +155,20 @@ class SyncService:
             payload_sha256=payload_sha,
             bundle_json=bundle_json,
         )
-        await self._repo.add_revision(
-            created_at_ms=now_ms,
-            device=device,
-            client_id=client_id,
-            base_updated_at_ms=base_updated_at,
-            status='applied',
-            payload_sha256=payload_sha,
-            bundle_json=bundle_json,
-        )
-        await self._repo.prune_revisions(settings.SYNC_MAX_REVISIONS)
+        if not is_duplicate_payload:
+            await self._repo.add_revision(
+                created_at_ms=now_ms,
+                device=device,
+                client_id=client_id,
+                base_updated_at_ms=base_updated_at,
+                status='applied',
+                payload_sha256=payload_sha,
+                bundle_json=bundle_json,
+            )
+            await self._repo.prune_revisions(settings.SYNC_MAX_REVISIONS)
         await self._session.commit()
 
-        logger.info('Прогресс сохранён в БД (device=%s, updatedAt=%s)', device, now_ms)
+        logger.info('Прогресс сохранён в БД (device=%s, updatedAt=%s)', _safe_log_str(device), now_ms)
         return (
             SyncPushResponse(
                 ok=True,

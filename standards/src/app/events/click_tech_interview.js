@@ -4,6 +4,7 @@ import { renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state, techInterviewState } from '../core/store.js';
 import { renderTiTopInstant, rerenderTiPreservingScroll } from '../core/sync.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
@@ -406,7 +407,7 @@ export function handleTechInterviewChunkMoreClick(e) {
   return false;
 }
 
-export async function handleTechInterviewIdeRunClick(e) {
+export function handleTechInterviewIdeRunClick(e) {
   if (!techInterviewState) return false;
   const tiIdeRunBtn = e.target.closest('[data-ti-ide-run]');
   if (tiIdeRunBtn) {
@@ -427,41 +428,30 @@ export async function handleTechInterviewIdeRunClick(e) {
       techInterviewState._ideDrawerTab = 'tests';
       techInterviewState._ideConsoleCollapsed = false;
       rerenderTiPreservingScroll();
-      const res = await runIdeTaskVerification(tObj, code);
-      techInterviewState._ideRunTaskId = tid;
-      techInterviewState._ideRunStatus = res.passed ? 'pass' : 'fail';
-      techInterviewState._ideRunOutput = res.output || '';
-      let _fbStageId = '';
-      let _fbTheoryIdx = -1;
-      if (techInterviewState.subView === 'tasks') {
-        const taskMetaNow = getAllTechInterviewTasksMeta().find((x) => x.taskId === tid) || null;
-        _fbStageId = taskMetaNow ? taskMetaNow.stageId : '';
-        _fbTheoryIdx = taskMetaNow ? taskMetaNow.theoryIdx : -1;
-      } else {
-        const curStageId = techInterviewState.lessonStageId;
-        const stObjNow = TECH_INTERVIEW_STAGES.find((s) => s.id === curStageId) || null;
-        const stepsNow = stObjNow ? getTechLessonSteps(stObjNow) : [];
-        const curStepNow =
-          stepsNow[Math.max(0, Math.min(stepsNow.length - 1, Number(techInterviewState.lessonStepIdx) || 0))] || null;
-        _fbStageId = (curStepNow && curStepNow.stageId) || (stObjNow && stObjNow.id) || '';
-        _fbTheoryIdx = curStepNow && typeof curStepNow.theoryIdx === 'number' ? curStepNow.theoryIdx : -1;
-      }
-      if (res.passed) {
-        recordTaskSrsReview(tid, {
-          failedAttempts: Number(techInterviewState._ideFailedAttempts) || 0,
-          usedHelp: false,
-        });
-        techInterviewState._ideFailedAttempts = 0;
-        setIdeTaskSolved(tid, code);
-        awardXp(25);
-        saveState(state);
-        playSound('success');
-        renderNav();
-      } else {
-        techInterviewState._ideFailedAttempts = (Number(techInterviewState._ideFailedAttempts) || 0) + 1;
-        playSound('error');
-      }
-      rerenderTiPreservingScroll();
+      runIdeTaskVerification(tObj, code)
+        .then((res) => {
+          if (!techInterviewState) return;
+          techInterviewState._ideRunTaskId = tid;
+          techInterviewState._ideRunStatus = res.passed ? 'pass' : 'fail';
+          techInterviewState._ideRunOutput = res.output || '';
+          if (res.passed) {
+            recordTaskSrsReview(tid, {
+              failedAttempts: Number(techInterviewState._ideFailedAttempts) || 0,
+              usedHelp: false,
+            });
+            techInterviewState._ideFailedAttempts = 0;
+            setIdeTaskSolved(tid, code);
+            awardXp(25);
+            saveState(state);
+            playSound('success');
+            renderNav();
+          } else {
+            techInterviewState._ideFailedAttempts = (Number(techInterviewState._ideFailedAttempts) || 0) + 1;
+            playSound('error');
+          }
+          rerenderTiPreservingScroll();
+        })
+        .catch((err) => logRuntimeWarning('events/click_tech_interview', err));
     }
     return true;
   }

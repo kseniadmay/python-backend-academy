@@ -86,9 +86,9 @@ def verify_password_hash(password: str, encoded_hash: str) -> bool:
 
 
 def verify_sync_token(authorization_header: str | None) -> bool:
-    """Проверяет Bearer token синхронизации (constant-time). Если SYNC_TOKEN пуст – разрешено в dev."""
+    """Проверяет Bearer token синхронизации (constant-time). Fail-closed в production или при SITE_LOCK."""
     if not settings.SYNC_TOKEN:
-        return True
+        return settings.APP_ENV != 'production' and not settings.SITE_LOCK_ENABLED
     if not authorization_header:
         return False
     prefix = 'Bearer '

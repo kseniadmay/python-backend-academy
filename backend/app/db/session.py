@@ -84,8 +84,11 @@ class DatabaseManager:
 
         @event.listens_for(self.engine.sync_engine, 'begin')
         def _on_sqlite_begin(conn: Any) -> None:
-            # BEGIN IMMEDIATE предотвращает SQLITE_BUSY при апгрейде read-транзакции до write
-            conn.exec_driver_sql('BEGIN IMMEDIATE')
+            # Read-only операции не должны брать write-лок; для записей BEGIN IMMEDIATE предотвращает SQLITE_BUSY
+            if conn.get_execution_options().get('sqlite_read_only'):
+                conn.exec_driver_sql('BEGIN')
+            else:
+                conn.exec_driver_sql('BEGIN IMMEDIATE')
 
     async def create_all_tables(self) -> None:
         """Создаёт таблицы по метаданным Base (используется для in-memory/изолированных тестов)."""
@@ -97,10 +100,12 @@ class DatabaseManager:
             yield session
 
     async def check_health(self, expected_alembic_head: str | None = None) -> dict[str, Any]:
-        """Реальная проверка соединения с БД и версии миграций Alembic."""
+        """Реальная проверка соединения с БД и версии миграций Alembic (без write-лока)."""
         dialect = 'sqlite' if self._is_sqlite else 'postgresql'
         try:
             async with self.engine.connect() as conn:
+                if self._is_sqlite:
+                    conn = await conn.execution_options(isolation_level='AUTOCOMMIT')
                 ping = (await conn.execute(text('SELECT 1'))).scalar()
                 if ping != 1:
                     return {'ok': False, 'dialect': dialect, 'error': 'db_ping_failed'}
@@ -114,11 +119,11 @@ class DatabaseManager:
                 except Exception:
                     alembic_rev = None
 
-                if expected_alembic_head and alembic_rev is not None and alembic_rev != expected_alembic_head:
+                if expected_alembic_head and alembic_rev != expected_alembic_head:
                     return {
                         'ok': False,
                         'dialect': dialect,
-                        'error': 'alembic_out_of_date',
+                        'error': 'alembic_missing' if alembic_rev is None else 'alembic_out_of_date',
                         'revision': alembic_rev,
                         'expected': expected_alembic_head,
                     }
@@ -137,6 +142,7 @@ class DatabaseManager:
         if self._is_sqlite and not _is_sqlite_memory_url(self.database_url):
             try:
                 async with self.engine.connect() as conn:
+                    conn = await conn.execution_options(isolation_level='AUTOCOMMIT')
                     await conn.execute(text('PRAGMA wal_checkpoint(TRUNCATE)'))
             except Exception as exc:
                 logger.debug('Не удалось выполнить WAL checkpoint при завершении: %s', exc)

@@ -171,6 +171,10 @@ class Settings(BaseSettings):
                 raise RuntimeError(
                     'APP_ENV=production и SITE_LOCK_ENABLED=true требуют ADMIN_USERNAME и ADMIN_PASSWORD_HASH (scrypt)'
                 )
+        elif not self.SYNC_TOKEN:
+            raise RuntimeError(
+                'APP_ENV=production требует SITE_LOCK_ENABLED=true или заданный SYNC_TOKEN (fail-open запрещён)'
+            )
 
 
 settings = Settings()

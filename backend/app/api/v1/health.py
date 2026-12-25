@@ -54,13 +54,13 @@ async def build_readiness_response(db_manager: DatabaseManager) -> JSONResponse:
     return JSONResponse(content=payload, status_code=200 if ready else 503)
 
 
-@router.get('', response_model=HealthResponse)
+@router.api_route('', methods=['GET', 'HEAD'], response_model=HealthResponse)
 async def get_health() -> HealthResponse:
     """Liveness-проба сервиса."""
     return HealthResponse(ok=True)
 
 
-@router.get('/ready', response_model=ReadinessResponse)
+@router.api_route('/ready', methods=['GET', 'HEAD'], response_model=ReadinessResponse)
 async def get_readiness(
     db_manager: DatabaseManager = Depends(get_db_manager),
 ) -> JSONResponse:

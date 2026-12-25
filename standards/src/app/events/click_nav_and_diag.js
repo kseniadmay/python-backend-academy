@@ -386,11 +386,12 @@ export function handleSrsToggleFinishClick(e) {
       logRuntimeWarning('events/click_main', err);
     }
 
-    if (location.hash.indexOf('#/cards') !== 0 && location.hash !== '#/notes-review') {
-      location.hash = targetTab === 'notes' ? '#/cards?tab=notes' : '#/cards';
+    const targetHash = targetTab === 'notes' ? '#/notes-review' : '#/cards';
+    if (location.hash === targetHash) {
+      render();
+    } else {
+      location.hash = targetHash;
     }
-
-    render();
 
     return true;
   }

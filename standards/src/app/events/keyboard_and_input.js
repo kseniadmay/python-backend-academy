@@ -375,6 +375,14 @@ function handleEditorDraftInput(e, id) {
   } else if (id === 'mock-code-editor') {
     mockInterviewState.codeDraft = e.target.value;
     if (mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, e.target.value);
+  } else if (id === 'hr-q-editor') {
+    const qId = e.target.getAttribute('data-q-id');
+    if (qId) {
+      ensureExtendedState();
+      state.hrQDrafts = state.hrQDrafts || {};
+      state.hrQDrafts[qId] = e.target.value;
+      saveState(state);
+    }
   } else if (['star-s-input', 'star-t-input', 'star-a-input', 'star-r-input'].includes(id)) {
     const map = { 'star-s-input': 'starS', 'star-t-input': 'starT', 'star-a-input': 'starA', 'star-r-input': 'starR' };
     mockInterviewState[map[id]] = e.target.value;

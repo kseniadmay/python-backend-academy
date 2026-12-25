@@ -89,11 +89,24 @@ export function formatRichInlineText(rawStr) {
     return tok;
   });
 
-  if (!/<(code|strong|b|em|i|span|pre|br|p|div|ul|ol|li|h[1-6]|table|tr|td|th)\b/i.test(s)) {
-    s = s
-      .replace(/&(?!([a-zA-Z0-9]+|#[0-9]{1,6}|#x[0-9a-fA-F]{1,6});)/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+  const safeTagVault = [];
+  s = s.replace(
+    /<\/?(?:code|strong|b|em|i|span|pre|br|p|div|ul|ol|li|h[1-6]|table|thead|tbody|tr|td|th|sup|sub|small)(?:\s+[^<>]*)?\/?>/gi,
+    (tag) => {
+      if (/(?:^|[\s/])on[a-z]+\s*=|javascript:|vbscript:|data\s*:\s*text\/html/i.test(tag)) {
+        return tag;
+      }
+      const tok = '\uE000SAFETAG' + safeTagVault.length + '\uE001';
+      safeTagVault.push(tag);
+      return tok;
+    }
+  );
+  s = s
+    .replace(/&(?!([a-zA-Z0-9]+|#[0-9]{1,6}|#x[0-9a-fA-F]{1,6});)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  if (safeTagVault.length > 0) {
+    s = s.replace(/\uE000SAFETAG(\d+)\uE001/g, (_, idx) => safeTagVault[Number(idx)] || '');
   }
 
   s = s.replace(/`([^`\n]+)`/g, (_, codeInner) => {

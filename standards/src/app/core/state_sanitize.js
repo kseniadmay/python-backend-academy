@@ -441,6 +441,7 @@ export function ensureExtendedState(target) {
   if (typeof s.utSkipStartModal !== 'boolean') s.utSkipStartModal = false;
   if (Object.prototype.hasOwnProperty.call(s, 'funnelPreset')) delete s.funnelPreset;
   if (Object.prototype.hasOwnProperty.call(s, 'stackBranch')) delete s.stackBranch;
+  if (Object.prototype.hasOwnProperty.call(s, 'gistToken')) delete s.gistToken;
   if (!s.unitSortMode || !['priority', 'number'].includes(s.unitSortMode)) s.unitSortMode = 'priority';
   if (!s.pathViewMode || !['game', 'pro'].includes(s.pathViewMode)) s.pathViewMode = 'game';
   const echKey = String(s.selectedEchelon ?? '');

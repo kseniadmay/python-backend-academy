@@ -59,15 +59,17 @@ function buildBaseLessonStageHTML(stage) {
   let hintsHTML = '';
   for (let i = 0; i < hintLevel; i++) {
     const isSolution = i === block.hints.length - 1;
-    hintsHTML += `<div class="hint-box">${isSolution ? '<strong>Решение:</strong>' : '<strong>Подсказка ' + (i + 1) + ':</strong>'}<pre>${block.hints[i]}</pre></div>`;
+    hintsHTML += `<div class="hint-box">${isSolution ? '<strong>Решение:</strong>' : '<strong>Подсказка ' + (i + 1) + ':</strong>'}<pre>${escapeHtmlStr(block.hints[i])}</pre></div>`;
   }
+  const safeOutput = output ? escapeHtmlStr(output) : '';
+  const safeMessage = message ? escapeHtmlStr(message) : '';
   let resultHTML = '';
   if (status === 'running') resultHTML = `<p class="meta u-mt-12">Загружаю Python и проверяю…</p>`;
   else if (status === 'pass')
-    resultHTML = `<div class="result-box--pass">${ICONS.check} Готово, тест пройден!${output ? '\n\n' + output : ''}</div>`;
+    resultHTML = `<div class="result-box--pass">${ICONS.check} Готово, тест пройден!${safeOutput ? '\n\n' + safeOutput : ''}</div>`;
   else if (status === 'fail')
-    resultHTML = `<div class="result-box--fail">Пока не проходит: ${message}${output ? '\n\n' + output : ''}</div>`;
-  else if (status === 'error') resultHTML = `<div class="result-box--fail">${output}</div>`;
+    resultHTML = `<div class="result-box--fail">Пока не проходит: ${safeMessage}${safeOutput ? '\n\n' + safeOutput : ''}</div>`;
+  else if (status === 'error') resultHTML = `<div class="result-box--fail">${safeOutput}</div>`;
   const canAdvance = status === 'pass';
   const seq = lessonStageSequence(l);
   const seqIdx = seq.indexOf(stage);
@@ -80,9 +82,11 @@ function buildBaseLessonStageHTML(stage) {
       : 'Дальше: итоговое задание';
   const nextBtn = `<button class="btn btn-primary" data-lesson-next="${nextStage}" ${canAdvance ? '' : 'disabled'}>${nextLabel} ${ICONS.arrowRight}</button>`;
   const verifyAttr = isCommand ? 'data-lesson-verify-cmd' : 'data-lesson-verify';
+  const safeCode = escapeHtmlStr(code || '');
+  const safePlaceholder = escapeHtmlStr(block.placeholder || '');
   const editorHTML = isCommand
-    ? `<textarea id="lesson-code" class="code-editor" spellcheck="false" placeholder="${block.placeholder || ''}">${code}</textarea>`
-    : `<textarea id="lesson-code" class="code-editor" spellcheck="false">${code}</textarea>`;
+    ? `<textarea id="lesson-code" class="code-editor" spellcheck="false" placeholder="${safePlaceholder}">${safeCode}</textarea>`
+    : `<textarea id="lesson-code" class="code-editor" spellcheck="false">${safeCode}</textarea>`;
   return `
     <div class="container">
       ${lessonBackLink()}
@@ -323,7 +327,7 @@ export function lessonCheckHTML() {
           : 'filled'
         : 'empty';
     const slotText = slotValue ? escapeHtmlStr(slotValue) : '[ ? ]';
-    let promptText = c.q;
+    let promptText = escapeHtmlStr(c.q);
     if (promptText.includes('`')) {
       promptText = promptText.replace(/`([^`]+)`/g, '<span class="inline-code-pill">$1</span>');
     }

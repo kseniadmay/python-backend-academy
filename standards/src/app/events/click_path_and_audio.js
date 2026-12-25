@@ -487,39 +487,42 @@ export function handleTaskSrsRatingClick(e) {
   return false;
 }
 
-export async function handlePracticeReviewRunAndNextClick(e) {
+export function handlePracticeReviewRunAndNextClick(e) {
   const revRunBtn = e.target.closest('[data-prac-review-run]');
   if (revRunBtn) {
     const tid = parseInt(revRunBtn.getAttribute('data-prac-review-run'), 10);
     const tObj = IDE_TASKS_BY_ID[tid];
     const ed = document.getElementById('prac-review-editor');
-    const code = ed && ed.value ? ed.value : practiceReviewState.codeDraft;
+    const code = ed && typeof ed.value === 'string' ? ed.value : practiceReviewState.codeDraft;
     practiceReviewState.codeDraft = code;
     saveIdeDraft(tid, code);
     practiceReviewState.runStatus = 'running';
     render();
-    const res = await runIdeTaskVerification(tObj, code);
-    practiceReviewState.runStatus = res.passed ? 'pass' : 'fail';
-    practiceReviewState.runOutput = res.output;
-    if (res.passed) {
-      const usedHelpFlag = !!(practiceReviewState.usedHelp || (practiceReviewState.hintLevel || 0) >= 2);
-      practiceReviewState.lastSrsResult = recordTaskSrsReview(tid, {
-        failedAttempts: practiceReviewState.failedAttempts || 0,
-        usedHelp: usedHelpFlag,
-        fromPracticeReview: true,
-      });
-      practiceReviewState.lastReviewedTaskId = tid;
-      practiceReviewState.failedAttempts = 0;
-      practiceReviewState.usedHelp = false;
-      practiceReviewState.hintLevel = 0;
-      setIdeTaskSolved(tid, code);
-      awardXp(25);
-    } else {
-      practiceReviewState.failedAttempts = (practiceReviewState.failedAttempts || 0) + 1;
-      practiceReviewState.lastSrsResult = null;
-    }
-    renderNav();
-    render();
+    runIdeTaskVerification(tObj, code)
+      .then((res) => {
+        practiceReviewState.runStatus = res.passed ? 'pass' : 'fail';
+        practiceReviewState.runOutput = res.output;
+        if (res.passed) {
+          const usedHelpFlag = !!(practiceReviewState.usedHelp || (practiceReviewState.hintLevel || 0) >= 2);
+          practiceReviewState.lastSrsResult = recordTaskSrsReview(tid, {
+            failedAttempts: practiceReviewState.failedAttempts || 0,
+            usedHelp: usedHelpFlag,
+            fromPracticeReview: true,
+          });
+          practiceReviewState.lastReviewedTaskId = tid;
+          practiceReviewState.failedAttempts = 0;
+          practiceReviewState.usedHelp = false;
+          practiceReviewState.hintLevel = 0;
+          setIdeTaskSolved(tid, code);
+          awardXp(25);
+        } else {
+          practiceReviewState.failedAttempts = (practiceReviewState.failedAttempts || 0) + 1;
+          practiceReviewState.lastSrsResult = null;
+        }
+        renderNav();
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_path_and_audio', err));
     return true;
   }
 

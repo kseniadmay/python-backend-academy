@@ -28,8 +28,11 @@ import { set_state, state } from './store.js';
 
 export { canonicalProgressSignature, runSilentUiRerender };
 
-/** @type {ReturnType<typeof setTimeout> | ReturnType<typeof setInterval> | null} */
+/** @type {ReturnType<typeof setTimeout> | null} */
 export let progressSyncTimer = null;
+
+/** @type {ReturnType<typeof setInterval> | null} */
+export let progressSyncIntervalId = null;
 
 export let progressSyncInFlight = false;
 
@@ -421,7 +424,8 @@ export function bindWindowProgressSyncTriggers() {
     }
   });
 
-  progressSyncTimer = setInterval(runProgressSync, PROGRESS_SYNC_INTERVAL_MS);
+  if (progressSyncIntervalId) clearInterval(progressSyncIntervalId);
+  progressSyncIntervalId = setInterval(runProgressSync, PROGRESS_SYNC_INTERVAL_MS);
 
   setTimeout(runProgressSync, 1200);
 }

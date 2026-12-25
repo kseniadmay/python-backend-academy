@@ -36,11 +36,20 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         rid = _get_request_id(request)
+        # Исключаем поле 'input', чтобы не отражать пароли и токены в HTTP 422
+        safe_errors = [
+            {
+                'loc': err.get('loc', ()),
+                'msg': err.get('msg', 'Invalid value'),
+                'type': err.get('type', 'value_error'),
+            }
+            for err in exc.errors()
+        ]
         return JSONResponse(
             status_code=422,
             content={
                 'detail': 'Validation Error',
-                'errors': exc.errors(),
+                'errors': safe_errors,
                 'request_id': rid,
             },
             headers={'X-Request-ID': rid},

@@ -13,13 +13,13 @@ import { showTactileToast } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
-export async function handlePracticeHintAndResetClick(e) {
+export function handlePracticeHintAndResetClick(e) {
   // 401-Task Practice Hub actions
 
   if (e.target.closest('[data-prac-hint]')) {
     const ed = document.getElementById('prac-code-editor');
 
-    if (ed && ed.value) practiceHubState.codeDraft = ed.value;
+    if (ed && typeof ed.value === 'string') practiceHubState.codeDraft = ed.value;
 
     practiceHubState.hintLevel = Math.min(4, practiceHubState.hintLevel + 1);
 
@@ -67,7 +67,7 @@ export async function handlePracticeHintAndResetClick(e) {
 
     const ed = document.getElementById('prac-code-editor');
 
-    const code = ed && ed.value ? ed.value : practiceHubState.codeDraft;
+    const code = ed && typeof ed.value === 'string' ? ed.value : practiceHubState.codeDraft;
 
     practiceHubState.codeDraft = code;
 
@@ -77,35 +77,31 @@ export async function handlePracticeHintAndResetClick(e) {
 
     render();
 
-    const res = await runIdeTaskVerification(tObj, code);
-
-    practiceHubState.runStatus = res.passed ? 'pass' : 'fail';
-
-    practiceHubState.runOutput = res.output;
-
-    if (res.passed) {
-      const usedHelpFlag = !!(practiceHubState.usedHelp || (practiceHubState.hintLevel || 0) >= 2);
-      const srsEntry = recordTaskSrsReview(tid, {
-        failedAttempts: practiceHubState.failedAttempts || 0,
-        usedHelp: usedHelpFlag,
-      });
-      practiceHubState.lastSrsResult = srsEntry;
-      practiceHubState.failedAttempts = 0;
-      practiceHubState.usedHelp = false;
-      practiceHubState.hintLevel = 0; // Scaffold Fading: reset support level on success
-
-      setIdeTaskSolved(tid, code);
-
-      awardXp(25);
-    } else {
-      practiceHubState.failedAttempts = (practiceHubState.failedAttempts || 0) + 1;
-      practiceHubState.lastSrsResult = null;
-    }
-
-    savePracticeHubPosState();
-
-    renderNav();
-    render();
+    runIdeTaskVerification(tObj, code)
+      .then((res) => {
+        practiceHubState.runStatus = res.passed ? 'pass' : 'fail';
+        practiceHubState.runOutput = res.output;
+        if (res.passed) {
+          const usedHelpFlag = !!(practiceHubState.usedHelp || (practiceHubState.hintLevel || 0) >= 2);
+          const srsEntry = recordTaskSrsReview(tid, {
+            failedAttempts: practiceHubState.failedAttempts || 0,
+            usedHelp: usedHelpFlag,
+          });
+          practiceHubState.lastSrsResult = srsEntry;
+          practiceHubState.failedAttempts = 0;
+          practiceHubState.usedHelp = false;
+          practiceHubState.hintLevel = 0; // Scaffold Fading: reset support level on success
+          setIdeTaskSolved(tid, code);
+          awardXp(25);
+        } else {
+          practiceHubState.failedAttempts = (practiceHubState.failedAttempts || 0) + 1;
+          practiceHubState.lastSrsResult = null;
+        }
+        savePracticeHubPosState();
+        renderNav();
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_srs_and_misc', err));
 
     return true;
   }

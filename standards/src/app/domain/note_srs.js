@@ -150,6 +150,7 @@ export function registerNoteInitialRead(noteId) {
       ? ALL_NOTES_COMBINED[noteId].steps.length
       : 0;
 
+  const nowTs = Date.now();
   if (!state.noteSrs[noteId]) {
     state.noteSrs[noteId] = {
       step: 0,
@@ -164,6 +165,10 @@ export function registerNoteInitialRead(noteId) {
 
       mastered: false,
 
+      reviewedAt: nowTs,
+
+      lastSignalAt: nowTs,
+
       stepsCountAtRead: curStepsCount,
     };
 
@@ -174,6 +179,13 @@ export function registerNoteInitialRead(noteId) {
       delete state.noteSrs[noteId].skipNotesReview;
       state.noteSrs[noteId].lastReview = today;
       state.noteSrs[noteId].dueDate = addDaysToDateKey(today, NOTE_SRS_SCHEDULE[0]);
+      state.noteSrs[noteId].reviewedAt = nowTs;
+      state.noteSrs[noteId].lastSignalAt = nowTs;
+      mutated = true;
+    }
+    if (!Number(state.noteSrs[noteId].reviewedAt) && !Number(state.noteSrs[noteId].lastSignalAt)) {
+      state.noteSrs[noteId].reviewedAt = nowTs;
+      state.noteSrs[noteId].lastSignalAt = nowTs;
       mutated = true;
     }
     if (curStepsCount > 0 && !state.noteSrs[noteId].stepsCountAtRead) {
@@ -276,6 +288,7 @@ export function applyNoteReview(noteId, modeOrSuccess, anchorEl) {
     focusSteps: isSuccessMode ? [] : preservedFocusSteps,
     penaltyLevel: isSuccessMode ? 0 : 1,
     errorTriggered: !isSuccessMode,
+    reviewedAt: Date.now(),
     lastSignalAt: Date.now(),
     stepsCountAtRead: noteObjForRem && Array.isArray(noteObjForRem.steps) ? noteObjForRem.steps.length : 0,
   };

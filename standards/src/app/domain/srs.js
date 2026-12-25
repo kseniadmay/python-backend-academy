@@ -410,6 +410,28 @@ export function getSpacedRepetitionStats() {
   });
 
   const reviewed = (state.reviewedDecks || []).filter((did) => ALL_DECKS_COMBINED[did]);
+
+  // 3. Новые карточки из обновлённых уже пройденных колод (паритет с collectDueCardsQueue)
+  reviewed.forEach((did) => {
+    const dObj = ALL_DECKS_COMBINED[did];
+    const totalInDeck = getDeckCardCount(dObj);
+    if (!dObj || !isDeckAllowedInSrsQueue(did) || totalInDeck === 0) return;
+    if (resetAt > 0) {
+      const deckPrefix = did + ':';
+      const hasFreshReview = Object.keys(srsMap).some(
+        (k) => k.startsWith(deckPrefix) && (Number(srsMap[k] && srsMap[k].reviewedAt) || 0) >= resetAt
+      );
+      if (!hasFreshReview) return;
+    }
+    for (let cIdx = 0; cIdx < totalInDeck; cIdx++) {
+      const k = did + ':' + cIdx;
+      if (countedDueKeys.has(k) || srsMap[k] || Number(ratings[k]) > 0) continue;
+      dueTodayCardsCount++;
+      dueTodayDecks.add(did);
+      countedDueKeys.add(k);
+    }
+  });
+
   const dueDecks = Array.from(new Set([...dueTodayDecks, ...weakDecks])).filter((did) => isDeckAllowedInSrsQueue(did));
   reviewed.forEach((did) => {
     if (dueDecks.length < 4 && isDeckAllowedInSrsQueue(did) && !dueDecks.includes(did)) dueDecks.push(did);

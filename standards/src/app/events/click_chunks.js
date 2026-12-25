@@ -175,7 +175,7 @@ export function handleBugReportSaveClick(e) {
       // Submit immediately to local server API queue if reachable
 
       try {
-        fetch('/api/bug-report', {
+        fetch('/api/v1/feedback', {
           method: 'POST',
 
           headers: { 'Content-Type': 'application/json' },
@@ -191,9 +191,9 @@ export function handleBugReportSaveClick(e) {
       // Submit to GitHub Gist if credentials present
 
       try {
-        const gistToken = state.gistToken || localStorage.getItem('academy_gist_token');
+        const gistToken = localStorage.getItem('academy_gist_token');
 
-        const gistId = state.gistId || localStorage.getItem('academy_gist_id');
+        const gistId = localStorage.getItem('academy_gist_id');
 
         if (gistToken && gistId) {
           fetch(`https://api.github.com/gists/${gistId}`, {

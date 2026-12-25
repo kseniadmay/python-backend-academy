@@ -2,6 +2,7 @@ import { HR_GENERAL_QUESTIONS, HR_KEYWORD_CARDS, HR_PRACTICE_TASKS } from '../..
 import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { runIdeTaskVerification } from '../core/py_runtime.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state } from '../core/store.js';
 import { formatDatetimeLocal } from '../domain/tech_interview_helpers.js';
 import { ensureScheduledEventsState, getHrTermPoolCards } from '../domain/tech_interview_lessons.js';
@@ -118,7 +119,7 @@ export function handleHrNoteStepSwitchClick(e) {
   return false;
 }
 
-export async function handleHrTaskControlsClick(e) {
+export function handleHrTaskControlsClick(e) {
   if (e.target.closest('[data-hr-task-reset-hints]')) {
     mockInterviewState.hrTaskHintLevel = 0;
     render();
@@ -168,22 +169,25 @@ export async function handleHrTaskControlsClick(e) {
     const tid = hrTaskRun.getAttribute('data-hr-task-run');
     const taskObj = HR_PRACTICE_TASKS.find((t) => t.id === tid);
     const ed = document.getElementById('hr-task-editor');
-    const code = ed && ed.value ? ed.value : taskObj ? taskObj.initialCode : '';
+    const code = ed && typeof ed.value === 'string' ? ed.value : taskObj ? taskObj.initialCode : '';
     mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
     mockInterviewState.hrTaskDrafts[tid] = code;
     mockInterviewState.hrTaskRunStatus = 'running';
     mockInterviewState.hrDrawerTab = 'tests';
     mockInterviewState.hrDrawerCollapsed = false;
     render();
-    const res = await runIdeTaskVerification(taskObj, code);
-    mockInterviewState.hrTaskRunStatus = res.passed ? 'pass' : 'fail';
-    mockInterviewState.hrTaskRunOutput = res.output;
-    if (res.passed && tid) {
-      state.hrSolvedTasks = state.hrSolvedTasks || {};
-      state.hrSolvedTasks[tid] = true;
-      saveState();
-    }
-    render();
+    runIdeTaskVerification(taskObj, code)
+      .then((res) => {
+        mockInterviewState.hrTaskRunStatus = res.passed ? 'pass' : 'fail';
+        mockInterviewState.hrTaskRunOutput = res.output;
+        if (res.passed && tid) {
+          state.hrSolvedTasks = state.hrSolvedTasks || {};
+          state.hrSolvedTasks[tid] = true;
+          saveState();
+        }
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_hr_interview', err));
     return true;
   }
 

@@ -16,6 +16,7 @@ from backend.app.core.security import (
     get_authenticated_admin,
     is_csrf_origin_allowed,
     is_https_request,
+    verify_sync_token,
 )
 
 logger = logging.getLogger('academy.http')
@@ -56,6 +57,7 @@ SECURITY_HEADERS: dict[str, str] = {
 SITE_LOCK_ALLOWLIST: frozenset[str] = frozenset({
     '/login',
     '/api/v1/auth/login',
+    '/api/v1/auth/logout',
     '/api/v1/auth/me',
     '/api/v1/health',
     '/api/v1/health/ready',
@@ -67,7 +69,23 @@ SITE_LOCK_ALLOWLIST: frozenset[str] = frozenset({
     '/icon-dark.svg',
     '/icon-light.svg',
     '/manifest.json',
+    '/sw.js',
 })
+
+_SYNC_TOKEN_ALLOWED_PATHS: tuple[str, ...] = (
+    '/api/v1/sync',
+    '/api/sync',
+    '/api/v1/feedback',
+    '/api/bug-report',
+)
+
+
+def _is_sync_token_authorized_for_path(request: Request, path: str) -> bool:
+    if not settings.SYNC_TOKEN:
+        return False
+    if path not in _SYNC_TOKEN_ALLOWED_PATHS:
+        return False
+    return verify_sync_token(request.headers.get('authorization'))
 
 
 def _get_client_ip(request: Request) -> str:
@@ -206,9 +224,14 @@ class AcademySecurityMiddleware:
                         return
 
             # 2. SITE_LOCK gate
-            if settings.SITE_LOCK_ENABLED and path not in SITE_LOCK_ALLOWLIST and not get_authenticated_admin(request):
+            if (
+                settings.SITE_LOCK_ENABLED
+                and path not in SITE_LOCK_ALLOWLIST
+                and not get_authenticated_admin(request)
+                and not _is_sync_token_authorized_for_path(request, path)
+            ):
                 blocked: Response
-                if path.startswith('/api/'):
+                if path.startswith('/api/') or path.startswith('/data/content/'):
                     blocked = JSONResponse({'detail': 'Unauthorized', 'request_id': request_id}, status_code=401)
                 else:
                     blocked = RedirectResponse(url='/login', status_code=302)

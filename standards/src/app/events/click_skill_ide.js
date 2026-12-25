@@ -21,7 +21,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
   if (ppt) {
     const ed = document.getElementById('py-skill-editor');
 
-    if (ed && ed.value && pySkillViewState.taskId) {
+    if (ed && typeof ed.value === 'string' && pySkillViewState.taskId) {
       saveIdeDraft(pySkillViewState.taskId, ed.value);
 
       pySkillViewState.codeDraft = ed.value;
@@ -87,7 +87,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
   return false;
 }
 
-export async function handleSkillRunAndResetTaskClick(e) {
+export function handleSkillRunAndResetTaskClick(e) {
   const prst = e.target.closest('[data-py-reset-task]');
   if (prst) {
     const tid = parseInt(prst.getAttribute('data-py-reset-task'), 10);
@@ -122,7 +122,7 @@ export async function handleSkillRunAndResetTaskClick(e) {
 
     const ed = document.getElementById('py-skill-editor');
 
-    const code = ed && ed.value ? ed.value : pySkillViewState.codeDraft;
+    const code = ed && typeof ed.value === 'string' ? ed.value : pySkillViewState.codeDraft;
 
     pySkillViewState.codeDraft = code;
 
@@ -132,36 +132,32 @@ export async function handleSkillRunAndResetTaskClick(e) {
 
     render();
 
-    const res = await runIdeTaskVerification(tObj, code);
-
-    pySkillViewState.runStatus = res.passed ? 'pass' : 'fail';
-
-    pySkillViewState.runOutput = res.output;
-
-    if (res.passed) {
-      const usedHelpFlag = !!(pySkillViewState.usedHelp || (pySkillViewState.hintLevel || 0) >= 2);
-      const srsEntry = recordTaskSrsReview(tid, {
-        failedAttempts: pySkillViewState.failedAttempts || 0,
-        usedHelp: usedHelpFlag,
-        skillId: pySkillViewState.sid,
-      });
-      pySkillViewState.lastSrsResult = srsEntry;
-      pySkillViewState.failedAttempts = 0;
-      pySkillViewState.usedHelp = false;
-      pySkillViewState.hintLevel = 0; // Scaffold Fading: reset support level on success
-
-      setIdeTaskSolved(tid, code);
-
-      awardXp(25);
-
-      if (pySkillViewState.sid) setSkillMP(pySkillViewState.sid, 80);
-    } else {
-      pySkillViewState.failedAttempts = (pySkillViewState.failedAttempts || 0) + 1;
-      pySkillViewState.lastSrsResult = null;
-    }
-
-    renderNav();
-    render();
+    runIdeTaskVerification(tObj, code)
+      .then((res) => {
+        pySkillViewState.runStatus = res.passed ? 'pass' : 'fail';
+        pySkillViewState.runOutput = res.output;
+        if (res.passed) {
+          const usedHelpFlag = !!(pySkillViewState.usedHelp || (pySkillViewState.hintLevel || 0) >= 2);
+          const srsEntry = recordTaskSrsReview(tid, {
+            failedAttempts: pySkillViewState.failedAttempts || 0,
+            usedHelp: usedHelpFlag,
+            skillId: pySkillViewState.sid,
+          });
+          pySkillViewState.lastSrsResult = srsEntry;
+          pySkillViewState.failedAttempts = 0;
+          pySkillViewState.usedHelp = false;
+          pySkillViewState.hintLevel = 0; // Scaffold Fading: reset support level on success
+          setIdeTaskSolved(tid, code);
+          awardXp(25);
+          if (pySkillViewState.sid) setSkillMP(pySkillViewState.sid, 80);
+        } else {
+          pySkillViewState.failedAttempts = (pySkillViewState.failedAttempts || 0) + 1;
+          pySkillViewState.lastSrsResult = null;
+        }
+        renderNav();
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_skill_ide', err));
 
     return true;
   }
@@ -170,7 +166,9 @@ export async function handleSkillRunAndResetTaskClick(e) {
   const zAcc = e.target.closest('[data-zen-toggle-acc]');
   if (zAcc) {
     const which = zAcc.getAttribute('data-zen-toggle-acc');
-    const isSprint = pySkillViewState && pySkillViewState.tab === 'code';
+    const curRoute = currentRoute();
+    const isSkillRoute = curRoute.includes('/skill/') || curRoute.includes('/lesson/') || curRoute.includes('/unit/');
+    const isSprint = isSkillRoute && pySkillViewState && pySkillViewState.tab === 'code';
     const targetState = isSprint ? pySkillViewState : practiceHubState;
     if (which === 'slice') {
       targetState.accSliceOpen = !targetState.accSliceOpen;
@@ -188,8 +186,10 @@ export function handleZenDrawerAndPracticeOpenClick(e) {
   const zTab = e.target.closest('[data-zen-drawer-tab]');
   if (zTab) {
     const tabName = zTab.getAttribute('data-zen-drawer-tab');
-    const isPracRev = currentRoute() === '/practice-review' && practiceReviewState && practiceReviewState.active;
-    const isSprint = !isPracRev && pySkillViewState && pySkillViewState.tab === 'code';
+    const curRoute = currentRoute();
+    const isPracRev = curRoute === '/practice-review' && practiceReviewState && practiceReviewState.active;
+    const isSkillRoute = curRoute.includes('/skill/') || curRoute.includes('/lesson/') || curRoute.includes('/unit/');
+    const isSprint = !isPracRev && isSkillRoute && pySkillViewState && pySkillViewState.tab === 'code';
     const targetState = isPracRev ? practiceReviewState : isSprint ? pySkillViewState : practiceHubState;
     targetState.drawerTab = tabName;
     targetState.drawerCollapsed = false;
@@ -200,8 +200,10 @@ export function handleZenDrawerAndPracticeOpenClick(e) {
   // Zen IDE Drawer toggle
   const zTog = e.target.closest('[data-zen-toggle-drawer]');
   if (zTog) {
-    const isPracRev = currentRoute() === '/practice-review' && practiceReviewState && practiceReviewState.active;
-    const isSprint = !isPracRev && pySkillViewState && pySkillViewState.tab === 'code';
+    const curRoute = currentRoute();
+    const isPracRev = curRoute === '/practice-review' && practiceReviewState && practiceReviewState.active;
+    const isSkillRoute = curRoute.includes('/skill/') || curRoute.includes('/lesson/') || curRoute.includes('/unit/');
+    const isSprint = !isPracRev && isSkillRoute && pySkillViewState && pySkillViewState.tab === 'code';
     const targetState = isPracRev ? practiceReviewState : isSprint ? pySkillViewState : practiceHubState;
     const isCurrentlyCollapsed =
       targetState.drawerCollapsed === undefined || targetState.drawerCollapsed === null
@@ -333,7 +335,7 @@ export function handleSkillExamAndProblemSheetClick(e) {
   return false;
 }
 
-export async function handleModuleBossRunAndResetClick(e) {
+export function handleModuleBossRunAndResetClick(e) {
   const bReset = e.target.closest('[data-boss-reset]');
   if (bReset) {
     const tk = bReset.getAttribute('data-boss-reset');
@@ -369,7 +371,7 @@ export async function handleModuleBossRunAndResetClick(e) {
 
     const ed = document.getElementById('boss-code-editor');
 
-    const code = ed && ed.value ? ed.value : bossViewState.codeDraft;
+    const code = ed && typeof ed.value === 'string' ? ed.value : bossViewState.codeDraft;
 
     bossViewState.codeDraft = code;
 
@@ -379,29 +381,23 @@ export async function handleModuleBossRunAndResetClick(e) {
 
     render();
 
-    const res = await runIdeTaskVerification(boss, code);
-
-    bossViewState.runStatus = res.passed ? 'pass' : 'fail';
-
-    bossViewState.runOutput = res.output;
-
-    if (res.passed) {
-      bossViewState.hintLevel = 0; // Scaffold Fading
-
-      setIdeTaskSolved(boss.id, code);
-
-      if (!state.passedBosses.includes(tk)) state.passedBosses.push(tk);
-
-      tr.data.units.forEach((u) => {
-        if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
-      });
-
-      awardXp(100);
-
-      saveState(state);
-    }
-
-    render();
+    runIdeTaskVerification(boss, code)
+      .then((res) => {
+        bossViewState.runStatus = res.passed ? 'pass' : 'fail';
+        bossViewState.runOutput = res.output;
+        if (res.passed) {
+          bossViewState.hintLevel = 0; // Scaffold Fading
+          setIdeTaskSolved(boss.id, code);
+          if (!state.passedBosses.includes(tk)) state.passedBosses.push(tk);
+          tr.data.units.forEach((u) => {
+            if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
+          });
+          awardXp(100);
+          saveState(state);
+        }
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_skill_ide', err));
 
     return true;
   }

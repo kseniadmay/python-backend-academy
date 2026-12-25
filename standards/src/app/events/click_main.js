@@ -168,9 +168,9 @@ const CLICK_HANDLERS = [
   handlePracticeReviewRunAndNextClick,
 ];
 
-/** @type {Array<(e: MouseEvent) => boolean | Promise<boolean>> | null} */
+/** @type {Array<(e: MouseEvent) => boolean> | null} */
 let _lazyInterviewHandlers = null;
-/** @type {Promise<Array<(e: MouseEvent) => boolean | Promise<boolean>>> | null} */
+/** @type {Promise<Array<(e: MouseEvent) => boolean>> | null} */
 let _lazyInterviewHandlersPromise = null;
 
 export function preloadLazyInterviewClickHandlersSync(handlers) {
@@ -201,14 +201,14 @@ registerRouteBundleLoadedHook((bundleId) => {
 });
 
 export function bindMainDelegatedClickDispatcher() {
-  document.addEventListener('click', async function (e) {
+  document.addEventListener('click', function (e) {
     if (!e || !e.target) return;
     for (let i = 0; i < CLICK_HANDLERS.length; i++) {
-      if (await CLICK_HANDLERS[i](e)) return;
+      if (CLICK_HANDLERS[i](e)) return;
     }
     if (_lazyInterviewHandlers) {
       for (let i = 0; i < _lazyInterviewHandlers.length; i++) {
-        if (await _lazyInterviewHandlers[i](e)) return;
+        if (_lazyInterviewHandlers[i](e)) return;
       }
     }
   });

@@ -309,17 +309,17 @@ export function syncActiveEditorDrafts() {
     pySkillViewState.labDrafts[dKey] = labEd.value;
   }
   const pyEd = document.getElementById('py-skill-editor');
-  if (pyEd && typeof pyEd.value === 'string' && pyEd.value.length > 0) {
+  if (pyEd && typeof pyEd.value === 'string') {
     pySkillViewState.codeDraft = pyEd.value;
     if (pySkillViewState.taskId) saveIdeDraft(pySkillViewState.taskId, pyEd.value);
   }
   const pracEd = document.getElementById('prac-code-editor');
-  if (pracEd && typeof pracEd.value === 'string' && pracEd.value.length > 0) {
+  if (pracEd && typeof pracEd.value === 'string') {
     practiceHubState.codeDraft = pracEd.value;
     if (practiceHubState.taskId) saveIdeDraft(practiceHubState.taskId, pracEd.value);
   }
   const bossEd = document.getElementById('boss-code-editor');
-  if (bossEd && typeof bossEd.value === 'string' && bossEd.value.length > 0) {
+  if (bossEd && typeof bossEd.value === 'string') {
     bossViewState.codeDraft = bossEd.value;
     const boss = MODULE_BOSS_TASKS[bossViewState.trackKey];
     if (boss) saveIdeDraft(boss.id, bossEd.value);
@@ -329,8 +329,18 @@ export function syncActiveEditorDrafts() {
     mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
     mockInterviewState.hrTaskDrafts[mockInterviewState.hrTaskId] = hrTaskEd.value;
   }
+  const hrQEd = document.getElementById('hr-q-editor');
+  if (hrQEd && typeof hrQEd.value === 'string') {
+    const qId = hrQEd.getAttribute('data-q-id');
+    if (qId) {
+      ensureExtendedState();
+      state.hrQDrafts = state.hrQDrafts || {};
+      state.hrQDrafts[qId] = hrQEd.value;
+      saveState(state);
+    }
+  }
   const mockEd = document.getElementById('mock-code-editor');
-  if (mockEd && typeof mockEd.value === 'string' && mockEd.value.length > 0) {
+  if (mockEd && typeof mockEd.value === 'string') {
     mockInterviewState.codeDraft = mockEd.value;
     if (mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, mockEd.value);
   }
@@ -345,10 +355,10 @@ export function syncActiveEditorDrafts() {
   const tEl = document.getElementById('star-t-input');
   const aEl = document.getElementById('star-a-input');
   const rEl = document.getElementById('star-r-input');
-  if (sEl && typeof sEl.value === 'string' && sEl.value.length > 0) mockInterviewState.starS = sEl.value;
-  if (tEl && typeof tEl.value === 'string' && tEl.value.length > 0) mockInterviewState.starT = tEl.value;
-  if (aEl && typeof aEl.value === 'string' && aEl.value.length > 0) mockInterviewState.starA = aEl.value;
-  if (rEl && typeof rEl.value === 'string' && rEl.value.length > 0) mockInterviewState.starR = rEl.value;
+  if (sEl && typeof sEl.value === 'string') mockInterviewState.starS = sEl.value;
+  if (tEl && typeof tEl.value === 'string') mockInterviewState.starT = tEl.value;
+  if (aEl && typeof aEl.value === 'string') mockInterviewState.starA = aEl.value;
+  if (rEl && typeof rEl.value === 'string') mockInterviewState.starR = rEl.value;
   if (mockInterviewState.starScenarioId) {
     ensureExtendedState();
     const curStar = {

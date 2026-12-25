@@ -498,7 +498,9 @@ export function getUnitCompletionSummary(u) {
 }
 
 export function getSkillMP(sid) {
-  return getSkillCompletionBreakdown(sid).mp;
+  const computed = getSkillCompletionBreakdown(sid).mp;
+  const stored = state && state.skillMastery ? Number(state.skillMastery[sid]) || 0 : 0;
+  return Math.max(computed, stored);
 }
 
 export function setSkillMP(sid, newMp) {

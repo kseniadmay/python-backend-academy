@@ -2,6 +2,7 @@ import { STAR_SCENARIOS } from '../../data/chunks_bridge.js';
 import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { isSettingsModalOpen, mockInterviewState, set_unitTestState, state, unitTestState } from '../core/store.js';
 import { saveUnitTestDraftState } from '../domain/lesson_engine.js';
@@ -102,7 +103,7 @@ export function handleMockTabAndTimerClick(e) {
   return false;
 }
 
-export async function handleMockDrawerAndResetClick(e) {
+export function handleMockDrawerAndResetClick(e) {
   const mReset = e.target.closest('[data-mock-reset]');
   if (mReset) {
     const tid = parseInt(mReset.getAttribute('data-mock-reset'), 10);
@@ -156,7 +157,7 @@ export async function handleMockDrawerAndResetClick(e) {
 
     const ed = document.getElementById('mock-code-editor');
 
-    const code = ed && ed.value ? ed.value : mockInterviewState.codeDraft;
+    const code = ed && typeof ed.value === 'string' ? ed.value : mockInterviewState.codeDraft;
 
     mockInterviewState.codeDraft = code;
 
@@ -168,29 +169,22 @@ export async function handleMockDrawerAndResetClick(e) {
 
     render();
 
-    const res = await runIdeTaskVerification(tObj, code);
-
-    mockInterviewState.runStatus = res.passed ? 'pass' : 'fail';
-
-    mockInterviewState.runOutput = res.output;
-
-    if (res.passed) {
-      mockInterviewState.hintLevel = 0; // Scaffold Fading
-
-      recordTaskSrsReview(tid, { failedAttempts: 0, usedHelp: false });
-
-      setIdeTaskSolved(tid, code);
-
-      state.mockCompletedCount = (state.mockCompletedCount || 0) + 1;
-
-      awardXp(40);
-
-      saveState(state);
-
-      renderNav();
-    }
-
-    render();
+    runIdeTaskVerification(tObj, code)
+      .then((res) => {
+        mockInterviewState.runStatus = res.passed ? 'pass' : 'fail';
+        mockInterviewState.runOutput = res.output;
+        if (res.passed) {
+          mockInterviewState.hintLevel = 0; // Scaffold Fading
+          recordTaskSrsReview(tid, { failedAttempts: 0, usedHelp: false });
+          setIdeTaskSolved(tid, code);
+          state.mockCompletedCount = (state.mockCompletedCount || 0) + 1;
+          awardXp(40);
+          saveState(state);
+          renderNav();
+        }
+        render();
+      })
+      .catch((err) => logRuntimeWarning('events/click_mock_and_ut', err));
 
     return true;
   }
@@ -448,6 +442,8 @@ export function handleUnitTestNavButtonsClick(e) {
   if (e.target.closest('[data-ut-prev]') && unitTestState && unitTestState.idx > 0) {
     unitTestState.idx--;
 
+    unitTestState.pending = null;
+
     unitTestState.revealed = unitTestState.answers[unitTestState.idx] !== undefined;
 
     saveUnitTestDraftState();
@@ -485,16 +481,20 @@ export function handleUnitTestNavButtonsClick(e) {
     if (unitTestState.idx + 1 < qLen) {
       unitTestState.idx++;
 
+      unitTestState.pending = null;
+
       unitTestState.revealed = false;
 
       saveUnitTestDraftState();
     } else {
+      unitTestState.pending = null;
+
       unitTestState.finished = true;
 
       const utAnswers = unitTestState.answers;
       const score = questions.filter((q, i) => utAnswers[i] === q.correct).length;
 
-      if (score / qLen >= 0.75) {
+      if (qLen > 0 && score / qLen >= 0.75) {
         awardXp(50);
 
         if (isCourse) {
@@ -528,6 +528,8 @@ export function handleUnitTestNavButtonsClick(e) {
       trackKey: tKey,
       idx: 0,
       answers: [],
+      pending: null,
+      started: true,
       revealed: false,
       finished: false,
     });

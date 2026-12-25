@@ -16,12 +16,12 @@ from backend.app.services.sync_service import SyncService
 legacy_router = APIRouter(tags=['Legacy Compatibility'])
 
 
-@legacy_router.get('/healthz', response_model=HealthResponse)
+@legacy_router.api_route('/healthz', methods=['GET', 'HEAD'], response_model=HealthResponse)
 async def legacy_healthz() -> HealthResponse:
     return HealthResponse(ok=True)
 
 
-@legacy_router.get('/readyz', response_model=ReadinessResponse)
+@legacy_router.api_route('/readyz', methods=['GET', 'HEAD'], response_model=ReadinessResponse)
 async def legacy_readyz(
     db_manager: DatabaseManager = Depends(get_db_manager),
 ) -> JSONResponse:

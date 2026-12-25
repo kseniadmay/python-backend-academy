@@ -3,6 +3,7 @@ import { playSound } from '../core/audio.js';
 import { renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
+import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, pySkillViewState, state } from '../core/store.js';
 import { getHrNoteFinalActionMeta } from '../domain/tech_interview_lessons.js';
 import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
@@ -13,7 +14,7 @@ import { getStepDefaultScratchpadCode } from '../ui/zen_ide.js';
 import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-export async function handleLabScratchpadRunClick(e) {
+export function handleLabScratchpadRunClick(e) {
   const labRunBtn = e.target.closest('[data-run-lab-scratchpad]');
   if (labRunBtn) {
     syncActiveEditorDrafts();
@@ -33,37 +34,35 @@ export async function handleLabScratchpadRunClick(e) {
 
       labRunBtn.setAttribute('disabled', 'disabled');
 
-      try {
-        const runner = await getFastPythonRunner({ forcePyodide: /\bsqlite3\b/.test(String(ta.value || '')) });
-
-        let buf = '';
-
-        runner.setStdout({
-          batched: function (s) {
-            buf += s + '\n';
-          },
+      const srcCode = String(ta.value || '');
+      getFastPythonRunner({ forcePyodide: /\bsqlite3\b/.test(srcCode) })
+        .then((runner) => {
+          let buf = '';
+          runner.setStdout({
+            batched: function (s) {
+              buf += s + '\n';
+            },
+          });
+          runner.setStderr({
+            batched: function (s) {
+              buf += s + '\n';
+            },
+          });
+          try {
+            runner.runPython(srcCode);
+          } catch (err) {
+            buf += String(err);
+          }
+          out.textContent = buf.trim() || '(программа ничего не вывела)';
+          awardXp(5);
+        })
+        .catch((err) => {
+          logRuntimeWarning('events/click_practice', err);
+          out.textContent = 'Ошибка запуска: ' + String(err);
+        })
+        .finally(() => {
+          labRunBtn.removeAttribute('disabled');
         });
-
-        runner.setStderr({
-          batched: function (s) {
-            buf += s + '\n';
-          },
-        });
-
-        try {
-          runner.runPython(ta.value || '');
-        } catch (err) {
-          buf += String(err);
-        }
-
-        out.textContent = buf.trim() || '(программа ничего не вывела)';
-
-        awardXp(5);
-      } catch (err) {
-        out.textContent = 'Ошибка запуска: ' + String(err);
-      }
-
-      labRunBtn.removeAttribute('disabled');
     }
 
     return true;

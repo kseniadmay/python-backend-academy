@@ -92,19 +92,19 @@ def create_app(
     application.add_middleware(GZipMiddleware, minimum_size=1024)
     application.add_middleware(AcademySecurityMiddleware)
 
-    @application.get('/robots.txt', include_in_schema=False)
+    @application.api_route('/robots.txt', methods=['GET', 'HEAD'], include_in_schema=False)
     async def robots_txt() -> PlainTextResponse:
         body = 'User-agent: *\nDisallow: /\n' if settings.SITE_LOCK_ENABLED else 'User-agent: *\nAllow: /\n'
         return PlainTextResponse(body, media_type='text/plain; charset=utf-8')
 
-    @application.get('/login', include_in_schema=False)
+    @application.api_route('/login', methods=['GET', 'HEAD'], include_in_schema=False)
     async def login_page() -> HTMLResponse:
         return HTMLResponse(render_login_page_html(settings.ROOT_DIR), headers=dict(NO_STORE_HEADERS))
 
     application.include_router(legacy_router)
     application.include_router(api_v1_router)
 
-    @application.get('/{full_path:path}')
+    @application.api_route('/{full_path:path}', methods=['GET', 'HEAD'])
     async def serve_spa_or_static(full_path: str, request: Request) -> Response:
         return resolve_and_serve_static(full_path, settings.ROOT_DIR, request)
 
