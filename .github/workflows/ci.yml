@@ -13,10 +13,18 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   verify:
     name: Verification Pipeline (100% Pass)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout code
@@ -36,7 +44,7 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r backend/requirements-dev.txt
 
       - name: Install Node dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run Python lint and type checks (ruff + mypy)
         run: |
@@ -47,7 +55,9 @@ jobs:
         run: python -m pytest backend/tests -v
 
       - name: Build & verify canonical SPA (Invariant 0)
-        run: python scripts/build.py
+        run: |
+          python scripts/build.py
+          git diff --exit-code -- academy.html standards/standards.html sw.js data/content/tracks/ data/content/chunks/
 
       - name: Build production Docker image (smoke check)
         run: docker build -t python-backend-academy:ci-smoke .
@@ -86,6 +96,7 @@ jobs:
     name: Auto Deploy to vps-host VPS (Docker Compose)
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.ref == 'refs/heads/main'
     steps:
       - name: SSH Remote Deployment to vps-host
@@ -157,10 +168,12 @@ jobs:
                 BACKUP_FILE="$APP_DIR/data/db/academy.backup-${RUN_ID}.sqlite3"
                 if command -v sqlite3 >/dev/null 2>&1; then
                   sqlite3 "$APP_DIR/data/db/academy.sqlite3" ".backup '$BACKUP_FILE'"
-                elif docker compose ps --status running --services 2>/dev/null | grep -qx academy; then
-                  docker compose exec -T academy python -c "import sqlite3; s=sqlite3.connect('/app/data/db/academy.sqlite3'); d=sqlite3.connect('/app/data/db/academy.backup-${RUN_ID}.sqlite3'); s.backup(d); d.close(); s.close()"
+                elif docker compose $COMPOSE_ARGS ps --status running --services 2>/dev/null | grep -qx academy; then
+                  docker compose $COMPOSE_ARGS exec -T academy python -c "import sqlite3; s=sqlite3.connect('/app/data/db/academy.sqlite3'); d=sqlite3.connect('/app/data/db/academy.backup-${RUN_ID}.sqlite3'); s.backup(d); d.close(); s.close()"
                 else
                   cp -a "$APP_DIR/data/db/academy.sqlite3" "$BACKUP_FILE"
+                  [ -f "$APP_DIR/data/db/academy.sqlite3-wal" ] && cp -a "$APP_DIR/data/db/academy.sqlite3-wal" "${BACKUP_FILE}-wal" || true
+                  [ -f "$APP_DIR/data/db/academy.sqlite3-shm" ] && cp -a "$APP_DIR/data/db/academy.sqlite3-shm" "${BACKUP_FILE}-shm" || true
                 fi
                 # Оставляем последние 5 бэкапов
                 ls -1t "$APP_DIR/data/db"/academy.backup-*.sqlite3 2>/dev/null | tail -n +6 | xargs -r rm -f --
@@ -226,6 +239,7 @@ jobs:
               trap - EXIT
             else
               cd "$APP_DIR"
+              PREV_SHA="$(git rev-parse HEAD)"
               backup_sqlite_db
 
               echo "📦 Получение свежего кода из GitHub..."
@@ -234,10 +248,16 @@ jobs:
 
               mkdir -p data/db data/private
               echo "🏗️ Сборка и перезапуск Docker-контейнера..."
-              docker compose $COMPOSE_ARGS up -d --build --remove-orphans
-              wait_for_readyz
+              if ! (docker compose $COMPOSE_ARGS up -d --build --remove-orphans && wait_for_readyz); then
+                echo "⚠️ Деплой не прошёл /readyz; откатываю на $PREV_SHA..."
+                git reset --hard "$PREV_SHA"
+                docker compose $COMPOSE_ARGS up -d --build --remove-orphans || true
+                wait_for_readyz || true
+                exit 1
+              fi
             fi
 
+            docker image prune -f >/dev/null 2>&1 || true
             echo "✅ Сервер vps-host успешно обновлён в Docker и прошёл /readyz!"
           REMOTE_SCRIPT
             rc=$?

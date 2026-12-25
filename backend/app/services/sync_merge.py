@@ -344,14 +344,165 @@ def sanitize_academy_state(s: Any) -> Any:
     return _sanitize_non_finite_json(s)
 
 
+def state_epoch(state: Any) -> int:
+    """Возвращает максимальную эпоху сброса или отката ревизии для состояния."""
+    if not isinstance(state, dict):
+        return 0
+    return max(_safe_int(state.get('resetEpoch'), 0), _safe_int(state.get('restoreEpoch'), 0))
+
+
+def _merge_note_srs(base_map: Any, incoming_map: Any) -> dict[str, Any]:
+    a = base_map if isinstance(base_map, dict) else {}
+    b = incoming_map if isinstance(incoming_map, dict) else {}
+    merged: dict[str, Any] = {}
+    for k in list(dict.fromkeys(list(a.keys()) + list(b.keys()))):
+        ea = a.get(k)
+        eb = b.get(k)
+        if isinstance(ea, dict) and isinstance(eb, dict):
+            rev_a = str(ea.get('lastReview') or '')
+            rev_b = str(eb.get('lastReview') or '')
+            cnt_a = _safe_int(ea.get('reviewCount'), 0)
+            cnt_b = _safe_int(eb.get('reviewCount'), 0)
+            sig_a = _safe_int(ea.get('lastSignalAt'), 0)
+            sig_b = _safe_int(eb.get('lastSignalAt'), 0)
+            step_a = _safe_int(ea.get('step'), 0)
+            step_b = _safe_int(eb.get('step'), 0)
+            pick_b = rev_b > rev_a or (
+                rev_b == rev_a
+                and (cnt_b > cnt_a or (cnt_b == cnt_a and (sig_b > sig_a if sig_b != sig_a else step_b >= step_a)))
+            )
+            merged[k] = {**ea, **(eb if pick_b else ea)}
+        elif isinstance(eb, dict):
+            merged[k] = dict(eb)
+        elif isinstance(ea, dict):
+            merged[k] = dict(ea)
+    return merged
+
+
+def _merge_lesson_drafts(base_map: Any, incoming_map: Any) -> dict[str, Any]:
+    a = base_map if isinstance(base_map, dict) else {}
+    b = incoming_map if isinstance(incoming_map, dict) else {}
+    merged: dict[str, Any] = dict(a)
+    for lid, db in b.items():
+        da = merged.get(lid)
+        if not isinstance(da, dict):
+            merged[lid] = dict(db) if isinstance(db, dict) else db
+        elif isinstance(db, dict):
+            pick_b = _safe_int(db.get('updatedAt'), 0) >= _safe_int(da.get('updatedAt'), 0)
+            comb = {**da, **(db if pick_b else da)}
+            for ck in ('practiceCode', 'taskCode', 'practice2Code', 'task2Code', 'debugCode'):
+                if db.get(ck) and (not da.get(ck) or pick_b):
+                    comb[ck] = db[ck]
+                elif da.get(ck):
+                    comb[ck] = da[ck]
+            merged[lid] = comb
+    return merged
+
+
+def _merge_timestamped_map(base_map: Any, incoming_map: Any) -> dict[str, Any]:
+    a = base_map if isinstance(base_map, dict) else {}
+    b = incoming_map if isinstance(incoming_map, dict) else {}
+    merged: dict[str, Any] = dict(a)
+    for k, nxt in b.items():
+        prev = merged.get(k)
+        if (
+            not isinstance(prev, dict)
+            or not isinstance(nxt, dict)
+            or _safe_int(nxt.get('updatedAt'), 0) >= _safe_int(prev.get('updatedAt'), 0)
+        ):
+            merged[k] = nxt
+    return merged
+
+
+def merge_tech_interview_states(
+    stored_ti: dict[str, Any] | None,
+    incoming_ti: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Слияние состояния подготовки к техсобесу (паритет с mergeTechInterviewStates на фронте)."""
+    a = stored_ti if isinstance(stored_ti, dict) else {}
+    b = incoming_ti if isinstance(incoming_ti, dict) else {}
+    if not a:
+        return dict(b)
+    if not b:
+        return dict(a)
+    b_newer = _safe_int(b.get('updatedAt'), 0) >= _safe_int(a.get('updatedAt'), 0)
+    merged: dict[str, Any] = dict(b if b_newer else a)
+    rev_a = _safe_int(a.get('theoryRev'), 0)
+    rev_b = _safe_int(b.get('theoryRev'), 0)
+    max_rev = max(rev_a, rev_b)
+    use_a = rev_a == max_rev
+    use_b = rev_b == max_rev
+    merged['theoryRev'] = max_rev
+    for field in ('completedStages', 'readNotes', 'readTheorySections'):
+        out: dict[str, bool] = {}
+        if use_a and isinstance(a.get(field), dict):
+            for k, v in a[field].items():
+                if v:
+                    out[k] = True
+        if use_b and isinstance(b.get(field), dict):
+            for k, v in b[field].items():
+                if v:
+                    out[k] = True
+        merged[field] = out
+    read_steps: dict[str, bool] = {}
+    if isinstance(a.get('readSteps'), dict):
+        for k, v in a['readSteps'].items():
+            if v and (use_a or ':theory:' not in str(k)):
+                read_steps[k] = True
+    if isinstance(b.get('readSteps'), dict):
+        for k, v in b['readSteps'].items():
+            if v and (use_b or ':theory:' not in str(k)):
+                read_steps[k] = True
+    merged['readSteps'] = read_steps
+    xp_a = a.get('xpAwardedTheory')
+    xp_b = b.get('xpAwardedTheory')
+    merged['xpAwardedTheory'] = {
+        **(xp_a if isinstance(xp_a, dict) else {}),
+        **(xp_b if isinstance(xp_b, dict) else {}),
+    }
+    srs: dict[str, Any] = {}
+    if isinstance(a.get('srs'), dict):
+        for k, v in a['srs'].items():
+            if use_a or not str(k).startswith('theory:'):
+                srs[k] = v
+    if isinstance(b.get('srs'), dict):
+        for k, v in b['srs'].items():
+            if use_b or not str(k).startswith('theory:'):
+                srs[k] = v
+    merged['srs'] = srs
+    kc_a = a.get('knownCards')
+    kc_b = b.get('knownCards')
+    merged['knownCards'] = {
+        **(kc_a if isinstance(kc_a, dict) else {}),
+        **(kc_b if isinstance(kc_b, dict) else {}),
+    }
+    cr_a = a.get('cardRatings')
+    cr_b = b.get('cardRatings')
+    merged['cardRatings'] = {
+        **(cr_a if isinstance(cr_a, dict) else {}),
+        **(cr_b if isinstance(cr_b, dict) else {}),
+    }
+    merged['updatedAt'] = max(_safe_int(a.get('updatedAt'), 0), _safe_int(b.get('updatedAt'), 0))
+    return _sanitize_non_finite_json(merged)
+
+
 def merge_academy_states(
     stored_state: dict[str, Any] | None,
     incoming_state: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """Глубокое монотонное слияние состояния прогресса между устройствами."""
+    """Глубокое монотонное слияние состояния прогресса между устройствами (с поддержкой resetEpoch/restoreEpoch)."""
     a = stored_state if isinstance(stored_state, dict) else {}
     b = incoming_state if isinstance(incoming_state, dict) else {}
+    epoch_a = state_epoch(a)
+    epoch_b = state_epoch(b)
+    if epoch_b > epoch_a:
+        return sanitize_academy_state(dict(b))
+    if epoch_a > epoch_b:
+        return sanitize_academy_state(dict(a))
     merged: dict[str, Any] = {**a, **b}
+    if epoch_a > 0:
+        merged['resetEpoch'] = max(_safe_int(a.get('resetEpoch'), 0), _safe_int(b.get('resetEpoch'), 0))
+        merged['restoreEpoch'] = max(_safe_int(a.get('restoreEpoch'), 0), _safe_int(b.get('restoreEpoch'), 0))
 
     for num_key in ('xp', 'streak', 'bestStreak', 'streakFreezes', 'mockCompletedCount', 'diagScore', 'diagTotal'):
         if num_key in a or num_key in b:
@@ -380,7 +531,7 @@ def merge_academy_states(
             merged[key] = combined
 
     if isinstance(a.get('noteSrs'), dict) or isinstance(b.get('noteSrs'), dict):
-        merged['noteSrs'] = _merge_srs_entries(a.get('noteSrs'), b.get('noteSrs'), 'step')
+        merged['noteSrs'] = _merge_note_srs(a.get('noteSrs'), b.get('noteSrs'))
 
     if isinstance(a.get('taskSrs'), dict) or isinstance(b.get('taskSrs'), dict):
         merged['taskSrs'] = _merge_srs_entries(a.get('taskSrs'), b.get('taskSrs'), 'reps')
@@ -416,12 +567,36 @@ def merge_academy_states(
                     merged_bool[bk] = bool(merged_bool.get(bk) or bv)
             merged[bool_key] = merged_bool
 
-    raw_pos_a = a.get('readingPositions')
-    raw_pos_b = b.get('readingPositions')
-    if isinstance(raw_pos_a, dict) or isinstance(raw_pos_b, dict):
-        pos_a: dict[str, Any] = raw_pos_a if isinstance(raw_pos_a, dict) else {}
-        pos_b: dict[str, Any] = raw_pos_b if isinstance(raw_pos_b, dict) else {}
-        merged['readingPositions'] = {**pos_a, **pos_b}
+    if isinstance(a.get('lessonDrafts'), dict) or isinstance(b.get('lessonDrafts'), dict):
+        merged['lessonDrafts'] = _merge_lesson_drafts(a.get('lessonDrafts'), b.get('lessonDrafts'))
+
+    for ts_field in ('readingPositions', 'unitTestDrafts'):
+        if isinstance(a.get(ts_field), dict) or isinstance(b.get(ts_field), dict):
+            merged[ts_field] = _merge_timestamped_map(a.get(ts_field), b.get(ts_field))
+
+    for single_ts_field in ('diagDraft', 'cardsHubPos', 'practiceHubPos'):
+        va = a.get(single_ts_field)
+        vb = b.get(single_ts_field)
+        if isinstance(va, dict) and isinstance(vb, dict):
+            merged[single_ts_field] = vb if _safe_int(vb.get('updatedAt'), 0) >= _safe_int(va.get('updatedAt'), 0) else va
+        elif va is not None or vb is not None:
+            merged[single_ts_field] = vb if vb is not None else va
+
+    for dict_union_key in ('starDrafts', 'celebratedEchelons'):
+        da = a.get(dict_union_key)
+        db = b.get(dict_union_key)
+        if isinstance(da, dict) or isinstance(db, dict):
+            merged[dict_union_key] = {
+                **(da if isinstance(da, dict) else {}),
+                **(db if isinstance(db, dict) else {}),
+            }
+
+    bugs_a = a.get('bugReports')
+    bugs_b = b.get('bugReports')
+    if isinstance(bugs_a, list) or isinstance(bugs_b, list):
+        merged['bugReports'] = _sanitize_bug_reports(
+            (bugs_a if isinstance(bugs_a, list) else []) + (bugs_b if isinstance(bugs_b, list) else [])
+        )
 
     merged['srsQueueResetAt'] = max(
         _safe_int(a.get('srsQueueResetAt')),

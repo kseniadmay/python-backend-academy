@@ -232,10 +232,6 @@ function getTestContext() {
       combinedSource,
       projectContext: fs.existsSync(projectContextPath) ? fs.readFileSync(projectContextPath, 'utf-8') : '',
       agentsMd: fs.existsSync(agentsMdPath) ? fs.readFileSync(agentsMdPath, 'utf-8') : '',
-      viewPythonSkillSlice: appJs.slice(
-        appJs.indexOf('function viewPythonSkill('),
-        appJs.indexOf('function viewCardsHub(')
-      ),
       cardsDueModeSlice: appJs.slice(
         appJs.indexOf('function renderCardsHubDueMode('),
         appJs.indexOf('function renderCardsHubFreeDeckMode(')

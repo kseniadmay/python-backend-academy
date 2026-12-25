@@ -270,26 +270,13 @@ def _sync_service_worker(base: Path, version: str, js_chunk_files: list[str] | N
     if not sw_path.is_file():
         return
     raw = _read_utf8_raw(sw_path)
-    track_assets = (
-        [
-            "  'data/content/tracks/manifest.json',",
-            "  'data/content/tracks/app.bundle.js',",
-        ]
-        + [
-            f"  'data/content/tracks/{chunk_js}',"
-            for chunk_js in (js_chunk_files or [])
-        ]
-        + [
-            f"  'data/content/tracks/{track_id}.json',"
-            for track_id, _, _ in TRACK_EXPORTS
-        ]
-        + [
-            f"  'data/content/chunks/{chunk_id}.json',"
-            for chunk_id in LAZY_CHUNK_IDS
-        ]
-    )
-    if track_assets:
-        track_assets[-1] = track_assets[-1].rstrip(",")
+    # В precache кладём только App Shell + манифест треков и точку входа app.bundle.js;
+    # хэшированные chunk-*.js, треки *.json и задачи кэшируются лениво в runtime.
+    _ = js_chunk_files
+    track_assets = [
+        "  'data/content/tracks/manifest.json',",
+        "  'data/content/tracks/app.bundle.js'",
+    ]
     block = (
         "  // @TRACKS_ASSETS_START\n"
         + "\n".join(track_assets)
@@ -548,11 +535,14 @@ def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool =
     else:
         styles_css = _read_utf8_raw(src_dir / "styles.css")
 
+    # Экранируем закрывающий тег </script внутри встроенного JS (критично для --standalone)
+    safe_app_js = re.sub(r"</(script)", r"<\/\1", app_js, flags=re.IGNORECASE)
+
     html = _read_utf8_raw(tpl_path)
     replacements = [
         ("/* @INJECT:HEAD_JS */", _read_utf8_raw(src_dir / "head.js")),
         ("/* @INJECT:STYLES */", styles_css),
-        ("/* @INJECT:APP_JS */", app_js),
+        ("/* @INJECT:APP_JS */", safe_app_js),
         ("/* @INJECT:TAIL_JS */", _read_utf8_raw(src_dir / "tail.js")),
     ]
     for marker, content in replacements:

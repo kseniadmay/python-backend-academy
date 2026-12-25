@@ -14,6 +14,7 @@ STATIC_MEDIA_TYPES: dict[str, str] = {
     '.css': 'text/css; charset=utf-8',
     '.json': 'application/json; charset=utf-8',
     '.svg': 'image/svg+xml',
+    '.png': 'image/png',
     '.html': 'text/html; charset=utf-8',
 }
 
@@ -23,6 +24,7 @@ ALLOWED_STATIC_FILES: frozenset[str] = frozenset({
     'icon.svg',
     'icon-dark.svg',
     'icon-light.svg',
+    'apple-touch-icon.png',
     'favicon.ico',
 })
 

@@ -28,6 +28,10 @@ const _toastHandlers = {
 };
 /** @type {(() => import('../types.d.ts').TechInterviewState | null) | null} */
 let _techInterviewStateGetter = null;
+/** @type {((incoming: Record<string, any> | null | undefined, opts?: { replace?: boolean }) => boolean) | null} */
+let _techInterviewStateMerger = null;
+/** @type {(() => void) | null} */
+let _techInterviewStateResetter = null;
 /** @type {((tasks: import('../types.d.ts').IdeTaskObj[], tasksById: Record<number, import('../types.d.ts').IdeTaskObj>) => unknown) | null} */
 let _ideTasksLoadedHook = null;
 /**
@@ -182,8 +186,26 @@ export function registerTechInterviewStateGetter(fn) {
   _techInterviewStateGetter = fn || null;
 }
 
+export function registerTechInterviewStateHooks(hooks) {
+  if (!hooks || typeof hooks !== 'object') return;
+  if (hooks.getSnapshot) _techInterviewStateGetter = hooks.getSnapshot;
+  if (hooks.mergeIncoming) _techInterviewStateMerger = hooks.mergeIncoming;
+  if (hooks.reset) _techInterviewStateResetter = hooks.reset;
+}
+
 export function getTechInterviewStateSnapshot() {
   return _techInterviewStateGetter ? _techInterviewStateGetter() : null;
+}
+
+export function mergeIncomingTechInterviewState(incoming, opts) {
+  if (_techInterviewStateMerger && incoming && typeof incoming === 'object') {
+    return Boolean(_techInterviewStateMerger(incoming, opts));
+  }
+  return false;
+}
+
+export function resetTechInterviewStateStore() {
+  if (_techInterviewStateResetter) _techInterviewStateResetter();
 }
 
 export function registerIdeTasksLoadedHook(fn) {

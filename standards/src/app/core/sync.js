@@ -1,5 +1,7 @@
 import {
+  getTechInterviewStateSnapshot,
   hasRegisteredRenderer,
+  mergeIncomingTechInterviewState,
   registerProgressSyncHooks,
   requestRender,
   requestRenderNav,
@@ -72,6 +74,8 @@ export function progressSyncBundle() {
     ideStatus: getIdeSolvedMap(),
 
     ideDrafts: safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {},
+
+    techInterviewState: getTechInterviewStateSnapshot() || {},
   };
 }
 
@@ -190,20 +194,28 @@ export function progressSyncMergeBundle(bundle) {
   if (!bundle || typeof bundle !== 'object') return false;
 
   let changed = false;
+  const localEpoch = Math.max(Number(state.resetEpoch) || 0, Number(state.restoreEpoch) || 0);
+  const incEpoch = Math.max(
+    Number(bundle.academyState?.resetEpoch) || 0,
+    Number(bundle.academyState?.restoreEpoch) || 0
+  );
+  const replaceAll = incEpoch > localEpoch;
 
   if (bundle.academyState && typeof bundle.academyState === 'object') {
     const beforeSig = canonicalProgressSignature(state);
 
     set_state(mergeProgressStates(state, bundle.academyState));
-    if (beforeSig !== canonicalProgressSignature(state)) changed = true;
+    if (replaceAll || beforeSig !== canonicalProgressSignature(state)) changed = true;
   }
 
   if (bundle.ideStatus && typeof bundle.ideStatus === 'object') {
     const current = getIdeSolvedMap();
 
-    const merged = mergeIdeStatusMaps(current, bundle.ideStatus);
+    const merged = replaceAll
+      ? mergeIdeStatusMaps({}, bundle.ideStatus)
+      : mergeIdeStatusMaps(current, bundle.ideStatus);
 
-    if (canonicalProgressSignature(current) !== canonicalProgressSignature(merged)) {
+    if (replaceAll || canonicalProgressSignature(current) !== canonicalProgressSignature(merged)) {
       changed = true;
       try {
         localStorage.setItem('practice-ide-status', JSON.stringify(merged));
@@ -217,15 +229,21 @@ export function progressSyncMergeBundle(bundle) {
   if (bundle.ideDrafts && typeof bundle.ideDrafts === 'object') {
     const current = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
 
-    const merged = mergeIdeDraftMaps(current, bundle.ideDrafts);
+    const merged = replaceAll ? mergeIdeDraftMaps({}, bundle.ideDrafts) : mergeIdeDraftMaps(current, bundle.ideDrafts);
 
-    if (canonicalProgressSignature(current) !== canonicalProgressSignature(merged)) {
+    if (replaceAll || canonicalProgressSignature(current) !== canonicalProgressSignature(merged)) {
       changed = true;
       try {
         localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(merged));
       } catch (e) {
         logRuntimeWarning('core/sync', e);
       }
+    }
+  }
+
+  if (bundle.techInterviewState && typeof bundle.techInterviewState === 'object') {
+    if (mergeIncomingTechInterviewState(bundle.techInterviewState, { replace: replaceAll })) {
+      changed = true;
     }
   }
 

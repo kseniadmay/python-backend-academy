@@ -1,53 +1,15 @@
-const CACHE_NAME = 'academy-pwa-v260-73263989b7';
+const CACHE_NAME = 'academy-pwa-v260-1f9fc1d09c';
 const ASSETS_TO_CACHE = [
-  './',
-  'index.html',
   'academy.html',
   'manifest.json',
   'icon.svg',
   'icon-dark.svg',
   'icon-light.svg',
+  'apple-touch-icon.png',
   'data/content/tasks/manifest.json',
-  'data/content/tasks/py.json',
-  'data/content/tasks/web.json',
-  'data/content/tasks/backend.json',
-  'data/content/tasks/algo.json',
-  'data/content/tasks/db.json',
-  'data/content/tasks/arch.json',
-  'data/content/tasks/infra.json',
   // @TRACKS_ASSETS_START
   'data/content/tracks/manifest.json',
-  'data/content/tracks/app.bundle.js',
-  'data/content/tracks/chunk-chunk-2SBGQP36.js',
-  'data/content/tracks/chunk-chunk-45QT3YSQ.js',
-  'data/content/tracks/chunk-chunk-462QTVR7.js',
-  'data/content/tracks/chunk-chunk-6HZGUCXZ.js',
-  'data/content/tracks/chunk-chunk-7Q6VJDCO.js',
-  'data/content/tracks/chunk-chunk-BCTG777U.js',
-  'data/content/tracks/chunk-chunk-HWLZ5STZ.js',
-  'data/content/tracks/chunk-chunk-I7MGIC5K.js',
-  'data/content/tracks/chunk-chunk-IWVEYQYH.js',
-  'data/content/tracks/chunk-chunk-K5XY5LJW.js',
-  'data/content/tracks/chunk-chunk-QOL7SFBV.js',
-  'data/content/tracks/chunk-lazy_interview_events-MZEKS2DI.js',
-  'data/content/tracks/chunk-lazy_interview_suite-HDXKGKMJ.js',
-  'data/content/tracks/chunk-lazy_learning_views-XU76H2OZ.js',
-  'data/content/tracks/chunk-lazy_modals_suite-5T422VWO.js',
-  'data/content/tracks/chunk-lazy_secondary_views-OFCR2KBM.js',
-  'data/content/tracks/hr.json',
-  'data/content/tracks/python.json',
-  'data/content/tracks/web.json',
-  'data/content/tracks/backend.json',
-  'data/content/tracks/algorithms.json',
-  'data/content/tracks/databases.json',
-  'data/content/tracks/architecture.json',
-  'data/content/tracks/infra.json',
-  'data/content/tracks/extra.json',
-  'data/content/chunks/tech_interview.json',
-  'data/content/chunks/hr_screening.json',
-  'data/content/chunks/boss_tasks.json',
-  'data/content/chunks/curriculum.json',
-  'data/content/chunks/py_runtime.json'
+  'data/content/tracks/app.bundle.js'
   // @TRACKS_ASSETS_END
 ];
 
@@ -82,18 +44,38 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Не кэшируем страницу входа, динамические API запросы и healthz
+  // Не кэшируем страницу входа, динамические API запросы, healthz и readyz
   if (
     url.pathname === '/login' ||
     url.pathname.startsWith('/api/v1/auth/') ||
     url.pathname.startsWith('/api/v1/private/') ||
     url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/healthz')
+    url.pathname.startsWith('/healthz') ||
+    url.pathname.startsWith('/readyz')
   ) {
     return;
   }
 
-  // Network-First для HTML, app.bundle.js и JSON-чанков задач/треков, чтобы правки контента применялись сразу
+  // Cache-First для immutable хэшированных JS-чанков (chunk-*.js)
+  if (url.pathname.includes('/data/content/tracks/chunk-') && url.pathname.endsWith('.js')) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) return cachedResponse;
+        return fetch(event.request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic' && !networkResponse.redirected) {
+            const responseToCache = networkResponse.clone();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
+            );
+          }
+          return networkResponse;
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-First для HTML, app.bundle.js и JSON-чанков задач/треков (runtime cache)
   if (
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -108,9 +90,9 @@ self.addEventListener('fetch', (event) => {
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic' && !networkResponse.redirected) {
             const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
+            );
           }
           return networkResponse;
         })
@@ -139,8 +121,8 @@ self.addEventListener('fetch', (event) => {
             networkResponse.type === 'basic'
           ) {
             const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
+            return caches.open(CACHE_NAME).then((cache) => {
+              return cache.put(event.request, responseToCache).then(() => networkResponse);
             });
           }
           return networkResponse;
@@ -148,6 +130,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {});
 
       if (cachedResponse) {
+        event.waitUntil(networkFetch);
         return cachedResponse;
       }
 

@@ -10,6 +10,10 @@ class ProgressBundle(BaseModel):
     )
     ideStatus: dict[str, Any] | None = Field(default_factory=dict, description='Статусы решённых задач в IDE')
     ideDrafts: dict[str, Any] | None = Field(default_factory=dict, description='Черновики кода в IDE')
+    techInterviewState: dict[str, Any] | None = Field(
+        default_factory=dict,
+        description='Состояние подготовки к техническому собеседованию',
+    )
 
 
 class SyncPullResponse(BaseModel):

@@ -22,6 +22,17 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
+
+def _require(cond: bool, msg: str) -> None:
+    if not cond:
+        print(f"FAIL: {msg}", file=sys.stderr)
+        sys.exit(1)
+
 # Ratchet-потолки для standards/standards.html (исторический хвост может только уменьшаться)
 MAX_LEGACY_ONLY_LIGHT = 1
 MAX_IMPORTANT = 17
@@ -334,8 +345,8 @@ def _check_platinum_ratchets():
             if _n:
                 _st_cnt[_n] += 1
     _dupes = sum(1 for _v in _st_cnt.values() if _v >= 2)
-    assert _ev_cnt == 0, f"Platinum ratchet: inline HTML handlers = {_ev_cnt} (max 0)"
-    assert _dupes <= 0, f"Platinum ratchet: static style= dupes = {_dupes} (max 0)"
+    _require(_ev_cnt == 0, f"Platinum ratchet: inline HTML handlers = {_ev_cnt} (max 0)")
+    _require(_dupes <= 0, f"Platinum ratchet: static style= dupes = {_dupes} (max 0)")
     print(f"  [Platinum Ratchet] inline_handlers={_ev_cnt}/0, style_dupes={_dupes}/0 OK")
 
 
@@ -702,37 +713,39 @@ def _check_js_logic_ratchet():
     _layer_violations = len(_layer_violation_list)
     _dag_cycles = len(_cyclic_sccs)
 
-    assert _dup <= 0, f"JS ratchet: duplicate function decls = {_dup} (max 0)"
-    assert _dup_class == 0, f"HTML template ratchet: duplicate class= on single tag = {_dup_class} (max 0)"
-    assert _typeof_fn == 0, f"JS ratchet: typeof === 'function' guards = {_typeof_fn} (max 0)"
-    assert _typeof_undef <= 15, f"JS ratchet: typeof !== 'undefined' guards = {_typeof_undef} (max 15)"
-    assert _window_assigns <= 15, f"JS ratchet: window.* = assigns = {_window_assigns} (max 15)"
-    assert _var_decls == 0, f"JS ratchet: var declarations = {_var_decls} (max 0)"
-    assert _empty_catch == 0, f"JS ratchet: empty catch blocks = {_empty_catch} (max 0)"
-    assert _raw_inner_html <= 2 and _raw_inner_html_outside_core == 0, (
-        f"JS ratchet: raw .innerHTML = {_raw_inner_html} (outside core/html.js: {_raw_inner_html_outside_core}, max 2 / 0)"
+    _require(_dup <= 0, f"JS ratchet: duplicate function decls = {_dup} (max 0)")
+    _require(_dup_class == 0, f"HTML template ratchet: duplicate class= on single tag = {_dup_class} (max 0)")
+    _require(_typeof_fn == 0, f"JS ratchet: typeof === 'function' guards = {_typeof_fn} (max 0)")
+    _require(_typeof_undef <= 15, f"JS ratchet: typeof !== 'undefined' guards = {_typeof_undef} (max 15)")
+    _require(_window_assigns <= 15, f"JS ratchet: window.* = assigns = {_window_assigns} (max 15)")
+    _require(_var_decls == 0, f"JS ratchet: var declarations = {_var_decls} (max 0)")
+    _require(_empty_catch == 0, f"JS ratchet: empty catch blocks = {_empty_catch} (max 0)")
+    _require(
+        _raw_inner_html <= 2 and _raw_inner_html_outside_core == 0,
+        f"JS ratchet: raw .innerHTML = {_raw_inner_html} (outside core/html.js: {_raw_inner_html_outside_core}, max 2 / 0)",
     )
-    assert _static_style == 0, f"JS ratchet: static inline style=\"...\" = {_static_style} (max 0)"
-    assert _dyn_style <= 25, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 25)"
-    assert _raw_trusted_html_ext <= 4, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 4)"
-    assert _render_trusted_html_ext <= 11 and _render_trusted_html_outside_router == 0, (
+    _require(_static_style == 0, f'JS ratchet: static inline style="..." = {_static_style} (max 0)')
+    _require(_dyn_style <= 25, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 25)")
+    _require(_raw_trusted_html_ext <= 4, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 4)")
+    _require(
+        _render_trusted_html_ext <= 11 and _render_trusted_html_outside_router == 0,
         f"JS XSS ratchet: renderTrustedHtml() = {_render_trusted_html_ext} "
-        f"(outside views/router.js: {_render_trusted_html_outside_router}, max 11 / 0)"
+        f"(outside views/router.js: {_render_trusted_html_outside_router}, max 11 / 0)",
     )
-    assert _max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)"
-    assert _max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)"
-    assert _v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)"
-    assert _machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)"
-    assert _ts_suppress == 0, f"JS TS ratchet: @ts-ignore/@ts-expect-error/@ts-nocheck = {_ts_suppress} (max 0)"
-    assert _layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)"
-    assert _dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)"
-    assert _broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)"
-    assert _raw_rgba == 0, f"CSS token ratchet: raw rgba(R,G,B,A) outside tokens = {_raw_rgba} (max 0)"
-    assert _raw_hex == 0, f"CSS token ratchet: raw #hex outside tokens = {_raw_hex} (max 0)"
-    assert _u_d_classes == 0, f"CSS utility ratchet: legacy .u-d-xxxxxx classes = {_u_d_classes} (max 0)"
-    assert _magic_zindex == 0, f"CSS z-index ratchet: raw numeric z-index = {_magic_zindex} (max 0)"
-    assert _cross_file_sels == 0, f"CSS DRY ratchet: cross-file duplicate selectors = {_cross_file_sels} (max 0)"
-    assert len(_width_media) <= 4, f"CSS breakpoint ratchet: unique width @media = {len(_width_media)} ({sorted(_width_media)}, max 4)"
+    _require(_max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)")
+    _require(_max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)")
+    _require(_v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)")
+    _require(_machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)")
+    _require(_ts_suppress == 0, f"JS TS ratchet: @ts-ignore/@ts-expect-error/@ts-nocheck = {_ts_suppress} (max 0)")
+    _require(_layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)")
+    _require(_dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)")
+    _require(_broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)")
+    _require(_raw_rgba == 0, f"CSS token ratchet: raw rgba(R,G,B,A) outside tokens = {_raw_rgba} (max 0)")
+    _require(_raw_hex == 0, f"CSS token ratchet: raw #hex outside tokens = {_raw_hex} (max 0)")
+    _require(_u_d_classes == 0, f"CSS utility ratchet: legacy .u-d-xxxxxx classes = {_u_d_classes} (max 0)")
+    _require(_magic_zindex == 0, f"CSS z-index ratchet: raw numeric z-index = {_magic_zindex} (max 0)")
+    _require(_cross_file_sels == 0, f"CSS DRY ratchet: cross-file duplicate selectors = {_cross_file_sels} (max 0)")
+    _require(len(_width_media) <= 4, f"CSS breakpoint ratchet: unique width @media = {len(_width_media)} ({sorted(_width_media)}, max 4)")
     print(
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
         f"dag_cycles={_dag_cycles}/0, layer_violations={_layer_violations}/0, "

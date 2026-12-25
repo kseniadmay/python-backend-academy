@@ -53,8 +53,8 @@ const dirtyState = {
     'К-004': { step: 1, interval: 3, lastReview: '2026-11-10' }
   },
   cardSrs: {
-    ['\uFFFD'.repeat(20) + '-025:3']: { reps: 3, interval: 10, lastReview: '2026-11-25' },
-    'Ф-025:3': { reps: 1, interval: 1, lastReview: '2026-11-15' }
+    ['\uFFFD'.repeat(20) + '-025:3']: { reps: 3, interval: 10, lastReview: '2026-11-25', dueDate: '2026-01-01', reviewedAt: Date.now() },
+    'Ф-025:3': { reps: 1, interval: 1, lastReview: '2026-11-15', dueDate: '2026-01-01', reviewedAt: Date.now() }
   },
   cardRatings: {
     '\uFFFD-025:3': 4,
@@ -405,19 +405,17 @@ assert.strictEqual(rootHtmlWrites, 0, 'Смена шагов теории обя
 
 // Б) Карточки в навыке и в центре #/cards
 (listeners.click || []).forEach(fn => fn(makeTapEvent({ '[data-py-tab]': { 'data-py-tab': 'cards' } })));
-if (/id="srs-active-card"/.test(viewRoot._innerHTML)) {
-  rootHtmlWrites = 0;
-  assert.strictEqual(sandbox.patchPySkillCardInPlace(), true, 'patchPySkillCardInPlace() обязан возвращать true');
-  assert.strictEqual(rootHtmlWrites, 0, 'patchPySkillCardInPlace() не должен перестраивать #view-root');
-}
+assert(/id="srs-active-card"/.test(viewRoot._innerHTML), 'Во вкладке карточек навыка ожидался #srs-active-card');
+rootHtmlWrites = 0;
+assert.strictEqual(sandbox.patchPySkillCardInPlace(), true, 'patchPySkillCardInPlace() обязан возвращать true');
+assert.strictEqual(rootHtmlWrites, 0, 'patchPySkillCardInPlace() не должен перестраивать #view-root');
 
 sandbox.location.hash = '#/cards';
 sandbox.render();
-if (/id="srs-active-card"/.test(viewRoot._innerHTML)) {
-  rootHtmlWrites = 0;
-  assert.strictEqual(sandbox.patchSrsActiveCardInPlace(), true, 'patchSrsActiveCardInPlace() обязан возвращать true');
-  assert.strictEqual(rootHtmlWrites, 0, 'patchSrsActiveCardInPlace() не должен перестраивать #view-root');
-}
+assert(/id="srs-active-card"/.test(viewRoot._innerHTML), 'В центре повторения #/cards ожидался #srs-active-card');
+rootHtmlWrites = 0;
+assert.strictEqual(sandbox.patchSrsActiveCardInPlace(), true, 'patchSrsActiveCardInPlace() обязан возвращать true');
+assert.strictEqual(rootHtmlWrites, 0, 'patchSrsActiveCardInPlace() не должен перестраивать #view-root');
 
 // В) Переход по .tabbar__item + немедленный hashchange = строго 1 рендер
 sandbox.location.hash = '#/';

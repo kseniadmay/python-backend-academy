@@ -125,8 +125,20 @@ function mergeDraftsAndPositions(merged, a, b) {
 export function mergeProgressStates(baseRaw, incomingRaw) {
   const a = ensureExtendedState({ ...(baseRaw || {}) });
   const b = ensureExtendedState({ ...(incomingRaw || {}) });
+  const epochA = Math.max(Number(a.resetEpoch) || 0, Number(a.restoreEpoch) || 0);
+  const epochB = Math.max(Number(b.resetEpoch) || 0, Number(b.restoreEpoch) || 0);
+  if (epochB > epochA) {
+    return ensureExtendedState(sanitizeAcademyState({ ...b }));
+  }
+  if (epochA > epochB) {
+    return ensureExtendedState(sanitizeAcademyState({ ...a }));
+  }
   const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
   const merged = { ...a, ...b };
+  if (epochA > 0) {
+    merged.resetEpoch = Math.max(Number(a.resetEpoch) || 0, Number(b.resetEpoch) || 0);
+    merged.restoreEpoch = Math.max(Number(a.restoreEpoch) || 0, Number(b.restoreEpoch) || 0);
+  }
   merged.schemaVersion = Math.max(a.schemaVersion || 1, b.schemaVersion || 1, ACADEMY_SCHEMA_VERSION);
   merged.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0) || Date.now();
   merged.xp = Math.max(a.xp || 0, b.xp || 0);

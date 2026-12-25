@@ -192,7 +192,7 @@ function handleScreeningAndSearchKeydown(e) {
 function handleBackupFileChange(file, isSettings) {
   if (!file || !globalThis.FileReader) return;
   const reader = new FileReader();
-  reader.onload = (ev) => {
+  reader.onload = async (ev) => {
     const rawText = String(ev.target?.result || '');
     const fb = document.getElementById(isSettings ? 'settings-save-feedback' : 'handover-import-status');
     if (!isSettings) {
@@ -200,7 +200,7 @@ function handleBackupFileChange(file, isSettings) {
       if (box) box.value = rawText;
     }
     try {
-      importAndMergeBackupJsonString(rawText);
+      await importAndMergeBackupJsonString(rawText);
       if (fb) {
         if (isSettings) fb.style.opacity = '1';
         fb.style.color = isLightThemeActive() ? '#6d28d9' : '#34d399';

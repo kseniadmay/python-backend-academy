@@ -5,7 +5,7 @@ import {
   TECH_INTERVIEW_STORE_KEY,
   TECH_STAGE_LESSON_PLAN,
 } from '../../data/chunks_bridge.js';
-import { registerTechInterviewStateGetter } from '../core/app_bus.js';
+import { emitScheduleProgressSync, registerTechInterviewStateHooks } from '../core/app_bus.js';
 import { NOTE_SRS_SCHEDULE, TECH_INTERVIEW_THEORY_REV, TI_TURBO_SRS_MS } from '../core/constants.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -325,7 +325,7 @@ export function loadTechInterviewState() {
   return getDefaultTechInterviewState();
 }
 
-export function saveTechInterviewState(nextState) {
+export function saveTechInterviewState(nextState, skipSync) {
   const target = sanitizeTechInterviewState(nextState || techInterviewState);
   target.updatedAt = Date.now();
   set_techInterviewState(target);
@@ -334,6 +334,7 @@ export function saveTechInterviewState(nextState) {
   } catch (_e) {
     logRuntimeWarning('domain/tech_interview_srs', _e);
   }
+  if (!skipSync) emitScheduleProgressSync();
   return target;
 }
 
@@ -541,8 +542,74 @@ export function syncTechTheorySrsFromCardRating(tiState, cardId, grade, fallback
   return null;
 }
 
+function _mergeOrReplaceTechInterviewIncoming(incoming, opts) {
+  if (!incoming || typeof incoming !== 'object') return false;
+  const cur = loadTechInterviewState();
+  const prevSig = JSON.stringify(Object.assign({}, cur, { updatedAt: 0 }));
+  const next = opts && opts.replace ? sanitizeTechInterviewState(incoming) : _mergeTechInterviewBase(cur, incoming);
+  const nextSig = JSON.stringify(Object.assign({}, next, { updatedAt: 0 }));
+  if (!(opts && opts.replace) && prevSig === nextSig) return false;
+  saveTechInterviewState(next, true);
+  return true;
+}
+
+function _mergeTechInterviewBase(baseRaw, incRaw) {
+  const a = sanitizeTechInterviewState(baseRaw);
+  const b = sanitizeTechInterviewState(incRaw);
+  const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
+  const merged = Object.assign({}, bNewer ? b : a);
+  const maxRev = Math.max(a.theoryRev || 0, b.theoryRev || 0, TECH_INTERVIEW_THEORY_REV);
+  const useA = (a.theoryRev || 0) === maxRev;
+  const useB = (b.theoryRev || 0) === maxRev;
+  merged.theoryRev = maxRev;
+  ['completedStages', 'readNotes', 'readTheorySections'].forEach((field) => {
+    const out = {};
+    if (useA)
+      Object.keys(a[field] || {}).forEach((k) => {
+        if (a[field][k]) out[k] = true;
+      });
+    if (useB)
+      Object.keys(b[field] || {}).forEach((k) => {
+        if (b[field][k]) out[k] = true;
+      });
+    merged[field] = out;
+  });
+  merged.readSteps = {};
+  Object.keys(a.readSteps || {}).forEach((k) => {
+    if (a.readSteps[k] && (useA || !String(k).includes(':theory:'))) merged.readSteps[k] = true;
+  });
+  Object.keys(b.readSteps || {}).forEach((k) => {
+    if (b.readSteps[k] && (useB || !String(k).includes(':theory:'))) merged.readSteps[k] = true;
+  });
+  merged.xpAwardedTheory = Object.assign({}, a.xpAwardedTheory || {}, b.xpAwardedTheory || {});
+  merged.srs = {};
+  Object.keys(a.srs || {}).forEach((k) => {
+    if (useA || !String(k).startsWith('theory:')) merged.srs[k] = a.srs[k];
+  });
+  Object.keys(b.srs || {}).forEach((k) => {
+    if (useB || !String(k).startsWith('theory:')) merged.srs[k] = b.srs[k];
+  });
+  merged.knownCards = Object.assign({}, a.knownCards || {}, b.knownCards || {});
+  merged.cardRatings = Object.assign({}, a.cardRatings || {}, b.cardRatings || {});
+  merged.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0) || Date.now();
+  return sanitizeTechInterviewState(merged);
+}
+
+function _resetTechInterviewStore() {
+  try {
+    localStorage.removeItem(TECH_INTERVIEW_STORE_KEY);
+  } catch (_e) {
+    logRuntimeWarning('domain/tech_interview_srs', _e);
+  }
+  set_techInterviewState(getDefaultTechInterviewState());
+}
+
 export function initTechInterviewState() {
   return set_techInterviewState(loadTechInterviewState());
 }
 
-registerTechInterviewStateGetter(loadTechInterviewState);
+registerTechInterviewStateHooks({
+  getSnapshot: loadTechInterviewState,
+  mergeIncoming: _mergeOrReplaceTechInterviewIncoming,
+  reset: _resetTechInterviewStore,
+});

@@ -297,7 +297,7 @@ def collect_skill_bundles(
 
     notes_json = json.loads((aca.CONTENT_DIR / 'notes.json').read_text(encoding='utf-8'))
     cards_json = json.loads((aca.CONTENT_DIR / 'cards.json').read_text(encoding='utf-8'))
-    tasks_list = json.loads((aca.CONTENT_DIR / 'tasks.json').read_text(encoding='utf-8'))
+    tasks_list = aca.load_all_tasks(aca.CONTENT_DIR)
     tasks_by_id = {t['id']: t for t in tasks_list}
 
     target_tier = None if tier_filter == 'all' else int(tier_filter)

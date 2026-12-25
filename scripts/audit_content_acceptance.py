@@ -246,7 +246,7 @@ def check_note_quality(
         lang_norm = (lang or 'python').strip().lower()
         code_text = html_lib.unescape(code_raw)
         lines = code_text.splitlines()
-        has_doc = any('# >>>' in ln or '#' in ln for ln in lines)
+        has_doc = any('# >>>' in ln for ln in lines)
 
         for ln in lines:
             if len(ln) > MAX_CODE_LINE_LEN:
@@ -687,9 +687,13 @@ def main() -> int:
     )
     parser.add_argument(
         '--tier',
-        choices=['1', '2', '3', '4', '5', '6', 'hr', 'screening', 'algo', 'backend', 'infra', 'system_design', 'all'],
+        choices=[
+            '1', '2', '3', '4', '5', '6',
+            'start', 'junior', 'junior_plus', 'middle_bigtech',
+            'hr', 'screening', 'algo', 'backend', 'infra', 'system_design', 'all',
+        ],
         default='all',
-        help='Фильтр по эшелону подготовки (число 1..6, строковый id или all)',
+        help='Фильтр по эшелону подготовки (число 1..6, start/junior/junior_plus/middle_bigtech или all)',
     )
     parser.add_argument(
         '--strict',

@@ -68,6 +68,7 @@ SITE_LOCK_ALLOWLIST: frozenset[str] = frozenset({
     '/icon.svg',
     '/icon-dark.svg',
     '/icon-light.svg',
+    '/apple-touch-icon.png',
     '/manifest.json',
     '/sw.js',
 })

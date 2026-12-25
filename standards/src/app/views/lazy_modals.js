@@ -82,9 +82,13 @@ function lazyOpenHandoverModal(...args) {
   return ensureModalsSuite().then((mod) => (mod ? mod.openHandoverModal(...args) : undefined));
 }
 
-function lazyImportAndMergeBackupJsonString(...args) {
+async function lazyImportAndMergeBackupJsonString(...args) {
   if (_modalsMod) return _modalsMod.importAndMergeBackupJsonString(...args);
-  return ensureModalsSuite().then((mod) => (mod ? mod.importAndMergeBackupJsonString(...args) : false));
+  const mod = await ensureModalsSuite();
+  if (!mod || !mod.importAndMergeBackupJsonString) {
+    throw new Error('Не удалось загрузить модуль импорта бэкапа');
+  }
+  return mod.importAndMergeBackupJsonString(...args);
 }
 
 export {

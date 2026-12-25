@@ -33,10 +33,10 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY backend/ ./backend/
 COPY deploy/docker-entrypoint.sh ./deploy/docker-entrypoint.sh
-COPY academy.html manifest.json sw.js icon.svg icon-dark.svg icon-light.svg ./
+COPY academy.html manifest.json sw.js icon.svg icon-dark.svg icon-light.svg apple-touch-icon.png ./
 COPY data/content/tracks/ ./data/content/tracks/
 COPY data/content/chunks/ ./data/content/chunks/
-COPY data/content/tasks/ ./data/content/tasks/
+COPY data/content/tasks/*.json ./data/content/tasks/
 
 RUN sed -i 's/\r$//' /app/deploy/docker-entrypoint.sh \
     && chmod +x /app/deploy/docker-entrypoint.sh \
@@ -48,6 +48,6 @@ USER appuser
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request, sys; r = urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=3); sys.exit(0 if r.status == 200 else 1)"
+    CMD python -c "import os, urllib.request, sys; port = os.environ.get('PORT', '8080'); r = urllib.request.urlopen(f'http://127.0.0.1:{port}/readyz', timeout=3); sys.exit(0 if r.status == 200 else 1)"
 
 ENTRYPOINT ["/app/deploy/docker-entrypoint.sh"]

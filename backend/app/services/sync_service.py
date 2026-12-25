@@ -18,7 +18,12 @@ from backend.app.schemas.progress import (
     SyncRevisionItem,
     SyncRevisionListResponse,
 )
-from backend.app.services.sync_merge import merge_academy_states, sanitize_academy_state
+from backend.app.services.sync_merge import (
+    merge_academy_states,
+    merge_tech_interview_states,
+    sanitize_academy_state,
+    state_epoch,
+)
 
 logger = logging.getLogger('academy.sync')
 
@@ -65,9 +70,11 @@ def _merge_ide_drafts(base_map: Any, inc_map: Any) -> dict[str, Any]:
 def _parse_bundle(bundle_json: str) -> dict[str, Any]:
     parsed = json.loads(bundle_json)
     if not isinstance(parsed, dict):
-        return {'academyState': {}, 'ideStatus': {}, 'ideDrafts': {}}
+        return {'academyState': {}, 'ideStatus': {}, 'ideDrafts': {}, 'techInterviewState': {}}
     if isinstance(parsed.get('academyState'), dict):
         parsed['academyState'] = sanitize_academy_state(parsed['academyState'])
+    if not isinstance(parsed.get('techInterviewState'), dict):
+        parsed['techInterviewState'] = {}
     return parsed
 
 
@@ -131,19 +138,41 @@ class SyncService:
                 now_ms = stored_updated_at + 1
 
             stored_bundle = _parse_bundle(stored.bundle_json)
-            next_bundle: dict[str, Any] = {
-                'academyState': merge_academy_states(
-                    stored_bundle.get('academyState'),
-                    bundle.get('academyState'),
-                ),
-                'ideStatus': _merge_ide_status(stored_bundle.get('ideStatus'), bundle.get('ideStatus')),
-                'ideDrafts': _merge_ide_drafts(stored_bundle.get('ideDrafts'), bundle.get('ideDrafts')),
-            }
+            stored_epoch = state_epoch(stored_bundle.get('academyState'))
+            inc_epoch = state_epoch(bundle.get('academyState'))
+            if inc_epoch > stored_epoch:
+                next_bundle: dict[str, Any] = {
+                    'academyState': merge_academy_states({}, bundle.get('academyState')),
+                    'ideStatus': _merge_ide_status({}, bundle.get('ideStatus')),
+                    'ideDrafts': _merge_ide_drafts({}, bundle.get('ideDrafts')),
+                    'techInterviewState': merge_tech_interview_states({}, bundle.get('techInterviewState')),
+                }
+            elif stored_epoch > inc_epoch:
+                next_bundle = {
+                    'academyState': merge_academy_states({}, stored_bundle.get('academyState')),
+                    'ideStatus': _merge_ide_status({}, stored_bundle.get('ideStatus')),
+                    'ideDrafts': _merge_ide_drafts({}, stored_bundle.get('ideDrafts')),
+                    'techInterviewState': merge_tech_interview_states({}, stored_bundle.get('techInterviewState')),
+                }
+            else:
+                next_bundle = {
+                    'academyState': merge_academy_states(
+                        stored_bundle.get('academyState'),
+                        bundle.get('academyState'),
+                    ),
+                    'ideStatus': _merge_ide_status(stored_bundle.get('ideStatus'), bundle.get('ideStatus')),
+                    'ideDrafts': _merge_ide_drafts(stored_bundle.get('ideDrafts'), bundle.get('ideDrafts')),
+                    'techInterviewState': merge_tech_interview_states(
+                        stored_bundle.get('techInterviewState'),
+                        bundle.get('techInterviewState'),
+                    ),
+                }
         else:
             next_bundle = {
                 'academyState': merge_academy_states({}, bundle.get('academyState')),
                 'ideStatus': _merge_ide_status({}, bundle.get('ideStatus')),
                 'ideDrafts': _merge_ide_drafts({}, bundle.get('ideDrafts')),
+                'techInterviewState': merge_tech_interview_states({}, bundle.get('techInterviewState')),
             }
 
         bundle_json, payload_sha = _serialize_bundle(next_bundle)
@@ -199,13 +228,22 @@ class SyncService:
         if target is None:
             return None
 
-        bundle_dict = _parse_bundle(target.bundle_json)
-        bundle_json, payload_sha = _serialize_bundle(bundle_dict)
-
         stored = await self._repo.get_state()
         now_ms = int(time.time() * 1000)
         if stored is not None and now_ms <= stored.updated_at_ms:
             now_ms = stored.updated_at_ms + 1
+
+        prev_epoch = 0
+        if stored is not None:
+            prev_epoch = state_epoch(_parse_bundle(stored.bundle_json).get('academyState'))
+        restore_epoch = max(now_ms, prev_epoch + 1)
+
+        bundle_dict = _parse_bundle(target.bundle_json)
+        if not isinstance(bundle_dict.get('academyState'), dict):
+            bundle_dict['academyState'] = {}
+        bundle_dict['academyState']['restoreEpoch'] = restore_epoch
+        bundle_dict['academyState']['updatedAt'] = now_ms
+        bundle_json, payload_sha = _serialize_bundle(bundle_dict)
 
         device = f'restore:{actor}'[:128]
         await self._repo.upsert_state(

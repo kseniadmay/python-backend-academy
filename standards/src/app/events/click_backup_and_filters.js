@@ -269,27 +269,23 @@ export function handleLockedNoticeAndHandoverClick(e) {
 
   if (e.target.closest('[data-import-json]')) {
     const box = document.getElementById('handover-json-box');
-
     const stEl = document.getElementById('handover-import-status');
-
-    try {
-      importAndMergeBackupJsonString(box ? box.value : '');
-
-      const m = document.getElementById('handover-modal');
-
-      if (m) m.remove();
-
-      render();
-    } catch (err) {
-      if (stEl) {
-        stEl.style.color = '#ef4444';
-
-        stEl.textContent = 'Ошибка формата JSON: ' + String(err && err.message ? err.message : err);
-      } else {
-        alert('Ошибка формата JSON: ' + err);
+    const rawVal = box ? box.value : '';
+    void (async () => {
+      try {
+        await importAndMergeBackupJsonString(rawVal);
+        const m = document.getElementById('handover-modal');
+        if (m) m.remove();
+        render();
+      } catch (err) {
+        if (stEl) {
+          stEl.style.color = '#ef4444';
+          stEl.textContent = 'Ошибка формата JSON: ' + String(err && err.message ? err.message : err);
+        } else {
+          alert('Ошибка формата JSON: ' + err);
+        }
       }
-    }
-
+    })();
     return true;
   }
   return false;

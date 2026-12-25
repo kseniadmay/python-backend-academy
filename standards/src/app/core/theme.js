@@ -1,7 +1,19 @@
-import { currentRoute, requestRender } from './app_bus.js';
-import { ICONS, STORE_KEY } from './constants.js';
+import {
+  currentRoute,
+  emitScheduleProgressSync,
+  getTechInterviewStateSnapshot,
+  requestRender,
+  resetTechInterviewStateStore,
+} from './app_bus.js';
+import { ICONS, PROGRESS_SYNC_REVISION_KEY, STORE_KEY } from './constants.js';
 import { html, renderHtml } from './html.js';
-import { getIdeSolvedMap, saveState } from './persistence.js';
+import {
+  clearIndexedDBProgressAsync,
+  flushSaveState,
+  getIdeSolvedMap,
+  resetPersistenceCaches,
+  saveState,
+} from './persistence.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { safeParseJsonObj } from './state_merge.js';
@@ -50,10 +62,6 @@ export function applyThemeIcon() {
   const faviconEl = document.querySelector('link[rel="icon"]');
   if (faviconEl && faviconEl.getAttribute('href') !== iconHref) {
     faviconEl.setAttribute('href', iconHref);
-  }
-  const appleIconEl = document.querySelector('link[rel="apple-touch-icon"]');
-  if (appleIconEl && appleIconEl.getAttribute('href') !== iconHref) {
-    appleIconEl.setAttribute('href', iconHref);
   }
   const themeColorEl = document.querySelector('meta[name="theme-color"]:not([media])');
   if (themeColorEl) {
@@ -120,12 +128,15 @@ export function bindDesktopProgressResetButton() {
       )
     ) {
       runtimeCache.isResettingProgress = true;
+      const prevEpoch = Math.max(Number(state.resetEpoch) || 0, Number(state.restoreEpoch) || 0);
+      const nextResetEpoch = Math.max(Date.now(), prevEpoch + 1);
       try {
         const preResetSnap = {
           savedAt: Date.now(),
           academyState: state,
           ideStatus: getIdeSolvedMap(),
           ideDrafts: safeParseJsonObj ? safeParseJsonObj(localStorage.getItem('practice-ide-drafts')) || {} : {},
+          techInterviewState: getTechInterviewStateSnapshot(),
         };
         localStorage.setItem('academy_state_pre_reset_backup', JSON.stringify(preResetSnap));
         [
@@ -136,6 +147,7 @@ export function bindDesktopProgressResetButton() {
           'practice-ide-status',
           'practice-ide-status-backup',
           'practice-ide-drafts',
+          PROGRESS_SYNC_REVISION_KEY,
         ].forEach(function (k) {
           try {
             localStorage.removeItem(k);
@@ -144,14 +156,30 @@ export function bindDesktopProgressResetButton() {
           }
         });
         window.name = '';
+        resetPersistenceCaches();
+        resetTechInterviewStateStore();
+        clearIndexedDBProgressAsync();
+        runtimeCache.noteSrsStatsMemo = null;
+        runtimeCache.srsStatsMemo = null;
+        runtimeCache.srsDailyMemo = null;
+        runtimeCache.stateCanonSigMemo = null;
       } catch (e) {
         logRuntimeWarning('core/theme', e);
       }
       set_state(
-        ensureExtendedState({ streak: 0, lastVisit: null, mastered: [], theme: state.theme, completedLessons: [] })
+        ensureExtendedState({
+          streak: 0,
+          lastVisit: null,
+          mastered: [],
+          theme: state.theme,
+          completedLessons: [],
+          resetEpoch: nextResetEpoch,
+        })
       );
       bumpStreak();
+      flushSaveState(true);
       runtimeCache.isResettingProgress = false;
+      emitScheduleProgressSync();
       requestRender();
     }
   });
