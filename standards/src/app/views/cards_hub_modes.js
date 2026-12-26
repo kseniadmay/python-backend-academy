@@ -173,7 +173,7 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
         ${buildSrsDailyProgressBarHTML()}${flowTabsHTML}
         <div class="cards-hub-header s-chm-14">
           <div>
-            <span class="sr-only">Интервальное повторение RemNote · 287 колод · 6 135 карточек</span>
+            <span class="sr-only">Интервальное повторение карточек</span>
             <h1 class="s-chm-13">🎉 Колода изучена!</h1>
             <div class="s-chm-12">Тема: <span class="s-chm-11">${cleanCurDeckTitle}</span></div>
           </div>

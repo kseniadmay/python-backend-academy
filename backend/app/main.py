@@ -82,15 +82,17 @@ def create_app(
 
     register_exception_handlers(application)
 
+    # LIFO: последний add_middleware становится самым внешним слоем (CORSMiddleware отвечает и на OPTIONS/401)
+    origins = settings.allowed_origins_list
+    application.add_middleware(GZipMiddleware, minimum_size=1024)
+    application.add_middleware(AcademySecurityMiddleware)
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.allowed_origins_list,
-        allow_credentials=False,
+        allow_origins=origins,
+        allow_credentials='*' not in origins,
         allow_methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         allow_headers=['Authorization', 'Content-Type', 'X-Request-ID'],
     )
-    application.add_middleware(GZipMiddleware, minimum_size=1024)
-    application.add_middleware(AcademySecurityMiddleware)
 
     @application.api_route('/robots.txt', methods=['GET', 'HEAD'], include_in_schema=False)
     async def robots_txt() -> PlainTextResponse:

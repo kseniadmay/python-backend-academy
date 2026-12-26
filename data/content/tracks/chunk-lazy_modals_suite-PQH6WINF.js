@@ -1,7 +1,7 @@
-import{l as Bt,n as Lt}from"./chunk-chunk-HZ4K6NYB.js";import{f as _t}from"./chunk-chunk-6NK4ISA3.js";import{$ as W,$b as j,$d as At,A as y,Ac as xt,B as V,Cd as Mt,Da as b,Ed as Et,Fa as k,G as $,Ga as E,Gd as Pt,Hd as Ct,I as x,Id as It,Ka as K,Kb as B,La as G,Le as U,Me as Ot,Pa as P,Rb as L,Sa as C,Sc as J,Vb as _,Wb as H,We as Dt,Xc as wt,Yb as ot,Zb as it,a as m,ab as Z,bb as tt,bc as ct,c as X,ca as w,cb as et,cc as N,da as z,db as I,ea as M,f as h,fa as i,fb as A,ga as Y,gb as T,gc as q,ha as S,ib as f,jb as st,lb as at,lc as dt,le as Tt,mc as rt,nc as lt,oc as ut,pc as pt,qc as gt,r as d,rc as bt,re as Rt,s as v,sc as mt,t as p,tc as ft,uc as ht,va as g,vb as R,vc as vt,wb as nt,wc as yt,xc as St,yb as O,yc as kt,z as F,zb as D,zc as $t}from"./chunk-chunk-FFUE3QV6.js";function Nt(t){let s=[],o=Array.isArray(j)?j:[],n=Array.isArray(H)?H:[];return t?(o.forEach(e=>{let a=String(e.id||"").toLowerCase();if((e.title||"").toLowerCase().includes(t)||(e.desc||"").toLowerCase().includes(t)||a===t||("урок "+a).includes(t)){let c=N(e.id),r=c?c.routePrefix:"/python",l=e.skills&&e.skills.find(u=>q(u.id)<80)||e.skills&&e.skills[0];s.push({href:l?`#${r}/skill/${l.id}`:`#/lesson/${e.id}`,title:L(e.id,e.title),summary:e.desc||"Урок курса с интерактивной теорией и практикой",badge:"Урок "+e.id})}}),n.forEach(e=>{if((e.title||"").toLowerCase().includes(t)||(e.practiceDesc||"").toLowerCase().includes(t)||String(e.id||"").toLowerCase().includes(t)){let a=ct(e.id),c=e.routePrefix||a&&a.routePrefix||"/python";s.push({href:`#${c}/skill/${e.id}`,title:e.title,summary:e.practiceDesc||"Тема интервального повторения и практики в IDE",badge:"Тема "+e.id})}}),s.length<5&&Array.isArray(x)&&x.forEach(e=>{((e.title||"").toLowerCase().includes(t)||(e.summary||"").toLowerCase().includes(t))&&s.push({href:"#/topic/"+encodeURIComponent(e.id),title:e.title,summary:e.summary||"",badge:"Раздел"})}),s.slice(0,10)):(o.slice(0,6).forEach(e=>{let a=N(e.id),c=a?a.routePrefix:"/python",r=e.skills&&e.skills.find(l=>q(l.id)<80)||e.skills&&e.skills[0];s.push({href:r?`#${c}/skill/${r.id}`:`#/lesson/${e.id}`,title:L(e.id,e.title),summary:e.desc||"Урок курса с интерактивной теорией и практикой",badge:"Урок "+e.id})}),s.slice(0,10))}function qt(){let t=document.getElementById("sidebar-search-modal");if(t)return t;t=document.createElement("div"),t.id="sidebar-search-modal",t.className="search-modal-backdrop",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label","Быстрый поиск по курсу"),p(t,d`<div class="search-modal-card"><div class="search-modal-input-row">
+import{l as Lt,n as _t}from"./chunk-chunk-Q4Y3RN6R.js";import{f as Ht}from"./chunk-chunk-SLZKEX5W.js";import{$ as z,$b as j,$d as Tt,A as y,Ac as wt,B as W,Cd as Et,Da as b,Ed as Pt,Fa as k,G as $,Ga as E,Gd as It,Hd as Ct,I as x,Id as At,Ka as G,Kb as B,La as Z,Le as U,Me as Dt,Pa as P,Rb as L,Sa as I,Sc as J,Vb as _,Wb as H,We as Bt,Xc as Mt,Yb as it,Zb as ct,a as m,ab as tt,bb as et,bc as dt,c as F,ca as w,cb as st,cc as N,da as Y,db as C,ea as M,f as h,fa as i,fb as A,ga as K,gb as T,gc as q,ha as S,ib as f,jb as at,lb as nt,lc as rt,le as Rt,mc as lt,nc as ut,oc as pt,pc as gt,qc as bt,r as d,rc as mt,re as Ot,s as v,sc as ft,t as p,tc as ht,uc as vt,va as g,vb as R,vc as yt,wb as ot,wc as St,xc as kt,yb as O,yc as $t,z as V,zb as D,zc as xt}from"./chunk-chunk-I4DWIDWT.js";function qt(e){let s=[],o=Array.isArray(j)?j:[],a=[],n=new Set;return o.forEach(t=>{Array.isArray(t&&t.skills)&&t.skills.forEach(c=>{c&&c.id&&!n.has(c.id)&&(n.add(c.id),a.push(c))})}),Array.isArray(H)&&H.forEach(t=>{t&&t.id&&!n.has(t.id)&&(n.add(t.id),a.push(t))}),e?(o.forEach(t=>{let c=String(t.id||"").toLowerCase();if((t.title||"").toLowerCase().includes(e)||(t.desc||"").toLowerCase().includes(e)||c===e||("урок "+c).includes(e)){let r=N(t.id),u=r?r.routePrefix:"/python",l=t.skills&&t.skills.find(X=>q(X.id)<80)||t.skills&&t.skills[0];s.push({href:l?`#${u}/skill/${l.id}`:`#/lesson/${t.id}`,title:L(t.id,t.title),summary:t.desc||"Урок курса с интерактивной теорией и практикой",badge:"Урок "+t.id})}}),a.forEach(t=>{if((t.title||"").toLowerCase().includes(e)||(t.practiceDesc||"").toLowerCase().includes(e)||String(t.id||"").toLowerCase().includes(e)){let c=dt(t.id),r=t.routePrefix||c&&c.routePrefix||"/python";s.push({href:`#${r}/skill/${t.id}`,title:t.title,summary:t.practiceDesc||"Тема интервального повторения и практики в IDE",badge:"Тема "+t.id})}}),s.length<5&&Array.isArray(x)&&x.forEach(t=>{((t.title||"").toLowerCase().includes(e)||(t.summary||"").toLowerCase().includes(e))&&s.push({href:"#/topic/"+encodeURIComponent(t.id),title:t.title,summary:t.summary||"",badge:"Раздел"})}),s.slice(0,10)):(o.slice(0,6).forEach(t=>{let c=N(t.id),r=c?c.routePrefix:"/python",u=t.skills&&t.skills.find(l=>q(l.id)<80)||t.skills&&t.skills[0];s.push({href:u?`#${r}/skill/${u.id}`:`#/lesson/${t.id}`,title:L(t.id,t.title),summary:t.desc||"Урок курса с интерактивной теорией и практикой",badge:"Урок "+t.id})}),s.slice(0,10))}function Jt(){let e=document.getElementById("sidebar-search-modal");if(e)return e;e=document.createElement("div"),e.id="sidebar-search-modal",e.className="search-modal-backdrop",e.setAttribute("role","dialog"),e.setAttribute("aria-modal","true"),e.setAttribute("aria-label","Быстрый поиск по курсу"),p(e,d`<div class="search-modal-card"><div class="search-modal-input-row">
         <svg class="icon s-qsh-11" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" class="search-modal-input" id="sidebar-search-input" placeholder="Поиск тем, навыков и модулей..." autocomplete="off" />
         <span class="search-kbd s-qsh-10" id="sidebar-search-esc-btn">ESC</span>
-      </div><div class="search-modal-results" id="sidebar-search-results"></div></div>`),document.body.appendChild(t),t.addEventListener("click",e=>{let a=e.target;(a===t||a&&a.closest?.("#sidebar-search-esc-btn"))&&Q()});let s=t.querySelector("#sidebar-search-input"),o=t.querySelector("#sidebar-search-results"),n=e=>{if(!o)return;let a=(e||"").trim().toLowerCase(),c=Nt(a);if(c.length===0){p(o,d`<div class="u-p-18 u-muted u-fs-85 u-tc">Ничего не найдено по запросу «${a}»</div>`);return}p(o,v(c.map((r,l)=>d`<a href="${r.href}" class="search-result-item" data-search-idx="${l}"><div class="s-qsh-9"><strong class="s-qsh-8">${r.title||""}</strong><span class="s-qsh-7">${r.summary||""}</span></div><span class="s-qsh-6">${r.badge}</span></a>`))),o.querySelectorAll(".search-result-item").forEach(r=>{r.addEventListener("click",()=>Q())})};return s&&s.addEventListener("input",()=>n(s.value)),t}function Jt(){let t=qt();t.classList.add("is-open");let s=t.querySelector("#sidebar-search-input");s&&(s.value="",s.dispatchEvent(new Event("input")),setTimeout(function(){s.focus()},50))}function Q(){let t=document.getElementById("sidebar-search-modal");t&&t.classList.remove("is-open")}function Ut(){let t=f(),s=st(t);return`# Контекст для продолжения работы в новом чате — Academy Python Backend
+      </div><div class="search-modal-results" id="sidebar-search-results"></div></div>`),document.body.appendChild(e),e.addEventListener("click",n=>{let t=n.target;(t===e||t&&t.closest?.("#sidebar-search-esc-btn"))&&Q()});let s=e.querySelector("#sidebar-search-input"),o=e.querySelector("#sidebar-search-results"),a=n=>{if(!o)return;let t=(n||"").trim().toLowerCase(),c=qt(t);if(c.length===0){p(o,d`<div class="u-p-18 u-muted u-fs-85 u-tc">Ничего не найдено по запросу «${t}»</div>`);return}p(o,v(c.map((r,u)=>d`<a href="${r.href}" class="search-result-item" data-search-idx="${u}"><div class="s-qsh-9"><strong class="s-qsh-8">${r.title||""}</strong><span class="s-qsh-7">${r.summary||""}</span></div><span class="s-qsh-6">${r.badge}</span></a>`))),o.querySelectorAll(".search-result-item").forEach(r=>{r.addEventListener("click",()=>Q())})};return s&&s.addEventListener("input",()=>a(s.value)),e}function Ut(){let e=Jt();e.classList.add("is-open");let s=e.querySelector("#sidebar-search-input");s&&(s.value="",s.dispatchEvent(new Event("input")),setTimeout(function(){s.focus()},50))}function Q(){let e=document.getElementById("sidebar-search-modal");e&&e.classList.remove("is-open")}function Qt(){let e=f(),s=at(e);return`# Контекст для продолжения работы в новом чате — Academy Python Backend
 
 ## 1. Ключевые файлы и структура проекта
 
@@ -67,38 +67,38 @@ import{l as Bt,n as Lt}from"./chunk-chunk-HZ4K6NYB.js";import{f as _t}from"./chu
 
 - **Пробелов диагностики в очереди**: ${(i.diagnosticGaps||[]).length}
 
-${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: ${n.isInDevelopment?"В разработке":`${n.curMp} / ${n.maxMp} MP (${n.pct}%)`}`}).join(`
+${Mt().map(o=>{let a=J(o.id);return`- **Эшелон ${a.tier} (${a.title})**: ${a.isInDevelopment?"В разработке":`${a.curMp} / ${a.maxMp} MP (${a.pct}%)`}`}).join(`
 `)}
 
-- **Очки мастерства Карьера и HR**: ${dt()} / ${rt()} MP
+- **Очки мастерства Карьера и HR**: ${rt()} / ${lt()} MP
 
-- **Очки мастерства Python**: ${lt()} / ${ut()} MP
+- **Очки мастерства Python**: ${ut()} / ${pt()} MP
 
-- **Очки мастерства Web**: ${pt()} / ${gt()} MP
+- **Очки мастерства Web**: ${gt()} / ${bt()} MP
 
-- **Очки мастерства Backend**: ${bt()} / ${mt()} MP
+- **Очки мастерства Backend**: ${mt()} / ${ft()} MP
 
-- **Очки мастерства Алгоритмы**: ${ft()} / ${ht()} MP
+- **Очки мастерства Алгоритмы**: ${ht()} / ${vt()} MP
 
-- **Очки мастерства Базы данных**: ${vt()} / ${yt()} MP
+- **Очки мастерства Базы данных**: ${yt()} / ${St()} MP
 
-- **Очки мастерства Архитектура**: ${St()} / ${kt()} MP
+- **Очки мастерства Архитектура**: ${kt()} / ${$t()} MP
 
-- **Очки мастерства Инфраструктура**: ${$t()} / ${xt()} MP
+- **Очки мастерства Инфраструктура**: ${xt()} / ${wt()} MP
 
 - **Пройдено Боссов модулей**: ${(i.passedBosses||[]).length} / 7 · **Раундов собеседования**: ${i.mockCompletedCount||0}
 
 - **Всего XP**: ${i.xp} XP · **Стрик**: ${i.streak} дн.
 
-- **Пройдено уроков дерева**: ${i.completedLessons.length} / ${Object.keys(W).length}
+- **Пройдено уроков дерева**: ${i.completedLessons.length} / ${Object.keys(z).length}
 
-- **Изучено конспектов теории**: ${i.readNotes.length} / ${Object.keys(ot).length}
+- **Изучено конспектов теории**: ${i.readNotes.length} / ${Object.keys(it).length}
 
-- **Пройдено колод карточек**: ${i.reviewedDecks.length} / ${Object.keys(it).length}
+- **Пройдено колод карточек**: ${i.reviewedDecks.length} / ${Object.keys(ct).length}
 
 - **Решено задач IDE**: ${s} / 401
 
-`}function Qt(t){let s=JSON.parse(t);if(!s||typeof s!="object"||Array.isArray(s))throw new Error("JSON должен быть объектом с данными прогресса");let o=s&&s.academyState&&typeof s.academyState=="object"?s.academyState:s;if(o&&typeof o=="object"&&(Y(Z(i,o)),z(i),at(i)),s&&s.ideStatus&&typeof s.ideStatus=="object"){let n=f(),e=tt(n,s.ideStatus),a=JSON.stringify(e);localStorage.setItem("practice-ide-status",a);try{localStorage.setItem("practice-ide-status-backup",a)}catch(c){m("views/settings_and_search",c)}A(i,e),T(i,e)}if(s&&s.ideDrafts&&typeof s.ideDrafts=="object"){let n=I(localStorage.getItem(y))||{},e=et(n,s.ideDrafts);try{localStorage.setItem(y,JSON.stringify(e))}catch(a){m("views/settings_and_search",a)}A(i,f(),e),T(i,f(),e)}if(s&&s.techInterviewState&&typeof s.techInterviewState=="object"){let n=U(),e=Dt(n,s.techInterviewState);K!==void 0&&G(e),Ot(e)}}function Xt(){let t=document.getElementById("handover-modal");t&&t.remove(),_t(),It(),Et(),Pt(),At(),Ct();let s=Ut(),o={schemaVersion:F,exportedAt:new Date().toISOString(),academyState:i,ideStatus:f(),ideDrafts:I(localStorage.getItem(y))||{},techInterviewState:U()},n=JSON.stringify(o),e=!1;try{e=!!localStorage.getItem(V)}catch(c){m("views/settings_and_search",c)}let a=document.createElement("div");a.id="handover-modal",a.className="modal-backdrop",a.setAttribute("role","dialog"),a.setAttribute("aria-modal","true"),a.setAttribute("aria-label","Контекст и резервная копия прогресса"),p(a,d`
+`}function Xt(e){let s=JSON.parse(e);if(!s||typeof s!="object"||Array.isArray(s))throw new Error("JSON должен быть объектом с данными прогресса");let o=s&&s.academyState&&typeof s.academyState=="object"?s.academyState:s;if(o&&typeof o=="object"&&(K(tt(i,o)),Y(i),nt(i)),s&&s.ideStatus&&typeof s.ideStatus=="object"){let a=f(),n=et(a,s.ideStatus),t=JSON.stringify(n);localStorage.setItem("practice-ide-status",t);try{localStorage.setItem("practice-ide-status-backup",t)}catch(c){m("views/settings_and_search",c)}A(i,n),T(i,n)}if(s&&s.ideDrafts&&typeof s.ideDrafts=="object"){let a=C(localStorage.getItem(y))||{},n=st(a,s.ideDrafts);try{localStorage.setItem(y,JSON.stringify(n))}catch(t){m("views/settings_and_search",t)}A(i,f(),n),T(i,f(),n)}if(s&&s.techInterviewState&&typeof s.techInterviewState=="object"){let a=U(),n=Bt(a,s.techInterviewState);G!==void 0&&Z(n),Dt(n)}}function Ft(){let e=document.getElementById("handover-modal");e&&e.remove(),Ht(),At(),Pt(),It(),Tt(),Ct();let s=Qt(),o={schemaVersion:V,exportedAt:new Date().toISOString(),academyState:i,ideStatus:f(),ideDrafts:C(localStorage.getItem(y))||{},techInterviewState:U()},a=JSON.stringify(o),n=!1;try{n=!!localStorage.getItem(W)}catch(c){m("views/settings_and_search",c)}let t=document.createElement("div");t.id="handover-modal",t.className="modal-backdrop",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label","Контекст и резервная копия прогресса"),p(t,d`
 
     <div class="modal-card">
 
@@ -122,7 +122,7 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
 
       <h3 class="u-mb-6">Экспорт / Импорт прогресса (JSON · безопасное слияние без потери данных)</h3>
 
-      <textarea id="handover-json-box" class="code-editor s-qsh-3">${n}</textarea>
+      <textarea id="handover-json-box" class="code-editor s-qsh-3">${a}</textarea>
 
       <div id="handover-import-status" class="meta s-qsh-2"></div>
 
@@ -136,24 +136,24 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
 
         <input type="file" id="handover-file-input" accept=".json,application/json" class="u-hidden">
 
-        ${e?d`<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>`:""}
+        ${n?d`<button class="btn btn-ghost" data-restore-pre-reset>🛟 Восстановить до последнего сброса</button>`:""}
 
       </div>
 
-    </div>`),document.body.appendChild(a)}function Ft(t,s){t=t||"1.1",s=s||"python";let o=_[s]?_[s]:{routePrefix:"/python"},n="#"+(o.routePrefix?o.routePrefix.replace(/^#/,""):"python")+"/unittest/"+t;b&&(b.unitId=t,b.trackKey=s,b.started=!1,b.idx=0,b.selected=null),location.hash===n?h():location.hash=n}function Ht(){let t=X(),s="";return t.indexOf("/skill/")!==-1&&g?s=` | skill=${g.sid} tab=${g.tab} note=${g.kId||""} step=${(g.stepIdx||0)+1} chunk=${(g.chunkIdx||0)+1} deck=${g.fId||""} card=${(g.cardIdx||0)+1} task=${g.taskId||""}`:t==="/cards"&&k?s=` | deck=${k.deckId||""} card=${(k.cardIdx||0)+1}`:t==="/practice"&&E?s=` | task=${E.taskId||""}`:(t==="/diagnostic"||t==="/topic/diag")&&S&&(s=` | diagStage=${S.stage} qIdx=${(S.idx||0)+1}`),`#${t}${s}`}function Vt(){M(),Array.isArray(i.bugReports)||(i.bugReports=[]);let t=document.getElementById("bug-report-modal");t&&t.remove();let s=Ht(),o=i.bugReports.length===0?d`<p class="meta">Пока нет сохранённых заметок об ошибках.</p>`:v(i.bugReports.slice().reverse().map((a,c)=>d`<div class="panel s-cfg-48">
+    </div>`),document.body.appendChild(t)}function Vt(e,s){e=e||"1.1",s=s||"python";let o=_[s]?_[s]:{routePrefix:"/python"},a="#"+(o.routePrefix?o.routePrefix.replace(/^#/,""):"python")+"/unittest/"+e;b&&(b.unitId=e,b.trackKey=s,b.started=!1,b.idx=0,b.selected=null),location.hash===a?h():location.hash=a}function jt(){let e=F(),s="";return e.indexOf("/skill/")!==-1&&g?s=` | skill=${g.sid} tab=${g.tab} note=${g.kId||""} step=${(g.stepIdx||0)+1} chunk=${(g.chunkIdx||0)+1} deck=${g.fId||""} card=${(g.cardIdx||0)+1} task=${g.taskId||""}`:e==="/cards"&&k?s=` | deck=${k.deckId||""} card=${(k.cardIdx||0)+1}`:e==="/practice"&&E?s=` | task=${E.taskId||""}`:(e==="/diagnostic"||e==="/topic/diag")&&S&&(s=` | diagStage=${S.stage} qIdx=${(S.idx||0)+1}`),`#${e}${s}`}function Wt(){M(),Array.isArray(i.bugReports)||(i.bugReports=[]);let e=document.getElementById("bug-report-modal");e&&e.remove();let s=jt(),o=i.bugReports.length===0?d`<p class="meta">Пока нет сохранённых заметок об ошибках.</p>`:v(i.bugReports.slice().reverse().map((t,c)=>d`<div class="panel s-cfg-48">
 
           <div class="meta s-cfg-47">
 
-            <span><b>${a.context||""}</b></span>
+            <span><b>${t.context||""}</b></span>
 
-            <span>${a.createdAt||""}</span>
+            <span>${t.createdAt||""}</span>
 
           </div>
 
-          <div class="s-cfg-46">${a.text||""}</div>
+          <div class="s-cfg-46">${t.text||""}</div>
 
-        </div>`)),n=i.bugReports.map((a,c)=>`${c+1}. [${a.context}] (${a.createdAt}): ${a.text}`).join(`
-`),e=document.createElement("div");e.id="bug-report-modal",e.className="modal-backdrop",e.setAttribute("role","dialog"),e.setAttribute("aria-modal","true"),e.setAttribute("aria-label","Журнал замечаний и багов"),p(e,d`
+        </div>`)),a=i.bugReports.map((t,c)=>`${c+1}. [${t.context}] (${t.createdAt}): ${t.text}`).join(`
+`),n=document.createElement("div");n.id="bug-report-modal",n.className="modal-backdrop",n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),n.setAttribute("aria-label","Журнал замечаний и багов"),p(n,d`
 
     <div class="modal-card">
 
@@ -179,11 +179,11 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
 
       </div>
 
-      <textarea id="bug-reports-export-box" class="sr-only" readonly>${n}</textarea>
+      <textarea id="bug-reports-export-box" class="sr-only" readonly>${a}</textarea>
 
       <div class="s-cfg-43">${o}</div>
 
-    </div>`),document.body.appendChild(e)}function Wt(t,s,o){return d`
+    </div>`),document.body.appendChild(n)}function zt(e,s,o){return d`
     <div class="settings-section"><div class="settings-section-title">🧭 Разделы платформы</div><div class="s-cfg-42"><a href="#/" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">🏠 Дашборд</a>
         <a href="#/path" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">🗺️ Путь</a>
         <a href="#/map" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">📚 Карта модулей</a>
@@ -193,23 +193,23 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
         <a href="#/docs" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">📖 Справочник</a>
         <a href="#/sandbox" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">🧪 Песочница</a>
       </div></div>
-    <div class="settings-section"><div class="settings-section-title">🎓 Режим экрана «Путь»</div><p class="meta s-cfg-41">Выберите предпочтительный стиль отображения программы обучения:</p><div class="settings-mode-grid"><button type="button" class="settings-mode-card ${t?"active":""}" data-set-path-mode="game">
+    <div class="settings-section"><div class="settings-section-title">🎓 Режим экрана «Путь»</div><p class="meta s-cfg-41">Выберите предпочтительный стиль отображения программы обучения:</p><div class="settings-mode-grid"><button type="button" class="settings-mode-card ${e?"active":""}" data-set-path-mode="game">
           <div class="settings-mode-card-header"><span class="settings-mode-icon">🎮</span><span class="settings-mode-name">Игровой режим</span>
-            ${t?d`<span class="settings-mode-badge">Активен</span>`:""}</div><div class="settings-mode-desc">Извилистая игровой путь с анимированными узлами и карточками юнитов.</div></button>
+            ${e?d`<span class="settings-mode-badge">Активен</span>`:""}</div><div class="settings-mode-desc">Извилистая игровой путь с анимированными узлами и карточками юнитов.</div></button>
         <button type="button" class="settings-mode-card ${s?"active":""}" data-set-path-mode="pro">
           <div class="settings-mode-card-header"><span class="settings-mode-icon">💼</span><span class="settings-mode-name">Профессиональный</span>
             ${s?d`<span class="settings-mode-badge">Активен</span>`:""}</div><div class="settings-mode-desc">Структурированный список уроков по главам с верхней Hero-карточкой фокуса и бейджами «Теория + Практика».</div></button>
-      </div><div class="path-node-style-picker" role="group" aria-label="Форма узлов игрового Пути"><div class="path-node-style-label">Форма узлов</div><button type="button" class="path-node-style-btn ${o==="paw"?"active":""} s-cfg-40" data-set-path-node- aria-pressed="${o==="paw"}">🐾 Лапки</button><button type="button" class="path-node-style-btn ${o==="button"?"active":""} s-cfg-39" data-set-path-node- aria-pressed="${o==="button"}">◉ Кнопки</button></div>
-    </div>`}function zt(){let t=(i.srsSprintFinishMode||"zen")==="zen";return d`
-    <div class="settings-section u-mt-20"><div class="settings-section-title">🎨 Интерфейс и звук</div><div class="u-flex u-gap-12 u-wrap u-mt-8"><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-theme-toggle">🌓 Тема: ${document.documentElement.getAttribute("data-theme")==="light"?"Пергамент (Светлая)":"Обсидиан (Тёмная)"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-lang-toggle">🌐 Язык: ${i.lang==="en"?"English (EN)":"Русский (RU)"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-sound-toggle">${i.soundEnabled?"🔊 Звук: Включён":"🔇 Звук: Выключен"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled&&window.isAcademySnowEnabled()?"❄️ Снег: Включён":"❄️ Снег: Выключен"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-action="toggle-srs-finish-mode" title="Переключить режим завершения спринта (Дзен-пауза для глаз)">${t?"🧘 Дзен-пауза: Вкл":"🧘 Дзен-пауза: Выкл"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-170" id="settings-hotkeys-toggle" data-toggle-hotkey-hints title="Отображать подсказки горячих клавиш на карточках">${i.showHotkeyHints?"⌨️ Подсказки клавиш: Вкл":"⌨️ Подсказки клавиш: Выкл"}</button></div>
+      </div><div class="path-node-style-picker" role="group" aria-label="Форма узлов игрового Пути"><div class="path-node-style-label">Форма узлов</div><button type="button" class="path-node-style-btn ${o==="paw"?"active":""} s-cfg-40" data-set-path-node-style="paw" aria-pressed="${o==="paw"}">🐾 Лапки</button><button type="button" class="path-node-style-btn ${o==="button"?"active":""} s-cfg-39" data-set-path-node-style="button" aria-pressed="${o==="button"}">◉ Кнопки</button></div>
+    </div>`}function Yt(){let e=(i.srsSprintFinishMode||"zen")==="zen";return d`
+    <div class="settings-section u-mt-20"><div class="settings-section-title">🎨 Интерфейс и звук</div><div class="u-flex u-gap-12 u-wrap u-mt-8"><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-theme-toggle">🌓 Тема: ${document.documentElement.getAttribute("data-theme")==="light"?"Пергамент (Светлая)":"Обсидиан (Тёмная)"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-sound-toggle">${i.soundEnabled?"🔊 Звук: Включён":"🔇 Звук: Выключен"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled&&window.isAcademySnowEnabled()?"❄️ Снег: Включён":"❄️ Снег: Выключен"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-170" id="settings-hotkeys-toggle" data-toggle-hotkey-hints title="Отображать подсказки горячих клавиш на карточках">${i.showHotkeyHints?"⌨️ Подсказки клавиш: Вкл":"⌨️ Подсказки клавиш: Выкл"}</button></div>
       <p class="meta s-cfg-38">Подсказки горячих клавиш (<kbd>Пробел</kbd>, <kbd>Esc</kbd>, <kbd>1</kbd>–<kbd>4</kbd>) на кнопках карточек. Сами клавиши активны всегда.</p></div>
     <div class="settings-section u-mt-20"><div class="settings-section-title">🃏 Интервальное повторение (SRS)</div><div class="sidebar-srs-settings s-cfg-37"><div>
           <div class="u-row-title"><span>🧘</span> <span>Дзен-пауза при завершении спринта</span></div><div class="u-row-sub">Передышка и осмысление после повторения карточек</div></div>
-        <button type="button" class="btn btn-ghost c-toggle-chip${t?" c-toggle-chip--emerald":""}" data-action="toggle-srs-finish-mode">${t?"ВКЛ":"ВЫКЛ"}</button></div>
+        <button type="button" class="btn btn-ghost c-toggle-chip${e?" c-toggle-chip--emerald":""}" data-action="toggle-srs-finish-mode">${e?"ВКЛ":"ВЫКЛ"}</button></div>
       <div class="sidebar-srs-settings s-cfg-36"><div>
           <div class="u-row-title"><span>⚡</span> <span>Режим «Интенсив» (до скрининга)</span></div><div class="u-row-sub">«Не знаю» возвращает карточку через 2–3 шага, короткие интервалы (0/1/1–2/2–3 дн)</div></div>
         <button type="button" class="btn btn-ghost c-toggle-chip${i.srsIntensiveMode?" c-toggle-chip--amber":""}" data-action="toggle-srs-intensive-mode">${i.srsIntensiveMode?"ВКЛ":"ВЫКЛ"}</button></div>
-    </div>`}function Yt(t){let s=[{h:0,label:"00:00 (Полночь)"},{h:2,label:"02:00"},{h:4,label:"04:00 (Anki)"},{h:5,label:"05:00"},{h:6,label:"06:00 (Утро)"}],o=`${String(t).padStart(2,"0")}:00`;return d`
+    </div>`}function Kt(e){let s=[{h:0,label:"00:00 (Полночь)"},{h:2,label:"02:00"},{h:4,label:"04:00 (Anki)"},{h:5,label:"05:00"},{h:6,label:"06:00 (Утро)"}],o=`${String(e).padStart(2,"0")}:00`;return d`
     <div class="settings-section u-mt-20"><div class="settings-section-title u-row-between">
         <span class="s-cfg-35"><span>🌙</span> <span>Окончание суток (смена учебного дня)</span></span>
         <span class="settings-cutoff-badge s-cfg-34" id="settings-cutoff-badge">${o}</span>
@@ -217,41 +217,41 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
         Час смены суток для ударного режима (стрика), суточного опыта и очереди повторений. Занятия до этого часа засчитываются в зачёт предыдущего дня — это защищает стрик от сгорания при ночной учёбе.
       </p><div class="settings-cutoff-controller s-cfg-32"><div class="s-cfg-31">
           <div class="s-cfg-30"><button type="button" class="btn btn-ghost u-btn-square-38" data-action="adjust-cutoff" data-delta="-1" title="Уменьшить на 1 час">−</button><div class="s-cfg-29"><span id="settings-cutoff-display" class="s-cfg-28">${o}</span>
-              <span id="settings-cutoff-desc" class="s-cfg-27">${$(t)}</span>
+              <span id="settings-cutoff-desc" class="s-cfg-27">${$(e)}</span>
             </div></div>
           <button type="button" class="btn btn-ghost u-btn-square-38" data-action="adjust-cutoff" data-delta="1" title="Увеличить на 1 час">+</button></div>
         <div class="u-row u-gap-10"><span class="u-mono-xs u-muted u-shrink-0">00:00</span>
-          <input type="range" id="settings-cutoff-slider" min="0" max="23" step="1" value="${t}" class="s-cfg-26">
+          <input type="range" id="settings-cutoff-slider" min="0" max="23" step="1" value="${e}" class="s-cfg-26">
           <span class="u-mono-xs u-muted u-shrink-0">23:00</span>
-        </div><div class="s-cfg-25" role="group" aria-label="Быстрый выбор времени смены суток">${s.map(n=>d`<button type="button" class="btn btn-ghost cutoff-preset-chip c-cutoff-chip ${t===n.h?"active":""}" data-set-cutoff="${n.h}">${n.label}</button>`)}</div><div id="settings-cutoff-status-info" class="s-cfg-24"><span class="u-muted">🗓 Учебный день: <strong class="u-ink">${D()}</strong></span>
-          <span class="u-emerald u-fw-700">⏳ До смены дня: ${O(t)}</span>
+        </div><div class="s-cfg-25" role="group" aria-label="Быстрый выбор времени смены суток">${s.map(a=>d`<button type="button" class="btn btn-ghost cutoff-preset-chip c-cutoff-chip ${e===a.h?"active":""}" data-set-cutoff="${a.h}">${a.label}</button>`)}</div><div id="settings-cutoff-status-info" class="s-cfg-24"><span class="u-muted">🗓 Учебный день: <strong class="u-ink">${D()}</strong></span>
+          <span class="u-emerald u-fw-700">⏳ До смены дня: ${O(e)}</span>
         </div></div>
-    </div>`}function Kt(){let t=Tt(),s=[{val:0,label:"Без лимита"},{val:3,label:"3 задачи"},{val:5,label:"5 задач"},{val:10,label:"10 задач"}],o=!!globalThis.location&&(location.protocol==="http:"||location.protocol==="https:"),n=!!(w.authStatus&&w.authStatus.authenticated);return d`
+    </div>`}function Gt(){let e=Rt(),s=[{val:0,label:"Без лимита"},{val:3,label:"3 задачи"},{val:5,label:"5 задач"},{val:10,label:"10 задач"}],o=!!globalThis.location&&(location.protocol==="http:"||location.protocol==="https:"),a=!!(w.authStatus&&w.authStatus.authenticated);return d`
     <div class="settings-section u-mt-20"><div class="settings-section-title">🧪 Рубежные тесты</div><div class="u-flex u-gap-12 u-wrap u-mt-8"><button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-explain>${i.utShowExplanations?"📝 Разбор после ответа: Вкл":"📝 Разбор после ответа: Выкл"}</button><button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-skipmodal>${i.utSkipStartModal?"⏭️ Открывать тест без модалки: Вкл":"⏭️ Открывать тест без модалки: Выкл"}</button></div>
       <p class="meta s-cfg-23">Стартовая модалка — окно «Готовы начать тест?» перед рубежным тестом. Дублирует тихую ссылку под её кнопками.</p></div>
-    <div class="settings-section s-cfg-22"><div class="settings-section-title">⏱️ Дневной лимит практического SRS</div><p class="meta s-cfg-21">Ограничивает количество остывших задач на повторение в день в разделе «Интервалка → Практика».</p><div class="settings-limit-grid" role="group" aria-label="Дневной лимит практического SRS">${s.map(e=>d`<button type="button" class="settings-limit-btn ${t===e.val?"active":""}" data-set-practice-limit="${e.val}">${e.label}</button>`)}</div></div>
+    <div class="settings-section s-cfg-22"><div class="settings-section-title">⏱️ Дневной лимит практического SRS</div><p class="meta s-cfg-21">Ограничивает количество остывших задач на повторение в день в разделе «Интервалка → Практика».</p><div class="settings-limit-grid" role="group" aria-label="Дневной лимит практического SRS">${s.map(n=>d`<button type="button" class="settings-limit-btn ${e===n.val?"active":""}" data-set-practice-limit="${n.val}">${n.label}</button>`)}</div></div>
     <div class="settings-section u-divider-top"><div class="settings-section-title u-row-between">
         <span>💾 Управление данными и сохранение</span>
         <span id="settings-save-feedback" class="s-cfg-20">✓ Прогресс сохранён</span>
       </div><p class="meta s-cfg-19">Мгновенная фиксация прогресса в памяти браузера и скачивание резервной копии .json:</p><div class="s-cfg-18"><button type="button" class="btn btn-primary c-quick-save-btn" id="btn-settings-quick-save" data-action="quick-save-backup"><span>💾</span> <span>Сохраниться</span></button><button type="button" class="btn btn-ghost u-btn-icon-md" id="btn-settings-quick-upload" data-action="quick-upload-backup"><span>📂</span> <span>Загрузить бэкап</span></button><button type="button" class="btn btn-ghost u-btn-icon-md" data-open-handover><span>🔄</span> <span>Перенос контекста</span></button><button type="button" class="btn btn-ghost u-btn-icon-md" data-open-bug-modal><span>🐞</span> <span>Журнал замечаний</span></button><input type="file" id="settings-file-input" accept=".json,application/json" class="u-hidden">
       </div></div>
-    ${o?d`<div class="settings-section s-cfg-17" id="settings-auth-section"><div class="settings-section-title">🔐 Сессия</div><p class="meta u-caption-sm">${n?"Завершить текущую сессию доступа на этом устройстве.":"Войти для доступа к личному профилю и синхронизации."}</p><div class="s-cfg-16"><button type="button" class="btn btn-ghost s-cfg-15" id="settings-auth-toggle" data-auth-action="toggle">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="auth-btn-label">${n?"Выйти из сессии":"Войти"}</span>
+    ${o?d`<div class="settings-section s-cfg-17" id="settings-auth-section"><div class="settings-section-title">🔐 Сессия</div><p class="meta u-caption-sm">${a?"Завершить текущую сессию доступа на этом устройстве.":"Войти для доступа к личному профилю и синхронизации."}</p><div class="s-cfg-16"><button type="button" class="btn btn-ghost s-cfg-15" id="settings-auth-toggle" data-auth-action="toggle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="auth-btn-label">${a?"Выйти из сессии":"Войти"}</span>
           </button></div>
       </div>`:""}<div class="settings-section s-cfg-14"><div class="settings-section-title s-cfg-13"><span>🚨 Опасная зона</span></div><p class="meta u-caption-sm">Сброс обнулит пройденные микро-шаги, карточки и решения. Резервная копия будет сохранена автоматически.</p><div class="s-cfg-12"><button type="button" class="btn btn-ghost s-cfg-11" id="settings-reset-srs-queue-btn">🔄 Обнулить очередь SRS (сохранить историю)</button><button type="button" class="btn btn-ghost s-cfg-10" id="settings-reset-btn">⚠️ Сбросить прогресс</button></div>
-    </div>`}function Gt(){try{Lt(!0)}catch(l){m("views/settings_and_search",l)}M(),C(!0);let t=document.getElementById("settings-modal");t&&t.remove();let s=i.pathViewMode!=="pro",o=i.pathViewMode==="pro",n=i.pathNodeStyle==="button"?"button":"paw",e=R(),a=document.createElement("div");a.id="settings-modal",a.className="modal-backdrop",a.setAttribute("role","dialog"),a.setAttribute("aria-modal","true"),p(a,d`<div class="modal-card settings-modal-card"><div class="s-cfg-9">
+    </div>`}function Zt(){try{_t(!0)}catch(u){m("views/settings_and_search",u)}M(),I(!0);let e=document.getElementById("settings-modal");e&&e.remove();let s=i.pathViewMode!=="pro",o=i.pathViewMode==="pro",a=i.pathNodeStyle==="button"?"button":"paw",n=R(),t=document.createElement("div");t.id="settings-modal",t.className="modal-backdrop",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),p(t,d`<div class="modal-card settings-modal-card"><div class="s-cfg-9">
         <h2 class="s-cfg-8"><span>⚙️</span> Настройки платформы</h2><button class="btn btn-ghost u-pad-sm" data-close-settings-modal aria-label="Закрыть">✕ Закрыть</button></div>
-      ${Wt(s,o,n)}
-      ${zt()}
-      ${Yt(e)}
-      ${Kt()}</div>`),document.body.appendChild(a);let c=a.querySelector("#settings-reset-srs-queue-btn");c&&c.addEventListener("click",()=>{Rt(),B("click")});let r=a.querySelector("#settings-cutoff-slider");r&&(r.addEventListener("input",l=>{let u=parseInt(l.target&&l.target.value||"",10);isNaN(u)||(nt(u),jt(u,!1))}),r.addEventListener("change",l=>{let u=parseInt(l.target&&l.target.value||"",10);isNaN(u)||(Bt("✓ Окончание суток: "+String(u).padStart(2,"0")+":00"),B("click"))}))}function jt(t,s){let o=Math.max(0,Math.min(23,Math.floor(Number(t)||0))),n=String(o).padStart(2,"0")+":00",e=document.getElementById("settings-cutoff-badge");e&&(e.textContent=n);let a=document.getElementById("settings-cutoff-display");a&&(a.textContent=n);let c=document.getElementById("settings-cutoff-desc");c&&(c.textContent=$(o));let r=document.getElementById("settings-cutoff-slider");r&&s!==!1&&(r.value=String(o)),document.querySelectorAll("[data-set-cutoff]").forEach(u=>{parseInt(u.getAttribute("data-set-cutoff")||"",10)===o?(u.classList.add("active"),u.style.borderColor="#f59e0b",u.style.color="#f59e0b"):(u.classList.remove("active"),u.style.borderColor="",u.style.color="")});let l=document.getElementById("settings-cutoff-status-info");l&&p(l,d`
+      ${zt(s,o,a)}
+      ${Yt()}
+      ${Kt(n)}
+      ${Gt()}</div>`),document.body.appendChild(t);let c=t.querySelector("#settings-reset-srs-queue-btn");c&&c.addEventListener("click",()=>{Ot(),B("click")});let r=t.querySelector("#settings-cutoff-slider");r&&(r.addEventListener("input",u=>{let l=parseInt(u.target&&u.target.value||"",10);isNaN(l)||(ot(l),Nt(l,!1))}),r.addEventListener("change",u=>{let l=parseInt(u.target&&u.target.value||"",10);isNaN(l)||(Lt("✓ Окончание суток: "+String(l).padStart(2,"0")+":00"),B("click"))}))}function Nt(e,s){let o=Math.max(0,Math.min(23,Math.floor(Number(e)||0))),a=String(o).padStart(2,"0")+":00",n=document.getElementById("settings-cutoff-badge");n&&(n.textContent=a);let t=document.getElementById("settings-cutoff-display");t&&(t.textContent=a);let c=document.getElementById("settings-cutoff-desc");c&&(c.textContent=$(o));let r=document.getElementById("settings-cutoff-slider");r&&s!==!1&&(r.value=String(o)),document.querySelectorAll("[data-set-cutoff]").forEach(l=>{parseInt(l.getAttribute("data-set-cutoff")||"",10)===o?(l.classList.add("active"),l.style.borderColor="#f59e0b",l.style.color="#f59e0b"):(l.classList.remove("active"),l.style.borderColor="",l.style.color="")});let u=document.getElementById("settings-cutoff-status-info");u&&p(u,d`
       <span class="u-muted">
         🗓 Учебный день: <strong class="u-ink">${D()}</strong>
       </span>
       <span class="u-emerald u-fw-700">
         ⏳ До смены дня: ${O(o)}
       </span>
-    `),h()}function Zt(){C(!1);let t=document.getElementById("settings-modal");t&&t.remove(),h()}function te(){let t=document.getElementById("streak-modal");t&&t.remove();let s=i.streak||0,o=s%10===1&&s%100!==11?"день":s%10>=2&&s%10<=4&&(s%100<10||s%100>=20)?"дня":"дней",n=document.createElement("div");n.id="streak-modal",n.className="modal-backdrop",n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),p(n,d`
+    `),h()}function te(){I(!1);let e=document.getElementById("settings-modal");e&&e.remove(),h()}function ee(){let e=document.getElementById("streak-modal");e&&e.remove();let s=i.streak||0,o=s%10===1&&s%100!==11?"день":s%10>=2&&s%10<=4&&(s%100<10||s%100>=20)?"дня":"дней",a=document.createElement("div");a.id="streak-modal",a.className="modal-backdrop",a.setAttribute("role","dialog"),a.setAttribute("aria-modal","true"),p(a,d`
 
     <div class="modal-card streak-modal-card c-streak-modal">
 
@@ -267,7 +267,7 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
 
       <div class="s-cfg-4">
 
-        ⚡ Опыт за сутки: ${Mt()} XP (Цель: ${i.dailyGoal||50} XP)
+        ⚡ Опыт за сутки: ${Et()} XP (Цель: ${i.dailyGoal||50} XP)
 
       </div>
 
@@ -285,4 +285,4 @@ ${wt().map(o=>{let n=J(o.id);return`- **Эшелон ${n.tier} (${n.title})**: $
 
     </div>
 
-  `),document.body.appendChild(n);let e=n.querySelector("[data-close-streak-modal]"),a=()=>{n.remove()};e&&(e.onclick=a),n.onclick=c=>{c.target===n&&a()}}export{Q as closeQuickSearchModal,Zt as closeSettingsModal,Ht as getCurrentBugContextString,Qt as importAndMergeBackupJsonString,Vt as openBugReportModal,Xt as openHandoverModal,Jt as openQuickSearchModal,Gt as openSettingsModal,te as openStreakModal,Ft as renderQuizModal,jt as updateCutoffInSettingsModal};
+  `),document.body.appendChild(a);let n=a.querySelector("[data-close-streak-modal]"),t=()=>{a.remove()};n&&(n.onclick=t),a.onclick=c=>{c.target===a&&t()}}export{Q as closeQuickSearchModal,te as closeSettingsModal,jt as getCurrentBugContextString,Xt as importAndMergeBackupJsonString,Wt as openBugReportModal,Ft as openHandoverModal,Ut as openQuickSearchModal,Zt as openSettingsModal,ee as openStreakModal,Vt as renderQuizModal,Nt as updateCutoffInSettingsModal};

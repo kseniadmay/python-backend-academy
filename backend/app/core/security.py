@@ -8,6 +8,7 @@ import sys
 import time
 from urllib.parse import urlsplit
 
+import anyio
 from fastapi import Header, HTTPException, Request, Response, status
 
 from backend.app.core.config import settings
@@ -114,6 +115,17 @@ def verify_admin_credentials(username: str, password: str) -> bool:
     return user_ok and pass_ok
 
 
+async def verify_admin_credentials_async(username: str, password: str) -> bool:
+    """Неблокирующая проверка логина и scrypt-хэша пароля в worker-потоке."""
+    expected_user = settings.ADMIN_USERNAME
+    expected_hash = settings.ADMIN_PASSWORD_HASH
+    if not expected_user or not expected_hash:
+        return False
+    user_ok = hmac.compare_digest(username.encode('utf-8'), expected_user.encode('utf-8'))
+    pass_ok = await anyio.to_thread.run_sync(verify_password_hash, password, expected_hash)
+    return user_ok and pass_ok
+
+
 def _sign_payload(payload_b64: str) -> str:
     secret = settings.SESSION_SECRET.encode('utf-8')
     digest = hmac.new(secret, payload_b64.encode('ascii'), hashlib.sha256).digest()
@@ -121,10 +133,14 @@ def _sign_payload(payload_b64: str) -> str:
 
 
 def create_session_token(username: str, ttl_days: int | None = None) -> str:
-    """Создаёт подписанный HMAC-SHA256 токен сессии с временем жизни."""
+    """Создаёт подписанный HMAC-SHA256 токен сессии с временем жизни и версией отзыва."""
     days = ttl_days if ttl_days is not None else settings.SESSION_TTL_DAYS
     exp = int(time.time()) + max(1, days) * 86400
-    payload = json.dumps({'u': username, 'exp': exp}, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+    payload = json.dumps(
+        {'u': username, 'exp': exp, 'v': settings.SESSION_VERSION},
+        separators=(',', ':'),
+        ensure_ascii=False,
+    ).encode('utf-8')
     payload_b64 = _b64url_encode(payload)
     sig_b64 = _sign_payload(payload_b64)
     return f'{payload_b64}.{sig_b64}'
@@ -165,6 +181,9 @@ def verify_session_token(token: str | None) -> str | None:
         settings.ADMIN_USERNAME.encode('utf-8'),
     ):
         return None
+    token_ver = str(payload.get('v', '1'))
+    if not hmac.compare_digest(token_ver.encode('utf-8'), str(settings.SESSION_VERSION).encode('utf-8')):
+        return None
     return username
 
 
@@ -195,12 +214,15 @@ def is_csrf_origin_allowed(request: Request) -> bool:
         return False
 
     origin_hdr = request.headers.get('origin', '').strip()
+    if origin_hdr.lower() == 'null':
+        return False
     referer_hdr = request.headers.get('referer', '').strip()
     candidate = _extract_origin(origin_hdr) if origin_hdr else (_extract_origin(referer_hdr) if referer_hdr else None)
     if candidate is None:
         return True
 
-    scheme = 'https' if is_https_request(request) else request.url.scheme.lower()
+    is_https = is_https_request(request)
+    scheme = 'https' if is_https else request.url.scheme.lower()
     host = request.headers.get('host', '').strip().lower()
     if settings.TRUST_PROXY_HEADERS:
         fwd_host = request.headers.get('x-forwarded-host', '').split(',')[0].strip().lower()
@@ -210,8 +232,8 @@ def is_csrf_origin_allowed(request: Request) -> bool:
     allowed: set[str] = {o.lower().rstrip('/') for o in settings.allowed_origins_list}
     if host:
         allowed.add(f'{scheme}://{host}')
-        allowed.add(f'http://{host}')
-        allowed.add(f'https://{host}')
+        if not is_https:
+            allowed.add(f'http://{host}')
     return candidate.rstrip('/') in allowed
 
 

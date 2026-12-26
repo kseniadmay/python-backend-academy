@@ -74,15 +74,15 @@ export function performFullProgressSave(options) {
   return true;
 }
 
-export let _wnCacheRaw = '';
+let _wnCacheRaw = '';
 
 /** @type {Record<string, any> | null} */
-export let _wnCacheVal = null;
+let _wnCacheVal = null;
 
 /** @type {{ r1: string | null, r2: string | null, wn: string | null, ct: string | null, out: Record<string, string> | null }} */
-export let _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
+let _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
 
-export function readWindowNameBackup() {
+function readWindowNameBackup() {
   try {
     const wn = String(window.name || '');
     if (wn.indexOf(WIN_NAME_PREFIX) !== 0) {

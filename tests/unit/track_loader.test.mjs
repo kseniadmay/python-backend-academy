@@ -16,7 +16,7 @@ const {
   resolveRequiredTracksForRoute,
   TRACK_OBJECTS_BY_ID,
 } = await import('../../standards/src/app/domain/track_loader.js');
-const { ALL_NOTES_COMBINED } = await import('../../standards/src/app/domain/tracks.js');
+const { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } = await import('../../standards/src/app/domain/tracks.js');
 const { BRYTHON_PRELUDE, isLazyChunkHydrated } = await import('../../standards/src/data/chunks_bridge.js');
 
 describe('domain/track_loader.js — дедупликация промисов, кэширование и ошибки сети', () => {
@@ -60,6 +60,32 @@ describe('domain/track_loader.js — дедупликация промисов, 
     assert.deepEqual(resolveRequiredChunksForRoute('/python/boss'), ['boss_tasks']);
     assert.deepEqual(resolveRequiredChunksForRoute('/diagnostic'), ['curriculum']);
     assert.deepEqual(resolveRequiredChunksForRoute('/'), []);
+  });
+
+  it('resolveRequiredTracksForRoute догружает трек-владелец межтрековой колоды навыка', () => {
+    const prevCatalog = globalThis.__TRACKS_CATALOG__;
+    const prevSkill = PY_SKILLS_BY_ID['7.5.3'];
+    try {
+      globalThis.__TRACKS_CATALOG__ = {
+        tracks: {
+          backend: { deckMeta: { 'Ф-097': { id: 'Ф-097', cardCount: 47 } }, noteMeta: {}, units: [] },
+          infra: { deckMeta: { 'Ф-214': { id: 'Ф-214', cardCount: 20 } }, noteMeta: {}, units: [] },
+        },
+      };
+      PY_SKILLS_BY_ID['7.5.3'] = {
+        id: '7.5.3',
+        unitId: '7.5',
+        trackKey: 'infra',
+        kIds: [],
+        fIds: ['Ф-214', 'Ф-097'],
+      };
+      assert.deepEqual(resolveRequiredTracksForRoute('/infra/skill/7.5.3'), ['infra', 'backend']);
+      assert.deepEqual(resolveRequiredTracksForRoute('/skill/7.5.3'), ['infra', 'backend']);
+    } finally {
+      globalThis.__TRACKS_CATALOG__ = prevCatalog;
+      if (prevSkill === undefined) delete PY_SKILLS_BY_ID['7.5.3'];
+      else PY_SKILLS_BY_ID['7.5.3'] = prevSkill;
+    }
   });
 
   it('ensureTrackLoaded дедуплицирует параллельные запросы и кэширует загруженный трек', async () => {

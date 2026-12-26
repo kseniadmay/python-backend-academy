@@ -31,22 +31,22 @@ import { set_state, state } from './store.js';
 export { canonicalProgressSignature, runSilentUiRerender };
 
 /** @type {ReturnType<typeof setTimeout> | null} */
-export let progressSyncTimer = null;
+let progressSyncTimer = null;
 
 /** @type {ReturnType<typeof setInterval> | null} */
-export let progressSyncIntervalId = null;
+let progressSyncIntervalId = null;
 
-export let progressSyncInFlight = false;
+let progressSyncInFlight = false;
 
-export let progressSyncDirty = false;
+let progressSyncDirty = false;
 
-export let progressSyncLastSignature = '';
+let progressSyncLastSignature = '';
 
-export let progressSyncPromptOpen = false;
+let progressSyncPromptOpen = false;
 
-export let progressSyncAuthPrompted = false;
+let progressSyncAuthPrompted = false;
 
-export function progressSyncClientId() {
+function progressSyncClientId() {
   try {
     let id = localStorage.getItem(PROGRESS_SYNC_DEVICE_KEY);
 
@@ -65,7 +65,7 @@ export function progressSyncClientId() {
   }
 }
 
-export function progressSyncBundle() {
+function progressSyncBundle() {
   flushSaveState(false);
 
   return {
@@ -190,7 +190,7 @@ export function applyProgressSyncUiUpdate() {
   }
 }
 
-export function progressSyncMergeBundle(bundle) {
+function progressSyncMergeBundle(bundle) {
   if (!bundle || typeof bundle !== 'object') return false;
 
   let changed = false;
@@ -255,7 +255,7 @@ export function progressSyncMergeBundle(bundle) {
   return changed;
 }
 
-export function progressSyncSaveRevision(revision) {
+function progressSyncSaveRevision(revision) {
   try {
     localStorage.setItem(PROGRESS_SYNC_REVISION_KEY, String(Number(revision) || 0));
   } catch (e) {

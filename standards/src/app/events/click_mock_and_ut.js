@@ -458,25 +458,25 @@ export function handleUnitTestNavButtonsClick(e) {
 
     const isCourse = unitTestState.unitId === 'course';
 
-    let qLen = 0;
-
-    let questions = [];
+    let baseQuestions = [];
 
     if (isCourse) {
       Object.values(tr.data.unitTests).forEach((ut) => {
-        questions = questions.concat(ut.questions.slice(0, 2));
+        baseQuestions = baseQuestions.concat(ut.questions.slice(0, 2));
       });
-
-      qLen = questions.length;
     } else {
-      questions = (
+      baseQuestions = (
         ALL_UNIT_TESTS_COMBINED[unitTestState.unitId] ||
         tr.data.unitTests[unitTestState.unitId] ||
         PY_MASTERY.unitTests['1.1']
       ).questions;
-
-      qLen = questions.length;
     }
+
+    const questions =
+      unitTestState.isDeltaRetest && Array.isArray(unitTestState.retryIndices) && unitTestState.retryIndices.length > 0
+        ? unitTestState.retryIndices.map((idx) => baseQuestions[idx]).filter(Boolean)
+        : baseQuestions;
+    const qLen = questions.length;
 
     if (unitTestState.idx + 1 < qLen) {
       unitTestState.idx++;
@@ -516,6 +516,46 @@ export function handleUnitTestNavButtonsClick(e) {
     return true;
   }
 
+  const utDelta = e.target.closest('[data-ut-delta-retry]');
+  if (utDelta && unitTestState) {
+    const curUt = unitTestState;
+    const uid = utDelta.getAttribute('data-ut-delta-retry');
+    const tr = getTrackForUnit(uid, curUt.trackKey);
+    const isCourse = uid === 'course';
+    let baseQuestions = [];
+    if (isCourse) {
+      Object.values(tr.data.unitTests).forEach((ut) => {
+        baseQuestions = baseQuestions.concat(ut.questions.slice(0, 2));
+      });
+    } else {
+      baseQuestions = (ALL_UNIT_TESTS_COMBINED[uid] || tr.data.unitTests[uid] || PY_MASTERY.unitTests['1.1']).questions;
+    }
+    const prevPool =
+      curUt.isDeltaRetest && Array.isArray(curUt.retryIndices) ? curUt.retryIndices : baseQuestions.map((_, i) => i);
+    const nextRetryIndices = [];
+    prevPool.forEach((origIdx, pos) => {
+      const q = baseQuestions[origIdx];
+      if (q && curUt.answers[pos] !== q.correct) nextRetryIndices.push(origIdx);
+    });
+    const tKey = curUt.trackKey || 'python';
+    set_unitTestState({
+      stateKey: tKey + ':' + uid,
+      unitId: uid,
+      trackKey: tKey,
+      idx: 0,
+      answers: [],
+      pending: null,
+      started: true,
+      revealed: false,
+      finished: false,
+      isDeltaRetest: nextRetryIndices.length > 0,
+      retryIndices: nextRetryIndices,
+    });
+    saveUnitTestDraftState();
+    render();
+    return true;
+  }
+
   const utRest = e.target.closest('[data-ut-restart]');
   if (utRest) {
     const uid = utRest.getAttribute('data-ut-restart');
@@ -532,6 +572,8 @@ export function handleUnitTestNavButtonsClick(e) {
       started: true,
       revealed: false,
       finished: false,
+      isDeltaRetest: false,
+      retryIndices: [],
     });
 
     saveUnitTestDraftState();

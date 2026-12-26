@@ -23,7 +23,7 @@ import { invalidateInterviewSyncIndex } from './tech_interview_sync.js';
 import { ensureChunksLoaded, isChunkLoaded } from './track_loader.js';
 
 /** @type {Promise<Record<string, any> | null> | null} */
-export let _authProfileFetchPromise = null;
+let _authProfileFetchPromise = null;
 
 function mergeProfileArrayById(arr, map) {
   if (!Array.isArray(arr) || !map || typeof map !== 'object') return;
@@ -70,7 +70,7 @@ function applyPrivateTechInterviewProfile(techProfile) {
   if (techProfile.theoryRev) reconcileTechTheoryRevision(techInterviewState, techProfile.theoryRev, true);
 }
 
-export function applyPrivateProfile(profile) {
+function applyPrivateProfile(profile) {
   if (!profile || typeof profile !== 'object') return;
   runtimeCache.privateProfileData = profile;
   const baseHrNoteMeta = {};
@@ -151,7 +151,7 @@ export function applyPrivateProfile(profile) {
   }
 }
 
-export function updateAuthButtonsUI() {
+function updateAuthButtonsUI() {
   const isHttp = Boolean(globalThis.location) && (location.protocol === 'http:' || location.protocol === 'https:');
   const isAuth = !!(runtimeCache.authStatus && runtimeCache.authStatus.authenticated);
   const label = isAuth ? 'Выйти из сессии' : 'Войти';

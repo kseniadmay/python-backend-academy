@@ -46,16 +46,22 @@ def run_audit():
     total_cards = sum(len(d.get('cards', [])) for d in cards_data.values())
     print(f"✓ Загружено: {len(notes_data)} конспектов, {len(cards_data)} колод, {total_cards} карточек")
 
-    # 1. Извлечение CANONICAL_NOTE_DECKS_MAP (из standards.html или app.bundle.js)
+    # 1. Извлечение CANONICAL_NOTE_DECKS_MAP (из canonical_maps.js, standards.html или app.bundle.js)
     tracks_dir = os.path.join(_ROOT, 'data', 'content', 'tracks')
+    canonical_maps_src = os.path.join(_ROOT, 'standards', 'src', 'data', 'canonical_maps.js')
     bundle_path = os.path.join(tracks_dir, 'app.bundle.js')
-    code_source = standards_html
-    if not re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=', code_source) and os.path.isfile(bundle_path):
+    code_source = ''
+    if os.path.isfile(canonical_maps_src):
+        with open(canonical_maps_src, encoding='utf-8') as nf:
+            code_source = nf.read()
+    if not re.search(r'(?:export\s+)?(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=', code_source):
+        code_source = standards_html
+    if not re.search(r'(?:export\s+)?(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=', code_source) and os.path.isfile(bundle_path):
         with open(bundle_path, encoding='utf-8') as bf:
             code_source = bf.read()
-    m_map = re.search(r'(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{.*?\});', code_source, re.DOTALL)
+    m_map = re.search(r'(?:export\s+)?(?:const|var)\s+CANONICAL_NOTE_DECKS_MAP\s*=\s*(\{.*?\});', code_source, re.DOTALL)
     if not m_map:
-        raise ValueError("CANONICAL_NOTE_DECKS_MAP не найден в standards.html / app.bundle.js!")
+        raise ValueError("CANONICAL_NOTE_DECKS_MAP не найден в canonical_maps.js / standards.html / app.bundle.js!")
 
     canonical_map = {}
     for match in re.finditer(r"['\"]([КKФF\d\-]+)['\"]:\s*\[(.*?)\]", m_map.group(1), re.DOTALL):

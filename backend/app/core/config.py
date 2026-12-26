@@ -104,6 +104,7 @@ class Settings(BaseSettings):
     ADMIN_USERNAME: str = ''
     ADMIN_PASSWORD_HASH: str = ''
     SESSION_SECRET: str = ''
+    SESSION_VERSION: str = '1'
     SESSION_TTL_DAYS: int = 30
     PRIVATE_PROFILE_PATH: str = 'data/private/personal_profile.json'
 

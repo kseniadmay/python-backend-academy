@@ -49,17 +49,3 @@ export const runtimeCache = {
   bootRevealFallback: null,
   audioCtx: null,
 };
-
-/**
- * Сбрасывает вычисляемые мемо-кэши при мутации прогресса.
- */
-export function invalidateProgressMemos() {
-  runtimeCache.stateRevision = (runtimeCache.stateRevision || 0) + 1;
-  runtimeCache.noteSrsStatsMemo = null;
-  runtimeCache.srsDailyMemo = null;
-  runtimeCache.srsStatsMemo = null;
-  runtimeCache.thermoCooldownMemo = null;
-  runtimeCache.dueCardsQueueMemo = null;
-  runtimeCache.heroDataMemo = null;
-  runtimeCache.khanMasteryMemo = null;
-}

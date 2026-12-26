@@ -334,7 +334,7 @@ export function playSound(kind, opt) {
   else if (kind === 'rate') SoundFx.playRate(opt);
 }
 
-export function syncPomoDisplays() {
+function syncPomoDisplays() {
   const formatted = formatPomo(pomoState.secondsLeft);
   ['pomo-time-display', 'topbar-pomo-time', 'sidebar-pomo-time'].forEach((id) => {
     const el = document.getElementById(id);

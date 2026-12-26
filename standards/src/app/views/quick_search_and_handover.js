@@ -53,7 +53,26 @@ import { syncActiveEditorDrafts } from './cards_hub_modes.js';
 function collectQuickSearchMatches(q) {
   const matches = [];
   const allUnits = Array.isArray(ALL_UNITS_COMBINED) ? ALL_UNITS_COMBINED : [];
-  const allSkills = Array.isArray(ALL_PY_SKILLS) ? ALL_PY_SKILLS : [];
+  const allSkills = [];
+  const seenSkillIds = new Set();
+  allUnits.forEach((u) => {
+    if (Array.isArray(u && u.skills)) {
+      u.skills.forEach((sk) => {
+        if (sk && sk.id && !seenSkillIds.has(sk.id)) {
+          seenSkillIds.add(sk.id);
+          allSkills.push(sk);
+        }
+      });
+    }
+  });
+  if (Array.isArray(ALL_PY_SKILLS)) {
+    ALL_PY_SKILLS.forEach((sk) => {
+      if (sk && sk.id && !seenSkillIds.has(sk.id)) {
+        seenSkillIds.add(sk.id);
+        allSkills.push(sk);
+      }
+    });
+  }
 
   if (!q) {
     allUnits.slice(0, 6).forEach((u) => {

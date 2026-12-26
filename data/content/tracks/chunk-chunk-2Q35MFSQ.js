@@ -1,4 +1,4 @@
-import{Bf as ht,E as A,Ee as st,Fe as R,Ge as V,Ja as z,Ka as L,L as N,Le as q,N as U,Ne as ut,Oe as pt,Qe as bt,Sb as S,Ue as et,Ye as at,ff as F,gf as nt,m as i,tf as J,v as tt,we as dt,xe as E}from"./chunk-chunk-FFUE3QV6.js";function Rt(t){return`
+import{Bf as ht,E as A,Ee as st,Fe as R,Ge as V,Ja as z,Ka as L,L as N,Le as q,N as U,Ne as ut,Oe as pt,Qe as bt,Sb as S,Ue as et,Ye as at,ff as F,gf as nt,m as i,tf as J,v as tt,we as dt,xe as E}from"./chunk-chunk-I4DWIDWT.js";function Rt(t){return`
     <div class="srs-rating-grid card-rating-grid hr-rating-grid s-tiv-12" id="ti-theory-review-dock"><button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn u-plat-12" data-ti-theory-review="again" data-ti-theory-key="${i(t)}">
         <span class="srs-btn-title">Не помню</span>
       </button><button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn u-plat-12" data-ti-theory-review="done" data-ti-theory-key="${i(t)}">

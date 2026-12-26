@@ -12,8 +12,8 @@ if str(_SCRIPTS_DIR) not in sys.path:
 if str(_ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR))
 
+import audit_content_acceptance as aca  # noqa: E402
 from extract_remnote_data import (  # noqa: E402
-    TASKS_381,
     f_files_map,
     k_files_map,
     parse_f_deck,
@@ -31,27 +31,9 @@ def export_canonical_content() -> None:
 
     logger.info('Начало экспорта и нормализации контента в %s', content_dir)
 
-    # 1. Экспорт 401 задачи
-    logger.info('Обработка 401 задачи тренажера...')
-    tasks_list = []
-    for t in TASKS_381:
-        tasks_list.append({
-            'id': t['id'],
-            'title': t.get('title', ''),
-            'level': t.get('level', 1),
-            'tier': t.get('tier', '🥚 Уровень 1'),
-            'topic': t.get('topic', '🐍 Python Core'),
-            'desc': t.get('desc', ''),
-            'initialCode': t.get('initialCode', ''),
-            'solution': t.get('solution', ''),
-            'hint': t.get('hint', ''),
-            'tests': t.get('tests', '')
-        })
-
-    tasks_file = content_dir / 'tasks.json'
-    with open(tasks_file, 'w', encoding='utf-8') as f:
-        json.dump(tasks_list, f, ensure_ascii=False, indent=2)
-    logger.info('✓ Сохранено %d задач в %s', len(tasks_list), tasks_file.name)
+    # 1. Задачи живут в модульных SSOT-чанках data/content/tasks/*.json
+    tasks_list = aca.load_all_tasks(content_dir)
+    logger.info('✓ Проверено %d задач в SSOT-чанках data/content/tasks/', len(tasks_list))
 
     # 2. Экспорт 238 конспектов (К-*)
     logger.info('Парсинг и квантование 238 конспектов...')

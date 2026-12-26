@@ -3,9 +3,9 @@
 scripts/sync_content.py
 
 Единый синхронизатор учебных материалов: переносит правки из data/content/
-(notes.json, cards.json, tasks.json) и файлов рубежных тестов в канонический
-standards/standards.html (с безопасной экранизацией safe_js_json) и побайтово
-копирует результат в academy.html.
+(notes.json, cards.json) и файлов рубежных тестов в модульные исходники
+standards/src/data/*_mastery.js, пересобирает standards/standards.html и побайтово
+копирует результат в academy.html. Задачи живут в SSOT-чанках data/content/tasks/*.json.
 """
 
 from __future__ import annotations
@@ -68,8 +68,8 @@ def main() -> int:
     parser.add_argument('--all-notes', action='store_true', help='Синхронизировать все конспекты из notes.json')
     parser.add_argument('--decks', help='Список ID колод через запятую (например: Ф-005,Ф-092)')
     parser.add_argument('--all-decks', action='store_true', help='Синхронизировать все колоды из cards.json')
-    parser.add_argument('--tasks', help='Список ID задач через запятую (например: 92,350)')
-    parser.add_argument('--all-tasks', action='store_true', help='Синхронизировать все задачи из tasks.json')
+    parser.add_argument('--tasks', help='Устаревший флаг (задачи живут в data/content/tasks/*.json)')
+    parser.add_argument('--all-tasks', action='store_true', help='Устаревший флаг (задачи живут в data/content/tasks/*.json)')
     parser.add_argument('--unit-tests', dest='unit_tests_path', help='Путь к JSON вида {"unit_id": {...}}')
     args = parser.parse_args()
 
@@ -81,10 +81,14 @@ def main() -> int:
         parser.print_help()
         return 1
 
+    if args.all_tasks or task_ids:
+        raise RuntimeError(
+            'Параметры --tasks/--all-tasks в sync_content.py отключены: '
+            'задачи живут в SSOT-чанках data/content/tasks/*.json (пересборка: python scripts/build.py).'
+        )
+
     notes_data = json.loads((aca.CONTENT_DIR / 'notes.json').read_text(encoding='utf-8'))
     cards_data = json.loads((aca.CONTENT_DIR / 'cards.json').read_text(encoding='utf-8'))
-    tasks_list = json.loads((aca.CONTENT_DIR / 'tasks.json').read_text(encoding='utf-8'))
-    tasks_by_id = {t['id']: t for t in tasks_list}
 
     unit_tests_patch: dict[str, dict] = {}
     if args.unit_tests_path:
@@ -135,31 +139,6 @@ def main() -> int:
                     src_data_file.write_bytes(d_text.encode('utf-8'))
             else:
                 html_text, _ = _replace_js_json_block(html_text, m_name, '{', _update_mastery)
-
-    if args.all_tasks or task_ids:
-        if (ROOT_DIR / 'standards' / 'src' / 'template.html').is_file():
-            raise RuntimeError(
-                'После распила standards/src/ параметры --tasks/--all-tasks в sync_content.py отключены: '
-                'задачи живут в data/content/tasks/*.json (пересборка: python scripts/build.py).'
-            )
-        def _update_tasks(ide_arr: list[dict[str, Any]]) -> int:
-            changes = 0
-            for idx, existing in enumerate(ide_arr):
-                tid = existing.get('id')
-                if not (args.all_tasks or tid in task_ids):
-                    continue
-                src = tasks_by_id.get(tid)
-                if not src:
-                    continue
-                merged = dict(existing)
-                merged.update(src)
-                merged['code'] = src['solution']
-                ide_arr[idx] = merged
-                stats['tasks'] += 1
-                changes += 1
-            return changes
-
-        html_text, _ = _replace_js_json_block(html_text, 'IDE_TASKS', '[', _update_tasks)
 
     if (ROOT_DIR / 'standards' / 'src' / 'template.html').is_file():
         from assemble_standards import assemble as assemble_standards_html

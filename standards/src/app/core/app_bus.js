@@ -44,8 +44,6 @@ const _progressSyncHooks = {
   scheduleProgressSync: null,
   applyProgressSyncUiUpdate: null,
 };
-/** @type {(() => unknown) | null} */
-let _authUiUpdater = null;
 /** @type {(() => Promise<boolean> | boolean) | null} */
 let _pyRuntimeChunkLoader = null;
 /** @type {Array<() => void>} */
@@ -182,10 +180,6 @@ export function runBeforeSaveHooks() {
   }
 }
 
-export function registerTechInterviewStateGetter(fn) {
-  _techInterviewStateGetter = fn || null;
-}
-
 export function registerTechInterviewStateHooks(hooks) {
   if (!hooks || typeof hooks !== 'object') return;
   if (hooks.getSnapshot) _techInterviewStateGetter = hooks.getSnapshot;
@@ -230,15 +224,6 @@ export function emitScheduleProgressSync() {
 
 export function emitApplyProgressSyncUiUpdate() {
   if (_progressSyncHooks.applyProgressSyncUiUpdate) return _progressSyncHooks.applyProgressSyncUiUpdate();
-  return undefined;
-}
-
-export function registerAuthUiUpdater(fn) {
-  _authUiUpdater = fn || null;
-}
-
-export function emitUpdateAuthButtonsUI() {
-  if (_authUiUpdater) return _authUiUpdater();
   return undefined;
 }
 

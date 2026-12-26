@@ -12,16 +12,17 @@ _CLOUD_ROOT = os.path.normpath(os.path.join(_HERE, '..'))
 _REL_REMNOTE = os.path.normpath(os.path.join(_HERE, '..', 'knowledge_base'))
 _REL_IDE_HTML = os.path.normpath(os.path.join(_HERE, '..', 'practice_ide.html'))
 _REL_ACADEMY_HTML = os.path.normpath(os.path.join(_HERE, '..', 'academy.html'))
-_CANONICAL_TASKS_PATH = os.path.normpath(os.path.join(_HERE, '..', 'data', 'content', 'tasks.json'))
+_TASKS_DIR = os.path.normpath(os.path.join(_HERE, '..', 'data', 'content', 'tasks'))
+_TASKS_MANIFEST_PATH = os.path.join(_TASKS_DIR, 'manifest.json')
 
 BASE_REMNOTE = _REL_REMNOTE if os.path.isdir(_REL_REMNOTE) else os.path.join(_CLOUD_ROOT, 'knowledge_base')
 IDE_HTML_PATH = _REL_IDE_HTML if os.path.isfile(_REL_IDE_HTML) else os.path.join(_CLOUD_ROOT, 'practice_ide.html')
 TASKS_SOURCE_PATH = (
-    _CANONICAL_TASKS_PATH if os.path.isfile(_CANONICAL_TASKS_PATH)
+    _TASKS_MANIFEST_PATH if os.path.isfile(_TASKS_MANIFEST_PATH)
     else IDE_HTML_PATH if os.path.isfile(IDE_HTML_PATH)
     else _REL_ACADEMY_HTML
 )
-_TASKS_FROM_CANONICAL = TASKS_SOURCE_PATH == _CANONICAL_TASKS_PATH
+_TASKS_FROM_CANONICAL = TASKS_SOURCE_PATH == _TASKS_MANIFEST_PATH
 
 # 1. Load and enrich tasks from canonical JSON, with legacy HTML fallback
 TIER_MAP = {
@@ -692,7 +693,16 @@ _TASK_OVERRIDES.setdefault(296, {})['initialCode'] = 'content = None'
 
 if _TASKS_FROM_CANONICAL:
     with open(TASKS_SOURCE_PATH, encoding='utf-8') as f:
-        TASKS_381 = json.load(f)
+        _tasks_manifest = json.load(f)
+    TASKS_381 = []
+    for _chunk in _tasks_manifest.get('chunks', []):
+        _cfile = _chunk.get('file')
+        if not _cfile:
+            continue
+        _cpath = os.path.join(_TASKS_DIR, _cfile)
+        if os.path.isfile(_cpath):
+            with open(_cpath, encoding='utf-8') as _cf:
+                TASKS_381.extend(json.load(_cf))
 else:
     with open(TASKS_SOURCE_PATH, encoding='utf-8') as f:
         ide_content = f.read()

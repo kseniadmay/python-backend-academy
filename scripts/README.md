@@ -1,52 +1,38 @@
-# 🛠️ Скрипты конвейера Python Backend Academy
+# Скрипты конвейера Python Backend Academy
 
-Директория содержит мастер-сборщики курса, генераторы контента, валидаторы целостности и регрессионный сьют тестов.
+Каталог содержит сборщик SPA, экспортёры чанков, валидаторы контента, прекоммит-стражи и утилиты эксплуатации.
 
----
+## 1. Сборка и синхронизация
 
-## 🧭 Реестр активных инструментов
-
-### 1. Ядро сборки и синхронизации
 | Скрипт | Назначение |
 |---|---|
-| [`build.py`](build.py) | **Главный мастер-пайплайн сборки**: валидация JSON-схем, компиляция CSS, проверка побайтовой синхронизации эталонов |
-| [`assemble_academy.py`](assemble_academy.py) | Конструктор монолитного SPA `academy.html` из исходных шаблонов и контента |
-| [`export_canonical_content.py`](export_canonical_content.py) | Экспорт канонических данных из монолита в структурированные файлы `data/content/` |
-| [`sync_etalons.py`](sync_etalons.py) | Синхронизация канонического эталона (`standards/standards.html`) |
-| [`install_hooks.py`](install_hooks.py) | Установка Git pre-commit хуков локального контроля качества |
+| [`build.py`](build.py) | Главный пайплайн сборки (`python scripts/build.py [--dev \| --standalone]`). |
+| [`assemble_standards.py`](assemble_standards.py) | Сборка `standards/standards.html` из `standards/src/` (esbuild ESM + code splitting), обновление `sw.js`. |
+| [`export_lazy_chunks.mjs`](export_lazy_chunks.mjs) | Экспорт треков и JSON-чанков в `data/content/tracks/` и `data/content/chunks/`. |
+| [`export_canonical_content.py`](export_canonical_content.py) | Экспорт канонического контента в структурированные файлы `data/content/`. |
+| [`sync_etalons.py`](sync_etalons.py) | Побайтовая синхронизация `standards/standards.html` и `academy.html`. |
+| [`sync_content.py`](sync_content.py) | Точечная синхронизация отдельных материалов. |
+| [`install_hooks.py`](install_hooks.py) | Установка локальных Git pre-commit хуков. |
 
-### 2. Экстракторы и генераторы контента
+## 2. Валидаторы, аудиты и тесты
+
 | Скрипт | Назначение |
 |---|---|
-| [`extract_remnote_data.py`](extract_remnote_data.py) | Экстрактор 401 задачи кода и конспектов из платиновой базы знаний RemNote |
-| [`build_python_mastery.py`](build_python_mastery.py) | Конструктор матрицы компетенций и метаданных навыков Python Core |
-| [`build_task_tests.py`](build_task_tests.py) | Генератор изолированных тест-кейсов и проверок для IDE |
-| [`generate_new_lessons.py`](generate_new_lessons.py) | Генератор микро-шагов теории и практических заданий |
-| `split_and_enrich_mod2.py` | Модуль 2: Сетевой фундамент, HTTP и REST API |
-| `enrich_backend_mod3.py` | Модуль 3: FastAPI и Django Backend |
-| `enrich_algo_mod4.py` | Модуль 4: Алгоритмы и структуры данных |
-| `enrich_db_mod5.py` | Модуль 5: PostgreSQL, Индексы и ORM |
-| `enrich_arch_mod6.py` | Модуль 6: Чистая архитектура, SOLID и паттерны |
-| `enrich_infra_mod7.py` | Модуль 7: Docker, CI/CD, Celery и очереди |
+| [`quick_precommit_check.py`](quick_precommit_check.py) | Быстрый pre-commit страж изменённых файлов. |
+| [`visual_precommit_check.py`](visual_precommit_check.py) | Архитектурные и визуальные ratchet-пороги (DAG, CSS-токены, размеры файлов и функций). |
+| [`audit_content_acceptance.py`](audit_content_acceptance.py) | Приёмочный аудит замкнутого контура обучения (`--tier all --strict`). |
+| [`quality_gate.py`](quality_gate.py) / [`quality_gate_workflow.py`](quality_gate_workflow.py) | Автопрогон качества контента и задач. |
+| [`verify_academy.py`](verify_academy.py) | Валидатор целостности SPA. |
+| [`verify_platinum.py`](verify_platinum.py) | Проверка инвариантов базы знаний. |
+| [`verify_didactic_invariants.py`](verify_didactic_invariants.py) | Проверка дидактических инвариантов. |
+| [`verify_prohibited_terms.py`](verify_prohibited_terms.py) | Контроль запрещённой терминологии. |
+| [`test_all_401_tasks.py`](test_all_401_tasks.py) | Прогон Python-тестов задач Zen IDE. |
+| [`run_all_js_tests.js`](run_all_js_tests.js) | Пакетный запуск JS-тестов. |
+| [`visual_test.js`](visual_test.js) | Визуальное сравнение скриншотов с эталонами `visual_baselines/`. |
+| [`take_quantized_screenshots.js`](take_quantized_screenshots.js) | Снятие скриншотов через Headless Chrome CDP. |
 
-### 3. Автоматический контроль качества и регрессия
+## 3. Эксплуатация
+
 | Скрипт | Назначение |
 |---|---|
-| [`quick_precommit_check.py`](quick_precommit_check.py) | Быстрая проверка синтаксиса и целостности перед коммитом |
-| [`verify_academy.py`](verify_academy.py) | Валидатор целостности структуры SPA и отсутствия битых ссылок |
-| [`verify_platinum.py`](verify_platinum.py) | Комплексная проверка платиновых инвариантов базы знаний |
-| [`test_all_401_tasks.py`](test_all_401_tasks.py) | Прогон сквозного набора тестов для всех 401 задач тренажёра |
-| [`audit_pipeline.py`](audit_pipeline.py) | Параллельный запуск всех этапов тестирования платформы |
-| [`test_active_interface.js`](test_active_interface.js) | Стресс-тест эргономики интерфейса (тропа, свайпы, Single Dominant CTA) |
-| [`test_pwa_offline.js`](test_pwa_offline.js) | Тестирование PWA, Service Worker и офлайн-кэширования |
-| [`visual_test.js`](visual_test.js) | Визуальное регрессионное тестирование по 40 эталонным снимкам |
-| [`audit_pedagogy_benchmark.js`](audit_pedagogy_benchmark.js) | Педагогический аудит плотности шагов и скаффолдинга |
-| [`take_quantized_screenshots.js`](take_quantized_screenshots.js) | Снятие снимков экранов через Headless Chrome CDP |
-
-### 4. Канонические шаблоны и локальный сервер
-- `academy.orig.html` — Базовый эталонный HTML-каркас SPA
-- `canonical_extra_css.css` — Канонический стилевой модуль оформления
-- `canonical_template_js.js` — Ядро клиентского SPA-шаблонизатора
-- `canonical_unit_tests.json` — Нормализованный реестр проверочных тестов
-- `server.js` — Легковесный локальный Node.js сервер для PWA и синхронизации с мобильных устройств
-- `visual_baselines/` — эталонные скриншоты всех маршрутов для регрессионных тестов
+| [`backup_sqlite.py`](backup_sqlite.py) | Атомарный hot-backup SQLite через `sqlite3.backup()` с ротацией старых копий (`--keep 14`). |

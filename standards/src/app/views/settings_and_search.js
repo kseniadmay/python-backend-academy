@@ -196,8 +196,8 @@ function buildSettingsNavAndPathSectionHTML(isGame, isPro, pathNodeStyle) {
       </div>
       <div class="path-node-style-picker" role="group" aria-label="Форма узлов игрового Пути">
         <div class="path-node-style-label">Форма узлов</div>
-        <button type="button" class="path-node-style-btn ${pathNodeStyle === 'paw' ? 'active' : ''} s-cfg-40" data-set-path-node- aria-pressed="${pathNodeStyle === 'paw'}">🐾 Лапки</button>
-        <button type="button" class="path-node-style-btn ${pathNodeStyle === 'button' ? 'active' : ''} s-cfg-39" data-set-path-node- aria-pressed="${pathNodeStyle === 'button'}">◉ Кнопки</button>
+        <button type="button" class="path-node-style-btn ${pathNodeStyle === 'paw' ? 'active' : ''} s-cfg-40" data-set-path-node-style="paw" aria-pressed="${pathNodeStyle === 'paw'}">🐾 Лапки</button>
+        <button type="button" class="path-node-style-btn ${pathNodeStyle === 'button' ? 'active' : ''} s-cfg-39" data-set-path-node-style="button" aria-pressed="${pathNodeStyle === 'button'}">◉ Кнопки</button>
       </div>
     </div>`;
 }
@@ -209,10 +209,8 @@ function buildSettingsUiAndSrsSectionHTML() {
       <div class="settings-section-title">🎨 Интерфейс и звук</div>
       <div class="u-flex u-gap-12 u-wrap u-mt-8">
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-theme-toggle">🌓 Тема: ${document.documentElement.getAttribute('data-theme') === 'light' ? 'Пергамент (Светлая)' : 'Обсидиан (Тёмная)'}</button>
-        <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-lang-toggle">🌐 Язык: ${state.lang === 'en' ? 'English (EN)' : 'Русский (RU)'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-sound-toggle">${state.soundEnabled ? '🔊 Звук: Включён' : '🔇 Звук: Выключен'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled && window.isAcademySnowEnabled() ? '❄️ Снег: Включён' : '❄️ Снег: Выключен'}</button>
-        <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-action="toggle-srs-finish-mode" title="Переключить режим завершения спринта (Дзен-пауза для глаз)">${isZenFinish ? '🧘 Дзен-пауза: Вкл' : '🧘 Дзен-пауза: Выкл'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" id="settings-hotkeys-toggle" data-toggle-hotkey-hints title="Отображать подсказки горячих клавиш на карточках">${state.showHotkeyHints ? '⌨️ Подсказки клавиш: Вкл' : '⌨️ Подсказки клавиш: Выкл'}</button>
       </div>
       <p class="meta s-cfg-38">Подсказки горячих клавиш (<kbd>Пробел</kbd>, <kbd>Esc</kbd>, <kbd>1</kbd>–<kbd>4</kbd>) на кнопках карточек. Сами клавиши активны всегда.</p>

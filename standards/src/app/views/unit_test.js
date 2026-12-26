@@ -19,6 +19,8 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
   const score = questions.filter((q, i) => answers[i] === q.correct).length;
   const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
   const passed = questions.length > 0 && pct >= 75;
+  const wrongCount = questions.length - score;
+  const isDelta = Boolean(unitTestState && unitTestState.isDeltaRetest);
   const finishedUnitObj = !isCourse ? ALL_UNITS_COMBINED.find((x) => x.id === unitId) : null;
   const finishedUnitSum = finishedUnitObj ? getUnitCompletionSummary(finishedUnitObj) : null;
   const remParts = [];
@@ -32,7 +34,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
       ? finishedUnitObj.skills.find((s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
       : null;
   /** @type {import('../core/html.js').TrustedHtml | string} */
-  let passedStatusMsg = 'Для зачёта нужно набрать не менее 75%.';
+  let passedStatusMsg = 'Для зачёта нужно набрать не менее 75%. Пройдите дельта-ретест только по ошибочным вопросам.';
   if (passed) {
     if (isCourse) {
       passedStatusMsg =
@@ -49,13 +51,13 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
     <div class="container">
       <div class="diag-header-row">
         <a href="#/path" class="back-link">${ICONS.chevronLeft} На Путь</a>
-        <div class="topic-badge">${title}</div>
+        <div class="topic-badge">${title}${isDelta ? ' · дельта-ретест' : ''}</div>
       </div>
       <div class="microstep-card">
         <h1>${passed ? (finishedUnitSum && finishedUnitSum.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось — попробуй ещё раз'}</h1>
         <p class="s-utt-4">Результат: <b>${score} из ${questions.length}</b> (${pct}%). ${passedStatusMsg}</p>
         <div class="s-utt-3">
-          ${passed && nextUnfinishedSkill ? html`<a href="#${tr.routePrefix}/skill/${nextUnfinishedSkill.id}" class="btn btn-primary">Допройти материалы темы</a>` : html`<a href="#${tr.routePrefix}" class="btn btn-primary">Вернуться к маршруту</a>`}
+          ${!passed && wrongCount > 0 ? html`<button type="button" class="btn btn-primary" data-ut-delta-retry="${unitId}">Закрыть пробелы (${wrongCount} вопр.)</button>` : passed && nextUnfinishedSkill ? html`<a href="#${tr.routePrefix}/skill/${nextUnfinishedSkill.id}" class="btn btn-primary">Допройти материалы темы</a>` : html`<a href="#${tr.routePrefix}" class="btn btn-primary">Вернуться к маршруту</a>`}
           <button class="btn btn-ghost" data-ut-restart="${unitId}">Пройти ещё раз</button>
         </div>
       </div>
@@ -122,14 +124,18 @@ export function viewPythonUnitTest(unitId, trackKey) {
   }
   const ut = unitTestState;
   if (!ut) return html``;
+  const activeQuestions =
+    ut.isDeltaRetest && Array.isArray(ut.retryIndices) && ut.retryIndices.length > 0
+      ? ut.retryIndices.map((idx) => questions[idx]).filter(Boolean)
+      : questions;
   const answeredCount = (ut.answers || []).filter((a) => a !== undefined && a !== null).length;
   const isRetake = !isCourse && (state.passedUnitTests || []).includes(unitId);
   const showStartModal = !ut.finished && !ut.started && answeredCount === 0 && !isRetake && !state.utSkipStartModal;
   if (ut.finished) {
-    return renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions);
+    return renderUnitTestFinishedHTML(tr, unitId, isCourse, title, activeQuestions);
   }
-  const q = questions[ut.idx];
-  if (!questions.length || !q) {
+  const q = activeQuestions[ut.idx];
+  if (!activeQuestions.length || !q) {
     return html`
       <div class="container">
         <div class="diag-header-row">
@@ -160,19 +166,19 @@ export function viewPythonUnitTest(unitId, trackKey) {
       <div class="diag-header-row">
         <a href="#/path" class="back-link">${ICONS.chevronLeft} На Путь</a>
         <div class="s-utt-2">
-          ${(state.passedUnitTests || []).includes(unitId) && !isCourse ? html`<span class="topic-badge c-ut-retake-badge">✓ Сдан · ретейк</span>` : ''}
-          <div class="topic-badge">${title} · Вопрос ${ut.idx + 1} из ${questions.length}</div>
+          ${ut.isDeltaRetest ? html`<span class="topic-badge c-ut-retake-badge">Дельта-ретест</span>` : (state.passedUnitTests || []).includes(unitId) && !isCourse ? html`<span class="topic-badge c-ut-retake-badge">✓ Сдан · ретейк</span>` : ''}
+          <div class="topic-badge">${title} · Вопрос ${ut.idx + 1} из ${activeQuestions.length}</div>
         </div>
       </div>
-      <div class="quiz-progress">${uiProgressFill('quiz-progress__bar', Math.round((ut.idx / questions.length) * 100))}</div>
+      <div class="quiz-progress">${uiProgressFill('quiz-progress__bar', Math.round((ut.idx / activeQuestions.length) * 100))}</div>
       <div class="microstep-card">
         <h2 class="u-mb-16">${trustedCodeHtml(formatQuizQuestionPromptHTML(q.q))}</h2>
         <div class="u-stack u-gap-9">${optsHTML}</div>
         <div class="s-utt-1">
           ${ut.idx > 0 ? html`<button type="button" class="btn btn-ghost" data-ut-prev>← Предыдущий вопрос</button>` : html`<span></span>`}
-          ${rev ? html`<button type="button" class="btn btn-primary" data-ut-next>${ut.idx + 1 >= questions.length ? 'Завершить зачёт' : 'Следующий вопрос'} ${ICONS.arrowRight}</button>` : typeof pendingSel === 'number' ? html`<button type="button" class="btn btn-primary" data-ut-confirm>Ответить</button>` : html`<span></span>`}
+          ${rev ? html`<button type="button" class="btn btn-primary" data-ut-next>${ut.idx + 1 >= activeQuestions.length ? 'Завершить зачёт' : 'Следующий вопрос'} ${ICONS.arrowRight}</button>` : typeof pendingSel === 'number' ? html`<button type="button" class="btn btn-primary" data-ut-confirm>Ответить</button>` : html`<span></span>`}
         </div>
         ${rev && state.utShowExplanations ? html`<div class="notice u-mt-14">${answeredSel === q.correct ? '✓ Верно! ' : '✗ Обрати внимание: '}${trustedCodeHtml(formatRichInlineText(q.explain))}</div>` : ''}
       </div>
-    </div>${showStartModal ? buildUnitTestStartModalHTML(questions.length) : ''}`;
+    </div>${showStartModal ? buildUnitTestStartModalHTML(activeQuestions.length) : ''}`;
 }

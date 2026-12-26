@@ -231,18 +231,6 @@ export const TRAIL_ICON_PATHS = {
     '<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3"/><path d="M17 5h3v1a3 3 0 0 1-3 3"/>',
 };
 
-// Тематические иконки по главам (циклятся внутри главы)
-
-export const TRAIL_CHAPTER_ICONS = [
-  ['terminal', 'code', 'star', 'book'],
-  ['globe', 'code', 'book', 'star'],
-  ['layers', 'code', 'shield', 'book'],
-  ['branch', 'zap', 'code', 'book'],
-  ['database', 'terminal', 'book', 'star'],
-  ['cloud', 'layers', 'book', 'star'],
-  ['wrench', 'cloud', 'shield', 'book'],
-];
-
 // ================= NOTE SPACED REPETITION ENGINE (SRS 1/3/7/21/30) =================
 
 export const NOTE_SRS_SCHEDULE = [1, 3, 7, 21, 30];

@@ -1,30 +1,25 @@
 import { BRYTHON_PRELUDE, buildIdeVerificationScript } from '../../data/chunks_bridge.js';
-import {
-  emitAwardXp,
-  emitIdeTasksLoaded,
-  ensurePyRuntimeChunkLoaded,
-  fallbackCopyText,
-  requestRenderNav,
-} from './app_bus.js';
+import { emitIdeTasksLoaded, ensurePyRuntimeChunkLoaded, fallbackCopyText, requestRenderNav } from './app_bus.js';
 import { PYODIDE_VERSION } from './constants.js';
+import { EXECUTION_WATCHDOG_MS, runPythonInWorkerWatchdog } from './py_worker.js';
 import { runtimeCache, uiSession } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { practiceHubState, state } from './store.js';
 
 /** @type {Promise<import('../types.d.ts').PyodideRuntime> | null} */
-export let pyodidePromise = null;
+let pyodidePromise = null;
 
 /**
  * @param {Promise<import('../types.d.ts').PyodideRuntime> | null} nextVal
  * @returns {Promise<import('../types.d.ts').PyodideRuntime> | null}
  */
-export function set_pyodidePromise(nextVal) {
+function set_pyodidePromise(nextVal) {
   pyodidePromise = nextVal;
   return pyodidePromise;
 }
 
 /** @returns {Promise<import('../types.d.ts').PyodideRuntime>} */
-export function getPyodide() {
+function getPyodide() {
   if (!pyodidePromise) {
     set_pyodidePromise(
       new Promise(function (resolve, reject) {
@@ -56,9 +51,9 @@ export const IDE_TASKS = [];
 export const IDE_TASKS_BY_ID = {};
 
 /** @type {Promise<import('../types.d.ts').IdeTaskObj[]> | null} */
-export let _ideTasksLoadPromise = null;
+let _ideTasksLoadPromise = null;
 
-export function applyLoadedIdeTasks(merged) {
+function applyLoadedIdeTasks(merged) {
   if (!Array.isArray(merged) || merged.length === 0) return IDE_TASKS;
   merged.sort(function (a, b) {
     return (a.id || 0) - (b.id || 0);
@@ -89,7 +84,7 @@ export function applyLoadedIdeTasks(merged) {
   return IDE_TASKS;
 }
 
-export function loadIdeTasksViaScript(baseCandidates) {
+function loadIdeTasksViaScript(baseCandidates) {
   if (Array.isArray(window.__IDE_TASKS_BUNDLE__) && window.__IDE_TASKS_BUNDLE__.length > 0) {
     return Promise.resolve(applyLoadedIdeTasks(window.__IDE_TASKS_BUNDLE__.slice()));
   }
@@ -201,20 +196,20 @@ export function ensureIdeTasksLoaded() {
 
 /* ================= PYTHON EXECUTION ENGINE (BRYTHON 3.13 + PYODIDE 0.26.4) ================= */
 
-export let brythonReady = false;
+let brythonReady = false;
 
-export let pyodidePreludeLoaded = false;
+let pyodidePreludeLoaded = false;
 
-export let pyodideSqliteLoaded = false;
+let pyodideSqliteLoaded = false;
 
-export function getPyodidePreludeWithoutSqliteShim() {
+function getPyodidePreludeWithoutSqliteShim() {
   return BRYTHON_PRELUDE.replace(
     /\nif "sqlite3" not in _sys\.modules:[\s\S]*?_sys\.modules\["sqlite3"\] = _sq\n/,
     '\n'
   ).replace(/\n# Enhance Brython fallback sqlite3 mock[\s\S]*$/, '\n');
 }
 
-export function ensureBrythonInit() {
+function ensureBrythonInit() {
   if (brythonReady) return true;
 
   if (window.__BRYTHON__ && window.brython) {
@@ -290,7 +285,16 @@ export async function getFastPythonRunner(opts) {
           src +
           `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\n    _bw.pba_result_bridge.rep = str(__report_json__) if '__report_json__' in globals() else ''\nexcept Exception:\n    pass\n`;
 
-        brythonRt.runPythonSource?.(wrapped, '__main_' + Math.random().toString(36).slice(2));
+        const modName = '__main_' + Math.random().toString(36).slice(2);
+        try {
+          brythonRt.runPythonSource?.(wrapped, modName);
+        } finally {
+          try {
+            if (brythonRt.imported) delete brythonRt.imported[modName];
+          } catch (_e) {
+            logRuntimeWarning('core/py_runtime', _e);
+          }
+        }
 
         const bridge = window.pba_result_bridge || {};
         lastGlobals = {
@@ -427,136 +431,6 @@ export function copySnippetCode(btnEl) {
   }
 }
 
-export async function runInlineSnippet(btnEl) {
-  const wrap = btnEl.closest('.snippet-wrap, .code-snippet-wrap');
-
-  if (!wrap) return;
-
-  const codeEl = wrap.querySelector('code');
-
-  if (!codeEl) return;
-
-  let outEl = wrap.querySelector('.snippet-out');
-
-  if (!outEl) {
-    outEl = wrap.nextElementSibling;
-
-    if (!outEl || !outEl.classList.contains('inline-code-out')) {
-      outEl = document.createElement('pre');
-
-      outEl.className = 'inline-code-out';
-
-      wrap.insertAdjacentElement('afterend', outEl);
-    }
-  } else {
-    outEl.classList.remove('hidden');
-  }
-
-  outEl.textContent = 'Выполняю…';
-
-  let buf = '';
-
-  try {
-    const ctxCode = btnEl.getAttribute('data-ctx') || '';
-
-    const rawCode = codeEl.textContent || '';
-
-    const usePyodideSqlite = /\bsqlite3\b/.test(rawCode) || /\bsqlite3\b/.test(ctxCode);
-
-    const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
-
-    const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource);
-
-    const appendOut = isPyodide
-      ? function (s) {
-          buf += (s != null ? String(s) : '') + '\n';
-        }
-      : function (s) {
-          buf += s != null ? String(s) : '';
-        };
-
-    runner.setStdout({ batched: appendOut });
-
-    runner.setStderr({ batched: appendOut });
-
-    const nonComment = rawCode
-      .split('\n')
-      .filter((l) => !l.trim().startsWith('#'))
-      .join('\n');
-
-    let bodyToRun = rawCode;
-
-    if (/\bawait\s+/.test(nonComment) && !/\basync\s+def\s+/.test(nonComment)) {
-      const ind = rawCode
-        .split('\n')
-        .map((l) => '    ' + l)
-        .join('\n');
-
-      bodyToRun = 'import asyncio\nasync def __top_snip():\n' + ind + '\n    pass\nasyncio.run(__top_snip())';
-    } else if (/\basync\s+def\s+main\s*\(/.test(nonComment) && !/\basyncio\.run\s*\(/.test(nonComment)) {
-      bodyToRun = rawCode + '\nimport asyncio\nasyncio.run(main())';
-    }
-
-    const indBody = bodyToRun
-      .split('\n')
-      .map((l) => '    ' + l)
-      .join('\n');
-
-    let fullScript = 'import sys, io as _io\n';
-
-    if (ctxCode) {
-      const indCtx = ctxCode
-        .split('\n')
-        .map((l) => '    ' + l)
-        .join('\n');
-
-      fullScript += `_orig_out, _orig_err = sys.stdout, sys.stderr\nsys.stdout = sys.stderr = _io.StringIO()\ntry:\n${indCtx}\nexcept Exception:\n    pass\nfinally:\n    sys.stdout, sys.stderr = _orig_out, _orig_err\n`;
-    }
-
-    fullScript += `__SNIP_SRC__ = ${JSON.stringify(rawCode)}\n_before_keys = set(globals().keys())\ntry:\n${indBody}\nexcept Exception as _snip_e:\n    _ename = type(_snip_e).__name__\n    if _ename in __SNIP_SRC__:\n        print(f"{_ename}: {_snip_e}")\n    else:\n        raise\n`;
-
-    runner.runPython(fullScript);
-
-    if (!buf.trim()) {
-      const defMatches = Array.from(rawCode.matchAll(/^\s*(?:async\s+)?def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/gm)).map(
-        (m) => m[1]
-      );
-
-      const clsMatches = Array.from(rawCode.matchAll(/^\s*class\s+([a-zA-Z_][a-zA-Z0-9_]*)/gm)).map((m) => m[1]);
-
-      if (defMatches.length || clsMatches.length) {
-        const items = defMatches.map((fn) => `${fn}()`).concat(clsMatches.map((cn) => `class ${cn}`));
-
-        outEl.textContent = '✓ Определено в памяти Python: ' + items.join(', ');
-      } else {
-        outEl.textContent = '✓ Код выполнен без ошибок';
-      }
-    } else {
-      outEl.textContent = buf.trim();
-    }
-
-    uiSession.snippetOutputs = uiSession.snippetOutputs || {};
-
-    const codeKeyToCache = (codeEl.textContent || '').trim();
-
-    if (codeKeyToCache) {
-      uiSession.snippetOutputs[codeKeyToCache] = outEl.textContent;
-    }
-
-    emitAwardXp(2);
-  } catch (err) {
-    outEl.textContent = 'Ошибка: ' + String(err);
-
-    uiSession.snippetOutputs = uiSession.snippetOutputs || {};
-
-    const codeKeyToCache = (codeEl.textContent || '').trim();
-
-    if (codeKeyToCache) {
-      uiSession.snippetOutputs[codeKeyToCache] = outEl.textContent;
-    }
-  }
-}
-
 export async function runIdeTaskVerification(taskObj, codeStr) {
   await ensurePyRuntimeChunkLoaded();
   let buf = '';
@@ -570,34 +444,45 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
   const usePyodideSqlite = /\bsqlite3\b/.test(userCode) || /\bsqlite3\b/.test(testCode);
 
   try {
-    const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
-
-    const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource);
-
-    const appendOut = isPyodide
-      ? function (s) {
-          buf += (s != null ? String(s) : '') + '\n';
-        }
-      : function (s) {
-          buf += s != null ? String(s) : '';
-        };
-
-    runner.setStdout({ batched: appendOut });
-
-    runner.setStderr({ batched: appendOut });
-
     const uJsonLit = JSON.stringify(JSON.stringify(String(codeStr || '')));
-
     const tJsonLit = JSON.stringify(JSON.stringify(String((taskObj && taskObj.tests) || '')));
-
     const fullTestScript = buildIdeVerificationScript(uJsonLit, tJsonLit);
+    let msg = '';
+    let repRaw = '';
 
-    runner.runPython(fullTestScript);
-
-    passed = !!runner.globals.get('__result__');
-
-    const msg = String(runner.globals.get('__message__') || '');
-    const repRaw = runner.globals.get('__report_json__') || '';
+    // Настоящий Execution Watchdog 2000ms через изолированный Web Worker (для Brython)
+    const workerRes = !usePyodideSqlite ? await runPythonInWorkerWatchdog(fullTestScript, EXECUTION_WATCHDOG_MS) : null;
+    if (workerRes && workerRes.timedOut) {
+      return { passed: false, output: String(workerRes.error || 'Timeout 2000ms'), report: null };
+    }
+    if (workerRes && workerRes.ok) {
+      buf = String(workerRes.stdout || '');
+      passed = !!workerRes.res;
+      msg = String(workerRes.msg || '');
+      repRaw = String(workerRes.rep || '');
+    } else if (workerRes && workerRes.ok === false && workerRes.error) {
+      throw new Error(workerRes.error);
+    } else {
+      const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
+      const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource);
+      const appendOut = isPyodide
+        ? function (s) {
+            buf += (s != null ? String(s) : '') + '\n';
+          }
+        : function (s) {
+            buf += s != null ? String(s) : '';
+          };
+      runner.setStdout({ batched: appendOut });
+      runner.setStderr({ batched: appendOut });
+      const t0 = Date.now();
+      runner.runPython(fullTestScript);
+      if (Date.now() - t0 > EXECUTION_WATCHDOG_MS) {
+        buf += `\n(Внимание: выполнение заняло более ${EXECUTION_WATCHDOG_MS} мс)`;
+      }
+      passed = !!runner.globals.get('__result__');
+      msg = String(runner.globals.get('__message__') || '');
+      repRaw = String(runner.globals.get('__report_json__') || '');
+    }
     /** @type {Record<string, any> | null} */
     let reportObj = null;
     if (repRaw) {

@@ -319,11 +319,3 @@ export function viewPythonMastery(trackKey) {
       ${restUnitsHTML}
     </div>`;
 }
-
-export function viewWebMastery() {
-  return viewPythonMastery('web');
-}
-
-export function viewBackendMastery() {
-  return viewPythonMastery('backend');
-}

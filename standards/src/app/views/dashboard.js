@@ -290,7 +290,7 @@ export function viewDashboard() {
       </div>
       ${
         d.curUnitSkills.length > 0
-          ? html`<details class="dash-glass dash-spoiler"${safeAttr('open', Boolean(state.dashAccordionOpen))} ontoggle="state.dashAccordionOpen = this.open; try{saveState(state);}catch(e){ globalThis.console?.warn?.('[academy]', e); }">
+          ? html`<details class="dash-glass dash-spoiler"${safeAttr('open', Boolean(state.dashAccordionOpen))} data-dash-accordion="1">
           <summary>
             <span class="dash-spoiler__title"><span class="dash-spoiler__chev" aria-hidden="true">▸</span><span>Темы модуля: ${d.cleanUnitTitle}</span></span>
             <span class="dash-spoiler__meta"><span>${d.unitDoneCount} из ${d.unitTotal}</span><a href="#/path" class="dash-spoiler__path" data-ui-stop="1">Путь обучения</a></span>
@@ -301,6 +301,25 @@ export function viewDashboard() {
       }
       ${buildDashboardTracksSectionHTML()}
     </div>`;
+}
+
+if (globalThis.document && !runtimeCache.__dashAccordionToggleBound) {
+  runtimeCache.__dashAccordionToggleBound = true;
+  document.addEventListener(
+    'toggle',
+    (ev) => {
+      const target = /** @type {HTMLDetailsElement | null} */ (ev && ev.target);
+      if (target && target.matches && target.matches('details[data-dash-accordion]')) {
+        state.dashAccordionOpen = Boolean(target.open);
+        try {
+          saveState(state);
+        } catch (err) {
+          globalThis.console?.warn?.('[academy]', err);
+        }
+      }
+    },
+    true
+  );
 }
 
 export function showEchelonTriumphModal() {

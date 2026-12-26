@@ -9,7 +9,7 @@ scripts/audit_content_acceptance.py
   1. Конспекты (К-*): смысловые опоры, код, оформление, 0 технических кодов и мета-ярлыков.
   2. Замкнутый контур «Конспект ↔ Карточки» (Zero Surprises): покрытие терминов >= 95%.
   3. Флеш-карточки (Ф-*): полнота полей, отсутствие дублей и техкодов.
-  4. Практика (tasks.json): полнота desc/initialCode/solution/hint/tests, структура подсказок.
+  4. Практика (data/content/tasks/*.json): полнота desc/initialCode/solution/hint/tests, структура подсказок.
   5. Рубежные тесты (unitTests): 8–12 вопросов, валидный correct, наличие explain/hint.
 """
 
@@ -477,20 +477,20 @@ def check_unit_test_quality(unit_id: str, unit_tier: int, utest: dict | None) ->
 
 
 def load_all_tasks(content_dir: Path) -> list[dict]:
-    """Загружает задачи из модульных чанков data/content/tasks/manifest.json с fallback на tasks.json."""
+    """Загружает все задачи практики из модульных чанков data/content/tasks/manifest.json."""
     manifest_path = content_dir / 'tasks' / 'manifest.json'
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        all_tasks: list[dict] = []
-        for chunk in manifest.get('chunks', []):
-            chunk_file = chunk.get('file')
-            if not chunk_file:
-                continue
-            chunk_path = content_dir / 'tasks' / chunk_file
-            if chunk_path.exists():
-                all_tasks.extend(json.loads(chunk_path.read_text(encoding='utf-8')))
-        return all_tasks
-    return json.loads((content_dir / 'tasks.json').read_text(encoding='utf-8'))
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f'Не найден манифест задач: {manifest_path}')
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    all_tasks: list[dict] = []
+    for chunk in manifest.get('chunks', []):
+        chunk_file = chunk.get('file')
+        if not chunk_file:
+            continue
+        chunk_path = content_dir / 'tasks' / chunk_file
+        if chunk_path.is_file():
+            all_tasks.extend(json.loads(chunk_path.read_text(encoding='utf-8')))
+    return all_tasks
 
 
 def run_audit(tier_filter: str, top_n: int) -> dict:
@@ -524,9 +524,15 @@ def run_audit(tier_filter: str, top_n: int) -> dict:
     loop_reports: list[dict] = []
     unit_test_reports: list[dict] = []
 
+    all_m_notes: dict[str, dict] = {}
+    all_m_decks: dict[str, dict] = {}
+    for _tr_obj in masteries.values():
+        all_m_notes.update(_tr_obj.get('notes') or {})
+        all_m_decks.update(_tr_obj.get('decks') or {})
+
     for _m_name, obj in masteries.items():
-        m_notes = obj.get('notes', {})
-        m_decks = obj.get('decks', {})
+        m_notes = all_m_notes
+        m_decks = all_m_decks
         m_utests = obj.get('unitTests', {})
 
         for unit in obj.get('units', []):

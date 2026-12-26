@@ -303,9 +303,15 @@ def collect_skill_bundles(
     target_tier = None if tier_filter == 'all' else int(tier_filter)
     bundles: list[dict[str, Any]] = []
 
+    all_m_notes: dict[str, Any] = {}
+    all_m_decks: dict[str, Any] = {}
+    for _tr_obj in masteries.values():
+        all_m_notes.update(_tr_obj.get('notes') or {})
+        all_m_decks.update(_tr_obj.get('decks') or {})
+
     for m_name, obj in masteries.items():
-        m_notes = obj.get('notes', {})
-        m_decks = obj.get('decks', {})
+        m_notes = all_m_notes
+        m_decks = all_m_decks
         m_utests = obj.get('unitTests', {})
 
         for unit in obj.get('units', []):

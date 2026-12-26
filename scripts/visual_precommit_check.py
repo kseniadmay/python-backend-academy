@@ -340,7 +340,7 @@ def _check_platinum_ratchets():
     for _p in sorted(_app.rglob("*.js")):
         _t = _p.read_text("utf-8")
         _ev_cnt += len(_pat_ev.findall(_t))
-        for _m in _re.findall(r'style="([^"${}]+)"', _t):
+        for _m in _re.findall(r'(?<![a-zA-Z0-9_-])style="([^"${}]+)"', _t):
             _n = _re.sub(r'\s+', ' ', _m.strip().rstrip(';'))
             if _n:
                 _st_cnt[_n] += 1
@@ -379,7 +379,7 @@ def _check_js_logic_ratchet():
     _render_trusted_html_outside_router = 0
     _pat_dup_cls = _re.compile(r'<[a-zA-Z0-9_-]+[^>]*\bclass="[^"]*"[^>]*\bclass="[^"]*"')
     _pat_ts_suppress = _re.compile(r"@ts-(?:ignore|expect-error|nocheck)\b")
-    _pat_any_style = _re.compile(r'\bstyle="([^"]*)"')
+    _pat_any_style = _re.compile(r'(?<![a-zA-Z0-9_-])style="([^"]*)"')
     _pat_raw_trusted_html = _re.compile(r"\btrustedHtml\s*\(")
     _pat_render_trusted_html = _re.compile(r"\brenderTrustedHtml\s*\(")
     _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
@@ -388,7 +388,7 @@ def _check_js_logic_ratchet():
     _pat_var = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?var\s+")
     _pat_ecatch = _re.compile(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}")
     _pat_ihtml = _re.compile(r"\.innerHTML\s*=")
-    _pat_dstyle = _re.compile(r'\bstyle="[^"]*\$\{[^"]*"')
+    _pat_dstyle = _re.compile(r'(?<![a-zA-Z0-9_-])style="[^"]*\$\{[^"]*"')
     _pat_fn_hdr = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?(?:async[ \t]+)?function[ \t]+([A-Za-z_$][A-Za-z0-9_$]*)[ \t]*\(")
     _pat_v0_legacy = _re.compile(r"\b(?:_v[0-9]+_[A-Za-z0-9_]+|_orig[A-Z][A-Za-z0-9_]*)\b")
     _pat_machine_name = _re.compile(r"\b(?:handleClickGroup\d+|init_[a-z_]+_\d+)\b")

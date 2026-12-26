@@ -8,7 +8,7 @@ from backend.app.core.security import (
     get_authenticated_admin,
     require_admin,
     set_session_cookie,
-    verify_admin_credentials,
+    verify_admin_credentials_async,
 )
 from backend.app.schemas.auth import (
     AuthLoginResponse,
@@ -24,7 +24,7 @@ private_router = APIRouter(prefix='/private', tags=['Private Profile'])
 @auth_router.post('/login', response_model=AuthLoginResponse)
 async def login(payload: LoginRequest, request: Request, response: Response) -> AuthLoginResponse:
     response.headers['Cache-Control'] = 'no-store'
-    if not verify_admin_credentials(payload.username, payload.password):
+    if not await verify_admin_credentials_async(payload.username, payload.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='Invalid credentials',

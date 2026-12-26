@@ -269,3 +269,46 @@ def test_readyz_fails_when_alembic_version_empty(isolated_db_url: str) -> None:
         assert res.status_code == 503
         assert res.json()['checks']['database']['ok'] is False
         assert res.json()['checks']['database']['error'] == 'alembic_missing'
+
+
+def test_csrf_blocks_null_origin_and_http_downgrade(client: TestClient) -> None:
+    res_null = client.post(
+        '/api/v1/auth/logout',
+        headers={'Origin': 'null'},
+    )
+    assert res_null.status_code == 403
+
+    with patch.object(settings, 'TRUST_PROXY_HEADERS', True):
+        res_downgrade = client.post(
+            '/api/v1/auth/logout',
+            headers={
+                'Host': 'academy.example.com',
+                'X-Forwarded-Proto': 'https',
+                'Origin': 'http://academy.example.com',
+            },
+        )
+        assert res_downgrade.status_code == 403
+
+
+def test_delete_enforces_body_size_limit(client: TestClient) -> None:
+    big_body = b'x' * (settings.MAX_JSON_BODY_BYTES + 1024)
+    res = client.request(
+        'DELETE',
+        '/api/v1/feedback',
+        content=big_body,
+        headers={'Content-Type': 'application/json'},
+    )
+    assert res.status_code == 413
+
+
+def test_session_version_revokes_old_cookies() -> None:
+    from backend.app.core.security import create_session_token, verify_session_token
+
+    with patch.object(settings, 'SESSION_VERSION', '1'):
+        token_v1 = create_session_token(TEST_ADMIN_USER)
+        assert verify_session_token(token_v1) == TEST_ADMIN_USER
+
+    with patch.object(settings, 'SESSION_VERSION', '2'):
+        assert verify_session_token(token_v1) is None
+        token_v2 = create_session_token(TEST_ADMIN_USER)
+        assert verify_session_token(token_v2) == TEST_ADMIN_USER

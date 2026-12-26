@@ -38,7 +38,7 @@ def step_validate_schemas() -> bool:
     """[1/3] Валидация канонических данных контента"""
     logger.info('[1/3] Проверка целостности данных в data/content/...')
     content_dir = _ROOT / 'data' / 'content'
-    required_files = ['manifest.json', 'tasks.json', 'notes.json', 'cards.json']
+    required_files = ['manifest.json', 'notes.json', 'cards.json']
 
     loaded = {}
     for rf in required_files:
@@ -49,10 +49,25 @@ def step_validate_schemas() -> bool:
         with open(p, encoding='utf-8') as f:
             loaded[rf] = json.load(f)
 
+    tasks_manifest_path = content_dir / 'tasks' / 'manifest.json'
+    if not tasks_manifest_path.is_file():
+        logger.error('  ❌ Отсутствует манифест задач: data/content/tasks/manifest.json')
+        return False
+    with open(tasks_manifest_path, encoding='utf-8') as f:
+        tasks_manifest = json.load(f)
+    total_tasks = 0
+    for chunk in tasks_manifest.get('chunks', []):
+        chunk_file = content_dir / 'tasks' / str(chunk.get('file', ''))
+        if not chunk_file.is_file():
+            logger.error('  ❌ Отсутствует чанк задач: %s', chunk_file.name)
+            return False
+        with open(chunk_file, encoding='utf-8') as f:
+            total_tasks += len(json.load(f))
+
     logger.info(
-        '  ✓ Схемы валидны: %d модулей, %d задач, %d конспектов, %d колод карточек',
+        '  ✓ Схемы валидны: %d модулей, %d задач (SSOT чанки), %d конспектов, %d колод карточек',
         len(loaded['manifest.json'].get('modules', [])),
-        len(loaded['tasks.json']),
+        total_tasks,
         len(loaded['notes.json']),
         len(loaded['cards.json'])
     )

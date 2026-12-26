@@ -119,7 +119,7 @@ def _resolve_request_id(request: Request) -> str:
 
 
 def _resolve_body_limit(method: str, path: str) -> int:
-    if method not in {'POST', 'PUT', 'PATCH'}:
+    if method not in _MUTATING_METHODS:
         return 0
     if path.startswith('/api/v1/sync') or path.startswith('/api/sync'):
         return max(0, settings.MAX_SYNC_PAYLOAD_BYTES)

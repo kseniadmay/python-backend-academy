@@ -31,7 +31,7 @@ import {
   resolveRequiredViewBundlesForRoute,
 } from './lazy_views.js';
 
-export function markActiveNav(route) {
+function markActiveNav(route) {
   const isSrsRoot = route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?'));
   const isSrsChild =
     route === '/cards' ||
@@ -51,12 +51,6 @@ export function markActiveNav(route) {
       el.classList.toggle('active', r === route);
     }
   });
-}
-
-/* ================= VIEWS ================= */
-
-export function renderDashboardMasteryWidgetHTML() {
-  return '';
 }
 
 /* ================= ROUTER ================= */
@@ -464,8 +458,37 @@ export function render(renderOpts) {
       localSaveState(state);
     }
 
+    // Очистка фоновых Observer'ов и интервалов при уходе с маршрутов
+    if (route !== '/path' && runtimeCache.proBeaconObs) {
+      runtimeCache.proBeaconObs.disconnect?.();
+      runtimeCache.proBeaconObs = null;
+    }
+    const isMockRoute = route === '/mock' || route.startsWith('/mock?') || route === '/interview-sim';
+    if (!isMockRoute && mockInterviewState) {
+      if (mockInterviewState.intervalId) {
+        clearInterval(mockInterviewState.intervalId);
+        mockInterviewState.intervalId = null;
+        mockInterviewState.running = false;
+      }
+      if (mockInterviewState.pitchIntervalId) {
+        clearInterval(mockInterviewState.pitchIntervalId);
+        mockInterviewState.pitchIntervalId = null;
+        mockInterviewState.pitchRunning = false;
+      }
+    }
+    const isTechIntRoute =
+      route === '/tech-interview' || route.startsWith('/tech-interview') || route.startsWith('/interview');
+    if (!isTechIntRoute && runtimeCache.tiTaskTimerInterval) {
+      clearInterval(/** @type {any} */ (runtimeCache.tiTaskTimerInterval));
+      runtimeCache.tiTaskTimerInterval = null;
+    }
+
     const root = document.getElementById('view-root');
-    const isSprintFocus = route.indexOf('/skill/') !== -1 || route.indexOf('/lesson/') === 0;
+    const isSprintFocus =
+      route.indexOf('/skill/') !== -1 ||
+      route.indexOf('/lesson/') === 0 ||
+      route.indexOf('/unit/') === 0 ||
+      /^\/[^/]+\/lesson\//.test(route);
     const isInteractiveRoute =
       ['/cards', '/notes-review', '/practice-review', '/practice', '/mock', '/interview-sim', '/sandbox'].some(
         (p) => route === p || route.indexOf(p + '?') === 0

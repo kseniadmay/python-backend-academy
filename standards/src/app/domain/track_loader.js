@@ -75,6 +75,9 @@ const _deckToTrackCache = Object.create(null);
 /** @type {Record<string, string>} */
 const _unitToTrackCache = Object.create(null);
 
+/** @type {unknown} */
+let _lookupMapsCatalogRef;
+
 let _lookupMapsBuilt = false;
 
 /** @param {string | null | undefined} trackId @returns {string | null} */
@@ -101,9 +104,11 @@ export function hasDeckCardAt(deck, idx) {
 }
 
 function ensureTrackLookupMaps() {
-  if (_lookupMapsBuilt) return;
+  const rawCat = globalThis.__TRACKS_CATALOG__;
+  if (_lookupMapsBuilt && _lookupMapsCatalogRef === rawCat) return;
   _lookupMapsBuilt = true;
-  const cat = globalThis.__TRACKS_CATALOG__?.tracks;
+  _lookupMapsCatalogRef = rawCat;
+  const cat = rawCat?.tracks;
   if (cat && typeof cat === 'object') {
     Object.keys(cat).forEach((tid) => {
       const entry = cat[tid];
@@ -308,6 +313,33 @@ export function resolveRequiredTracksForSrsState() {
   return Array.from(needed);
 }
 
+function appendSkillMaterialTracks(out, sk) {
+  if (!sk) return;
+  const fIds = sk.decks || sk.fIds || [];
+  for (let i = 0; i < fIds.length; i++) {
+    const dt = resolveTrackIdForDeck(fIds[i]);
+    if (dt && !out.includes(dt)) out.push(dt);
+  }
+  const kIds = sk.notes || sk.kIds || [];
+  for (let i = 0; i < kIds.length; i++) {
+    const nt = resolveTrackIdForNote(kIds[i]);
+    if (nt && !out.includes(nt)) out.push(nt);
+  }
+}
+
+function appendUnitOrSkillDependencyTracks(out, sk, rawParam) {
+  if (sk) appendSkillMaterialTracks(out, sk);
+  const uid = sk?.unitId || (rawParam ? String(rawParam).trim() : '');
+  if (!uid) return out;
+  const unit = ALL_UNITS_COMBINED.find((u) => u && u.id === uid);
+  if (unit && Array.isArray(unit.skills)) {
+    for (let i = 0; i < unit.skills.length; i++) {
+      appendSkillMaterialTracks(out, unit.skills[i]);
+    }
+  }
+  return out;
+}
+
 /** @param {string | null | undefined} route @returns {string[]} */
 export function resolveRequiredTracksForRoute(route) {
   const r = String(route || '/').split('?')[0];
@@ -322,6 +354,7 @@ export function resolveRequiredTracksForRoute(route) {
         const sk = resolveSkillOrUnit(param);
         const skTrack = sk ? normalizeTrackId(sk.trackKey) : resolveTrackIdForUnit(param);
         if (skTrack && !out.includes(skTrack)) out.push(skTrack);
+        if (sub !== 'unittest') appendUnitOrSkillDependencyTracks(out, sk, param);
       }
       return out;
     }
@@ -330,7 +363,7 @@ export function resolveRequiredTracksForRoute(route) {
     const param = r.startsWith('/skill/') ? r.slice(7) : r.slice(6);
     const sk = resolveSkillOrUnit(param);
     const tid = sk ? normalizeTrackId(sk.trackKey) : resolveTrackIdForUnit(param);
-    return tid ? [tid] : ['python'];
+    return appendUnitOrSkillDependencyTracks(tid ? [tid] : ['python'], sk, param);
   }
   if (r.startsWith('/lesson/')) {
     const lid = r.slice(8);
@@ -339,7 +372,7 @@ export function resolveRequiredTracksForRoute(route) {
     const sk = resolveSkillOrUnit(lid);
     if (sk) {
       const tid = normalizeTrackId(sk.trackKey);
-      return tid ? [tid] : ['python'];
+      return appendUnitOrSkillDependencyTracks(tid ? [tid] : ['python'], sk, lid);
     }
     return ['extra'];
   }
