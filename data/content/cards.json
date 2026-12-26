@@ -3282,6 +3282,13 @@
         "noteId": "К-016",
         "noteStepIndex": 0,
         "rescueTerm": "Захват переменных ( capture )"
+      },
+      {
+        "q": "Список обработчиков, созданный в цикле через <code>[lambda: process(i) for i in range(5)]</code>, всегда вызывает <code>process(4)</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь захват переменной цикла внутри <code>lambda</code> или вложенной функции: в Python замыкания работают с поздним связыванием (late binding) и читают текущее значение <code>i</code> только в момент вызова. К этому моменту цикл уже завершился, и <code>i == 4</code>. Фикс – зафиксировать значение на итерации через аргумент по умолчанию <code>lambda i=i: process(i)</code> или через <code>functools.partial(process, i)</code>.",
+        "noteId": "К-016",
+        "noteStepIndex": 1,
+        "rescueTerm": "Late binding → lambda i=i / partial"
       }
     ]
   },
@@ -3393,20 +3400,6 @@
         "noteId": "К-014",
         "noteStepIndex": 3,
         "rescueTerm": "снижают читаемость"
-      },
-      {
-        "q": "Чем отличается <code>isinstance(obj, Cls)</code> от <code>issubclass(Sub, Base)</code> и какая ловушка с <code>bool</code>?",
-        "a": "<code>isinstance</code> проверяет экземпляр объекта на принадлежность классу (или кортежу классов). <code>issubclass</code> работает только с самими классами (на экземпляре бросит <code>TypeError</code>). Ловушка: <code>bool</code> является подклассом <code>int</code>, поэтому <code>isinstance(True, int)</code> и <code>issubclass(bool, int)</code> возвращают <code>True</code>.",
-        "noteId": "К-026",
-        "noteStepIndex": 2,
-        "rescueTerm": "isinstance = объект; issubclass = класс; bool наследник int"
-      },
-      {
-        "q": "Чем отличается <code>isinstance(obj, Base)</code> от сравнения <code>type(obj) == Base</code>?",
-        "a": "<code>type(obj) == Base</code> проверяет только точное совпадение класса и возвращает <code>False</code> для наследников (ломает полиморфизм). <code>isinstance(obj, Base)</code> учитывает наследование, виртуальные подклассы <code>ABC</code> и принимает кортеж классов.",
-        "noteId": "К-026",
-        "noteStepIndex": 1,
-        "rescueTerm": "type == строго класс; isinstance учитывает наследование"
       }
     ]
   },
@@ -3511,13 +3504,6 @@
         "noteId": "К-015",
         "noteStepIndex": 3,
         "rescueTerm": "итераторы"
-      },
-      {
-        "q": "В чём разница между <code>__str__</code> и <code>__repr__</code> и какой вызывается внутри списка <code>[obj]</code>?",
-        "a": "<code>__str__</code> даёт дружелюбную строку для пользователя (<code>print(obj)</code>), а <code>__repr__</code> – однозначное представление для разработчика и отладки. Внутри контейнеров (<code>print([obj])</code>) Python всегда вызывает <code>__repr__</code>, и он же служит fallback, если <code>__str__</code> не задан.",
-        "noteId": "К-028",
-        "noteStepIndex": 1,
-        "rescueTerm": "str = для людей; repr = для отладки и списков"
       }
     ]
   },
@@ -5177,6 +5163,20 @@
         "rescueTerm": "ABC.register() для виртуального подкласса",
         "noteId": "К-026",
         "noteStepIndex": 4
+      },
+      {
+        "q": "Чем отличается <code>isinstance(obj, Cls)</code> от <code>issubclass(Sub, Base)</code> и какая ловушка с <code>bool</code>?",
+        "a": "<code>isinstance</code> проверяет экземпляр объекта на принадлежность классу (или кортежу классов). <code>issubclass</code> работает только с самими классами (на экземпляре бросит <code>TypeError</code>). Ловушка: <code>bool</code> является подклассом <code>int</code>, поэтому <code>isinstance(True, int)</code> и <code>issubclass(bool, int)</code> возвращают <code>True</code>.",
+        "noteId": "К-026",
+        "noteStepIndex": 2,
+        "rescueTerm": "isinstance = объект; issubclass = класс; bool наследник int"
+      },
+      {
+        "q": "Чем отличается <code>isinstance(obj, Base)</code> от сравнения <code>type(obj) == Base</code>?",
+        "a": "<code>type(obj) == Base</code> проверяет только точное совпадение класса и возвращает <code>False</code> для наследников (ломает полиморфизм). <code>isinstance(obj, Base)</code> учитывает наследование, виртуальные подклассы <code>ABC</code> и принимает кортеж классов.",
+        "noteId": "К-026",
+        "noteStepIndex": 1,
+        "rescueTerm": "type == строго класс; isinstance учитывает наследование"
       }
     ]
   },
@@ -5802,6 +5802,13 @@
         "noteId": "К-028",
         "noteStepIndex": 2,
         "rescueTerm": "'datetime.date(2024, 1, 15)'"
+      },
+      {
+        "q": "В чём разница между <code>__str__</code> и <code>__repr__</code> и какой вызывается внутри списка <code>[obj]</code>?",
+        "a": "<code>__str__</code> даёт дружелюбную строку для пользователя (<code>print(obj)</code>), а <code>__repr__</code> – однозначное представление для разработчика и отладки. Внутри контейнеров (<code>print([obj])</code>) Python всегда вызывает <code>__repr__</code>, и он же служит fallback, если <code>__str__</code> не задан.",
+        "noteId": "К-028",
+        "noteStepIndex": 1,
+        "rescueTerm": "str = для людей; repr = для отладки и списков"
       }
     ]
   },
@@ -8270,13 +8277,6 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "== проверяет значение; is проверяет один и тот же объект"
-      },
-      {
-        "q": "Список обработчиков, созданный в цикле через <code>[lambda: process(i) for i in range(5)]</code>, всегда вызывает <code>process(4)</code>. Что проверишь первым и как починишь?",
-        "a": "Проверь захват переменной цикла внутри <code>lambda</code> или вложенной функции: в Python замыкания работают с поздним связыванием (late binding) и читают текущее значение <code>i</code> только в момент вызова. К этому моменту цикл уже завершился, и <code>i == 4</code>. Фикс – зафиксировать значение на итерации через аргумент по умолчанию <code>lambda i=i: process(i)</code> или через <code>functools.partial(process, i)</code>.",
-        "noteId": "К-016",
-        "noteStepIndex": 1,
-        "rescueTerm": "Late binding → lambda i=i / partial"
       }
     ]
   },
@@ -8431,13 +8431,6 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "copy = общие вложенные ссылки; deepcopy = полный клон"
-      },
-      {
-        "q": "RSS Python-воркера медленно растёт на 50 MiB в час без всплесков трафика. Что проверишь первым и как починишь?",
-        "a": "Сними два снимка через <code>tracemalloc.take_snapshot()</code> с интервалом и сравни <code>compare_to(..., 'lineno')</code>, чтобы увидеть конкретные строки-источники роста. Обычные причины – глобальные кеши без ограничения размера, замыкания или циклические ссылки, которые не может быстро убрать refcounting. Фикс – ограничить кеш через <code>lru_cache(maxsize=...)</code> или TTL, разорвать цикл через <code>weakref</code> и при необходимости включить <code>gc.collect()</code> в диагностике.",
-        "noteId": "К-048",
-        "noteStepIndex": 2,
-        "rescueTerm": "tracemalloc diff → maxsize / weakref"
       }
     ]
   },
@@ -8807,6 +8800,13 @@
         "rescueTerm": "refcount мгновенный, GC ловит циклы 0/1/2",
         "noteId": "К-048",
         "noteStepIndex": 1
+      },
+      {
+        "q": "RSS Python-воркера медленно растёт на 50 MiB в час без всплесков трафика. Что проверишь первым и как починишь?",
+        "a": "Сними два снимка через <code>tracemalloc.take_snapshot()</code> с интервалом и сравни <code>compare_to(..., 'lineno')</code>, чтобы увидеть конкретные строки-источники роста. Обычные причины – глобальные кеши без ограничения размера, замыкания или циклические ссылки, которые не может быстро убрать refcounting. Фикс – ограничить кеш через <code>lru_cache(maxsize=...)</code> или TTL, разорвать цикл через <code>weakref</code> и при необходимости включить <code>gc.collect()</code> в диагностике.",
+        "noteId": "К-048",
+        "noteStepIndex": 2,
+        "rescueTerm": "tracemalloc diff → maxsize / weakref"
       }
     ]
   },
@@ -17554,6 +17554,13 @@
         "noteId": "К-098",
         "noteStepIndex": 0,
         "rescueTerm": "алгоритм подписи"
+      },
+      {
+        "q": "После ротации ключей или рассинхронизации серверов часть пользователей с валидными JWT внезапно получает 401. Что проверишь первым и как починишь?",
+        "a": "Сначала сверь точную причину отказа в логах auth-слоя (ошибки <code>ImmatureSignatureError</code>, <code>ExpiredSignatureError</code>, <code>InvalidSignature</code> в коде), время на серверах через NTP и поле <code>kid</code> в заголовке токена. Рассинхрон часов ломает проверку <code>iat</code>/<code>nbf</code>/<code>exp</code>, а резкая смена ключа инвалидирует ещё живые токены. Фикс – добавить допуск <code>leeway=30</code> секунд, поддерживать список активных ключей по <code>kid</code> (JWKS) и делать grace-период при ротации.",
+        "noteId": "К-098",
+        "noteStepIndex": 0,
+        "rescueTerm": "NTP + leeway + список kid"
       }
     ]
   },
@@ -22627,13 +22634,6 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "DELETE = строки по WHERE; TRUNCATE = вся таблица; DROP = схема"
-      },
-      {
-        "q": "После ротации ключей или рассинхронизации серверов часть пользователей с валидными JWT внезапно получает 401. Что проверишь первым и как починишь?",
-        "a": "Сначала сверь точную причину отказа в логах auth-слоя (ошибки <code>ImmatureSignatureError</code>, <code>ExpiredSignatureError</code>, <code>InvalidSignature</code> в коде), время на серверах через NTP и поле <code>kid</code> в заголовке токена. Рассинхрон часов ломает проверку <code>iat</code>/<code>nbf</code>/<code>exp</code>, а резкая смена ключа инвалидирует ещё живые токены. Фикс – добавить допуск <code>leeway=30</code> секунд, поддерживать список активных ключей по <code>kid</code> (JWKS) и делать grace-период при ротации.",
-        "noteId": "К-098",
-        "noteStepIndex": 0,
-        "rescueTerm": "NTP + leeway + список kid"
       }
     ]
   },
@@ -22942,20 +22942,6 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "INNER = только пары; LEFT = всё слева + NULL"
-      },
-      {
-        "q": "При нестабильной сети клиенты делают ретрай <code>POST /payments</code> и создают двойные списания. Что проверишь первым и как починишь?",
-        "a": "Проверь логи на дублирующиеся запросы с одинаковым телом/заголовками в интервале нескольких секунд и убедись, что обработчик <code>POST</code> не проверяет уникальность операции. Если таймаут сработал на ответе, платёж уже прошёл на сервере, а повтор создаст новый. Фикс – ввести заголовок <code>Idempotency-Key</code>, сохранять его с <code>UNIQUE</code>-ограничением в БД и при повторе возвращать уже сохранённый результат без повторного списания.",
-        "noteId": "К-080",
-        "noteStepIndex": 3,
-        "rescueTerm": "POST + retry = Idempotency-Key"
-      },
-      {
-        "q": "Платёжный провайдер повторно присылает один и тот же webhook, и сервис дважды активирует подписку пользователю. Что проверишь первым и как починишь?",
-        "a": "Проверь логи входящих webhook на одинаковый <code>event_id</code> и посмотри, сколько времени занимает твой ответ: если больше таймаута провайдера, он честно повторяет доставку (at-least-once). Фикс – проверять подпись запроса, сохранять <code>event_id</code> в таблице с <code>UNIQUE</code>-индексом (дедупликация), быстро отвечать <code>200 OK</code> и выполнять тяжёлую бизнес-логику асинхронно в фоновой очереди.",
-        "noteId": "К-231",
-        "noteStepIndex": 0,
-        "rescueTerm": "UNIQUE(event_id) + быстрый 200 OK"
       }
     ]
   },
@@ -26077,13 +26063,6 @@
         "noteStepIndex": 4,
         "kind": "comparison_tradeoff",
         "rescueTerm": "VACUUM = онлайн без сжатия; FULL = сжимает с полной блокировкой"
-      },
-      {
-        "q": "В проде внезапно посыпались ошибки <code>FATAL: sorry, too many clients already</code> и запросы висят в ожидании коннекта. Что проверишь первым и как починишь?",
-        "a": "Сначала посмотри <code>pg_stat_activity</code> с группировкой по <code>state</code> и <code>application_name</code> – чаще всего видны десятки <code>idle in transaction</code> или утечка незакрытых сессий. Затем сверь <code>max_connections</code> со суммой лимитов всех воркеров (<code>pool_size + max_overflow</code> на каждый процесс). Фикс – гарантированно закрывать сессии через контекстный менеджер, задать <code>idle_in_transaction_session_timeout</code> и поставить <code>PgBouncer</code> в режиме <code>transaction</code>.",
-        "noteId": "К-094",
-        "noteStepIndex": 0,
-        "rescueTerm": "pg_stat_activity → idle → PgBouncer"
       }
     ]
   },
@@ -26266,13 +26245,6 @@
         "noteStepIndex": 6,
         "kind": "comparison_tradeoff",
         "rescueTerm": "flush = SQL без фиксации; commit = финальная фиксация"
-      },
-      {
-        "q": "Пользователь создаёт запись, получает 201 Created, но следующий <code>GET</code> сразу отвечает 404. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>replication lag</code> на read-реплике через <code>pg_stat_replication</code> или <code>pg_last_wal_replay_lsn()</code> и убедись, что <code>GET</code> не уходит на отстающую реплику. Причина – асинхронная репликация: запись уже закоммичена на primary, но ещё не применилась на standby. Фикс – для read-after-write критичных экранов читать с primary (или привязать сессию на пару секунд после записи), либо вернуть созданный объект прямо в ответе <code>POST</code>.",
-        "noteId": "К-143",
-        "noteStepIndex": 2,
-        "rescueTerm": "lag WAL → read-after-write с primary"
       }
     ]
   },
@@ -28645,6 +28617,13 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "Репликация = копии для чтения; шардирование = куски для записи"
+      },
+      {
+        "q": "Пользователь создаёт запись, получает 201 Created, но следующий <code>GET</code> сразу отвечает 404. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>replication lag</code> на read-реплике через <code>pg_stat_replication</code> или <code>pg_last_wal_replay_lsn()</code> и убедись, что <code>GET</code> не уходит на отстающую реплику. Причина – асинхронная репликация: запись уже закоммичена на primary, но ещё не применилась на standby. Фикс – для read-after-write критичных экранов читать с primary (или привязать сессию на пару секунд после записи), либо вернуть созданный объект прямо в ответе <code>POST</code>.",
+        "noteId": "К-143",
+        "noteStepIndex": 2,
+        "rescueTerm": "lag WAL → read-after-write с primary"
       }
     ]
   },
@@ -43220,6 +43199,13 @@
         "rescueTerm": "идемпотентность про состояние, не код ответа",
         "noteId": "К-080",
         "noteStepIndex": 1
+      },
+      {
+        "q": "При нестабильной сети клиенты делают ретрай <code>POST /payments</code> и создают двойные списания. Что проверишь первым и как починишь?",
+        "a": "Проверь логи на дублирующиеся запросы с одинаковым телом/заголовками в интервале нескольких секунд и убедись, что обработчик <code>POST</code> не проверяет уникальность операции. Если таймаут сработал на ответе, платёж уже прошёл на сервере, а повтор создаст новый. Фикс – ввести заголовок <code>Idempotency-Key</code>, сохранять его с <code>UNIQUE</code>-ограничением в БД и при повторе возвращать уже сохранённый результат без повторного списания.",
+        "noteId": "К-080",
+        "noteStepIndex": 3,
+        "rescueTerm": "POST + retry = Idempotency-Key"
       }
     ]
   },
@@ -44158,6 +44144,13 @@
         "noteId": "К-231",
         "noteStepIndex": 0,
         "rescueTerm": "Closed = норма; Open = fail-fast; Half-Open = пробный запрос"
+      },
+      {
+        "q": "Платёжный провайдер повторно присылает один и тот же webhook, и сервис дважды активирует подписку пользователю. Что проверишь первым и как починишь?",
+        "a": "Проверь логи входящих webhook на одинаковый <code>event_id</code> и посмотри, сколько времени занимает твой ответ: если больше таймаута провайдера, он честно повторяет доставку (at-least-once). Фикс – проверять подпись запроса, сохранять <code>event_id</code> в таблице с <code>UNIQUE</code>-индексом (дедупликация), быстро отвечать <code>200 OK</code> и выполнять тяжёлую бизнес-логику асинхронно в фоновой очереди.",
+        "noteId": "К-231",
+        "noteStepIndex": 0,
+        "rescueTerm": "UNIQUE(event_id) + быстрый 200 OK"
       }
     ]
   },
@@ -44526,6 +44519,13 @@
         "noteStepIndex": 3,
         "kind": "comparison_tradeoff",
         "rescueTerm": "def = threadpool; async def = главный event loop"
+      },
+      {
+        "q": "В проде внезапно посыпались ошибки <code>FATAL: sorry, too many clients already</code> и запросы висят в ожидании коннекта. Что проверишь первым и как починишь?",
+        "a": "Сначала посмотри <code>pg_stat_activity</code> с группировкой по <code>state</code> и <code>application_name</code> – чаще всего видны десятки <code>idle in transaction</code> или утечка незакрытых сессий. Затем сверь <code>max_connections</code> со суммой лимитов всех воркеров (<code>pool_size + max_overflow</code> на каждый процесс). Фикс – гарантированно закрывать сессии через контекстный менеджер, задать <code>idle_in_transaction_session_timeout</code> и поставить <code>PgBouncer</code> в режиме <code>transaction</code>.",
+        "noteId": "К-094",
+        "noteStepIndex": 0,
+        "rescueTerm": "pg_stat_activity → idle → PgBouncer"
       }
     ]
   },
