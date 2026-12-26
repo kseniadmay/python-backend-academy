@@ -135,13 +135,6 @@
         "noteId": "К-007",
         "noteStepIndex": 5,
         "rescueTerm": "{v: k for k, v in original.items()}"
-      },
-      {
-        "q": "Чем отличаются операции <code>a += [4]</code> и <code>a = a + [4]</code> для списка в Python?",
-        "a": "<code>a = a + [4]</code> всегда создаёт новый список и перепривязывает только имя <code>a</code>. <code>a += [4]</code> мутирует существующий список на месте (через <code>__iadd__</code>), поэтому изменение увидят все остальные переменные, ссылающиеся на этот же объект.",
-        "noteId": "К-001",
-        "noteStepIndex": 2,
-        "rescueTerm": "+= мутирует на месте; + создаёт копию"
       }
     ]
   },
@@ -384,6 +377,13 @@
         "noteId": "К-001",
         "noteStepIndex": 1,
         "rescueTerm": "К последовательностям"
+      },
+      {
+        "q": "Чем отличаются операции <code>a += [4]</code> и <code>a = a + [4]</code> для списка в Python?",
+        "a": "<code>a = a + [4]</code> всегда создаёт новый список и перепривязывает только имя <code>a</code>. <code>a += [4]</code> мутирует существующий список на месте (через <code>__iadd__</code>), поэтому изменение увидят все остальные переменные, ссылающиеся на этот же объект.",
+        "noteId": "К-001",
+        "noteStepIndex": 2,
+        "rescueTerm": "+= мутирует на месте; + создаёт копию"
       }
     ]
   },
@@ -1696,14 +1696,6 @@
         "rescueTerm": "Counter и most_common(k)",
         "noteId": "К-008",
         "noteStepIndex": 4
-      },
-      {
-        "q": "Почему для очереди выгоднее <code>deque.appendleft()/popleft()</code>, чем <code>list.insert(0, x)/pop(0)</code>?",
-        "a": "<code>list</code> – динамический массив указателей, поэтому вставка и удаление в начале сдвигают все остальные элементы за <em>O(n)</em>. <code>collections.deque</code> реализован как двусвязный список блоков фиксированного размера, поэтому операции с обоих концов выполняются за <em>O(1)</em>.",
-        "kind": "comparison_tradeoff",
-        "rescueTerm": "list[0] = сдвиг O(N); deque слева = O(1)",
-        "noteId": "К-007",
-        "noteStepIndex": 2
       }
     ]
   },
@@ -1780,6 +1772,14 @@
         "noteId": "К-007",
         "noteStepIndex": 1,
         "rescueTerm": "append = 1 объект целиком; extend = по элементам"
+      },
+      {
+        "q": "Почему для очереди выгоднее <code>deque.appendleft()/popleft()</code>, чем <code>list.insert(0, x)/pop(0)</code>?",
+        "a": "<code>list</code> – динамический массив указателей, поэтому вставка и удаление в начале сдвигают все остальные элементы за <em>O(n)</em>. <code>collections.deque</code> реализован как двусвязный список блоков фиксированного размера, поэтому операции с обоих концов выполняются за <em>O(1)</em>.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "list[0] = сдвиг O(N); deque слева = O(1)",
+        "noteId": "К-007",
+        "noteStepIndex": 2
       }
     ]
   },
@@ -1898,6 +1898,13 @@
         "noteId": "К-010",
         "noteStepIndex": 0,
         "rescueTerm": "утекает во внешнюю локальную"
+      },
+      {
+        "q": "Функция <code>def add_tag(tag, tags=[])</code> начинает отдавать пользователю чужие теги из предыдущих запросов. Что проверишь первым и как починишь?",
+        "a": "Проверь сигнатуру функции на изменяемые значения по умолчанию (например, <code>list</code>, <code>dict</code>, <code>set</code> в сигнатуре): Python вычисляет их один раз при определении функции (в момент импорта модуля), а не при каждом вызове. Все вызовы без аргумента мутируют один и тот же объект в <code>__defaults__</code>. Фикс – заменить дефолт на <code>None</code> и создавать новый контейнер внутри тела функции: <code>tags = [] if tags is None else tags</code>.",
+        "noteId": "К-010",
+        "noteStepIndex": 0,
+        "rescueTerm": "Mutable default = только None"
       }
     ]
   },
@@ -4924,8 +4931,8 @@
       {
         "q": "В чём разница между <code>__enter__</code> и <code>__exit__</code> в контекстном менеджере и что означает <code>return True</code> из <code>__exit__</code>?",
         "a": "<code>__enter__</code> выполняет подготовку и возвращает ресурс для переменной после <code>as</code>. <code>__exit__(exc_type, exc, tb)</code> всегда вызывается при выходе (даже при исключении) для очистки; возврат <code>True</code> <strong>подавляет</strong> исключение, а <code>False/None</code> пропускает его дальше.",
-        "noteId": "К-039",
-        "noteStepIndex": 0,
+        "noteId": "К-024",
+        "noteStepIndex": 1,
         "rescueTerm": "enter = вход/ресурс; exit = очистка; True = подавить ошибку"
       }
     ]
@@ -5427,13 +5434,6 @@
         "rescueTerm": "__init__ зовётся только для экземпляра cls",
         "noteId": "К-027",
         "noteStepIndex": 2
-      },
-      {
-        "q": "В чём разница между <code>__new__</code> и <code>__init__</code> в Python?",
-        "a": "<code>__new__(cls, ...)</code> – конструктор, который <strong>создаёт</strong> и возвращает новый экземпляр (используется для неизменяемых типов вроде <code>tuple</code>/<code>str</code> и паттерна Singleton). <code>__init__(self, ...)</code> – инициализатор, который лишь заполняет атрибуты уже созданного объекта и ничего не возвращает.",
-        "noteId": "К-029",
-        "noteStepIndex": 0,
-        "rescueTerm": "new = создаёт объект; init = заполняет поля"
       }
     ]
   },
@@ -5684,6 +5684,13 @@
         "noteId": "К-029",
         "noteStepIndex": 0,
         "rescueTerm": "встроенными операторами и функциями"
+      },
+      {
+        "q": "В чём разница между <code>__new__</code> и <code>__init__</code> в Python?",
+        "a": "<code>__new__(cls, ...)</code> – конструктор, который <strong>создаёт</strong> и возвращает новый экземпляр (используется для неизменяемых типов вроде <code>tuple</code>/<code>str</code> и паттерна Singleton). <code>__init__(self, ...)</code> – инициализатор, который лишь заполняет атрибуты уже созданного объекта и ничего не возвращает.",
+        "noteId": "К-029",
+        "noteStepIndex": 0,
+        "rescueTerm": "new = создаёт объект; init = заполняет поля"
       }
     ]
   },
@@ -6810,20 +6817,6 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "__slots__ = экономия RAM и фикс полей; __dict__ = динамика"
-      },
-      {
-        "q": "Функция <code>def add_tag(tag, tags=[])</code> начинает отдавать пользователю чужие теги из предыдущих запросов. Что проверишь первым и как починишь?",
-        "a": "Проверь сигнатуру функции на изменяемые значения по умолчанию (например, <code>list</code>, <code>dict</code>, <code>set</code> в сигнатуре): Python вычисляет их один раз при определении функции (в момент импорта модуля), а не при каждом вызове. Все вызовы без аргумента мутируют один и тот же объект в <code>__defaults__</code>. Фикс – заменить дефолт на <code>None</code> и создавать новый контейнер внутри тела функции: <code>tags = [] if tags is None else tags</code>.",
-        "noteId": "К-010",
-        "noteStepIndex": 0,
-        "rescueTerm": "Mutable default = только None"
-      },
-      {
-        "q": "В биллинге периодически не сходится баланс на 0.01 рубля/доллара, а тесты ловят <code>0.1 + 0.2 != 0.3</code>. Что проверишь первым и как починишь?",
-        "a": "Проверь типы денежных полей в Python, JSON-сериализации и БД: двоичный <code>float</code> (IEEE 754) не может точно представить большинство десятичных дробей и копит ошибку округления. Фикс – хранить деньги в БД как <code>NUMERIC(12, 2)</code> или целые минимальные единицы (копейки/центы), в Python считать через <code>Decimal('0.10')</code> (передавая строку вместо <code>float</code> как аргумент) и явно задавать правило <code>quantize</code> с <code>ROUND_HALF_UP</code> или банковским округлением.",
-        "noteId": "К-055",
-        "noteStepIndex": 0,
-        "rescueTerm": "Деньги = Decimal('str') или центы"
       }
     ]
   },
@@ -7922,13 +7915,6 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "dataclass = объект; NamedTuple = кортеж; TypedDict = схема dict"
-      },
-      {
-        "q": "При старте сервиса падает <code>ImportError: cannot import name 'X' from partially initialized module</code>. Что проверишь первым и как починишь?",
-        "a": "Прочитай цепочку модулей в traceback сверху вниз – это циклический импорт, когда модуль A импортирует B до завершения собственного выполнения. Временный обход – перенести импорт внутрь функции или спрятать типы только для анализатора под <code>if TYPE_CHECKING:</code>. Чистый фикс – вынести общие модели, схемы или интерфейсы в отдельный нижний модуль, чтобы граф зависимостей снова стал ацикличным.",
-        "noteId": "К-097",
-        "noteStepIndex": 0,
-        "rescueTerm": "Выноси общее вниз + TYPE_CHECKING"
       }
     ]
   },
@@ -8975,6 +8961,13 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "threading = I/O и общая память; multiprocessing = CPU без GIL"
+      },
+      {
+        "q": "<code>asyncio.Lock</code> vs <code>asyncio.Semaphore(N)</code> vs <code>threading.Lock</code>: когда какой примитив использовать?",
+        "a": "<code>asyncio.Lock</code> защищает критическую секцию с <code>await</code> (строго 1 корутина, без блокировки Event Loop). <code>asyncio.Semaphore(N)</code> ограничивает параллелизм до <code>N</code> корутин (rate limit/пул). <code>threading.Lock</code> синхронизирует доступ к общей памяти между разными OS-потоками.",
+        "rescueTerm": "Lock=1 корутина, Semaphore=N, threading.Lock=потоки",
+        "noteId": "К-050",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -9200,13 +9193,6 @@
         "noteStepIndex": 2
       },
       {
-        "q": "<code>asyncio.Lock</code> vs <code>asyncio.Semaphore(N)</code> vs <code>threading.Lock</code>: когда какой примитив использовать?",
-        "a": "<code>asyncio.Lock</code> защищает критическую секцию с <code>await</code> (строго 1 корутина, без блокировки Event Loop). <code>asyncio.Semaphore(N)</code> ограничивает параллелизм до <code>N</code> корутин (rate limit/пул). <code>threading.Lock</code> синхронизирует доступ к общей памяти между разными OS-потоками.",
-        "rescueTerm": "Lock=1 корутина, Semaphore=N, threading.Lock=потоки",
-        "noteId": "К-050",
-        "noteStepIndex": 4
-      },
-      {
         "q": "В чём разница между <code>asyncio.gather()</code> с <code>return_exceptions=False</code> и <code>True</code>?",
         "a": "При <code>False</code> (по умолчанию) первая ошибка сразу пробрасывается наружу, а остальные задачи продолжают работу в фоне. При <code>True</code> исключения возвращаются в списке результатов наряду со значениями.",
         "kind": "comparison_tradeoff",
@@ -9250,13 +9236,6 @@
         "noteId": "К-049",
         "noteStepIndex": 0,
         "rescueTerm": "CancelledError всегда re-raise"
-      },
-      {
-        "q": "После короткого сбоя бэкенд поднялся, но через секунду снова лёг от синхронного пика запросов от своих же клиентов и воркеров. Что проверишь первым и как починишь?",
-        "a": "Проверь логи доступа по миллисекундам: если волны запросов приходят ровно через 1, 2, 4 секунды, это эффект thundering herd от синхронных повторов или одновременного сброса кеша. Сними давление временным rate limit или circuit breaker на входе. Системный фикс – добавить exponential backoff с полным случайным джиттером (random jitter) на клиентах и ограничить число попыток.",
-        "noteId": "К-231",
-        "noteStepIndex": 0,
-        "rescueTerm": "Синхронные волны = backoff + jitter"
       },
       {
         "q": "При параллельном опросе 5 сервисов через <code>asyncio.gather()</code> падает один, а остальные 4 продолжают грузить сеть и базу впустую. Что проверишь первым и как починишь?",
@@ -12522,6 +12501,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "PUT = полная замена; PATCH = частичное обновление"
+      },
+      {
+        "q": "Запрос из <code>curl</code> проходит со статусом 200, а фронтенд в браузере получает ошибку CORS на <code>POST</code> с заголовком <code>Authorization</code>. Что проверишь первым и как починишь?",
+        "a": "Открой DevTools Network и проверь предварительный запрос <code>OPTIONS</code> (preflight): браузер шлёт его при кастомных заголовках или JSON, а <code>curl</code> CORS не проверяет. Частая причина – auth-middleware отклоняет <code>OPTIONS</code> с 401/403, либо в ответе нет <code>Access-Control-Allow-Origin</code>, <code>Allow-Headers</code> или <code>Allow-Methods</code> и помни, что нельзя сочетать <code>*</code> с <code>Allow-Credentials: true</code>. Фикс – разрешить preflight до проверки авторизации и явно перечислить доверенные origins и заголовки.",
+        "noteId": "К-066",
+        "noteStepIndex": 4,
+        "rescueTerm": "Смотри OPTIONS до auth middleware"
       }
     ]
   },
@@ -13234,6 +13220,13 @@
         "noteId": "К-203",
         "noteStepIndex": 2,
         "rescueTerm": "502 = connect/упал; 504 = read/завис; buffering off для SSE"
+      },
+      {
+        "q": "Пользователи получают <code>502 Bad Gateway</code> или <code>504 Gateway Timeout</code>, хотя приложение в контейнере вроде живо. Что проверишь первым и как починишь?",
+        "a": "Раздели симптомы по логам reverse proxy (Nginx/ALB): <code>502</code> означает разрыв соединения или падение воркера (часто OOM/рестарт gunicorn), а <code>504</code> – upstream не успел ответить за <code>proxy_read_timeout</code>. Сверь цепочку таймаутов и keep-alive (idle timeout балансировщика должен быть меньше keep-alive приложения, а таймаут воркера – короче таймаута прокси). Фикс – выровнять таймауты, убрать долгие синхронные операции в фоновые очереди и проверить health/OOM воркеров.",
+        "noteId": "К-203",
+        "noteStepIndex": 2,
+        "rescueTerm": "502 = умер, 504 = не успел"
       }
     ]
   },
@@ -15721,6 +15714,13 @@
         "noteId": "К-084",
         "noteStepIndex": 0,
         "rescueTerm": "SET_NULL"
+      },
+      {
+        "q": "После запуска миграции <code>ALTER TABLE</code> весь сервис замер, хотя сама команда ещё не завершилась. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>pg_locks</code> в связке с <code>pg_stat_activity</code>: <code>ALTER TABLE</code> ждёт <code>ACCESS EXCLUSIVE</code>, а за ним в очереди блокируются даже обычные <code>SELECT</code>. Сначала сними зависшую миграцию через <code>pg_cancel_backend</code> или заверши долгий запрос, который держит старую транзакцию. На будущее ставь <code>SET lock_timeout = '2s'</code>, выноси создание индексов в <code>CREATE INDEX CONCURRENTLY</code> и используй паттерн expand-and-contract.",
+        "noteId": "К-084",
+        "noteStepIndex": 0,
+        "rescueTerm": "lock_timeout + очередь блокировок"
       }
     ]
   },
@@ -15874,6 +15874,13 @@
         "rescueTerm": "only=модели (риск N+1), values=dict",
         "noteId": "К-088",
         "noteStepIndex": 2
+      },
+      {
+        "q": "Эндпоинт списка из 100 заказов внезапно делает 101 SQL-запрос и тормозит на ровном месте. Что проверишь первым и как починишь?",
+        "a": "Включи логирование SQL в ORM включив <code>echo=True</code> в SQLAlchemy или <code>django-debug-toolbar</code> и найди повторяющийся запрос внутри цикла сериализации. Причина – ленивая подгрузка связей (N+1) при обращении к атрибуту каждой записи. Фикс – жадная загрузка через <code>selectinload</code>/<code>joinedload</code> в SQLAlchemy или <code>select_related</code>/<code>prefetch_related</code> в Django, а в тестах добавить проверку лимита количества запросов.",
+        "noteId": "К-088",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 список + N связей = eager load"
       }
     ]
   },
@@ -20742,27 +20749,6 @@
         "noteStepIndex": 3,
         "kind": "comparison_tradeoff",
         "rescueTerm": "BFS = очередь и кратчайший путь; DFS = стек и циклы"
-      },
-      {
-        "q": "Пользователи получают <code>502 Bad Gateway</code> или <code>504 Gateway Timeout</code>, хотя приложение в контейнере вроде живо. Что проверишь первым и как починишь?",
-        "a": "Раздели симптомы по логам reverse proxy (Nginx/ALB): <code>502</code> означает разрыв соединения или падение воркера (часто OOM/рестарт gunicorn), а <code>504</code> – upstream не успел ответить за <code>proxy_read_timeout</code>. Сверь цепочку таймаутов и keep-alive (idle timeout балансировщика должен быть меньше keep-alive приложения, а таймаут воркера – короче таймаута прокси). Фикс – выровнять таймауты, убрать долгие синхронные операции в фоновые очереди и проверить health/OOM воркеров.",
-        "noteId": "К-203",
-        "noteStepIndex": 2,
-        "rescueTerm": "502 = умер, 504 = не успел"
-      },
-      {
-        "q": "Запрос из <code>curl</code> проходит со статусом 200, а фронтенд в браузере получает ошибку CORS на <code>POST</code> с заголовком <code>Authorization</code>. Что проверишь первым и как починишь?",
-        "a": "Открой DevTools Network и проверь предварительный запрос <code>OPTIONS</code> (preflight): браузер шлёт его при кастомных заголовках или JSON, а <code>curl</code> CORS не проверяет. Частая причина – auth-middleware отклоняет <code>OPTIONS</code> с 401/403, либо в ответе нет <code>Access-Control-Allow-Origin</code>, <code>Allow-Headers</code> или <code>Allow-Methods</code> и помни, что нельзя сочетать <code>*</code> с <code>Allow-Credentials: true</code>. Фикс – разрешить preflight до проверки авторизации и явно перечислить доверенные origins и заголовки.",
-        "noteId": "К-066",
-        "noteStepIndex": 4,
-        "rescueTerm": "Смотри OPTIONS до auth middleware"
-      },
-      {
-        "q": "При тормозах стороннего API весь твой бэкенд перестаёт отвечать даже на эндпоинты, которые этот API вообще не трогают. Что проверишь первым и как починишь?",
-        "a": "Проверь исходящие вызовы <code>requests</code>/<code>httpx</code> на отсутствие явного <code>timeout</code> и проверь занятость воркеров/потоков. В <code>requests</code> таймаут по умолчанию бесконечный: зависший внешний сервис забирает все воркеры твоего приложения. Фикс – всегда задавать раздельные <code>connect</code>/<code>read</code> таймауты (например, <code>timeout=(2.0, 5.0)</code> для клиента), переиспользовать клиентский пул и добавить circuit breaker.",
-        "noteId": "К-224",
-        "noteStepIndex": 0,
-        "rescueTerm": "requests без timeout = висят воркеры"
       }
     ]
   },
@@ -22634,6 +22620,13 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "DELETE = строки по WHERE; TRUNCATE = вся таблица; DROP = схема"
+      },
+      {
+        "q": "В биллинге периодически не сходится баланс на 0.01 рубля/доллара, а тесты ловят <code>0.1 + 0.2 != 0.3</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь типы денежных полей в Python, JSON-сериализации и БД: двоичный <code>float</code> (IEEE 754) не может точно представить большинство десятичных дробей и копит ошибку округления. Фикс – хранить деньги в БД как <code>NUMERIC(12, 2)</code> или целые минимальные единицы (копейки/центы), в Python считать через <code>Decimal('0.10')</code> (передавая строку вместо <code>float</code> как аргумент) и явно задавать правило <code>quantize</code> с <code>ROUND_HALF_UP</code> или банковским округлением.",
+        "noteId": "К-127",
+        "noteStepIndex": 1,
+        "rescueTerm": "Деньги = Decimal('str') или центы"
       }
     ]
   },
@@ -23437,13 +23430,6 @@
         "noteId": "К-130",
         "noteStepIndex": 2,
         "rescueTerm": "* = все строки; (col) = без NULL; DISTINCT = уникальные без NULL"
-      },
-      {
-        "q": "Чем отличаются <code>EXCEPT</code> и <code>NOT IN</code> в SQL при наличии <code>NULL</code>?",
-        "a": "<code>EXCEPT</code> корректно сравнивает строки с учётом <code>NULL</code> и убирает дубли (для сохранения нужен <code>EXCEPT ALL</code>). Подзапрос <code>NOT IN</code> при наличии хотя бы одного <code>NULL</code> всегда возвращает пустой результат из-за трёхзначной логики SQL (<code>UNKNOWN</code>).",
-        "noteId": "К-132",
-        "noteStepIndex": 4,
-        "rescueTerm": "EXCEPT дружит с NULL; NOT IN с NULL возвращает пустоту"
       }
     ]
   },
@@ -23887,11 +23873,11 @@
         "rescueTerm": "UNION = дедупликация; UNION ALL = быстрая склейка"
       },
       {
-        "q": "В FastAPI ручка объявлена как <code>async def</code>, внутри вызывается синхронная сессия SQLAlchemy, и под нагрузкой RPS обрушивается до 10. Что проверишь первым и как починишь?",
-        "a": "Проверь сигнатуру эндпоинта и драйвер БД: FastAPI запускает обычные <code>def</code> в threadpool, а <code>async def</code> – прямо в главном event loop. Синхронный I/O внутри <code>async def</code> замораживает весь воркер uvicorn на время каждого SQL-запроса. Фикс – либо перевести ручку на обычный <code>def</code> (временное решение), либо полноценно перейти на асинхронный движок связку <code>AsyncSession</code> и <code>asyncpg</code>.",
-        "noteId": "К-094",
-        "noteStepIndex": 0,
-        "rescueTerm": "async def + sync DB = стоп-воркер"
+        "q": "Чем отличаются <code>EXCEPT</code> и <code>NOT IN</code> в SQL при наличии <code>NULL</code>?",
+        "a": "<code>EXCEPT</code> корректно сравнивает строки с учётом <code>NULL</code> и убирает дубли (для сохранения нужен <code>EXCEPT ALL</code>). Подзапрос <code>NOT IN</code> при наличии хотя бы одного <code>NULL</code> всегда возвращает пустой результат из-за трёхзначной логики SQL (<code>UNKNOWN</code>).",
+        "noteId": "К-132",
+        "noteStepIndex": 4,
+        "rescueTerm": "EXCEPT дружит с NULL; NOT IN с NULL возвращает пустоту"
       }
     ]
   },
@@ -25281,18 +25267,12 @@
         "rescueTerm": "RC = снимок запроса; RR = снимок транзакции; SER = полный порядок"
       },
       {
-        "q": "В PostgreSQL создан B-tree индекс на колонку, но <code>EXPLAIN ANALYZE</code> всё равно показывает <code>Seq Scan</code>. Что проверишь первым и как починишь?",
-        "a": "Первым делом проверь селективность фильтра, актуальность статистики через <code>ANALYZE table_name</code> и совпадение типа/функции в <code>WHERE</code>. Планировщик выбирает <code>Seq Scan</code>, если запрос возвращает большую долю таблицы, колонка обёрнута в функцию, используется <code>LIKE '%abc'</code> или тип параметра не совпадает с типом колонки. Фикс – переписать предикат в sargable-вид, добавить функциональный или частичный индекс, либо обновить статистику и <code>autovacuum</code>.",
-        "noteId": "К-142",
-        "noteStepIndex": 3,
-        "rescueTerm": "Sargable + ANALYZE + селективность"
-      },
-      {
-        "q": "Первая страница ленты открывается за 12 ms, а запрос с <code>LIMIT 20 OFFSET 500000</code> длится 4 секунды. Что проверишь первым и как починишь?",
-        "a": "Запусти <code>EXPLAIN ANALYZE</code> и убедись, что СУБД всё равно читает, сортирует и отбрасывает первые 500 000 строк перед выдачей 20. При большом смещении <code>OFFSET</code> даёт линейную деградацию и дубли/пропуски при вставках. Фикс – перейти на keyset-пагинацию по индексу вида <code>WHERE (created_at, id) &lt; (:ts, :id) ORDER BY created_at DESC, id DESC LIMIT 20</code>.",
-        "noteId": "К-225",
-        "noteStepIndex": 1,
-        "rescueTerm": "OFFSET сканирует всё → keyset"
+        "q": "Когда выбирать оптимистическую блокировку (<code>version</code>), а когда пессимистическую (<code>SELECT ... FOR UPDATE</code>)?",
+        "a": "<code>SELECT ... FOR UPDATE</code> блокирует строку сразу до конца транзакции – надёжно при высокой конкуренции за одну строку, но снижает пропускную способность и грозит deadlock. Оптимистическая блокировка (<code>WHERE version = :v</code>) не держит локи и ловит конфликт при записи (<code>rowcount == 0</code> → <code>409 Conflict</code>) – лучше при редких конфликтах.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "FOR UPDATE = блок заранее; version = проверка при записи (409)",
+        "noteId": "К-139",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -25496,13 +25476,6 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "B-Tree = диапазоны; GIN = JSONB/массивы; Hash = только ="
-      },
-      {
-        "q": "Таблица в PostgreSQL занимает 40 GiB при живых данных на 3 GiB, а запросы стабильно деградируют. Что проверишь первым и как починишь?",
-        "a": "Сначала проверь <code>pg_stat_user_tables</code> по колонкам <code>n_dead_tup</code>, <code>last_autovacuum</code> и найди в <code>pg_stat_activity</code> долгие транзакции, которые не дают вакууму поднять горизонт xmin. Причина раздувания (bloat) – массовые <code>UPDATE</code>/<code>DELETE</code> при отстающем <code>autovacuum</code>. Фикс – завершить долгие транзакции, подкрутить <code>autovacuum_vacuum_scale_factor</code> для горячей таблицы и вернуть место на диск через <code>pg_repack</code> без долгой блокировки.",
-        "noteId": "К-147",
-        "noteStepIndex": 1,
-        "rescueTerm": "n_dead_tup → xmin → pg_repack"
       }
     ]
   },
@@ -25812,18 +25785,11 @@
         "rescueTerm": "EXPLAIN = оценка; ANALYZE = реальный запуск"
       },
       {
-        "q": "PostgreSQL периодически падает с ошибкой <code>deadlock detected</code> при параллельных обновлениях заказов. Что проверишь первым и как починишь?",
-        "a": "Открой логи БД с деталями <code>Process A waits for ShareLock</code> – там прямо указаны обе транзакции, SQL и порядок захвата строк. Типичная причина – два воркера блокируют одни и те же строки в разном порядке или удерживают транзакцию слишком долго во время внешних I/O-вызовов. Фикс – всегда обновлять строки в детерминированном порядке (например, <code>ORDER BY id</code> в запросе), сузить размер транзакции и добавить bounded retry с джиттером на код <code>40P01</code>.",
-        "noteId": "К-229",
+        "q": "В PostgreSQL создан B-tree индекс на колонку, но <code>EXPLAIN ANALYZE</code> всё равно показывает <code>Seq Scan</code>. Что проверишь первым и как починишь?",
+        "a": "Первым делом проверь селективность фильтра, актуальность статистики через <code>ANALYZE table_name</code> и совпадение типа/функции в <code>WHERE</code>. Планировщик выбирает <code>Seq Scan</code>, если запрос возвращает большую долю таблицы, колонка обёрнута в функцию, используется <code>LIKE '%abc'</code> или тип параметра не совпадает с типом колонки. Фикс – переписать предикат в sargable-вид, добавить функциональный или частичный индекс, либо обновить статистику и <code>autovacuum</code>.",
+        "noteId": "К-142",
         "noteStepIndex": 3,
-        "rescueTerm": "Единый порядок + retry 40P01"
-      },
-      {
-        "q": "После запуска миграции <code>ALTER TABLE</code> весь сервис замер, хотя сама команда ещё не завершилась. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>pg_locks</code> в связке с <code>pg_stat_activity</code>: <code>ALTER TABLE</code> ждёт <code>ACCESS EXCLUSIVE</code>, а за ним в очереди блокируются даже обычные <code>SELECT</code>. Сначала сними зависшую миграцию через <code>pg_cancel_backend</code> или заверши долгий запрос, который держит старую транзакцию. На будущее ставь <code>SET lock_timeout = '2s'</code>, выноси создание индексов в <code>CREATE INDEX CONCURRENTLY</code> и используй паттерн expand-and-contract.",
-        "noteId": "К-084",
-        "noteStepIndex": 0,
-        "rescueTerm": "lock_timeout + очередь блокировок"
+        "rescueTerm": "Sargable + ANALYZE + селективность"
       }
     ]
   },
@@ -26593,6 +26559,13 @@
         "rescueTerm": "да, BEGIN -> ALTER TABLE -> ROLLBACK работает",
         "noteId": "К-147",
         "noteStepIndex": 3
+      },
+      {
+        "q": "Таблица в PostgreSQL занимает 40 GiB при живых данных на 3 GiB, а запросы стабильно деградируют. Что проверишь первым и как починишь?",
+        "a": "Сначала проверь <code>pg_stat_user_tables</code> по колонкам <code>n_dead_tup</code>, <code>last_autovacuum</code> и найди в <code>pg_stat_activity</code> долгие транзакции, которые не дают вакууму поднять горизонт xmin. Причина раздувания (bloat) – массовые <code>UPDATE</code>/<code>DELETE</code> при отстающем <code>autovacuum</code>. Фикс – завершить долгие транзакции, подкрутить <code>autovacuum_vacuum_scale_factor</code> для горячей таблицы и вернуть место на диск через <code>pg_repack</code> без долгой блокировки.",
+        "noteId": "К-147",
+        "noteStepIndex": 1,
+        "rescueTerm": "n_dead_tup → xmin → pg_repack"
       }
     ]
   },
@@ -27220,6 +27193,13 @@
         "rescueTerm": "тяжёлые частые чтения, которые редко меняются",
         "noteId": "К-153",
         "noteStepIndex": 2
+      },
+      {
+        "q": "Redis начал отвечать ошибкой <code>OOM command not allowed when used memory превышает maxmemory</code>, либо внезапно вытесняет свежие ключи сессий. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>INFO memory</code>, <code>INFO stats</code> (счётчик <code>evicted_keys</code> в статистике) и текущую политику <code>CONFIG GET maxmemory-policy</code>. При <code>noeviction</code> любая запись падает с OOM, а общая политика <code>allkeys-lru</code> на одном инстансе вместе с сессиями/очередями вымывает критичные данные. Фикс – разделить кеш и постоянные ключи (очереди, сессии) по разным Redis-инстансам, найти жирные ключи через <code>--bigkeys</code> и задать <code>TTL</code> всем кешируемым записям.",
+        "noteId": "К-153",
+        "noteStepIndex": 1,
+        "rescueTerm": "Разделяй кеш и state в Redis"
       }
     ]
   },
@@ -27520,6 +27500,13 @@
         "rescueTerm": "EXPIRE относительный, EXPIREAT timestamp, PERSIST -1",
         "noteId": "К-151",
         "noteStepIndex": 4
+      },
+      {
+        "q": "После массового прогрева кеша ночью ровно через 24 часа весь сайт синхронно проседает по времени ответа. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>TTL</code> у ключей одного префикса – скорее всего им всем задано одно и то же круглое значение вроде <code>86400</code> секунд (TTL avalanche). Одновременное истечение тысячи ключей превращает весь трафик в промахи кеша и удар по базе. Фикс – добавлять случайный TTL jitter (например, <code>base_ttl + random.randint(0, int(base_ttl * 0.15))</code> в секундах), чтобы ключи обновлялись равномерно во времени.",
+        "noteId": "К-151",
+        "noteStepIndex": 3,
+        "rescueTerm": "Одинаковый TTL = лавина → jitter"
       }
     ]
   },
@@ -27711,11 +27698,11 @@
         "rescueTerm": "Memcached = простой строковый кэш; Redis = структуры и диск"
       },
       {
-        "q": "Эндпоинт списка из 100 заказов внезапно делает 101 SQL-запрос и тормозит на ровном месте. Что проверишь первым и как починишь?",
-        "a": "Включи логирование SQL в ORM включив <code>echo=True</code> в SQLAlchemy или <code>django-debug-toolbar</code> и найди повторяющийся запрос внутри цикла сериализации. Причина – ленивая подгрузка связей (N+1) при обращении к атрибуту каждой записи. Фикс – жадная загрузка через <code>selectinload</code>/<code>joinedload</code> в SQLAlchemy или <code>select_related</code>/<code>prefetch_related</code> в Django, а в тестах добавить проверку лимита количества запросов.",
-        "noteId": "К-088",
-        "noteStepIndex": 0,
-        "rescueTerm": "1 список + N связей = eager load"
+        "q": "Запуск админ-скрипта инвалидации по маске повесил весь Redis и все зависимые сервисы на 15 секунд. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>SLOWLOG GET 20</code> и поищи по коду вызовы <code>KEYS pattern*</code> или огромные <code>HGETALL</code>/<code>SMEMBERS</code>. Основной поток Redis однопоточный, поэтому команда <code>KEYS *</code> со сложностью O(N) блокирует обработку абсолютно всех запросов до конца обхода. Фикс – заменить <code>KEYS</code> на курсорный <code>SCAN</code> небольшими батчами с паузами, а для групп ключей использовать тегирование или отдельный Set индексов.",
+        "noteId": "К-152",
+        "noteStepIndex": 2,
+        "rescueTerm": "Никакого KEYS * в проде → SCAN"
       }
     ]
   },
@@ -30438,48 +30425,6 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "RabbitMQ = push и удаление; Kafka = лог и повторное чтение"
-      },
-      {
-        "q": "Раз в час в момент истечения популярного ключа Redis нагрузка на PostgreSQL подскакивает в 10 раз на пару секунд. Что проверишь первым и как починишь?",
-        "a": "Сверь графики CPU базы с моментом TTL ключа и проверь логи медленных запросов – сотни потоков одновременно получили cache miss и пошли пересчитывать один и тот же результат (cache stampede). Фикс – применить распределённый lock (single-flight) с <code>SET key val NX EX</code> для пересчёта только одним воркером, либо мягкий TTL с фоновым обновлением (early expiration / stale-while-revalidate). Дополнительно добавь короткий случайный разброс к TTL.",
-        "noteId": "К-230",
-        "noteStepIndex": 0,
-        "rescueTerm": "1 пересчитывает, остальные ждут"
-      },
-      {
-        "q": "В Redis Cluster один шард упёрся в 100% CPU и таймауты, а остальные узлы почти простаивают. Что проверишь первым и как починишь?",
-        "a": "Запусти <code>redis-cli --hotkeys</code> (при политике LFU) или <code>INFO commandstats</code> и <code>MONITOR</code> на короткое окно с аккуратной выборкой, чтобы найти горячий ключ (hot key). Один популярный ключ всегда живёт на одном шарде и создаёт перекос трафика. Фикс – добавить короткий локальный in-memory кеш на воркерах (5–15 секунд) или разбить ключ на реплики с суффиксом <code>key:{0..N}</code> для распределения чтения.",
-        "noteId": "К-019",
-        "noteStepIndex": 0,
-        "rescueTerm": "1 шард в потолок = local cache"
-      },
-      {
-        "q": "Redis начал отвечать ошибкой <code>OOM command not allowed when used memory превышает maxmemory</code>, либо внезапно вытесняет свежие ключи сессий. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>INFO memory</code>, <code>INFO stats</code> (счётчик <code>evicted_keys</code> в статистике) и текущую политику <code>CONFIG GET maxmemory-policy</code>. При <code>noeviction</code> любая запись падает с OOM, а общая политика <code>allkeys-lru</code> на одном инстансе вместе с сессиями/очередями вымывает критичные данные. Фикс – разделить кеш и постоянные ключи (очереди, сессии) по разным Redis-инстансам, найти жирные ключи через <code>--bigkeys</code> и задать <code>TTL</code> всем кешируемым записям.",
-        "noteId": "К-153",
-        "noteStepIndex": 1,
-        "rescueTerm": "Разделяй кеш и state в Redis"
-      },
-      {
-        "q": "После обновления профиля пользователь иногда снова видит старые данные вплоть до истечения TTL в кеше. Что проверишь первым и как починишь?",
-        "a": "Проверь порядок операций в коде записи: гонка часто возникает, когда читатель успевает взять старое значение из БД, а писатель обновляет БД и удаляет ключ до того, как читатель запишет старьё обратно в Redis. Также убедись, что при любом обновлении (включая фоновые задачи) действительно вызывается <code>DELETE</code> ключа, а не дублирующая запись с другим префиксом. Фикс – паттерн cache-aside (сначала <code>UPDATE</code> в БД, потом <code>DEL</code> ключа в кеше), обязательный TTL как страховка и версионирование ключа при критичной консистентности.",
-        "noteId": "К-230",
-        "noteStepIndex": 1,
-        "rescueTerm": "Cache-aside: UPDATE БД → DEL кеш"
-      },
-      {
-        "q": "После массового прогрева кеша ночью ровно через 24 часа весь сайт синхронно проседает по времени ответа. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>TTL</code> у ключей одного префикса – скорее всего им всем задано одно и то же круглое значение вроде <code>86400</code> секунд (TTL avalanche). Одновременное истечение тысячи ключей превращает весь трафик в промахи кеша и удар по базе. Фикс – добавлять случайный TTL jitter (например, <code>base_ttl + random.randint(0, int(base_ttl * 0.15))</code> в секундах), чтобы ключи обновлялись равномерно во времени.",
-        "noteId": "К-151",
-        "noteStepIndex": 3,
-        "rescueTerm": "Одинаковый TTL = лавина → jitter"
-      },
-      {
-        "q": "Запуск админ-скрипта инвалидации по маске повесил весь Redis и все зависимые сервисы на 15 секунд. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>SLOWLOG GET 20</code> и поищи по коду вызовы <code>KEYS pattern*</code> или огромные <code>HGETALL</code>/<code>SMEMBERS</code>. Основной поток Redis однопоточный, поэтому команда <code>KEYS *</code> со сложностью O(N) блокирует обработку абсолютно всех запросов до конца обхода. Фикс – заменить <code>KEYS</code> на курсорный <code>SCAN</code> небольшими батчами с паузами, а для групп ключей использовать тегирование или отдельный Set индексов.",
-        "noteId": "К-152",
-        "noteStepIndex": 2,
-        "rescueTerm": "Никакого KEYS * в проде → SCAN"
       }
     ]
   },
@@ -30933,6 +30878,13 @@
         "noteStepIndex": 0,
         "kind": "comparison_tradeoff",
         "rescueTerm": "merge = честный граф; rebase = линейная история и новые хэши"
+      },
+      {
+        "q": "Во время <code>git rebase</code> возникла серия конфликтов, и ветка оказалась в непонятном detached-состоянии. Что проверишь первым и как починишь?",
+        "a": "Сначала выполни <code>git status</code>: он покажет список файлов с конфликтами и безопасные команды выхода. Если нужно просто вернуться в исходную точку без потерь, запусти <code>git rebase --abort</code> (а после завершённого rebase помогает <code>git reflog</code> в истории). Если продолжаешь, реши маркеры конфликтов, выполни <code>git add &lt;файл&gt;</code> и <code>git rebase --continue</code>; после переписывания истории пушь только через <code>--force-with-lease</code>.",
+        "noteId": "К-171",
+        "noteStepIndex": 4,
+        "rescueTerm": "abort → статус → reflog страховка"
       }
     ]
   },
@@ -32088,6 +32040,13 @@
         "noteId": "К-180",
         "noteStepIndex": 1,
         "rescueTerm": "git rm --cached -r venv/"
+      },
+      {
+        "q": "В одном из старых коммитов, уже запушенных в общий Git-репозиторий, обнаружили боевой API-ключ. Что сделаешь первым и как починишь?",
+        "a": "Первым делом немедленно отзови и перевыпусти (rotate) ключ у провайдера – удаление из истории не отменяет того, что секрет уже скомпрометирован и мог быть скопирован. Затем вычисти файл/строку из всей истории через <code>git filter-repo</code> (не просто новым коммитом удаления), сделай <code>git push --force-with-lease</code> и предупреди команду переклонировать ветку. На будущее включи pre-commit сканер секретов вроде <code>gitleaks</code>.",
+        "noteId": "К-180",
+        "noteStepIndex": 0,
+        "rescueTerm": "Сначала rotate, потом filter-repo"
       }
     ]
   },
@@ -32368,6 +32327,13 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "ENTRYPOINT = сам процесс; CMD = аргументы по умолчанию"
+      },
+      {
+        "q": "Docker-образ Python-приложения весит 1.8 GiB, а CI переустанавливает все зависимости при каждом изменении одной строки кода. Что проверишь первым и как починишь?",
+        "a": "Проверь <code>Dockerfile</code>, файл <code>.dockerignore</code> и размеры слоёв через <code>docker history &lt;image&gt;</code> или утилитой <code>dive</code>. Кеш ломается, когда <code>COPY . .</code> стоит раньше <code>pip install</code>, а вес раздувают <code>gcc</code>, кеш <code>pip</code>/<code>apt</code>, тяжёлый базовый образ и локальный <code>.venv</code>/<code>.git</code>. Фикс – перейти на <code>python:slim</code> и multi-stage build, копировать <code>requirements.txt</code>/<code>pyproject.toml</code> до исходников, добавить <code>--no-cache-dir</code> и заполнить <code>.dockerignore</code>.",
+        "noteId": "К-182",
+        "noteStepIndex": 0,
+        "rescueTerm": "Зависимости до COPY . . + slim"
       }
     ]
   },
@@ -32591,6 +32557,13 @@
         "noteId": "К-181",
         "noteStepIndex": 1,
         "rescueTerm": "3 –"
+      },
+      {
+        "q": "Контейнер с Python-сервисом циклично перезапускается с кодом выхода <code>137</code> без traceback в логах. Что проверишь первым и как починишь?",
+        "a": "Выполни <code>docker inspect &lt;id&gt;</code> (поле <code>State.OOMKilled</code> в выводе) и <code>dmesg | grep -i oom</code> – код <code>137</code> (128 + сигнал <code>SIGKILL</code> от ядра) чаще всего означает убийство процесса OOM-killer из-за лимита памяти cgroup. Сразу проверь число воркеров gunicorn/uvicorn: каждый воркер держит свою копию Python и загруженных моделей. Фикс – снизить число воркеров или включить <code>max_requests</code>, профилировать утечку через <code>tracemalloc</code> и корректно настроить лимит памяти контейнера.",
+        "noteId": "К-181",
+        "noteStepIndex": 0,
+        "rescueTerm": "137 = SIGKILL → смотри OOMKilled"
       }
     ]
   },
@@ -32940,6 +32913,13 @@
         "noteId": "К-183",
         "noteStepIndex": 1,
         "rescueTerm": "/var/lib/postgresql/data"
+      },
+      {
+        "q": "В Docker Compose приложение падает с <code>Connection refused</code> при подключении к <code>localhost:5432</code>, хотя контейнер с PostgreSQL запущен. Что проверишь первым и как починишь?",
+        "a": "Проверь переменную <code>DATABASE_URL</code>, секцию <code>networks</code> в <code>compose.yaml</code> и готовность БД (настройку <code>healthcheck</code> в compose). Внутри контейнера <code>localhost</code> указывает на сам контейнер приложения, а не на хост или соседний контейнер. Фикс – указывать имя сервиса как хост (например, <code>postgres:5432</code> в URL) в одной bridge-сети и добавить <code>depends_on</code> с <code>condition: service_healthy</code>.",
+        "noteId": "К-183",
+        "noteStepIndex": 2,
+        "rescueTerm": "В Compose хост = имя сервиса"
       }
     ]
   },
@@ -34706,27 +34686,6 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "bind mount = код с хоста; named volume = данные БД"
-      },
-      {
-        "q": "Контейнер с Python-сервисом циклично перезапускается с кодом выхода <code>137</code> без traceback в логах. Что проверишь первым и как починишь?",
-        "a": "Выполни <code>docker inspect &lt;id&gt;</code> (поле <code>State.OOMKilled</code> в выводе) и <code>dmesg | grep -i oom</code> – код <code>137</code> (128 + сигнал <code>SIGKILL</code> от ядра) чаще всего означает убийство процесса OOM-killer из-за лимита памяти cgroup. Сразу проверь число воркеров gunicorn/uvicorn: каждый воркер держит свою копию Python и загруженных моделей. Фикс – снизить число воркеров или включить <code>max_requests</code>, профилировать утечку через <code>tracemalloc</code> и корректно настроить лимит памяти контейнера.",
-        "noteId": "К-181",
-        "noteStepIndex": 0,
-        "rescueTerm": "137 = SIGKILL → смотри OOMKilled"
-      },
-      {
-        "q": "Docker-образ Python-приложения весит 1.8 GiB, а CI переустанавливает все зависимости при каждом изменении одной строки кода. Что проверишь первым и как починишь?",
-        "a": "Проверь <code>Dockerfile</code>, файл <code>.dockerignore</code> и размеры слоёв через <code>docker history &lt;image&gt;</code> или утилитой <code>dive</code>. Кеш ломается, когда <code>COPY . .</code> стоит раньше <code>pip install</code>, а вес раздувают <code>gcc</code>, кеш <code>pip</code>/<code>apt</code>, тяжёлый базовый образ и локальный <code>.venv</code>/<code>.git</code>. Фикс – перейти на <code>python:slim</code> и multi-stage build, копировать <code>requirements.txt</code>/<code>pyproject.toml</code> до исходников, добавить <code>--no-cache-dir</code> и заполнить <code>.dockerignore</code>.",
-        "noteId": "К-182",
-        "noteStepIndex": 0,
-        "rescueTerm": "Зависимости до COPY . . + slim"
-      },
-      {
-        "q": "В Docker Compose приложение падает с <code>Connection refused</code> при подключении к <code>localhost:5432</code>, хотя контейнер с PostgreSQL запущен. Что проверишь первым и как починишь?",
-        "a": "Проверь переменную <code>DATABASE_URL</code>, секцию <code>networks</code> в <code>compose.yaml</code> и готовность БД (настройку <code>healthcheck</code> в compose). Внутри контейнера <code>localhost</code> указывает на сам контейнер приложения, а не на хост или соседний контейнер. Фикс – указывать имя сервиса как хост (например, <code>postgres:5432</code> в URL) в одной bridge-сети и добавить <code>depends_on</code> с <code>condition: service_healthy</code>.",
-        "noteId": "К-183",
-        "noteStepIndex": 2,
-        "rescueTerm": "В Compose хост = имя сервиса"
       }
     ]
   },
@@ -35228,13 +35187,6 @@
         "noteId": "К-194",
         "noteStepIndex": 2,
         "rescueTerm": "python manage.py migrate"
-      },
-      {
-        "q": "Почему для SLA/мониторинга смотрят <code>p99</code> вместо среднего времени ответа (<code>average</code>)?",
-        "a": "Среднее значение сглаживает редкие выбросы: если 99 запросов идут 10 мс, а 1 запрос висит 5 с, среднее выглядит безобидно (~60 мс). Перцентиль <code>p99</code> показывает границу времени для 1% самых медленных запросов и честно вскрывает хвостовые тормоза.",
-        "noteId": "К-213",
-        "noteStepIndex": 3,
-        "rescueTerm": "average прячет хвост; p99 показывает 1% самых медленных"
       }
     ]
   },
@@ -36010,13 +35962,6 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "SIGTERM = мягкий выход; SIGKILL = мгновенное убийство ядром"
-      },
-      {
-        "q": "Под нагрузкой сервис начинает падать с <code>OSError: [Errno 24] Too many open files</code> – код ошибки <code>EMFILE</code>. Что проверишь первым и как починишь?",
-        "a": "Проверь текущий лимит <code>ulimit -n</code> и список открытых дескрипторов процесса через <code>ls /proc/&lt;pid&gt;/fd | wc -l</code> или <code>lsof -p &lt;pid&gt;</code>. Нужно понять, это легитимный пик соединений или утечка незакрытых файлов/HTTP-сессий/сокетов (число fd монотонно растёт). Фикс – закрывать все ресурсы через контекстный менеджер <code>with</code>/<code>async with</code> и поднять <code>nofile</code> в systemd или Docker только после исключения утечки.",
-        "noteId": "К-065",
-        "noteStepIndex": 0,
-        "rescueTerm": "fd растёт = утечка, стоит = ulimit"
       },
       {
         "q": "В контейнере копятся сотни процессов в состоянии <code>Z</code> – статус <code>defunct</code>, и вскоре заканчиваются PID. Что проверишь первым и как починишь?",
@@ -38045,14 +37990,6 @@
         "rescueTerm": "acks_late=True = at-least-once + идемпотентность",
         "noteId": "К-215",
         "noteStepIndex": 3
-      },
-      {
-        "q": "В чём преимущество <code>create_autospec(Obj)</code> перед обычным <code>MagicMock()</code>?",
-        "a": "<code>MagicMock()</code> молча принимает любой атрибут и любое число аргументов, поэтому при изменении реального API тест остаётся ложно-зелёным. <code>create_autospec(Obj)</code> копирует реальную сигнатуру методов и сразу падает с <code>TypeError</code>/<code>AttributeError</code> при опечатке или неверных аргументах.",
-        "kind": "comparison_tradeoff",
-        "rescueTerm": "MagicMock глотает всё; autospec проверяет сигнатуру",
-        "noteId": "К-207",
-        "noteStepIndex": 4
       }
     ]
   },
@@ -38499,6 +38436,13 @@
         "rescueTerm": "Readiness снимает трафик, Liveness не рестартит зря",
         "noteId": "К-216",
         "noteStepIndex": 3
+      },
+      {
+        "q": "Почему для SLA/мониторинга смотрят <code>p99</code> вместо среднего времени ответа (<code>average</code>)?",
+        "a": "Среднее значение сглаживает редкие выбросы: если 99 запросов идут 10 мс, а 1 запрос висит 5 с, среднее выглядит безобидно (~60 мс). Перцентиль <code>p99</code> показывает границу времени для 1% самых медленных запросов и честно вскрывает хвостовые тормоза.",
+        "noteId": "К-213",
+        "noteStepIndex": 3,
+        "rescueTerm": "average прячет хвост; p99 показывает 1% самых медленных"
       }
     ]
   },
@@ -40846,20 +40790,6 @@
         "noteStepIndex": 2,
         "kind": "comparison_tradeoff",
         "rescueTerm": "ABC = явное наследование; Protocol = структурное совпадение"
-      },
-      {
-        "q": "Во время <code>git rebase</code> возникла серия конфликтов, и ветка оказалась в непонятном detached-состоянии. Что проверишь первым и как починишь?",
-        "a": "Сначала выполни <code>git status</code>: он покажет список файлов с конфликтами и безопасные команды выхода. Если нужно просто вернуться в исходную точку без потерь, запусти <code>git rebase --abort</code> (а после завершённого rebase помогает <code>git reflog</code> в истории). Если продолжаешь, реши маркеры конфликтов, выполни <code>git add &lt;файл&gt;</code> и <code>git rebase --continue</code>; после переписывания истории пушь только через <code>--force-with-lease</code>.",
-        "noteId": "К-171",
-        "noteStepIndex": 4,
-        "rescueTerm": "abort → статус → reflog страховка"
-      },
-      {
-        "q": "В одном из старых коммитов, уже запушенных в общий Git-репозиторий, обнаружили боевой API-ключ. Что сделаешь первым и как починишь?",
-        "a": "Первым делом немедленно отзови и перевыпусти (rotate) ключ у провайдера – удаление из истории не отменяет того, что секрет уже скомпрометирован и мог быть скопирован. Затем вычисти файл/строку из всей истории через <code>git filter-repo</code> (не просто новым коммитом удаления), сделай <code>git push --force-with-lease</code> и предупреди команду переклонировать ветку. На будущее включи pre-commit сканер секретов вроде <code>gitleaks</code>.",
-        "noteId": "К-180",
-        "noteStepIndex": 0,
-        "rescueTerm": "Сначала rotate, потом filter-repo"
       }
     ]
   },
@@ -42055,6 +41985,13 @@
         "noteId": "К-221",
         "noteStepIndex": 0,
         "rescueTerm": "затенит (shadowing)"
+      },
+      {
+        "q": "При старте сервиса падает <code>ImportError: cannot import name 'X' from partially initialized module</code>. Что проверишь первым и как починишь?",
+        "a": "Прочитай цепочку модулей в traceback сверху вниз – это циклический импорт, когда модуль A импортирует B до завершения собственного выполнения. Временный обход – перенести импорт внутрь функции или спрятать типы только для анализатора под <code>if TYPE_CHECKING:</code>. Чистый фикс – вынести общие модели, схемы или интерфейсы в отдельный нижний модуль, чтобы граф зависимостей снова стал ацикличным.",
+        "noteId": "К-221",
+        "noteStepIndex": 4,
+        "rescueTerm": "Выноси общее вниз + TYPE_CHECKING"
       }
     ]
   },
@@ -42298,6 +42235,14 @@
         "rescueTerm": "monkeypatch для env/attr, patch+autospec для проверок",
         "noteId": "К-207",
         "noteStepIndex": 1
+      },
+      {
+        "q": "В чём преимущество <code>create_autospec(Obj)</code> перед обычным <code>MagicMock()</code>?",
+        "a": "<code>MagicMock()</code> молча принимает любой атрибут и любое число аргументов, поэтому при изменении реального API тест остаётся ложно-зелёным. <code>create_autospec(Obj)</code> копирует реальную сигнатуру методов и сразу падает с <code>TypeError</code>/<code>AttributeError</code> при опечатке или неверных аргументах.",
+        "kind": "comparison_tradeoff",
+        "rescueTerm": "MagicMock глотает всё; autospec проверяет сигнатуру",
+        "noteId": "К-207",
+        "noteStepIndex": 4
       }
     ]
   },
@@ -42818,6 +42763,13 @@
         "noteId": "К-065",
         "noteStepIndex": 0,
         "rescueTerm": "0–1023"
+      },
+      {
+        "q": "Под нагрузкой сервис начинает падать с <code>OSError: [Errno 24] Too many open files</code> – код ошибки <code>EMFILE</code>. Что проверишь первым и как починишь?",
+        "a": "Проверь текущий лимит <code>ulimit -n</code> и список открытых дескрипторов процесса через <code>ls /proc/&lt;pid&gt;/fd | wc -l</code> или <code>lsof -p &lt;pid&gt;</code>. Нужно понять, это легитимный пик соединений или утечка незакрытых файлов/HTTP-сессий/сокетов (число fd монотонно растёт). Фикс – закрывать все ресурсы через контекстный менеджер <code>with</code>/<code>async with</code> и поднять <code>nofile</code> в systemd или Docker только после исключения утечки.",
+        "noteId": "К-065",
+        "noteStepIndex": 0,
+        "rescueTerm": "fd растёт = утечка, стоит = ulimit"
       }
     ]
   },
@@ -43109,6 +43061,13 @@
         "noteId": "К-224",
         "noteStepIndex": 1,
         "rescueTerm": "общее число одновременных соединений"
+      },
+      {
+        "q": "При тормозах стороннего API весь твой бэкенд перестаёт отвечать даже на эндпоинты, которые этот API вообще не трогают. Что проверишь первым и как починишь?",
+        "a": "Проверь исходящие вызовы <code>requests</code>/<code>httpx</code> на отсутствие явного <code>timeout</code> и проверь занятость воркеров/потоков. В <code>requests</code> таймаут по умолчанию бесконечный: зависший внешний сервис забирает все воркеры твоего приложения. Фикс – всегда задавать раздельные <code>connect</code>/<code>read</code> таймауты (например, <code>timeout=(2.0, 5.0)</code> для клиента), переиспользовать клиентский пул и добавить circuit breaker.",
+        "noteId": "К-224",
+        "noteStepIndex": 0,
+        "rescueTerm": "requests без timeout = висят воркеры"
       }
     ]
   },
@@ -43318,6 +43277,13 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "Offset = прыжок по страницам; cursor = стабильный индекс"
+      },
+      {
+        "q": "Первая страница ленты открывается за 12 ms, а запрос с <code>LIMIT 20 OFFSET 500000</code> длится 4 секунды. Что проверишь первым и как починишь?",
+        "a": "Запусти <code>EXPLAIN ANALYZE</code> и убедись, что СУБД всё равно читает, сортирует и отбрасывает первые 500 000 строк перед выдачей 20. При большом смещении <code>OFFSET</code> даёт линейную деградацию и дубли/пропуски при вставках. Фикс – перейти на keyset-пагинацию по индексу вида <code>WHERE (created_at, id) &lt; (:ts, :id) ORDER BY created_at DESC, id DESC LIMIT 20</code>.",
+        "noteId": "К-225",
+        "noteStepIndex": 1,
+        "rescueTerm": "OFFSET сканирует всё → keyset"
       }
     ]
   },
@@ -43971,12 +43937,11 @@
         "rescueTerm": "VACUUM FULL лочит SELECT, transaction mode без cache"
       },
       {
-        "q": "Когда выбирать оптимистическую блокировку (<code>version</code>), а когда пессимистическую (<code>SELECT ... FOR UPDATE</code>)?",
-        "a": "<code>SELECT ... FOR UPDATE</code> блокирует строку сразу до конца транзакции – надёжно при высокой конкуренции за одну строку, но снижает пропускную способность и грозит deadlock. Оптимистическая блокировка (<code>WHERE version = :v</code>) не держит локи и ловит конфликт при записи (<code>rowcount == 0</code> → <code>409 Conflict</code>) – лучше при редких конфликтах.",
-        "kind": "comparison_tradeoff",
-        "rescueTerm": "FOR UPDATE = блок заранее; version = проверка при записи (409)",
-        "noteId": "К-139",
-        "noteStepIndex": 4
+        "q": "PostgreSQL периодически падает с ошибкой <code>deadlock detected</code> при параллельных обновлениях заказов. Что проверишь первым и как починишь?",
+        "a": "Открой логи БД с деталями <code>Process A waits for ShareLock</code> – там прямо указаны обе транзакции, SQL и порядок захвата строк. Типичная причина – два воркера блокируют одни и те же строки в разном порядке или удерживают транзакцию слишком долго во время внешних I/O-вызовов. Фикс – всегда обновлять строки в детерминированном порядке (например, <code>ORDER BY id</code> в запросе), сузить размер транзакции и добавить bounded retry с джиттером на код <code>40P01</code>.",
+        "noteId": "К-229",
+        "noteStepIndex": 3,
+        "rescueTerm": "Единый порядок + retry 40P01"
       }
     ]
   },
@@ -44061,6 +44026,27 @@
         "noteStepIndex": 1,
         "kind": "comparison_tradeoff",
         "rescueTerm": "RDB = компактные снимки; AOF = журнал команд"
+      },
+      {
+        "q": "Раз в час в момент истечения популярного ключа Redis нагрузка на PostgreSQL подскакивает в 10 раз на пару секунд. Что проверишь первым и как починишь?",
+        "a": "Сверь графики CPU базы с моментом TTL ключа и проверь логи медленных запросов – сотни потоков одновременно получили cache miss и пошли пересчитывать один и тот же результат (cache stampede). Фикс – применить распределённый lock (single-flight) с <code>SET key val NX EX</code> для пересчёта только одним воркером, либо мягкий TTL с фоновым обновлением (early expiration / stale-while-revalidate). Дополнительно добавь короткий случайный разброс к TTL.",
+        "noteId": "К-230",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 пересчитывает, остальные ждут"
+      },
+      {
+        "q": "В Redis Cluster один шард упёрся в 100% CPU и таймауты, а остальные узлы почти простаивают. Что проверишь первым и как починишь?",
+        "a": "Запусти <code>redis-cli --hotkeys</code> (при политике LFU) или <code>INFO commandstats</code> и <code>MONITOR</code> на короткое окно с аккуратной выборкой, чтобы найти горячий ключ (hot key). Один популярный ключ всегда живёт на одном шарде и создаёт перекос трафика. Фикс – добавить короткий локальный in-memory кеш на воркерах (5–15 секунд) или разбить ключ на реплики с суффиксом <code>key:{0..N}</code> для распределения чтения.",
+        "noteId": "К-230",
+        "noteStepIndex": 0,
+        "rescueTerm": "1 шард в потолок = local cache"
+      },
+      {
+        "q": "После обновления профиля пользователь иногда снова видит старые данные вплоть до истечения TTL в кеше. Что проверишь первым и как починишь?",
+        "a": "Проверь порядок операций в коде записи: гонка часто возникает, когда читатель успевает взять старое значение из БД, а писатель обновляет БД и удаляет ключ до того, как читатель запишет старьё обратно в Redis. Также убедись, что при любом обновлении (включая фоновые задачи) действительно вызывается <code>DELETE</code> ключа, а не дублирующая запись с другим префиксом. Фикс – паттерн cache-aside (сначала <code>UPDATE</code> в БД, потом <code>DEL</code> ключа в кеше), обязательный TTL как страховка и версионирование ключа при критичной консистентности.",
+        "noteId": "К-230",
+        "noteStepIndex": 1,
+        "rescueTerm": "Cache-aside: UPDATE БД → DEL кеш"
       }
     ]
   },
@@ -44151,6 +44137,13 @@
         "noteId": "К-231",
         "noteStepIndex": 0,
         "rescueTerm": "UNIQUE(event_id) + быстрый 200 OK"
+      },
+      {
+        "q": "После короткого сбоя бэкенд поднялся, но через секунду снова лёг от синхронного пика запросов от своих же клиентов и воркеров. Что проверишь первым и как починишь?",
+        "a": "Проверь логи доступа по миллисекундам: если волны запросов приходят ровно через 1, 2, 4 секунды, это эффект thundering herd от синхронных повторов или одновременного сброса кеша. Сними давление временным rate limit или circuit breaker на входе. Системный фикс – добавить exponential backoff с полным случайным джиттером (random jitter) на клиентах и ограничить число попыток.",
+        "noteId": "К-231",
+        "noteStepIndex": 0,
+        "rescueTerm": "Синхронные волны = backoff + jitter"
       }
     ]
   },
@@ -44526,6 +44519,13 @@
         "noteId": "К-094",
         "noteStepIndex": 0,
         "rescueTerm": "pg_stat_activity → idle → PgBouncer"
+      },
+      {
+        "q": "В FastAPI ручка объявлена как <code>async def</code>, внутри вызывается синхронная сессия SQLAlchemy, и под нагрузкой RPS обрушивается до 10. Что проверишь первым и как починишь?",
+        "a": "Проверь сигнатуру эндпоинта и драйвер БД: FastAPI запускает обычные <code>def</code> в threadpool, а <code>async def</code> – прямо в главном event loop. Синхронный I/O внутри <code>async def</code> замораживает весь воркер uvicorn на время каждого SQL-запроса. Фикс – либо перевести ручку на обычный <code>def</code> (временное решение), либо полноценно перейти на асинхронный движок связку <code>AsyncSession</code> и <code>asyncpg</code>.",
+        "noteId": "К-094",
+        "noteStepIndex": 0,
+        "rescueTerm": "async def + sync DB = стоп-воркер"
       }
     ]
   },
