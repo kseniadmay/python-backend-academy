@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-pwa-v260-ceedf85376';
+const CACHE_NAME = 'academy-pwa-v260-2724656798';
 const ASSETS_TO_CACHE = [
   'academy.html',
   'manifest.json',
