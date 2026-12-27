@@ -231,9 +231,9 @@ def check_note_quality(
         if meta_hits:
             red_flags.append(f'Шаг {idx}: мета-ярлык ({", ".join(sorted(set(meta_hits)))})')
 
-    # 2. Проверка блоков кода
+    # 2. Проверка блоков кода (включая возможные атрибуты у <pre> и <code>)
     snippet_pattern = re.compile(
-        r'(?:<span class="code-lang-tag">([^<]+)</span>[\s\S]*?)?<pre><code>([\s\S]*?)</code></pre>',
+        r'(?:<span class="code-lang-tag">([^<]+)</span>[\s\S]{0,160}?)?<pre[^>]*><code(?:\s+[^>]*)?>([\s\S]*?)</code></pre>',
         re.DOTALL,
     )
     snippets = snippet_pattern.findall(all_html)
