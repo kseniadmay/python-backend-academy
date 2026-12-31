@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-'use strict';
+
 /**
  * test_notes_paragraph_focus.js
  *
@@ -115,7 +115,7 @@ function bootAcademySandbox(){
   return { ctx, listeners, elements };
 }
 
-const { ctx, listeners } = bootAcademySandbox();
+const { ctx } = bootAcademySandbox();
 
 // Загружаем реальные данные notes/cards/tasks из data/content
 const notesJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'content', 'notes.json'), 'utf8'));

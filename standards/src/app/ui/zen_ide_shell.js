@@ -1,6 +1,5 @@
 import { escapeHtmlStr, html, joinHtml, safeAttr, safeAttrList, trustedCodeHtml } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { getTaskCanonicalNoteId } from '../domain/note_resolvers.js';
 import { ALL_UNITS_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
@@ -13,6 +12,7 @@ import {
   buildTaskSpecDetails,
 } from './zen_ide.js';
 
+/** @param {any} opts */
 export function buildZenTerminalDrawerHTML(opts) {
   const runStatus = opts.runStatus || null;
   const runOutput = String(opts.runOutput || '');
@@ -22,7 +22,6 @@ export function buildZenTerminalDrawerHTML(opts) {
   const tabAttr = opts.tabAttr || 'data-zen-drawer-tab';
   const toggleAttr = opts.toggleAttr || 'data-zen-toggle-drawer';
   const dataAttr = opts.dataAttr || 'data-zen-drawer="ide"';
-  const isLight = isLightThemeActive();
 
   const statusDotClass =
     runStatus === 'pass'
@@ -43,16 +42,6 @@ export function buildZenTerminalDrawerHTML(opts) {
           : drawerCollapsed
             ? 'Тесты · ожидание запуска'
             : 'Тесты';
-  const _testsTabColor =
-    runStatus === 'pass'
-      ? isLight
-        ? '#5b21b6'
-        : '#34d399'
-      : runStatus === 'fail'
-        ? isLight
-          ? '#be123c'
-          : '#fb7185'
-        : 'inherit';
 
   const cachedRep =
     opts.runReport ||
@@ -67,17 +56,17 @@ export function buildZenTerminalDrawerHTML(opts) {
       cachedRep && cachedRep.stdout
         ? cachedRep.stdout
         : runOutput || '[Python 3.12 Sandboxed Session]\n>>> Вывод print() появится здесь после запуска.';
-    drawerBody = html`<pre class="s-zsh-11">${termText}</pre>`;
+    drawerBody = html`<pre class="zshell-pre-wrap">${termText}</pre>`;
   } else if (runStatus === 'running') {
-    drawerBody = html`<div class="test-running-shimmer s-zsh-10">⚡ Выполняю проверки в песочнице…</div>`;
+    drawerBody = html`<div class="test-running-shimmer zshell-warn-text">⚡ Выполняю проверки в песочнице…</div>`;
   } else if (runStatus === 'pass') {
     const passCases =
       cachedRep && cachedRep.passed && Array.isArray(cachedRep.cases)
-        ? cachedRep.cases.filter((c) => c && c.status === 'pass')
+        ? cachedRep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')
         : [];
     const casesListHtml =
       passCases.length > 0
-        ? html`<div class="ide-case-list">${passCases.slice(0, 5).map((c) => {
+        ? html`<div class="ide-case-list">${passCases.slice(0, 5).map((/** @type {any} */ c) => {
             const valPart =
               c.op === 'bool'
                 ? ''
@@ -90,7 +79,7 @@ export function buildZenTerminalDrawerHTML(opts) {
       ? trustedCodeHtml(opts.passHTML)
       : html`
       <div class="c-ide-tests-pass">✓ Все тесты пройдены${countLabel}</div>
-      <div class="s-zsh-9">${opts.passSubtitle || 'Задание успешно решено и закреплено.'}</div>
+      <div class="zshell-hint-sub">${opts.passSubtitle || 'Задание успешно решено и закреплено.'}</div>
       ${casesListHtml}
       ${opts.passExtraHTML ? trustedCodeHtml(opts.passExtraHTML) : ''}
     `;
@@ -99,10 +88,10 @@ export function buildZenTerminalDrawerHTML(opts) {
       ? trustedCodeHtml(opts.failHTML)
       : html`
       ${trustedCodeHtml(buildSocraticDiffHTML(runOutput))}
-      ${opts.failExtraHTML !== undefined ? trustedCodeHtml(opts.failExtraHTML) : html`<div class="s-zsh-8"><span>💡</span> <span>Нужна подсказка? Нажмите иконку лампочки рядом с условием.</span></div>`}
+      ${opts.failExtraHTML !== undefined ? trustedCodeHtml(opts.failExtraHTML) : html`<div class="zshell-warn-row"><span>💡</span> <span>Нужна подсказка? Нажмите иконку лампочки рядом с условием.</span></div>`}
     `;
   } else {
-    drawerBody = html`<div class="s-zsh-7">Готов к проверке. Нажмите «Проверить решение» или Ctrl+Enter.</div>`;
+    drawerBody = html`<div class="zshell-muted-sm">Готов к проверке. Нажмите «Проверить решение» или Ctrl+Enter.</div>`;
   }
 
   return html`
@@ -124,12 +113,17 @@ export function buildZenTerminalDrawerHTML(opts) {
   `;
 }
 
+/**
+ * @param {string[] | null | undefined} hints
+ * @param {number} hintLevel
+ * @param {{ formatFn?: (v: string) => string, mode?: string }=} opts
+ */
 export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
   const list = Array.isArray(hints) ? hints : [];
   const lvl = Math.max(0, Math.min(Number(hintLevel) || 0, list.length));
   if (lvl === 0) return html``;
   const cfg = opts || {};
-  const fmt = cfg.formatFn instanceof Function ? cfg.formatFn : (v) => v;
+  const fmt = cfg.formatFn instanceof Function ? cfg.formatFn : (/** @type {string} */ v) => v;
   return joinHtml(
     list.slice(0, lvl).map(
       (h, i) => html`
@@ -141,6 +135,7 @@ export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
   );
 }
 
+/** @param {any} opts */
 export function buildZenEditorTopbarHTML(opts) {
   const cfg = opts || {};
   const barClass = cfg.barClass || 'zen-editor-topbar';
@@ -172,6 +167,7 @@ export function buildZenEditorTopbarHTML(opts) {
     </div>`;
 }
 
+/** @param {any} opts */
 export function buildZenEditorFrameHTML(opts) {
   const cfg = opts || {};
   const isSection = cfg.tag === 'section';
@@ -191,6 +187,7 @@ export function buildZenEditorFrameHTML(opts) {
     : html`<div class="${frameClass}">${topbarHTML}${editorBodyHTML}${drawerHTML}${afterDrawerHTML}</div>`;
 }
 
+/** @param {any} opts */
 export function buildCanonicalIdeDockHTML(opts) {
   const cfg = opts || {};
   if (cfg.customDockHTML) return trustedCodeHtml(cfg.customDockHTML);
@@ -208,7 +205,7 @@ export function buildCanonicalIdeDockHTML(opts) {
   if (isPassed) {
     if (cfg.passedDockHTML) return trustedCodeHtml(cfg.passedDockHTML);
     return html`
-      <div class="s-zsh-6">
+      <div class="zshell-stack-col">
         ${passedTopHTML}
         <div class="ti-ide-dock${!nextBtnHTML ? ' u-grid-1' : ''}">
           <button type="button" class="btn btn-ghost ti-touch-btn ti-ide-dock-sec u-flex-1"${safeAttrList(runAttr)}>
@@ -227,6 +224,7 @@ export function buildCanonicalIdeDockHTML(opts) {
     </div>`;
 }
 
+/** @param {any} opts */
 export function buildCanonicalIdeSplitHTML(opts) {
   const cfg = opts || {};
   const socraticHints = Array.isArray(cfg.socraticHints) ? cfg.socraticHints : [];
@@ -239,7 +237,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
   const topRightExtraHTML = cfg.topRightExtraHTML ? trustedCodeHtml(cfg.topRightExtraHTML) : '';
   const topRowHTML =
     isSolved || stageBadgeHTML || topRightExtraHTML
-      ? html`<div class="ti-ide-spec-top s-zsh-5">
+      ? html`<div class="ti-ide-spec-top zshell-head-row">
          <div class="u-inline-row u-gap-8 u-wrap">${stageBadgeHTML}</div>
          <div class="u-inline-row u-gap-8 u-wrap">
            ${isSolved ? html`<span class="ti-ide-spec-badge">✓ Решена</span>` : ''}
@@ -278,7 +276,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
     tag: 'section',
     frameClass: 'zen-editor-frame ti-ide-editor-frame',
     barClass: 'ti-ide-editor-bar',
-    customFileHTML: html`<span class="s-zsh-4"><span class="srs-live-status-dot"></span>solution.py</span>`,
+    customFileHTML: html`<span class="zshell-head-label"><span class="srs-live-status-dot"></span>solution.py</span>`,
     toolsClass: 'ti-ide-editor-tools',
     toolsExtraHTML: cfg.toolsExtraHTML || '',
     kbdClass: 'ti-ide-kbd-hint hide-on-mobile',
@@ -330,6 +328,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
     </div>`;
 }
 
+/** @param {any} tObj */
 function buildZenTaskBreadcrumbsHTML(tObj) {
   const skId = String(tObj.skillId || '').trim();
   const sk = skId && PY_SKILLS_BY_ID ? PY_SKILLS_BY_ID[skId] : null;
@@ -337,7 +336,12 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
   let unit = null;
   if (skId && Array.isArray(ALL_UNITS_COMBINED)) {
     unit =
-      ALL_UNITS_COMBINED.find((u) => u && Array.isArray(u.skills) && u.skills.some((s) => s && s.id === skId)) || null;
+      ALL_UNITS_COMBINED.find(
+        (u) =>
+          u &&
+          Array.isArray(u.skills) &&
+          u.skills.some((/** @type {import('../types.d.ts').SkillObj} */ s) => s && s.id === skId)
+      ) || null;
     if (!unit && skId.includes('.')) {
       const uid = skId.split('.').slice(0, 2).join('.');
       unit = ALL_UNITS_COMBINED.find((u) => u && u.id === uid) || null;
@@ -360,13 +364,20 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
   const taskUnitsHref = '#' + ((sk && sk.routePrefix) || (unit && unit.routePrefix) || '/path');
   if (!showUnit && !shortSkill) return '';
   return `
-    <nav class="srs-note-breadcrumbs zen-task-breadcrumbs s-zsh-3" aria-label="Путь задачи">
-      <a href="${taskUnitsHref}" class="srs-breadcrumb-track u-plat-07" title="К юнитам">${shieldSvg}<span>Эшелон ${tier}</span></a>
-      ${showUnit ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><a href="${taskUnitsHref}" class="srs-breadcrumb-topic u-plat-08" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>` : ''}
-      ${shortSkill ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><span class="srs-breadcrumb-skill u-plat-09" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>` : ''}
+    <nav class="srs-note-breadcrumbs zen-task-breadcrumbs zshell-crumb-bar" aria-label="Путь задачи">
+      <a href="${taskUnitsHref}" class="srs-breadcrumb-track crumb-track" title="К юнитам">${shieldSvg}<span>Эшелон ${tier}</span></a>
+      ${showUnit ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><a href="${taskUnitsHref}" class="srs-breadcrumb-topic crumb-topic" title="К юнитам: ${escapeHtmlStr(cleanUnit)}">${escapeHtmlStr(cleanUnit)}</a>` : ''}
+      ${shortSkill ? `<span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span><span class="srs-breadcrumb-skill crumb-skill" title="${escapeHtmlStr(cleanSkill)}">${escapeHtmlStr(shortSkill)}</span>` : ''}
     </nav>`;
 }
 
+/**
+ * @param {any} tObj
+ * @param {any} params
+ * @param {string | null | undefined} runStatus
+ * @param {boolean} isZenSurrendered
+ * @param {string} nextBtnAttr
+ */
 function buildZenSolutionCardHTML(tObj, params, runStatus, isZenSurrendered, nextBtnAttr) {
   if (params.context === 'mock' || (runStatus !== 'pass' && !isZenSurrendered)) return '';
   const explanationText = tObj && typeof tObj.explanation === 'string' ? tObj.explanation.trim() : '';
@@ -411,8 +422,13 @@ function buildZenSolutionCardHTML(tObj, params, runStatus, isZenSurrendered, nex
     </div>`;
 }
 
+/**
+ * @param {number | string} tid
+ * @param {string} context
+ * @param {string} runBtnAttr
+ * @param {string} nextBtnAttr
+ */
 function buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) {
-  const _isLightMode = isLightThemeActive();
   const ratePromptText =
     context === 'practice_review' ? 'Оцени задачу – и сразу к следующей' : 'Оцени задачу, чтобы перейти дальше';
   const nextHintMatch =
@@ -430,6 +446,7 @@ function buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) {
     </div>`;
 }
 
+/** @param {any} params */
 export function buildUnifiedZenIdeHTML(params) {
   const tObj = params.task || {};
   const tid = tObj.id;
@@ -495,7 +512,7 @@ export function buildUnifiedZenIdeHTML(params) {
 
   const conditionHTML = `<div class="lesson-theory zen-task-desc"><h3 class="zen-task-title">${escapeHtmlStr(tObj.title || 'Задание')}</h3>${cleanDesc ? `<div>${cleanDesc}</div>` : ''}</div>${ioCardHtml || buildCanonicalExamplesHTML(tObj, cleanDesc)}`;
   const sliceAccordionHTML = spec.sliceVisual
-    ? `<div class="zen-accordion ${accSliceOpen ? 'is-open' : ''}" data-zen-accordion="slice"><div class="zen-accordion-header" data-zen-toggle-acc="slice"><span>📐 Анатомия среза <span class="s-zsh-2">[start:stop:step]</span></span><span class="acc-meta-right"><span class="acc-icon">${accSliceOpen ? '▲' : '▾'}</span></span></div><div class="zen-accordion-content ${accSliceOpen ? 'u-is-block' : 'u-is-hidden'}">${spec.sliceVisual}</div></div>`
+    ? `<div class="zen-accordion ${accSliceOpen ? 'is-open' : ''}" data-zen-accordion="slice"><div class="zen-accordion-header" data-zen-toggle-acc="slice"><span>📐 Анатомия среза <span class="zshell-mono-dim">[start:stop:step]</span></span><span class="acc-meta-right"><span class="acc-icon">${accSliceOpen ? '▲' : '▾'}</span></span></div><div class="zen-accordion-content ${accSliceOpen ? 'u-is-block' : 'u-is-hidden'}">${spec.sliceVisual}</div></div>`
     : '';
   const miniDrawerHTML = buildZenTerminalDrawerHTML({
     runStatus,
@@ -518,7 +535,7 @@ export function buildUnifiedZenIdeHTML(params) {
     context !== 'mock' && runStatus === 'pass' ? buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) : '';
   const triumphBannerHTML =
     context === 'mock'
-      ? `<div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}"><div><div class="triumph-text-title">🏆 Задача решена чисто!</div><div class="s-zsh-1">Задание решено и добавлено в прогресс эшелона</div></div><button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button></div>`
+      ? `<div class="triumph-celebration-banner ${runStatus === 'pass' ? 'is-active' : ''}"><div><div class="triumph-text-title">🏆 Задача решена чисто!</div><div class="zshell-meta-sub">Задание решено и добавлено в прогресс эшелона</div></div><button type="button" class="btn-triumph-next" ${nextBtnAttr} title="${escapeHtmlStr(nextBtnLabel)}">${escapeHtmlStr(shortNextLabel)}</button></div>`
       : '';
   const mobileProblemSheetHTML = `<div class="zen-problem-sheet-backdrop" id="zen-problem-sheet" data-close-zen-problem-sheet role="dialog" aria-modal="true" aria-label="Условие задачи"><div class="zen-problem-sheet" data-ui-stop="1"><div class="zen-problem-sheet-head"><span>📋 Условие задачи</span><button type="button" class="btn btn-ghost zen-problem-sheet-close" data-close-zen-problem-sheet aria-label="Закрыть">✕ Закрыть</button></div><div class="zen-problem-sheet-body">${conditionHTML}${sliceAccordionHTML}</div></div></div>`;
 
@@ -562,25 +579,27 @@ export function buildUnifiedZenIdeHTML(params) {
   });
 }
 
+/** @param {string | null | undefined} s */
 export function escapeHtml(s) {
   return escapeHtmlStr(s);
 }
 
+/** @param {any} tObj */
 export function buildSocraticHintsForTask(tObj) {
   const customSteps =
     tObj && Array.isArray(tObj.socraticSteps) && tObj.socraticSteps.length
-      ? tObj.socraticSteps.map((s) => String(s || '').trim()).filter(Boolean)
+      ? tObj.socraticSteps.map((/** @type {any} */ s) => String(s || '').trim()).filter(Boolean)
       : tObj && Array.isArray(tObj.hints) && tObj.hints.length
-        ? tObj.hints.map((s) => String(s || '').trim()).filter(Boolean)
+        ? tObj.hints.map((/** @type {any} */ s) => String(s || '').trim()).filter(Boolean)
         : [];
   if (customSteps.length > 0) {
-    return customSteps.slice(0, 4).map((s) => formatTaskRichHTML(s, { inline: true }));
+    return customSteps.slice(0, 4).map((/** @type {string} */ s) => formatTaskRichHTML(s, { inline: true }));
   }
   const rawHint = String((tObj && tObj.hint) || '').trim();
   if (!rawHint) return [];
   const parsed = rawHint
     .split(/(?:^|\s+)Шаг\s+\d+\s*:\s*/)
-    .map((s) => s.trim())
+    .map((/** @type {string} */ s) => s.trim())
     .filter(Boolean);
   return (parsed.length ? parsed : [rawHint]).slice(0, 4).map((s) => formatTaskRichHTML(s, { inline: true }));
 }

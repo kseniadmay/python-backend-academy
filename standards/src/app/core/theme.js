@@ -139,6 +139,15 @@ export function bindDesktopProgressResetButton() {
           techInterviewState: getTechInterviewStateSnapshot(),
         };
         localStorage.setItem('academy_state_pre_reset_backup', JSON.stringify(preResetSnap));
+      } catch (e) {
+        logRuntimeWarning('core/theme', e);
+        runtimeCache.isResettingProgress = false;
+        globalThis.alert?.(
+          'Не удалось сохранить резервную копию перед сбросом (недостаточно памяти браузера). Сброс отменён.'
+        );
+        return;
+      }
+      try {
         [
           STORE_KEY,
           'py_backend_academy_v1',
@@ -147,6 +156,7 @@ export function bindDesktopProgressResetButton() {
           'practice-ide-status',
           'practice-ide-status-backup',
           'practice-ide-drafts',
+          'practice-ide-drafts-meta',
           PROGRESS_SYNC_REVISION_KEY,
         ].forEach(function (k) {
           try {
@@ -185,6 +195,7 @@ export function bindDesktopProgressResetButton() {
   });
 }
 
+/** @param {import('../types.d.ts').ThemeMode} mode */
 export function setTheme(mode) {
   const prevTheme = document.documentElement.getAttribute('data-theme') || null;
   if (mode) {

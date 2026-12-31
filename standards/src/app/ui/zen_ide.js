@@ -4,12 +4,16 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { pySkillViewState, state } from '../core/store.js';
 import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
 
+/**
+ * @param {any} task
+ * @param {string=} descHTML
+ */
 export function buildCanonicalExamplesHTML(task, descHTML) {
   if (!task || !Array.isArray(task.examples) || task.examples.length === 0) return '';
   if (/io-flow-block/i.test(String(descHTML || ''))) return '';
   const items = task.examples
     .slice(0, 3)
-    .map((ex) => {
+    .map((/** @type {any} */ ex) => {
       const setupStr = String(ex.setup || '').trim();
       const inStr = String(ex.input !== undefined ? ex.input : ex.in !== undefined ? ex.in : '').trim();
       const outStr = String(ex.output !== undefined ? ex.output : ex.out !== undefined ? ex.out : '').trim();
@@ -37,6 +41,13 @@ export function buildCanonicalExamplesHTML(task, descHTML) {
 
 // Helper: Build Code Editor with synchronized Line-Numbers Gutter and Sticky Python Accessory Bar
 
+/**
+ * @param {string} editorId
+ * @param {string | null | undefined} codeStr
+ * @param {number | string=} minHeightPx
+ * @param {string[] | string | null | undefined=} customTokens
+ * @param {boolean=} hideAccessoryBar
+ */
 export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, customTokens, hideAccessoryBar) {
   const raw = String(codeStr || '');
 
@@ -49,6 +60,7 @@ export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, cu
   const mh =
     typeof minHeightPx === 'number' ? minHeightPx : parseInt(String(minHeightPx || '').replace(/\D+/g, ''), 10) || 200;
 
+  /** @type {Array<{ label: string, val: string, isSpecial?: boolean }>} */
   const tokens = [];
 
   if (Array.isArray(customTokens) && customTokens.length > 0) {
@@ -117,6 +129,7 @@ export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, cu
 
 // Helper: Build Tap-to-Fill Chips Zero-Keyboard Exercise
 
+/** @type {Record<string, { prompt: string, codePrefix: string, codeSuffix: string, options: string[], correct: string, explain: string }>} */
 const TAP_TO_FILL_EXERCISES = {
   1.1: {
     prompt: 'In-place мутация существующего списка без аллокации нового объекта:',
@@ -192,11 +205,15 @@ const TAP_TO_FILL_EXERCISES = {
   },
 };
 
+/**
+ * @param {string | null | undefined} _activeK
+ * @param {string} skillId
+ */
 export function buildTapToFillExerciseHTML(_activeK, skillId) {
   const uPrefix = String(skillId || '').slice(0, 3);
   const ex = TAP_TO_FILL_EXERCISES[skillId] || TAP_TO_FILL_EXERCISES[uPrefix] || TAP_TO_FILL_EXERCISES['1.1'];
   const exKey = 'tap_ex_' + skillId;
-  const curVal = uiSession.tapExState ? uiSession.tapExState[exKey] : null;
+  const curVal = uiSession.tapExState ? /** @type {any} */ (uiSession.tapExState)[exKey] : null;
   const isDone = curVal === ex.correct;
   const chipsHTML = ex.options
     .map((opt) => {
@@ -208,8 +225,8 @@ export function buildTapToFillExerciseHTML(_activeK, skillId) {
   return `
     <div class="tap-chip-card u-mt-10">
       <div class="topic-badge u-mb-6">Zero-Keyboard Scaffolding · Интерактив</div>
-      <p class="s-zid-8">${ex.prompt}</p>
-      <div class="tap-code-slot-container s-zid-7">
+      <p class="zen-hint-copy">${ex.prompt}</p>
+      <div class="tap-code-slot-container zen-block-gap">
         <code>${ex.codePrefix}<span class="tap-code-slot ${curVal ? (isDone ? 'filled selected-correct' : 'filled selected-wrong') : 'empty'}">${curVal ? escapeHtmlStr(curVal) : '[ ? ]'}</span>${ex.codeSuffix}</code>
       </div>
       <div class="tap-chips-bank-label">Банк токенов (тапни для выбора):</div>
@@ -224,6 +241,7 @@ export function buildTapToFillExerciseHTML(_activeK, skillId) {
     </div>`;
 }
 
+/** @param {any} cel */
 export function buildSprintFinishCelebrationHTML(cel) {
   if (!cel) return '';
 
@@ -256,7 +274,7 @@ export function buildSprintFinishCelebrationHTML(cel) {
   const nextBtnHTML = nextKid
     ? `
 
-    <button type="button" class="btn-glass-emerald btn-lg s-zid-6" data-py-select-k="${nextKid}" data-dismiss-celebration>📖 Продолжить чтение конспектов ➔</button>
+    <button type="button" class="btn-glass-emerald btn-lg zen-done-cta" data-py-select-k="${nextKid}" data-dismiss-celebration>📖 Продолжить чтение конспектов ➔</button>
 
     <button type="button" class="btn btn-ghost u-w-full u-mw-380 u-justify-center" data-py-tab="cards" data-dismiss-celebration>🃏 Перейти к карточкам</button>
 
@@ -272,15 +290,15 @@ export function buildSprintFinishCelebrationHTML(cel) {
     <div class="celebration-modal-overlay c-cel-modal-overlay" role="dialog" aria-modal="true" aria-label="Конспект закреплён">
       <div class="sprint-finish-card c-sprint-finish-card">
 
-        <div class="sprint-finish-orb s-zid-5">✨</div>
+        <div class="sprint-finish-orb zen-done-emoji">✨</div>
 
         <div class="cocoon-focus-eyebrow u-mb-6">Конспект закреплён${xpBadge}</div>
 
-        <h2 class="s-zid-4">«${escapeHtmlStr(cleanTitle)}» ${isAlreadyRead ? 'повторён' : 'усвоен'}!</h2>
+        <h2 class="zen-done-title">«${escapeHtmlStr(cleanTitle)}» ${isAlreadyRead ? 'повторён' : 'усвоен'}!</h2>
 
-        <p class="meta s-zid-3">Отличный темп! Закрепи изученное или переходи к следующей теме:</p>
+        <p class="meta zen-done-desc">Отличный темп! Закрепи изученное или переходи к следующей теме:</p>
 
-        <div class="s-zid-2">
+        <div class="zen-done-center">
 
           ${nextBtnHTML}
 
@@ -291,6 +309,12 @@ export function buildSprintFinishCelebrationHTML(cel) {
     </div>`;
 }
 
+/**
+ * @param {string} activeK
+ * @param {string} sid
+ * @param {any} curStep
+ * @param {number} stepIdx
+ */
 export function getStepDefaultScratchpadCode(activeK, sid, curStep, stepIdx) {
   if (curStep && curStep.html) {
     const m = curStep.html.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/i);
@@ -346,7 +370,9 @@ function buildSliceAnatomyWidgetHTML() {
     </div>`;
 }
 
+/** @param {string} sol */
 function extractTaskQuickTokens(sol) {
+  /** @type {string[]} */
   const tokens = [];
   if (sol) {
     if (sol.includes('[::-1]')) tokens.push('[::-1]');
@@ -361,6 +387,7 @@ function extractTaskQuickTokens(sol) {
   return Array.from(new Set(tokens)).slice(0, 5);
 }
 
+/** @param {any} tObj */
 export function buildTaskSpecDetails(tObj) {
   if (!tObj) return { ioCard: '', quickTokens: [] };
   const canonicalEx = buildCanonicalExamplesHTML(tObj, String(tObj.desc || ''));
@@ -411,18 +438,21 @@ export function buildTaskSpecDetails(tObj) {
    CANONICAL UNIFIED ZEN IDE COMPONENT (DRY Single Source of Truth)
    ========================================================================= */
 
+/** @param {string | null | undefined} rawOutput */
 export function buildSocraticDiffHTML(rawOutput) {
   const rep =
     (uiSession.ideRunReportsByOutput && rawOutput ? uiSession.ideRunReportsByOutput[String(rawOutput).trim()] : null) ||
     null;
   if (rep && rep.error) {
     const er = rep.error;
-    const passedCases = Array.isArray(rep.cases) ? rep.cases.filter((c) => c && c.status === 'pass') : [];
+    const passedCases = Array.isArray(rep.cases)
+      ? rep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')
+      : [];
     const passedHtml =
       passedCases.length > 0
         ? `<div class="ide-case-list">${passedCases
             .slice(0, 4)
-            .map((c) => {
+            .map((/** @type {any} */ c) => {
               const valPart =
                 c.op === 'bool'
                   ? ''
@@ -524,7 +554,7 @@ export function buildSocraticDiffHTML(rawOutput) {
       </div>
     `;
   }
-  return `<div class="ide-fail-card"><div class="ide-fail-diag s-zid-1">${escapeHtmlStr(str)}</div></div>`;
+  return `<div class="ide-fail-card"><div class="ide-fail-diag zen-out-pre">${escapeHtmlStr(str)}</div></div>`;
 }
 
 export {

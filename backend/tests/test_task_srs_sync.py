@@ -24,13 +24,13 @@ class TestTaskSrsSync(unittest.TestCase):
             },
         }
         cleaned = sanitize_academy_state(raw)
-        self.assertEqual(cleaned['practiceDailyLimit'], 5)
-        self.assertEqual(list(cleaned['taskSrs'].keys()), ['20'])
-        self.assertEqual(cleaned['taskSrs']['20']['lastOutcome'], 'easy')
-        self.assertFalse(cleaned['taskSrs']['20']['neededHelp'])
+        assert cleaned['practiceDailyLimit'] == 5
+        assert list(cleaned['taskSrs'].keys()) == ['20']
+        assert cleaned['taskSrs']['20']['lastOutcome'] == 'easy'
+        assert not cleaned['taskSrs']['20']['neededHelp']
 
         invalid_lim = sanitize_academy_state({'practiceDailyLimit': 99})
-        self.assertEqual(invalid_lim['practiceDailyLimit'], 0)
+        assert invalid_lim['practiceDailyLimit'] == 0
 
     def test_merge_task_srs_prefers_fresher_review_and_higher_reps(self) -> None:
         stored = {
@@ -90,8 +90,8 @@ class TestTaskSrsSync(unittest.TestCase):
             },
         }
         merged = merge_academy_states(stored, incoming)
-        self.assertEqual(merged['practiceDailyLimit'], 10)
-        self.assertEqual(merged['taskSrs']['20']['lastReviewed'], '2026-11-28')
-        self.assertEqual(merged['taskSrs']['20']['lastOutcome'], 'good')
-        self.assertEqual(merged['taskSrs']['1']['lastReviewed'], '2026-11-28')
-        self.assertEqual(merged['taskSrs']['1']['reps'], 2)
+        assert merged['practiceDailyLimit'] == 10
+        assert merged['taskSrs']['20']['lastReviewed'] == '2026-11-28'
+        assert merged['taskSrs']['20']['lastOutcome'] == 'good'
+        assert merged['taskSrs']['1']['lastReviewed'] == '2026-11-28'
+        assert merged['taskSrs']['1']['reps'] == 2

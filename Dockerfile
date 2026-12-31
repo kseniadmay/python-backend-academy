@@ -12,7 +12,8 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --upgrade pip && pip install -r backend/requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --upgrade pip && pip install -r backend/requirements.txt
 
 
 FROM python:3.12-slim AS runtime
@@ -48,6 +49,6 @@ USER appuser
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import os, urllib.request, sys; port = os.environ.get('PORT', '8080'); r = urllib.request.urlopen(f'http://127.0.0.1:{port}/readyz', timeout=3); sys.exit(0 if r.status == 200 else 1)"
+    CMD python -m backend.app.cli.healthcheck
 
 ENTRYPOINT ["/app/deploy/docker-entrypoint.sh"]

@@ -1,6 +1,6 @@
 import { playSound, SoundFx, theoryAudioPlayer } from '../core/audio.js';
 import { saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
-import { IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
+import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
@@ -14,11 +14,13 @@ import { renderNav } from '../ui/navigation.js';
 import { closeSilkSheet, handleSilkActionClick, openChapterSheet, openSilkSheet } from '../ui/silk_sheet.js';
 import { _loadPracticeReviewTaskAt, closeIdeNoteModal, openIdeNoteModal, openTechCheatModal } from '../ui/zen_ide.js';
 import { render } from '../views/router.js';
+import { executeIdeTaskRun } from './ide_run_helper.js';
 import {
   advancePracticeHubNextTask,
   advancePracticeReviewNextTask,
   advancePySkillFromTask,
 } from './in_place_patches.js';
+/** @param {any} e */
 export function handlePathChapterAndNodeClick(e) {
   const chapItem = e.target.closest('.path-chap-menu-item');
   if (chapItem) {
@@ -28,7 +30,7 @@ export function handlePathChapterAndNodeClick(e) {
 
     if (menu) menu.style.display = 'none';
 
-    const targetNode = document.querySelector(`.hex-3d-node[data-node-idx="${startIdx}"]`);
+    const targetNode = document.querySelector(`.hex-tactile-node[data-node-idx="${startIdx}"]`);
 
     if (targetNode) {
       targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -42,7 +44,7 @@ export function handlePathChapterAndNodeClick(e) {
   }
 
   // Zen Silk Serpentine: Node click -> Silk Bottom Sheet
-  const hexNode = e.target.closest('.hex-3d-node, .path-node');
+  const hexNode = e.target.closest('.hex-tactile-node, .path-node');
   if (hexNode) {
     const uid = hexNode.getAttribute('data-unit-id');
     const title = hexNode.getAttribute('data-title') || '';
@@ -116,6 +118,7 @@ export function handlePathChapterAndNodeClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handlePathJumpBeaconClick(e) {
   // Jump to active unit button (with haptics and smooth scroll)
 
@@ -123,7 +126,7 @@ export function handlePathJumpBeaconClick(e) {
     const activeTarget =
       document.querySelector('.hex-node--active') ||
       document.querySelector('#active-target-lesson') ||
-      document.querySelector('.hex-3d-node');
+      document.querySelector('.hex-tactile-node');
     if (activeTarget) {
       activeTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -139,7 +142,7 @@ export function handlePathJumpBeaconClick(e) {
       }
     }
 
-    const targetNode = document.querySelector('.hex-node--active') || document.querySelector('.hex-3d-node');
+    const targetNode = document.querySelector('.hex-node--active') || document.querySelector('.hex-tactile-node');
 
     if (targetNode) {
       targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -223,6 +226,7 @@ export function handlePathJumpBeaconClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTheoryAudioControlsClick(e) {
   if (e.target.closest('[data-audio-play]')) {
     if (theoryAudioPlayer) {
@@ -302,6 +306,7 @@ export function handleTheoryAudioControlsClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTechInterviewTimerAndNudgeClick(e) {
   const tiTimerBtn = e.target.closest('[data-ti-timer-toggle]');
   if (tiTimerBtn) {
@@ -373,6 +378,7 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTaskSrsRatingClick(e) {
   const rateTaskBtn = e.target.closest('[data-rate-task-srs]');
   if (rateTaskBtn) {
@@ -487,6 +493,7 @@ export function handleTaskSrsRatingClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handlePracticeReviewRunAndNextClick(e) {
   const revRunBtn = e.target.closest('[data-prac-review-run]');
   if (revRunBtn) {
@@ -496,10 +503,16 @@ export function handlePracticeReviewRunAndNextClick(e) {
     const code = ed && typeof ed.value === 'string' ? ed.value : practiceReviewState.codeDraft;
     practiceReviewState.codeDraft = code;
     saveIdeDraft(tid, code);
-    practiceReviewState.runStatus = 'running';
-    render();
-    runIdeTaskVerification(tObj, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'review',
+      taskObj: tObj,
+      code,
+      logScope: 'events/click_path_and_audio',
+      onStart: () => {
+        practiceReviewState.runStatus = 'running';
+        render();
+      },
+      onResult: (res) => {
         practiceReviewState.runStatus = res.passed ? 'pass' : 'fail';
         practiceReviewState.runOutput = res.output;
         if (res.passed) {
@@ -521,8 +534,13 @@ export function handlePracticeReviewRunAndNextClick(e) {
         }
         renderNav();
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_path_and_audio', err));
+      },
+      onError: () => {
+        practiceReviewState.runStatus = 'fail';
+        practiceReviewState.runOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
     return true;
   }
 

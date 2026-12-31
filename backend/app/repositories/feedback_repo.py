@@ -1,4 +1,4 @@
-from sqlalchemy import desc, func, select
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.db.models import FeedbackReport
@@ -43,6 +43,23 @@ class FeedbackRepository:
         await self._session.flush()
         total = int(await self._session.scalar(select(func.count()).select_from(FeedbackReport)) or 0)
         return report, total
+
+    async def prune_reports(self, keep_last: int) -> int:
+        if keep_last <= 0:
+            return 0
+        cutoff_stmt = (
+            select(FeedbackReport.id)
+            .order_by(desc(FeedbackReport.id))
+            .offset(keep_last - 1)
+            .limit(1)
+        )
+        cutoff_id = await self._session.scalar(cutoff_stmt)
+        if cutoff_id is None:
+            return 0
+        result = await self._session.execute(
+            delete(FeedbackReport).where(FeedbackReport.id < cutoff_id)
+        )
+        return int(getattr(result, 'rowcount', 0) or 0)
 
     async def delete_by_id(self, report_id: int) -> tuple[bool, int]:
         report = await self._session.get(FeedbackReport, report_id)

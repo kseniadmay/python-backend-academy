@@ -1,7 +1,7 @@
 import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { currentRoute } from '../core/app_bus.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
-import { IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
+import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { bossViewState, practiceHubState, practiceReviewState, pySkillViewState, state } from '../core/store.js';
@@ -13,7 +13,9 @@ import { awardXp } from '../domain/tracks_gamification.js';
 import { renderNav } from '../ui/navigation.js';
 import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
+import { executeIdeTaskRun } from './ide_run_helper.js';
 import { advancePracticeHubNextTask, advancePySkillFromTask } from './in_place_patches.js';
+/** @param {any} e */
 export function handleSkillPracticeTaskSelectClick(e) {
   // Skill Code Practice Mobile Tab switcher
 
@@ -87,6 +89,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillRunAndResetTaskClick(e) {
   const prst = e.target.closest('[data-py-reset-task]');
   if (prst) {
@@ -128,12 +131,17 @@ export function handleSkillRunAndResetTaskClick(e) {
 
     saveIdeDraft(tid, code);
 
-    pySkillViewState.runStatus = 'running';
-
-    render();
-
-    runIdeTaskVerification(tObj, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'skill',
+      taskObj: tObj,
+      code,
+      logScope: 'events/click_skill_ide',
+      onStart: () => {
+        pySkillViewState.runStatus = 'running';
+        render();
+      },
+      isStillActive: () => Number(pySkillViewState.taskId) === tid || pySkillViewState.runStatus === 'running',
+      onResult: (res) => {
         pySkillViewState.runStatus = res.passed ? 'pass' : 'fail';
         pySkillViewState.runOutput = res.output;
         if (res.passed) {
@@ -156,8 +164,13 @@ export function handleSkillRunAndResetTaskClick(e) {
         }
         renderNav();
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_skill_ide', err));
+      },
+      onError: () => {
+        pySkillViewState.runStatus = 'fail';
+        pySkillViewState.runOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
 
     return true;
   }
@@ -181,6 +194,7 @@ export function handleSkillRunAndResetTaskClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleZenDrawerAndPracticeOpenClick(e) {
   // Zen IDE Drawer tabs (Урок курса, Хаб практики, Повтор практики)
   const zTab = e.target.closest('[data-zen-drawer-tab]');
@@ -278,6 +292,7 @@ export function handleZenDrawerAndPracticeOpenClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillExamAndProblemSheetClick(e) {
   // Переход к рубежному зачёту темы
   const toExamBtn = e.target.closest('[data-py-to-exam]');
@@ -335,6 +350,7 @@ export function handleSkillExamAndProblemSheetClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleModuleBossRunAndResetClick(e) {
   const bReset = e.target.closest('[data-boss-reset]');
   if (bReset) {
@@ -377,12 +393,16 @@ export function handleModuleBossRunAndResetClick(e) {
 
     saveIdeDraft(boss.id, code);
 
-    bossViewState.runStatus = 'running';
-
-    render();
-
-    runIdeTaskVerification(boss, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'boss',
+      taskObj: boss,
+      code,
+      logScope: 'events/click_skill_ide',
+      onStart: () => {
+        bossViewState.runStatus = 'running';
+        render();
+      },
+      onResult: (res) => {
         bossViewState.runStatus = res.passed ? 'pass' : 'fail';
         bossViewState.runOutput = res.output;
         if (res.passed) {
@@ -396,14 +416,20 @@ export function handleModuleBossRunAndResetClick(e) {
           saveState(state);
         }
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_skill_ide', err));
+      },
+      onError: () => {
+        bossViewState.runStatus = 'fail';
+        bossViewState.runOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
 
     return true;
   }
   return false;
 }
 
+/** @param {any} e */
 export function handleEditorTokenInsertClick(e) {
   // Sticky Python Accessory Bar token insertion & Consolidation Lab scratchpad runner
 

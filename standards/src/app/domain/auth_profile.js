@@ -25,6 +25,7 @@ import { ensureChunksLoaded, isChunkLoaded } from './track_loader.js';
 /** @type {Promise<Record<string, any> | null> | null} */
 let _authProfileFetchPromise = null;
 
+/** @param {any[]} arr @param {Record<string, any>} map */
 function mergeProfileArrayById(arr, map) {
   if (!Array.isArray(arr) || !map || typeof map !== 'object') return;
   const existingIds = new Set();
@@ -42,13 +43,15 @@ function mergeProfileArrayById(arr, map) {
   });
 }
 
+/** @param {Record<string, any>} techProfile */
 function applyPrivateTechInterviewProfile(techProfile) {
   if (!techProfile || typeof techProfile !== 'object') return;
   if (techProfile.stages) {
+    /** @type {Record<string, Array<{ syncNoteIds: any[] | null, steps: any[] | null }>>} */
     const baseStageCheatMeta = {};
     TECH_INTERVIEW_STAGES.forEach((st) => {
       if (st?.id && Array.isArray(st.cheatsheet)) {
-        baseStageCheatMeta[st.id] = st.cheatsheet.map((ch) => ({
+        baseStageCheatMeta[st.id] = st.cheatsheet.map((/** @type {any} */ ch) => ({
           syncNoteIds: Array.isArray(ch?.syncNoteIds) ? ch.syncNoteIds.slice() : null,
           steps: Array.isArray(ch?.steps) ? ch.steps.slice() : null,
         }));
@@ -58,7 +61,7 @@ function applyPrivateTechInterviewProfile(techProfile) {
     TECH_INTERVIEW_STAGES.forEach((st) => {
       const metaList = st?.id ? baseStageCheatMeta[st.id] : null;
       if (!metaList || !Array.isArray(st.cheatsheet)) return;
-      st.cheatsheet.forEach((ch, idx) => {
+      st.cheatsheet.forEach((/** @type {any} */ ch, /** @type {number} */ idx) => {
         const baseMeta = metaList[idx];
         if (!ch || !baseMeta) return;
         if (!Array.isArray(ch.syncNoteIds) && baseMeta.syncNoteIds) ch.syncNoteIds = baseMeta.syncNoteIds.slice();
@@ -70,9 +73,11 @@ function applyPrivateTechInterviewProfile(techProfile) {
   if (techProfile.theoryRev) reconcileTechTheoryRevision(techInterviewState, techProfile.theoryRev, true);
 }
 
+/** @param {Record<string, any>} profile */
 function applyPrivateProfile(profile) {
   if (!profile || typeof profile !== 'object') return;
   runtimeCache.privateProfileData = profile;
+  /** @type {Record<string, { syncNoteIds: any[] | null, steps: any[] | null }>} */
   const baseHrNoteMeta = {};
   HR_NOTES.forEach((n) => {
     if (n?.id)
@@ -93,6 +98,7 @@ function applyPrivateProfile(profile) {
   mergeProfileArrayById(HR_KEYWORD_CARDS, profile.cards);
   mergeProfileArrayById(HR_UNCOMFORTABLE_QUESTIONS, profile.uncomfortableQuestions);
   mergeProfileArrayById(HR_QUESTIONS_TO_COMPANY, profile.questionsToCompany);
+  /** @type {Record<string, any[]>} */
   const baseHrPathNoteIds = {};
   HR_SCREENING_PATH.forEach((st) => {
     if (st?.id && Array.isArray(st.noteIds)) baseHrPathNoteIds[st.id] = st.noteIds.slice();
@@ -137,9 +143,10 @@ function applyPrivateProfile(profile) {
   });
   if (Array.isArray(cardsHubState?.dueQueue) && cardsHubState.dueQueue.length > 0) {
     cardsHubState.dueQueue = cardsHubState.dueQueue.filter(
-      (item) => item && isDeckAllowedInSrsQueue(item.deckId, `${item.deckId}:${item.cardIdx}`)
+      (item) => item && item.deckId && isDeckAllowedInSrsQueue(item.deckId, `${item.deckId}:${item.cardIdx}`)
     );
     if (cardsHubState.duePos >= cardsHubState.dueQueue.length) cardsHubState.duePos = 0;
+    /** @type {Record<number, boolean>} */
     const rebuiltReviewed = {};
     cardsHubState.dueQueue.forEach((it, idx) => {
       if (it && (it.reviewed === true || it.answered === true)) rebuiltReviewed[idx] = true;
@@ -222,6 +229,7 @@ export function hydrateCachedPrivateProfileSync() {
   }
 }
 
+/** @param {boolean} [forceReload] */
 export async function loadAuthAndPrivateProfile(forceReload) {
   if (!globalThis.location || location.protocol === 'file:' || typeof fetch !== 'function') {
     return runtimeCache.authStatus;

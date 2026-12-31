@@ -79,18 +79,17 @@ def run_single_script(script_name, verbose=False):
                 'err': '',
                 'full_err': ''
             }
-        else:
-            raw_err = (res.stderr or res.stdout).strip()
-            err_line = raw_err.split('\n')[-1] if raw_err else f'Exit code {res.returncode}'
-            return {
-                'name': script_name,
-                'status': 'FAIL',
-                'code': res.returncode,
-                'time': elapsed,
-                'out': res.stdout,
-                'err': err_line[:140],
-                'full_err': raw_err
-            }
+        raw_err = (res.stderr or res.stdout).strip()
+        err_line = raw_err.split('\n')[-1] if raw_err else f'Exit code {res.returncode}'
+        return {
+            'name': script_name,
+            'status': 'FAIL',
+            'code': res.returncode,
+            'time': elapsed,
+            'out': res.stdout,
+            'err': err_line[:140],
+            'full_err': raw_err
+        }
     except subprocess.TimeoutExpired:
         elapsed = time.time() - start
         return {

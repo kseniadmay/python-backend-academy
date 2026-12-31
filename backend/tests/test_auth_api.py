@@ -124,7 +124,10 @@ def test_login_logout_and_private_profile(client: TestClient, tmp_path: Path) ->
         # Прямой доступ к файлу профиля всегда 404
         assert client.get('/data/private/personal_profile.json').status_code == 404
 
-        logout_res = client.post('/api/v1/auth/logout')
+        logout_res = client.post(
+            '/api/v1/auth/logout',
+            headers={'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'},
+        )
         assert logout_res.status_code == 200
         assert logout_res.json() == {'authenticated': False}
         assert client.get('/api/v1/private/profile').status_code == 401

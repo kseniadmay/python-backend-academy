@@ -104,7 +104,7 @@ class SyncService:
         client_id = str(payload.clientId or device)[:128]
         base_updated_at = int(payload.baseUpdatedAt or 0)
 
-        stored = await self._repo.get_state()
+        stored = await self._repo.get_state_for_update()
         now_ms = int(time.time() * 1000)
 
         if stored is not None:
@@ -228,7 +228,7 @@ class SyncService:
         if target is None:
             return None
 
-        stored = await self._repo.get_state()
+        stored = await self._repo.get_state_for_update()
         now_ms = int(time.time() * 1000)
         if stored is not None and now_ms <= stored.updated_at_ms:
             now_ms = stored.updated_at_ms + 1

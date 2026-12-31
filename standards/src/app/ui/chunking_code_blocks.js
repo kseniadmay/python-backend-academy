@@ -1,7 +1,9 @@
 import { _decodeCodeEntities, _escCodeHtml } from './code_format.js';
 
 // Нормализация сниппетов кода: дидактическое разделение пояснений и выводов (REPL Mobile-First)
+/** @param {string | null | undefined} codeText */
 export function normalizeCodeSnippets(codeText) {
+  /** @param {string} codePart @param {string} commentPart */
   function isOutputComment(codePart, commentPart) {
     if (!codePart && !commentPart) return false;
     if (codePart.indexOf('print(') !== -1 || codePart.indexOf('sys.stdout') !== -1) return true;
@@ -47,10 +49,12 @@ export function normalizeCodeSnippets(codeText) {
     return false;
   }
 
+  /** @param {string} commentPart */
   function cleanOutputVal(commentPart) {
     return (commentPart || '').replace(/^(>>>|&gt;&gt;&gt;|➔|->|=>|вывод:|результат:|output:)\s*/i, '').trim();
   }
 
+  /** @param {string} commentText @param {string} indent @param {number=} maxLen */
   function wrapComment(commentText, indent, maxLen) {
     const max = maxLen || Math.max(24, 46 - (indent || '').length - 2);
     const trimmed = (commentText || '').trim();
@@ -59,6 +63,7 @@ export function normalizeCodeSnippets(codeText) {
     }
     const words = trimmed.split(/\s+/);
     const outLines = [];
+    /** @type {string[]} */
     let curLine = [];
     let curLen = 0;
     for (let i = 0; i < words.length; i++) {
@@ -148,6 +153,7 @@ export function normalizeCodeSnippets(codeText) {
   return result.join('\n');
 }
 
+/** @param {string | null | undefined} codeHtml */
 export function extractConsoleOutputs(codeHtml) {
   const lines = String(codeHtml || '').split('\n');
   const pureLines = [];
@@ -173,6 +179,7 @@ export function extractConsoleOutputs(codeHtml) {
   return { pureCodeHtml: pureLines.join('\n'), outputs };
 }
 
+/** @param {string[] | null | undefined} outputs */
 export function renderConsoleOutputHtml(outputs) {
   if (!outputs || outputs.length === 0) return '';
   const rows = outputs
@@ -185,12 +192,14 @@ export function renderConsoleOutputHtml(outputs) {
 }
 
 // Авто-разрезание составных блоков кода >12 строк по маркерам независимых примеров
+/** @param {string} rawCode */
 export function splitLongCodeSnippets(rawCode) {
   const lines = String(rawCode || '')
     .trim()
     .split('\n');
   if (lines.length <= 12) return [rawCode];
 
+  /** @type {number[]} */
   const exampleMarkers = [];
   lines.forEach((line, idx) => {
     if (/^\s*#\s*(\d+[.)]|Пример\s*\d+|Вариант\s*\d+|Шаг\s*\d+)/i.test(line)) {
@@ -215,6 +224,7 @@ export function splitLongCodeSnippets(rawCode) {
     return parts;
   }
 
+  /** @type {number[]} */
   const emptyLineIdxs = [];
   lines.forEach((line, idx) => {
     if (line.trim() === '' && idx > 3 && idx < lines.length - 4) {
@@ -240,10 +250,17 @@ export function splitLongCodeSnippets(rawCode) {
 }
 
 // Подача абзацев конспекта: каждый абзац является шагом независимо от его длины
+/** @param {string} pInnerHtml */
 export function splitLongParagraphs(pInnerHtml) {
   return [pInnerHtml];
 }
 
+/**
+ * @param {number} n
+ * @param {string} one
+ * @param {string} few
+ * @param {string} many
+ */
 export function _pluralRu(n, one, few, many) {
   const a = Math.abs(n) % 100;
   const b = a % 10;
@@ -253,6 +270,11 @@ export function _pluralRu(n, one, few, many) {
   return many;
 }
 
+/**
+ * @param {string} label
+ * @param {string[]} linesSlice
+ * @param {string=} _normLang
+ */
 export function _inferStepNote(label, linesSlice, _normLang) {
   for (let i = 0; i < linesSlice.length; i++) {
     const t = linesSlice[i].trim();
@@ -307,10 +329,15 @@ export function _inferStepNote(label, linesSlice, _normLang) {
   return 'Логический этап кода — сфокусируйтесь на этих строках, затем переходите к следующему шагу.';
 }
 
+/**
+ * @param {string[]} plainLines
+ * @param {string=} normLang
+ */
 function parseClassMethodSpotlightSteps(plainLines, normLang) {
   const total = plainLines.length;
   const classIdx = plainLines.findIndex((l) => /^class\s+[A-Za-z_]\w*/.test(l.trim()));
   if (classIdx === -1) return null;
+  /** @type {Array<{ start: number, defLine: number }>} */
   const methodStarts = [];
   for (let i = classIdx + 1; i < total; i++) {
     if (/^\s{2,8}(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(/.test(plainLines[i])) {
@@ -364,6 +391,11 @@ function parseClassMethodSpotlightSteps(plainLines, normLang) {
   return steps.length >= 2 && steps.length <= 6 ? steps : null;
 }
 
+/**
+ * @param {string[]} plainLines
+ * @param {boolean} isPy
+ * @param {string=} normLang
+ */
 function parseSectionGroupSpotlightSteps(plainLines, isPy, normLang) {
   const total = plainLines.length;
   const groups = [];
@@ -423,6 +455,10 @@ function parseSectionGroupSpotlightSteps(plainLines, isPy, normLang) {
   });
 }
 
+/**
+ * @param {string[]} plainLines
+ * @param {string=} normLang
+ */
 export function parseCodeSpotlightSteps(plainLines, normLang) {
   const total = plainLines.length;
   if (total < 12) return null;

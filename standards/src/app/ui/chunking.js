@@ -4,6 +4,7 @@ import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
 import { formatTechCardRichHTML } from './card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn } from './chunking_decorate.js';
 import { formatRichInlineText } from './code_format.js';
+/** @param {any} str */
 export function normalizeHeadingForCompare(str) {
   return String(str || '')
     .replace(/<\/?(?:br|div|p|li|h[1-6])\b[^>]*>/gi, ' ')
@@ -29,11 +30,13 @@ export function normalizeHeadingForCompare(str) {
 
 // Split a micro-step's HTML into small progressive chunks (paragraphs, tables, code blocks, Junior vs Senior callouts)
 
+/** @param {string} htmlStr */
 function preprocessStepColonParagraphs(htmlStr) {
   return htmlStr.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, function (full, pAttrs, pInner) {
     if (/<(?:pre|table|ul|ol|div|blockquote)\b/i.test(pInner)) return full;
+    /** @type {string[]} */
     const codeTokens = [];
-    const masked = pInner.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, function (m) {
+    const masked = pInner.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, function (/** @type {string} */ m) {
       const tok = '\uE000SRSCODE' + codeTokens.length + '\uE001';
       codeTokens.push(m);
       return tok;
@@ -70,14 +73,19 @@ function preprocessStepColonParagraphs(htmlStr) {
     parts.push(rest);
     return parts
       .map((part) => {
-        const restored = part.replace(/\uE000SRSCODE(\d+)\uE001/g, (_, idx) => codeTokens[Number(idx)] || '');
+        const restored = part.replace(
+          /\uE000SRSCODE(\d+)\uE001/g,
+          (/** @type {string} */ _, /** @type {string} */ idx) => codeTokens[Number(idx)] || ''
+        );
         return `<p${pAttrs}>${restored}</p>`;
       })
       .join('\n');
   });
 }
 
+/** @param {string} preprocessed */
 function extractTopLevelHtmlBlocks(preprocessed) {
+  /** @type {string[]} */
   const rawBlocks = [];
   const tagRe = /<\/?(div|table|ul|ol|li|pre|blockquote|p|h[1-6])\b[^>]*>/gi;
   let depth = 0;
@@ -121,6 +129,7 @@ function extractTopLevelHtmlBlocks(preprocessed) {
   return rawBlocks;
 }
 
+/** @param {string} b */
 function isStepHeadingBlock(b) {
   if (/^<h[1-6]\b/i.test(b)) return true;
   const plain = b.replace(/<[^>]+>/g, '').trim();
@@ -134,6 +143,10 @@ function isStepHeadingBlock(b) {
   return false;
 }
 
+/**
+ * @param {string} b
+ * @param {string | undefined} nextB
+ */
 function isStepLeadInBlock(b, nextB) {
   if (!/^<p\b/i.test(b) || !nextB) return false;
   const plain = b.replace(/<[^>]+>/g, '').trim();
@@ -151,6 +164,10 @@ function isStepLeadInBlock(b, nextB) {
   );
 }
 
+/**
+ * @param {string | null | undefined} htmlStr
+ * @param {string=} stepTitle
+ */
 export function splitStepHtmlIntoChunks(htmlStr, stepTitle) {
   let cleanIn = String(htmlStr || '').trim();
   while (/^<div\s+class=["']lesson-theory["'][^>]*>/i.test(cleanIn) && /<\/div>\s*$/i.test(cleanIn)) {
@@ -166,7 +183,7 @@ export function splitStepHtmlIntoChunks(htmlStr, stepTitle) {
     if (/\b(?:note-bullet-list|jvs-list)\b/i.test(attrs || '')) return full;
     const liMatches = inner.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi);
     if (liMatches && liMatches.length > 1) {
-      return liMatches.map((li) => `<ul class="atomic-list">${li}</ul>`).join('\n');
+      return liMatches.map((/** @type {string} */ li) => `<ul class="atomic-list">${li}</ul>`).join('\n');
     }
     return full;
   });
@@ -212,6 +229,10 @@ export function splitStepHtmlIntoChunks(htmlStr, stepTitle) {
   return atomicChunks.length > 0 ? atomicChunks : [s];
 }
 
+/**
+ * @param {any} curStep
+ * @param {string=} pureStepTitle
+ */
 export function getStepChunks(curStep, pureStepTitle) {
   if (!curStep) return ['<p>Шаг конспекта пуст.</p>'];
 
@@ -226,7 +247,7 @@ export function getStepChunks(curStep, pureStepTitle) {
   const cleaned = base
     .map((ch) => {
       return ch
-        .replace(/^\s*<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i, (m, inner) => {
+        .replace(/^\s*<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i, (/** @type {string} */ m, /** @type {string} */ inner) => {
           const plain = normalizeHeadingForCompare(inner);
 
           if (
@@ -248,10 +269,12 @@ export function getStepChunks(curStep, pureStepTitle) {
   return cleaned.length > 0 ? cleaned : base;
 }
 
+/** @param {string | null | undefined} rawStr */
 export function splitTechTheoryIntoChunks(rawStr) {
   const s = String(rawStr || '').trim();
   if (!s) return [''];
 
+  /** @type {string[]} */
   const codeBlocks = [];
   const masked = s.replace(/```(?:[a-z0-9_+-]+)?\s*[\s\S]*?```/gi, function (m) {
     const token = '\uE000TIQCODE' + codeBlocks.length + '\uE001';
@@ -259,8 +282,10 @@ export function splitTechTheoryIntoChunks(rawStr) {
     return '\n' + token + '\n';
   });
 
+  /** @param {string} line */
   function splitLineAfterColons(line) {
     if (/^\uE000TIQCODE\d+\uE001$/.test(line)) return [line];
+    /** @type {string[]} */
     const inlineCodes = [];
     const maskedLine = line.replace(/`[^`]+`/g, function (m) {
       const tok = '\uE000TIICODE' + inlineCodes.length + '\uE001';
@@ -315,6 +340,7 @@ export function splitTechTheoryIntoChunks(rawStr) {
     for (const rl of rawLines) {
       lines.push(...splitLineAfterColons(rl));
     }
+    /** @type {string[]} */
     let cur = [];
     for (const line of lines) {
       const isCodeToken = /^\uE000TIQCODE\d+\uE001$/.test(line);
@@ -347,12 +373,17 @@ export function splitTechTheoryIntoChunks(rawStr) {
   return restored.length ? restored : [s];
 }
 
+/** @param {string | null | undefined} rawHtml */
 export function _decorateTechTheoryStepHtml(rawHtml) {
   const s = String(rawHtml || '');
   if (!s) return '';
   return decorateCodeBlocksWithRunBtn(s);
 }
 
+/**
+ * @param {string | null | undefined} baseHtml
+ * @param {string | null | undefined} extraHtml
+ */
 export function _insertBeforeJvsGrid(baseHtml, extraHtml) {
   const extra = String(extraHtml || '').trim();
   if (!extra) return String(baseHtml || '');
@@ -364,25 +395,30 @@ export function _insertBeforeJvsGrid(baseHtml, extraHtml) {
   return src + '\n' + extra;
 }
 
+/** @param {any} item */
 export function resolveTechTheorySteps(item) {
   if (!item) return [{ title: '', html: '' }];
+  /** @type {any[]} */
   const out = [];
   const rawSteps = Array.isArray(item.steps) ? item.steps : null;
   if (rawSteps && rawSteps.length > 0) {
     const notesPool = ALL_NOTES_COMBINED ? ALL_NOTES_COMBINED : {};
-    rawSteps.forEach((entry) => {
+    rawSteps.forEach((/** @type {any} */ entry) => {
       if (!entry) return;
       if (typeof entry.ref === 'string' && entry.ref) {
         const kId = sanitizeAcademyKey(entry.ref, 'К-');
         const noteObj = notesPool[kId];
         const noteSteps = noteObj && Array.isArray(noteObj.steps) ? noteObj.steps : [];
+        /** @type {number[]} */
         let idxs;
         if (Array.isArray(entry.steps) && entry.steps.length > 0) {
-          idxs = entry.steps.map(Number).filter((n) => !Number.isNaN(n) && n >= 0 && n < noteSteps.length);
+          idxs = entry.steps
+            .map(Number)
+            .filter((/** @type {number} */ n) => !Number.isNaN(n) && n >= 0 && n < noteSteps.length);
         } else if (typeof entry.stepIdx === 'number' && entry.stepIdx >= 0 && entry.stepIdx < noteSteps.length) {
           idxs = [entry.stepIdx];
         } else {
-          idxs = noteSteps.map((_, i) => i);
+          idxs = noteSteps.map((/** @type {any} */ _, /** @type {number} */ i) => i);
         }
         if (Array.isArray(entry.exclude) && entry.exclude.length > 0) {
           const exSet = new Set(entry.exclude.map(Number));
@@ -444,6 +480,7 @@ export function resolveTechTheorySteps(item) {
   }));
 }
 
+/** @param {any} item */
 export function resolveTechTheoryBeads(item) {
   if (!item) return [{ title: '', html: '' }];
   const rawSteps = Array.isArray(item.steps) ? item.steps : null;
@@ -461,12 +498,19 @@ export function resolveTechTheoryBeads(item) {
     ];
   }
   const notesPool = ALL_NOTES_COMBINED ? ALL_NOTES_COMBINED : {};
+  /** @param {any} t */
   const cleanTitle = (t) =>
     String(t || '')
       .replace(/^К-\d+\s*[:·•-]\s*/i, '')
       .replace(/^\d+[.)\s\-·•]+\s*/, '')
       .trim();
+  /** @param {string} sub */
   const formatSubHeading = (sub) => (formatRichInlineText ? formatRichInlineText(sub) : escapeHtmlStr(sub));
+  /**
+   * @param {string} htmlStr
+   * @param {string} subTitle
+   * @param {string} parentTitle
+   */
   const ensureHeading = (htmlStr, subTitle, parentTitle) => {
     const h = String(htmlStr || '').trim();
     if (!h) return '';
@@ -478,8 +522,9 @@ export function resolveTechTheoryBeads(item) {
     return `<h4>${formatSubHeading(sub)}</h4>\n${h}`;
   };
 
+  /** @type {any[]} */
   const entryUnits = [];
-  rawSteps.forEach((entry) => {
+  rawSteps.forEach((/** @type {any} */ entry) => {
     if (!entry) return;
     const subItems = resolveTechTheorySteps({ steps: [entry] }).filter((s) => s && String(s.html || '').trim());
     if (subItems.length === 0) return;
@@ -508,6 +553,7 @@ export function resolveTechTheoryBeads(item) {
     return resolveTechTheorySteps(item);
   }
 
+  /** @type {any[]} */
   const beads = [];
   entryUnits.forEach((u) => {
     const prev = beads.length > 0 ? beads[beads.length - 1] : null;
@@ -525,9 +571,10 @@ export function resolveTechTheoryBeads(item) {
   return beads.map((b) => {
     const beadTitle = cleanTitle(b.title || item.title || '');
     const isSingleSub = b.parts.length === 1 && b.parts[0].subItems.length === 1;
+    /** @type {string[]} */
     const htmlPieces = [];
-    b.parts.forEach((part) => {
-      part.subItems.forEach((sub) => {
+    b.parts.forEach((/** @type {any} */ part) => {
+      part.subItems.forEach((/** @type {any} */ sub) => {
         const chunkHtml = isSingleSub
           ? String(sub.html || '').trim()
           : ensureHeading(sub.html, sub.title || part.title, beadTitle);
@@ -541,6 +588,10 @@ export function resolveTechTheoryBeads(item) {
   });
 }
 
+/**
+ * @param {any} secObj
+ * @param {string=} fallbackTitle
+ */
 export function getTechTheorySectionChunks(secObj, fallbackTitle) {
   const rawTitle = String((secObj && secObj.title) || fallbackTitle || '')
     .replace(/^К-\d+\s*[:·•-]\s*/i, '')
@@ -561,30 +612,10 @@ export function getTechTheorySectionChunks(secObj, fallbackTitle) {
   return { title: rawTitle, chunks: [rawHtml] };
 }
 
-export function resolveTechTheoryChunks(item) {
-  const steps = resolveTechTheorySteps(item);
-  if (typeof splitStepHtmlIntoChunks !== 'function') return steps;
-  const out = [];
-  const itemTitle = item && typeof item.title === 'string' ? item.title : '';
-  steps.forEach((st, stIdx) => {
-    const rawHtml = st && typeof st.html === 'string' ? st.html.trim() : '';
-    if (!rawHtml) return;
-    const stepTitle = st && st.title ? st.title : stIdx === 0 ? itemTitle : '';
-    const titleToStrip = stIdx === 0 && itemTitle ? itemTitle : '';
-    const parts = splitStepHtmlIntoChunks(rawHtml, titleToStrip);
-    parts.forEach((partHtml) => {
-      const trimmed = String(partHtml || '').trim();
-      if (!trimmed) return;
-      out.push({
-        title: stepTitle,
-        html: trimmed,
-        sourceNoteId: st.sourceNoteId,
-      });
-    });
-  });
-  return out.length > 0 ? out : steps;
-}
-
+/**
+ * @param {string | null | undefined} htmlStr
+ * @param {string=} fallbackTitle
+ */
 export function splitHtmlIntoMicroSteps(htmlStr, fallbackTitle) {
   let str = String(htmlStr || '').trim();
 

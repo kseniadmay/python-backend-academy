@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-'use strict';
+
 
 /**
  * tests/test_a11y_and_cwv.js
@@ -189,7 +189,7 @@ async function auditAccessibleNames(page) {
             .trim()
         : '';
       const title = (el.getAttribute('title') || '').trim();
-      const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+      const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
       const imgAlt = Array.from(el.querySelectorAll('img[alt]'))
         .map((img) => (img.getAttribute('alt') || '').trim())
         .join(' ')

@@ -1,11 +1,12 @@
 import math
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 
 
 class TokenBucketRateLimiter:
-    """Лёгкий потокобезопасный in-memory rate limiter по алгоритму token bucket."""
+    """Лёгкий потокобезопасный in-memory rate limiter по алгоритму token bucket (LRU per-scope)."""
 
     def __init__(
         self,
@@ -14,23 +15,21 @@ class TokenBucketRateLimiter:
         stale_ttl_seconds: float = 3600.0,
     ) -> None:
         self._clock = clock
-        self._max_entries = max_entries
+        self._max_entries = max(16, max_entries)
         self._stale_ttl = stale_ttl_seconds
         self._lock = threading.Lock()
-        self._buckets: dict[tuple[str, str], tuple[float, float]] = {}
+        self._buckets: dict[str, OrderedDict[str, tuple[float, float]]] = {}
 
-    def _evict_stale(self, now: float) -> None:
-        if len(self._buckets) < self._max_entries:
+    def _evict_scope(self, scope_map: OrderedDict[str, tuple[float, float]], now: float) -> None:
+        if len(scope_map) < self._max_entries:
             return
         cutoff = now - self._stale_ttl
-        stale_keys = [key for key, (_tokens, last_ts) in self._buckets.items() if last_ts < cutoff]
-        for key in stale_keys:
-            self._buckets.pop(key, None)
-        if len(self._buckets) >= self._max_entries:
-            # Удаляем самую старую половину записей при переполнении
-            ordered = sorted(self._buckets.items(), key=lambda item: item[1][1])
-            for key, _val in ordered[: len(ordered) // 2]:
-                self._buckets.pop(key, None)
+        while scope_map:
+            oldest_key, (_tokens, last_ts) = next(iter(scope_map.items()))
+            if last_ts < cutoff or len(scope_map) >= self._max_entries:
+                scope_map.popitem(last=False)
+            else:
+                break
 
     def consume(
         self,
@@ -43,23 +42,27 @@ class TokenBucketRateLimiter:
         cap = max(1.0, float(capacity))
         rate = max(0.001, float(refill_per_sec))
         now = self._clock()
-        key = (scope, client_id)
 
         with self._lock:
-            self._evict_stale(now)
-            prev = self._buckets.get(key)
+            scope_map = self._buckets.get(scope)
+            if scope_map is None:
+                scope_map = OrderedDict()
+                self._buckets[scope] = scope_map
+            prev = scope_map.get(client_id)
             if prev is None:
+                self._evict_scope(scope_map, now)
                 tokens = cap
             else:
                 prev_tokens, last_ts = prev
                 elapsed = max(0.0, now - last_ts)
                 tokens = min(cap, prev_tokens + elapsed * rate)
+                scope_map.move_to_end(client_id)
 
             if tokens >= 1.0:
-                self._buckets[key] = (tokens - 1.0, now)
+                scope_map[client_id] = (tokens - 1.0, now)
                 return True, 0
 
-            self._buckets[key] = (tokens, now)
+            scope_map[client_id] = (tokens, now)
             wait_sec = (1.0 - tokens) / rate
             return False, max(1, math.ceil(wait_sec))
 

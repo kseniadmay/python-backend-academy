@@ -44,6 +44,7 @@ export function bindLanguageToggleClicks() {
   });
 }
 
+/** @param {any} e */
 function handleCoreClickEvents(e) {
   const tabItem = e.target.closest('.tabbar__item');
   if (tabItem) {
@@ -220,7 +221,7 @@ export function initGesturesAndServiceWorker() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('sw.js?v=260')
+        .register('sw.js')
         .then((reg) => {
           try {
             reg.update();

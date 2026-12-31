@@ -76,10 +76,10 @@ def main() -> int:
     for f in files:
         if not os.path.isfile(f):
             continue
-        if f.endswith('.js'):
+        if f.endswith(('.js', '.mjs')):
             norm_f = f.replace('\\', '/')
             # ES-модули standards/src/app/** и standards/src/data/** проверяются бандлером + biome + tsc
-            if norm_f.startswith('standards/src/app/') or norm_f.startswith('standards/src/data/'):
+            if norm_f.startswith(('standards/src/app/', 'standards/src/data/')):
                 app_parts_changed = True
                 continue
             if has_node:
@@ -133,7 +133,15 @@ def main() -> int:
                 print(f'[HOOK ERROR] Ошибка проверки типов JS (tsc --checkJs):\n{c_tsc.stdout or c_tsc.stderr}')
                 return 1
             c_bio = subprocess.run(
-                [npx_bin, 'biome', 'check', 'standards/src/app'],
+                [
+                    npx_bin,
+                    'biome',
+                    'check',
+                    '--error-on-warnings',
+                    'standards/src/app',
+                    'standards/src/head.js',
+                    'standards/src/tail.js',
+                ],
                 capture_output=True,
                 text=True,
                 encoding='utf-8',
@@ -146,18 +154,14 @@ def main() -> int:
 
     # Защита педагогики активного микрообучения: при правках стандартов, академии или тестов валидируем конспекты, DOM и карточки
     html_or_notes_changed = any(
-        f.endswith('standards.html')
-        or f.endswith('academy.html')
+        f.endswith(('standards.html', 'academy.html', 'sw.js'))
+        or 'standards/src/' in f.replace('\\', '/')
         or 'test_notes_atomicity' in f
         or 'test_srs_zero_jitter_invariants' in f
         for f in files
     )
     cards_or_layout_changed = any(
-        f.endswith('standards.html')
-        or f.endswith('academy.html')
-        or f.endswith('cards.json')
-        or f.endswith('test_helpers.js')
-        or f.endswith('quick_precommit_check.py')
+        f.endswith(('standards.html', 'academy.html', 'cards.json', 'test_helpers.js', 'quick_precommit_check.py'))
         or 'test_cards_' in f
         for f in files
     )
@@ -224,9 +228,8 @@ def main() -> int:
                 print(c_char.stdout.strip())
 
     perf_or_sync_changed = any(
-        f.endswith('standards.html')
-        or f.endswith('academy.html')
-        or f.endswith('sync_service.py')
+        f.endswith(('standards.html', 'academy.html', 'sync_service.py', 'sync_merge.py'))
+        or 'standards/src/app/' in f.replace('\\', '/')
         or 'test_mobile_perf_guard' in f
         for f in files
     )
@@ -267,9 +270,8 @@ def main() -> int:
             return 1
 
     visual_changed = any(
-        f.endswith('standards.html')
-        or f.endswith('academy.html')
-        or f.endswith('.css')
+        f.endswith(('standards.html', 'academy.html', '.css'))
+        or 'standards/src/' in f.replace('\\', '/')
         or 'visual_precommit_check' in f
         for f in files
     )

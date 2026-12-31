@@ -46,10 +46,10 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Run Python lint and type checks (ruff + mypy)
+      - name: Run Python lint and type checks (ruff + mypy --strict)
         run: |
-          python -m ruff check backend/ scripts/
-          python -m mypy backend/app/
+          python -m ruff check backend/app/ backend/run.py backend/tests/ scripts/ --exclude scripts/legacy/
+          python -m mypy --strict backend/app/ backend/run.py
 
       - name: Run Backend pytest suite (DB, Alembic, concurrency, security, API)
         run: python -m pytest backend/tests -v
@@ -60,16 +60,24 @@ jobs:
           git diff --exit-code -- academy.html standards/standards.html sw.js data/content/tracks/ data/content/chunks/
 
       - name: Build production Docker image (smoke check)
-        run: docker build -t python-backend-academy:ci-smoke .
+        run: |
+          docker build -t python-backend-academy:ci-smoke .
+          docker run --rm --read-only --tmpfs /tmp --entrypoint python python-backend-academy:ci-smoke -c "import backend.app.main; print('docker smoke ok')"
 
       - name: Run Verification Pipeline (RemNote + Syntax & Canonical Benchmark)
         run: python verify_all.py --quick
 
       - name: Run Frontend JS typecheck, linter and unit tests (tsc + biome + node --test)
         run: |
-          npx tsc -p jsconfig.json --noEmit
-          npx biome check --error-on-warnings standards/src/app
+          npm run typecheck
+          npm run lint
+          npx biome lint --error-on-warnings tests/
           npm run test:unit
+
+      - name: Run Content Acceptance & SSOT Tasks Schema/AST Check
+        run: |
+          python scripts/audit_content_acceptance.py --tier all --strict
+          python scripts/test_all_401_tasks.py
 
       - name: Run Architecture, CSS & JS Guards
         run: |
@@ -118,14 +126,13 @@ jobs:
           chmod 600 "$KEY_FILE"
           SSH_PORT="${SERVER_PORT:-22}"
 
-          SSH_HOST_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
-          if [ -n "${SERVER_KNOWN_HOSTS:-}" ]; then
-            printf '%s\n' "$SERVER_KNOWN_HOSTS" > "$KNOWN_HOSTS_FILE"
-            chmod 600 "$KNOWN_HOSTS_FILE"
-            SSH_HOST_OPTS=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$KNOWN_HOSTS_FILE")
-          else
-            echo "⚠️ Секрет SERVER_KNOWN_HOSTS не задан; рекомендуется добавить его для строгого host key pinning."
+          if [ -z "${SERVER_KNOWN_HOSTS:-}" ]; then
+            echo "❌ Секрет SERVER_KNOWN_HOSTS обязателен для строгого SSH host key pinning." >&2
+            exit 1
           fi
+          printf '%s\n' "$SERVER_KNOWN_HOSTS" > "$KNOWN_HOSTS_FILE"
+          chmod 600 "$KNOWN_HOSTS_FILE"
+          SSH_HOST_OPTS=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$KNOWN_HOSTS_FILE")
 
           rc=0
           for attempt in 1 2 3; do
@@ -161,6 +168,7 @@ jobs:
               return 1
             }
 
+            BACKUP_FILE=""
             backup_sqlite_db() {
               mkdir -p "$APP_DIR/data/db"
               if [ -f "$APP_DIR/data/db/academy.sqlite3" ]; then
@@ -169,14 +177,26 @@ jobs:
                 if command -v sqlite3 >/dev/null 2>&1; then
                   sqlite3 "$APP_DIR/data/db/academy.sqlite3" ".backup '$BACKUP_FILE'"
                 elif docker compose $COMPOSE_ARGS ps --status running --services 2>/dev/null | grep -qx academy; then
-                  docker compose $COMPOSE_ARGS exec -T academy python -c "import sqlite3; s=sqlite3.connect('/app/data/db/academy.sqlite3'); d=sqlite3.connect('/app/data/db/academy.backup-${RUN_ID}.sqlite3'); s.backup(d); d.close(); s.close()"
+                  docker compose $COMPOSE_ARGS exec -T academy python -m backend.app.cli.backup_sqlite \
+                    --src /app/data/db/academy.sqlite3 \
+                    --dst "/app/data/db/academy.backup-${RUN_ID}.sqlite3"
                 else
                   cp -a "$APP_DIR/data/db/academy.sqlite3" "$BACKUP_FILE"
                   [ -f "$APP_DIR/data/db/academy.sqlite3-wal" ] && cp -a "$APP_DIR/data/db/academy.sqlite3-wal" "${BACKUP_FILE}-wal" || true
                   [ -f "$APP_DIR/data/db/academy.sqlite3-shm" ] && cp -a "$APP_DIR/data/db/academy.sqlite3-shm" "${BACKUP_FILE}-shm" || true
                 fi
-                # Оставляем последние 5 бэкапов
-                ls -1t "$APP_DIR/data/db"/academy.backup-*.sqlite3 2>/dev/null | tail -n +6 | xargs -r rm -f --
+                # Оставляем последние 5 бэкапов вместе с их WAL/SHM парами
+                ls -1t "$APP_DIR/data/db"/academy.backup-*.sqlite3 2>/dev/null | tail -n +6 | while read -r old_bak; do
+                  rm -f -- "$old_bak" "${old_bak}-wal" "${old_bak}-shm"
+                done
+              fi
+            }
+
+            restore_sqlite_backup() {
+              if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
+                echo "♻️ Восстанавливаю SQLite из бэкапа $BACKUP_FILE..."
+                rm -f -- "$APP_DIR/data/db/academy.sqlite3-wal" "$APP_DIR/data/db/academy.sqlite3-shm"
+                cp -a "$BACKUP_FILE" "$APP_DIR/data/db/academy.sqlite3"
               fi
             }
 
@@ -220,11 +240,11 @@ jobs:
 
               if [ -f "$APP_DIR/.env" ]; then install -m 600 "$APP_DIR/.env" "$NEW_DIR/.env"; fi
               mkdir -p "$NEW_DIR/data/db" "$NEW_DIR/data/private"
+
+              echo "🛑 Останавливаю старый контейнер до копирования data/db..."
+              docker compose $COMPOSE_ARGS down || true
               if [ -d "$APP_DIR/data/db" ]; then cp -a "$APP_DIR/data/db/." "$NEW_DIR/data/db/"; fi
               if [ -d "$APP_DIR/data/private" ]; then cp -a "$APP_DIR/data/private/." "$NEW_DIR/data/private/"; fi
-
-              echo "🛑 Останавливаю старый контейнер для безопасной замены каталога..."
-              docker compose $COMPOSE_ARGS down || true
               mv "$APP_DIR" "$BACKUP_DIR"
               mv "$NEW_DIR" "$APP_DIR"
 
@@ -240,6 +260,10 @@ jobs:
             else
               cd "$APP_DIR"
               PREV_SHA="$(git rev-parse HEAD)"
+              PREV_IMG_ID="$(docker compose $COMPOSE_ARGS images -q academy 2>/dev/null | head -n1 || true)"
+              if [ -n "$PREV_IMG_ID" ]; then
+                docker tag "$PREV_IMG_ID" python-backend-academy:previous || true
+              fi
               backup_sqlite_db
 
               echo "📦 Получение свежего кода из GitHub..."
@@ -249,9 +273,16 @@ jobs:
               mkdir -p data/db data/private
               echo "🏗️ Сборка и перезапуск Docker-контейнера..."
               if ! (docker compose $COMPOSE_ARGS up -d --build --remove-orphans && wait_for_readyz); then
-                echo "⚠️ Деплой не прошёл /readyz; откатываю на $PREV_SHA..."
+                echo "⚠️ Деплой не прошёл /readyz; откатываю код, образ и БД на $PREV_SHA..."
+                docker compose $COMPOSE_ARGS down || true
+                restore_sqlite_backup
                 git reset --hard "$PREV_SHA"
-                docker compose $COMPOSE_ARGS up -d --build --remove-orphans || true
+                if [ -n "$PREV_IMG_ID" ] && docker image inspect python-backend-academy:previous >/dev/null 2>&1; then
+                  docker tag python-backend-academy:previous python-backend-academy:latest
+                  docker compose $COMPOSE_ARGS up -d --no-build --remove-orphans || docker compose $COMPOSE_ARGS up -d --build --remove-orphans || true
+                else
+                  docker compose $COMPOSE_ARGS up -d --build --remove-orphans || true
+                fi
                 wait_for_readyz || true
                 exit 1
               fi

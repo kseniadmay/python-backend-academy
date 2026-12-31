@@ -1,10 +1,9 @@
 import { requestRender } from '../core/app_bus.js';
-import { escapeHtmlStr, html, safeAttrList } from '../core/html.js';
+import { escapeHtmlStr, html, joinHtml, safeAttrList } from '../core/html.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getOrderedEchelons, resolveEchelonId } from '../domain/echelons.js';
 import { findOwnerNoteForDeckId } from '../domain/note_matching.js';
@@ -33,10 +32,19 @@ import { getDominantHeroCardData, renderNav } from '../ui/navigation.js';
 
 /* ================= GLOBAL FLASHCARDS HUB (#/cards) ================= */
 
+/**
+ * @param {number} widthPct
+ * @param {string} bg
+ */
 function renderSrsTodayFillHTML(widthPct, bg) {
-  return `<div class="srs-today-fill" style="width:${widthPct}%;background:${bg};background-size:100cqw 100%;background-position:left top;"></div>`;
+  return html`<div class="srs-today-fill" style="width:${widthPct}%;background:${bg};background-size:100cqw 100%;background-position:left top;"></div>`;
 }
 
+/**
+ * @param {any} daily
+ * @param {any} thermo
+ * @param {string} nextLessonHref
+ */
 function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
   const fc = getSrsTomorrowForecast();
   const carriedOverPractice = daily.practiceTotalDue > 0 && daily.practiceDailyLimit > 0 ? daily.practiceTotalDue : 0;
@@ -45,32 +53,32 @@ function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
     cards: fc.tmrCards,
     notes: fc.tmrNotes,
   });
-  let forecastText = 'Ближайшие дни свободны – можно спокойно идти вперёд по Пути.';
+  let forecastNode = html`Ближайшие дни свободны – можно спокойно идти вперёд по Пути.`;
   if (tmrSummary) {
-    forecastText = `Завтра по графику: <b>${escapeHtmlStr(tmrSummary)}</b>`;
+    forecastNode = html`Завтра по графику: <b>${tmrSummary}</b>`;
   } else if (fc.earliestDate && fc.earliestBucket) {
     const dParts = fc.earliestDate.split('-');
     const dLabel = dParts.length === 3 ? `${dParts[2]}.${dParts[1]}` : fc.earliestDate;
     const eSummary = _formatForecastSummary(fc.earliestBucket);
-    if (eSummary) forecastText = `Ближайшее повторение ${dLabel}: <b>${escapeHtmlStr(eSummary)}</b>`;
+    if (eSummary) forecastNode = html`Ближайшее повторение ${dLabel}: <b>${eSummary}</b>`;
   }
   const summaryPills = [];
   if (daily.practiceDoneToday > 0)
-    summaryPills.push(`<span class="prac-review-pill">Практика: <b>${daily.practiceDoneToday}</b></span>`);
+    summaryPills.push(html`<span class="prac-review-pill">Практика: <b>${daily.practiceDoneToday}</b></span>`);
   if (daily.cardsDoneToday > 0)
-    summaryPills.push(`<span class="prac-review-pill">Карточки: <b>${daily.cardsDoneToday}</b></span>`);
+    summaryPills.push(html`<span class="prac-review-pill">Карточки: <b>${daily.cardsDoneToday}</b></span>`);
   if (daily.notesDoneToday > 0)
-    summaryPills.push(`<span class="prac-review-pill">Конспекты: <b>${daily.notesDoneToday}</b></span>`);
-  summaryPills.push(`<span class="prac-review-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>`);
+    summaryPills.push(html`<span class="prac-review-pill">Конспекты: <b>${daily.notesDoneToday}</b></span>`);
+  summaryPills.push(html`<span class="prac-review-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>`);
 
-  return `
+  return html`
     <div class="srs-today-wrap">
       <div class="srs-today-head">
         <div>
           <div class="srs-today-eyebrow"><span class="srs-live-status-dot"></span><span>Интервальное повторение · сегодня</span></div>
           <h1 class="srs-today-title">План на день</h1>
         </div>
-        ${daily.totalDoneToday > 0 ? `<div class="srs-today-tally"><div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalDoneToday}</div><div class="srs-today-tally__sub">закрыто за день</div></div>` : ''}
+        ${daily.totalDoneToday > 0 ? html`<div class="srs-today-tally"><div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalDoneToday}</div><div class="srs-today-tally__sub">закрыто за день</div></div>` : ''}
       </div>
       <div class="srs-today-track" title="Все повторения на сегодня выполнены">
         ${renderSrsTodayFillHTML(100, thermo.bg)}
@@ -79,8 +87,8 @@ function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
         <div class="prac-review-spark" aria-hidden="true">✨</div>
         <h2 class="prac-review-card-h2">На сегодня всё повторено</h2>
         <p class="prac-review-card-p">Практика, карточки и конспекты на текущий день закрыты. Память в тонусе – можно двигаться к новым темам.</p>
-        <div class="prac-review-pills">${summaryPills.join('')}</div>
-        <div class="srs-today-forecast">${forecastText}</div>
+        <div class="prac-review-pills">${joinHtml(summaryPills)}</div>
+        <div class="srs-today-forecast">${forecastNode}</div>
         <a href="${nextLessonHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">К следующему уроку на Пути</a>
         <div class="srs-today-zen-links">
           <a href="#/practice-review" class="srs-today-zen-link">Практика</a>
@@ -91,16 +99,23 @@ function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
     </div>`;
 }
 
+/**
+ * @param {string} href
+ * @param {string} modCls
+ * @param {string} name
+ * @param {number} dueCount
+ * @param {string} descText
+ */
 function buildSrsTodayStreamCardHTML(href, modCls, name, dueCount, descText) {
   const badgeHTML =
     dueCount > 0
-      ? `<span class="srs-today-badge srs-today-badge--${modCls}">${dueCount}</span>`
-      : `<span class="srs-today-badge srs-today-badge--done">Готово</span>`;
-  return `
+      ? html`<span class="srs-today-badge srs-today-badge--${modCls}">${dueCount}</span>`
+      : html`<span class="srs-today-badge srs-today-badge--done">Готово</span>`;
+  return html`
     <a href="${href}" class="srs-today-card srs-today-card--${modCls} ${dueCount === 0 ? 'is-done' : ''}">
       <div>
         <div class="srs-today-card__top"><span class="srs-today-card__name">${name}</span>${badgeHTML}</div>
-        <div class="srs-today-card__desc u-mt-8">${escapeHtmlStr(descText)}</div>
+        <div class="srs-today-card__desc u-mt-8">${descText}</div>
       </div>
       <div class="srs-today-card__foot"><span>${dueCount > 0 ? 'Открыть' : 'Проверить'}</span></div>
     </a>`;
@@ -146,7 +161,7 @@ export function viewSrsToday() {
   const thermo = getThermodynamicProgressStyle(currentHeatPct);
 
   if (!hasAnySrsHistory) {
-    return `
+    return html`
       <div class="srs-today-wrap">
         <div class="srs-today-head"><div><div class="srs-today-eyebrow"><span class="srs-live-status-dot"></span><span>Интервальное повторение</span></div><h1 class="srs-today-title">План на день</h1></div></div>
         <div class="prac-review-card u-mt-8">
@@ -192,7 +207,7 @@ export function viewSrsToday() {
         ? `Закреплено сегодня: ${daily.notesDoneToday}`
         : 'Разбор ошибок не требуется';
 
-  return `
+  return html`
     <div class="srs-today-wrap">
       <div class="srs-today-head">
         <div>
@@ -201,7 +216,7 @@ export function viewSrsToday() {
         </div>
         <div class="srs-today-tally"><div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalTargetToday}</div><div class="srs-today-tally__sub">закрыто за день</div></div>
       </div>
-      <div class="srs-today-track" title="${escapeHtmlStr(thermo.title)}">
+      <div class="srs-today-track" title="${thermo.title}">
         ${renderSrsTodayFillHTML(fillWidth, thermo.bg)}
       </div>
       <div class="srs-today-grid">
@@ -210,11 +225,20 @@ export function viewSrsToday() {
         ${buildSrsTodayStreamCardHTML('#/notes-review', 'notes', 'Конспекты', daily.notesDueRemaining, notesDesc)}
       </div>
       <div class="srs-today-cta-row">
-        <a href="${nextStream ? nextStream.href : nextLessonHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">${escapeHtmlStr(nextStream ? nextStream.cta : 'К следующему уроку на Пути')}</a>
+        <a href="${nextStream ? nextStream.href : nextLessonHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta srs-today-cta-btn">${nextStream ? nextStream.cta : 'К следующему уроку на Пути'}</a>
       </div>
     </div>`;
 }
 
+/**
+ * @param {string} cardKey
+ * @param {number} idx
+ * @param {number} total
+ * @param {string} backBtnAttrs
+ * @param {boolean} showEscKbd
+ * @param {boolean} [showCounter]
+ * @param {boolean} [showTheoryAnchor]
+ */
 export function buildFlashcardTopBackHTML(
   cardKey,
   idx,
@@ -253,11 +277,19 @@ export function buildFlashcardTopBackHTML(
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
                   ${theoryBtnHTML}
                   ${showCounter ? html`<span class="fc-card-counter-badge">${safeIdx} / ${safeTotal}</span>` : ''}
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02"${safeAttrList(backBtnAttrs)}>${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn fc-back-link-btn"${safeAttrList(backBtnAttrs)}>${flipIconSvg}<span>К вопросу</span>${escHtml}</button>
                 </div>
               </div>`;
 }
 
+/**
+ * @param {boolean} isZenPhase
+ * @param {number} sprintNumVal
+ * @param {number} remainingCount
+ * @param {string} remainingLabel
+ * @param {number} dueCountForHeader
+ * @param {number} noteDueCount
+ */
 export function buildSrsSprintFinishHTML(
   isZenPhase,
   sprintNumVal,
@@ -268,15 +300,14 @@ export function buildSrsSprintFinishHTML(
 ) {
   const safeSprintNum = Math.max(1, Number(sprintNumVal) || 1);
   const safeRem = Math.max(0, Number(remainingCount) || 0);
-  const _sprintXpBonus = Math.max(12, Math.min(24, Math.round(15 * 0.85 + safeSprintNum * 0.5)));
   return `
         <div class="container cards-hub-container u-note-shell">
           ${buildSrsHeaderBarHTML('cards', dueCountForHeader, noteDueCount)}
           ${
             isZenPhase
               ? `
-          <div class="card srs-empty-glow-card srs-zen-rest-screen s-chb-14">
-            <div class="s-chb-13">
+          <div class="card srs-empty-glow-card srs-zen-rest-screen chb-done-card">
+            <div class="chb-ring-wrap">
               <div class="c-breath-ring"></div>
               <div class="c-breath-core">
                 Вдох
@@ -285,13 +316,13 @@ export function buildSrsSprintFinishHTML(
             <div class="c-zen-pill-tag">
               Спринт ${safeSprintNum} завершён · 15 карточек пройдено
             </div>
-            <h2 class="s-chb-12">Дзен-пауза · Дайте глазам 20 секунд покоя</h2>
-            <p class="s-chb-11">
+            <h2 class="chb-done-title">Дзен-пауза · Дайте глазам 20 секунд покоя</h2>
+            <p class="chb-desc-tall">
               Сделайте глубокий вдох и переведите взгляд вдаль. Короткий отдых помогает перевести разобранные 15 карточек в долговременную память.
             </p>
-            <div class="s-chb-10">
+            <div class="chb-actions-row">
               <button type="button" data-action="skip-srs-zen-pause" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Перейти к итогам спринта</button>
-              <button type="button" data-action="start-next-srs-sprint" class="btn btn-ghost srs-notes-btn s-chb-9">Следующий спринт без паузы</button>
+              <button type="button" data-action="start-next-srs-sprint" class="btn btn-ghost srs-notes-btn chb-btn-soft">Следующий спринт без паузы</button>
             </div>
           </div>
           `
@@ -302,16 +333,16 @@ export function buildSrsSprintFinishHTML(
               Спринт ${safeSprintNum} завершён · Память в тонусе
             </div>
             <h2 class="u-zen-title-xl">15 карточек закреплены в памяти</h2>
-            <p class="s-chb-8">
+            <p class="chb-desc-md">
               Ровный темп микрообучения без перегрузки.
             </p>
             <div class="u-flex u-gap-10 u-justify-center u-mb-24 u-wrap">
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>${escapeHtmlStr(remainingLabel)}: <b>${safeRem}</b></span></span>
               <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
             </div>
-            <div class="s-chb-7">
+            <div class="chb-actions-center">
               <button type="button" data-action="start-next-srs-sprint" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-w100">Следующий спринт (15 карточек)</button>
-              <a href="#/srs" class="btn btn-ghost srs-notes-btn s-chb-6">К плану на день</a>
+              <a href="#/srs" class="btn btn-ghost srs-notes-btn chb-link-soft">К плану на день</a>
             </div>
           </div>
           `
@@ -319,13 +350,20 @@ export function buildSrsSprintFinishHTML(
         </div>`;
 }
 
+/**
+ * @param {string} curCardKey
+ * @param {number} idx
+ * @param {number} total
+ * @param {any} cardObj
+ * @param {boolean} isFlipped
+ * @param {boolean} showRescue
+ */
 export function buildCardsHubFlipStageHTML(curCardKey, idx, total, cardObj, isFlipped, showRescue) {
   const rescueHTML = showRescue ? buildActiveRescueScaffoldHTML(cardObj.a, cardObj.q, curCardKey) : '';
   const srsPrev = computeRemNoteIntervals(curCardKey);
-  const _isLight = isLightThemeActive();
   return `
     <div class="cards-hub-content u-w100-700-c">
-      <main class="srs-card-stage fc-stage u-w100-700-3d">
+      <main class="srs-card-stage fc-stage u-w100-700-bold">
         <div class="fc-card demo-card ${isFlipped ? 'is-flipped fc-card--flipped' : ''} u-w100-700" id="srs-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-hub-flip data-action="flip-card">
           <div class="card-face card-front fc-card-front">
             ${buildFlashcardTopFrontHTML(curCardKey, idx, total, 'data-hub-rescue', showRescue, false)}
@@ -378,7 +416,7 @@ export function buildCardsHubFilters() {
       {
         const sk = PY_SKILLS_BY_ID[sid];
         if (sk)
-          (sk.fIds || []).forEach((fid) => {
+          (sk.fIds || []).forEach((/** @type {any} */ fid) => {
             gapSet.add(fid);
           });
       }
@@ -392,8 +430,8 @@ export function buildCardsHubFilters() {
     const u = ALL_UNITS_COMBINED.find((x) => x.id === cardsHubState.unitFilter);
     if (u) {
       const setF = new Set();
-      u.skills.forEach((s) => {
-        s.fIds.forEach((f) => {
+      u.skills.forEach((/** @type {any} */ s) => {
+        s.fIds.forEach((/** @type {any} */ f) => {
           setF.add(f);
         });
       });
@@ -414,8 +452,12 @@ export function buildCardsHubFilters() {
   return { allDeckIds, filteredDecks, echelonOpts, unitOpts, deckOpts };
 }
 
+/**
+ * @param {string} deckId
+ * @param {any[]} cards
+ */
 export function makeDeckPreviewGetter(deckId, cards) {
-  return (i) => {
+  return (/** @type {number} */ i) => {
     const ck = deckId + ':' + i;
     const r = state.cardRatings && state.cardRatings[ck] ? Number(state.cardRatings[ck]) : 0;
     const cO = cards[i];
@@ -430,6 +472,10 @@ export function makeDeckPreviewGetter(deckId, cards) {
   };
 }
 
+/**
+ * @param {any} srsGlobalStats
+ * @param {any} noteSrsStats
+ */
 export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
   const todayKey = dateIsoKey();
   const reviewedTodayCardsCount = Object.values(state.cardSrs || {}).filter(
@@ -438,7 +484,6 @@ export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
   const nextSrsAfterCards = getNextSrsStream('cards');
   const cardsDonePrimaryHref = nextSrsAfterCards ? nextSrsAfterCards.href : '#/path';
   const cardsDonePrimaryText = nextSrsAfterCards ? nextSrsAfterCards.nextLabel : 'К следующему уроку на Пути';
-  const _isLight = isLightThemeActive();
   return `
     <div class="container cards-hub-container u-note-shell">
       ${buildSrsHeaderBarHTML('cards', 0, noteSrsStats.dueCount || 0)}
@@ -446,17 +491,17 @@ export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
         <div class="c-zen-spark">✨</div>
         <div class="c-zen-pill-tag">Дзен-пауза · Память в тонусе</div>
         <h2 class="u-zen-title-xl">Очередь повторений чиста</h2>
-        <p class="s-chb-5">
+        <p class="chb-desc-wide">
           Все карточки на сегодня закреплены в долговременной памяти.${nextSrsAfterCards ? ' Можно перейти к следующему потоку или вернуться к плану дня.' : ' Время для нового материала на Пути!'}
         </p>
-        <div class="s-chb-4">
+        <div class="chb-chips-center">
           <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">⚡</span><span>Повторено: <b>${reviewedTodayCardsCount || srsGlobalStats.dueTodayCardsCount || 1}</b></span></span>
           <span class="cocoon-pill u-inline-center-6"><span class="u-inline-icon-adj">🔥</span><span>Стрик: <b>${state.streak || 1} дн</b></span></span>
         </div>
         <div class="u-row-center u-gap-12 u-wrap">
-          <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-chb-3">${escapeHtmlStr(cardsDonePrimaryText)}</a>
-          <a href="#/srs" class="btn btn-ghost srs-notes-btn s-chb-2">К плану на день</a>
-          <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn s-chb-1"><span class="u-inline-icon-adj">🔄</span><span>Повторить ещё раз</span></button>
+          <a href="${cardsDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta chb-narrow-wrap">${escapeHtmlStr(cardsDonePrimaryText)}</a>
+          <a href="#/srs" class="btn btn-ghost srs-notes-btn chb-link-primary">К плану на день</a>
+          <button type="button" data-action="restart-cards-practice" class="btn btn-ghost srs-notes-btn chb-btn-primary"><span class="u-inline-icon-adj">🔄</span><span>Повторить ещё раз</span></button>
         </div>
       </div>
     </div>`;

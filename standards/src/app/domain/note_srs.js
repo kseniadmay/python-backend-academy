@@ -47,23 +47,17 @@ export function getNoteSrsInfo(noteId) {
     const isRead = Array.isArray(state.readNotes) && state.readNotes.includes(noteId);
 
     if (isRead) {
+      const nowTs = Date.now();
       entry = {
         step: 0,
-
         interval: NOTE_SRS_SCHEDULE[0],
-
         lastReview: today,
-
         dueDate: addDaysToDateKey(today, NOTE_SRS_SCHEDULE[0]),
-
         reviewCount: 1,
-
+        reviewedAt: nowTs,
+        lastSignalAt: nowTs,
         mastered: false,
       };
-
-      state.noteSrs[noteId] = entry;
-
-      saveState(state);
     } else {
       return null;
     }
@@ -86,10 +80,6 @@ export function getNoteSrsInfo(noteId) {
 
   const jumpInterval = NOTE_SRS_SCHEDULE[jumpStep];
 
-  const _curStepsCount =
-    ALL_NOTES_COMBINED[noteId] && Array.isArray(ALL_NOTES_COMBINED[noteId].steps)
-      ? ALL_NOTES_COMBINED[noteId].steps.length
-      : 0;
   const triggeredByError = hasNoteErrorTrigger(entry);
   const isDue = triggeredByError && (entry.dueDate || today) <= today;
 
@@ -112,6 +102,10 @@ export function getNoteSrsInfo(noteId) {
     lastReview: entry.lastReview || today,
 
     dueDate: entry.dueDate || today,
+
+    reviewedAt: Number(entry.reviewedAt) || 0,
+
+    lastSignalAt: Number(entry.lastSignalAt) || 0,
 
     reviewCount: entry.reviewCount || 1,
 
@@ -196,6 +190,50 @@ export function registerNoteInitialRead(noteId) {
   }
 }
 
+/**
+ * Идемпотентная миграция прочитанных конспектов из state.readNotes в state.noteSrs
+ * с простановкой reviewedAt/lastSignalAt (вне рендера и чистых геттеров).
+ * @param {{ save?: boolean }} [opts]
+ * @returns {number}
+ */
+export function migrateReadNotesToNoteSrs(opts) {
+  ensureExtendedState();
+  if (!Array.isArray(state.readNotes) || state.readNotes.length === 0) return 0;
+  if (!state.noteSrs || typeof state.noteSrs !== 'object') state.noteSrs = {};
+  const today = dateIsoKey();
+  const baseInterval = NOTE_SRS_SCHEDULE[0] || 1;
+  const nextDue = addDaysToDateKey(today, baseInterval);
+  const nowTs = Date.now();
+  let migrated = 0;
+  for (let i = 0; i < state.readNotes.length; i++) {
+    const noteId = state.readNotes[i];
+    if (!noteId || state.noteSrs[noteId]) continue;
+    const noteObj = ALL_NOTES_COMBINED && ALL_NOTES_COMBINED[noteId];
+    const stepsLen = noteObj && Array.isArray(noteObj.steps) ? noteObj.steps.length : 0;
+    state.noteSrs[noteId] = {
+      step: 0,
+      interval: baseInterval,
+      lastReview: today,
+      dueDate: nextDue,
+      reviewCount: 1,
+      mastered: false,
+      reviewedAt: nowTs,
+      lastSignalAt: nowTs,
+      stepsCountAtRead: stepsLen,
+    };
+    migrated++;
+  }
+  if (migrated > 0) {
+    runtimeCache.noteSrsStatsMemo = null;
+    runtimeCache.thermoCooldownMemo = null;
+    if (!opts || opts.save !== false) {
+      saveState(state);
+    }
+  }
+  return migrated;
+}
+
+/** @param {string} noteId @param {any} modeOrSuccess @param {Record<string, any>} current @param {number} prevPenalty @param {boolean} alreadyRewardedToday @param {any} [anchorEl] */
 function resolveNoteReviewStepAndFeedback(noteId, modeOrSuccess, current, prevPenalty, alreadyRewardedToday, anchorEl) {
   let newStep = current.step;
   let isMastered = false;
@@ -319,10 +357,13 @@ export function getNoteSpacedRepetitionStats() {
     });
   }
 
+  /** @type {Array<Record<string, any>>} */
   const dueNotes = [];
 
+  /** @type {Array<Record<string, any>>} */
   const scheduledNotes = [];
 
+  /** @type {Array<Record<string, any>>} */
   const masteredNotes = [];
 
   candidateSet.forEach((kId) => {
@@ -380,76 +421,6 @@ export function getNoteSpacedRepetitionStats() {
   };
   runtimeCache.noteSrsStatsMemo = { key: memoKey, val: noteStatsRes };
   return noteStatsRes;
-}
-
-/** @param {string} noteId @returns {string} */
-export function getNoteSrsBadgeHTML(noteId) {
-  const info = getNoteSrsInfo(noteId);
-
-  if (!info) {
-    const initialLadder = NOTE_SRS_SCHEDULE.map((days) => `<span class="note-srs-step-dot">${days}д</span>`).join(
-      '<span class="note-srs-arrow">➔</span>'
-    );
-
-    return `
-
-      <div class="note-srs-status-badge note-srs-fresh" title="После завершения конспект автоматически встанет на график повторения 1/3/7/21/30 дней">
-
-        <span class="u-plat-04"><span class="note-srs-badge-icon">🌱</span><span class="note-srs-badge-text">График памяти Эббингауза (встанет на учёт после прочтения)</span></span>
-
-        <div class="note-srs-ladder">${initialLadder}</div>
-
-      </div>`;
-  }
-
-  const ladderHTML = NOTE_SRS_SCHEDULE.map((days, idx) => {
-    let cls = 'note-srs-step-dot';
-
-    if (idx < info.step) cls += ' done';
-    else if (idx === info.step) cls += info.isDue ? ' active-due' : ' active';
-
-    return `<span class="${cls}" title="Ступень ${idx + 1}: через ${days} дн">${days}д</span>`;
-  }).join('<span class="note-srs-arrow">➔</span>');
-
-  if (info.isDue) {
-    return `
-
-      <div class="note-srs-status-badge note-srs-due" title="По графику 1/3/7/21/30 конспект подошёл к повторению сегодня">
-
-        <span class="u-plat-04"><span class="note-srs-badge-icon">🔥</span><span class="note-srs-badge-text">Пора повторить сегодня (Ступень ${info.step + 1}: ${info.interval} дн)</span></span>
-
-        <div class="u-inline-row u-gap-8 u-wrap">
-
-          <div class="note-srs-ladder">${ladderHTML}</div>
-
-          <button type="button" class="btn btn-clay s-note-1" data-srs-note-pass="${noteId}">✓ Закрепить</button>
-
-        </div>
-
-      </div>`;
-  }
-
-  if (info.mastered) {
-    return `
-
-      <div class="note-srs-status-badge note-srs-mastered" title="Конспект усвоен на 30+ дней">
-
-        <span class="u-plat-04"><span class="note-srs-badge-icon">👑</span><span class="note-srs-badge-text">Закреплено в памяти (${info.interval} дн · след.: ${info.dueDate})</span></span>
-
-        <div class="note-srs-ladder">${ladderHTML}</div>
-
-      </div>`;
-  }
-
-  return `
-
-    <div class="note-srs-status-badge note-srs-scheduled" title="Следующее повторение: ${info.dueDate}">
-
-      <span class="u-plat-04"><span class="note-srs-badge-icon">📅</span><span class="note-srs-badge-text">Повторение через ${Math.max(1, info.daysDiff)} дн (${info.dueDate})</span></span>
-
-      <div class="note-srs-ladder">${ladderHTML}</div>
-
-    </div>`;
 }
 
 export {

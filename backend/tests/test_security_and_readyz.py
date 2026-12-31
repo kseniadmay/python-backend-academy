@@ -21,10 +21,15 @@ def test_csp_and_security_headers_and_hsts_proxy_trust(client: TestClient) -> No
         assert r_untrusted.status_code == 200
         assert 'strict-transport-security' not in r_untrusted.headers
         csp = r_untrusted.headers.get('content-security-policy', '')
-        assert "default-src 'self'" in csp
-        assert "'wasm-unsafe-eval'" in csp
-        assert "object-src 'none'" in csp
+        assert "default-src 'none'" in csp
         assert "frame-ancestors 'none'" in csp
+        # На HTML-странице отдаётся полный CSP с 'self' и wasm-unsafe-eval
+        r_html = client.get('/')
+        html_csp = r_html.headers.get('content-security-policy', '')
+        assert "default-src 'self'" in html_csp
+        assert "'wasm-unsafe-eval'" in html_csp
+        assert "object-src 'none'" in html_csp
+        assert "frame-ancestors 'none'" in html_csp
 
     with patch.object(settings, 'TRUST_PROXY_HEADERS', True):
         r_trusted = client.get('/healthz', headers={'X-Forwarded-Proto': 'https'})

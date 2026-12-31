@@ -1,4 +1,7 @@
+from typing import Any
+
 from sqlalchemy import delete, desc, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.db.models import SyncRevision, SyncState
@@ -10,8 +13,42 @@ class SyncRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_state(self) -> SyncState | None:
-        return await self._session.get(SyncState, 1)
+    def _is_postgres(self) -> bool:
+        bind: Any
+        try:
+            bind = self._session.get_bind()
+        except Exception:
+            bind = self._session.bind
+        return bool(bind is not None and bind.dialect.name == 'postgresql')
+
+    async def get_state(self, *, for_update: bool = False) -> SyncState | None:
+        stmt = select(SyncState).where(SyncState.id == 1)
+        if for_update and self._is_postgres():
+            stmt = stmt.with_for_update()
+        return await self._session.scalar(stmt)
+
+    async def get_state_for_update(self) -> SyncState | None:
+        """Возвращает строку sync_state с row-level блокировкой на PostgreSQL (и сериализацией первого пуша)."""
+        if self._is_postgres():
+            await self._session.execute(
+                pg_insert(SyncState)
+                .values(
+                    id=1,
+                    updated_at_ms=0,
+                    device='',
+                    client_id='',
+                    payload_sha256='',
+                    bundle_json='{}',
+                )
+                .on_conflict_do_nothing(index_elements=['id'])
+            )
+            row = await self._session.scalar(
+                select(SyncState).where(SyncState.id == 1).with_for_update()
+            )
+            if row is not None and row.updated_at_ms == 0 and row.payload_sha256 == '':
+                return None
+            return row
+        return await self.get_state()
 
     async def upsert_state(
         self,
@@ -22,6 +59,29 @@ class SyncRepository:
         payload_sha256: str,
         bundle_json: str,
     ) -> SyncState:
+        if self._is_postgres():
+            await self._session.execute(
+                pg_insert(SyncState)
+                .values(
+                    id=1,
+                    updated_at_ms=updated_at_ms,
+                    device=device,
+                    client_id=client_id,
+                    payload_sha256=payload_sha256,
+                    bundle_json=bundle_json,
+                )
+                .on_conflict_do_nothing(index_elements=['id'])
+            )
+            state = await self.get_state(for_update=True)
+            if state is None:
+                raise RuntimeError('Не удалось получить строку sync_state после ON CONFLICT DO NOTHING')
+            state.updated_at_ms = updated_at_ms
+            state.device = device
+            state.client_id = client_id
+            state.payload_sha256 = payload_sha256
+            state.bundle_json = bundle_json
+            return state
+
         state = await self.get_state()
         if state is None:
             state = SyncState(
@@ -69,13 +129,17 @@ class SyncRepository:
         """Удаляет старые ревизии сверх лимита keep_last."""
         if keep_last <= 0:
             return 0
-        keep_ids_subq = (
+        cutoff_stmt = (
             select(SyncRevision.id)
             .order_by(desc(SyncRevision.id))
-            .limit(keep_last)
+            .offset(keep_last - 1)
+            .limit(1)
         )
+        cutoff_id = await self._session.scalar(cutoff_stmt)
+        if cutoff_id is None:
+            return 0
         result = await self._session.execute(
-            delete(SyncRevision).where(SyncRevision.id.not_in(keep_ids_subq))
+            delete(SyncRevision).where(SyncRevision.id < cutoff_id)
         )
         return int(getattr(result, 'rowcount', 0) or 0)
 

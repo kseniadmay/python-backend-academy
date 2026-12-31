@@ -29,6 +29,7 @@ const BIG_O_PATTERNS = [
   [/\bO\([a-z_]+\s*\*\s*len\([^)]+\)\)/g, '$&'],
 ];
 
+/** @param {string | null | undefined} inner */
 function normalizeMathFormulaInner(inner) {
   return String(inner || '')
     .replace(/\\text\{([^}]*)\}/g, '$1')
@@ -39,7 +40,9 @@ function normalizeMathFormulaInner(inner) {
     .trim();
 }
 
+/** @param {string} s */
 function tagInlineCodeAtoms(s) {
+  /** @type {string[]} */
   const preMask = [];
   let res = s.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, (m) => {
     const tok = '\uE000ATOMPRE' + preMask.length + '\uE001';
@@ -66,6 +69,7 @@ function tagInlineCodeAtoms(s) {
   return res;
 }
 
+/** @param {string | null | undefined} rawStr */
 export function formatRichInlineText(rawStr) {
   let s = String(rawStr || '');
   if (!s) return '';
@@ -76,6 +80,7 @@ export function formatRichInlineText(rawStr) {
     .replace(/<\/code>\s+\)/g, '</code>)');
   s = s.replace(/&#x27;|&#039;|&apos;/gi, "'").replace(/&quot;/gi, '"');
 
+  /** @type {string[]} */
   const fencedVault = [];
   s = s.replace(/```([a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, (_, lang, codeInner) => {
     const tok = '\uE000FENCEDCODE' + fencedVault.length + '\uE001';
@@ -84,20 +89,32 @@ export function formatRichInlineText(rawStr) {
       lang || ''
     );
     fencedVault.push(
-      `<pre class="quiz-question-code fc-code-block notranslate s-code-3" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
+      `<pre class="quiz-question-code fc-code-block notranslate code-fmt-block" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
     );
     return tok;
   });
 
+  /** @type {string[]} */
   const safeTagVault = [];
+  const allowedTagAttrs = new Set(['class', 'title', 'colspan', 'rowspan', 'dir', 'translate']);
   s = s.replace(
-    /<\/?(?:code|strong|b|em|i|span|pre|br|p|div|ul|ol|li|h[1-6]|table|thead|tbody|tr|td|th|sup|sub|small)(?:\s+[^<>]*)?\/?>/gi,
-    (tag) => {
-      if (/(?:^|[\s/])on[a-z]+\s*=|javascript:|vbscript:|data\s*:\s*text\/html/i.test(tag)) {
-        return tag;
+    /<(\/?)(code|strong|b|em|i|span|pre|br|p|div|ul|ol|li|h[1-6]|table|thead|tbody|tr|td|th|sup|sub|small)(\s+[^<>]*)?(\/?)>/gi,
+    (_, slash, tagName, rawAttrs, selfClose) => {
+      let cleanAttrs = '';
+      if (!slash && rawAttrs) {
+        const attrParts = [];
+        const attrRx = /([a-zA-Z0-9_-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+        for (let m = attrRx.exec(rawAttrs); m !== null; m = attrRx.exec(rawAttrs)) {
+          const aname = m[1].toLowerCase();
+          if (!allowedTagAttrs.has(aname)) continue;
+          const aval = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4];
+          attrParts.push(aval === undefined ? ` ${aname}` : ` ${aname}="${escapeHtmlStr(aval)}"`);
+        }
+        cleanAttrs = attrParts.join('');
       }
+      const rebuilt = `<${slash}${tagName.toLowerCase()}${cleanAttrs}${selfClose ? '/' : ''}>`;
       const tok = '\uE000SAFETAG' + safeTagVault.length + '\uE001';
-      safeTagVault.push(tag);
+      safeTagVault.push(rebuilt);
       return tok;
     }
   );
@@ -119,6 +136,7 @@ export function formatRichInlineText(rawStr) {
     return `<code class="notranslate" translate="no">${escapeHtmlStr(clean)}</code>`;
   });
 
+  /** @type {string[]} */
   const richCodeVault = [];
   s = s.replace(
     /<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>/gi,
@@ -142,7 +160,7 @@ export function formatRichInlineText(rawStr) {
   });
 
   for (const [pattern, repl] of BIG_O_PATTERNS) {
-    s = s.replace(pattern, (match) => {
+    s = s.replace(/** @type {RegExp} */ (pattern), (match) => {
       const out = String(repl).replace(/\$&/g, match);
       const tok = '\uE000RICHCODE' + richCodeVault.length + '\uE001';
       richCodeVault.push('<span class="math-formula">' + normalizeMathFormulaInner(out) + '</span>');
@@ -157,6 +175,7 @@ export function formatRichInlineText(rawStr) {
   return s;
 }
 
+/** @param {string | null | undefined} html */
 export function autoWrapInlineCodeSegments(html) {
   if (!html) return '';
   const parts = String(html).split(
@@ -228,6 +247,7 @@ export function autoWrapInlineCodeSegments(html) {
   return parts.join('');
 }
 
+/** @param {string | null | undefined} rawText */
 export function formatQuizQuestionPromptHTML(rawText) {
   const s = String(rawText || '').trim();
 
@@ -258,6 +278,7 @@ export function formatQuizQuestionPromptHTML(rawText) {
 
 // Системный движок форматирования вопросов карточек (Bug 82)
 
+/** @param {string | null | undefined} rawText */
 export function formatCardQuestionHTML(rawText) {
   const s = String(rawText || '')
     .trim()
@@ -268,6 +289,7 @@ export function formatCardQuestionHTML(rawText) {
 
   if (!s) return '';
 
+  /** @param {string | null | undefined} codeLinesStr */
   const safeHighlight = function (codeLinesStr) {
     const clean = String(codeLinesStr || '')
 
@@ -303,9 +325,11 @@ export function formatCardQuestionHTML(rawText) {
       ? `<div class="fc-q-statement u-question-title">${formatRichInlineText(leadText)}</div>`
       : '';
 
-    const trailHTML = trailText ? `<div class="fc-q-statement s-code-2">${formatRichInlineText(trailText)}</div>` : '';
+    const trailHTML = trailText
+      ? `<div class="fc-q-statement code-fmt-lead">${formatRichInlineText(trailText)}</div>`
+      : '';
 
-    return `${leadHTML}<pre class="quiz-question-code fc-code-block notranslate s-code-1" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>${trailHTML}`;
+    return `${leadHTML}<pre class="quiz-question-code fc-code-block notranslate code-fmt-left" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>${trailHTML}`;
   }
 
   // 1. Паттерн "При <code>...</code>: <вопрос>?" или "При `...`: <вопрос>?"

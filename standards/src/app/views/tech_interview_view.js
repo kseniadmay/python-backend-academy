@@ -12,19 +12,21 @@ import {
 import { collectTechTurboSrsDue } from '../domain/tech_interview_sync.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
 
+/** @param {string} theoryKey */
 export function buildTechTheoryReviewDockHTML(theoryKey) {
   return `
-    <div class="srs-rating-grid card-rating-grid hr-rating-grid s-tiv-12" id="ti-theory-review-dock">
-      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn u-plat-12" data-ti-theory-review="again" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
+    <div class="srs-rating-grid card-rating-grid hr-rating-grid tiv-action-grid" id="ti-theory-review-dock">
+      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again ti-touch-btn ti-review-btn" data-ti-theory-review="again" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
         <span class="srs-btn-title">Не помню</span>
       </button>
-      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn u-plat-12" data-ti-theory-review="done" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
+      <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent ti-touch-btn ti-review-btn" data-ti-theory-review="done" data-ti-theory-key="${escapeHtmlStr(theoryKey)}">
         <span class="srs-btn-title">✓ Понятно, закреплено</span>
       </button>
     </div>
   `;
 }
 
+/** @param {any} opts */
 export function buildTechTurboSrsGridHTML(opts) {
   const o = opts || {};
   const entry = techInterviewState && techInterviewState.srs && o.itemKey ? techInterviewState.srs[o.itemKey] : null;
@@ -42,12 +44,13 @@ export function buildTechTurboSrsGridHTML(opts) {
   const styleAttr = o.style ? ` style="${o.style}"` : '';
   const now = Date.now();
   if (entry && isTechTurboSrsLocked(entry, now)) {
+    /** @type {Record<string, string>} */
     const gradeMap = { again: 'Не знаю', hard: 'Частично', good: 'Почти', easy: 'Всё' };
-    const gradeTitle = gradeMap[entry.grade] || 'Оценено';
+    const gradeTitle = gradeMap[String(entry.grade)] || 'Оценено';
     const remText = formatTiTurboInterval(Math.max(60000, Number(entry.nextDue) - now));
     const nextActionHTML =
       itemType !== 'task'
-        ? `<button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single ti-touch-btn s-tiv-11" data-ti-lesson-next="true"><span>Далее</span></button>`
+        ? `<button type="button" class="btn-glass-emerald btn-cta-dominant btn-sprint-cta btn-dock-cta-single ti-touch-btn tiv-action-btn" data-ti-lesson-next="true"><span>Далее</span></button>`
         : '';
     return `<div class="ti-srs-locked-wrap${extraCls}"${idAttr}${styleAttr}><div class="ti-srs-locked-bar" role="status"><span class="ti-srs-locked-bar__status">✓ Оценено: ${escapeHtmlStr(gradeTitle)}</span><span class="ti-srs-locked-bar__due">Повтор через ${escapeHtmlStr(remText)}</span></div>${nextActionHTML}</div>`;
   }
@@ -58,6 +61,7 @@ export function buildTechTurboSrsGridHTML(opts) {
     .join('')}</div>`;
 }
 
+/** @param {any} opts */
 export function buildBentoTrainersCapsHTML(opts) {
   const cfg = opts || {};
   const codeSvg =
@@ -97,6 +101,10 @@ export function buildBentoTrainersCapsHTML(opts) {
   return { cardsCapHTML, tasksCapHTML, pairHTML };
 }
 
+/**
+ * @param {any} ti
+ * @param {any} tiStats
+ */
 export function buildTechInterviewBentoHubHTML(ti, tiStats) {
   const info = collectTechTurboSrsDue(ti);
   const now = info.now || Date.now();
@@ -120,6 +128,7 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
 
   const isDue = info.due.length > 0;
   const drawerOpen = !!ti._srsDrawerOpen;
+  /** @type {Record<string, string>} */
   const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
 
   let srsCardHTML = '';
@@ -173,7 +182,7 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
         ? `Очередь повторения (${info.due.length})`
         : `Запланировано в графике (${info.upcoming.length})`;
       const rowsHTML = listItems
-        .map((item) => {
+        .map((/** @type {any} */ item) => {
           const pillCls = isDue
             ? item.kind === 'theory'
               ? 'ti-srs-kind-pill ti-srs-kind-pill--err'
@@ -197,7 +206,7 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
         <div class="ti-bento-drawer">
           <div class="ti-bento-drawer__head">
             <span>${drawerTitle}</span>
-            <button type="button" class="ti-bento-srs__toggle s-tiv-10" data-ti-toggle-srs-drawer="1">Свернуть ✕</button>
+            <button type="button" class="ti-bento-srs__toggle tiv-tight-pad" data-ti-toggle-srs-drawer="1">Свернуть ✕</button>
           </div>
           <div class="ti-bento-drawer__list">${rowsHTML}</div>
         </div>
@@ -224,12 +233,13 @@ export function renderTechInterviewSrsHTML() {
   const info = collectTechTurboSrsDue(ti);
   const srsMap = ti && ti.srs && typeof ti.srs === 'object' ? ti.srs : {};
   const now = info.now || Date.now();
+  /** @type {Record<string, string>} */
   const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
 
   const headerBarHTML = `
-    <header class="srs-unified-header-bar s-tiv-9">
-      <div class="s-tiv-8">
-        <span class="srs-header-mode-title s-tiv-7"><span class="srs-live-status-dot"></span>Турбо SRS техсобеса</span>
+    <header class="srs-unified-header-bar tiv-top-bar">
+      <div class="tiv-chip-slot">
+        <span class="srs-header-mode-title tiv-chip-label"><span class="srs-live-status-dot"></span>Турбо SRS техсобеса</span>
       </div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-30 u-shrink-0">
         <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
@@ -239,6 +249,7 @@ export function renderTechInterviewSrsHTML() {
     </header>
   `;
 
+  /** @type {any[]} */
   const upcoming = [];
   (TECH_INTERVIEW_STAGES || []).forEach((st) => {
     const steps = getTechLessonSteps(st);
@@ -291,7 +302,7 @@ export function renderTechInterviewSrsHTML() {
     const first = info.due[0];
     const listHTML = info.due
       .map(
-        (item) => `
+        (/** @type {any} */ item) => `
       <button type="button" class="ti-srs-due-item ti-touch-btn" data-ti-start-lesson="${item.stageId}" data-ti-step-idx="${item.stepIdx}" data-ti-from-srs="1">
         <span class="ti-srs-due-item__text"><strong>Этап ${item.stageNum}</strong> · ${escapeHtmlStr(item.title)}</span>
         <span class="ti-srs-kind-pill">${item.kind === 'theory' ? escapeHtmlStr(item.reasonText || 'Разбор ошибок') : kindLabels[item.kind] || ''}</span>
@@ -317,16 +328,16 @@ export function renderTechInterviewSrsHTML() {
     const waitText = info.nextUpcoming > now ? formatTiTurboInterval(info.nextUpcoming - now) : 'скоро';
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-wide">
-        <h3 class="s-tiv-6">На сейчас всё повторено</h3>
-        <p class="s-tiv-5">В графике Турбо SRS: <strong>${info.totalScheduled}</strong>. Ближайший повтор через <strong>${waitText}</strong>.</p>
+        <h3 class="tiv-done-title">На сейчас всё повторено</h3>
+        <p class="tiv-done-desc">В графике Турбо SRS: <strong>${info.totalScheduled}</strong>. Ближайший повтор через <strong>${waitText}</strong>.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-srs-start-btn ti-touch-btn u-mw-260 u-mx-auto" data-ti-subview="path">Вернуться к этапам</button>
       </div>
     `;
   } else {
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-wide">
-        <h3 class="s-tiv-4">Очередь Турбо SRS пока пуста</h3>
-        <p class="s-tiv-3">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) — созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
+        <h3 class="tiv-empty-title">Очередь Турбо SRS пока пуста</h3>
+        <p class="tiv-empty-desc">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) — созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-srs-start-btn ti-touch-btn u-mw-260 u-mx-auto" data-ti-subview="path">Открыть этапы техсобеса</button>
       </div>
     `;
@@ -335,8 +346,8 @@ export function renderTechInterviewSrsHTML() {
   const upcomingHTML =
     upcoming.length > 0
       ? `
-    <details class="ti-srs-due-card ti-srs-due-card--calm s-tiv-2" ${info.due.length === 0 ? 'open' : ''}>
-      <summary class="s-tiv-1">Запланировано в графике (${upcoming.length})</summary>
+    <details class="ti-srs-due-card ti-srs-due-card--calm tiv-panel-pad" ${info.due.length === 0 ? 'open' : ''}>
+      <summary class="tiv-toggle-label">Запланировано в графике (${upcoming.length})</summary>
       <div class="ti-srs-due-list u-mt-10">
         ${upcoming
           .slice(0, 20)

@@ -25,16 +25,22 @@ function getPyodide() {
       new Promise(function (resolve, reject) {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/pyodide.js';
+        s.crossOrigin = 'anonymous';
         s.onload = function () {
           if (!window.loadPyodide) {
+            set_pyodidePromise(null);
             reject(new Error('loadPyodide-missing'));
             return;
           }
           window
             .loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/' })
-            .then(resolve, reject);
+            .then(resolve, (err) => {
+              set_pyodidePromise(null);
+              reject(err);
+            });
         };
         s.onerror = function () {
+          set_pyodidePromise(null);
           reject(new Error('cdn-load-failed'));
         };
         document.head.appendChild(s);
@@ -53,6 +59,7 @@ export const IDE_TASKS_BY_ID = {};
 /** @type {Promise<import('../types.d.ts').IdeTaskObj[]> | null} */
 let _ideTasksLoadPromise = null;
 
+/** @param {import('../types.d.ts').IdeTaskObj[]} merged */
 function applyLoadedIdeTasks(merged) {
   if (!Array.isArray(merged) || merged.length === 0) return IDE_TASKS;
   merged.sort(function (a, b) {
@@ -84,6 +91,7 @@ function applyLoadedIdeTasks(merged) {
   return IDE_TASKS;
 }
 
+/** @param {string[]} baseCandidates @returns {Promise<import('../types.d.ts').IdeTaskObj[]>} */
 function loadIdeTasksViaScript(baseCandidates) {
   if (Array.isArray(window.__IDE_TASKS_BUNDLE__) && window.__IDE_TASKS_BUNDLE__.length > 0) {
     return Promise.resolve(applyLoadedIdeTasks(window.__IDE_TASKS_BUNDLE__.slice()));
@@ -91,6 +99,7 @@ function loadIdeTasksViaScript(baseCandidates) {
   if (!globalThis.document || !document.head) {
     return Promise.resolve(IDE_TASKS);
   }
+  /** @param {number} idx @returns {Promise<import('../types.d.ts').IdeTaskObj[]>} */
   const tryIdx = function (idx) {
     if (idx >= baseCandidates.length) return Promise.reject(new Error('No tasks_bundle.js found'));
     return new Promise(function (resolve, reject) {
@@ -133,7 +142,7 @@ export function ensureIdeTasksLoaded() {
     : ['data/content/tasks/', '../data/content/tasks/'];
   const isHttpProto = typeof location === 'object' && /^https?:$/i.test(location.protocol || '');
   if (!isHttpProto || typeof fetch !== 'function') {
-    const fallbackPromise = loadIdeTasksViaScript(baseCandidates).catch(function (err) {
+    const fallbackPromise = loadIdeTasksViaScript(baseCandidates).catch(function (/** @type {unknown} */ err) {
       _ideTasksLoadPromise = null;
       runtimeCache.ideTasksReady = false;
       console.error('[IDE_TASKS] Failed to load bundle script:', err);
@@ -142,6 +151,7 @@ export function ensureIdeTasksLoaded() {
     _ideTasksLoadPromise = fallbackPromise;
     return fallbackPromise;
   }
+  /** @param {number} idx @returns {Promise<{ base: string, manifest: any }>} */
   const fetchManifestFrom = function (idx) {
     const base = baseCandidates[idx];
     return fetch(base + 'manifest.json', { cache: 'no-cache' })
@@ -157,12 +167,12 @@ export function ensureIdeTasksLoaded() {
       });
   };
   const loadPromise = fetchManifestFrom(0)
-    .then(function (payload) {
+    .then(function (/** @type {{ base: string, manifest: any }} */ payload) {
       const base = payload.base;
       const manifest = payload.manifest;
       const chunks = Array.isArray(manifest && manifest.chunks) ? manifest.chunks : [];
       return Promise.all(
-        chunks.map(function (ch) {
+        chunks.map(function (/** @type {{ file: string }} */ ch) {
           return fetch(base + ch.file, { cache: 'no-cache' }).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + base + ch.file);
             return r.json();
@@ -170,7 +180,7 @@ export function ensureIdeTasksLoaded() {
         })
       );
     })
-    .then(function (chunkArrays) {
+    .then(function (/** @type {any[]} */ chunkArrays) {
       const merged = [];
       for (let i = 0; i < chunkArrays.length; i++) {
         const arr = chunkArrays[i];
@@ -183,7 +193,7 @@ export function ensureIdeTasksLoaded() {
       return applyLoadedIdeTasks(merged);
     })
     .catch(function () {
-      return loadIdeTasksViaScript(baseCandidates).catch(function (err) {
+      return loadIdeTasksViaScript(baseCandidates).catch(function (/** @type {unknown} */ err) {
         _ideTasksLoadPromise = null;
         runtimeCache.ideTasksReady = false;
         console.error('[IDE_TASKS] Failed to load chunks and bundle:', err);
@@ -229,6 +239,7 @@ function ensureBrythonInit() {
 
 // Provide a Pyodide-compatible wrapper backed by instant Brython 3.13.0 (or Pyodide 0.26.4 fallback)
 
+/** @param {{ forcePyodide?: boolean }} [opts] */
 export async function getFastPythonRunner(opts) {
   await ensurePyRuntimeChunkLoaded();
   const forcePyodide = !!(opts && opts.forcePyodide);
@@ -244,16 +255,19 @@ export async function getFastPythonRunner(opts) {
     let lastGlobals = {};
 
     return {
+      /** @param {{ batched?: ((s: string) => void) | null }} [o] */
       setStdout: function (o) {
         stdoutFn = (o && o.batched) || null;
       },
 
+      /** @param {{ batched?: ((s: string) => void) | null }} [o] */
       setStderr: function (o) {
         stderrFn = (o && o.batched) || null;
       },
 
+      /** @param {string} src */
       runPython: function (src) {
-        window.pba_stdout_cb = function (s) {
+        window.pba_stdout_cb = function (/** @type {any} */ s) {
           if (typeof s !== 'string') {
             try {
               s = s && s?.$js ? String(s.$js()) : String(s);
@@ -265,7 +279,7 @@ export async function getFastPythonRunner(opts) {
           if (stdoutFn) stdoutFn(String(s));
         };
 
-        window.pba_stderr_cb = function (s) {
+        window.pba_stderr_cb = function (/** @type {any} */ s) {
           if (typeof s !== 'string') {
             try {
               s = s && s?.$js ? String(s.$js()) : String(s);
@@ -290,7 +304,7 @@ export async function getFastPythonRunner(opts) {
           brythonRt.runPythonSource?.(wrapped, modName);
         } finally {
           try {
-            if (brythonRt.imported) delete brythonRt.imported[modName];
+            if (brythonRt.imported) delete (/** @type {Record<string, unknown>} */ (brythonRt.imported)[modName]);
           } catch (_e) {
             logRuntimeWarning('core/py_runtime', _e);
           }
@@ -307,6 +321,7 @@ export async function getFastPythonRunner(opts) {
       },
 
       globals: {
+        /** @param {string} k */
         get: function (k) {
           return lastGlobals[k];
         },
@@ -390,9 +405,11 @@ export function restoreSnippetOutputs() {
 }
 
 // Инвариант: быстрое копирование сниппета кода в буфер обмена
+/** @param {Element | null | undefined} btnEl */
 export function copySnippetCode(btnEl) {
   if (!btnEl) return;
-  const wrap = btnEl.closest('.snippet-wrap, .code-snippet-wrap') || btnEl.parentElement.parentElement;
+  const targetBtn = btnEl;
+  const wrap = targetBtn.closest('.snippet-wrap, .code-snippet-wrap') || targetBtn.parentElement?.parentElement;
   const codeEl = wrap ? wrap.querySelector('pre code, code') : null;
   let rawText = '';
   if (codeEl) {
@@ -408,12 +425,12 @@ export function copySnippetCode(btnEl) {
   if (!rawText) return;
 
   function markCopied() {
-    const origText = btnEl.textContent;
-    btnEl.classList.add('is-copied');
-    btnEl.textContent = '✓ Скопировано';
+    const origText = targetBtn.textContent;
+    targetBtn.classList.add('is-copied');
+    targetBtn.textContent = '✓ Скопировано';
     setTimeout(function () {
-      btnEl.classList.remove('is-copied');
-      btnEl.textContent = origText;
+      targetBtn.classList.remove('is-copied');
+      targetBtn.textContent = origText;
     }, 1600);
   }
 
@@ -431,6 +448,10 @@ export function copySnippetCode(btnEl) {
   }
 }
 
+/**
+ * @param {import('../types.d.ts').IdeTaskObj | null | undefined} taskObj
+ * @param {string} codeStr
+ */
 export async function runIdeTaskVerification(taskObj, codeStr) {
   await ensurePyRuntimeChunkLoaded();
   let buf = '';
@@ -466,10 +487,10 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
       const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
       const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource);
       const appendOut = isPyodide
-        ? function (s) {
+        ? function (/** @type {any} */ s) {
             buf += (s != null ? String(s) : '') + '\n';
           }
-        : function (s) {
+        : function (/** @type {any} */ s) {
             buf += s != null ? String(s) : '';
           };
       runner.setStdout({ batched: appendOut });

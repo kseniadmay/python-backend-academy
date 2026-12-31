@@ -1,5 +1,5 @@
 import { TRAIL_ICON_PATHS } from '../core/constants.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
@@ -14,12 +14,27 @@ import {
 import { ALL_UNITS_COMBINED, getTrackForUnit, getUnitCompletionSummary } from '../domain/tracks.js';
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { renderEchelonCardsModalHTML } from './path_echelon_modal.js';
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {string} name
+ * @param {number} size
+ * @param {string} color
+ */
 export function trailIconCenter(x, y, name, size, color) {
-  const d = TRAIL_ICON_PATHS[name] || TRAIL_ICON_PATHS.star;
+  const iconPaths = /** @type {Record<string, string>} */ (TRAIL_ICON_PATHS);
+  const d = iconPaths[name] || iconPaths.star;
 
   return `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${(size / 24).toFixed(3)})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${d}</g>`;
 }
 
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {string} fill
+ * @param {string} stroke
+ * @param {number} strokeWidth
+ */
 export function trailPawShape(x, y, fill, stroke, strokeWidth) {
   const parts =
     '<circle cx="-15" cy="-14" r="6.2"/><circle cx="-5" cy="-22" r="6.2"/><circle cx="5" cy="-22" r="6.2"/><circle cx="15" cy="-14" r="6.2"/><path d="M-18 6c-1-7 3-16 9-17 4-.7 6 3 9 3s5-3.7 9-3c6 1 10 10 9 17-1 7-8 11-16 6-2-1-3-1-5 0-8 5-15 1-16-6z"/>';
@@ -27,6 +42,15 @@ export function trailPawShape(x, y, fill, stroke, strokeWidth) {
   return `<g class="path-node-paw" transform="translate(${x} ${y})"><g transform="translate(0 2)" fill="rgba(0,0,0,0.30)" stroke="none">${parts}</g><g class="path-paw-face" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round">${parts}</g></g>`;
 }
 
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {string} fill
+ * @param {string} stroke
+ * @param {number} strokeWidth
+ * @param {boolean} isCompleted
+ * @param {boolean} isActive
+ */
 export function trailIsometricButton(x, y, fill, stroke, strokeWidth, isCompleted, isActive) {
   const shadowY = y + 16;
 
@@ -41,11 +65,17 @@ export function trailIsometricButton(x, y, fill, stroke, strokeWidth, isComplete
 
 // Семантический маппинг иконок узлов Пути по темам юнитов (челлендж-трофей вынесен в боковую ветку)
 
+/**
+ * @param {any} u
+ * @param {number} [_i]
+ * @param {boolean} [_isChapterLast]
+ */
 export function getSemanticTrailIcon(u, _i, _isChapterLast) {
   if (!u) return 'star';
 
   const uid = String(u.id);
 
+  /** @type {Record<string, string>} */
   const map = {
     1.1: 'terminal',
     1.2: 'code',
@@ -103,6 +133,10 @@ export function getSemanticTrailIcon(u, _i, _isChapterLast) {
   return map[uid] || 'star';
 }
 
+/**
+ * @param {any[]} chapterBreakpoints
+ * @param {number} activeChapterNum
+ */
 export function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
   if (!chapterBreakpoints || !chapterBreakpoints.length) return '';
   const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -146,10 +180,14 @@ export function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterN
   `;
 }
 
+/**
+ * @param {string} curEchId
+ * @param {any} curEchMeta
+ * @param {string} echelonLabel
+ */
 function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
   const nextAvailMeta = getEchelonMeta(getDefaultActiveEchelonId());
   const devTitle = curEchMeta ? `Эшелон ${curEchMeta.tier} · ${escapeHtmlStr(curEchMeta.title)}` : 'Раздел';
-  const _isLight = isLightThemeActive();
   return `
     <div class="path-screen-layout">
       <div class="container path-serpentine-wrap">
@@ -158,7 +196,7 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
             <span class="echelon-interactive-pill u-pointer" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
               <span>${echelonLabel}</span><span class="u-badge-tiny">▼</span>
             </span>
-            <span class="s-psp-8">В разработке</span>
+            <span class="serp-node-meta">В разработке</span>
           </div>
           <button type="button" class="path-mode-btn c-path-mode-pill" data-set-path-mode="pro">
             <span>💼 Про</span>
@@ -167,9 +205,9 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
         <div class="c-path-empty-card">
           <div class="u-zen-emoji">${curEchMeta ? curEchMeta.icon : '🛠️'}</div>
           <div class="topic-badge u-mb-10">В разработке</div>
-          <h2 class="s-psp-7">${devTitle}</h2>
-          <p class="meta s-psp-6">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
-          <div class="s-psp-5">
+          <h2 class="serp-empty-title">${devTitle}</h2>
+          <p class="meta serp-empty-desc">Раздел готовится: здесь появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
+          <div class="serp-empty-actions">
             <button type="button" class="btn btn-primary" data-select-echelon="${nextAvailMeta.id}">${nextAvailMeta.icon} Перейти к Эшелону ${nextAvailMeta.tier} · ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
             <button type="button" class="btn btn-ghost" data-open-echelon-modal="1">Все эшелоны</button>
           </div>
@@ -190,6 +228,10 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
     </div>`;
 }
 
+/**
+ * @param {{ x: number, y: number }} p1
+ * @param {{ x: number, y: number }} p2
+ */
 function buildMetroSegment(p1, p2) {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
@@ -208,18 +250,27 @@ function buildMetroSegment(p1, p2) {
   return ` L ${p1.x} ${(yTurn1 - c).toFixed(1)} Q ${p1.x} ${yTurn1.toFixed(1)} ${(p1.x + ux * c).toFixed(1)} ${(yTurn1 + uy * c).toFixed(1)} L ${(p2.x - ux * c).toFixed(1)} ${(yTurn2 - uy * c).toFixed(1)} Q ${p2.x} ${yTurn2.toFixed(1)} ${p2.x} ${(yTurn2 + c).toFixed(1)} L ${p2.x} ${p2.y}`;
 }
 
+/**
+ * @param {any[]} allUnits
+ * @param {any[]} chapterBreakpoints
+ * @param {number} activeUnitIndex
+ */
 function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitIndex) {
   const X_CENTER = 380;
   const X_OFFSET = 94;
   const LANE_PATTERN = [0, 1, 0, -1];
   let curY = 70;
+  /** @type {any[]} */
   const unitCoords = [];
+  /** @type {any[]} */
   const examCoords = [];
+  /** @type {any[]} */
   const gateCoords = [];
+  /** @type {any[]} */
   const allWaypoints = [];
 
   chapterBreakpoints.forEach((cb, ci) => {
-    cb.units.forEach((u, uIdx) => {
+    cb.units.forEach((/** @type {any} */ u, /** @type {number} */ uIdx) => {
       if (allWaypoints.length > 0) curY += uIdx === 0 ? 124 : 164;
       const lane = cb.units.length === 1 ? 0 : LANE_PATTERN[uIdx % LANE_PATTERN.length];
       const pt = { x: X_CENTER + lane * X_OFFSET, y: curY, type: 'unit', unit: u, globalIdx: allUnits.indexOf(u) };
@@ -263,6 +314,10 @@ function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitInd
   return { unitCoords, examCoords, gateCoords, totalH, dPath, dProgress, dFuture };
 }
 
+/**
+ * @param {any[]} gateCoords
+ * @param {number} activeChapterNum
+ */
 function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
   const isLight = isLightThemeActive();
   return gateCoords
@@ -281,18 +336,12 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
         ? 'drop-shadow(0 6px 18px rgba(15,23,42,0.10))'
         : 'drop-shadow(0 8px 24px rgba(0,0,0,0.55))';
       let rectStroke = isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(148, 163, 184, 0.30)';
-      let _titleFill = isLight ? '#334155' : '#cbd5e1';
-      let _statusFill = isLight ? '#475569' : '#94a3b8';
       let statusText = `${curCompletedCount}/${cb.unitsCount}`;
       if (isDone) {
         rectStroke = isLight ? 'rgba(124, 58, 237, 0.48)' : 'rgba(52, 211, 153, 0.55)';
-        _titleFill = isLight ? '#4c1d95' : '#d1fae5';
-        _statusFill = isLight ? '#6d28d9' : '#34d399';
         statusText = `${curCompletedCount}/${cb.unitsCount} ✓`;
       } else if (isActive) {
         rectStroke = isLight ? 'rgba(217, 119, 6, 0.60)' : 'rgba(245, 158, 11, 0.60)';
-        _titleFill = isLight ? '#78350f' : '#fef3c7';
-        _statusFill = isLight ? '#b45309' : '#fbbf24';
       }
 
       const chapterHeading = `Глава ${cb.chapterNum} · ${cleanCurTitle}`;
@@ -305,8 +354,8 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
         <g class="chapter-milestone-pill ${isDone ? 'milestone--done' : isActive ? 'milestone--active' : 'milestone--future'}" id="chapter-${cb.chapterNum}-pill" data-chapter-num="${cb.chapterNum}" data-chapter-title="${escapeHtmlStr(cleanCurTitle)}" data-done-count="${curCompletedCount}" data-total-count="${cb.unitsCount}" data-chapter-status="${isDone ? 'done' : isActive ? 'active' : 'future'}" transform="translate(${pt.x}, ${pt.y})">
           <rect class="milestone-hit" x="${-halfPill - 8}" y="-22" width="${pillWidth + 16}" height="44" rx="22" fill="transparent" pointer-events="all"/>
           <rect class="milestone-rect" x="${-halfPill}" y="-20" width="${pillWidth}" height="40" rx="20" fill="${rectFill}" stroke="${rectStroke}" stroke-width="1.3" filter="${rectShadow}"/>
-          <foreignObject x="${innerX}" y="-14" width="${innerWidth}" height="28" class="s-psp-4">
-            <div xmlns="http://www.w3.org/1999/xhtml" class="s-psp-3">
+          <foreignObject x="${innerX}" y="-14" width="${innerWidth}" height="28" class="serp-overlay-svg">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="serp-node-row">
               <span class="c-gate-title${isDone ? ' c-gate-title--done' : !isActive ? ' c-gate-title--muted' : ''}" title="${escapeHtmlStr(chapterHeading)}">${escapeHtmlStr(chapterHeading)}</span>
               <span class="c-gate-status${isDone ? ' c-gate-status--done' : isActive ? ' c-gate-status--active' : ''}">${statusText}</span>
             </div>
@@ -316,8 +365,13 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
     .join('');
 }
 
+/**
+ * @param {any[]} unitCoords
+ * @param {number} activeUnitIndex
+ */
 function buildPathUnitNodesSVG(unitCoords, activeUnitIndex) {
   const isLight = isLightThemeActive();
+  /** @type {Record<string, string>} */
   const trackIcons = {
     hr: '💼',
     web: '🌐',
@@ -404,7 +458,7 @@ function buildPathUnitNodesSVG(unitCoords, activeUnitIndex) {
       );
 
       return `
-        <g class="hex-3d-node path-node hex-node--${status} ${isActive ? 'hex-node--active active' : ''}" ${isActive ? 'id="active-target-lesson"' : ''} data-unit-id="${u.id}" data-node-idx="${i}" data-title="${escapeHtmlStr(underTitle)}" data-status="${status}" data-desc="${escapeHtmlStr(u.desc || 'Уроки темы и практические задачи.')}" transform="translate(${pt.x}, ${pt.y})" role="button" tabindex="0">
+        <g class="hex-tactile-node path-node hex-node--${status} ${isActive ? 'hex-node--active active' : ''}" ${isActive ? 'id="active-target-lesson"' : ''} data-unit-id="${u.id}" data-node-idx="${i}" data-title="${escapeHtmlStr(underTitle)}" data-status="${status}" data-desc="${escapeHtmlStr(u.desc || 'Уроки темы и практические задачи.')}" transform="translate(${pt.x}, ${pt.y})" role="button" tabindex="0">
           <circle class="hit-target" r="38"/>
           <g class="bead-group" pointer-events="none">${innerContent}</g>
           <rect class="path-node-pill" x="${-Math.round(pillW / 2)}" y="${isActive ? 34 : 29}" width="${pillW}" height="${isActive ? 26 : 23}" rx="${isActive ? 13 : 11.5}" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isActive ? 1.4 : 1}" ${isActive ? 'filter="drop-shadow(0 0 12px rgba(245,158,11,0.45))"' : ''} pointer-events="none"/>
@@ -414,6 +468,7 @@ function buildPathUnitNodesSVG(unitCoords, activeUnitIndex) {
     .join('');
 }
 
+/** @param {any[]} examCoords */
 function buildPathExamNodesSVG(examCoords) {
   const isLight = isLightThemeActive();
   return examCoords
@@ -437,8 +492,11 @@ function buildPathExamNodesSVG(examCoords) {
     .join('');
 }
 
+/**
+ * @param {string} curEchId
+ * @param {any} curEchMeta
+ */
 function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
-  const _isLight = isLightThemeActive();
   const ordIds = getOrderedEchelonIds();
   const cIdx = curEchId === 'all' ? ordIds.length - 1 : ordIds.indexOf(curEchId);
   const nId = cIdx >= 0 && cIdx + 1 < ordIds.length ? ordIds[cIdx + 1] : null;
@@ -466,6 +524,7 @@ function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
     </div>`;
 }
 
+/** @param {any} [options] */
 export function viewPathSerpentine(options) {
   options = options || {};
   ensureExtendedState();
@@ -477,7 +536,8 @@ export function viewPathSerpentine(options) {
   const curEchMeta = curEchId === 'all' ? null : getEchelonMeta(curEchId);
   const echelonLabel = curEchId === 'all' ? '🌐 Все 4 эшелона' : `${curEchMeta.icon} Эшелон ${curEchMeta.tier}`;
 
-  if (!allUnits || allUnits.length === 0) return renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel);
+  if (!allUnits || allUnits.length === 0)
+    return trustedCodeHtml(renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel));
 
   let activeUnitIndex = allUnits.findIndex((u) => !isUnitCompleted(u));
   if (activeUnitIndex === -1) activeUnitIndex = Math.max(0, allUnits.length - 1);
@@ -499,7 +559,7 @@ export function viewPathSerpentine(options) {
   const branchesSVG = buildPathExamNodesSVG(examCoords);
   const isLight = isLightThemeActive();
 
-  return `
+  return html`
     <div class="path-screen-layout">
       <div class="container path-serpentine-wrap">
         <header class="trail-slim-hud c-trail-hud">
@@ -507,14 +567,14 @@ export function viewPathSerpentine(options) {
             <span class="echelon-interactive-pill u-pointer" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
               <span>${echelonLabel}</span><span class="u-badge-tiny">▼</span>
             </span>
-            <span class="s-psp-2">Глава ${activeChapterNum}: ${curChapterCompletedCount}/${curChapterTotalCount} ✓</span>
+            <span class="serp-node-label">Глава ${activeChapterNum}: ${curChapterCompletedCount}/${curChapterTotalCount} ✓</span>
           </div>
           <button type="button" class="path-mode-btn c-path-mode-pill" data-set-path-mode="pro" title="Переключиться в Профессиональный режим">
             <span>💼 Про</span>
           </button>
         </header>
 
-        <svg class="path-serpentine-svg trail-svg-canvas hr-path-svg-wrap s-psp-1" viewBox="0 0 760 ${totalH}" xmlns="http://www.w3.org/2000/svg">
+        <svg class="path-serpentine-svg trail-svg-canvas hr-path-svg-wrap serp-svg-canvas" viewBox="0 0 760 ${totalH}" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="zenPathProgressGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${isLight ? '#8b5cf6' : '#34d399'}"/><stop offset="100%" stop-color="${isLight ? '#6d28d9' : '#10b981'}"/>
@@ -524,15 +584,15 @@ export function viewPathSerpentine(options) {
             </linearGradient>
           </defs>
           <path d="${dPath}" fill="none" stroke="${isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.08)'}" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round" stroke-linejoin="round"/>
-          ${dProgress ? `<path d="${dProgress}" fill="none" stroke="url(#zenPathProgressGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="c-path-progress-svg"/>` : ''}
-          ${dProgress ? `<path d="${dProgress}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="path-energy-ripple-beam" opacity="0.9"/>` : ''}
-          ${dFuture ? `<path d="${dFuture}" fill="none" stroke="${isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.08)'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"/>` : ''}
-          ${markersSVG}
-          ${nodesSVG}
-          ${branchesSVG}
+          ${dProgress ? html`<path d="${dProgress}" fill="none" stroke="url(#zenPathProgressGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="c-path-progress-svg"/>` : ''}
+          ${dProgress ? html`<path d="${dProgress}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="path-energy-ripple-beam" opacity="0.9"/>` : ''}
+          ${dFuture ? html`<path d="${dFuture}" fill="none" stroke="${isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.08)'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"/>` : ''}
+          ${trustedCodeHtml(markersSVG)}
+          ${trustedCodeHtml(nodesSVG)}
+          ${trustedCodeHtml(branchesSVG)}
         </svg>
 
-        ${buildPathFinaleBridgeHTML(curEchId, curEchMeta)}
+        ${trustedCodeHtml(buildPathFinaleBridgeHTML(curEchId, curEchMeta))}
 
         <button type="button" class="floating-beacon-fab is-pulsing c-beacon-fab" id="horizonBeacon" title="К текущему уроку">
           <span class="beacon-arrow c-beacon-arrow" id="beaconArrow">↑</span>
@@ -562,10 +622,10 @@ export function viewPathSerpentine(options) {
             </div>
             <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
           </div>
-          <div class="path-echelon-cards-list">${renderEchelonCardsModalHTML(curEchelon)}</div>
+          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchelon))}</div>
         </div>
       </div>
-      ${renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum)}
+      ${trustedCodeHtml(renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum))}
     </div>`;
 }
 

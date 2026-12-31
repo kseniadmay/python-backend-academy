@@ -1,3 +1,4 @@
+import ipaddress
 import logging
 import re
 import time
@@ -39,6 +40,24 @@ CONTENT_SECURITY_POLICY: str = (
     "form-action 'self'"
 )
 
+API_CONTENT_SECURITY_POLICY: str = (
+    "default-src 'none'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'"
+)
+
+LOGIN_CONTENT_SECURITY_POLICY: str = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'"
+)
+
 NO_STORE_HEADERS: dict[str, str] = {
     'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
     'Pragma': 'no-cache',
@@ -73,40 +92,63 @@ SITE_LOCK_ALLOWLIST: frozenset[str] = frozenset({
     '/sw.js',
 })
 
-_SYNC_TOKEN_ALLOWED_PATHS: tuple[str, ...] = (
-    '/api/v1/sync',
-    '/api/sync',
-    '/api/v1/feedback',
-    '/api/bug-report',
-)
+_SYNC_TOKEN_ALLOWED_METHODS: dict[str, frozenset[str]] = {
+    '/api/v1/sync': frozenset({'GET', 'POST'}),
+    '/api/sync': frozenset({'GET', 'POST'}),
+    '/api/v1/feedback': frozenset({'POST'}),
+    '/api/bug-report': frozenset({'POST'}),
+}
 
 
 def _is_sync_token_authorized_for_path(request: Request, path: str) -> bool:
     if not settings.SYNC_TOKEN:
         return False
-    if path not in _SYNC_TOKEN_ALLOWED_PATHS:
+    allowed_methods = _SYNC_TOKEN_ALLOWED_METHODS.get(path)
+    if not allowed_methods or request.method not in allowed_methods:
         return False
     return verify_sync_token(request.headers.get('authorization'))
 
 
+def _parse_valid_ip(raw: str) -> str | None:
+    try:
+        return str(ipaddress.ip_address(raw.strip()))
+    except ValueError:
+        return None
+
+
 def _get_client_ip(request: Request) -> str:
+    peer_ip = _parse_valid_ip(request.client.host) if request.client and request.client.host else None
     if settings.TRUST_PROXY_HEADERS:
-        forwarded = request.headers.get('x-forwarded-for', '').strip()
-        if forwarded:
-            first = forwarded.split(',')[0].strip()
-            if first:
-                return first
-    if request.client and request.client.host:
-        return request.client.host
-    return 'unknown'
+        trusted_ips = settings.trusted_proxy_ips_set
+        peer_trusted = (not trusted_ips) or (peer_ip is not None and peer_ip in trusted_ips)
+        if peer_trusted:
+            forwarded = request.headers.get('x-forwarded-for', '').strip()
+            if forwarded:
+                raw_parts = [p.strip() for p in forwarded.split(',') if p.strip()]
+                valid_ips = [ip for ip in (_parse_valid_ip(part) for part in raw_parts) if ip is not None]
+                if valid_ips:
+                    hops = max(1, int(settings.TRUSTED_PROXY_HOPS or 1))
+                    # Читаем цепочку справа налево, отбрасывая доверенные прокси-хопы
+                    if trusted_ips:
+                        while valid_ips and valid_ips[-1] in trusted_ips:
+                            valid_ips.pop()
+                        if valid_ips:
+                            return valid_ips[-1]
+                    idx = max(0, len(valid_ips) - hops)
+                    return valid_ips[idx]
+    return peer_ip or 'unknown'
 
 
-def _resolve_rate_limit_rule(path: str) -> tuple[str, int, float] | None:
+def _resolve_rate_limit_rule(method: str, path: str) -> tuple[str, int, float] | None:
+    if path == '/api/v1/auth/login' and method == 'POST':
+        return ('auth_login', settings.RATE_LIMIT_AUTH_CAPACITY, settings.RATE_LIMIT_AUTH_REFILL_PER_SEC)
     if path == '/login' or path.startswith('/api/v1/auth/'):
         return ('auth', settings.RATE_LIMIT_AUTH_CAPACITY, settings.RATE_LIMIT_AUTH_REFILL_PER_SEC)
-    if path.startswith('/api/v1/sync') or path.startswith('/api/sync'):
+    if path.startswith('/api/v1/private/'):
+        return ('private', settings.RATE_LIMIT_AUTH_CAPACITY, settings.RATE_LIMIT_AUTH_REFILL_PER_SEC)
+    if path.startswith(('/api/v1/sync', '/api/sync')):
         return ('sync', settings.RATE_LIMIT_SYNC_CAPACITY, settings.RATE_LIMIT_SYNC_REFILL_PER_SEC)
-    if path.startswith('/api/v1/feedback') or path.startswith('/api/bug-report'):
+    if path.startswith(('/api/v1/feedback', '/api/bug-report')):
         return ('feedback', settings.RATE_LIMIT_FEEDBACK_CAPACITY, settings.RATE_LIMIT_FEEDBACK_REFILL_PER_SEC)
     return None
 
@@ -121,7 +163,7 @@ def _resolve_request_id(request: Request) -> str:
 def _resolve_body_limit(method: str, path: str) -> int:
     if method not in _MUTATING_METHODS:
         return 0
-    if path.startswith('/api/v1/sync') or path.startswith('/api/sync'):
+    if path.startswith(('/api/v1/sync', '/api/sync')):
         return max(0, settings.MAX_SYNC_PAYLOAD_BYTES)
     return max(0, settings.MAX_JSON_BODY_BYTES)
 
@@ -137,15 +179,15 @@ def _apply_headers_to_mutable(
     for key, val in SECURITY_HEADERS.items():
         if key not in headers:
             headers[key] = val
+    if path.startswith(('/api/', '/healthz', '/readyz')):
+        headers['Content-Security-Policy'] = API_CONTENT_SECURITY_POLICY
+    elif path == '/login':
+        headers['Content-Security-Policy'] = LOGIN_CONTENT_SECURITY_POLICY
     headers['X-Request-ID'] = request_id
     if is_https and 'Strict-Transport-Security' not in headers:
         headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     if (
-        force_no_store
-        or path.startswith('/api/')
-        or path.startswith('/healthz')
-        or path.startswith('/readyz')
-        or path == '/login'
+        force_no_store or path.startswith(('/api/', '/healthz', '/readyz')) or path == '/login'
     ):
         for key, val in NO_STORE_HEADERS.items():
             headers[key] = val
@@ -211,7 +253,7 @@ class AcademySecurityMiddleware:
         try:
             # 1. Rate limiting
             if settings.RATE_LIMIT_ENABLED:
-                rule = _resolve_rate_limit_rule(path)
+                rule = _resolve_rate_limit_rule(method, path)
                 if rule is not None:
                     rl_scope, capacity, refill = rule
                     allowed, retry_after = rate_limiter.consume(rl_scope, client_ip, capacity, refill)
@@ -232,7 +274,7 @@ class AcademySecurityMiddleware:
                 and not _is_sync_token_authorized_for_path(request, path)
             ):
                 blocked: Response
-                if path.startswith('/api/') or path.startswith('/data/content/'):
+                if path.startswith(('/api/', '/data/content/')):
                     blocked = JSONResponse({'detail': 'Unauthorized', 'request_id': request_id}, status_code=401)
                 else:
                     blocked = RedirectResponse(url='/login', status_code=302)
@@ -255,14 +297,25 @@ class AcademySecurityMiddleware:
                 raw_cl = request.headers.get('content-length')
                 if raw_cl is not None:
                     try:
-                        if int(raw_cl) > body_limit:
-                            await _send_early(
-                                JSONResponse({'detail': 'Payload Too Large', 'request_id': request_id}, status_code=413),
-                                force_no_store=True,
-                            )
-                            return
+                        cl_val = int(raw_cl)
                     except ValueError:
-                        pass
+                        await _send_early(
+                            JSONResponse({'detail': 'Invalid Content-Length header', 'request_id': request_id}, status_code=400),
+                            force_no_store=True,
+                        )
+                        return
+                    if cl_val < 0:
+                        await _send_early(
+                            JSONResponse({'detail': 'Invalid Content-Length header', 'request_id': request_id}, status_code=400),
+                            force_no_store=True,
+                        )
+                        return
+                    if cl_val > body_limit:
+                        await _send_early(
+                            JSONResponse({'detail': 'Payload Too Large', 'request_id': request_id}, status_code=413),
+                            force_no_store=True,
+                        )
+                        return
 
                 # Потоково читаем тело с немедленной остановкой при превышении body_limit
                 chunks: list[bytes] = []
@@ -272,6 +325,7 @@ class AcademySecurityMiddleware:
                     message = await receive()
                     msg_type = message.get('type')
                     if msg_type == 'http.disconnect':
+                        status_code_box[0] = 499
                         return
                     if msg_type == 'http.request':
                         chunk = message.get('body', b'')
@@ -317,7 +371,9 @@ class AcademySecurityMiddleware:
                 'duration_ms': duration_ms,
                 'client_ip': client_ip,
             }
-            if path in {'/healthz', '/api/v1/health'}:
+            if path in {'/healthz', '/api/v1/health'} or (
+                path in {'/readyz', '/api/v1/health/ready'} and status_code_box[0] == 200
+            ):
                 logger.debug('%s %s -> %s (%.2f ms)', method, path, status_code_box[0], duration_ms, extra={'extra_fields': extra})
             elif duration_ms >= 500.0 or status_code_box[0] >= 500:
                 logger.warning('%s %s -> %s (%.2f ms)', method, path, status_code_box[0], duration_ms, extra={'extra_fields': extra})

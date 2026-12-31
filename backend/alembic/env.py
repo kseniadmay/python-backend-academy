@@ -39,6 +39,11 @@ def run_migrations_offline() -> None:
 
 
 def _do_run_migrations(connection: Connection) -> None:
+    if connection.dialect.name == 'sqlite':
+        connection.exec_driver_sql('PRAGMA foreign_keys = ON;')
+        connection.exec_driver_sql('PRAGMA busy_timeout = 15000;')
+        if ':memory:' not in _get_url():
+            connection.exec_driver_sql('PRAGMA journal_mode = WAL;')
     context.configure(
         connection=connection,
         target_metadata=target_metadata,

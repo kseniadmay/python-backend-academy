@@ -50,8 +50,9 @@ import {
 import { renderLazyHrOfferTaxBreakdownHTML as buildHrOfferTaxBreakdownHTML } from '../views/lazy_views.js';
 import { focusMatrixSrs, searchMatrixSkills, setMatrixHeatMode } from '../views/matrix_helpers.js';
 import { render } from '../views/router.js';
-import { handleGlobalKeydown } from './keyboard_shortcuts.js';
+import { handleGlobalKeydown, hasOpenModal } from './keyboard_shortcuts.js';
 
+/** @param {any} e */
 function handleTechCardsKeydown(e) {
   if (!techInterviewState) return false;
   const tag = (e.target?.tagName || '').toLowerCase();
@@ -104,6 +105,7 @@ function handleTechCardsKeydown(e) {
   return false;
 }
 
+/** @param {any} e */
 function handleHrTermsKeydown(e) {
   const tag = (e.target?.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return false;
@@ -152,6 +154,7 @@ function handleHrTermsKeydown(e) {
   return false;
 }
 
+/** @param {any} e */
 function handleScreeningAndSearchKeydown(e) {
   const activeModeTab = e.target?.closest ? e.target.closest('.screening-mode-tab') : null;
   if (activeModeTab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
@@ -189,6 +192,10 @@ function handleScreeningAndSearchKeydown(e) {
   if (e.key === 'Escape') closeQuickSearchModal();
 }
 
+/**
+ * @param {any} file
+ * @param {boolean} isSettings
+ */
 function handleBackupFileChange(file, isSettings) {
   if (!file || !globalThis.FileReader) return;
   const reader = new FileReader();
@@ -232,6 +239,7 @@ function handleBackupFileChange(file, isSettings) {
   reader.readAsText(file, 'utf-8');
 }
 
+/** @param {any} e */
 function handleDocumentChange(e) {
   const id = e.target?.id;
   if (id === 'settings-file-input') {
@@ -257,6 +265,7 @@ function handleDocumentChange(e) {
     render();
     return;
   }
+  /** @type {Record<string, string>} */
   const pracMap = {
     'prac-echelon-filter': 'echelonFilter',
     'prac-tier-filter': 'tierFilter',
@@ -285,6 +294,10 @@ function handleDocumentChange(e) {
   }
 }
 
+/**
+ * @param {any} taskObj
+ * @param {any} ed
+ */
 function applyMockTaskSelection(taskObj, ed) {
   if (!taskObj) return;
   mockInterviewState.taskId = taskObj.id;
@@ -295,6 +308,7 @@ function applyMockTaskSelection(taskObj, ed) {
   mockInterviewState.runOutput = '';
 }
 
+/** @param {any} e */
 function handleDocumentInput(e) {
   const id = e.target?.id;
   if (!id) return;
@@ -345,6 +359,10 @@ function handleDocumentInput(e) {
   handleEditorDraftInput(e, id);
 }
 
+/**
+ * @param {any} e
+ * @param {string} id
+ */
 function handleEditorDraftInput(e, id) {
   if (id === 'code-input') {
     ensureExtendedState();
@@ -367,7 +385,7 @@ function handleEditorDraftInput(e, id) {
     if (revT) saveIdeDraft(revT.id, e.target.value);
   } else if (id === 'boss-code-editor') {
     bossViewState.codeDraft = e.target.value;
-    const boss = MODULE_BOSS_TASKS[bossViewState.trackKey];
+    const boss = bossViewState.trackKey ? MODULE_BOSS_TASKS[bossViewState.trackKey] : null;
     if (boss) saveIdeDraft(boss.id, e.target.value);
   } else if (id === 'ti-ide-editor') {
     const tid = parseInt(e.target.getAttribute('data-ti-ide-task') || techInterviewState?.activeTaskId, 10);
@@ -375,6 +393,9 @@ function handleEditorDraftInput(e, id) {
   } else if (id === 'mock-code-editor') {
     mockInterviewState.codeDraft = e.target.value;
     if (mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, e.target.value);
+  } else if (id === 'hr-task-editor') {
+    const tid = e.target.getAttribute('data-hr-task-id') || e.target.getAttribute('data-task-id');
+    if (tid) saveIdeDraft(tid, e.target.value);
   } else if (id === 'hr-q-editor') {
     const qId = e.target.getAttribute('data-q-id');
     if (qId) {
@@ -384,6 +405,7 @@ function handleEditorDraftInput(e, id) {
       saveState(state);
     }
   } else if (['star-s-input', 'star-t-input', 'star-a-input', 'star-r-input'].includes(id)) {
+    /** @type {Record<string, string>} */
     const map = { 'star-s-input': 'starS', 'star-t-input': 'starT', 'star-a-input': 'starA', 'star-r-input': 'starR' };
     mockInterviewState[map[id]] = e.target.value;
     if (mockInterviewState.starScenarioId) {
@@ -430,9 +452,9 @@ function runUnifiedInitialBoot() {
     } finally {
       runtimeCache.isInitialBootRender = false;
     }
-    if (globalThis.__bootRevealFallback) {
-      clearTimeout(globalThis.__bootRevealFallback);
-      globalThis.__bootRevealFallback = null;
+    if (/** @type {any} */ (globalThis).__bootRevealFallback) {
+      clearTimeout(/** @type {any} */ (globalThis).__bootRevealFallback);
+      /** @type {any} */ (globalThis).__bootRevealFallback = null;
     }
     const scheduleReveal = () => {
       if ('requestAnimationFrame' in globalThis) requestAnimationFrame(revealApp);
@@ -515,7 +537,7 @@ function bindUiDelegation() {
   document.addEventListener('input', (e) => {
     const el = e.target?.closest ? e.target.closest('[data-ui-input]') : null;
     if (el?.getAttribute('data-ui-input') === 'search-matrix-skills') {
-      searchMatrixSkills(el.value);
+      searchMatrixSkills(el.value || '');
     }
   });
 }
@@ -537,15 +559,30 @@ export function bindGlobalKeyboardAndInputEvents() {
   document.addEventListener('keydown', handleGlobalKeydown);
   document.addEventListener('keydown', (e) => {
     if (
-      e.key === 'Enter' &&
-      !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '') &&
-      !document.activeElement?.isContentEditable
+      e.key !== 'Enter' ||
+      e.defaultPrevented ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.shiftKey ||
+      hasOpenModal() ||
+      currentRoute() !== '/'
     ) {
-      const heroBtn =
-        document.querySelector('#sidebar-hero-action-container .dominant-btn') ||
-        document.querySelector('#sidebar-hero-action-container .card-laser');
-      if (heroBtn && !document.querySelector('.modal.is-open, .search-modal-backdrop.is-open')) heroBtn.click();
+      return;
     }
+    const activeEl = document.activeElement;
+    const activeTag = activeEl?.tagName || '';
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'SUMMARY'].includes(activeTag) || activeEl?.isContentEditable) {
+      return;
+    }
+    if (activeEl?.closest && activeEl.closest('button, a, summary, [role="button"], [role="dialog"]')) {
+      return;
+    }
+    const heroBtn =
+      document.querySelector('.dash-card .dominant-btn') ||
+      document.querySelector('#sidebar-hero-action-container .dominant-btn') ||
+      document.querySelector('#sidebar-hero-action-container .card-laser');
+    if (heroBtn) heroBtn.click();
   });
   if (!runtimeCache.zenBeaconBound) {
     runtimeCache.zenBeaconBound = true;

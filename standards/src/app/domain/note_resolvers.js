@@ -18,6 +18,7 @@ import {
   PY_SKILLS_BY_ID,
 } from './tracks.js';
 
+/** @param {string | null | undefined} cardKey */
 export function _resolveCardObjectByKey(cardKey) {
   const rawKey = String(cardKey || '');
   const cIdx = rawKey.indexOf(':');
@@ -29,6 +30,7 @@ export function _resolveCardObjectByKey(cardKey) {
 }
 
 // Единый детерминированный резолвер параграфа по явному SSOT (noteId + noteStepIndex), без рантайм-эвристики
+/** @param {any[]} steps @param {Record<string, any> | null | undefined} itemObj @param {Record<string, any>} [opts] */
 export function _resolveExactNoteStepIndex(steps, itemObj, opts) {
   const list = Array.isArray(steps) ? steps : [];
   if (list.length <= 1) return { stepIdx: 0, score: list.length ? 1 : 0, exact: true };
@@ -49,6 +51,7 @@ export function _resolveExactNoteStepIndex(steps, itemObj, opts) {
   return { stepIdx: 0, score: 0, exact: false };
 }
 
+/** @param {any[]} steps @param {Record<string, any> | null | undefined} taskObj @param {Record<string, any>} [opts] */
 export function selectBestNoteStepForTask(steps, taskObj, opts) {
   return _resolveExactNoteStepIndex(steps, taskObj, opts);
 }
@@ -62,7 +65,8 @@ export function _resolveTaskObjectById(taskId) {
   /** @type {import('../types.d.ts').IdeTaskObj | null} */
   let tObj = null;
   if (IDE_TASKS_BY_ID) {
-    tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;
+    tObj =
+      IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null;
   }
   if (!tObj && Array.isArray(HR_PRACTICE_TASKS)) {
     tObj = HR_PRACTICE_TASKS.find((t) => t && String(t.id) === String(taskId)) || null;
@@ -73,10 +77,12 @@ export function _resolveTaskObjectById(taskId) {
   return tObj;
 }
 
+/** @param {any[]} steps @param {Record<string, any> | null | undefined} cardObj @param {Record<string, any>} [opts] */
 export function selectBestNoteStepForCard(steps, cardObj, opts) {
   return _resolveExactNoteStepIndex(steps, cardObj, opts);
 }
 
+/** @param {string | null | undefined} noteId @param {number | string | null | undefined} [taskId] @param {number | null | undefined} [overrideStepIdx] */
 export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
   ensureExtendedState();
   const today = dateIsoKey();
@@ -141,22 +147,26 @@ export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
   return boosted;
 }
 
+/** @param {number | string | null | undefined} taskId @param {string | null | undefined} noteId @param {number} [stepIdx] */
 export function _recordOpenedNoteRef(taskId, noteId, stepIdx) {
   if (!taskId || !noteId) return;
-  const store = runtimeCache.ideOpenedNoteRefs || (runtimeCache.ideOpenedNoteRefs = {});
+  const store = /** @type {Record<string, Set<string>>} */ (
+    runtimeCache.ideOpenedNoteRefs || (runtimeCache.ideOpenedNoteRefs = {})
+  );
   const key = String(taskId);
   if (!store[key]) store[key] = new Set();
   store[key].add(String(noteId) + ':' + (Number.isInteger(stepIdx) ? stepIdx : 0));
 }
 
+/** @param {number | string | null | undefined} taskId @param {boolean} [clearAfter] */
 export function _boostPeekedNoteRefsForTask(taskId, clearAfter) {
-  const store = runtimeCache.ideOpenedNoteRefs;
+  const store = /** @type {Record<string, Set<string>> | undefined} */ (runtimeCache.ideOpenedNoteRefs);
   if (!store || !taskId) return 0;
   const key = String(taskId);
   const set = store[key];
   if (!set || !set.size) return 0;
   let total = 0;
-  set.forEach((entry) => {
+  set.forEach((/** @type {string} */ entry) => {
     const idx = entry.lastIndexOf(':');
     if (idx <= 0) return;
     const nid = entry.slice(0, idx);
@@ -171,18 +181,22 @@ export function _boostPeekedNoteRefsForTask(taskId, clearAfter) {
   return total;
 }
 
+/** @param {number | string | null | undefined} taskId */
 export function _clearOpenedNoteRefsForTask(taskId) {
-  if (runtimeCache.ideOpenedNoteRefs && taskId) {
-    delete runtimeCache.ideOpenedNoteRefs[String(taskId)];
+  const store = /** @type {Record<string, Set<string>> | undefined} */ (runtimeCache.ideOpenedNoteRefs);
+  if (store && taskId) {
+    delete store[String(taskId)];
   }
 }
 
+/** @param {string | null | undefined} cardKey */
 export function isCardLeechForNote(cardKey) {
   if (!cardKey || state === undefined || !state.cardSrs) return false;
   const cs = state.cardSrs[cardKey];
   return Boolean(cs && (Number(cs.lapses) || 0) >= 2);
 }
 
+/** @param {Record<string, any> | null | undefined} entry */
 export function hasNoteErrorTrigger(entry) {
   if (!entry || typeof entry !== 'object') return false;
   const fc = Array.isArray(entry.failedCards) ? entry.failedCards : [];
@@ -193,11 +207,13 @@ export function hasNoteErrorTrigger(entry) {
   return Boolean(entry.errorTriggered || ft > 0 || pr >= 2.0 || pen > 0 || hasLeech);
 }
 
+/** @param {string | null | undefined} noteId */
 export function findOwnerSkillForNoteId(noteId) {
   if (!noteId) return null;
   if (PY_SKILLS_BY_ID !== undefined) {
-    for (const sid in PY_SKILLS_BY_ID) {
-      const sk = PY_SKILLS_BY_ID[sid];
+    const skillsMap = /** @type {Record<string, import('../types.d.ts').SkillObj>} */ (PY_SKILLS_BY_ID);
+    for (const sid in skillsMap) {
+      const sk = skillsMap[sid];
       if (sk && Array.isArray(sk.kIds) && sk.kIds.includes(noteId)) {
         return sk;
       }
@@ -218,7 +234,9 @@ export function findOwnerSkillForNoteId(noteId) {
   return null;
 }
 
+/** @param {string | null | undefined} noteId */
 export function findLinkedSkillAndDeckForNote(noteId) {
+  if (!noteId) return { skill: null, deckId: null };
   let foundSkill = findOwnerSkillForNoteId(noteId);
   let foundDeckId = null;
 
@@ -226,10 +244,12 @@ export function findLinkedSkillAndDeckForNote(noteId) {
     foundSkill = ALL_PY_SKILLS.find((sk) => Array.isArray(sk.kIds) && sk.kIds.includes(noteId)) || null;
   }
 
-  if (CANONICAL_NOTE_DECKS_MAP[noteId] && CANONICAL_NOTE_DECKS_MAP[noteId].length > 0) {
-    const canonDecks = CANONICAL_NOTE_DECKS_MAP[noteId];
+  const deckMap = /** @type {Record<string, string[]>} */ (CANONICAL_NOTE_DECKS_MAP);
+  if (deckMap[noteId] && deckMap[noteId].length > 0) {
+    const canonDecks = deckMap[noteId];
     const skillFids = foundSkill && Array.isArray(foundSkill.fIds) ? foundSkill.fIds : null;
-    foundDeckId = (skillFids && canonDecks.find((fid) => skillFids.includes(fid))) || canonDecks[0];
+    foundDeckId =
+      (skillFids && canonDecks.find((/** @type {string} */ fid) => skillFids.includes(fid))) || canonDecks[0];
   } else if (foundSkill && Array.isArray(foundSkill.fIds) && foundSkill.fIds.length > 0) {
     const kIdx = Math.max(0, foundSkill.kIds.indexOf(noteId));
     foundDeckId = foundSkill.fIds[Math.min(foundSkill.fIds.length - 1, kIdx)];
@@ -238,6 +258,7 @@ export function findLinkedSkillAndDeckForNote(noteId) {
   return { skill: foundSkill, deckId: foundDeckId };
 }
 
+/** @param {Record<string, any> | null | undefined} task @param {string} [fallbackKid] */
 export function getTaskCanonicalNoteId(task, fallbackKid) {
   if (task && task.noteId && ALL_NOTES_COMBINED[task.noteId]) {
     return task.noteId;
@@ -245,8 +266,9 @@ export function getTaskCanonicalNoteId(task, fallbackKid) {
   if (fallbackKid && ALL_NOTES_COMBINED[fallbackKid]) {
     return fallbackKid;
   }
-  if (task && task.skillId && PY_SKILLS_BY_ID[task.skillId]) {
-    const sk = PY_SKILLS_BY_ID[task.skillId];
+  const skillsMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
+  if (task && task.skillId && skillsMap[task.skillId]) {
+    const sk = skillsMap[task.skillId];
     const firstK = (sk.notes && sk.notes[0]) || (sk.kIds && sk.kIds[0]);
     if (firstK) return firstK;
   }

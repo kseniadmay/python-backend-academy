@@ -1,6 +1,6 @@
 import { SoundFx } from '../core/audio.js';
 import { getIdeSolvedMap, saveIdeDraft, setIdeTaskSolved } from '../core/persistence.js';
-import { IDE_TASKS, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
+import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mapViewState, practiceHubState, state } from '../core/store.js';
 import { resolveEchelonId } from '../domain/echelons.js';
@@ -13,6 +13,8 @@ import { showTactileToast } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
+import { executeIdeTaskRun } from './ide_run_helper.js';
+/** @param {any} e */
 export function handlePracticeHintAndResetClick(e) {
   // 401-Task Practice Hub actions
 
@@ -73,12 +75,16 @@ export function handlePracticeHintAndResetClick(e) {
 
     saveIdeDraft(tid, code);
 
-    practiceHubState.runStatus = 'running';
-
-    render();
-
-    runIdeTaskVerification(tObj, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'practice',
+      taskObj: tObj,
+      code,
+      logScope: 'events/click_srs_and_misc',
+      onStart: () => {
+        practiceHubState.runStatus = 'running';
+        render();
+      },
+      onResult: (res) => {
         practiceHubState.runStatus = res.passed ? 'pass' : 'fail';
         practiceHubState.runOutput = res.output;
         if (res.passed) {
@@ -100,14 +106,20 @@ export function handlePracticeHintAndResetClick(e) {
         savePracticeHubPosState();
         renderNav();
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_srs_and_misc', err));
+      },
+      onError: () => {
+        practiceHubState.runStatus = 'fail';
+        practiceHubState.runOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
 
     return true;
   }
   return false;
 }
 
+/** @param {any} e */
 export function handlePracticeSearchToggleClick(e) {
   if (e.target.closest('[data-toggle-prac-search]')) {
     practiceHubState.searchOpen = !practiceHubState.searchOpen;
@@ -142,6 +154,7 @@ export function handlePracticeSearchToggleClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handlePracticeStepSelectClick(e) {
   const pStep = e.target.closest('[data-prac-step]');
   if (pStep) {
@@ -154,7 +167,7 @@ export function handlePracticeStepSelectClick(e) {
         const sk = PY_SKILLS_BY_ID[sid];
 
         if (sk)
-          (sk.taskIds || []).forEach((tid) => {
+          (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
             gapTaskIds.add(tid);
           });
       }
@@ -238,6 +251,7 @@ export function handlePracticeStepSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handlePracticeMobileTabAndExplainClick(e) {
   // 4-Tab Mobile IDE tabs
 
@@ -302,6 +316,7 @@ export function handlePracticeMobileTabAndExplainClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleGateTrackSelectClick(e) {
   // Chapter Gate button click (navigate to track or show locked guidance with smart scroll)
 
@@ -332,7 +347,7 @@ export function handleGateTrackSelectClick(e) {
         showTactileToast(`🔒 Завершите «${prevTitle}», чтобы открыть главу!`);
       }
 
-      const activeTarget = document.querySelector('.hex-node--active') || document.querySelector('.hex-3d-node');
+      const activeTarget = document.querySelector('.hex-node--active') || document.querySelector('.hex-tactile-node');
 
       if (activeTarget) {
         activeTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -358,7 +373,7 @@ export function handleGateTrackSelectClick(e) {
       showTactileToast(`✨ Глава ${chapNum}: «${chapTitle}» открыта!`);
     }
     if (startIdx !== null && startIdx !== undefined && startIdx !== '') {
-      const targetNode = document.querySelector(`.hex-3d-node[data-node-idx="${startIdx}"]`);
+      const targetNode = document.querySelector(`.hex-tactile-node[data-node-idx="${startIdx}"]`);
       if (targetNode) {
         targetNode.classList.add('gate-breakthrough-target');
         targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -377,6 +392,7 @@ export function handleGateTrackSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleDirectUnitOpenClick(e) {
   // Direct CTA click on active unit tooltip bubble (НАЧАТЬ / ПРОДОЛЖИТЬ)
 
@@ -405,7 +421,8 @@ export function handleDirectUnitOpenClick(e) {
 
       const track = getTrackForUnit(uid);
 
-      const activeSkill = (u.skills || []).find((s) => (getSkillMP(s.id) || 0) < 80) || (u.skills && u.skills[0]);
+      const activeSkill =
+        (u.skills || []).find((/** @type {any} */ s) => (getSkillMP(s.id) || 0) < 80) || (u.skills && u.skills[0]);
 
       const targetSkillId = activeSkill ? activeSkill.id : '';
 
@@ -452,7 +469,7 @@ export function handleDirectUnitOpenClick(e) {
   if (railBtn) {
     if (SoundFx.playNav) SoundFx.playNav();
     const startIdx = parseInt(railBtn.getAttribute('data-jump-chapter'), 10);
-    const targetNode = document.querySelector(`.hex-3d-node[data-node-idx="${startIdx}"]`);
+    const targetNode = document.querySelector(`.hex-tactile-node[data-node-idx="${startIdx}"]`);
     if (targetNode) {
       targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
       targetNode.classList.add('hex-node--prereq-target');

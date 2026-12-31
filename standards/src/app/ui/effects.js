@@ -75,6 +75,10 @@ export function showToast(msg, type = 'info', action = null) {
   }
 }
 
+/**
+ * @param {any} anchorOrEvent
+ * @param {any=} maybeEvent
+ */
 function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   let originX = window.innerWidth / 2;
   let originY = window.innerHeight / 2;
@@ -110,6 +114,7 @@ function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   return { originX, originY, anchorEl };
 }
 
+/** @param {any} gradeOrAmount */
 function resolveSparksThemeConfig(gradeOrAmount) {
   let grade = gradeOrAmount;
   if (typeof grade === 'string') {
@@ -165,6 +170,12 @@ function resolveSparksThemeConfig(gradeOrAmount) {
   return { colors, sparkCount, minDistance, maxDistance };
 }
 
+/**
+ * @param {string} color
+ * @param {number} index
+ * @param {number} originX
+ * @param {number} originY
+ */
 function createSparkParticle(color, index, originX, originY) {
   const spark = document.createElement('div');
   const isBigSparkle = index % 3 === 0;
@@ -194,16 +205,22 @@ function createSparkParticle(color, index, originX, originY) {
   return spark;
 }
 
+/**
+ * @param {any} anchorOrEvent
+ * @param {any=} gradeOrAmount
+ * @param {any=} maybeEvent
+ */
 export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
   try {
     if (!document || !document.body) return;
     const { originX, originY, anchorEl } = resolveSparksOrigin(anchorOrEvent, maybeEvent);
     if (anchorEl) {
-      if (anchorEl._sparksTriggered) return;
-      anchorEl._sparksTriggered = true;
+      const anchorAny = /** @type {any} */ (anchorEl);
+      if (anchorAny._sparksTriggered) return;
+      anchorAny._sparksTriggered = true;
       setTimeout(() => {
         try {
-          delete anchorEl._sparksTriggered;
+          delete anchorAny._sparksTriggered;
         } catch (_e) {
           logRuntimeWarning('ui/effects', _e);
         }
@@ -275,6 +292,7 @@ export function launchFinaleConfetti() {
     const colors = isLightThemeActive()
       ? ['#d97706', '#f59e0b', '#7c3aed', '#6d28d9', '#be123c', '#0284c7']
       : ['#facc15', '#fef08a', '#10b981', '#34d399', '#ffffff', '#e11d48'];
+    /** @type {Array<{ x: number, y: number, vx: number, vy: number, s: number, c: string, r: number, vr: number, a: number }>} */
     const pts = [];
     for (let i = 0; i < 75; i++) {
       pts.push({
@@ -290,6 +308,7 @@ export function launchFinaleConfetti() {
       });
     }
     const start = performance.now();
+    /** @param {number} now */
     function step(now) {
       if (!ctx) return;
       const dt = now - start;
@@ -337,13 +356,13 @@ export function openFinaleDiplomaModal() {
     body,
     html`
     <div class="c-cel-badge-gold">Академический диплом инженера</div>
-    <div class="s-efx-12">🏆</div>
+    <div class="efx-trophy-glow">🏆</div>
     <h3 class="u-stat-val">Поздравляем с триумфом!</h3>
-    <div class="s-efx-11">ID СЕРТИФИКАТА: PBA-2026-ENG-84920</div>
-    <p class="s-efx-10">Вы успешно завершили все главы программы подготовки и аттестационные испытания. Статус квалифицированного специалиста Python Backend подтвержден в реестре выпускников (${xpCount} XP).</p>
+    <div class="efx-mono-caption">ID СЕРТИФИКАТА: PBA-2026-ENG-84920</div>
+    <p class="efx-body-copy">Вы успешно завершили все главы программы подготовки и аттестационные испытания. Статус квалифицированного специалиста Python Backend подтвержден в реестре выпускников (${xpCount} XP).</p>
     <div class="c-cel-stat-box c-cel-stat-box--row">
-      <div><div class="s-efx-9">100%</div><div class="u-stat-micro">Мастерство</div></div>
-      <div><div class="s-efx-8">5 / 5</div><div class="u-stat-micro">Аттестаций</div></div>
+      <div><div class="efx-title-emerald">100%</div><div class="u-stat-micro">Мастерство</div></div>
+      <div><div class="efx-title-ink">5 / 5</div><div class="u-stat-micro">Аттестаций</div></div>
       <div><div class="c-cel-stat-gold">${xpCount}</div><div class="u-stat-micro">Баллов XP</div></div>
     </div>
     <button type="button" class="path-finale-btn-diploma u-btn-nav-lg" data-ui-click="close-finale-modal">
@@ -367,8 +386,8 @@ export function openFinalePortalModal() {
     <div class="c-cel-badge-emerald">Квантовый переход · Высшая лига</div>
     <div class="c-cel-icon-glow">🌀</div>
     <h3 class="u-stat-val">Врата Highload & Senior открыты</h3>
-    <p class="s-efx-7">Фундамент заложен. Выберите специализацию для перехода на продвинутый уровень распределенных и высоконагруженных систем:</p>
-    <div class="s-efx-6">
+    <p class="efx-muted-desc">Фундамент заложен. Выберите специализацию для перехода на продвинутый уровень распределенных и высоконагруженных систем:</p>
+    <div class="efx-list-col">
       <div class="c-cel-perk-box">
         <div class="c-cel-perk-title">1. Distributed SQL & ClickHouse</div>
         <div class="u-stat-sub">Шардирование, репликация, колоночные хранилища</div>
@@ -390,6 +409,11 @@ export function openFinalePortalModal() {
   overlay.classList.add('open');
 }
 
+/**
+ * @param {number} completedChaps
+ * @param {number} totalChaps
+ * @param {number} masteryPct
+ */
 export function openFinaleLockedModal(completedChaps, totalChaps, masteryPct) {
   const overlay = document.getElementById('path-finale-modal-overlay');
   const box = document.getElementById('path-finale-modal-box');
@@ -399,17 +423,17 @@ export function openFinaleLockedModal(completedChaps, totalChaps, masteryPct) {
   renderHtml(
     body,
     html`
-    <div class="s-efx-5">Заблокировано</div>
-    <div class="s-efx-4">🔒</div>
+    <div class="efx-pill-label">Заблокировано</div>
+    <div class="efx-hero-dim">🔒</div>
     <h3 class="u-stat-val">Путь инженера продолжается</h3>
-    <p class="s-efx-3">Финальный пьедестал и переход в квантовые врата откроются при 100% прохождении программы.</p>
+    <p class="efx-desc-text">Финальный пьедестал и переход в квантовые врата откроются при 100% прохождении программы.</p>
     <div class="c-cel-stat-box">
-      <div class="s-efx-2">Текущий прогресс: <b>${completedChaps} из ${totalChaps} глав (${masteryPct}%)</b></div>
+      <div class="efx-meta-note">Текущий прогресс: <b>${completedChaps} из ${totalChaps} глав (${masteryPct}%)</b></div>
       <div class="c-cel-prog-track">
         ${uiProgressFill('c-cel-prog-fill', masteryPct)}
       </div>
     </div>
-    <button type="button" class="path-finale-btn-diploma s-efx-1" data-ui-click="close-finale-modal">
+    <button type="button" class="path-finale-btn-diploma efx-cta-btn" data-ui-click="close-finale-modal">
       Продолжить обучение ➔
     </button>
   `
@@ -422,6 +446,7 @@ export function closeFinaleModal() {
   if (overlay) overlay.classList.remove('open');
 }
 
+/** @param {boolean} isUnlocked */
 export function handleFinaleClusterClick(isUnlocked) {
   if (isUnlocked) {
     openFinaleDiplomaModal();
@@ -446,6 +471,7 @@ export function set__currentSilkData(nextVal) {
   return _currentSilkData;
 }
 
+/** @param {Element | null | undefined} triggerEl */
 export function positionSilkPopover(triggerEl) {
   const sheet = document.getElementById('silkSheet');
   if (!sheet) return;
@@ -470,7 +496,7 @@ export function positionSilkPopover(triggerEl) {
     sheet.style.top = Math.round(top) + 'px';
     sheet.style.left = Math.round(left) + 'px';
 
-    const arrow = sheet.querySelector('.popover-arrow');
+    const arrow = /** @type {HTMLElement | null} */ (sheet.querySelector('.popover-arrow'));
     if (arrow) {
       const beadCenterX = nodeBox.left + nodeBox.width / 2 - wrapBox.left;
       const arrowLeft = beadCenterX - left - 6;

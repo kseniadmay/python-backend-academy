@@ -50,14 +50,17 @@ import {
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { syncActiveEditorDrafts } from './cards_hub_modes.js';
 
+/** @param {string} q */
 function collectQuickSearchMatches(q) {
+  /** @type {any[]} */
   const matches = [];
   const allUnits = Array.isArray(ALL_UNITS_COMBINED) ? ALL_UNITS_COMBINED : [];
+  /** @type {any[]} */
   const allSkills = [];
   const seenSkillIds = new Set();
   allUnits.forEach((u) => {
     if (Array.isArray(u && u.skills)) {
-      u.skills.forEach((sk) => {
+      u.skills.forEach((/** @type {any} */ sk) => {
         if (sk && sk.id && !seenSkillIds.has(sk.id)) {
           seenSkillIds.add(sk.id);
           allSkills.push(sk);
@@ -78,7 +81,8 @@ function collectQuickSearchMatches(q) {
     allUnits.slice(0, 6).forEach((u) => {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk = (u.skills && u.skills.find((s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
+      const actSk =
+        (u.skills && u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),
@@ -99,7 +103,8 @@ function collectQuickSearchMatches(q) {
     ) {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk = (u.skills && u.skills.find((s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
+      const actSk =
+        (u.skills && u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),
@@ -156,9 +161,9 @@ export function ensureQuickSearchModal() {
     modal,
     html`<div class="search-modal-card">
       <div class="search-modal-input-row">
-        <svg class="icon s-qsh-11" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="icon qsh-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" class="search-modal-input" id="sidebar-search-input" placeholder="Поиск тем, навыков и модулей..." autocomplete="off" />
-        <span class="search-kbd s-qsh-10" id="sidebar-search-esc-btn">ESC</span>
+        <span class="search-kbd qsh-kbd-chip" id="sidebar-search-esc-btn">ESC</span>
       </div>
       <div class="search-modal-results" id="sidebar-search-results"></div>
     </div>`
@@ -173,6 +178,7 @@ export function ensureQuickSearchModal() {
   const inp = modal.querySelector('#sidebar-search-input');
   const res = modal.querySelector('#sidebar-search-results');
 
+  /** @param {string} query */
   const renderResults = (query) => {
     if (!res) return;
     const q = (query || '').trim().toLowerCase();
@@ -186,7 +192,7 @@ export function ensureQuickSearchModal() {
       joinHtml(
         matches.map(
           (m, idx) =>
-            html`<a href="${m.href}" class="search-result-item" data-search-idx="${idx}"><div class="s-qsh-9"><strong class="s-qsh-8">${m.title || ''}</strong><span class="s-qsh-7">${m.summary || ''}</span></div><span class="s-qsh-6">${m.badge}</span></a>`
+            html`<a href="${m.href}" class="search-result-item" data-search-idx="${idx}"><div class="qsh-item-col"><strong class="qsh-item-title">${m.title || ''}</strong><span class="qsh-item-sub">${m.summary || ''}</span></div><span class="qsh-item-meta">${m.badge}</span></a>`
         )
       )
     );
@@ -195,7 +201,7 @@ export function ensureQuickSearchModal() {
     });
   };
 
-  if (inp) inp.addEventListener('input', () => renderResults(inp.value));
+  if (inp) inp.addEventListener('input', () => renderResults(/** @type {HTMLInputElement} */ (inp).value || ''));
   return modal;
 }
 
@@ -330,6 +336,7 @@ ${getOrderedEchelons()
 `;
 }
 
+/** @param {string} rawText */
 export function importAndMergeBackupJsonString(rawText) {
   const parsed = JSON.parse(rawText);
 
@@ -462,9 +469,9 @@ export function openHandoverModal() {
 
       <p class="meta">Скопируй этот блок и вставь в начале нового чата с ИИ-ассистентом, чтобы он мгновенно понял архитектуру курса и твой текущий прогресс:</p>
 
-      <textarea id="handover-md-box" class="code-editor s-qsh-5" readonly>${md}</textarea>
+      <textarea id="handover-md-box" class="code-editor qsh-area-lg" readonly>${md}</textarea>
 
-      <div class="s-qsh-4">
+      <div class="qsh-actions-row">
 
         <button class="btn btn-primary" data-copy-handover>📋 Скопировать промпт для нового чата</button>
 
@@ -472,11 +479,11 @@ export function openHandoverModal() {
 
       <h3 class="u-mb-6">Экспорт / Импорт прогресса (JSON · безопасное слияние без потери данных)</h3>
 
-      <textarea id="handover-json-box" class="code-editor s-qsh-3">${jsonStr}</textarea>
+      <textarea id="handover-json-box" class="code-editor qsh-area-sm">${jsonStr}</textarea>
 
-      <div id="handover-import-status" class="meta s-qsh-2"></div>
+      <div id="handover-import-status" class="meta qsh-status-line"></div>
 
-      <div class="s-qsh-1">
+      <div class="qsh-tools-row">
 
         <button class="btn btn-clay" data-import-json>📥 Восстановить / объединить из JSON</button>
 

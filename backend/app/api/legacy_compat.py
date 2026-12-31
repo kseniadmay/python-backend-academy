@@ -1,11 +1,18 @@
 import time
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
-from backend.app.api.deps import get_db_manager, get_feedback_service, get_sync_service
+from backend.app.api.deps import (
+    get_db_manager,
+    get_feedback_service,
+    get_read_feedback_service,
+    get_read_sync_service,
+    get_sync_service,
+)
 from backend.app.api.v1.health import build_readiness_response
-from backend.app.core.security import require_sync_auth, require_write_auth
+from backend.app.core.security import require_admin, require_sync_auth, require_write_auth
 from backend.app.db.session import DatabaseManager
 from backend.app.schemas.common import HealthResponse, PingResponse, ReadinessResponse
 from backend.app.schemas.feedback import BugReportCreate, BugReportListResponse, BugReportResponse
@@ -23,7 +30,7 @@ async def legacy_healthz() -> HealthResponse:
 
 @legacy_router.api_route('/readyz', methods=['GET', 'HEAD'], response_model=ReadinessResponse)
 async def legacy_readyz(
-    db_manager: DatabaseManager = Depends(get_db_manager),
+    db_manager: Annotated[DatabaseManager, Depends(get_db_manager)],
 ) -> JSONResponse:
     return await build_readiness_response(db_manager)
 
@@ -35,8 +42,8 @@ async def legacy_ping() -> PingResponse:
 
 @legacy_router.get('/api/bug-report', response_model=BugReportListResponse)
 async def legacy_get_bug_reports(
-    _auth: str = Depends(require_write_auth),
-    service: FeedbackService = Depends(get_feedback_service),
+    _admin: Annotated[str, Depends(require_admin)],
+    service: Annotated[FeedbackService, Depends(get_read_feedback_service)],
 ) -> BugReportListResponse:
     return await service.list_reports()
 
@@ -44,16 +51,16 @@ async def legacy_get_bug_reports(
 @legacy_router.post('/api/bug-report', response_model=BugReportResponse)
 async def legacy_post_bug_report(
     report: BugReportCreate,
-    _auth: str = Depends(require_write_auth),
-    service: FeedbackService = Depends(get_feedback_service),
+    _auth: Annotated[str, Depends(require_write_auth)],
+    service: Annotated[FeedbackService, Depends(get_feedback_service)],
 ) -> BugReportResponse:
     return await service.add_report(report)
 
 
 @legacy_router.get('/api/sync', response_model=SyncPullResponse)
 async def legacy_get_sync(
-    _auth: str | None = Depends(require_sync_auth),
-    service: SyncService = Depends(get_sync_service),
+    _auth: Annotated[str | None, Depends(require_sync_auth)],
+    service: Annotated[SyncService, Depends(get_read_sync_service)],
 ) -> SyncPullResponse:
     return await service.pull_progress()
 
@@ -62,8 +69,8 @@ async def legacy_get_sync(
 async def legacy_post_sync(
     payload: SyncPushRequest,
     response: Response,
-    _auth: str | None = Depends(require_sync_auth),
-    service: SyncService = Depends(get_sync_service),
+    _auth: Annotated[str | None, Depends(require_sync_auth)],
+    service: Annotated[SyncService, Depends(get_sync_service)],
 ) -> SyncPushResponse:
     result, http_status = await service.process_push(payload)
     response.status_code = http_status

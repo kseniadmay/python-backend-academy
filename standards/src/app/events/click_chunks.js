@@ -30,6 +30,7 @@ import { getStepChunks, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from 
 import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
+/** @param {any} e */
 export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode Tap-to-Cycle echelon
   const proCycleBtn = e.target.closest('[data-cycle-echelon]');
@@ -85,7 +86,8 @@ export function handleEchelonCycleAndProJumpClick(e) {
     const u = ALL_UNITS_COMBINED.find((x) => x.id === uid);
     if (u) {
       const track = getTrackForUnit(uid);
-      const activeSkill = (u.skills || []).find((s) => getSkillMP(s.id) < 80) || (u.skills && u.skills[0]);
+      const activeSkill =
+        (u.skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || (u.skills && u.skills[0]);
       const targetSkillId = activeSkill ? activeSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
@@ -115,7 +117,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
         return true;
       }
       const activeSkill =
-        (u.skills || []).find((s) => {
+        (u.skills || []).find((/** @type {any} */ s) => {
           if (getSkillCompletionBreakdown) {
             const bd = getSkillCompletionBreakdown(s.id);
             return !bd.fullyCompleted && !bd.allMaterialsDone;
@@ -136,6 +138,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleBugModalCloseClick(e) {
   if (e.target.closest('[data-close-bug-modal]') || e.target.id === 'bug-report-modal') {
     const bm = document.getElementById('bug-report-modal');
@@ -147,6 +150,7 @@ export function handleBugModalCloseClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleBugReportSaveClick(e) {
   if (e.target.closest('[data-save-bug-report]')) {
     const inp = document.getElementById('bug-report-input');
@@ -228,6 +232,7 @@ export function handleBugReportSaveClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleBugReportsExportClick(e) {
   if (e.target.closest('[data-copy-bug-reports]')) {
     const box = document.getElementById('bug-reports-export-box');
@@ -286,6 +291,7 @@ export function handleBugReportsExportClick(e) {
   return false;
 }
 
+/** @param {any} btn */
 function revealBackSlotBtn(btn) {
   if (!btn) return;
   btn.style.visibility = 'visible';
@@ -295,6 +301,7 @@ function revealBackSlotBtn(btn) {
   btn.removeAttribute('aria-hidden');
 }
 
+/** @param {any} btn */
 function hideBackSlotBtn(btn) {
   if (!btn) return;
   btn.style.visibility = 'hidden';
@@ -312,6 +319,7 @@ function syncSprintXpPill() {
   xpPill.title = `Заработано за сутки: ${dayXpVal} XP`;
 }
 
+/** @param {any} chunkMoreBtn */
 function handleLessonChunkMore(chunkMoreBtn) {
   const curLid = lessonMicroState.lessonId || (lessonState ? lessonState.lessonId : 'unknown');
   const curSIdx = lessonMicroState.stepIdx || 0;
@@ -367,6 +375,7 @@ function handleLessonChunkMore(chunkMoreBtn) {
   followNoteChunkScroll(newEl);
 }
 
+/** @param {any} chunkMoreBtn */
 function handlePySkillChunkMore(chunkMoreBtn) {
   pySkillViewState.sprintCelebration = null;
   const activeK = pySkillViewState.kId || 'unknown';
@@ -405,7 +414,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
   feedContainer.appendChild(newEl);
 
   if (nextCIdx + 1 >= chunks.length) {
-    if (NOTE_STEP_CHECKS[`${activeK}:${curSIdx}`]) {
+    if (NOTE_STEP_CHECKS[/** @type {keyof typeof NOTE_STEP_CHECKS} */ (`${activeK}:${curSIdx}`)]) {
       saveReadingPosition();
       render();
       return;
@@ -427,6 +436,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
   followNoteChunkScroll(newEl);
 }
 
+/** @param {any} e */
 export function handleTheoryChunkMoreClick(e) {
   const chunkMoreBtn = e.target.closest('[data-chunk-more]');
   if (!chunkMoreBtn) return false;
@@ -438,6 +448,7 @@ export function handleTheoryChunkMoreClick(e) {
   return true;
 }
 
+/** @param {any} chunkPrevBtn */
 function handleLessonChunkPrev(chunkPrevBtn) {
   const feedContainer = document.getElementById('lesson-theory-text');
   if (feedContainer && lessonMicroState.chunkIdx > 0) {
@@ -449,7 +460,7 @@ function handleLessonChunkPrev(chunkPrevBtn) {
       curLast.classList.remove('feed-chunk-prev');
       curLast.classList.add('feed-chunk-new');
     }
-    const cardParent = feedContainer.closest('.interactive-step-card');
+    const cardParent = feedContainer.closest('.srs-note-card-clean');
     if (cardParent) {
       if (lessonMicroState.chunkIdx === 0 && (lessonMicroState.stepIdx || 0) === 0) hideBackSlotBtn(chunkPrevBtn);
       const actBtn = cardParent.querySelector('[data-lstep-jump], [data-lesson-next], [data-chunk-more]');
@@ -488,6 +499,7 @@ function handleLessonChunkPrev(chunkPrevBtn) {
   render();
 }
 
+/** @param {any} chunkPrevBtn */
 function handlePySkillChunkPrev(chunkPrevBtn) {
   const feedContainer = document.getElementById('py-theory-text');
   if (feedContainer && pySkillViewState.chunkIdx > 0) {
@@ -523,7 +535,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
         });
       }
     }
-    const cardParent = feedContainer.closest('.interactive-step-card');
+    const cardParent = feedContainer.closest('.srs-note-card-clean');
     if (cardParent) {
       if (pySkillViewState.chunkIdx === 0 && (pySkillViewState.stepIdx || 0) === 0) hideBackSlotBtn(chunkPrevBtn);
       const actBtn = cardParent.querySelector(
@@ -549,7 +561,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
     pySkillViewState.chunkIdx -= 1;
   } else if (pySkillViewState.stepIdx > 0) {
     pySkillViewState.stepIdx -= 1;
-    const sk = PY_SKILLS_BY_ID[pySkillViewState.sid] || {};
+    const sk = (pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null) || {};
     const activeK = pySkillViewState.kId || sk.kIds?.[0];
     const prevStep = ALL_NOTES_COMBINED[activeK]?.steps?.[pySkillViewState.stepIdx];
     const purePrevTitle = prevStep
@@ -565,6 +577,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
   render();
 }
 
+/** @param {any} e */
 export function handleTheoryChunkPrevClick(e) {
   const chunkPrevBtn = e.target.closest('[data-chunk-prev]');
   if (!chunkPrevBtn) return false;

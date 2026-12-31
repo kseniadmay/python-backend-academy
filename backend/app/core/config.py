@@ -60,9 +60,20 @@ def normalize_async_database_url(raw_url: str, data_dir: Path) -> str:
     return url
 
 
+_PLACEHOLDER_SECRETS = frozenset({
+    'change-me',
+    'change-me-to-long-random-secret-at-least-32-chars',
+    'change-me-to-a-long-random-string',
+    'replace-with-strong-random-token',
+    'your-secret-here',
+    'secret',
+    'changeme',
+})
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file='.env',
+        env_file=_DEFAULT_ROOT_DIR / '.env',
         env_file_encoding='utf-8',
         extra='ignore',
     )
@@ -70,15 +81,16 @@ class Settings(BaseSettings):
     # Environment & Logging
     APP_ENV: Literal['development', 'production'] = 'development'
     LOG_FORMAT: Literal['text', 'json'] = 'text'
-    LOG_LEVEL: str = 'INFO'
+    LOG_LEVEL: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'
     ENABLE_API_DOCS: bool | None = None
 
     # Server Ports & Host
     PORT: int = Field(default=8080, validation_alias=AliasChoices('PORT', 'PBA_PORT'))
     HOST: str = '127.0.0.1'
     UVICORN_WORKERS: int = 1
+    RUN_MIGRATIONS_ON_STARTUP: bool = True
 
-    # CORS (через запятую в .env; при пустом значении – локальные адреса)
+    # CORS (через запятую в .env; при пустом значении в production – пустой список)
     ALLOWED_ORIGINS: str = ''
 
     # Database & Sync
@@ -86,6 +98,7 @@ class Settings(BaseSettings):
     SYNC_TOKEN: str = ''
     SYNC_DEVICE_TTL_MS: int = 60 * 1000
     SYNC_MAX_REVISIONS: int = 50
+    FEEDBACK_MAX_REPORTS: int = 500
 
     # Rate Limiting (token bucket по IP) & Payload Limits
     RATE_LIMIT_ENABLED: bool = True
@@ -96,6 +109,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_FEEDBACK_CAPACITY: int = 10
     RATE_LIMIT_FEEDBACK_REFILL_PER_SEC: float = 0.2
     TRUST_PROXY_HEADERS: bool = False
+    TRUST_FORWARDED_HOST: bool = False
+    TRUSTED_PROXY_IPS: str = ''
+    TRUSTED_PROXY_HOPS: int = 1
     MAX_JSON_BODY_BYTES: int = 64 * 1024
     MAX_SYNC_PAYLOAD_BYTES: int = 2 * 1024 * 1024
 
@@ -133,9 +149,17 @@ class Settings(BaseSettings):
         return self.APP_ENV != 'production'
 
     @property
+    def trusted_proxy_ips_set(self) -> frozenset[str]:
+        if not self.TRUSTED_PROXY_IPS.strip():
+            return frozenset()
+        return frozenset(ip.strip() for ip in self.TRUSTED_PROXY_IPS.split(',') if ip.strip())
+
+    @property
     def allowed_origins_list(self) -> list[str]:
         if self.ALLOWED_ORIGINS.strip():
             return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(',') if origin.strip()]
+        if self.APP_ENV == 'production':
+            return []
         defaults = [
             f'http://127.0.0.1:{self.PORT}',
             f'http://localhost:{self.PORT}',
@@ -163,14 +187,26 @@ class Settings(BaseSettings):
         _ = self.effective_database_url
         if self.APP_ENV != 'production':
             return
+        if self.SYNC_TOKEN:
+            tok = self.SYNC_TOKEN.strip()
+            if tok.lower() in _PLACEHOLDER_SECRETS or len(tok) < 32:
+                raise RuntimeError(
+                    'APP_ENV=production требует не-шаблонный SYNC_TOKEN длиной минимум 32 символа'
+                )
         if self.SITE_LOCK_ENABLED:
-            if self.using_ephemeral_session_secret or len(self.SESSION_SECRET) < 32:
+            sec = self.SESSION_SECRET.strip()
+            if self.using_ephemeral_session_secret or len(sec) < 32 or sec.lower() in _PLACEHOLDER_SECRETS:
                 raise RuntimeError(
                     'APP_ENV=production и SITE_LOCK_ENABLED=true требуют постоянный SESSION_SECRET (минимум 32 символа)'
                 )
             if not self.ADMIN_USERNAME or not self.ADMIN_PASSWORD_HASH:
                 raise RuntimeError(
                     'APP_ENV=production и SITE_LOCK_ENABLED=true требуют ADMIN_USERNAME и ADMIN_PASSWORD_HASH (scrypt)'
+                )
+            pw_hash = self.ADMIN_PASSWORD_HASH.strip()
+            if not (pw_hash.startswith(('scrypt:', 'scrypt$'))) or pw_hash.lower() in _PLACEHOLDER_SECRETS:
+                raise RuntimeError(
+                    'ADMIN_PASSWORD_HASH должен быть валидным scrypt-хэшем (формат scrypt:n:r:p:salt:hash)'
                 )
         elif not self.SYNC_TOKEN:
             raise RuntimeError(

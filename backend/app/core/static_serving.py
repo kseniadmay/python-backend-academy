@@ -50,7 +50,7 @@ _CANONICAL_ORBS_START = '/* === CANONICAL AMBIENT ORBS START === */'
 _CANONICAL_ORBS_END = '/* === CANONICAL AMBIENT ORBS END === */'
 _CANONICAL_SNOW_START = '<!-- === CANONICAL ACADEMY SNOW START === -->'
 _CANONICAL_SNOW_END = '<!-- === CANONICAL ACADEMY SNOW END === -->'
-_HASHED_CHUNK_RE = re.compile(r'^chunk-[A-Za-z0-9_-]+-[A-Z0-9]{6,12}\.js$')
+_HASHED_CHUNK_RE = re.compile(r'^chunk-[A-Za-z0-9_-]+-[A-Za-z0-9]{6,16}\.js$')
 _LOGIN_PAGE_CACHE: dict[str, object] = {'sig': None, 'html': None}
 
 
@@ -90,6 +90,10 @@ def render_login_page_html(root_dir: Path) -> str:
             academy_text = academy_path.read_text(encoding='utf-8')
             orbs_css = _extract_marked_block(academy_text, _CANONICAL_ORBS_START, _CANONICAL_ORBS_END)
             snow_html = _extract_marked_block(academy_text, _CANONICAL_SNOW_START, _CANONICAL_SNOW_END)
+            if not orbs_css:
+                logger.debug('В %s не найдены маркеры ambient orbs', academy_path)
+            if not snow_html:
+                logger.debug('В %s не найдены маркеры academy snow', academy_path)
         except OSError as exc:
             logger.debug('Не удалось прочитать %s для страницы входа: %s', academy_path, exc)
 
@@ -127,21 +131,22 @@ def _cache_control_for_file(file_path: Path) -> str:
 
 
 def serve_file_with_etag(file_path: Path, media_type: str, request: Request) -> Response:
-    """Отдаёт статический файл с weak ETag и поддержкой 304 Not Modified."""
+    """Отдаёт статический файл с weak ETag (st_mtime_ns), Vary: Accept-Encoding и поддержкой 304."""
     try:
         st = file_path.stat()
-        etag = f'W/"{st.st_size:x}-{int(st.st_mtime):x}"'
-        cache_control = _cache_control_for_file(file_path)
-        if _etag_matches(request.headers.get('if-none-match'), etag):
-            return Response(status_code=304, headers={'ETag': etag, 'Cache-Control': cache_control})
-        return FileResponse(
-            file_path,
-            media_type=media_type,
-            headers={'ETag': etag, 'Cache-Control': cache_control},
-        )
     except OSError as exc:
-        logger.warning('Ошибка чтения ETag для %s: %s', file_path, exc)
-        return FileResponse(file_path, media_type=media_type)
+        logger.warning('Ошибка stat() для %s: %s', file_path, exc)
+        raise HTTPException(status_code=404, detail='Not Found') from exc
+    etag = f'W/"{st.st_size:x}-{st.st_mtime_ns:x}"'
+    cache_control = _cache_control_for_file(file_path)
+    base_headers = {
+        'ETag': etag,
+        'Cache-Control': cache_control,
+        'Vary': 'Accept-Encoding',
+    }
+    if _etag_matches(request.headers.get('if-none-match'), etag):
+        return Response(status_code=304, headers=base_headers)
+    return FileResponse(file_path, media_type=media_type, headers=base_headers)
 
 
 def serve_spa_entry(root_dir: Path, request: Request) -> Response:

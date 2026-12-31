@@ -1,17 +1,62 @@
+"""
+scripts/verify_prohibited_terms.py
+Сканирует исходники контента и UI на запрещённые термины (AGENTS.md § 3-4).
+"""
+
+from __future__ import annotations
+
 import re
+import sys
+from pathlib import Path
 
-with open("standards/standards.html", encoding="utf-8") as f:
-    content = f.read()
+ROOT = Path(__file__).resolve().parent.parent
+TARGET_DIRS = [
+    ROOT / 'standards' / 'src' / 'app',
+    ROOT / 'standards' / 'src' / 'data',
+    ROOT / 'data' / 'content',
+]
+EXTENSIONS = {'.js', '.mjs', '.json', '.html', '.css', '.md'}
 
-# Search for prohibited terms in HR section
-hr_start = content.find("const STAR_SCENARIOS")
-hr_end = content.find("function viewMockInterview", hr_start)
-end_of_mock = content.find("\nfunction ", hr_end + 30)
-hr_section = content[hr_start:end_of_mock]
+CODDY_RE = re.compile(r'coddy|кодди', re.IGNORECASE)
+D3_RE = re.compile(r'\b3d\b|3д', re.IGNORECASE)
 
-coddy_matches = re.findall(r"coddy|кодди", hr_section, re.IGNORECASE)
-d3_matches = re.findall(r"\b3d\b|3д", hr_section, re.IGNORECASE)
 
-print("Prohibited terms check in HR section:")
-print(f"  Coddy/Кодди matches: {len(coddy_matches)}")
-print(f"  3D/3д matches: {len(d3_matches)}")
+def main() -> int:
+    coddy_hits: list[str] = []
+    d3_hits: list[str] = []
+    scanned = 0
+
+    for base in TARGET_DIRS:
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob('*')):
+            if not path.is_file() or path.suffix.lower() not in EXTENSIONS:
+                continue
+            # Исключаем собранные бандлы tracks/
+            if 'tracks' in path.parts and path.suffix.lower() == '.js':
+                continue
+            scanned += 1
+            text = path.read_text(encoding='utf-8', errors='replace')
+            rel = path.relative_to(ROOT).as_posix()
+            c_count = len(CODDY_RE.findall(text))
+            d_count = len(D3_RE.findall(text))
+            if c_count:
+                coddy_hits.append(f'{rel} ({c_count})')
+            if d_count:
+                d3_hits.append(f'{rel} ({d_count})')
+
+    print(f'Prohibited terms scan ({scanned} files):')
+    print(f'  Coddy/Кодди files: {len(coddy_hits)}')
+    for item in coddy_hits[:15]:
+        print(f'    - {item}')
+    print(f'  3D/3д files: {len(d3_hits)}')
+    for item in d3_hits[:15]:
+        print(f'    - {item}')
+
+    if coddy_hits or d3_hits:
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

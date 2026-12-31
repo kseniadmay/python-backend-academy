@@ -6,29 +6,29 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Python Backend Academy — Загрузка...</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&display=swap">
+  <title>Python Backend Academy – Загрузка...</title>
   <script>
-    (function(){
-      var theme = 'dark';
+    (() => {
+      let theme = 'dark';
       try {
-        var raw = localStorage.getItem('academy_state_v1');
+        const raw = localStorage.getItem('academy_state_v1');
         if (raw) {
-          var st = JSON.parse(raw);
+          const st = JSON.parse(raw);
           if (st && (st.theme === 'light' || st.theme === 'dark')) theme = st.theme;
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
           theme = 'light';
         }
-      } catch (_e) {}
+      } catch (err) {
+        globalThis.console?.warn?.('[index]', err);
+      }
       document.documentElement.setAttribute('data-theme', theme);
     })();
+    const targetUrl = 'academy.html' + (window.location.search || '') + (window.location.hash || '#/');
     try {
-      var targetHash = window.location.hash || '#/';
-      window.location.replace('academy.html?v=111#/'.split('#')[0] + targetHash);
-    } catch(e) {
-      window.location.href = 'academy.html?v=111#/';
+      window.location.replace(targetUrl);
+    } catch (err) {
+      globalThis.console?.warn?.('[index]', err);
+      window.location.href = targetUrl;
     }
   </script>
   <style>
@@ -69,7 +69,7 @@
   <div class="gate-card">
     <h2 style="margin-top:0;font-size:1.35rem;font-weight:700;">Python Backend Academy</h2>
     <p style="color:var(--ink-muted);margin-bottom:22px;font-size:0.94rem;">Открывается интерактивный тренажёр с конспектами и Zen IDE.</p>
-    <a href="academy.html?v=110#/" class="gate-btn">Перейти к обучению</a>
+    <a href="academy.html#/" class="gate-btn">Перейти к обучению</a>
   </div>
 </body>
 </html>

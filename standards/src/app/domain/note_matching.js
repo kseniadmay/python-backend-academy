@@ -24,18 +24,20 @@ import { getCleanSkillFids } from './tracks_utils.js';
 
 export { isDeckCompleted };
 
+/** @param {Record<string, any> | null | undefined} sk */
 export function getSkillBeadsPlan(sk) {
   if (!sk) return [];
-  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((k) => typeof k === 'string' && k) : [];
-  const fIds = getCleanSkillFids(sk);
+  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((/** @type {any} */ k) => typeof k === 'string' && k) : [];
+  const fIds = getCleanSkillFids(/** @type {import('../types.d.ts').SkillObj} */ (sk));
   const tIds = getCleanSkillTids(sk);
   const usedFids = new Set();
   const usedTids = new Set();
 
-  const plan = kIds.map((kId, idx) => {
+  const plan = kIds.map((/** @type {string} */ kId, /** @type {number} */ idx) => {
     const rawDecks = getMatchingDecksForNote(kId, sk);
+    /** @type {string[]} */
     const deckIds = [];
-    rawDecks.forEach((fid) => {
+    rawDecks.forEach((/** @type {string} */ fid) => {
       if (typeof fid === 'string' && fIds.includes(fid) && !usedFids.has(fid)) {
         usedFids.add(fid);
         deckIds.push(fid);
@@ -43,8 +45,9 @@ export function getSkillBeadsPlan(sk) {
     });
 
     const rawTasks = getMatchingTasksForNote(kId, sk);
+    /** @type {number[]} */
     const taskIds = [];
-    rawTasks.forEach((tid) => {
+    rawTasks.forEach((/** @type {number} */ tid) => {
       const key = String(tid);
       if (tIds.some((t) => String(t) === key) && !usedTids.has(key)) {
         usedTids.add(key);
@@ -67,7 +70,7 @@ export function getSkillBeadsPlan(sk) {
       const key = String(tid);
       if (!usedTids.has(key)) {
         usedTids.add(key);
-        lastCluster.taskIds.push(tid);
+        lastCluster.taskIds.push(Number(tid));
       }
     });
   }
@@ -75,21 +78,29 @@ export function getSkillBeadsPlan(sk) {
   return plan;
 }
 
+/** @param {string} kId @param {Record<string, any> | null | undefined} sk */
 export function getMatchingDecksForNote(kId, sk) {
   if (!sk) return [];
-  const fIds = getCleanSkillFids(sk);
-  if (CANONICAL_NOTE_DECKS_MAP[kId]) {
-    return CANONICAL_NOTE_DECKS_MAP[kId].filter((fid) => fIds.includes(fid));
+  const fIds = getCleanSkillFids(/** @type {import('../types.d.ts').SkillObj} */ (sk));
+  const map = /** @type {Record<string, string[]>} */ (CANONICAL_NOTE_DECKS_MAP);
+  if (map[kId]) {
+    return map[kId].filter((/** @type {string} */ fid) => fIds.includes(fid));
   }
   return [];
 }
 
+/** @type {{ ref: any, len: number, map: Map<string, number[]> }} */
+let _tasksByNoteCache = { ref: null, len: -1, map: new Map() };
+
+/** @param {string} kId @param {Record<string, any> | null | undefined} sk @returns {number[]} */
 export function getMatchingTasksForNote(kId, sk) {
   if (!sk) return [];
   if (!skillHasIdeTasks(sk)) return [];
   const tIds = getCleanSkillTids(sk);
+  /** @type {number[]} */
   const noteTasks = [];
   const seen = new Set();
+  /** @param {number} tid */
   const pushUnique = (tid) => {
     const key = String(tid);
     if (!seen.has(key)) {
@@ -98,24 +109,40 @@ export function getMatchingTasksForNote(kId, sk) {
     }
   };
   if (Array.isArray(IDE_TASKS)) {
-    for (let i = 0; i < IDE_TASKS.length; i++) {
-      const t = IDE_TASKS[i];
-      if (t && t.noteId === kId) {
-        pushUnique(t.id);
+    if (_tasksByNoteCache.ref !== IDE_TASKS || _tasksByNoteCache.len !== IDE_TASKS.length) {
+      /** @type {Map<string, number[]>} */
+      const next = new Map();
+      for (let i = 0; i < IDE_TASKS.length; i++) {
+        const t = IDE_TASKS[i];
+        if (!t || !t.noteId) continue;
+        const list = next.get(t.noteId);
+        if (list) list.push(t.id);
+        else next.set(t.noteId, [t.id]);
       }
+      _tasksByNoteCache = { ref: IDE_TASKS, len: IDE_TASKS.length, map: next };
+    }
+    const indexed = _tasksByNoteCache.map.get(kId);
+    if (indexed) {
+      for (let i = 0; i < indexed.length; i++) pushUnique(indexed[i]);
     }
   }
-  if (noteTasks.length === 0 && CANONICAL_NOTE_TASKS_MAP[kId]) {
-    CANONICAL_NOTE_TASKS_MAP[kId].filter((tid) => tIds.some((id) => String(id) === String(tid))).forEach(pushUnique);
+  const taskMap = /** @type {Record<string, number[]>} */ (CANONICAL_NOTE_TASKS_MAP);
+  if (noteTasks.length === 0 && taskMap[kId]) {
+    taskMap[kId]
+      .filter((/** @type {number} */ tid) => tIds.some((id) => String(id) === String(tid)))
+      .forEach(pushUnique);
   }
   return noteTasks;
 }
 
+/** @param {string | number | null | undefined} tid @param {Record<string, any> | null | undefined} sk */
 export function findOwnerNoteForTask(tid, sk) {
   if (!sk || !sk.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
-    const hit = plan.find((c) => c.taskIds.some((t) => String(t) === String(tid)));
+    const hit = plan.find((/** @type {any} */ c) =>
+      c.taskIds.some((/** @type {any} */ t) => String(t) === String(tid))
+    );
     if (hit) return hit.kId;
   }
   for (let i = 0; i < sk.kIds.length; i++) {
@@ -126,6 +153,7 @@ export function findOwnerNoteForTask(tid, sk) {
   return sk.kIds[0] || null;
 }
 
+/** @param {string | null | undefined} deckIdOrKey */
 export function findOwnerNoteForDeckId(deckIdOrKey) {
   if (!deckIdOrKey) return null;
   const keyStr = String(deckIdOrKey).trim();
@@ -141,7 +169,10 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
     globalThis.location?.hash &&
     location.hash.includes('/skill/')
   ) {
-    const curSk = PY_SKILLS_BY_ID !== undefined ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
+    const curSk =
+      PY_SKILLS_BY_ID !== undefined && pySkillViewState.sid
+        ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[pySkillViewState.sid]
+        : null;
     if (curSk && Array.isArray(curSk.fIds) && (curSk.fIds.includes(rawId) || curSk.fIds.includes(baseId))) {
       if (hasCardIdx && ALL_NOTES_COMBINED !== undefined) {
         const cObjSkill = _resolveCardObjectByKey(keyStr);
@@ -190,8 +221,9 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
 
   // 3. Fallback: прямой поиск по CANONICAL_NOTE_DECKS_MAP
   if (CANONICAL_NOTE_DECKS_MAP !== undefined) {
-    for (const kid in CANONICAL_NOTE_DECKS_MAP) {
-      const decks = CANONICAL_NOTE_DECKS_MAP[kid];
+    const deckMap = /** @type {Record<string, string[]>} */ (CANONICAL_NOTE_DECKS_MAP);
+    for (const kid in deckMap) {
+      const decks = deckMap[kid];
       if (Array.isArray(decks)) {
         if (decks.includes(rawId) || decks.includes(baseId)) {
           return kid;
@@ -205,6 +237,7 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
   return null;
 }
 
+/** @param {string} noteId @param {Record<string, any> | null | undefined} noteObj */
 export function buildNoteRemediationContext(noteId, noteObj) {
   const empty = {
     focusSteps: [],
@@ -274,6 +307,7 @@ export function buildNoteRemediationContext(noteId, noteObj) {
 
   const stepWeights = new Map();
   const hardStepsSet = new Set();
+  /** @param {number} idx @param {number} weight @param {boolean} isHard */
   const addVote = (idx, weight, isHard) => {
     if (!Number.isInteger(idx) || idx < 0 || idx >= steps.length) return;
     stepWeights.set(idx, (stepWeights.get(idx) || 0) + weight);
@@ -326,6 +360,7 @@ export function buildNoteRemediationContext(noteId, noteObj) {
     });
   }
 
+  /** @type {number[]} */
   let focusSteps = [];
   if (hardStepsSet.size > 0) {
     // Включаем все уникальные параграфы по реальным ошибкам (задачи + карточки) без отбрасывания слабых по весу
@@ -353,11 +388,12 @@ export function buildNoteRemediationContext(noteId, noteObj) {
   };
 }
 
+/** @param {string | null | undefined} fid @param {Record<string, any> | null | undefined} sk */
 export function findOwnerNoteForDeck(fid, sk) {
-  if (!sk || !sk.kIds) return null;
+  if (!fid || !sk || !sk.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
-    const hit = plan.find((c) => c.deckIds.includes(fid));
+    const hit = plan.find((/** @type {any} */ c) => c.deckIds.includes(fid));
     if (hit) return hit.kId;
   }
   for (let i = 0; i < sk.kIds.length; i++) {
@@ -368,23 +404,25 @@ export function findOwnerNoteForDeck(fid, sk) {
   return sk.kIds[0] || null;
 }
 
+/** @param {string | null | undefined} activeK @param {Record<string, any> | null | undefined} sk */
 export function getNoteCompletionCta(activeK, sk) {
+  const kKey = activeK || '';
   const plan = getSkillBeadsPlan(sk);
-  const cluster = plan.find((c) => c.kId === activeK);
-  const noteDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(activeK, sk);
+  const cluster = plan.find((/** @type {any} */ c) => c.kId === kKey);
+  const noteDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(kKey, sk);
   if (noteDecks.length > 0) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Закрепить в карточках' };
+    return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'Закрепить в карточках' };
   }
-  const noteTasks = cluster ? cluster.taskIds : getMatchingTasksForNote(activeK, sk);
+  const noteTasks = cluster ? cluster.taskIds : getMatchingTasksForNote(kKey, sk);
   if (noteTasks.length > 0) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Перейти к практике' };
+    return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'Перейти к практике' };
   }
   const kList = (sk && sk.kIds) || [];
-  const curKidx = kList.indexOf(activeK);
+  const curKidx = kList.indexOf(kKey);
   if (curKidx >= 0 && curKidx + 1 < kList.length) {
-    return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'К следующему конспекту' };
+    return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'К следующему конспекту' };
   }
-  return { attrName: 'data-py-finish-note', attrVal: activeK, text: 'Рубежный зачёт' };
+  return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'Рубежный зачёт' };
 }
 
 // Фиксированный график повторения конспектов в днях

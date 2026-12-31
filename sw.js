@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-pwa-v260-548c7874c5';
+const CACHE_NAME = 'academy-pwa-v260-266d4e1564';
 const ASSETS_TO_CACHE = [
   'academy.html',
   'manifest.json',
@@ -9,9 +9,20 @@ const ASSETS_TO_CACHE = [
   'data/content/tasks/manifest.json',
   // @TRACKS_ASSETS_START
   'data/content/tracks/manifest.json',
-  'data/content/tracks/app.bundle.js'
+  'data/content/tracks/app.bundle.js',
+  'data/content/tracks/chunk-chunk-43PHLRFH.js',
+  'data/content/tracks/chunk-chunk-CEZ2TQ42.js',
+  'data/content/tracks/chunk-chunk-E6CTPLVM.js',
+  'data/content/tracks/chunk-chunk-GRI7GYFI.js',
+  'data/content/tracks/chunk-chunk-L6JY6CND.js',
+  'data/content/tracks/chunk-chunk-OYT7U2YE.js',
+  'data/content/tracks/chunk-chunk-PVWWG63R.js',
+  'data/content/tracks/chunk-chunk-QDCVEXIR.js'
   // @TRACKS_ASSETS_END
 ];
+
+const CHUNKS_CACHE_NAME = 'academy-pwa-chunks-v1';
+const MAX_CACHED_CHUNKS = 48;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -24,11 +35,26 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => {
+        return Promise.all(
+          keys.filter((key) => key !== CACHE_NAME && key !== CHUNKS_CACHE_NAME).map((key) => caches.delete(key))
+        );
+      })
+      .then(() =>
+        caches
+          .open(CHUNKS_CACHE_NAME)
+          .then((cache) =>
+            cache.keys().then((reqKeys) => {
+              if (reqKeys.length <= MAX_CACHED_CHUNKS) return undefined;
+              const staleKeys = reqKeys.slice(0, reqKeys.length - MAX_CACHED_CHUNKS);
+              return Promise.all(staleKeys.map((req) => cache.delete(req)));
+            })
+          )
+          .catch(() => undefined)
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -61,15 +87,29 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {
         if (cachedResponse) return cachedResponse;
-        return fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic' && !networkResponse.redirected) {
-            const responseToCache = networkResponse.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
-            );
-          }
-          return networkResponse;
-        });
+        return fetch(event.request)
+          .then((networkResponse) => {
+            if (
+              networkResponse &&
+              networkResponse.status === 200 &&
+              networkResponse.type === 'basic' &&
+              !networkResponse.redirected
+            ) {
+              const responseToCache = networkResponse.clone();
+              event.waitUntil(
+                caches
+                  .open(CHUNKS_CACHE_NAME)
+                  .then((cache) => cache.put(event.request, responseToCache))
+                  .catch(() => undefined)
+              );
+            }
+            return networkResponse;
+          })
+          .catch(() =>
+            caches
+              .match(event.request, { ignoreSearch: true })
+              .then((fb) => fb || new Response('Offline', { status: 503, statusText: 'Offline' }))
+          );
       })
     );
     return;
@@ -91,7 +131,10 @@ self.addEventListener('fetch', (event) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic' && !networkResponse.redirected) {
             const responseToCache = networkResponse.clone();
             event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, responseToCache))
+                .catch(() => undefined)
             );
           }
           return networkResponse;
@@ -101,7 +144,11 @@ self.addEventListener('fetch', (event) => {
             if (cachedResponse) return cachedResponse;
             return caches.match(event.request, { ignoreSearch: true }).then((fallbackCached) => {
               if (fallbackCached) return fallbackCached;
-              if (event.request.mode === 'navigate') return caches.match('academy.html');
+              if (event.request.mode === 'navigate') {
+                return caches
+                  .match('academy.html')
+                  .then((htmlCached) => htmlCached || new Response('Offline', { status: 503, statusText: 'Offline' }));
+              }
               return new Response('Offline', { status: 503, statusText: 'Offline' });
             });
           });
@@ -118,16 +165,20 @@ self.addEventListener('fetch', (event) => {
           if (
             networkResponse &&
             networkResponse.status === 200 &&
-            networkResponse.type === 'basic'
+            networkResponse.type === 'basic' &&
+            !networkResponse.redirected
           ) {
             const responseToCache = networkResponse.clone();
-            return caches.open(CACHE_NAME).then((cache) => {
-              return cache.put(event.request, responseToCache).then(() => networkResponse);
-            });
+            event.waitUntil(
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, responseToCache))
+                .catch(() => undefined)
+            );
           }
           return networkResponse;
         })
-        .catch(() => {});
+        .catch(() => undefined);
 
       if (cachedResponse) {
         event.waitUntil(networkFetch);

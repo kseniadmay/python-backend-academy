@@ -15,6 +15,7 @@ export const DECK_TO_SKILLS_MAP = {};
 export function getCleanSkillFids(sk) {
   if (!sk || !Array.isArray(sk.fIds)) return [];
   const seen = new Set();
+  /** @type {string[]} */
   const out = [];
   sk.fIds.forEach((fid) => {
     if (typeof fid === 'string' && fid && !seen.has(fid)) {

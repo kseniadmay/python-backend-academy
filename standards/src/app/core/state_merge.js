@@ -6,6 +6,7 @@ import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
 
 /** @template T @param {T[] | null | undefined} a @param {T[] | null | undefined} b @returns {T[]} */
 export function uniqueArrayUnion(a, b) {
+  /** @type {T[]} */
   const out = [];
   const seen = new Set();
   (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach((item) => {
@@ -17,6 +18,12 @@ export function uniqueArrayUnion(a, b) {
   return out;
 }
 
+/**
+ * @param {Record<string, any>} merged
+ * @param {Record<string, any>} a
+ * @param {Record<string, any>} b
+ * @param {boolean} bNewer
+ */
 function mergeSrsCollections(merged, a, b, bNewer) {
   merged.noteSrs = { ...(a.noteSrs || {}), ...(b.noteSrs || {}) };
   Object.keys(a.noteSrs || {})
@@ -83,6 +90,11 @@ function mergeSrsCollections(merged, a, b, bNewer) {
     });
 }
 
+/**
+ * @param {Record<string, any>} merged
+ * @param {Record<string, any>} a
+ * @param {Record<string, any>} b
+ */
 function mergeDraftsAndPositions(merged, a, b) {
   merged.lessonDrafts = { ...(a.lessonDrafts || {}) };
   Object.keys(b.lessonDrafts || {}).forEach((lid) => {
@@ -123,15 +135,15 @@ function mergeDraftsAndPositions(merged, a, b) {
 
 /** @param {Record<string, any> | null | undefined} baseRaw @param {Record<string, any> | null | undefined} incomingRaw @returns {import('../types.d.ts').AcademyState} */
 export function mergeProgressStates(baseRaw, incomingRaw) {
-  const a = ensureExtendedState({ ...(baseRaw || {}) });
-  const b = ensureExtendedState({ ...(incomingRaw || {}) });
+  const a = ensureExtendedState({ ...(baseRaw || {}) }, { skipIdeSync: true });
+  const b = ensureExtendedState({ ...(incomingRaw || {}) }, { skipIdeSync: true });
   const epochA = Math.max(Number(a.resetEpoch) || 0, Number(a.restoreEpoch) || 0);
   const epochB = Math.max(Number(b.resetEpoch) || 0, Number(b.restoreEpoch) || 0);
   if (epochB > epochA) {
-    return ensureExtendedState(sanitizeAcademyState({ ...b }));
+    return ensureExtendedState(sanitizeAcademyState({ ...b }), { skipIdeSync: true });
   }
   if (epochA > epochB) {
-    return ensureExtendedState(sanitizeAcademyState({ ...a }));
+    return ensureExtendedState(sanitizeAcademyState({ ...a }), { skipIdeSync: true });
   }
   const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
   const merged = { ...a, ...b };
@@ -194,6 +206,7 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
       merged.cardRatings[ck] = Math.max(Number(a.cardRatings[ck]) || 0, Number(b.cardRatings[ck]) || 0);
   });
   mergeSrsCollections(merged, a, b, bNewer);
+  /** @param {unknown} v */
   const pickPdl = (v) => (v === 3 || v === 5 || v === 10 ? v : 0);
   merged.practiceDailyLimit = bNewer ? pickPdl(b.practiceDailyLimit) : pickPdl(a.practiceDailyLimit);
   mergeDraftsAndPositions(merged, a, b);
@@ -215,6 +228,11 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
   merged.celebratedEchelons = { ...(a.celebratedEchelons || {}), ...(b.celebratedEchelons || {}) };
   const srsFloor = typeof SRS_QUEUE_RESET_EPOCH_TS === 'number' ? SRS_QUEUE_RESET_EPOCH_TS : 1796922700000;
   merged.srsQueueResetAt = Math.max(Number(a.srsQueueResetAt) || 0, Number(b.srsQueueResetAt) || 0, srsFloor);
+  /**
+   * @param {unknown} x
+   * @param {unknown} y
+   * @param {boolean} dflt
+   */
   const pickUtPref = (x, y, dflt) => (typeof x === 'boolean' ? x : typeof y === 'boolean' ? y : dflt);
   merged.utShowExplanations = bNewer
     ? pickUtPref(b.utShowExplanations, a.utShowExplanations, true)
@@ -222,7 +240,62 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
   merged.utSkipStartModal = bNewer
     ? pickUtPref(b.utSkipStartModal, a.utSkipStartModal, false)
     : pickUtPref(a.utSkipStartModal, b.utSkipStartModal, false);
+  mergeHrAndScheduleFields(merged, a, b, bNewer);
   return ensureExtendedState(sanitizeAcademyState(merged));
+}
+
+/** @param {Record<string, any>} merged @param {Record<string, any>} a @param {Record<string, any>} b @param {boolean} bNewer */
+function mergeHrAndScheduleFields(merged, a, b, bNewer) {
+  const srsSolvedResetMax = Math.max(Number(a.srsSolvedResetAt) || 0, Number(b.srsSolvedResetAt) || 0);
+  if (srsSolvedResetMax > 0 || 'srsSolvedResetAt' in a || 'srsSolvedResetAt' in b) {
+    merged.srsSolvedResetAt = srsSolvedResetMax;
+  }
+  if ('stage1Unit11CardsSeeded' in a || 'stage1Unit11CardsSeeded' in b) {
+    merged.stage1Unit11CardsSeeded = Boolean(a.stage1Unit11CardsSeeded || b.stage1Unit11CardsSeeded);
+  }
+  if ('stage1Unit11TasksSeeded' in a || 'stage1Unit11TasksSeeded' in b) {
+    merged.stage1Unit11TasksSeeded = Boolean(a.stage1Unit11TasksSeeded || b.stage1Unit11TasksSeeded);
+  }
+  ['hrReadNotes', 'hrXpAwardedNotes', 'hrReadNoteSections', 'hrKnownTerms', 'hrSolvedTasks'].forEach((bk) => {
+    if ((a[bk] && typeof a[bk] === 'object') || (b[bk] && typeof b[bk] === 'object')) {
+      /** @type {Record<string, boolean>} */
+      const m = {};
+      [a[bk], b[bk]].forEach((src) => {
+        if (!src || typeof src !== 'object') return;
+        Object.keys(src).forEach((k) => {
+          m[k] = Boolean(m[k] || src[k]);
+        });
+      });
+      merged[bk] = m;
+    }
+  });
+  ['hrNoteChunkPos', 'hrNoteSectionPos', 'hrTermRatings'].forEach((nk) => {
+    if ((a[nk] && typeof a[nk] === 'object') || (b[nk] && typeof b[nk] === 'object')) {
+      const m = { ...(a[nk] && typeof a[nk] === 'object' ? a[nk] : {}) };
+      const inc = b[nk] && typeof b[nk] === 'object' ? b[nk] : {};
+      Object.keys(inc).forEach((k) => {
+        m[k] = Math.max(Number(m[k]) || 0, Number(inc[k]) || 0);
+      });
+      merged[nk] = m;
+    }
+  });
+  if ((a.hrQDrafts && typeof a.hrQDrafts === 'object') || (b.hrQDrafts && typeof b.hrQDrafts === 'object')) {
+    const qa = a.hrQDrafts && typeof a.hrQDrafts === 'object' ? a.hrQDrafts : {};
+    const qb = b.hrQDrafts && typeof b.hrQDrafts === 'object' ? b.hrQDrafts : {};
+    merged.hrQDrafts = bNewer ? { ...qa, ...qb } : { ...qb, ...qa };
+  }
+  ['hrPitchGender', 'hrPitchDraft', 'hrPitchText'].forEach((sk) => {
+    if (sk in a || sk in b) {
+      merged[sk] = bNewer ? (b[sk] ?? a[sk]) : (a[sk] ?? b[sk]);
+    }
+  });
+  ['hrScheduledEvents', 'scheduledEvents'].forEach((lk) => {
+    const la = Array.isArray(a[lk]) ? a[lk] : null;
+    const lb = Array.isArray(b[lk]) ? b[lk] : null;
+    if (la || lb) {
+      merged[lk] = bNewer ? lb || la || [] : la || lb || [];
+    }
+  });
 }
 
 /** @param {Record<string, string> | null | undefined} baseMap @param {Record<string, string> | null | undefined} incMap @returns {Record<string, string>} */
@@ -282,11 +355,14 @@ export function canonicalProgressSignature(val) {
   ) {
     return runtimeCache.stateCanonSigMemo.sig;
   }
+  /** @type {Record<string, boolean>} */
   const SKIP_KEYS = { updatedAt: true, lastRoute: true };
+  /** @param {any} node @returns {any} */
   function normalize(node) {
     if (node === null || node === undefined) return node;
     if (Array.isArray(node)) return node.map(normalize);
     if (typeof node === 'object') {
+      /** @type {Record<string, any>} */
       const out = {};
       Object.keys(node)
         .sort()

@@ -17,6 +17,11 @@ import { renderNav } from '../ui/navigation.js';
 import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
 import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide_shell.js';
 
+/**
+ * @param {any} curTask
+ * @param {any} stats
+ * @param {boolean} isHoldingSolvedTask
+ */
 function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
   const socraticHints = buildSocraticHintsForTask(curTask);
   const doneBeforeCur = isHoldingSolvedTask ? Math.max(0, (stats.reviewedToday || 1) - 1) : stats.reviewedToday || 0;
@@ -60,6 +65,10 @@ function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
   `;
 }
 
+/**
+ * @param {string} curDomain
+ * @param {any} stats
+ */
 function renderPracticeReviewEmpty(curDomain, stats) {
   const limitPill =
     stats.dailyLimit > 0 ? html`<span class="prac-review-pill">🎯 Лимит: <b>${stats.dailyLimit}/день</b></span>` : '';
@@ -181,6 +190,12 @@ export function viewPracticeReview() {
   return renderPracticeReviewEmpty(curDomain, stats);
 }
 
+/**
+ * @param {any} curTask
+ * @param {any[]} filtered
+ * @param {Record<string, any>} solvedMap
+ * @param {number} totalSolved
+ */
 function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
   const curFilteredIdx =
     filtered.length > 0
@@ -191,12 +206,12 @@ function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
       : 0;
   const socraticHints = buildSocraticHintsForTask(curTask);
   const swiperHTML = html`
-    <div class="prac-inline-swiper s-prh-18">
+    <div class="prac-inline-swiper prh-inline-gap">
       <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="-1"${safeAttr('disabled', filtered.length <= 1)} title="Предыдущая задача">‹</button>
-      <span class="s-prh-17">${filtered.length > 0 ? `${curFilteredIdx + 1}/${filtered.length}` : '0/0'}</span>
+      <span class="prh-label-xs">${filtered.length > 0 ? `${curFilteredIdx + 1}/${filtered.length}` : '0/0'}</span>
       <button type="button" class="btn btn-ghost u-btn-micro" data-prac-step="1"${safeAttr('disabled', filtered.length <= 1)} title="Следующая задача">›</button>
     </div>`;
-  const backBtnHTML = html`<button type="button" class="btn btn-ghost s-prh-16" data-prac-back-catalog title="Вернуться к каталогу задач">← К каталогу</button>`;
+  const backBtnHTML = html`<button type="button" class="btn btn-ghost prh-chip-sm" data-prac-back-catalog title="Вернуться к каталогу задач">← К каталогу</button>`;
   const zenIdeHTML = buildUnifiedZenIdeHTML({
     task: curTask,
     editorId: 'prac-code-editor',
@@ -224,17 +239,21 @@ function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
     accSocratesOpen: !!practiceHubState.accSocratesOpen,
   });
   return html`
-    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide practice-hub-ide-wrap s-prh-15">
+    <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide practice-hub-ide-wrap prh-container-max">
       <div class="u-row-between u-mb-12">
         <div class="u-row u-gap-10">
-          <button type="button" class="btn btn-ghost s-prh-14" data-prac-back-catalog>← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
-          <span class="s-prh-13">Zen IDE тренажёр</span>
+          <button type="button" class="btn btn-ghost prh-btn-bold" data-prac-back-catalog>← Каталог задач (${totalSolved} / ${IDE_TASKS.length} решено)</button>
+          <span class="prh-muted-text">Zen IDE тренажёр</span>
         </div>
       </div>
       ${zenIdeHTML}
     </div>`;
 }
 
+/**
+ * @param {string} pracEchFilterVal
+ * @param {string[]} tiers
+ */
 function buildPracticeHubChipsBarHTML(pracEchFilterVal, tiers) {
   const orderedEchPrac = getOrderedEchelons();
   let echelonLabel = '🎯 Все 4 эшелона';
@@ -302,7 +321,7 @@ export function viewPracticeHub() {
     {
       const sk = PY_SKILLS_BY_ID[sid];
       if (sk)
-        (sk.taskIds || []).forEach((tid) => {
+        (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
           gapTaskIds.add(tid);
         });
     }
@@ -365,7 +384,7 @@ export function viewPracticeHub() {
       ? html`
     <div class="prac-search-bar-row">
       <input id="prac-search-input" type="text" class="code-editor prac-search-field" placeholder="Поиск по названию или #ID…" value="${practiceHubState.search}">
-      ${practiceHubState.search ? html`<button type="button" class="btn btn-ghost s-prh-11" data-clear-prac-search>✕ Очистить</button>` : ''}
+      ${practiceHubState.search ? html`<button type="button" class="btn btn-ghost prh-btn-xs" data-clear-prac-search>✕ Очистить</button>` : ''}
     </div>`
       : '';
   const catalogCardsHTML = filtered.map((t) => {
@@ -374,15 +393,15 @@ export function viewPracticeHub() {
     return html`
       <div class="panel prac-task-card c-prac-card ${solved ? 'is-solved' : ''}" data-open-prac-task="${t.id}">
         <div>
-          <div class="s-prh-10">
-            <span class="badge s-prh-9">${t.tier}</span>
-            ${solved ? html`<span class="state-tag state-tag--mastered s-prh-8">${ICONS.checkSm}<span>Решено</span></span>` : html`<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
+          <div class="prh-card-head">
+            <span class="badge prh-amber-pill">${t.tier}</span>
+            ${solved ? html`<span class="state-tag state-tag--mastered prh-tag-inline">${ICONS.checkSm}<span>Решено</span></span>` : html`<span class="u-fs-72 u-muted">Эшелон ${ech}</span>`}
           </div>
-          <div class="s-prh-7">#${t.id} ${t.title}</div>
-          <div class="s-prh-6">${t.topic || ''}</div>
+          <div class="prh-card-title">#${t.id} ${t.title}</div>
+          <div class="prh-card-sub">${t.topic || ''}</div>
         </div>
-        <div class="s-prh-5">
-          <span class="s-prh-4">Решать в Zen IDE ➔</span>
+        <div class="prh-card-foot">
+          <span class="prh-emerald-text">Решать в Zen IDE ➔</span>
         </div>
       </div>
     `;
@@ -397,8 +416,8 @@ export function viewPracticeHub() {
       </div>
       ${chipsBarHTML}
       ${searchBarHTML}
-      <div class="prac-catalog-grid s-prh-2">
-        ${catalogCardsHTML.length > 0 ? catalogCardsHTML : html`<div class="panel s-prh-1">Задачи по заданным фильтрам не найдены.</div>`}
+      <div class="prac-catalog-grid prh-cards-grid">
+        ${catalogCardsHTML.length > 0 ? catalogCardsHTML : html`<div class="panel prh-empty-cell">Задачи по заданным фильтрам не найдены.</div>`}
       </div>
     </div>`;
 }

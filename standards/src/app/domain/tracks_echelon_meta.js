@@ -1,5 +1,4 @@
 import { requestRender } from '../core/app_bus.js';
-import { escapeHtmlStr } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -10,7 +9,6 @@ import {
   buildDynamicEchelonMeta,
   ECHELON_ORDER,
   getEchelonDisplayNum,
-  getEchelonMeta,
   getEchelonUnits,
   getOrderedEchelonIds,
   INTERVIEW_ECHELONS,
@@ -23,13 +21,13 @@ import { ALL_PY_SKILLS, ALL_UNITS_COMBINED, getSkillMP, MASTERY_TRACKS, PY_SKILL
 import { DECK_TO_SKILLS_MAP, getCleanSkillFids, TASK_TO_SKILLS_MAP } from './tracks_utils.js';
 
 export function syncDynamicEchelonLabels() {
-  ECHELON_ORDER.forEach((echId, idx) => {
+  ECHELON_ORDER.forEach((/** @type {string} */ echId, /** @type {number} */ idx) => {
     {
       const meta = buildDynamicEchelonMeta(echId);
-      INTERVIEW_ECHELONS[echId] = meta;
-      INTERVIEW_ECHELONS[idx + 1] = meta;
-      meta.units.forEach((uid, rankIdx) => {
-        UNIT_INTERVIEW_META[uid] = {
+      /** @type {Record<string | number, any>} */ (INTERVIEW_ECHELONS)[echId] = meta;
+      /** @type {Record<string | number, any>} */ (INTERVIEW_ECHELONS)[idx + 1] = meta;
+      meta.units.forEach((/** @type {string} */ uid, /** @type {number} */ rankIdx) => {
+        /** @type {Record<string, any>} */ (UNIT_INTERVIEW_META)[uid] = {
           echelonId: echId,
           tier: idx + 1,
           rank: rankIdx,
@@ -40,13 +38,15 @@ export function syncDynamicEchelonLabels() {
   });
   ALL_UNITS_COMBINED.forEach((u) => {
     {
-      const meta = UNIT_INTERVIEW_META[u.id] || { echelonId: 'start', tier: 1, rank: 0, stackTag: 'core' };
-      const em = INTERVIEW_ECHELONS[meta.echelonId] || INTERVIEW_ECHELONS[1];
+      const unitMetaMap = /** @type {Record<string, any>} */ (UNIT_INTERVIEW_META);
+      const echMap = /** @type {Record<string | number, any>} */ (INTERVIEW_ECHELONS);
+      const meta = unitMetaMap[u.id] || { echelonId: 'start', tier: 1, rank: 0, stackTag: 'core' };
+      const em = echMap[meta.echelonId] || echMap[1];
       u.echelonId = meta.echelonId;
       u.tier = meta.tier;
       u.stackTag = 'core';
       u.tierLabel = em ? em.label : '';
-      (u.skills || []).forEach((s) => {
+      (u.skills || []).forEach((/** @type {any} */ s) => {
         s.echelonId = meta.echelonId;
         s.tier = meta.tier;
         s.stackTag = 'core';
@@ -56,29 +56,29 @@ export function syncDynamicEchelonLabels() {
   });
 }
 
+/** @param {string} unitId */
 export function getUnitEchelonId(unitId) {
-  return UNIT_TO_ECHELON_ID[unitId] || 'start';
+  return /** @type {Record<string, string>} */ (UNIT_TO_ECHELON_ID)[unitId] || 'start';
 }
 
+/** @param {string} skillId */
 export function getSkillEchelonId(skillId) {
-  const s = PY_SKILLS_BY_ID[skillId];
+  const s = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skillId];
   if (!s) return 'start';
   return getUnitEchelonId(s.unitId);
 }
 
+/** @param {string} unitId */
 export function getEffectiveUnitTier(unitId) {
   return getEchelonDisplayNum(getUnitEchelonId(unitId));
 }
 
+/** @param {string} skillId */
 export function getEffectiveSkillTier(skillId) {
   return getEchelonDisplayNum(getSkillEchelonId(skillId));
 }
 
-export function renderEchelonBadge(idOrNum, extraText) {
-  const em = getEchelonMeta(idOrNum);
-  return `<span class="echelon-badge ${em.badgeClass}" title="${escapeHtmlStr(em.desc)}">${em.shortLabel}${extraText ? ' · ' + extraText : ''}</span>`;
-}
-
+/** @param {number | string} taskId */
 export function getTaskEchelonId(taskId) {
   const skills = TASK_TO_SKILLS_MAP[taskId];
   if (skills && skills.length > 0) {
@@ -94,7 +94,7 @@ export function getTaskEchelonId(taskId) {
     }
     return bestId;
   }
-  const tObj = IDE_TASKS_BY_ID[taskId];
+  const tObj = IDE_TASKS_BY_ID[Number(taskId)];
   if (!tObj) return 'start';
   const tr = String(tObj.tier || '');
   if (tr.includes('1') || tr.includes('2')) return 'start';
@@ -103,10 +103,12 @@ export function getTaskEchelonId(taskId) {
   return 'middle_bigtech';
 }
 
+/** @param {number | string} taskId */
 export function getTaskInterviewTier(taskId) {
   return getEchelonDisplayNum(getTaskEchelonId(taskId));
 }
 
+/** @param {string | Record<string, any> | null | undefined} deckOrId */
 export function getDeckEchelonId(deckOrId) {
   const deckId = deckOrId && typeof deckOrId === 'object' ? deckOrId.id : deckOrId;
   const skills = DECK_TO_SKILLS_MAP[deckId];
@@ -129,6 +131,7 @@ export function getDeckEchelonId(deckOrId) {
   return 'start';
 }
 
+/** @param {string | Record<string, any> | null | undefined} deckOrId */
 export function getDeckInterviewTier(deckOrId) {
   if (typeof deckOrId === 'string') {
     const cacheKey = 'v4:' + deckOrId;
@@ -143,13 +146,14 @@ export function getDeckInterviewTier(deckOrId) {
   return getEchelonDisplayNum(getDeckEchelonId(deckOrId));
 }
 
+/** @param {string | number | null | undefined} idOrNum @param {string | null | undefined} [preferredTrackKey] */
 export function getFirstUnmasteredSkillInEchelon(idOrNum, preferredTrackKey) {
   if (preferredTrackKey && MASTERY_TRACKS[preferredTrackKey]) {
     const trackUnits = MASTERY_TRACKS[preferredTrackKey].data ? MASTERY_TRACKS[preferredTrackKey].data.units : [];
     const echId = idOrNum ? resolveEchelonId(idOrNum) : null;
     const poolUnits = echId ? getEchelonUnits(echId, trackUnits) : trackUnits;
     for (let i = 0; i < poolUnits.length; i++) {
-      const sk = (poolUnits[i].skills || []).find((s) => getSkillMP(s.id) < 100);
+      const sk = (poolUnits[i].skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 100);
       if (sk) return sk;
     }
     return (
@@ -158,7 +162,7 @@ export function getFirstUnmasteredSkillInEchelon(idOrNum, preferredTrackKey) {
   }
   const units = idOrNum ? getEchelonUnits(idOrNum) : getEchelonUnits('all');
   for (let i = 0; i < units.length; i++) {
-    const sk = (units[i].skills || []).find((s) => getSkillMP(s.id) < 100);
+    const sk = (units[i].skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 100);
     if (sk) return sk;
   }
   if (units.length > 0 && units[0].skills && units[0].skills.length > 0) return units[0].skills[0];
@@ -167,9 +171,11 @@ export function getFirstUnmasteredSkillInEchelon(idOrNum, preferredTrackKey) {
 
 // Fast Anti-Procrastination Launcher (prioritizes Diagnostic Gaps -> 6 Echelons in Funnel Order)
 
+/** @param {string | null | undefined} [preferredTrackKey] @param {string | null | undefined} [prefKid] */
 export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
   ensureExtendedState();
 
+  /** @param {Record<string, any>} sk @param {string | null | undefined} [kid] */
   function goToSkillSprint(sk, kid) {
     const targetHash = '#' + sk.routePrefix + '/skill/' + sk.id;
 
@@ -185,8 +191,9 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
     else location.hash = targetHash;
   }
 
-  if (preferredTrackKey && PY_SKILLS_BY_ID[preferredTrackKey]) {
-    goToSkillSprint(PY_SKILLS_BY_ID[preferredTrackKey], prefKid);
+  const skillsByIdMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
+  if (preferredTrackKey && skillsByIdMap[preferredTrackKey]) {
+    goToSkillSprint(skillsByIdMap[preferredTrackKey], prefKid);
 
     return;
   }
@@ -194,9 +201,10 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
   if (preferredTrackKey && MASTERY_TRACKS[preferredTrackKey]) {
     const trackUnits = MASTERY_TRACKS[preferredTrackKey].data ? MASTERY_TRACKS[preferredTrackKey].data.units : [];
     const orderedUnits = getEchelonUnits('all', trackUnits);
+    /** @type {any[]} */
     const prefSkills = [];
-    orderedUnits.forEach((u) => {
-      (u.skills || []).forEach((s) => {
+    orderedUnits.forEach((/** @type {any} */ u) => {
+      (u.skills || []).forEach((/** @type {any} */ s) => {
         prefSkills.push(s);
       });
     });
@@ -222,7 +230,7 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
     for (let i = 0; i < state.diagnosticGaps.length; i++) {
       const gid = state.diagnosticGaps[i];
 
-      const gSk = PY_SKILLS_BY_ID[gid];
+      const gSk = skillsByIdMap[gid];
 
       if (gSk && getSkillMP(gSk.id) < 100) {
         goToSkillSprint(gSk);
@@ -259,9 +267,11 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
   if (firstSk) goToSkillSprint(firstSk);
 }
 
+/** @param {string} skillId */
 export function getSkillFreshnessStatus(skillId) {
   ensureExtendedState();
-  const sk = PY_SKILLS_BY_ID[skillId] ? PY_SKILLS_BY_ID[skillId] : null;
+  const skillsByIdMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
+  const sk = skillsByIdMap[skillId] ? skillsByIdMap[skillId] : null;
   if (!sk) {
     return {
       skillId,
@@ -284,29 +294,29 @@ export function getSkillFreshnessStatus(skillId) {
   let totalTheory = 0;
   let freshTheory = 0;
   if (fIds.length > 0 && state.cardSrs) {
+    const fIdSet = new Set(fIds);
     const cardKeys = Object.keys(state.cardSrs);
-    fIds.forEach((fid) => {
-      {
-        const pfx = fid + ':';
-        cardKeys.forEach((ck) => {
-          if (ck.indexOf(pfx) === 0) {
-            totalTheory++;
-            const ce = state.cardSrs[ck];
-            if (ce && Number(ce.lastGrade) !== 1 && (!ce.dueDate || String(ce.dueDate) > today)) {
-              freshTheory++;
-            }
-          }
-        });
+    for (let i = 0; i < cardKeys.length; i++) {
+      const ck = cardKeys[i];
+      const sepIdx = ck.indexOf(':');
+      if (sepIdx <= 0) continue;
+      const deckId = ck.slice(0, sepIdx);
+      if (!fIdSet.has(deckId)) continue;
+      totalTheory++;
+      const ce = state.cardSrs[ck];
+      if (ce && Number(ce.lastGrade) !== 1 && (!ce.dueDate || String(ce.dueDate) > today)) {
+        freshTheory++;
       }
-    });
+    }
   }
   if (totalTheory === 0 && kIds.length > 0) {
     const readSet = new Set(Array.isArray(state.readNotes) ? state.readNotes : []);
-    kIds.forEach((kid) => {
+    kIds.forEach((/** @type {string} */ kid) => {
       {
         totalTheory++;
         const ns = state.noteSrs && state.noteSrs[kid];
-        if (ns && (!ns.due || String(ns.due) > today)) {
+        const due = ns ? ns.dueDate || ns.due : null;
+        if (ns && !ns.errorTriggered && (!due || String(due) > today)) {
           freshTheory++;
         } else if (!ns && readSet.has(kid)) {
           freshTheory += 0.85;
@@ -321,7 +331,7 @@ export function getSkillFreshnessStatus(skillId) {
   if (taskIds.length > 0) {
     let solvedCount = 0;
     let sumFresh = 0;
-    taskIds.forEach((tid) => {
+    taskIds.forEach((/** @type {number} */ tid) => {
       {
         const isSolved = solvedMap[tid] === 'solved';
         const ts = state.taskSrs && state.taskSrs[String(tid)];

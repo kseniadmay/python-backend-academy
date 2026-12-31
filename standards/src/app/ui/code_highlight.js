@@ -1,3 +1,4 @@
+/** @param {string | null | undefined} s */
 export function _escCodeHtml(s) {
   return String(s || '')
     .replace(/&/g, '&amp;')
@@ -5,6 +6,7 @@ export function _escCodeHtml(s) {
     .replace(/>/g, '&gt;');
 }
 
+/** @param {string | null | undefined} s */
 export function _decodeCodeEntities(s) {
   return String(s || '')
     .replace(/&nbsp;|&#160;/gi, ' ')
@@ -142,6 +144,7 @@ const PY_BUILTINS = new Set([
   'LookupError',
 ]);
 
+/** @param {string | null | undefined} codeHtml */
 export function highlightPythonTokens(codeHtml) {
   const s = String(codeHtml || '');
   if (!s || /<span\s+class=["']tok-/i.test(s)) return s;
@@ -258,6 +261,10 @@ export function highlightPythonTokens(codeHtml) {
   return out.join('');
 }
 
+/**
+ * @param {string | null | undefined} codeHtml
+ * @param {string=} explicitLang
+ */
 export function detectCodeLang(codeHtml, explicitLang) {
   const exp = String(explicitLang || '')
     .trim()
@@ -268,6 +275,7 @@ export function detectCodeLang(codeHtml, explicitLang) {
     return { langLabel: exp && exp !== 'python' && exp !== 'code' ? exp : 'text', dotClass: '', normLang: 'text' };
   }
 
+  /** @type {Record<string, { langLabel: string, dotClass: string, normLang: string }>} */
   const fixedMap = {
     sql: { langLabel: 'sql', dotClass: 'code-lang-tag--sql', normLang: 'sql' },
     bash: { langLabel: 'bash', dotClass: 'code-lang-tag--bash', normLang: 'bash' },
@@ -449,6 +457,11 @@ const BASH_COMMANDS = new Set([
   'EXPOSE',
 ]);
 
+/**
+ * @param {string} raw
+ * @param {RegExp} tokRe
+ * @param {(m: RegExpExecArray) => string} mapMatch
+ */
 function highlightWithRegex(raw, tokRe, mapMatch) {
   let out = '';
   let last = 0;
@@ -461,6 +474,10 @@ function highlightWithRegex(raw, tokRe, mapMatch) {
   return out + _escCodeHtml(raw.slice(last));
 }
 
+/**
+ * @param {string | null | undefined} codeHtml
+ * @param {string=} explicitLang
+ */
 export function highlightSyntax(codeHtml, explicitLang) {
   const s = String(codeHtml || '');
   if (!s || /<span\s+class=["']tok-/i.test(s)) return s;

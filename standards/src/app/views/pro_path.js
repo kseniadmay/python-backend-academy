@@ -1,12 +1,11 @@
 import { NODES, STAGES } from '../../data/chunks_bridge.js';
 import { ROUTE_ICONS } from '../core/constants.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { mapViewState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import {
   getDefaultActiveEchelonId,
   getEchelonDisplayNum,
@@ -27,19 +26,19 @@ import { buildPriorityRoadmapWidgetHTML } from './python_mastery.js';
 import { nodeCardHTML } from './skill_matrix.js';
 import { buildRouteChaptersHTML, buildSpectralProgressBarHTML } from './tech_interview_path_view.js';
 
+/** @param {string} curEchId */
 function renderProPathEmptyEchelon(curEchId) {
   const devMeta = getEchelonMeta(curEchId === 'all' ? getDefaultActiveEchelonId() : curEchId);
   const nextAvailMeta = getEchelonMeta(getDefaultActiveEchelonId());
-  const _isLight = isLightThemeActive();
-  return `
+  return html`
     <div class="path-screen-layout pro-path-screen-layout">
       <div class="container path-pro-wrap">
         <div class="pro-hero-card">
           <div class="pro-hero-top">
             <div class="pro-hero-breadcrumb-line u-kicker-mono">
               <span class="echelon-interactive-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
-                <span>${devMeta.icon} Эшелон ${devMeta.tier} · ${escapeHtmlStr(devMeta.shortTitle)}</span>
-                <span class="s-prp-9">▼</span>
+                <span>${devMeta.icon} Эшелон ${devMeta.tier} · ${devMeta.shortTitle}</span>
+                <span class="pp-tag-micro">▼</span>
               </span>
               <span class="u-dim-35">•</span>
               <span>В разработке</span>
@@ -50,10 +49,10 @@ function renderProPathEmptyEchelon(curEchId) {
           </div>
           <div class="pro-hero-card-head">
             <div class="pro-hero-card-left">
-              <h2 class="pro-hero-title">${devMeta.icon} ${escapeHtmlStr(devMeta.title)} — раздел в разработке</h2>
-              <p class="pro-hero-desc s-prp-8">Скоро появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
+              <h2 class="pro-hero-title">${devMeta.icon} ${devMeta.title} — раздел в разработке</h2>
+              <p class="pro-hero-desc pp-note-text">Скоро появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
             </div>
-            <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${escapeHtmlStr(nextAvailMeta.shortTitle)} ➔</button>
+            <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${nextAvailMeta.shortTitle} ➔</button>
           </div>
         </div>
         <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
@@ -66,12 +65,21 @@ function renderProPathEmptyEchelon(curEchId) {
             </div>
             <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
           </div>
-          <div class="path-echelon-cards-list">${renderEchelonCardsModalHTML(curEchId)}</div>
+          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchId))}</div>
         </div>
       </div>
     </div>`;
 }
 
+/**
+ * @param {string} curEchId
+ * @param {number} curTierNum
+ * @param {any} curEchelonMeta
+ * @param {any} nextEchMetaPro
+ * @param {any[]} orderedProEchelons
+ * @param {any[]} allUnits
+ * @param {boolean} isEchelonFullyMastered
+ */
 function buildProPathHeroCardHTML(
   curEchId,
   curTierNum,
@@ -81,7 +89,6 @@ function buildProPathHeroCardHTML(
   allUnits,
   isEchelonFullyMastered
 ) {
-  const _isLight = isLightThemeActive();
   const proEchelonTabsHTML = `
     <div class="pro-echelon-bar">
       <nav class="pro-echelon-tabs" role="tablist" aria-label="Эшелоны программы">
@@ -104,7 +111,7 @@ function buildProPathHeroCardHTML(
         <div class="pro-hero-top pro-hero-top--has-tabs">
           <button type="button" class="pro-echelon-mobile-pill" data-open-echelon-modal="1" title="Нажмите, чтобы сменить программу/эшелон">
             <span>${curEchId === 'all' ? 'Все эшелоны' : `Эшелон ${curTierNum}`}</span>
-            <span class="s-prp-7" aria-hidden="true">▾</span>
+            <span class="pp-badge-sub" aria-hidden="true">▾</span>
           </button>
           <button type="button" class="path-mode-btn" data-set-path-mode="game" title="Переключиться в игровой режим (Змейка)">${ROUTE_ICONS.snake}<span>Змейка</span></button>
         </div>
@@ -134,14 +141,14 @@ function buildProPathHeroCardHTML(
       ${proEchelonTabsHTML}
       <div class="pro-hero-card-head">
         <div class="pro-hero-card-left">
-          <h2 class="pro-hero-title s-prp-6">
+          <h2 class="pro-hero-title pp-actions-row">
             <span>${curEchelonMeta.icon} Эшелон освоен на 100%</span>
             <span class="c-pro-ready-chip">100% READY</span>
           </h2>
-          <p class="pro-hero-desc s-prp-5">
+          <p class="pro-hero-desc pp-lead-text">
             Поздравляем! Вы закрыли все ${allUnits.length} уроков и задачи Zen IDE этапа «${escapeHtmlStr(curEchelonMeta.title)}».
           </p>
-          <div class="pro-hero-meta-badges s-prp-4">
+          <div class="pro-hero-meta-badges pp-meta-row">
             <span class="c-pro-mastery-tag">💎 100% мастерства</span>
             <span class="c-pro-market-tag">⚡ Market Ready</span>
           </div>
@@ -156,11 +163,17 @@ function buildProPathHeroCardHTML(
     </div>`;
 }
 
+/**
+ * @param {any} u
+ * @param {any[]} allUnits
+ * @param {number} activeUnitIndex
+ */
 function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
   const isCompleted = isUnitCompleted(u);
   const isActive = allUnits.findIndex((x) => x.id === u.id) === activeUnitIndex;
+  /** @type {string[]} */
   const unitTokens = [];
-  (u.skills || []).forEach((s) => {
+  (u.skills || []).forEach((/** @type {any} */ s) => {
     const m = String(s.title || '').match(/\(([^)]+)\)/);
     if (m && m[1]) {
       m[1].split(',').forEach((tok) => {
@@ -177,9 +190,10 @@ function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
 
   const uSum = getUnitCompletionSummary(u);
   const uSkills = Array.isArray(u.skills) ? u.skills : [];
+  /** @type {any[]} */
   const unitSubitems = [];
   let nextSkillPicked = false;
-  uSkills.forEach((s) => {
+  uSkills.forEach((/** @type {any} */ s) => {
     const sRaw = String(s.title || s.name || s.id || '')
       .replace(/^[\d.]+\s*[:·•-]?\s*/, '')
       .trim();
@@ -280,11 +294,12 @@ function buildProHybridSrsHTML() {
         <div class="ti-bento-srs__sub">${proSrsParts.join(' · ')}</div>
       </div>
       <div class="ti-bento-srs__foot">
-        <a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-bento-srs__cta s-prp-3">Повторить</a>
+        <a href="#/srs" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-bento-srs__cta pp-link-plain">Повторить</a>
       </div>
     </section>`;
 }
 
+/** @param {any} [options] */
 export function viewProPath(options) {
   options = options || {};
   ensureExtendedState();
@@ -349,28 +364,27 @@ export function viewProPath(options) {
         title: (ch.title || '').replace(/^Глава\s+\d+:\s*/, ''),
         subtitle: (ch.units || [])
           .slice(0, 3)
-          .map((u) => cleanUnitTitle(u.id, u.title))
+          .map((/** @type {any} */ u) => cleanUnitTitle(u.id, u.title))
           .filter(Boolean)
           .join(' · '),
         pct: is100Done ? 100 : Math.round((chCompleted / chTotal) * 100),
         isDone: is100Done,
         isActive: ch === activeChap,
-        rows: ch.units.map((u) => buildProPathUnitRow(u, allUnits, activeUnitIndex)),
+        rows: ch.units.map((/** @type {any} */ u) => buildProPathUnitRow(u, allUnits, activeUnitIndex)),
       };
     })
   );
 
   bindProBeaconObserver();
-  const _isLight = isLightThemeActive();
 
-  return `
+  return html`
     <div class="path-screen-layout pro-path-screen-layout">
       <div class="container path-pro-wrap">
-        ${heroCardHTML}
-        ${buildProHybridSrsHTML()}
-        ${chaptersHTML}
+        ${trustedCodeHtml(heroCardHTML)}
+        ${trustedCodeHtml(buildProHybridSrsHTML())}
+        ${trustedCodeHtml(chaptersHTML)}
         <button type="button" id="pro-floating-beacon" class="pro-floating-beacon u-hidden" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
-          <span>⚡</span> <span>К уроку ${activeChap.units.findIndex((x) => x.id === curActiveUnit.id) + 1}</span>
+          <span>⚡</span> <span>К уроку ${activeChap.units.findIndex((/** @type {any} */ x) => x.id === curActiveUnit.id) + 1}</span>
         </button>
         <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
         <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
@@ -382,22 +396,22 @@ export function viewProPath(options) {
             </div>
             <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
           </div>
-          <div class="path-echelon-cards-list">${renderEchelonCardsModalHTML(curEchelon)}</div>
+          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchelon))}</div>
         </div>
         <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" data-ui-backdrop-close="closeEchelonTriumphModal">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
-            <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${escapeHtmlStr(curEchelonMeta.title)} закрыт!</h2>
-            <p class="echelon-triumph-sub">Вы полностью освоили волну «${escapeHtmlStr(curEchelonMeta.title)}» (${escapeHtmlStr(curEchelonMeta.focus.toLowerCase())}).</p>
+            <h2 class="echelon-triumph-title">Эшелон ${curTierNum} · ${curEchelonMeta.title} закрыт!</h2>
+            <p class="echelon-triumph-sub">Вы полностью освоили волну «${curEchelonMeta.title}» (${curEchelonMeta.focus.toLowerCase()}).</p>
             <div class="echelon-triumph-metrics">
               <div class="echelon-triumph-metric"><div class="echelon-triumph-metric-num">${echelonProg.unitsCount}</div><div class="echelon-triumph-metric-lbl">Уроков сдано</div></div>
               <div class="echelon-triumph-metric"><div class="echelon-triumph-metric-num">${echelonProg.totalSkills}</div><div class="echelon-triumph-metric-lbl">Навыков MP</div></div>
               <div class="echelon-triumph-metric"><div class="echelon-triumph-metric-num">${echelonProg.pct}%</div><div class="echelon-triumph-metric-lbl">Готовность</div></div>
             </div>
             <button type="button" class="pro-hero-cta c-pro-done-cta c-pro-done-cta--full" data-select-echelon="${nextEchMetaPro.id}" data-ui-click="close-echelon-triumph">
-              <span>${nextEchMetaPro.icon} Открыть Эшелон ${nextEchMetaPro.tier}: ${escapeHtmlStr(nextEchMetaPro.shortTitle)} ➔</span>
+              <span>${nextEchMetaPro.icon} Открыть Эшелон ${nextEchMetaPro.tier}: ${nextEchMetaPro.shortTitle} ➔</span>
             </button>
-            <button type="button" class="btn-ghost s-prp-2" data-ui-click="close-echelon-triumph">Остаться на этом экране</button>
+            <button type="button" class="btn-ghost pp-ghost-btn" data-ui-click="close-echelon-triumph">Остаться на этом экране</button>
           </div>
         </div>
       </div>
@@ -407,8 +421,6 @@ export function viewProPath(options) {
 export function viewOldStagesMap() {
   const stagesHTML = STAGES.map((s, i) => {
     const nodes = NODES.filter((n) => n.stage === i);
-
-    const _isLast = i === STAGES.length - 1;
 
     return `
 
@@ -449,7 +461,7 @@ export function viewOldStagesMap() {
     return state.pathViewMode === 'pro'
       ? `
 
-      <div class="container s-prp-1">
+      <div class="container pp-header-pad">
 
         ${modeSwitcherHTML}
 

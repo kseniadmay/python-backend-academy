@@ -1,4 +1,4 @@
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { pySkillViewState, state } from '../core/store.js';
@@ -40,7 +40,9 @@ import { buildSprintFinishCelebrationHTML } from '../ui/zen_ide.js';
 import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide_shell.js';
 import { buildFlashcardTopBackHTML } from './cards_hub.js';
 
+/** @param {any} sk @param {string} activeK @param {string} activeF @param {any} activeTid @param {string} cleanUnitTitleVal @param {Record<string, any>} solvedMap @param {any[]} beadsPlan */
 function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitleVal, solvedMap, beadsPlan) {
+  /** @type {any[]} */
   const necklaceMeta = [];
   let activeBeadIdx = 0;
 
@@ -62,7 +64,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
       attrs: `data-py-select-k="${kId}" data-py-skill-id="${sk.id}"`,
     });
 
-    (cluster.deckIds || []).forEach((fid) => {
+    (cluster.deckIds || []).forEach((/** @type {any} */ fid) => {
       const d = ALL_DECKS_COMBINED[fid] || {};
       const isCardDone = isDeckCompleted(fid);
       const isCardActive = pySkillViewState.tab === 'cards' && activeF === fid;
@@ -80,7 +82,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
       });
     });
 
-    (cluster.taskIds || []).forEach((tid, localIdx) => {
+    (cluster.taskIds || []).forEach((/** @type {any} */ tid, /** @type {number} */ localIdx) => {
       const t = IDE_TASKS_BY_ID[tid] || {};
       const isTaskDone = solvedMap[tid] === 'solved' || solvedMap[String(tid)] === 'solved';
       const isTaskActive = pySkillViewState.tab === 'code' && String(activeTid) === String(tid);
@@ -112,6 +114,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
   return buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, getRouteBeadsMaxWindow(), 'radar-dots-necklace');
 }
 
+/** @param {any} sk @param {number} curEchTier @param {number} displayEchPct @param {string} dotsNecklaceHTML @param {string} cleanUnitTitleVal @param {string} activeItemTitle */
 function buildPySkillHeaderAndEyebrowHTML(
   sk,
   curEchTier,
@@ -125,8 +128,8 @@ function buildPySkillHeaderAndEyebrowHTML(
     : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 90%, #a7f3d0 100%)';
 
   const srsHeaderHTML = `
-    <header class="srs-unified-header-bar u-plat-15">
-      <div class="srs-header-left-spacer s-psk-21"></div>
+    <header class="srs-unified-header-bar srs-hdr-bar-md">
+      <div class="srs-header-left-spacer psk-hidden-slot"></div>
 
       <div class="srs-header-title-wrap u-min-w-0 u-flex-grow u-row u-gap-10 u-h-30 u-justify-start">
         <span class="srs-header-mode-title u-stage-badge">
@@ -136,7 +139,7 @@ function buildPySkillHeaderAndEyebrowHTML(
       </div>
 
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-30 u-shrink-0">
-        <a href="#/path" class="srs-header-close-btn s-psk-20" title="Закрыть (На Путь)" aria-label="Закрыть (На Путь)">✕</a>
+        <a href="#/path" class="srs-header-close-btn psk-rel" title="Закрыть (На Путь)" aria-label="Закрыть (На Путь)">✕</a>
       </div>
 
       ${buildThermoProgressTrackHTML(displayEchPct, lessonBarBg, { echelon: true, title: `Прогресс эшелона: ${displayEchPct}%` })}
@@ -158,23 +161,23 @@ function buildPySkillHeaderAndEyebrowHTML(
     breadcrumbParentTitle && breadcrumbParentTitle !== activeItemTitle && breadcrumbParentTitle !== cleanItemBreadcrumb
   );
   const eyebrowDotsHTML = `
-    <div class="topic-eyebrow-track s-psk-19">
-      <div class="s-psk-18">
-        <div class="s-psk-17">
+    <div class="topic-eyebrow-track psk-outer-gap">
+      <div class="psk-stack-lg">
+        <div class="psk-center-row">
           ${dotsNecklaceHTML}
         </div>
-        <nav class="srs-note-breadcrumbs s-psk-16" aria-label="Путь урока">
-          <a href="#/path" class="srs-breadcrumb-track u-plat-07" title="На Путь обучения">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
+        <nav class="srs-note-breadcrumbs psk-crumb-bar" aria-label="Путь урока">
+          <a href="#/path" class="srs-breadcrumb-track crumb-track" title="На Путь обучения">${lessonShieldSvg}<span>${escapeHtmlStr(lessonEchelonLabel)}</span></a>
           <span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span>
           ${
             showUnitInBreadcrumb
               ? `
-            <a href="#/path" class="srs-breadcrumb-topic u-plat-08" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
+            <a href="#/path" class="srs-breadcrumb-topic crumb-topic" title="На Путь обучения: ${escapeHtmlStr(breadcrumbParentTitle)}">${escapeHtmlStr(breadcrumbParentTitle)}</a>
             <span class="srs-breadcrumb-sep u-crumb-sep-dark">/</span>
           `
               : ''
           }
-          <span class="srs-breadcrumb-skill u-plat-09" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
+          <span class="srs-breadcrumb-skill crumb-skill" title="${escapeHtmlStr(activeItemTitle)}">${escapeHtmlStr(cleanItemBreadcrumb)}</span>
         </nav>
       </div>
     </div>`;
@@ -182,6 +185,7 @@ function buildPySkillHeaderAndEyebrowHTML(
   return { srsHeaderHTML, eyebrowDotsHTML };
 }
 
+/** @param {any} sk @param {string} activeK @param {any} noteObj @param {any[]} steps @param {number} stepIdx @param {string} pureStepTitle @param {string} cleanStepTitle @param {any[]} chunks @param {number} curChunkIdx */
 function renderPySkillTheoryTab(
   sk,
   activeK,
@@ -225,7 +229,8 @@ function renderPySkillTheoryTab(
     items: steps,
     currentIdx: stepIdx,
     jumpAttr: 'data-py-jump-step',
-    isDoneAt: (i) => Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    isDoneAt: (/** @type {number} */ i) =>
+      Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
   });
 
   const primaryActionHTML = `
@@ -240,9 +245,9 @@ function renderPySkillTheoryTab(
 
   const bodyHTML = `
     <main class="srs-card-stage srs-stage-seamless u-stage-shell">
-      <div class="srs-note-content-area srs-note-card-clean s-psk-15">
-        <h2 class="s-psk-14">
-          <span class="s-psk-13">${formatRichInlineText(pureStepTitle || cleanStepTitle || cleanNoteTitle)}</span>
+      <div class="srs-note-content-area srs-note-card-clean psk-bare-box">
+        <h2 class="psk-page-title">
+          <span class="psk-title-strong">${formatRichInlineText(pureStepTitle || cleanStepTitle || cleanNoteTitle)}</span>
         </h2>
 
         ${feedHTML}
@@ -256,6 +261,7 @@ function renderPySkillTheoryTab(
   return { bodyHTML, theoryFixedDockHTML };
 }
 
+/** @param {any} sk @param {string} activeF @param {any[]} cards */
 function syncPySkillCardSession(sk, activeF, cards) {
   if (
     pySkillViewState.sessionFid === activeF &&
@@ -306,6 +312,7 @@ function syncPySkillCardSession(sk, activeF, cards) {
   pySkillViewState.cardFlipped = false;
 }
 
+/** @param {any} sk @param {string} activeF @param {any[]} cards @param {any[]} beadsPlan @param {any[]} tIds */
 function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
   const ownerKid = findOwnerNoteForDeck(activeF, sk) || pySkillViewState.kId || (sk.kIds && sk.kIds[0]) || null;
   const curClusterCards = beadsPlan.find((c) => c.kId === ownerKid);
@@ -344,24 +351,24 @@ function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
     }
   }
 
-  const _isLight = isLightThemeActive();
   const emptyCardsNotice =
     cards.length === 0
-      ? `<div class="s-psk-12">🗂</div><h2 class="u-zen-title-lg-tight">Карточки в разработке</h2><p class="u-zen-sub-muted">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
+      ? `<div class="psk-done-emoji">🗂</div><h2 class="u-zen-title-lg-tight">Карточки в разработке</h2><p class="u-zen-sub-muted">Колода для этой темы дополняется методистами. Вы можете сразу перейти к практическим задачам.</p>`
       : `<div class="c-deck-done-circle">✓</div><h2 class="u-zen-title-lg-tight">Колода освоена</h2><p class="u-zen-sub-muted">Все карточки темы изучены. Материал перенесён в график интервальных повторений.</p>`;
 
   return `
-    <div class="card srs-empty-glow-card srs-zen-rest-screen s-psk-11">
+    <div class="card srs-empty-glow-card srs-zen-rest-screen psk-done-hero">
       ${emptyCardsNotice}
-      <div class="s-psk-10">
+      <div class="psk-center-col">
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta c-sk-done-cta" ${nextActionAttr}>
-          <span class="s-psk-9">${escapeHtmlStr(nextActionBtnText)}</span>
+          <span class="psk-wrap-anywhere">${escapeHtmlStr(nextActionBtnText)}</span>
         </button>
-        ${cards.length > 0 ? `<button type="button" class="btn btn-ghost s-psk-8" data-py-restart-deck title="Повторить все карточки этой колоды заново">🔄 Повторить карточки темы</button>` : ''}
+        ${cards.length > 0 ? `<button type="button" class="btn btn-ghost psk-ghost-btn" data-py-restart-deck title="Повторить все карточки этой колоды заново">🔄 Повторить карточки темы</button>` : ''}
       </div>
     </div>`;
 }
 
+/** @param {any} sk @param {string} activeF @param {any[]} beadsPlan @param {any[]} tIds */
 function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
   const deckObj = ALL_DECKS_COMBINED[activeF] || { id: activeF, title: activeF, cards: [] };
   const cards = deckObj.cards || [];
@@ -385,12 +392,11 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
   const pyRescueOpen =
     !pySkillViewState.cardFlipped && (pySkillViewState.rescueCardKey === pyCardKey || isCardRescuePrimed(pyCardKey));
   const pyRescueHTML = pyRescueOpen ? buildActiveRescueScaffoldHTML(curCard.a, curCard.q, pyCardKey) : '';
-  const _isLight = isLightThemeActive();
 
   return `
     <div class="cards-hub-content u-w100-700-c">
-      <main class="srs-card-stage fc-stage u-w100-700-3d">
-        <div class="fc-card demo-card ${pySkillViewState.cardFlipped ? 'is-flipped fc-card--flipped' : ''} s-psk-7" id="srs-active-card" data-flipped="${pySkillViewState.cardFlipped ? 'true' : 'false'}" data-py-flip-card>
+      <main class="srs-card-stage fc-stage u-w100-700-bold">
+        <div class="fc-card demo-card ${pySkillViewState.cardFlipped ? 'is-flipped fc-card--flipped' : ''} psk-card-hit" id="srs-active-card" data-flipped="${pySkillViewState.cardFlipped ? 'true' : 'false'}" data-py-flip-card>
           <div class="card-face card-front fc-card-front">
             ${buildFlashcardTopFrontHTML(pyCardKey, qPos, qLen, 'data-py-rescue-card', pyRescueOpen, true, false)}
             <div class="fc-card-body fc-q u-card-prompt-alt" id="srs-card-prompt">${formatCardQuestionHTML(curCard.q)}</div>
@@ -423,11 +429,12 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
     </div>`;
 }
 
+/** @param {any} sk @param {any} activeTid @param {any[]} tIds @param {any[]} beadsPlan @param {Record<string, any>} solvedMap */
 function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
   const ownerKid = findOwnerNoteForTask(activeTid, sk) || pySkillViewState.kId || (sk.kIds && sk.kIds[0]) || null;
   const curClusterCode = beadsPlan.find((c) => c.kId === ownerKid);
   const noteTasks = curClusterCode ? curClusterCode.taskIds : getMatchingTasksForNote(ownerKid, sk);
-  const curTaskIdxInNote = noteTasks.findIndex((t) => String(t) === String(activeTid));
+  const curTaskIdxInNote = noteTasks.findIndex((/** @type {any} */ t) => String(t) === String(activeTid));
   const hasNextTaskInNote = curTaskIdxInNote >= 0 && curTaskIdxInNote + 1 < noteTasks.length;
 
   let nextBtnLabel = '';
@@ -464,10 +471,10 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
   if (ownerKid && ALL_NOTES_COMBINED[ownerKid]) {
     const nObj = ALL_NOTES_COMBINED[ownerKid];
     noteHtmlForDrawer = (nObj.steps || [])
-      .map((st, i) => {
+      .map((/** @type {any} */ st, /** @type {number} */ i) => {
         const dTitle = (st.title || 'Шаг ' + (i + 1)).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
         return `<div class="u-mb-14">
-          <h4 class="s-psk-6">${formatRichInlineText(dTitle)}</h4>
+          <h4 class="psk-card-kicker">${formatRichInlineText(dTitle)}</h4>
           <div>${decorateCodeBlocksWithRunBtn(st.html || '')}</div>
         </div>`;
       })
@@ -502,6 +509,7 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
   });
 }
 
+/** @param {any} sk @param {any} tr @param {string} cleanUnitTitleVal */
 function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
   const isExamPassed = (state.passedUnitTests || []).includes(sk.unitId);
   const examUnitObj = ALL_UNITS_COMBINED.find((u) => u.id === sk.unitId) || null;
@@ -518,16 +526,17 @@ function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
       : `Рубежный зачёт сдан (+20%, прогресс темы ${examUnitSum ? examUnitSum.unitPct : 20}%). Для 100% осталось пройти: ${examRemParts.join(', ')}.`
     : 'Проверьте понимание материала на концептуальных вопросах (порог 75%). Зачёт добавляет +20% — 100% открывается после прохождения всех конспектов, карточек, задач и зачёта.';
   return `
-    <div class="card srs-empty-glow-card s-psk-5">
-      <div class="s-psk-4">${isExamPassed ? '👑' : '🏆'}</div>
+    <div class="card srs-empty-glow-card psk-done-card">
+      <div class="psk-hero-emoji">${isExamPassed ? '👑' : '🏆'}</div>
       <h2 class="u-zen-title-lg">Рубежный зачёт: ${escapeHtmlStr(cleanUnitTitleVal)}</h2>
-      <p class="s-psk-3">${examDescText}</p>
-      <a href="#${tr.routePrefix}/unittest/${sk.unitId}" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta s-psk-2">
+      <p class="psk-empty-desc">${examDescText}</p>
+      <a href="#${tr.routePrefix}/unittest/${sk.unitId}" class="btn-cta-dominant btn-glass-emerald btn-sprint-cta psk-link-wide">
         <span>${isExamPassed ? 'Пройти зачёт ещё раз' : 'Начать рубежный зачёт'}</span>
       </a>
     </div>`;
 }
 
+/** @param {string} sid */
 export function viewPythonSkill(sid) {
   /* Invariant: .step-footer-stepper .step-micro-dot data-py-jump-step via buildUnifiedMicroStepperHTML */
   const sk = ensurePySkillState(sid);
@@ -584,7 +593,9 @@ export function viewPythonSkill(sid) {
       .replace(/^Ф-\d+\s*[:·•-]\s*/i, '')
       .trim();
   } else if (pySkillViewState.tab === 'code') {
-    activeItemTitle = (IDE_TASKS_BY_ID[activeTid] || {}).title || 'Задание ' + (tIds.indexOf(activeTid) + 1);
+    activeItemTitle =
+      (activeTid !== null ? (IDE_TASKS_BY_ID[Number(activeTid)] || {}).title : '') ||
+      'Задание ' + (activeTid !== null ? tIds.indexOf(activeTid) + 1 : 1);
   } else if (pySkillViewState.tab === 'exam') {
     activeItemTitle = 'Рубежный зачёт: ' + cleanUnitTitleVal;
   }
@@ -623,29 +634,29 @@ export function viewPythonSkill(sid) {
   }
 
   if (pySkillViewState.tab === 'theory' || pySkillViewState.tab === 'exam') {
-    return `
+    return html`
       <div class="container cards-hub-container cards-hub-theory lesson-monolith-shell u-mw-760 u-mx-auto u-w-full u-box">
-        ${srsHeaderHTML}
-        ${eyebrowDotsHTML}
-        ${bodyHTML}
-        ${celebrationBanner}
-        ${pySkillViewState.tab === 'theory' ? theoryFixedDockHTML : ''}
+        ${trustedCodeHtml(srsHeaderHTML)}
+        ${trustedCodeHtml(eyebrowDotsHTML)}
+        ${trustedCodeHtml(bodyHTML)}
+        ${trustedCodeHtml(celebrationBanner)}
+        ${pySkillViewState.tab === 'theory' ? trustedCodeHtml(theoryFixedDockHTML) : ''}
       </div>`;
   }
   if (pySkillViewState.tab === 'cards') {
-    return `
-      <div class="container cards-hub-container lesson-monolith-shell s-psk-1">
-        ${srsHeaderHTML}
-        ${eyebrowDotsHTML}
-        ${bodyHTML}
-        ${celebrationBanner}
+    return html`
+      <div class="container cards-hub-container lesson-monolith-shell psk-wrap-md">
+        ${trustedCodeHtml(srsHeaderHTML)}
+        ${trustedCodeHtml(eyebrowDotsHTML)}
+        ${trustedCodeHtml(bodyHTML)}
+        ${trustedCodeHtml(celebrationBanner)}
       </div>`;
   }
-  return `
+  return html`
     <div class="container cards-hub-container lesson-monolith-shell lesson-monolith-shell--wide u-mw-1180 u-mx-auto u-w-full u-box">
-      ${srsHeaderHTML}
-      ${eyebrowDotsHTML}
-      ${bodyHTML}
-      ${celebrationBanner}
+      ${trustedCodeHtml(srsHeaderHTML)}
+      ${trustedCodeHtml(eyebrowDotsHTML)}
+      ${trustedCodeHtml(bodyHTML)}
+      ${trustedCodeHtml(celebrationBanner)}
     </div>`;
 }

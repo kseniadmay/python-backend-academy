@@ -52,6 +52,7 @@ export function sanitizeCardKey(k) {
   return k.replace(/[\uFFFD\u0000-\u001F]+/g, '').trim();
 }
 
+/** @type {Record<string, string>} */
 const LEGACY_ECHELON_MAP = {
   1: 'start',
   2: 'junior',
@@ -68,15 +69,19 @@ const LEGACY_ECHELON_MAP = {
 };
 const VALID_ECHELONS = ['all', 'start', 'junior', 'junior_plus', 'middle_bigtech'];
 
+/** @param {Record<string, any>} s */
 function sanitizeSrsMapsInState(s) {
   if (s.noteSrs && typeof s.noteSrs === 'object') {
+    /** @type {Record<string, any>} */
     const cleanNotes = {};
     Object.keys(s.noteSrs).forEach((k) => {
       const ck = sanitizeAcademyKey(k, 'К-');
       const v = s.noteSrs[k];
       if (!v || typeof v !== 'object') return;
       if (Array.isArray(v.focusSteps)) {
-        v.focusSteps = Array.from(new Set(v.focusSteps.map(Number).filter((n) => Number.isInteger(n) && n >= 0)))
+        v.focusSteps = Array.from(
+          new Set(v.focusSteps.map(Number).filter((/** @type {number} */ n) => Number.isInteger(n) && n >= 0))
+        )
           .sort((a, b) => a - b)
           .slice(0, 12);
       }
@@ -93,6 +98,7 @@ function sanitizeSrsMapsInState(s) {
     s.noteSrs = cleanNotes;
   }
   if (s.cardSrs && typeof s.cardSrs === 'object') {
+    /** @type {Record<string, any>} */
     const cleanCards = {};
     Object.keys(s.cardSrs).forEach((k) => {
       const ck = sanitizeCardKey(k);
@@ -123,6 +129,7 @@ function sanitizeSrsMapsInState(s) {
     s.cardSrs = cleanCards;
   }
   if (s.cardRatings && typeof s.cardRatings === 'object') {
+    /** @type {Record<string, number>} */
     const cleanRatings = {};
     Object.keys(s.cardRatings).forEach((k) => {
       const ck = sanitizeCardKey(k);
@@ -132,6 +139,7 @@ function sanitizeSrsMapsInState(s) {
   }
 }
 
+/** @param {Record<string, any>} s */
 function sanitizePositionsAndMetaInState(s) {
   if (s.readingPositions && typeof s.readingPositions === 'object') {
     Object.keys(s.readingPositions).forEach((skId) => {
@@ -141,6 +149,7 @@ function sanitizePositionsAndMetaInState(s) {
       if (pos.fId) pos.fId = sanitizeAcademyKey(pos.fId, 'Ф-');
       if (pos.deckId) pos.deckId = sanitizeAcademyKey(pos.deckId, 'Ф-');
       if (pos.deckPositions && typeof pos.deckPositions === 'object') {
+        /** @type {Record<string, any>} */
         const cleanDp = {};
         Object.keys(pos.deckPositions).forEach((dpK) => {
           const cdpK = sanitizeAcademyKey(dpK, 'Ф-');
@@ -155,9 +164,10 @@ function sanitizePositionsAndMetaInState(s) {
   if (s.cardsHubPos && typeof s.cardsHubPos === 'object') {
     if (s.cardsHubPos.deckId) s.cardsHubPos.deckId = sanitizeAcademyKey(s.cardsHubPos.deckId, 'Ф-');
     if (Array.isArray(s.cardsHubPos.dueQueue)) {
+      /** @type {any[]} */
       const cleanDq = [],
         seenDq = new Set();
-      s.cardsHubPos.dueQueue.forEach((item) => {
+      s.cardsHubPos.dueQueue.forEach((/** @type {any} */ item) => {
         if (!item || typeof item !== 'object') return;
         const did = sanitizeAcademyKey(item.deckId, 'Ф-');
         const cidx = Number(item.cardIdx) || 0;
@@ -171,6 +181,7 @@ function sanitizePositionsAndMetaInState(s) {
     }
   }
   if (s.completedNoteSteps && typeof s.completedNoteSteps === 'object' && !Array.isArray(s.completedNoteSteps)) {
+    /** @type {Record<string, boolean>} */
     const cleanSteps = {};
     Object.keys(s.completedNoteSteps).forEach((k) => {
       const m = String(k).match(/(\d+):(\d+)/);
@@ -180,6 +191,7 @@ function sanitizePositionsAndMetaInState(s) {
     s.completedNoteSteps = cleanSteps;
   }
   if (s.unlockedChunks && typeof s.unlockedChunks === 'object' && !Array.isArray(s.unlockedChunks)) {
+    /** @type {Record<string, boolean>} */
     const cleanChunks = {};
     Object.keys(s.unlockedChunks).forEach((k) => {
       const ks = String(k);
@@ -194,6 +206,7 @@ function sanitizePositionsAndMetaInState(s) {
     s.unlockedChunks = cleanChunks;
   }
   if (Array.isArray(s.bugReports)) {
+    /** @type {any[]} */
     const cleanBugs = [],
       seenBugs = new Set();
     s.bugReports.forEach((item) => {
@@ -243,6 +256,7 @@ export function sanitizeAcademyState(s) {
     if (LEGACY_ECHELON_MAP[echKey]) s.selectedEchelon = LEGACY_ECHELON_MAP[echKey];
     else if (!s.selectedEchelon || !VALID_ECHELONS.includes(echKey)) s.selectedEchelon = 'start';
     if (s.celebratedEchelons && typeof s.celebratedEchelons === 'object' && !Array.isArray(s.celebratedEchelons)) {
+      /** @type {Record<string, boolean>} */
       const cleanCel = {};
       Object.keys(s.celebratedEchelons).forEach((ck) => {
         const targetKey = LEGACY_ECHELON_MAP[ck] || ck;
@@ -263,6 +277,7 @@ export function sanitizeAcademyState(s) {
 
 export const _extStateFastMap = globalThis.WeakMap ? new WeakMap() : null;
 
+/** @param {Record<string, any>} s */
 function isExtendedStateCachedValid(s) {
   if (!_extStateFastMap || !_extStateFastMap.has(s)) return false;
   const m = _extStateFastMap.get(s);
@@ -291,13 +306,18 @@ function isExtendedStateCachedValid(s) {
   );
 }
 
-function migrateLegacyProgressFields(s) {
-  if (s.completedTasks.length > 0) {
+/**
+ * @param {Record<string, any>} s
+ * @param {{ skipIdeSync?: boolean }} [opts]
+ */
+function migrateLegacyProgressFields(s, opts) {
+  const skipIdeSync = Boolean(opts && opts.skipIdeSync);
+  if (!skipIdeSync && s.completedTasks.length > 0) {
     try {
       const curIdeRaw = localStorage.getItem('practice-ide-status');
       const curIde = curIdeRaw && typeof curIdeRaw === 'string' ? JSON.parse(curIdeRaw) : {};
       let ideChanged = false;
-      s.completedTasks.forEach((tid) => {
+      s.completedTasks.forEach((/** @type {any} */ tid) => {
         const tk = String(tid);
         if (tk && curIde[tk] !== 'mastered') {
           curIde[tk] = 'mastered';
@@ -338,7 +358,9 @@ function migrateLegacyProgressFields(s) {
     if (dk) s.dailyXpByDate[dk] = Math.max(Number(s.dailyXpByDate[dk]) || 0, s.dailyXp);
   }
   if (s.cards && typeof s.cards === 'object' && !Array.isArray(s.cards)) {
+    /** @type {Record<string, number>} */
     const ratingMap = { again: 1, hard: 2, good: 3, easy: 4 };
+    /** @param {unknown} v */
     const toNum = (v) =>
       typeof v === 'number' ? v : typeof v === 'string' ? ratingMap[v.toLowerCase()] || Number(v) || 0 : 0;
     Object.keys(s.cards).forEach((ck) => {
@@ -371,8 +393,8 @@ function migrateLegacyProgressFields(s) {
   }
 }
 
-/** @param {Record<string, any> | null} [target] @returns {import('../types.d.ts').AcademyState} */
-export function ensureExtendedState(target) {
+/** @param {Record<string, any> | null} [target] @param {{ skipIdeSync?: boolean }} [opts] @returns {import('../types.d.ts').AcademyState} */
+export function ensureExtendedState(target, opts) {
   const s = target || getActiveState();
   if (!s || typeof s !== 'object' || isExtendedStateCachedValid(s)) {
     return /** @type {import('../types.d.ts').AcademyState} */ (s);
@@ -419,7 +441,7 @@ export function ensureExtendedState(target) {
   if (!s.cardRatings || typeof s.cardRatings !== 'object') s.cardRatings = {};
   if (!s.cardSrs || typeof s.cardSrs !== 'object') s.cardSrs = {};
   if (!s.noteSrs || typeof s.noteSrs !== 'object') s.noteSrs = {};
-  migrateLegacyProgressFields(s);
+  migrateLegacyProgressFields(s, opts);
   [
     'lessonDrafts',
     'readingPositions',
@@ -457,7 +479,7 @@ export function ensureExtendedState(target) {
     if (typeof s.diag.score === 'number') s.diagScore = Math.max(s.diagScore || 0, s.diag.score);
     if (typeof s.diag.total === 'number') s.diagTotal = Math.max(s.diagTotal || 0, s.diag.total);
     if (Array.isArray(s.diag.gaps))
-      s.diag.gaps.forEach((g) => {
+      s.diag.gaps.forEach((/** @type {any} */ g) => {
         if (g && !s.diagnosticGaps.includes(g)) s.diagnosticGaps.push(g);
       });
   }

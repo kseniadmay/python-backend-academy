@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-'use strict';
+
 /**
  * test_cards_char_layout_guard.js
  *
@@ -411,8 +411,8 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
       const idx = t.search(/[,;][А-Яа-яЁё]/);
       issues.push({ loc, field, rule: 'missing_space_after_comma_semi', detail: `Пропущен пробел после запятой/точки с запятой на pos=${idx}: ${snippetAt(t, idx)}` });
     }
-    if (/[\)»][А-Яа-яЁё]/.test(t)) {
-      const idx = t.search(/[\)»][А-Яа-яЁё]/);
+    if (/[)»][А-Яа-яЁё]/.test(t)) {
+      const idx = t.search(/[)»][А-Яа-яЁё]/);
       issues.push({ loc, field, rule: 'missing_space_after_close_delim', detail: `Пропущен пробел после закрывающей скобки/кавычки на pos=${idx}: ${snippetAt(t, idx)}` });
     }
     if (/[а-яё]\.[А-ЯЁ]/.test(t)) {
@@ -438,8 +438,8 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
     if (/^[,.;:!?)\]]/.test(t)) {
       issues.push({ loc, field, rule: 'line_starts_with_punct', detail: `Строка начинается с пунктуации: ${snippetAt(t, 0)}` });
     }
-    if (/,,|;;|,\.|\.\?|\?\!|\!\?/.test(t)) {
-      const idx = t.search(/,,|;;|,\.|\.\?|\?\!|\!\?/);
+    if (/,,|;;|,\.|\.\?|\?!|!\?/.test(t)) {
+      const idx = t.search(/,,|;;|,\.|\.\?|\?!|!\?/);
       issues.push({ loc, field, rule: 'double_punctuation', detail: `Битая двойная пунктуация на pos=${idx}: ${snippetAt(t, idx)}` });
     }
     if (/(?<!\.)\.\.(?!\.)/.test(t) && !/\(\.\.\)/.test(t)) {
@@ -488,7 +488,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
 
   // Двойная терминальная пунктуация
   const fullPlainTrim = decodeBasic(stripTagsInline(rend)).trim();
-  if (/[^\.]\.\.$|[:?!;]\.$/.test(fullPlainTrim) && !/\.\.\.$/.test(fullPlainTrim)) {
+  if (/[^.]\.\.$|[:?!;]\.$/.test(fullPlainTrim) && !/\.\.\.$/.test(fullPlainTrim)) {
     issues.push({ loc, field, rule: 'double_terminal_punct', detail: `Двойная терминальная пунктуация: "${fullPlainTrim.slice(-25)}"` });
   }
 

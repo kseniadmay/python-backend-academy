@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-'use strict';
+
 
 /**
  * tests/test_e2e_click_walkthrough.js
@@ -35,7 +35,7 @@ const DEPS_DIR = path.join(
 );
 
 function resolvePlaywright() {
-  try { return require('playwright-core'); } catch (e) {}
+  try { return require('playwright-core'); } catch (_e) {}
   for (const p of [
     path.join(DEPS_DIR, 'node_modules', 'playwright-core'),
     path.join(os.homedir(), '.pba-visual-deps', 'node_modules', 'playwright-core'),
@@ -109,7 +109,7 @@ const META_LABEL_RX = /(?:Ментальная модель|Аналогия|М�
 async function auditScreen(page, label, stats, opts = {}) {
   const m = await page.evaluate(() => {
     const root = document.getElementById('view-root') || document.body;
-    const text = (root.innerText || '').trim();
+    const text = (root.textContent || '').trim();
     return {
       sw: document.documentElement.scrollWidth,
       iw: window.innerWidth,
@@ -144,7 +144,7 @@ async function maybeShot(page, name) {
   await page.screenshot({ path: path.join(SHOTS_DIR, name) });
 }
 
-function logStep(profileTag, idx, total, text) {
+function logStep(_profileTag, idx, total, text) {
   const num = String(idx).padStart(2, '0');
   const tot = String(total).padStart(2, '0');
   console.log(`  ✓ [${num}/${tot}] ${text}`);
@@ -195,7 +195,7 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   await page.goto(baseUrl + '#/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('#view-root', { timeout: 15000 });
   await page.waitForFunction(
-    () => ((document.getElementById('view-root')?.innerText || '').trim().length > 30),
+    () => ((document.getElementById('view-root')?.textContent || '').trim().length > 30),
     null,
     { timeout: 15000 }
   );

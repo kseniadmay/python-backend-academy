@@ -71,7 +71,7 @@ console.log('--- Запуск теста консистентности инла
 // 2. Имитационный юнит-тест логики formatCardAnswerHTML
 function formatCardAnswerHTMLMock(rawAnswer) {
   if(!rawAnswer) return '';
-  let s = String(rawAnswer).trim();
+  const s = String(rawAnswer).trim();
 
   if(s.includes(';') && !s.includes('```')){
     const parts = s.split(';').map(p => p.trim()).filter(Boolean);
@@ -91,13 +91,13 @@ function formatCardAnswerHTMLMock(rawAnswer) {
     const expNoEntities = explanation.replace(/&[a-zA-Z0-9#]+;/g, '').replace(/<code>[\s\S]*?<\/code>/gi, '');
     if(!expNoEntities.includes(';')){
       const trimmedCode = rawCode.trim();
-      const isSimpleToken = /^[A-Za-z_@.$][A-Za-z0-9_.\-]*(\(\))?$/.test(trimmedCode)
+      const isSimpleToken = /^[A-Za-z_@.$][A-Za-z0-9_.-]*(\(\))?$/.test(trimmedCode)
         || /^\d+$/.test(trimmedCode)
         || /^O\([^)]+\)$/.test(trimmedCode)
-        || /^[<>&|=+\-*\/:~!]+$/.test(trimmedCode);
+        || /^[<>&|=+\-*/:~!]+$/.test(trimmedCode);
       const isCapsuleCode = !isSimpleToken && (
         trimmedCode.includes(' ') ||
-        (/[(\[{=+\-*\/<>|&~:%]/.test(trimmedCode) && trimmedCode.length >= 4)
+        (/[([{=+\-*/<>|&~:%]/.test(trimmedCode) && trimmedCode.length >= 4)
       );
       if(isCapsuleCode){
         return `<div class="fc-code-capsule"><code>${rawCode}</code></div><div class="fc-answer-explanation">${explanation}</div>`;
@@ -268,7 +268,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
     }
 
     const fullPlain = decodeBasic(stripTags(rend)).trim();
-    assert(!(/[^\.]\.\.$|[:?!;]\.$/.test(fullPlain) && !/\.\.\.$/.test(fullPlain)), `${loc} [${field}]: двойная терминальная пунктуация: ${fullPlain.slice(-25)}`);
+    assert(!(/[^.]\.\.$|[:?!;]\.$/.test(fullPlain) && !/\.\.\.$/.test(fullPlain)), `${loc} [${field}]: двойная терминальная пунктуация: ${fullPlain.slice(-25)}`);
   }
 
   let checkedCount = 0;
@@ -320,7 +320,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
       hints.forEach((h, hi) => {
         if (h) fields.push([`hint[${hi}]`, h, sandbox.formatTaskRichHTML(h, { inline: true })]);
       });
-      for (const [fn, rawVal, rendVal] of fields) {
+      for (const [fn, _rawVal, rendVal] of fields) {
         const loc = `${tf}#${t.id}.${fn}`;
         const noPre = rendVal.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, '');
         assert(!rendVal.includes('```') && !noPre.includes('`'), `${loc}: остались сырые бэктики после форматирования`);

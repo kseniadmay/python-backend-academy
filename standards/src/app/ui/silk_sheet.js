@@ -15,17 +15,22 @@ import { _currentSilkData, getSilkSheetContext, positionSilkPopover, set__curren
 
 // Декомпозированный контроллер Silk Sheet и Horizon Beacon
 
+/**
+ * @param {Element} chipsEl
+ * @param {any} hrStageObj
+ */
 function renderHrStageSilkChips(chipsEl, hrStageObj) {
   chipsEl.className = 'sheet-cl-list hr-stage-step-chips';
   const readMap = state?.hrReadNotes || {};
   const knownMap = state?.hrKnownTerms || {};
   const solvedMap = state?.hrSolvedTasks || {};
-  const stNotesDone = hrStageObj.noteIds.filter((id) => readMap[id]).length;
+  const stNotesDone = hrStageObj.noteIds.filter((/** @type {string} */ id) => readMap[id]).length;
   const stCards = getHrStageCards(hrStageObj);
   const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
-  const stTasksDone = hrStageObj.taskIds.filter((id) => solvedMap[id]).length;
-  const firstUnreadNote = hrStageObj.noteIds.find((id) => !readMap[id]) || hrStageObj.noteIds[0];
-  const firstUnsolvedTask = hrStageObj.taskIds.find((id) => !solvedMap[id]) || hrStageObj.taskIds[0];
+  const stTasksDone = hrStageObj.taskIds.filter((/** @type {string | number} */ id) => solvedMap[id]).length;
+  const firstUnreadNote = hrStageObj.noteIds.find((/** @type {string} */ id) => !readMap[id]) || hrStageObj.noteIds[0];
+  const firstUnsolvedTask =
+    hrStageObj.taskIds.find((/** @type {string | number} */ id) => !solvedMap[id]) || hrStageObj.taskIds[0];
   const notesDone = stNotesDone === hrStageObj.noteIds.length;
   const cardsDone = stCardsDone === stCards.length;
   const tasksDone = hrStageObj.taskIds.length > 0 ? stTasksDone === hrStageObj.taskIds.length : false;
@@ -43,6 +48,10 @@ function renderHrStageSilkChips(chipsEl, hrStageObj) {
   );
 }
 
+/**
+ * @param {Element} chipsEl
+ * @param {boolean} isLightTheme
+ */
 function renderHrExamSilkChips(chipsEl, isLightTheme) {
   const ui = runtimeCache.privateProfileData?.ui || {};
   chipsEl.className = 'sheet-cl-list hr-screening-checklist';
@@ -116,10 +125,14 @@ function renderHrExamSilkChips(chipsEl, isLightTheme) {
   );
 }
 
+/**
+ * @param {Element} chipsEl
+ * @param {import('../types.d.ts').UnitObj} uObj
+ */
 function renderUnitSyllabusSilkChips(chipsEl, uObj) {
   const unitSum = getUnitCompletionSummary(uObj);
   const lessonsMeta = uObj.skills.map((s) => {
-    const sRaw = (s.title || s.name || s.id || '').replace(/^.*?:/, '').trim();
+    const sRaw = (s.title || String(s.name || '') || s.id || '').replace(/^.*?:/, '').trim();
     const m = sRaw.match(/^(.*?)\s*\((.*?)\)$/);
     const mainTitle = m?.[1]?.trim() ? m[1].trim() : sRaw;
     const bd = getSkillCompletionBreakdown(s.id);
@@ -174,6 +187,7 @@ function renderUnitSyllabusSilkChips(chipsEl, uObj) {
   };
 }
 
+/** @param {HTMLElement} btn */
 function resetSilkBtnInline(btn) {
   btn.style.background = '';
   btn.style.border = '';
@@ -182,6 +196,12 @@ function resetSilkBtnInline(btn) {
   btn.style.boxShadow = '';
 }
 
+/**
+ * @param {any} ctx
+ * @param {string | null | undefined} uid
+ * @param {string} status
+ * @param {any} syllabusSummary
+ */
 function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
   const { sheet, titleEl, tagEl, descEl, btn, pctEl, isLightTheme, clrEmerald, clrAmber, clrMuted } = ctx;
   const hrStageCurrent = uid ? HR_SCREENING_PATH.find((st) => st.id === uid) : null;
@@ -304,6 +324,14 @@ function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
   }
 }
 
+/**
+ * @param {string | null | undefined} uid
+ * @param {string} title
+ * @param {string} desc
+ * @param {string} status
+ * @param {string | null | undefined} customRoute
+ * @param {Element | null | undefined} triggerEl
+ */
 export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) {
   set__currentSilkData({ uid, title, desc, status, customRoute, targetSkillId: null });
   const ctx = getSilkSheetContext();
@@ -323,7 +351,7 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
     else if (uid === 'hr-exam') renderHrExamSilkChips(chipsEl, isLightTheme);
     else if (uid) {
       const uObj = ALL_UNITS_COMBINED.find((x) => x.id === uid);
-      if (uObj?.skills?.length > 0) syllabusSummary = renderUnitSyllabusSilkChips(chipsEl, uObj);
+      if (uObj && uObj.skills && uObj.skills.length > 0) syllabusSummary = renderUnitSyllabusSilkChips(chipsEl, uObj);
     }
   }
   if (titleEl) titleEl.textContent = title;
@@ -336,6 +364,14 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
   backdrop.classList.add('open');
   sheet.classList.add('open');
 }
+/**
+ * @param {number | string} chapNum
+ * @param {string} chapTitle
+ * @param {number} doneCount
+ * @param {number} totalCount
+ * @param {string} chapStatus
+ * @param {Element | null | undefined} triggerEl
+ */
 export function openChapterSheet(chapNum, chapTitle, doneCount, totalCount, chapStatus, triggerEl) {
   set__currentSilkData({ type: 'chapter', chapNum, chapTitle, doneCount, totalCount, chapStatus });
   const ctx = getSilkSheetContext();
@@ -422,10 +458,10 @@ export function handleSilkActionClick() {
       const knownMap = state.hrKnownTerms || {};
       const solvedMap = state.hrSolvedTasks || {};
 
-      const firstUnreadNote = hrStageObj.noteIds.find((id) => !readMap[id]);
+      const firstUnreadNote = hrStageObj.noteIds.find((/** @type {string} */ id) => !readMap[id]);
       const stCards = getHrStageCards(hrStageObj);
       const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
-      const firstUnsolvedTask = hrStageObj.taskIds.find((id) => !solvedMap[id]);
+      const firstUnsolvedTask = hrStageObj.taskIds.find((/** @type {string | number} */ id) => !solvedMap[id]);
 
       if (firstUnreadNote) {
         mockInterviewState.hrSubTab = 'notes';
@@ -489,7 +525,10 @@ export function handleSilkActionClick() {
       }
       const actSk = d.targetSkillId
         ? { id: d.targetSkillId }
-        : (unitObj.skills || []).find((sk) => getSkillMP(sk.id) < 100) || (unitObj.skills && unitObj.skills[0]);
+        : (unitObj.skills || []).find(
+            (/** @type {import('../types.d.ts').SkillObj} */ sk) => getSkillMP(sk.id) < 100
+          ) ||
+          (unitObj.skills && unitObj.skills[0]);
       const targetSkId = actSk ? actSk.id : '';
       location.hash = targetSkId ? `#${trk.routePrefix}/skill/${targetSkId}` : `#${trk.routePrefix}`;
     }

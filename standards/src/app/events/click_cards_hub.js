@@ -15,6 +15,7 @@ import { awardXp, triggerSrsDegreeToast, triggerTactileHaptic } from '../domain/
 import { triggerSparksBurst } from '../ui/effects.js';
 import { render } from '../views/router.js';
 import { animateCardFlip, patchSrsActiveCardInPlace } from './in_place_patches.js';
+/** @param {any} e */
 export function handleCardsHubCardJumpClick(e) {
   // Global Flashcards Hub actions
 
@@ -85,6 +86,7 @@ export function handleCardsHubCardJumpClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleCardsHubPrevCardClick(e) {
   if (e.target.closest('[data-hub-prev]')) {
     if (cardsHubState.flipped) {
@@ -161,6 +163,7 @@ export function handleCardsHubPrevCardClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleCardsHubFlipAndTurnBackClick(e) {
   if (e.target.closest('[data-hub-flip], [data-action="flip-card"]')) {
     if (e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)) {
@@ -235,6 +238,12 @@ export function handleCardsHubFlipAndTurnBackClick(e) {
   return false;
 }
 
+/**
+ * @param {any} anchor
+ * @param {number} grade
+ * @param {any} evt
+ * @param {number} deg
+ */
 function scheduleHubRateEffects(anchor, grade, evt, deg) {
   const run = () => {
     try {
@@ -252,6 +261,12 @@ function scheduleHubRateEffects(anchor, grade, evt, deg) {
   else setTimeout(run, 0);
 }
 
+/**
+ * @param {any} hRate
+ * @param {number} r
+ * @param {number} rSound
+ * @param {any} e
+ */
 function handleDueStreamCardRate(hRate, r, rSound, e) {
   const q = cardsHubState.dueQueue || [];
   const curItem = q[cardsHubState.duePos];
@@ -280,10 +295,11 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
         rating: 1,
         _requeueCount: (Number(curItem._requeueCount) || 0) + 1,
       });
+      /** @type {Record<number, boolean>} */
       const shifted = {};
       Object.keys(cardsHubState.reviewedDueIndices).forEach((k) => {
         const n = parseInt(k, 10);
-        if (!Number.isNaN(n) && cardsHubState.reviewedDueIndices[k]) shifted[n >= insertIdx ? n + 1 : n] = true;
+        if (!Number.isNaN(n) && cardsHubState.reviewedDueIndices[n]) shifted[n >= insertIdx ? n + 1 : n] = true;
       });
       cardsHubState.reviewedDueIndices = shifted;
     }
@@ -376,6 +392,12 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
   render();
 }
 
+/**
+ * @param {any} hRate
+ * @param {number} r
+ * @param {number} rSound
+ * @param {any} e
+ */
 function handleFreeDeckCardRate(hRate, r, rSound, e) {
   /** @type {string | null} */
   let ckFree = null;
@@ -463,6 +485,7 @@ function handleFreeDeckCardRate(hRate, r, rSound, e) {
   render();
 }
 
+/** @param {any} e */
 export function handleCardsHubRateCardClick(e) {
   const hRate = e.target.closest('[data-hub-rate]');
   if (!hRate) return false;
@@ -492,6 +515,7 @@ export function handleCardsHubRateCardClick(e) {
   return true;
 }
 
+/** @param {any} e */
 export function handleCardsHubDeckCycleClick(e) {
   if (e.target.closest('[data-hub-restart-deck]')) {
     cardsHubState.completed = false;

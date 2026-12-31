@@ -35,6 +35,11 @@ import {
   renderMatrixSkillRowsHTML,
 } from './matrix_helpers.js';
 
+/**
+ * @param {any[]} allSkills
+ * @param {any} totals
+ * @param {any} heatBodyHTML
+ */
 function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
   const { totalMastered, totalSrs, totalInProg, totalAhead, totalPct, wEm, wRb, wAm, wGr } = totals;
   return html`
@@ -177,7 +182,7 @@ export function viewMap() {
                 (f) => html`
                 <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
                   <span>${f.label}</span>
-                  <span class="mx-tab__cnt">${res.counts[f.id]}</span>
+                  <span class="mx-tab__cnt">${res.counts[/** @type {keyof typeof res.counts} */ (f.id)]}</span>
                 </button>
               `
               )}
@@ -221,7 +226,7 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
   if (st === 'locked') {
     const names = unmetPrereqs(n).map(
-      (p) => html`<a href="#/topic/${p}" class="prereq-pill">${NODES_BY_ID[p].title}</a>`
+      (/** @type {string} */ p) => html`<a href="#/topic/${p}" class="prereq-pill">${NODES_BY_ID[p].title}</a>`
     );
 
     lockedBlock = html`<div class="notice"><strong>Нужно сначала закрыть:</strong><div class="prereq-list">${names}</div></div>`;
@@ -246,11 +251,11 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
   const hasLessons = lessonIds.length > 0;
 
-  const doneCount = lessonIds.filter(function (lid) {
+  const doneCount = lessonIds.filter(function (/** @type {any} */ lid) {
     return state.completedLessons.includes(lid);
   }).length;
 
-  const outlineHTML = n.outline.map(function (o) {
+  const outlineHTML = n.outline.map(function (/** @type {any} */ o) {
     if (typeof o === 'string') {
       return html`<li>${ICONS.bullet}<span>${o} <span class="meta">— скоро</span></span></li>`;
     }
@@ -287,7 +292,7 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
       <p>${n.summary}</p>
 
-      <h3 class="s-smx-9">Что внутри</h3>
+      <h3 class="skm-section-gap">Что внутри</h3>
 
       <ul class="outline-list">
 
@@ -306,21 +311,23 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
     </div>`;
 }
 
+/** @param {any} n */
 export function nodeCardHTML(n) {
   const st = nodeState(n);
 
   const icon = st === 'mastered' ? ICONS.check : st === 'locked' ? ICONS.lock : ICONS.dot;
 
-  const prereqNames = n.prereqs.map((p) => (NODES_BY_ID[p] ? NODES_BY_ID[p].title : p));
+  const prereqNames = n.prereqs.map((/** @type {string} */ p) => (NODES_BY_ID[p] ? NODES_BY_ID[p].title : p));
 
-  const unitIds = NODE_TO_UNITS_MAP[n.id] || [];
+  const nodeUnitsMap = /** @type {Record<string, string[]>} */ (NODE_TO_UNITS_MAP);
+  const unitIds = nodeUnitsMap[n.id] || [];
 
   let minTier = 4;
 
   if (unitIds.length > 0) {
     minTier = Math.min.apply(
       null,
-      unitIds.map((uid) => getEffectiveUnitTier(uid))
+      unitIds.map((/** @type {string} */ uid) => getEffectiveUnitTier(uid))
     );
   } else if (n.id === 'diag') {
     minTier = getEchelonDisplayNum('start');
@@ -338,7 +345,7 @@ export function nodeCardHTML(n) {
 
         <span class="node-card__num">${n.bonus ? 'бонус' : '№ ' + n.num}</span>
 
-        <span class="echelon-badge ${eMeta.badgeClass} s-smx-8">${eMeta.shortLabel}</span>
+        <span class="echelon-badge ${eMeta.badgeClass} skm-head-aside">${eMeta.shortLabel}</span>
 
         ${icon}
 
@@ -350,21 +357,23 @@ export function nodeCardHTML(n) {
 
       ${parallelBadge}
 
-      ${unitIds.length ? html`<p class="node-card__prereq s-smx-7">Связанные уроки: ${unitIds.join(', ')}</p>` : ''}
+      ${unitIds.length ? html`<p class="node-card__prereq skm-accent-text">Связанные уроки: ${unitIds.join(', ')}</p>` : ''}
 
       ${prereqNames.length ? html`<p class="node-card__prereq">Требует: ${prereqNames.join(', ')}</p>` : ''}
 
     </button>`;
 }
 
+/** @param {string} id */
 export function viewTopic(id) {
   if (id === 'diag') return viewDiagnostic();
 
-  const unitIds = NODE_TO_UNITS_MAP[id] || [];
+  const nodeUnitsMap = /** @type {Record<string, string[]>} */ (NODE_TO_UNITS_MAP);
+  const unitIds = nodeUnitsMap[id] || [];
 
   if (!unitIds.length) return buildBaseTopicViewHTML(id);
 
-  const unitCards = unitIds.map((uid) => {
+  const unitCards = unitIds.map((/** @type {string} */ uid) => {
     const u = UNITS_BY_ID[uid];
 
     if (!u) return '';
@@ -375,7 +384,7 @@ export function viewTopic(id) {
 
     const eMeta = INTERVIEW_ECHELONS[effTier] || INTERVIEW_ECHELONS[2];
 
-    const uMp = u.skills.reduce((a, s) => a + getSkillMP(s.id), 0);
+    const uMp = u.skills.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + getSkillMP(s.id), 0);
 
     const uMax = u.skills.length * 100;
 
@@ -383,11 +392,11 @@ export function viewTopic(id) {
 
     return html`
 
-      <div class="panel s-smx-6">
+      <div class="panel skm-card-body">
 
         <div>
 
-          <div class="s-smx-5">
+          <div class="skm-card-head">
 
             <span class="echelon-badge ${eMeta.badgeClass}">${eMeta.shortLabel}</span>
 
@@ -395,13 +404,13 @@ export function viewTopic(id) {
 
           </div>
 
-          <div class="s-smx-4">Урок ${u.id} · ${cleanUnitTitle(u.id, u.title)}</div>
+          <div class="skm-card-title">Урок ${u.id} · ${cleanUnitTitle(u.id, u.title)}</div>
 
-          <div class="meta s-smx-3">Навыков: ${u.skills.length} · Конспекты + Карточки + Практика IDE</div>
+          <div class="meta skm-text-sm">Навыков: ${u.skills.length} · Конспекты + Карточки + Практика IDE</div>
 
         </div>
 
-        <div class="s-smx-2">
+        <div class="skm-chips-wrap">
 
           ${firstSkill ? html`<button class="btn btn-primary u-btn-xs" data-py-open-skill="${firstSkill.id}">Открыть урок ${u.id}</button>` : ''}
 
@@ -420,7 +429,7 @@ export function viewTopic(id) {
 
       <h3 class="u-mb-8">Связанные уроки (теория, флеш-карточки и задачи в IDE)</h3>
 
-      <div class="s-smx-1">
+      <div class="skm-cards-grid">
 
         ${unitCards}
 

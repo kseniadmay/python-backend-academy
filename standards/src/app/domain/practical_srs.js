@@ -103,7 +103,7 @@ export function getTaskDomainKey(task) {
       if (pfx === 'algorithms') return 'algo';
       if (pfx === 'databases') return 'db';
       if (pfx === 'architecture') return 'arch';
-      if (PRACTICE_DOMAIN_LABELS[pfx]) return pfx;
+      if (/** @type {Record<string, string>} */ (PRACTICE_DOMAIN_LABELS)[pfx]) return pfx;
     }
   }
   const top = String(task.topic || '');
@@ -112,6 +112,7 @@ export function getTaskDomainKey(task) {
   return 'backend';
 }
 
+/** @param {number | string} taskId @param {string} outcome @param {Record<string, any>} meta */
 function syncTaskOutcomeWithNotes(taskId, outcome, meta) {
   if (outcome === 'again' || outcome === 'hard') {
     try {
@@ -143,16 +144,18 @@ function syncTaskOutcomeWithNotes(taskId, outcome, meta) {
   }
 }
 
+/** @param {Record<string, any> | null | undefined} prev @param {boolean} isSameDay @param {string} outcome */
 function computeNextTaskSrsMetrics(prev, isSameDay, outcome) {
   let baseInterval, baseEase, baseReps, baseLapses;
-  if (isSameDay) {
+  if (isSameDay && prev) {
     const hasBase = typeof prev.dayBaseInterval === 'number';
     baseInterval = hasBase
       ? prev.dayBaseInterval
       : (Number(prev.reps) || 0) <= 1
         ? 0
         : Math.max(0, Math.round((Number(prev.interval) || 0) / 2.5));
-    baseEase = typeof prev.dayBaseEase === 'number' ? Math.max(1.3, prev.dayBaseEase) : 2.5;
+    baseEase =
+      typeof prev.dayBaseEase === 'number' ? Math.max(1.3, prev.dayBaseEase) : Math.max(1.3, Number(prev.ease) || 2.5);
     baseReps = typeof prev.dayBaseReps === 'number' ? prev.dayBaseReps : Math.max(0, (Number(prev.reps) || 0) - 1);
     baseLapses =
       typeof prev.dayBaseLapses === 'number'
@@ -180,11 +183,11 @@ function computeNextTaskSrsMetrics(prev, isSameDay, outcome) {
     reps = baseReps + 1;
     ease = Math.max(1.3, Number((baseEase - 0.15).toFixed(2)));
   } else if (outcome === 'good') {
-    nextInterval = baseInterval > 0 ? Math.max(3, Math.round(baseInterval * 2.5)) : 3;
+    nextInterval = baseInterval > 0 ? Math.max(3, Math.round(baseInterval * baseEase)) : 3;
     reps = baseReps + 1;
   } else {
     normOutcome = 'easy';
-    nextInterval = baseInterval > 0 ? Math.max(7, Math.round(baseInterval * 3.5)) : 7;
+    nextInterval = baseInterval > 0 ? Math.max(7, Math.round(baseInterval * baseEase * 1.35)) : 7;
     reps = baseReps + 1;
     ease = Math.min(3.0, Number((baseEase + 0.1).toFixed(2)));
   }
@@ -343,6 +346,7 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   const dom = domainFilter || 'all';
+  /** @type {Array<{ task: import('../types.d.ts').IdeTaskObj, entry: Record<string, any>, neededHelp: boolean, due: string, skillTone: number }>} */
   const candidates = [];
 
   Object.keys(srs).forEach((tidStr) => {

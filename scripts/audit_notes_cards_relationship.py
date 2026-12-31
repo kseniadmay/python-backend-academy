@@ -116,7 +116,8 @@ def run_audit():
         }
         for tr in tracks:
             fpath = var_to_file.get(tr, '')
-            assert fpath and os.path.isfile(fpath), f"Track {tr} chunk missing in data/content/tracks/"
+            assert fpath, f"Track {tr} chunk path missing in manifest"
+            assert os.path.isfile(fpath), f"Track {tr} chunk missing in data/content/tracks/"
             with open(fpath, encoding='utf-8') as tf:
                 track_data[tr] = json.load(tf)
             all_html_decks.update(track_data[tr].get('decks', {}))
@@ -181,7 +182,7 @@ def run_audit():
                     dropped_decks_in_skills.append((tr, sid, dropped))
                 dups = [f for f in seen if seen.count(f) > 1]
                 if dups:
-                    duplicate_decks_in_skills.append((tr, sid, sorted(list(set(dups)))))
+                    duplicate_decks_in_skills.append((tr, sid, sorted(set(dups))))
 
     # Ф-229 и Ф-231 поглощены каноническими Ф-005 и Ф-006 (BigTech Mastery, 0 дублей в первом уроке)
     absorbed_aliases = {'Ф-229', 'Ф-231'}

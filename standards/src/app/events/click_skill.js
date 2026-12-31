@@ -14,6 +14,7 @@ import { awardXp, triggerTactileHaptic } from '../domain/tracks_gamification.js'
 import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
 import { render } from '../views/router.js';
 import { animateCardFlip, patchPySkillCardInPlace } from './in_place_patches.js';
+/** @param {any} e */
 export function handleSkillFinishNoteClick(e) {
   const pfn = e.target.closest('[data-py-finish-note]');
   if (pfn) {
@@ -45,7 +46,7 @@ export function handleSkillFinishNoteClick(e) {
     saveState(state);
 
     // Прямой переход по единому плану бусин: Конспект ➔ Карточки ➔ Практика ➔ Следующий конспект ➔ Зачёт
-    const sk = PY_SKILLS_BY_ID[pySkillViewState.sid];
+    const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
     const plan = sk ? getSkillBeadsPlan(sk) : [];
     const cluster = plan.find((c) => c.kId === kid);
     const targetDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(kid, sk);
@@ -133,6 +134,7 @@ export function handleSkillFinishNoteClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillDeckSelectClick(e) {
   // (Comprehension check handlers completely removed in favor of direct thematic cards transition)
 
@@ -229,6 +231,7 @@ export function handleSkillDeckSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillNextCardClick(e) {
   if (e.target.closest('[data-py-next-card]')) {
     const curQueue = Array.isArray(pySkillViewState.sessionQueue) ? pySkillViewState.sessionQueue : [];
@@ -309,6 +312,7 @@ export function handleSkillNextCardClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillFlipCardClick(e) {
   if (e.target.closest('[data-py-flip-card]')) {
     if (e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)) {
@@ -359,6 +363,7 @@ export function handleSkillFlipCardClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillCardLoopToggleClick(e) {
   // Внутрисессионная сортировка первичных карточек (Intra-Session Loop)
 
@@ -439,6 +444,7 @@ export function handleSkillCardLoopToggleClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillDeckRestartClick(e) {
   // Кнопка перезапуска карточек темы из экрана хэндовера
 

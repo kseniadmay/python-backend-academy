@@ -1,6 +1,7 @@
 import { MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { registerBeforeSaveHook, requestRender } from '../core/app_bus.js';
 import { formatPomo } from '../core/audio.js';
+import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { getIdeDraft, saveIdeDraft, saveState } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -15,7 +16,6 @@ import {
 import { dateIsoKey } from '../core/time_and_streak.js';
 import {
   getDefaultActiveEchelonId,
-  getEchelonDisplayNum,
   getEchelonProgress,
   getOrderedEchelonIds,
   resolveEchelonId,
@@ -43,6 +43,12 @@ import {
 } from './cards_hub.js';
 import { viewNotesSrsHub } from './notes_srs_hub.js';
 
+/**
+ * @param {any} filters
+ * @param {any} srsGlobalStats
+ * @param {any} noteSrsStats
+ * @returns {import('../core/html.js').TrustedHtml | string}
+ */
 function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
   if (cardsHubState.completed) {
     const freshDueCheck = collectDueCardsQueue();
@@ -92,11 +98,11 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
     const curKey = freeDeckId + ':' + freeIdx;
     const isFlipped = !!cardsHubState.flipped;
     const showFreeRescue = !isFlipped && (cardsHubState.rescueCardKey === curKey || isCardRescuePrimed(curKey));
-    return `
+    return html`
       <div class="container cards-hub-container u-mw-700 u-mx-auto">
-        ${buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0)}
-        ${buildSrsDeckContextBarHTML(formatDeckTopicTitle(freeDeck.title || freeDeckId), freeCards.length, freeIdx, makeDeckPreviewGetter(freeDeckId, freeCards), 'data-hub-goto-card', filters.echelonOpts, filters.unitOpts, filters.deckOpts)}
-        ${buildCardsHubFlipStageHTML(curKey, freeIdx, freeCards.length, curCard, isFlipped, showFreeRescue)}
+        ${trustedCodeHtml(buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0))}
+        ${trustedCodeHtml(buildSrsDeckContextBarHTML(formatDeckTopicTitle(freeDeck.title || freeDeckId), freeCards.length, freeIdx, makeDeckPreviewGetter(freeDeckId, freeCards), 'data-hub-goto-card', filters.echelonOpts, filters.unitOpts, filters.deckOpts))}
+        ${trustedCodeHtml(buildCardsHubFlipStageHTML(curKey, freeIdx, freeCards.length, curCard, isFlipped, showFreeRescue))}
       </div>`;
   }
 
@@ -116,14 +122,20 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
   const curCardKey = itemDeckId + ':' + item.cardIdx;
   const showActiveRescue =
     !cardsHubState.flipped && (cardsHubState.rescueCardKey === curCardKey || isCardRescuePrimed(curCardKey));
-  return `
+  return html`
     <div class="container cards-hub-container u-mw-700 u-mx-auto">
-      ${buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0)}
-      ${buildSrsDeckContextBarHTML(formatDeckTopicTitle(dObj.title || item.deckId), qLen, duePos, cardsHubState.dueQueue || [], 'data-hub-goto-due', filters.echelonOpts, filters.unitOpts, filters.deckOpts)}
-      ${buildCardsHubFlipStageHTML(curCardKey, duePos, qLen, cObj, !!cardsHubState.flipped, showActiveRescue)}
+      ${trustedCodeHtml(buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0))}
+      ${trustedCodeHtml(buildSrsDeckContextBarHTML(formatDeckTopicTitle(dObj.title || item.deckId), qLen, duePos, cardsHubState.dueQueue || [], 'data-hub-goto-due', filters.echelonOpts, filters.unitOpts, filters.deckOpts))}
+      ${trustedCodeHtml(buildCardsHubFlipStageHTML(curCardKey, duePos, qLen, cObj, !!cardsHubState.flipped, showActiveRescue))}
     </div>`;
 }
 
+/**
+ * @param {any} filters
+ * @param {any} srsGlobalStats
+ * @param {any} noteSrsStats
+ * @param {any} flowTabsHTML
+ */
 function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowTabsHTML) {
   const allDeckIds = Object.keys(ALL_DECKS_COMBINED);
   const deck = ALL_DECKS_COMBINED[cardsHubState.deckId];
@@ -134,23 +146,25 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
   const primarySkill = (DECK_TO_SKILLS_MAP[deck.id] || [])[0] || ALL_PY_SKILLS[0];
   const cleanCurDeckTitle = formatDeckTopicTitle(deck.title || cardsHubState.deckId);
   const deckOpts = filters.filteredDecks
-    .map((fid) => {
+    .map((/** @type {string} */ fid) => {
       const d = ALL_DECKS_COMBINED[fid];
       const done = state.reviewedDecks.includes(fid);
       const cleanDeckTitle = (d.title || fid).replace(/^Ф-\d+\s*[:·•-]\s*/i, '').trim();
       const cardsCount = (d.cards || []).length;
-      return `<option value="${fid}" ${fid === cardsHubState.deckId ? 'selected' : ''}>${done ? '✓ ' : ''}${cleanDeckTitle} · ${cardsCount} ${pluralizeRu(cardsCount, 'карточка', 'карточки', 'карточек')}</option>`;
+      return `<option value="${escapeHtmlStr(fid)}" ${fid === cardsHubState.deckId ? 'selected' : ''}>${done ? '✓ ' : ''}${escapeHtmlStr(cleanDeckTitle)} · ${cardsCount} ${pluralizeRu(cardsCount, 'карточка', 'карточки', 'карточек')}</option>`;
     })
     .join('');
 
   if (!cardsHubState.completed && cardsHubState.sprintFinished && cards.length > 0) {
-    return buildSrsSprintFinishHTML(
-      cardsHubState.sprintPhase === 'zen',
-      (Number(cardsHubState.sprintNum) || 2) - 1,
-      Math.max(0, cards.length - cIdx),
-      'Осталось в колоде',
-      srsGlobalStats.dueTodayCardsCount || 0,
-      noteSrsStats.dueCount || 0
+    return trustedCodeHtml(
+      buildSrsSprintFinishHTML(
+        cardsHubState.sprintPhase === 'zen',
+        (Number(cardsHubState.sprintNum) || 2) - 1,
+        Math.max(0, cards.length - cIdx),
+        'Осталось в колоде',
+        srsGlobalStats.dueTodayCardsCount || 0,
+        noteSrsStats.dueCount || 0
+      )
     );
   }
 
@@ -162,26 +176,26 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
     const cleanNextDeckTitle = nextDeck ? (nextDeck.title || nextDeckId).replace(/^Ф-\d+\s*[:·•-]\s*/i, '').trim() : '';
     const dueBtn =
       srsGlobalStats.dueTodayCardsCount > 0
-        ? `<button type="button" class="btn btn-burgundy s-chm-16" data-hub-review-due title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsGlobalStats.dueTodayCardsCount}</b>)</button>`
+        ? `<button type="button" class="btn btn-burgundy chm-pill-bold" data-hub-review-due title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsGlobalStats.dueTodayCardsCount}</b>)</button>`
         : `<button type="button" class="btn btn-ghost u-pad-sm u-fs-78" data-hub-review-due title="Вернуться к суточной очереди повторения">⚡ Суточная очередь</button>`;
     const revPill =
       state.reviewedDecks.length > 0
         ? `<span class="cocoon-pill u-fs-78">Изучено: <b>${state.reviewedDecks.length} / ${allDeckIds.length}</b></span>`
         : `<span class="cocoon-pill u-fs-78">🌱 <b>0 изучено</b> · Старт повторения</span>`;
     return `
-      <div class="container cards-hub-container s-chm-15">
+      <div class="container cards-hub-container chm-wrap-lg">
         ${buildSrsDailyProgressBarHTML()}${flowTabsHTML}
-        <div class="cards-hub-header s-chm-14">
+        <div class="cards-hub-header chm-head-row">
           <div>
             <span class="sr-only">Интервальное повторение карточек</span>
-            <h1 class="s-chm-13">🎉 Колода изучена!</h1>
-            <div class="s-chm-12">Тема: <span class="s-chm-11">${cleanCurDeckTitle}</span></div>
+            <h1 class="chm-page-title">🎉 Колода изучена!</h1>
+            <div class="chm-sub-note">Тема: <span class="chm-amber-text">${cleanCurDeckTitle}</span></div>
           </div>
-          <div class="cards-hub-header-actions s-chm-10">
+          <div class="cards-hub-header-actions chm-tools-row">
             ${dueBtn}${revPill}
             <a href="#/docs" class="btn btn-ghost u-btn-sm-tight" data-hub-cheatsheet title="Открыть инженерный справочник">💡 Шпаргалка</a>
             ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn btn-ghost u-btn-sm-tight">💻 К практике темы</a>` : ''}
-            <a href="#/" class="btn btn-ghost s-chm-9" title="Вернуться к карте обучения">🗺️ На Путь</a>
+            <a href="#/" class="btn btn-ghost chm-link-sm" title="Вернуться к карте обучения">🗺️ На Путь</a>
           </div>
         </div>
         <div class="cards-hub-controls">
@@ -189,14 +203,14 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
             <select id="cards-echelon-filter" class="srs-deck-filter-select u-btn-auto-sm">${filters.echelonOpts}</select>
             <select id="cards-unit-select" class="srs-deck-filter-select u-btn-auto-sm">${filters.unitOpts}</select>
           </div>
-          <select id="cards-deck-select" class="srs-deck-filter-select s-chm-8">${deckOpts}</select>
+          <select id="cards-deck-select" class="srs-deck-filter-select chm-chip-btn">${deckOpts}</select>
         </div>
-        <div class="panel srs-zen-rest-screen s-chm-7">
-          <div class="s-chm-6">🏆</div>
-          <h2 class="s-chm-5">Все ${cards.length} ${pluralizeRu(cards.length, 'карточка', 'карточки', 'карточек')} колоды «${cleanCurDeckTitle}» успешно пройдены!</h2>
-          <p class="meta s-chm-4">Колода успешно добавлена в интервальное повторение. Теперь закрепите теорию практическим написанием кода в тренажёре или переходите к следующей теме.</p>
-          <div class="s-chm-3">
-            ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-chm-2">💻 Перейти к практике темы</a>` : ''}
+        <div class="panel srs-zen-rest-screen chm-empty-card">
+          <div class="chm-hero-emoji">🏆</div>
+          <h2 class="chm-title-gap">Все ${cards.length} ${pluralizeRu(cards.length, 'карточка', 'карточки', 'карточек')} колоды «${cleanCurDeckTitle}» успешно пройдены!</h2>
+          <p class="meta chm-empty-desc">Колода успешно добавлена в интервальное повторение. Теперь закрепите теорию практическим написанием кода в тренажёре или переходите к следующей теме.</p>
+          <div class="chm-actions-center">
+            ${primarySkill ? `<a href="#${primarySkill.routePrefix}/skill/${primarySkill.id}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta chm-narrow-cap">💻 Перейти к практике темы</a>` : ''}
             ${nextDeckId ? `<button class="btn btn-clay btn-lg u-radius-12" data-hub-next-deck="${nextDeckId}">Следующая колода: ${cleanNextDeckTitle}</button>` : ''}
             <button class="btn btn-ghost btn-lg u-radius-12" data-hub-restart-deck>🔄 Повторить колоду сначала</button>
           </div>
@@ -206,14 +220,15 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
 
   const showActiveRescue =
     !cardsHubState.flipped && (cardsHubState.rescueCardKey === curCardKey || isCardRescuePrimed(curCardKey));
-  return `
-    <div class="container cards-hub-container s-chm-1">
-      ${buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0)}
-      ${buildSrsDeckContextBarHTML(cleanCurDeckTitle, cards.length, cIdx, makeDeckPreviewGetter(cardsHubState.deckId, cards), 'data-hub-goto-card', filters.echelonOpts, filters.unitOpts, deckOpts)}
-      ${buildCardsHubFlipStageHTML(curCardKey, cIdx, cards.length, cur, !!cardsHubState.flipped, showActiveRescue)}
+  return html`
+    <div class="container cards-hub-container chm-wrap-md">
+      ${trustedCodeHtml(buildSrsHeaderBarHTML('cards', srsGlobalStats.dueTodayCardsCount || 0, noteSrsStats.dueCount || 0))}
+      ${trustedCodeHtml(buildSrsDeckContextBarHTML(cleanCurDeckTitle, cards.length, cIdx, makeDeckPreviewGetter(cardsHubState.deckId, cards), 'data-hub-goto-card', filters.echelonOpts, filters.unitOpts, deckOpts))}
+      ${trustedCodeHtml(buildCardsHubFlipStageHTML(curCardKey, cIdx, cards.length, cur, !!cardsHubState.flipped, showActiveRescue))}
     </div>`;
 }
 
+/** @returns {import('../core/html.js').TrustedHtml} */
 export function viewCardsHub() {
   const _curTodayKey = dateIsoKey();
   if (cardsHubState.savedDate !== _curTodayKey) {
@@ -237,7 +252,7 @@ export function viewCardsHub() {
   }
   const noteSrsStats = getNoteSpacedRepetitionStats();
   const srsGlobalStats = getSpacedRepetitionStats();
-  if (cardsHubState.hubTab === 'notes') return viewNotesSrsHub(noteSrsStats);
+  if (cardsHubState.hubTab === 'notes') return trustedCodeHtml(viewNotesSrsHub(noteSrsStats));
 
   const filters = buildCardsHubFilters();
   if (cardsHubState.dueMode !== false) cardsHubState.dueMode = true;
@@ -247,16 +262,14 @@ export function viewCardsHub() {
     noteSrsStats.dueCount || 0
   );
   if (cardsHubState.dueMode) {
-    return renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats);
+    return trustedCodeHtml(renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats));
   }
-  return renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowTabsHTML);
+  return trustedCodeHtml(renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowTabsHTML));
 }
 
 /* ================= 401-TASK CODING TRAINER HUB (#/practice) ================= */
 
-export const _initPracPos =
-  state && state.practiceHubPos && typeof state.practiceHubPos === 'object' ? state.practiceHubPos : {};
-
+/** @param {number} tid */
 export function selectPracticeTask(tid) {
   const ed = document.getElementById('prac-code-editor');
   if (ed && ed.value && practiceHubState.taskId) {
@@ -285,11 +298,6 @@ export function getActiveMockEchelonId() {
     }
   }
   return getDefaultActiveEchelonId();
-}
-
-export function getActiveMockEchelon() {
-  const echId = getActiveMockEchelonId();
-  return echId === 'all' ? 'all' : getEchelonDisplayNum(echId);
 }
 
 export function getMockCandidateTasks() {
@@ -321,7 +329,7 @@ export function syncActiveEditorDrafts() {
   const bossEd = document.getElementById('boss-code-editor');
   if (bossEd && typeof bossEd.value === 'string') {
     bossViewState.codeDraft = bossEd.value;
-    const boss = MODULE_BOSS_TASKS[bossViewState.trackKey];
+    const boss = bossViewState.trackKey ? MODULE_BOSS_TASKS[bossViewState.trackKey] : null;
     if (boss) saveIdeDraft(boss.id, bossEd.value);
   }
   const hrTaskEd = document.getElementById('hr-task-editor');
@@ -466,6 +474,12 @@ export function resetStarPitchTimer() {
   requestRender();
 }
 
+/**
+ * @param {string} s
+ * @param {string} t
+ * @param {string} a
+ * @param {string} r
+ */
 export function evaluateStarResponse(s, t, a, r) {
   const actionVerbRe =
     /(^|[\s,.!?;:«"([])(я|мной|мною|лично|самостоятельно|реализовал[аи]?|настроил[аи]?|проверил[аи]?|провел[аи]?|выявил[аи]?|локализовал[аи]?|устранил[аи]?|заменил[аи]?|написал[аи]?|добавил[аи]?|оптимизировал[аи]?|внедрил[аи]?|исправил[аи]?|проанализировал[аи]?|спроектировал[аи]?|переписал[аи]?|развернул[аи]?|замерил[аи]?|покрыл[аи]?|изолировал[аи]?|выделил[аи]?|сократил[аи]?|ускорил[аи]?|диагностировал[аи]?|автоматизировал[аи]?)(?=$|[\s,.!?;:»")\]])/i;

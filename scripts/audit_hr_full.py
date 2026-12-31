@@ -17,7 +17,7 @@ def extract_bracket_content(s, start_idx):
             if ch == '\\':
                 i += 2
                 continue
-            elif ch == in_str:
+            if ch == in_str:
                 in_str = None
         else:
             if ch in ("'", '"', '`'):
@@ -45,8 +45,7 @@ def extract_js_array(content, const_name):
     return raw, bracket_pos + len(inner) + 2
 
 def count_ids_js(raw):
-    matches = re.findall(r'\bid\s*:\s*[\'"]([^\'"]+)[\'"]', raw)
-    return matches
+    return re.findall(r'\bid\s*:\s*[\'"]([^\'"]+)[\'"]', raw)
 
 # Count all HR entities
 hr_notes_raw, _ = extract_js_array(content, 'HR_NOTES')

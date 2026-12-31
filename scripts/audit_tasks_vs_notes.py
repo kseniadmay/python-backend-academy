@@ -464,9 +464,7 @@ def main() -> int:
     cum_text_by_unit: dict[str, tuple[str, str]] = {}
     acc_parts: list[str] = []
     for uid in ordered_units:
-        for k in unit_kids[uid]:
-            if k in note_plain:
-                acc_parts.append(note_plain[k][0])
+        acc_parts.extend(note_plain[k][0] for k in unit_kids[uid] if k in note_plain)
         joined = ' '.join(acc_parts)
         cum_text_by_unit[uid] = (joined, joined.lower())
 

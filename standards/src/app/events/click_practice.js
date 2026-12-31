@@ -14,6 +14,7 @@ import { getStepDefaultScratchpadCode } from '../ui/zen_ide.js';
 import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
+/** @param {any} e */
 export function handleLabScratchpadRunClick(e) {
   const labRunBtn = e.target.closest('[data-run-lab-scratchpad]');
   if (labRunBtn) {
@@ -39,11 +40,13 @@ export function handleLabScratchpadRunClick(e) {
         .then((runner) => {
           let buf = '';
           runner.setStdout({
+            /** @param {string} s */
             batched: function (s) {
               buf += s + '\n';
             },
           });
           runner.setStderr({
+            /** @param {string} s */
             batched: function (s) {
               buf += s + '\n';
             },
@@ -92,6 +95,7 @@ export function handleLabScratchpadRunClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleLabCodeResetClick(e) {
   if (e.target.closest('[data-reset-lab-code]')) {
     const ta = document.getElementById('skill-lab-scratchpad');
@@ -173,6 +177,7 @@ export function handleLabCodeResetClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrPathNoteNavigationClick(e) {
   // Mock Interview Simulator actions
 
@@ -273,6 +278,7 @@ export function handleHrPathNoteNavigationClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrNoteCompletionAndChunkClick(e) {
   const hrNoteDoneBtn = e.target.closest('[data-hr-toggle-note-done]');
   if (hrNoteDoneBtn) {

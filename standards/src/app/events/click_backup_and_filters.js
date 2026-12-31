@@ -32,6 +32,7 @@ import { showTactileToast, showToast } from '../ui/effects.js';
 import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
+/** @param {any} e */
 export function handleTapChipAndChunkRevealClick(e) {
   const tc = e.target.closest('[data-tap-chip-val]');
   if (tc) {
@@ -122,6 +123,7 @@ export function handleTapChipAndChunkRevealClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTrackTierAndPartFilterClick(e) {
   const ttfBtn = e.target.closest('[data-track-tier-filter]');
   if (ttfBtn) {
@@ -209,6 +211,7 @@ export function handleTrackTierAndPartFilterClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleLockedNoticeAndHandoverClick(e) {
   const lockedThemeEl = e.target.closest('[data-locked-clean-title], .dash-theme-link--locked');
   if (lockedThemeEl) {
@@ -291,6 +294,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleBackupDownloadClick(e) {
   if (e.target.closest('[data-action="quick-save-backup"]')) {
     performFullProgressSave({ download: true });
@@ -386,6 +390,7 @@ export function handleBackupDownloadClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handlePreResetRestoreClick(e) {
   if (e.target.closest('[data-restore-pre-reset]')) {
     try {

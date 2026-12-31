@@ -35,21 +35,25 @@ export function renderScreeningBannerHTML() {
 
   return `
     <div class="sprint-war-room-banner u-mb-16">
-      <div class="swr-content s-tpv-14">
+      <div class="swr-content tpv-raised">
         <div class="swr-badge">
           <span class="swr-pulse-dot"></span>
           <span>${escapeHtmlStr(badgeTitle)} · ДО ИНТЕРВЬЮ: ${timeLabel}</span>
         </div>
-        <h2 class="swr-title s-tpv-13">${escapeHtmlStr(ev.title)} (${escapeHtmlStr(ev.company)})</h2>
-        <p class="swr-desc s-tpv-12">${escapeHtmlStr(bannerDesc)}</p>
+        <h2 class="swr-title tpv-hero-title">${escapeHtmlStr(ev.title)} (${escapeHtmlStr(ev.company)})</h2>
+        <p class="swr-desc tpv-soft-desc">${escapeHtmlStr(bannerDesc)}</p>
       </div>
-      <div class="swr-actions s-tpv-11">
-        <button class="btn btn-primary dominant-btn s-tpv-10" data-open-hr-sprint="true">${escapeHtmlStr(bannerCta)}</button>
+      <div class="swr-actions tpv-raised-row">
+        <button class="btn btn-primary dominant-btn tpv-cta-bold" data-open-hr-sprint="true">${escapeHtmlStr(bannerCta)}</button>
       </div>
     </div>
   `;
 }
 
+/**
+ * @param {number} index1Based
+ * @param {any} [opts]
+ */
 export function buildRouteStepIconHTML(index1Based, opts) {
   opts = opts || {};
   const numStr = String(index1Based);
@@ -62,6 +66,7 @@ export function buildRouteStepIconHTML(index1Based, opts) {
   return `<div class="pro-icon-unlocked" aria-label="${escapeHtmlStr(opts.unlockedLabel || 'Шаг')} ${numStr}">${numStr}</div>`;
 }
 
+/** @param {any[]} subitems */
 export function buildRouteSubtreeHTML(subitems) {
   if (!Array.isArray(subitems) || subitems.length < 1) return '';
   return `<div class="route-sub-tree">${subitems
@@ -98,6 +103,10 @@ export function buildRouteSubtreeHTML(subitems) {
     .join('')}</div>`;
 }
 
+/**
+ * @param {number} pct
+ * @param {string} [ariaLabel]
+ */
 export function buildSpectralProgressBarHTML(pct, ariaLabel) {
   const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
   const label = escapeHtmlStr(ariaLabel || 'Прогресс маршрута');
@@ -126,6 +135,7 @@ export function buildRouteEventLinkHTML() {
   if (evDateNum && !isNaN(evDateNum)) {
     const monthsRu = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     const dObj = new Date(evDateNum);
+    /** @param {number} n */
     const pad2 = (n) => String(n).padStart(2, '0');
     evDateText = `${dObj.getDate()} ${monthsRu[dObj.getMonth()]}, ${pad2(dObj.getHours())}:${pad2(dObj.getMinutes())}`;
     const diffMs = evDateNum - Date.now();
@@ -153,6 +163,11 @@ export function buildRouteEventLinkHTML() {
   </button>`;
 }
 
+/**
+ * @param {number} overallPct
+ * @param {string} [metaStat]
+ * @param {boolean} [isCanvasRoute]
+ */
 export function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute) {
   const ev = getActiveScheduledEvent();
   const diffMs = ev ? Number(ev.date) - Date.now() : 0;
@@ -185,9 +200,7 @@ export function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute) {
       const totalCardsNum = tiSt
         ? Number(tiSt.totalCards) || 0
         : Number(getHrOverallSprintStats ? getHrOverallSprintStats().totalCards : 0) || 0;
-      const totalTasksNum = tiSt ? Number(tiSt.totalTasks) || 0 : 0;
       const cardsWord = pluralizeRu(totalCardsNum, 'карточка', 'карточки', 'карточек');
-      const _tasksWord = pluralizeRu(totalTasksNum, 'задача', 'задачи', 'задач');
       if (!tiActive && totalCardsNum > 0) {
         const cardsAttrs = 'data-hr-path-open-cards="all"';
         cardsChipHTML = `
@@ -224,7 +237,7 @@ export function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute) {
           <button type="button" class="mock-context-company" data-toggle-inline-event-editor="true" title="Настроить целевое событие и дедлайн">
             <span>${escapeHtmlStr(companyShort)}</span>
             ${isUpcoming ? `<span class="mock-target-time">~${timeLabel}</span>` : ''}
-            <span class="hide-on-mobile s-tpv-9">✎</span>
+            <span class="hide-on-mobile tpv-dimmed">✎</span>
           </button>
           <span class="mock-context-dot" aria-hidden="true">·</span>
           <span class="mock-context-pct" title="${escapeHtmlStr(thermo.title)}">${pctDisplay}</span>
@@ -257,12 +270,12 @@ export function buildMockEventEditorHTML() {
   if (!mockInterviewState.showEventEditor) return '';
   const ev = getActiveScheduledEvent();
   return `
-    <div class="mock-glass-box s-tpv-8">
+    <div class="mock-glass-box tpv-fade-block">
       <div class="u-row-between u-mb-12">
-        <span class="s-tpv-7">Целевое событие и дедлайн</span>
-        <button type="button" class="btn btn-ghost s-tpv-6" data-toggle-inline-event-editor="true">✕ Свернуть</button>
+        <span class="tpv-group-label">Целевое событие и дедлайн</span>
+        <button type="button" class="btn btn-ghost tpv-tag-xs" data-toggle-inline-event-editor="true">✕ Свернуть</button>
       </div>
-      <div class="s-tpv-5">
+      <div class="tpv-cards-grid">
         <div>
           <label class="u-field-label">Компания:</label>
           <input type="text" id="hr-inline-company" value="${escapeHtmlStr(ev ? ev.company : 'Целевая компания')}" class="code-editor u-field-input">
@@ -284,16 +297,16 @@ export function buildMockEventEditorHTML() {
         </div>
       </div>
       <div class="u-row-between u-wrap u-gap-10">
-        <div class="s-tpv-4">
+        <div class="tpv-chips-row">
           <span class="u-fs-74 u-muted">Пресет:</span>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="24">+24ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="48">+48ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="72">+72ч</button>
           <button type="button" class="btn btn-ghost u-btn-pill-sm" data-hr-preset-hours="168">+7 дней</button>
         </div>
-        <div class="s-tpv-3">
-          <button type="button" class="btn btn-ghost s-tpv-2" data-toggle-inline-event-editor="true">Отмена</button>
-          <button type="button" class="btn btn-primary dominant-btn s-tpv-1" data-save-inline-event="true">Сохранить</button>
+        <div class="tpv-gap-row">
+          <button type="button" class="btn btn-ghost tpv-cta-sm" data-toggle-inline-event-editor="true">Отмена</button>
+          <button type="button" class="btn btn-primary dominant-btn tpv-cta-wide" data-save-inline-event="true">Сохранить</button>
         </div>
       </div>
     </div>
@@ -304,6 +317,11 @@ export function renderScreeningModeSwitcherHTML() {
   return '';
 }
 
+/**
+ * @param {number} notesCount
+ * @param {number} cardsCount
+ * @param {number} tasksCount
+ */
 export function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount) {
   const parts = [];
   const nCnt = Number(notesCount) || 0;
@@ -324,6 +342,7 @@ export function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount) {
   return parts.join(' · ');
 }
 
+/** @param {any[]} chapters */
 export function buildRouteChaptersHTML(chapters) {
   const list = Array.isArray(chapters) ? chapters : [];
   return list
@@ -341,7 +360,7 @@ export function buildRouteChaptersHTML(chapters) {
 
       const rows = Array.isArray(ch.rows) ? ch.rows : [];
       const rowsHTML = rows
-        .map((row, rIdx) => {
+        .map((/** @type {any} */ row, /** @type {number} */ rIdx) => {
           const rowCls = row.isDone
             ? 'pro-lesson-row--completed'
             : row.isActive
@@ -410,6 +429,7 @@ export function buildRouteChaptersHTML(chapters) {
     .join('');
 }
 
+/** @param {any} cfg */
 export function buildMockProPathHTML(cfg) {
   const chaptersHTML = buildRouteChaptersHTML(cfg && cfg.chapters);
   const footer = cfg && cfg.footer ? cfg.footer : null;
@@ -438,6 +458,7 @@ export function buildMockProPathHTML(cfg) {
   `;
 }
 
+/** @param {any} st */
 export function splitTechStageHeading(st) {
   const rawTitle = String((st && st.title) || '').trim();
   const explicitSub = st && st.subtitle ? String(st.subtitle).trim() : '';
@@ -462,6 +483,15 @@ export function splitTechStageHeading(st) {
   return { mainTitle: cleanTitle, subTitle: explicitSub };
 }
 
+/**
+ * @param {any} st
+ * @param {number} idx
+ * @param {number} activeStageIdx
+ * @param {any} ti
+ * @param {Record<string, any>} knownMap
+ * @param {Record<string, any>} readNotesMap
+ * @param {Record<string, any>} completedMap
+ */
 function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNotesMap, completedMap) {
   const stCards = getTechStageCards(st.id);
   const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
@@ -469,7 +499,7 @@ function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNo
   const steps = getTechLessonSteps(st);
   const stageTasks = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
   const ideTotal = stageTasks.length;
-  const ideDone = stageTasks.filter((tid) => isTechIdeTaskSolved(tid)).length;
+  const ideDone = stageTasks.filter((/** @type {any} */ tid) => isTechIdeTaskSolved(tid)).length;
   const isDone =
     !!completedMap[st.id] ||
     (isNoteDone && stCards.length > 0 && stCardsDone === stCards.length && (ideTotal === 0 || ideDone === ideTotal));
@@ -623,7 +653,7 @@ export function renderTechInterviewPathHTML() {
     const stCards = getTechStageCards(st.id);
     const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
     const stTasks = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
-    const stTasksDone = stTasks.length === 0 || stTasks.every((tid) => isTechIdeTaskSolved(tid));
+    const stTasksDone = stTasks.length === 0 || stTasks.every((/** @type {any} */ tid) => isTechIdeTaskSolved(tid));
     const isStageDone =
       !!completedMap[st.id] ||
       (!!readNotesMap[st.id] && stCards.length > 0 && stCardsDone === stCards.length && stTasksDone);

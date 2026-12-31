@@ -175,22 +175,23 @@ export const MASTERY_TRACKS = {
   },
 };
 
+/** @type {any[]} */
 export const ALL_HR_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_PY_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_WEB_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_BACKEND_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_ALGO_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_DB_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_ARCH_SKILLS = [];
-
+/** @type {any[]} */
 export const ALL_INFRA_SKILLS = [];
-
+/** @type {Record<string, any>} */
 export const PY_SKILLS_BY_ID = {};
 
 export const ALL_NOTES_COMBINED = Object.assign(
@@ -229,6 +230,7 @@ export const ALL_UNIT_TESTS_COMBINED = Object.assign(
   INFRA_MASTERY.unitTests
 );
 
+/** @type {any[]} */
 export const ALL_UNITS_COMBINED = [].concat(
   HR_MASTERY.units,
   PY_MASTERY.units,
@@ -240,6 +242,7 @@ export const ALL_UNITS_COMBINED = [].concat(
   INFRA_MASTERY.units
 );
 
+/** @param {string | number | null | undefined} idOrSid */
 export function resolveSkillOrUnit(idOrSid) {
   if (!idOrSid) return null;
   const raw = String(idOrSid).trim();
@@ -250,7 +253,7 @@ export function resolveSkillOrUnit(idOrSid) {
     ? ALL_UNITS_COMBINED.find((x) => x.id === clean || x.id === raw || x.id === clean.replace(/^u-?/i, ''))
     : null;
   if (u && u.skills && u.skills.length > 0) {
-    const activeSk = u.skills.find((s) => getSkillMP(s.id) < 80) || u.skills[0];
+    const activeSk = u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills[0];
     return activeSk || u.skills[0];
   }
   if (/^\d+$/.test(clean)) {
@@ -258,17 +261,19 @@ export function resolveSkillOrUnit(idOrSid) {
       ? ALL_UNITS_COMBINED.find((x) => x.id === clean + '.1' || x.id === clean)
       : null;
     if (uByNum && uByNum.skills && uByNum.skills.length > 0) {
-      return uByNum.skills.find((s) => getSkillMP(s.id) < 80) || uByNum.skills[0];
+      return uByNum.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || uByNum.skills[0];
     }
   }
   return null;
 }
 
+/** @param {string} sid */
 export function getTrackForSkill(sid) {
   const s = resolveSkillOrUnit(sid) || PY_SKILLS_BY_ID[sid];
   return (s && MASTERY_TRACKS[s.trackKey]) || MASTERY_TRACKS.python;
 }
 
+/** @param {string} unitId @param {string} [fallbackTrackKey] */
 export function getTrackForUnit(unitId, fallbackTrackKey) {
   if (fallbackTrackKey && MASTERY_TRACKS[fallbackTrackKey]) return MASTERY_TRACKS[fallbackTrackKey];
 
@@ -292,6 +297,7 @@ export function getTrackForUnit(unitId, fallbackTrackKey) {
   return (u && MASTERY_TRACKS[u.trackKey]) || MASTERY_TRACKS.python;
 }
 
+/** @param {number | string} mp */
 export function getMpBadgeTier(mp) {
   const v = Number(mp) || 0;
   if (v >= 100) return 100;
@@ -300,6 +306,7 @@ export function getMpBadgeTier(mp) {
   return 0;
 }
 
+/** @param {string} sid */
 export function getSkillCompletionBreakdown(sid) {
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
   if (rpc && Object.prototype.hasOwnProperty.call(rpc.skills, sid)) {
@@ -348,11 +355,11 @@ export function getSkillCompletionBreakdown(sid) {
     if (bdStore) bdStore.map[sid] = emptyRes;
     return emptyRes;
   }
-  const kIds = Array.isArray(s.kIds) ? s.kIds.filter((k) => typeof k === 'string' && k) : [];
+  const kIds = Array.isArray(s.kIds) ? s.kIds.filter((/** @type {any} */ k) => typeof k === 'string' && k) : [];
   const fIds = getCleanSkillFids(s);
   const tIds = getCleanSkillTids(s);
 
-  const doneNotes = kIds.filter((k) => state.readNotes.includes(k)).length;
+  const doneNotes = kIds.filter((/** @type {string} */ k) => state.readNotes.includes(k)).length;
   const doneDecks = fIds.filter((f) => (isDeckCompleted ? isDeckCompleted(f) : state.reviewedDecks.includes(f))).length;
   const doneTasks = tIds.filter((tid) => solvedMap[tid] === 'solved' || solvedMap[String(tid)] === 'solved').length;
 
@@ -402,6 +409,7 @@ export function getSkillCompletionBreakdown(sid) {
   return res;
 }
 
+/** @param {Record<string, any> | null | undefined} u */
 export function getUnitCompletionSummary(u) {
   if (!u || !Array.isArray(u.skills) || u.skills.length === 0) {
     return {
@@ -437,13 +445,15 @@ export function getUnitCompletionSummary(u) {
   }
   ensureExtendedState();
   const isUnitTestPassed = (state.passedUnitTests || []).includes(u.id);
-  const breakdowns = u.skills.map((s) => getSkillCompletionBreakdown(s.id));
+  const breakdowns = u.skills.map((/** @type {any} */ s) => getSkillCompletionBreakdown(s.id));
   const totalSkills = breakdowns.length;
-  const materialsDoneSkills = breakdowns.filter((b) => b.allMaterialsDone).length;
-  const doneSkills = breakdowns.filter((b) => b.fullyCompleted).length;
+  const materialsDoneSkills = breakdowns.filter((/** @type {any} */ b) => b.allMaterialsDone).length;
+  const doneSkills = breakdowns.filter((/** @type {any} */ b) => b.fullyCompleted).length;
   const allMaterialsDone = totalSkills > 0 && materialsDoneSkills === totalSkills;
   const fullyCompleted = allMaterialsDone && isUnitTestPassed;
-  const rawAvg = Math.round(breakdowns.reduce((acc, b) => acc + b.mp, 0) / totalSkills);
+  const rawAvg = Math.round(
+    breakdowns.reduce((/** @type {number} */ acc, /** @type {any} */ b) => acc + b.mp, 0) / totalSkills
+  );
   const unitPct = fullyCompleted ? 100 : Math.min(99, rawAvg);
 
   let remainingNotes = 0;
@@ -452,9 +462,9 @@ export function getUnitCompletionSummary(u) {
   const seenK = new Set();
   const seenF = new Set();
   const seenT = new Set();
-  u.skills.forEach((s) => {
+  u.skills.forEach((/** @type {any} */ s) => {
     {
-      (s.kIds || []).forEach((k) => {
+      (s.kIds || []).forEach((/** @type {any} */ k) => {
         if (typeof k === 'string' && !seenK.has(k)) {
           seenK.add(k);
           if (!state.readNotes.includes(k)) remainingNotes++;
@@ -497,38 +507,36 @@ export function getUnitCompletionSummary(u) {
   return res;
 }
 
+/** @param {string} sid */
 export function getSkillMP(sid) {
   const computed = getSkillCompletionBreakdown(sid).mp;
   const stored = state && state.skillMastery ? Number(state.skillMastery[sid]) || 0 : 0;
   return Math.max(computed, stored);
 }
 
+/** @param {string} sid @param {number} newMp */
 export function setSkillMP(sid, newMp) {
   ensureExtendedState();
-
   const cur = getSkillMP(sid);
-
   if (newMp > cur || (newMp >= cur && (state.skillMastery[sid] || 0) < newMp)) {
     state.skillMastery[sid] = newMp;
-
     saveState(state);
-
     if (newMp > cur) playSound('mastery');
   }
 }
 
+/** @param {string} trackKey */
 export function totalTrackMP(trackKey) {
   const tr = MASTERY_TRACKS[trackKey] || MASTERY_TRACKS.python;
-
   return tr.skills.reduce((acc, s) => acc + getSkillMP(s.id), 0);
 }
-
+/** @param {string} trackKey */
 export function maxTrackMP(trackKey) {
   const tr = MASTERY_TRACKS[trackKey] || MASTERY_TRACKS.python;
-
   return tr.skills.length * 100;
 }
 
+/** @param {Record<string, any> | null | undefined} sk */
 export function skillHasIdeTasks(sk) {
   if (!sk) return true;
   const tList = Array.isArray(sk.taskIds) ? sk.taskIds : [];
@@ -617,13 +625,11 @@ export function maxInfraMP() {
 
 // 2100 MP
 
+/** @param {number} mp */
 export function mpLabel(mp) {
   if (mp >= 100) return '👑 Мастерство (100%)';
-
   if (mp >= 80) return 'Материалы пройдены (' + mp + '%)';
-
   if (mp > 0) return 'В процессе (' + mp + '%)';
-
   return 'Не начато (0%)';
 }
 
@@ -633,13 +639,15 @@ export function registerExtraLessonsData() {
   Object.assign(LESSONS, EXTRA_LESSONS);
 }
 
+/** @param {Record<string, any> | null | undefined} sk */
 export function getCleanSkillTids(sk) {
   if (!sk) return [];
   if (!skillHasIdeTasks(sk)) return [];
   const raw = Array.isArray(sk.taskIds) && sk.taskIds.length ? sk.taskIds : [];
   const seen = new Set();
+  /** @type {Array<number | string>} */
   const out = [];
-  raw.forEach((tid) => {
+  raw.forEach((/** @type {any} */ tid) => {
     if ((typeof tid === 'number' || typeof tid === 'string') && tid !== '' && !seen.has(String(tid))) {
       seen.add(String(tid));
       out.push(tid);
@@ -648,6 +656,7 @@ export function getCleanSkillTids(sk) {
   return out;
 }
 
+/** @param {string | null | undefined} fid */
 export function isDeckCompleted(fid) {
   if (!fid || typeof fid !== 'string') return false;
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
@@ -668,7 +677,16 @@ export function isDeckCompleted(fid) {
       let allRated = true;
       for (let idx = 0; idx < totalCards; idx++) {
         const ck = fid + ':' + idx;
-        if (!(Number(state?.cardRatings?.[ck]) > 0 || Boolean(state?.cardSrs?.[ck]))) {
+        const ce = state?.cardSrs?.[ck];
+        const hasRealReview =
+          Number(state?.cardRatings?.[ck]) > 0 ||
+          Boolean(
+            ce &&
+              ((ce.lastReview !== null && ce.lastReview !== undefined) ||
+                Number(ce.reps) > 0 ||
+                Number(ce.lastGrade) > 0)
+          );
+        if (!hasRealReview) {
           allRated = false;
           break;
         }

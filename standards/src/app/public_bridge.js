@@ -25,7 +25,12 @@ import {
   boostNoteCardsIntoSrsQueue,
   selectBestNoteStepForCard,
 } from './domain/note_resolvers.js';
-import { applyNoteReview, buildNoteRemediationContext, findOwnerNoteForDeckId } from './domain/note_srs.js';
+import {
+  applyNoteReview,
+  buildNoteRemediationContext,
+  findOwnerNoteForDeckId,
+  migrateReadNotesToNoteSrs,
+} from './domain/note_srs.js';
 import {
   healNoteSrsFromTaskSuccess,
   resolveSrsNoteSessionContext,
@@ -54,6 +59,7 @@ import {
   ALL_UNITS_COMBINED,
   getTrackForUnit,
   PY_SKILLS_BY_ID,
+  resolveSkillOrUnit,
   skillHasIdeTasks,
 } from './domain/tracks.js';
 import {
@@ -74,6 +80,7 @@ import {
   splitStepHtmlIntoChunks,
 } from './ui/chunking.js';
 import { highlightPythonTokens, highlightSyntax } from './ui/code_format.js';
+import { getDominantHeroCardData } from './ui/navigation.js';
 import {
   checkHorizonBeacon,
   closeSilkSheet,
@@ -91,7 +98,7 @@ import { viewNotesSrsHub } from './views/notes_srs_hub.js';
 import { render } from './views/router.js';
 export function installPublicBridge() {
   if (!globalThis.window) return;
-  Object.assign(window, {
+  const api = {
     SRS_QUEUE_RESET_EPOCH_TS,
     ECHELONS_BY_ID,
     ALL_UNITS_COMBINED,
@@ -111,6 +118,8 @@ export function installPublicBridge() {
     getOrderedEchelonIds,
     getOrderedEchelons,
     getTrackForUnit,
+    resolveSkillOrUnit,
+    getDominantHeroCardData,
     getEchelonDisplayNum,
     resolveEchelonId,
     collectDueCardsQueue,
@@ -118,6 +127,7 @@ export function installPublicBridge() {
     getEffectiveSrsQueueResetAt,
     resetSrsQueueKeepHistory,
     applyNoteReview,
+    migrateReadNotesToNoteSrs,
     buildNoteRemediationContext,
     findOwnerNoteForDeckId,
     boostNoteCardsIntoSrsQueue,
@@ -164,16 +174,18 @@ export function installPublicBridge() {
     closeSilkSheet,
     handleSilkActionClick,
     checkHorizonBeacon,
-  });
+  };
 
-  Object.defineProperties(window, {
+  Object.defineProperties(api, {
     state: {
       configurable: true,
+      enumerable: true,
       get: () => state,
       set: (v) => set_state(v),
     },
     __desktopSidebarNeedsSync: {
       configurable: true,
+      enumerable: true,
       get: () => runtimeCache.desktopSidebarNeedsSync,
       set: (v) => {
         runtimeCache.desktopSidebarNeedsSync = v;
@@ -181,6 +193,7 @@ export function installPublicBridge() {
     },
     __dueCardsQueueMemo: {
       configurable: true,
+      enumerable: true,
       get: () => runtimeCache.dueCardsQueueMemo,
       set: (v) => {
         runtimeCache.dueCardsQueueMemo = v;
@@ -188,6 +201,7 @@ export function installPublicBridge() {
     },
     __srsStatsMemo: {
       configurable: true,
+      enumerable: true,
       get: () => runtimeCache.srsStatsMemo,
       set: (v) => {
         runtimeCache.srsStatsMemo = v;
@@ -195,10 +209,28 @@ export function installPublicBridge() {
     },
     __cardOwnerNoteCache: {
       configurable: true,
+      enumerable: true,
       get: () => runtimeCache.cardOwnerNoteCache,
       set: (v) => {
         runtimeCache.cardOwnerNoteCache = v;
       },
+    },
+  });
+
+  Object.assign(window, {
+    __ACADEMY_API__: api,
+    cardsHubState,
+    getDominantHeroCardData,
+    render,
+    renderApp: render,
+    resolveSkillOrUnit,
+  });
+
+  Object.defineProperties(window, {
+    state: {
+      configurable: true,
+      get: () => state,
+      set: (v) => set_state(v),
     },
   });
 }

@@ -10,35 +10,58 @@ const g = globalThis;
 const rawMeta = g.__CURRICULUM_META__ || {};
 const rawChunks = g.__LAZY_CHUNKS_DATA__ || {};
 
+/** @type {any[]} */
 export const STAGES = Array.isArray(rawMeta.STAGES) ? rawMeta.STAGES : [];
+/** @type {any[]} */
 export const NODES = Array.isArray(rawMeta.NODES) ? rawMeta.NODES : [];
+/** @type {Record<string, any>} */
 export const NODES_BY_ID = Object.fromEntries(NODES.map((n) => [n.id, n]));
+/** @type {Record<string, any>} */
 export const LESSON_ORDER = rawMeta.LESSON_ORDER && typeof rawMeta.LESSON_ORDER === 'object' ? rawMeta.LESSON_ORDER : {};
 
 export const TECH_INTERVIEW_STORE_KEY = 'py_academy_tech_interview_v1';
+/** @type {any[]} */
 export const TECH_INTERVIEW_STAGES = [];
+/** @type {any[]} */
 export const TECH_INTERVIEW_CARDS = [];
+/** @type {Record<string, any>} */
 export const TECH_STAGE_TASK_IDS = {};
+/** @type {Record<string, any>} */
 export const TECH_STAGE_TASK_TITLES = {};
+/** @type {Record<string, any>} */
 export const TECH_STAGE_TASK_TOPICS = {};
+/** @type {Record<string, any>} */
 export const TECH_STAGE_LESSON_PLAN = {};
 
+/** @type {any[]} */
 export const HR_NOTES = [];
+/** @type {any[]} */
 export const HR_PRACTICE_TASKS = [];
+/** @type {any[]} */
 export const HR_GENERAL_QUESTIONS = [];
 export let HR_PITCH_TEMPLATE = '';
 export let HR_PITCH_TEMPLATE_MALE = '';
+/** @type {any[]} */
 export const HR_KEYWORD_CARDS = [];
+/** @type {any[]} */
 export const HR_UNCOMFORTABLE_QUESTIONS = [];
+/** @type {any[]} */
 export const HR_QUESTIONS_TO_COMPANY = [];
+/** @type {any[]} */
 export const HR_SCREENING_PATH = [];
 
+/** @type {Record<string, any>} */
 export const MODULE_BOSS_TASKS = {};
+/** @type {any[]} */
 export const STAR_SCENARIOS = [];
+/** @type {any[]} */
 export const MOCK_CURATED_TASK_IDS = [];
 
+/** @type {any[]} */
 export const CORE_QUESTIONS = [];
+/** @type {any[]} */
 export const ADVANCED_QUESTIONS = [];
+/** @type {Record<string, any>} */
 export const LESSONS = {};
 
 export let BRYTHON_PRELUDE = '';
@@ -52,20 +75,33 @@ const _hydratedChunks = Object.create(null);
 /** @type {Record<string, Array<() => void>>} */
 const _chunkHooks = Object.create(null);
 
+/**
+ * @param {any[]} target
+ * @param {any} nextItems
+ */
 function replaceArrayInPlace(target, nextItems) {
   if (!Array.isArray(target) || !Array.isArray(nextItems)) return;
   target.splice(0, target.length, ...nextItems);
 }
 
+/**
+ * @param {Record<string, any>} target
+ * @param {any} nextObj
+ */
 function assignObjectInPlace(target, nextObj) {
   if (!target || typeof target !== 'object' || !nextObj || typeof nextObj !== 'object') return;
   Object.assign(target, nextObj);
 }
 
+/** @param {string} chunkId */
 export function isLazyChunkHydrated(chunkId) {
   return Boolean(_hydratedChunks[chunkId]);
 }
 
+/**
+ * @param {string} chunkId
+ * @param {() => void} fn
+ */
 export function registerLazyChunkHook(chunkId, fn) {
   if (!chunkId || !fn) return;
   if (!_chunkHooks[chunkId]) _chunkHooks[chunkId] = [];
@@ -73,6 +109,10 @@ export function registerLazyChunkHook(chunkId, fn) {
   if (_hydratedChunks[chunkId]) fn();
 }
 
+/**
+ * @param {string} chunkId
+ * @param {Record<string, any>} payload
+ */
 export function hydrateLazyChunk(chunkId, payload) {
   if (!chunkId || !payload || typeof payload !== 'object') return false;
   if (chunkId === 'tech_interview') {
@@ -118,6 +158,10 @@ export function hydrateLazyChunk(chunkId, payload) {
   return true;
 }
 
+/**
+ * @param {string} uJsonLit
+ * @param {string} tJsonLit
+ */
 export function buildIdeVerificationScript(uJsonLit, tJsonLit) {
   if (!_ideVerifierTemplate) return '';
   return _ideVerifierTemplate.replace(_ideUMarker, () => uJsonLit).replace(_ideTMarker, () => tJsonLit);

@@ -23,6 +23,39 @@ export function getEffectiveSrsQueueResetAt() {
   return Math.max(stTs, SRS_QUEUE_RESET_EPOCH_TS);
 }
 
+/** @type {{ rev: number, ref: any, map: Map<string, number> }} */
+let _deckMaxReviewedCache = { rev: -1, ref: null, map: new Map() };
+
+/**
+ * Однопроходный O(1)-индекс максимального reviewedAt по deckId для cardSrs.
+ * Инвалидируется при смене stateRevision или ссылки на объект cardSrs.
+ * @param {string} deckId
+ * @param {Record<string, any> | null | undefined} srsMap
+ * @returns {number}
+ */
+export function getDeckMaxReviewedAt(deckId, srsMap) {
+  if (!deckId || !srsMap || typeof srsMap !== 'object') return 0;
+  const rev = runtimeCache.stateRevision || 0;
+  if (_deckMaxReviewedCache.ref !== srsMap || _deckMaxReviewedCache.rev !== rev) {
+    /** @type {Map<string, number>} */
+    const next = new Map();
+    const keys = Object.keys(srsMap);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const sep = k.indexOf(':');
+      if (sep <= 0) continue;
+      const did = k.slice(0, sep);
+      const entry = srsMap[k];
+      const ts = Number(entry && entry.reviewedAt) || 0;
+      const prev = next.get(did) || 0;
+      if (ts > prev) next.set(did, ts);
+    }
+    _deckMaxReviewedCache = { rev, ref: srsMap, map: next };
+  }
+  return _deckMaxReviewedCache.map.get(String(deckId)) || 0;
+}
+
+/** @param {string} deckId @param {string} [cardKey] */
 export function isDeckAllowedInSrsQueue(deckId, cardKey) {
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
   if (!p) return true;
@@ -42,12 +75,7 @@ export function isDeckAllowedInSrsQueue(deckId, cardKey) {
       const entry = state.cardSrs[cardKey];
       return Boolean(entry && Number(entry.reviewedAt) >= cutoffTs);
     }
-    const prefix = String(deckId || '') + ':';
-    return Object.keys(state.cardSrs).some((k) => {
-      if (!k.startsWith(prefix)) return false;
-      const entry = state.cardSrs[k];
-      return Boolean(entry && Number(entry.reviewedAt) >= cutoffTs);
-    });
+    return getDeckMaxReviewedAt(deckId, state.cardSrs) >= cutoffTs;
   }
   return false;
 }
@@ -187,7 +215,9 @@ export function syncStage1LessonsToSrs() {
   }
 }
 
+/** @param {string | null | undefined} noteId */
 export function isNoteAllowedInSrsQueue(noteId) {
+  if (!noteId) return false;
   const _errEntry = state.noteSrs ? state.noteSrs[noteId] : null;
   const _resetAt = getEffectiveSrsQueueResetAt();
   if (_resetAt > 0) {
@@ -216,12 +246,13 @@ export function isNoteAllowedInSrsQueue(noteId) {
       tier = 1;
     } else {
       const skills = new Map();
+      /** @param {import('../types.d.ts').SkillObj | null | undefined} sk */
       const addSkill = (sk) => {
         if (sk && Array.isArray(sk.kIds) && sk.kIds.includes(noteId) && sk.id) skills.set(sk.id, sk);
       };
       if (PY_SKILLS_BY_ID) {
         Object.keys(PY_SKILLS_BY_ID).forEach((id) => {
-          addSkill(PY_SKILLS_BY_ID[id]);
+          addSkill(/** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[id]);
         });
       }
       if (Array.isArray(ALL_UNITS_COMBINED)) {

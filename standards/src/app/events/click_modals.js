@@ -5,7 +5,7 @@ import { ADVANCED_QUESTIONS, CORE_QUESTIONS, registerLazyChunkHook } from '../..
 import { runtimeCache } from '../core/runtime_cache.js';
 import { closeFinaleModal, handleFinaleClusterClick, openFinaleLockedModal } from '../ui/effects.js';
 import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation_chrome.js';
-import { closeEchelonTriumphModal, toggleDashAccordion } from '../views/dashboard.js';
+import { closeEchelonTriumphModal } from '../views/dashboard.js';
 import { closeSettingsModal, openQuickSearchModal, openStreakModal } from '../views/lazy_modals.js';
 import { previewMatrixHeatTile, selectKhanTrack, setMatrixFilter } from '../views/matrix_helpers.js';
 export function appendExtendedDiagnosticQuestions() {
@@ -102,20 +102,6 @@ export function bindDashboardAccordionAndModals() {
   document.addEventListener('click', (e) => {
     const tgt = e.target;
     if (!tgt || !tgt.closest) return;
-    const collapseBtn = tgt.closest('[data-collapse-dash-accordion]');
-    if (collapseBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleDashAccordion(false, collapseBtn);
-      return;
-    }
-    const summary = tgt.closest('.dash-accordion-summary');
-    if (summary) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleDashAccordion(null, summary);
-      return;
-    }
     if (tgt.closest('[data-open-mobile-drawer]')) {
       openMobileDrawer();
       return;
@@ -133,6 +119,7 @@ export function bindDashboardAccordionAndModals() {
 }
 
 export function bindModalBackdropCloseHandlers() {
+  /** @type {Record<string, () => void>} */
   const backdropCloseHandlers = {
     closeSettingsModal,
     closeFinaleModal,
@@ -149,17 +136,17 @@ export function bindModalBackdropCloseHandlers() {
     }
     const tr = raw.closest('[data-ui-track]');
     if (tr) {
-      selectKhanTrack(tr.getAttribute('data-ui-track'));
+      selectKhanTrack(tr.getAttribute('data-ui-track') || '');
       return;
     }
     const mf = raw.closest('[data-ui-mx-filter]');
     if (mf) {
-      setMatrixFilter(mf.getAttribute('data-ui-mx-filter'));
+      setMatrixFilter(mf.getAttribute('data-ui-mx-filter') || 'all');
       return;
     }
     const fc = raw.closest('[data-ui-finale-cluster]');
     if (fc) {
-      handleFinaleClusterClick(Number(fc.getAttribute('data-ui-finale-cluster')));
+      handleFinaleClusterClick(Boolean(Number(fc.getAttribute('data-ui-finale-cluster'))));
       return;
     }
     const fl = raw.closest('[data-ui-finale-locked]');
@@ -169,6 +156,7 @@ export function bindModalBackdropCloseHandlers() {
     }
   });
 
+  /** @param {Event} e */
   const handleHeatPreview = (e) => {
     const t = e.target?.closest ? e.target.closest('[data-ui-heat-title]') : null;
     if (!t) return;

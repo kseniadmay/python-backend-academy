@@ -119,6 +119,26 @@ export function trustedIconHtml(raw) {
   return trustedHtml(raw);
 }
 
+const _URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'poster']);
+const _SAFE_URL_RE = /^(?:https?:|mailto:|tel:|#|\/(?!\/)|\.{1,2}\/)/i;
+const _FORBIDDEN_ATTRS = new Set(['style', 'srcdoc', 'formaction']);
+
+/**
+ * Проверяет безопасность имени и значения HTML-атрибута.
+ * @param {string} name
+ * @param {string | undefined} rawValue
+ * @returns {boolean}
+ */
+function isSafeHtmlAttr(name, rawValue) {
+  const lower = name.toLowerCase();
+  if (lower.startsWith('on') || _FORBIDDEN_ATTRS.has(lower)) return false;
+  if (rawValue !== undefined && _URL_ATTRS.has(lower)) {
+    const trimmed = String(rawValue).trim();
+    if (trimmed && !_SAFE_URL_RE.test(trimmed)) return false;
+  }
+  return true;
+}
+
 /**
  * Безопасная сериализация валидного HTML-атрибута (имя по белому списку, значение экранируется).
  * @param {string} name
@@ -128,6 +148,7 @@ export function trustedIconHtml(raw) {
 export function safeAttr(name, value) {
   if (!name || !/^[a-zA-Z0-9_:-]+$/.test(name)) return trustedHtml('');
   if (value === undefined || value === null || value === false) return trustedHtml('');
+  if (!isSafeHtmlAttr(name, value === true ? undefined : String(value))) return trustedHtml('');
   if (value === true) return trustedHtml(` ${name}`);
   return trustedHtml(` ${name}="${escapeHtmlStr(value)}"`);
 }
@@ -144,8 +165,8 @@ export function safeAttrList(attrStr) {
   const rx = /([a-zA-Z0-9_:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   for (let m = rx.exec(s); m !== null; m = rx.exec(s)) {
     const name = m[1];
-    if (name.toLowerCase().startsWith('on')) continue;
     const val = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4];
+    if (!isSafeHtmlAttr(name, val)) continue;
     parts.push(val === undefined ? ` ${name}` : ` ${name}="${escapeHtmlStr(val)}"`);
   }
   return trustedHtml(parts.join(''));

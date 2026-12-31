@@ -2,8 +2,10 @@ import { trustedIconHtml } from './html.js';
 
 /* ================= ICONS ================= */
 
+/** @param {string} raw */
 const _svg = (raw) => trustedIconHtml(raw);
 
+/** @type {Record<string, import('./html.js').TrustedHtml>} */
 export const ICONS = {
   home: _svg('<svg class="icon" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6 10v9h5v-5h2v5h5v-9"/></svg>'),
   map: _svg(
@@ -22,7 +24,7 @@ export const ICONS = {
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
   ),
   checkSm: _svg(
-    '<svg class="fc-pill-icon s-cst-2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    '<svg class="fc-pill-icon icon-inline-shrink" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
   ),
   dot: _svg('<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/></svg>'),
   chevronLeft: _svg('<svg class="icon" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>'),
@@ -40,7 +42,7 @@ export const ICONS = {
   settings: _svg(
     '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
   ),
-  bullet: _svg('<svg class="icon s-cst-1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'),
+  bullet: _svg('<svg class="icon icon-dot-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'),
 };
 
 /* ================= DATA: skill tree ================= */
@@ -157,7 +159,7 @@ export const WIN_NAME_PREFIX = '__ACADEMY_SYNC_V1__:';
 
 /** @type {string} */
 export const PROGRESS_SYNC_ENDPOINT =
-  typeof window.ACADEMY_SYNC_ENDPOINT === 'string' && window.ACADEMY_SYNC_ENDPOINT
+  typeof window !== 'undefined' && typeof window.ACADEMY_SYNC_ENDPOINT === 'string' && window.ACADEMY_SYNC_ENDPOINT
     ? window.ACADEMY_SYNC_ENDPOINT
     : '/api/v1/sync';
 

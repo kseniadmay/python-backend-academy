@@ -18,6 +18,7 @@ import {
 import { ALL_PY_SKILLS, PY_SKILLS_BY_ID, resolveSkillOrUnit, skillHasIdeTasks } from './tracks.js';
 import { awardXp } from './tracks_gamification.js';
 
+/** @param {Record<string, any>} l */
 export function lessonStageSequence(l) {
   const seq = ['practice', 'task'];
   if (l.practice2) seq.push('practice2');
@@ -26,9 +27,10 @@ export function lessonStageSequence(l) {
   return seq;
 }
 
+/** @param {string} id */
 function initBaseLessonState(id) {
   if (!lessonState || lessonState.lessonId !== id) {
-    const l = LESSONS[id];
+    const l = /** @type {Record<string, any>} */ (LESSONS)[id];
     const nextState = set_lessonState({
       lessonId: id,
       stage: 'theory',
@@ -70,17 +72,19 @@ function initBaseLessonState(id) {
   }
 }
 
+/** @param {string} id */
 export function markLessonComplete(id) {
   if (state.completedLessons.indexOf(id) === -1) state.completedLessons.push(id);
   saveState(state);
 }
 
+/** @param {string} stage */
 function evaluateCommandStage(stage) {
   if (!lessonState) return;
   const ta = document.getElementById('lesson-code');
   const raw = ta && typeof ta.value === 'string' ? ta.value : '';
   lessonState[stage + 'Code'] = raw;
-  const block = LESSONS[lessonState.lessonId][stage];
+  const block = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId][stage];
   const lines = raw
     .split('\n')
     .map(function (s) {
@@ -150,10 +154,11 @@ export function saveReadingPosition() {
   saveState(state);
 }
 
+/** @param {string | null | undefined} sid */
 export function ensurePySkillState(sid) {
   ensureExtendedState();
-  const resolved = resolveSkillOrUnit(sid);
-  const sk = resolved || PY_SKILLS_BY_ID[sid] || ALL_PY_SKILLS[0];
+  const resolved = sid ? resolveSkillOrUnit(sid) : null;
+  const sk = resolved || (sid ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] : null) || ALL_PY_SKILLS[0];
   if (pySkillViewState.sid !== sk.id) {
     const saved = (state.readingPositions && state.readingPositions[sk.id]) || {};
     const firstK = saved.kId && sk.kIds.includes(saved.kId) ? saved.kId : sk.kIds[0] || null;
@@ -191,9 +196,13 @@ export function ensurePySkillState(sid) {
       sessionQueue: null,
       sessionQueueOriginalLen: 0,
       sessionRepeats:
-        typeof savedDeckInfo.sessionRepeats === 'number' ? savedDeckInfo.sessionRepeats : saved.sessionRepeats || 0,
+        typeof savedDeckInfo.sessionRepeats === 'number'
+          ? savedDeckInfo.sessionRepeats
+          : Number(saved.sessionRepeats) || 0,
       sessionLearned:
-        typeof savedDeckInfo.sessionLearned === 'number' ? savedDeckInfo.sessionLearned : saved.sessionLearned || 0,
+        typeof savedDeckInfo.sessionLearned === 'number'
+          ? savedDeckInfo.sessionLearned
+          : Number(saved.sessionLearned) || 0,
       sessionDone: savedDone,
       cardFlipped: false,
       taskId: firstT,
@@ -281,6 +290,7 @@ export function saveLessonDraftState() {
   saveState(state);
 }
 
+/** @param {string} id */
 export function ensureLessonState(id) {
   const wasDifferent = !lessonState || lessonState.lessonId !== id;
   initBaseLessonState(id);
@@ -321,9 +331,10 @@ export function ensureLessonState(id) {
   }
 }
 
+/** @param {number} i */
 export function answerLessonCheck(i) {
   if (!lessonState || lessonState.checkRevealed) return;
-  const l = lessonState ? LESSONS[lessonState.lessonId] : null;
+  const l = lessonState ? /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId] : null;
   const checks = l && l.checks ? l.checks : [];
   const c = checks[lessonState ? lessonState.checkIdx || 0 : 0];
   const isCorrect = c ? i === c.correct : false;
@@ -347,11 +358,12 @@ registerBeforeSaveHook(saveReadingPosition);
 registerBeforeSaveHook(saveUnitTestDraftState);
 registerBeforeSaveHook(savePracticeHubPosState);
 
+/** @param {string} stage */
 export function lessonHint(stage) {
   if (lessonState) {
     const ta = document.getElementById('lesson-code');
     if (ta) lessonState[stage + 'Code'] = ta.value;
-    const max = LESSONS[lessonState.lessonId][stage].hints.length - 1;
+    const max = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId][stage].hints.length - 1;
     lessonState[stage + 'HintLevel'] = Math.min(max, (Number(lessonState[stage + 'HintLevel']) || 0) + 1);
     requestRender();
   }
@@ -363,6 +375,7 @@ registerBeforeSaveHook(saveReadingPosition);
 registerBeforeSaveHook(saveUnitTestDraftState);
 registerBeforeSaveHook(savePracticeHubPosState);
 
+/** @param {string} next */
 export function advanceLessonStage(next) {
   if (lessonState && lessonState.stage === 'theory' && next === 'check') {
     awardXp(10);
@@ -386,6 +399,7 @@ registerBeforeSaveHook(savePracticeHubPosState);
 
 // Upgrade verifyLessonStage and verifyCommandStage to use fast Brython/Pyodide runner & award XP & mark complete on last stage
 
+/** @param {string} stage */
 export async function verifyLessonStage(stage) {
   if (!lessonState) return;
   const ta = document.getElementById('lesson-code');
@@ -394,7 +408,7 @@ export async function verifyLessonStage(stage) {
   lessonState[stage + 'Output'] = '';
   saveLessonDraftState();
   requestRender();
-  const l = LESSONS[lessonState.lessonId];
+  const l = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId];
   const block = l[stage];
   let output = '',
     passed = false,
@@ -435,11 +449,12 @@ export async function verifyLessonStage(stage) {
   requestRender();
 }
 
+/** @param {string} stage */
 export function verifyCommandStage(stage) {
   evaluateCommandStage(stage);
   if (lessonState && lessonState[stage + 'Status'] === 'pass') {
     awardXp(15);
-    const seq = lessonStageSequence(LESSONS[lessonState.lessonId]);
+    const seq = lessonStageSequence(/** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId]);
     if (stage === 'task' || stage === seq[seq.length - 1]) {
       markLessonComplete(lessonState.lessonId);
     }

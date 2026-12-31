@@ -14,6 +14,13 @@ import {
   WIN_NAME_PREFIX,
 } from './constants.js';
 import { dateIsoKeyFromDate } from './date_utils.js';
+import {
+  clearIndexedDBProgressAsync,
+  dropIdeDraftTimestamps,
+  openAcademyProgressDB,
+  pickOldestIdeDraftKeys,
+  touchIdeDraftTimestamp,
+} from './persistence_idb.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from './py_runtime.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
@@ -27,6 +34,7 @@ import {
 import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
 import { set_state, state } from './store.js';
 
+/** @param {string} key @param {string} val */
 function _safeSetItem(key, val) {
   try {
     localStorage.setItem(key, val);
@@ -37,6 +45,15 @@ function _safeSetItem(key, val) {
   }
 }
 
+/** @param {Record<string, string>} map */
+function _persistIdeStatusPair(map) {
+  const ser = JSON.stringify(map);
+  _safeSetItem('practice-ide-status', ser);
+  _safeSetItem('practice-ide-status-backup', ser);
+  _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: map };
+}
+
+/** @param {{ download?: boolean, silent?: boolean }} [options] */
 export function performFullProgressSave(options) {
   const opts = options || {};
   runBeforeSaveHooks();
@@ -107,31 +124,9 @@ export function resetPersistenceCaches() {
   _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
 }
 
-export function clearIndexedDBProgressAsync() {
-  try {
-    if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
-    const req = indexedDB.open('AcademyProgressDB', 1);
-    req.onsuccess = function () {
-      try {
-        const db = req.result;
-        if (db.objectStoreNames.contains('snapshots')) {
-          const tx = db.transaction('snapshots', 'readwrite');
-          tx.objectStore('snapshots').clear();
-          tx.oncomplete = () => db.close();
-          tx.onerror = () => db.close();
-          tx.onabort = () => db.close();
-        } else {
-          db.close();
-        }
-      } catch (err) {
-        logRuntimeWarning('core/persistence', err);
-      }
-    };
-  } catch (e) {
-    logRuntimeWarning('core/persistence', e);
-  }
-}
+export { clearIndexedDBProgressAsync };
 
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, any> | null | undefined} [techState] */
 export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, techState) {
   try {
     const prevWn = readWindowNameBackup() || {};
@@ -150,7 +145,7 @@ export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, tec
         if (prevWn.ideStatus) resolvedIdeStatus = mergeIdeStatusMaps(resolvedIdeStatus, prevWn.ideStatus);
         if (state && Array.isArray(state.completedTasks)) {
           state.completedTasks.forEach((tid) => {
-            if (tid !== null && tid !== undefined) resolvedIdeStatus[tid] = 'solved';
+            if (tid !== null && tid !== undefined && resolvedIdeStatus) resolvedIdeStatus[tid] = 'solved';
           });
         }
       }
@@ -170,28 +165,18 @@ export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, tec
   }
 }
 
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, any> | null | undefined} [techState] */
 export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap, techState) {
   try {
-    if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
+    const req = openAcademyProgressDB();
+    if (!req) return;
     const curDrafts = ideDraftsMap || safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     const curTech = techState || getTechInterviewStateSnapshot() || null;
-    const req = indexedDB.open('AcademyProgressDB', 1);
-    req.onupgradeneeded = function () {
-      try {
-        const db = req.result;
-        if (!db.objectStoreNames.contains('snapshots')) {
-          db.createObjectStore('snapshots');
-        }
-      } catch (err) {
-        logRuntimeWarning('core/persistence', err);
-      }
-    };
     req.onsuccess = function () {
       try {
         const db = req.result;
         const tx = db.transaction('snapshots', 'readwrite');
-        const store = tx.objectStore('snapshots');
-        store.put(
+        tx.objectStore('snapshots').put(
           {
             academyState: academySt,
             ideStatus: ideStatusMap || getIdeSolvedMap(),
@@ -201,9 +186,7 @@ export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap, tech
           },
           'latest'
         );
-        tx.oncomplete = () => db.close();
-        tx.onerror = () => db.close();
-        tx.onabort = () => db.close();
+        tx.oncomplete = tx.onerror = tx.onabort = () => db.close();
       } catch (err) {
         logRuntimeWarning('core/persistence', err);
       }
@@ -215,18 +198,8 @@ export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap, tech
 
 export function restoreFromIndexedDBIfNeeded() {
   try {
-    if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') return;
-    const req = indexedDB.open('AcademyProgressDB', 1);
-    req.onupgradeneeded = function () {
-      try {
-        const db = req.result;
-        if (!db.objectStoreNames.contains('snapshots')) {
-          db.createObjectStore('snapshots');
-        }
-      } catch (err) {
-        logRuntimeWarning('core/persistence', err);
-      }
-    };
+    const req = openAcademyProgressDB();
+    if (!req) return;
     req.onsuccess = function () {
       try {
         const db = req.result;
@@ -236,9 +209,7 @@ export function restoreFromIndexedDBIfNeeded() {
         }
         const tx = db.transaction('snapshots', 'readonly');
         const getReq = tx.objectStore('snapshots').get('latest');
-        tx.oncomplete = () => db.close();
-        tx.onerror = () => db.close();
-        tx.onabort = () => db.close();
+        tx.oncomplete = tx.onerror = tx.onabort = () => db.close();
         getReq.onsuccess = function () {
           try {
             const snap = getReq.result;
@@ -249,36 +220,39 @@ export function restoreFromIndexedDBIfNeeded() {
               Number(snap.academyState?.restoreEpoch) || 0
             );
             if (localEpoch > snapEpoch) return;
+            const replaceAll = snapEpoch > localEpoch;
             let changed = false;
             if (snap.academyState && typeof snap.academyState === 'object') {
               const beforeSig = canonicalProgressSignature(state);
-              set_state(mergeProgressStates(state, snap.academyState));
-              if (canonicalProgressSignature(state) !== beforeSig) {
-                changed = true;
-              }
+              set_state(
+                replaceAll
+                  ? ensureExtendedState(sanitizeAcademyState({ ...snap.academyState }))
+                  : mergeProgressStates(state, snap.academyState)
+              );
+              if (replaceAll || canonicalProgressSignature(state) !== beforeSig) changed = true;
             }
             if (snap.ideStatus && typeof snap.ideStatus === 'object') {
               const curIde = getIdeSolvedMap();
-              const mergedIde = mergeIdeStatusMaps(curIde, snap.ideStatus);
-              if (canonicalProgressSignature(mergedIde) !== canonicalProgressSignature(curIde)) {
-                const ideSer = JSON.stringify(mergedIde);
-                _safeSetItem('practice-ide-status', ideSer);
-                _safeSetItem('practice-ide-status-backup', ideSer);
+              const mergedIde = mergeIdeStatusMaps(replaceAll ? {} : curIde, snap.ideStatus);
+              if (replaceAll || canonicalProgressSignature(mergedIde) !== canonicalProgressSignature(curIde)) {
+                _persistIdeStatusPair(mergedIde);
                 changed = true;
               }
             }
             if (snap.ideDrafts && typeof snap.ideDrafts === 'object') {
               const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
-              const mergedDr = mergeIdeDraftMaps(curDr, snap.ideDrafts);
-              if (canonicalProgressSignature(mergedDr) !== canonicalProgressSignature(curDr)) {
+              const mergedDr = mergeIdeDraftMaps(replaceAll ? {} : curDr, snap.ideDrafts);
+              if (replaceAll || canonicalProgressSignature(mergedDr) !== canonicalProgressSignature(curDr)) {
                 _safeSetItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
                 changed = true;
               }
             }
-            if (snap.techInterviewState && typeof snap.techInterviewState === 'object') {
-              if (mergeIncomingTechInterviewState(snap.techInterviewState)) {
-                changed = true;
-              }
+            if (
+              snap.techInterviewState &&
+              typeof snap.techInterviewState === 'object' &&
+              mergeIncomingTechInterviewState(snap.techInterviewState, { replace: replaceAll })
+            ) {
+              changed = true;
             }
             if (changed) {
               localSaveState(state);
@@ -334,6 +308,7 @@ export function hydrateAndMergeAllProgressSources() {
     combinedIde = mergeIdeStatusMaps(combinedIde, wnSnap.ideStatus);
   }
   if (Array.isArray(state.completedTasks) && state.completedTasks.length > 0) {
+    /** @type {Record<string, string>} */
     const legacyTaskMap = {};
     state.completedTasks.forEach((tid) => {
       if (tid !== null && tid !== undefined) legacyTaskMap[tid] = 'mastered';
@@ -342,9 +317,7 @@ export function hydrateAndMergeAllProgressSources() {
   }
   if (Object.keys(combinedIde).length > 0) {
     try {
-      const ideJson = JSON.stringify(combinedIde);
-      localStorage.setItem('practice-ide-status', ideJson);
-      localStorage.setItem('practice-ide-status-backup', ideJson);
+      _persistIdeStatusPair(combinedIde);
     } catch (e) {
       logRuntimeWarning('core/persistence', e);
     }
@@ -375,27 +348,36 @@ export function evictOlderIdeDrafts() {
     const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     const keys = Object.keys(dr);
     if (keys.length > 0) {
-      keys.slice(0, Math.max(1, Math.ceil(keys.length / 2))).forEach((k) => {
+      const dropKeys = pickOldestIdeDraftKeys(keys, Math.max(1, Math.ceil(keys.length / 2)));
+      dropKeys.forEach((k) => {
         delete dr[k];
       });
       localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+      dropIdeDraftTimestamps(dropKeys);
     }
   } catch (e) {
     logRuntimeWarning('core/persistence', e);
   }
 }
 
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [s] @param {boolean} [forceBackup] */
 export function _performSaveStateNow(s, forceBackup) {
   let target = ensureExtendedState(s || runtimeCache.saveStatePendingTarget || state);
   if (!runtimeCache.isResettingProgress) {
     try {
       const existingRaw = safeParseJsonObj(localStorage.getItem(STORE_KEY));
       if (existingRaw && typeof existingRaw === 'object') {
+        const targetEpoch = Math.max(Number(target.resetEpoch) || 0, Number(target.restoreEpoch) || 0);
+        const existingEpoch = Math.max(Number(existingRaw.resetEpoch) || 0, Number(existingRaw.restoreEpoch) || 0);
+        const existingNewerOrSameEpoch =
+          existingEpoch > targetEpoch ||
+          (existingEpoch === targetEpoch && (Number(existingRaw.updatedAt) || 0) >= (Number(target.updatedAt) || 0));
         const hasHigherProgress =
-          (existingRaw.xp || 0) > (target.xp || 0) ||
-          (existingRaw.completedLessons || []).length > (target.completedLessons || []).length ||
-          (existingRaw.readNotes || []).length > (target.readNotes || []).length ||
-          (existingRaw.reviewedDecks || []).length > (target.reviewedDecks || []).length;
+          existingNewerOrSameEpoch &&
+          ((existingRaw.xp || 0) > (target.xp || 0) ||
+            (existingRaw.completedLessons || []).length > (target.completedLessons || []).length ||
+            (existingRaw.readNotes || []).length > (target.readNotes || []).length ||
+            (existingRaw.reviewedDecks || []).length > (target.reviewedDecks || []).length);
         if (hasHigherProgress) {
           target = mergeProgressStates(existingRaw, target);
           if (target !== state) Object.assign(state, target);
@@ -430,6 +412,7 @@ export function _performSaveStateNow(s, forceBackup) {
   runtimeCache.saveStatePendingTarget = null;
 }
 
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [s] */
 export function localSaveState(s) {
   runtimeCache.stateRevision = (runtimeCache.stateRevision || 1) + 1;
   runtimeCache.saveStatePendingTarget = s || state;
@@ -458,6 +441,7 @@ export function getIdeSolvedMap() {
     ) {
       return _ideSolvedCache.out;
     }
+    /** @type {Record<string, string>} */
     let merged = {};
     [r1, r2].forEach((raw) => {
       const parsed = safeParseJsonObj(raw);
@@ -470,6 +454,7 @@ export function getIdeSolvedMap() {
         if (tid !== null && tid !== undefined) merged[tid] = 'mastered';
       });
     }
+    /** @type {Record<string, string>} */
     const out = {};
     Object.keys(merged).forEach((k) => {
       out[k] = merged[k] === 'mastered' || merged[k] === 'solved' ? 'solved' : merged[k];
@@ -481,11 +466,13 @@ export function getIdeSolvedMap() {
   }
 }
 
+/** @param {Record<string, string> | null | undefined} [solvedMap] */
 export function countSolvedIdeTasks(solvedMap) {
   const sm = solvedMap || getIdeSolvedMap();
   return IDE_TASKS.filter((t) => sm[t.id] === 'solved').length;
 }
 
+/** @param {number | string} taskId @param {string} [fallback] */
 export function getIdeDraft(taskId, fallback) {
   try {
     const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
@@ -506,11 +493,14 @@ export function getIdeDraft(taskId, fallback) {
         draft.includes('# TODO') ||
         draft.includes('# Заполните значения целевых переменных') ||
         draft.includes('# Задача #');
-      const nonCommentLines = draft.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
+      const nonCommentLines = draft
+        .split('\n')
+        .filter((/** @type {string} */ l) => l.trim() && !l.trim().startsWith('#'));
       const isOnlyStubValues =
         nonCommentLines.length === 0 ||
         nonCommentLines.every(
-          (l) => l.includes('= None') || l.trim() === 'pass' || l.startsWith('import ') || l.startsWith('from ')
+          (/** @type {string} */ l) =>
+            l.includes('= None') || l.trim() === 'pass' || l.startsWith('import ') || l.startsWith('from ')
         );
       if (isLegacyStub && isOnlyStubValues) {
         return fallback;
@@ -530,32 +520,42 @@ export function getIdeDraft(taskId, fallback) {
   }
 }
 
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [s] */
 export function saveState(s) {
   localSaveState(s);
   emitScheduleProgressSync();
 }
 
+/** @param {number | string | null | undefined} taskId @param {string} codeStr */
 export function localSaveIdeDraft(taskId, codeStr) {
   if (taskId === undefined || taskId === null || typeof codeStr !== 'string') return;
+  /** @type {Record<string, string>} */
   let dr = {};
   try {
     dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     dr[taskId] = codeStr;
     localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+    touchIdeDraftTimestamp(taskId);
   } catch (_e) {
     try {
       dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
-      const keys = Object.keys(dr);
-      const dropKeys = keys.length > 10 ? keys.slice(0, Math.max(1, Math.floor(keys.length / 2))) : keys;
+      const keys = Object.keys(dr).filter((k) => k !== String(taskId));
+      const dropKeys = pickOldestIdeDraftKeys(
+        keys,
+        keys.length > 10 ? Math.max(1, Math.floor(keys.length / 2)) : keys.length
+      );
       dropKeys.forEach((k) => {
         delete dr[k];
       });
       dr[taskId] = codeStr;
       localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+      dropIdeDraftTimestamps(dropKeys);
+      touchIdeDraftTimestamp(taskId);
     } catch (_e2) {
       try {
         dr = { [taskId]: codeStr };
         localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
+        touchIdeDraftTimestamp(taskId);
       } catch (e3) {
         logRuntimeWarning('core/persistence', e3);
       }
@@ -563,13 +563,15 @@ export function localSaveIdeDraft(taskId, codeStr) {
   }
 }
 
+/** @param {number | string} taskId @param {string} codeStr */
 export function saveIdeDraft(taskId, codeStr) {
   localSaveIdeDraft(taskId, codeStr);
   emitScheduleProgressSync();
 }
 
+/** @param {number | string} taskId @param {string} [codeStr] */
 export function localSetIdeTaskSolved(taskId, codeStr) {
-  if (IDE_TASKS_BY_ID[taskId] || String(taskId).indexOf('boss-') === 0) {
+  if (IDE_TASKS_BY_ID[Number(taskId)] || String(taskId).indexOf('boss-') === 0) {
     try {
       ensureExtendedState();
       if (state) {
@@ -585,15 +587,14 @@ export function localSetIdeTaskSolved(taskId, codeStr) {
     }
 
     try {
+      /** @type {Record<string, string>} */
       let st = {};
       IDE_STATUS_KEYS.forEach((k) => {
         const parsed = safeParseJsonObj(localStorage.getItem(k));
         if (parsed) st = mergeIdeStatusMaps(st, parsed);
       });
       st[taskId] = 'mastered';
-      const ser = JSON.stringify(st);
-      localStorage.setItem('practice-ide-status', ser);
-      _safeSetItem('practice-ide-status-backup', ser);
+      _persistIdeStatusPair(st);
       writeWindowNameBackup(state, st);
       syncToIndexedDBAsync(state, st);
     } catch (_e) {
@@ -601,9 +602,7 @@ export function localSetIdeTaskSolved(taskId, codeStr) {
         evictOlderIdeDrafts();
         const st = safeParseJsonObj(localStorage.getItem('practice-ide-status')) || {};
         st[taskId] = 'mastered';
-        const ser = JSON.stringify(st);
-        localStorage.setItem('practice-ide-status', ser);
-        _safeSetItem('practice-ide-status-backup', ser);
+        _persistIdeStatusPair(st);
       } catch (e2) {
         logRuntimeWarning('core/persistence', e2);
       }
@@ -614,6 +613,7 @@ export function localSetIdeTaskSolved(taskId, codeStr) {
   }
 }
 
+/** @param {number | string} taskId @param {string} [codeStr] */
 export function setIdeTaskSolved(taskId, codeStr) {
   localSetIdeTaskSolved(taskId, codeStr);
   emitScheduleProgressSync();
@@ -647,8 +647,9 @@ export function bindCrossTabProgressSync() {
       } else if (IDE_STATUS_KEYS.includes(e.key)) {
         const incIde = safeParseJsonObj(rawVal);
         if (incIde) {
-          const prevIde = getIdeSolvedMap();
+          const prevIde = (_ideSolvedCache && _ideSolvedCache.out) || {};
           const mergedIde = mergeIdeStatusMaps(prevIde, incIde);
+          _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: mergedIde };
           writeWindowNameBackup(state, mergedIde);
           const ideChanged = canonicalProgressSignature
             ? canonicalProgressSignature(prevIde) !== canonicalProgressSignature(mergedIde)
@@ -669,7 +670,6 @@ export function bindCrossTabProgressSync() {
       logRuntimeWarning('core/persistence', err);
     }
   });
-  hydrateAndMergeAllProgressSources();
   restoreFromIndexedDBIfNeeded();
 }
 
@@ -680,6 +680,7 @@ export function bindCrossTabIdeStorageSync() {
   });
 }
 
+/** @param {boolean} [forceBackup] */
 export function flushSaveState(forceBackup) {
   if (runtimeCache.saveStateTimer) {
     clearTimeout(runtimeCache.saveStateTimer);

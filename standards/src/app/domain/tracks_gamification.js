@@ -7,8 +7,8 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
-import { ALL_DECKS_COMBINED } from './tracks.js';
 
+/** @param {number} [ms] */
 export function triggerTactileHaptic(ms) {
   if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
     try {
@@ -19,15 +19,7 @@ export function triggerTactileHaptic(ms) {
   }
 }
 
-export function spawnXpParticle(amount, anchorEl) {
-  // Летающая через экран плашка XP удалена: вызываем радиальный разлет искр
-  try {
-    emitSparksBurst(anchorEl, amount);
-  } catch (_e) {
-    logRuntimeWarning('domain/tracks', _e);
-  }
-}
-
+/** @param {any} anchorOrEvent @param {number | string} [ratingOrGrade] @param {any} [maybeEvent] @param {number | null} [dynamicDegrees] */
 export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, dynamicDegrees) {
   try {
     if (!document || !document.body) return;
@@ -155,6 +147,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
   }
 }
 
+/** @param {number} amount @param {any} [anchorEl] */
 export function awardXp(amount, anchorEl) {
   ensureExtendedState();
   state.xp += amount;
@@ -184,105 +177,6 @@ export function todayXp() {
   ensureExtendedState();
 
   return state.dailyXpByDate[dateIsoKey()] || 0;
-}
-
-export function buildFcStoriesBarHTML(deckId, totalCards, curIdx) {
-  ensureExtendedState();
-
-  const ratings = state.cardRatings || {};
-
-  const deck = ALL_DECKS_COMBINED !== undefined ? ALL_DECKS_COMBINED[deckId] : null;
-
-  const count = Math.max(1, Math.min(60, Number(totalCards) || 1));
-
-  const segs = [];
-
-  for (let i = 0; i < count; i++) {
-    const r = Number(ratings[deckId + ':' + i]) || 0;
-
-    let cls = 'fc-story-seg';
-
-    if (i === curIdx) cls += ' fc-story-seg--active seg--current';
-
-    if (r === 4) cls += ' fc-story-seg--r4 seg--easy';
-    else if (r === 3) cls += ' fc-story-seg--r3 seg--easy';
-    else if (r === 2) cls += ' fc-story-seg--r2 seg--hard';
-    else if (r === 1) cls += ' fc-story-seg--r1 seg--again';
-
-    const cObj = deck && deck.cards ? deck.cards[i] : null;
-
-    const rawQ =
-      cObj && cObj.q
-        ? cObj.q
-            .replace(/<[^>]+>/g, '')
-            .replace(/\s+/g, ' ')
-            .trim()
-        : '';
-
-    const previewQ = rawQ ? ` · ${rawQ.slice(0, 50)}${rawQ.length > 50 ? '…' : ''}` : '';
-
-    segs.push(
-      `<div class="${cls} u-pointer" data-hub-goto-card="${i}" title="Карточка ${i + 1}${previewQ.replace(/"/g, '&quot;')}"></div>`
-    );
-  }
-
-  return `<div class="fc-stories-bar" aria-label="Прогресс колоды">${segs.join('')}</div>`;
-}
-
-// Helper: Build Interactive CPython Memory Layout SVG/HTML Diagram for Consolidation Lab
-
-export function buildCPythonMemoryDiagramHTML(activeK, skillId) {
-  const isDictOrSet = /1\.2\.[23]|4\.3\.2|К-01[2-9]|К-118/.test(String(activeK) + ' ' + String(skillId));
-
-  return `
-
-    <div class="cpython-mem-diagram">
-
-      <div class="cpython-mem-title">🔬 CPython Memory Layout · ${isDictOrSet ? 'Compact Dict Hash Table' : 'PyObject & Pointer Array'}</div>
-
-      <svg class="cpython-mem-svg s-trac-3" viewBox="0 0 380 54" width="100%" height="54" role="img" aria-label="Схема ссылок в памяти CPython">
-
-        <rect x="2" y="6" width="102" height="42" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.2"/>
-        <text x="10" y="22" font-size="9.5" font-weight="700" fill="currentColor">Stack Frame</text>
-        <text x="10" y="37" font-size="8.5" font-family="monospace" fill="currentColor">data ➔ 0x7f8a10</text>
-        <path d="M106 27 L138 27" stroke="var(--emerald)" stroke-width="1.6" stroke-dasharray="3 2"/>
-        <polygon points="138,23 145,27 138,31" fill="var(--emerald)"/>
-
-        <rect x="147" y="6" width="230" height="42" rx="6" fill="rgba(245,158,11,0.10)" stroke="rgba(245,158,11,0.42)" stroke-width="1.2"/>
-
-        <text x="156" y="22" font-size="9.5" font-weight="700" fill="currentColor">PyObject @ 0x7f8a10 (Heap)</text>
-
-        <text x="156" y="37" font-size="8.5" font-family="monospace" fill="currentColor">${isDictOrSet ? 'ob_refcnt:1 | dk_indices | dk_entries' : 'ob_refcnt:1 | ob_type | ob_item[0..n]'}</text>
-
-      </svg>
-
-      <div class="cpython-mem-grid">
-
-        <div class="cpython-mem-box">
-
-          <div class="s-trac-2">PyObject Header (24 B)</div>
-
-          <div><code>ob_refcnt</code> · счётчик ссылок GC</div>
-
-          <div><code>ob_type</code> ➔ <code>&amp;PyList_Type</code></div>
-
-          <div><code>ob_item</code> ➔ массив указателей <code>PyObject*</code> (<span class="math-formula">O(1)</span> индекс)</div>
-
-        </div>
-
-        <div class="cpython-mem-box">
-
-          <div class="s-trac-1">Compact Dict (Python 3.6+)</div>
-
-          <div><code>dk_indices</code> · разреженная таблица индексов (1–8 B)</div>
-
-          <div><code>dk_entries</code> · плотный массив <code>(hash, key*, val*)</code> (<span class="math-formula">O(1)</span> поиск)</div>
-
-        </div>
-
-      </div>
-
-    </div>`;
 }
 
 // Register all 7 Mastery Tracks (Python, Web, Backend, Algorithms, Databases, Architecture, Infrastructure)

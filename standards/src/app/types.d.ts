@@ -45,6 +45,8 @@ export interface NoteSrsEntry {
   errorCardKeys?: string[];
   errorTaskIds?: number[];
   reviewedAt?: number;
+  lastSignalAt?: number;
+  errorTriggered?: boolean;
   [key: string]: unknown;
 }
 
@@ -82,8 +84,10 @@ export interface DueQueueItem {
   reviewed?: boolean;
   answered?: boolean;
   isNew?: boolean;
+  isNewInUpdatedDeck?: boolean;
   isLapse?: boolean;
-  dueDate?: string;
+  dueDate?: string | null;
+  rating?: number;
   priority?: number;
   [key: string]: unknown;
 }
@@ -572,6 +576,7 @@ export interface PomoState {
   secondsLeft: number;
   modeMin: number;
   intervalId: ReturnType<typeof setInterval> | null;
+  endAt?: number | null;
   timeStr?: string;
 }
 

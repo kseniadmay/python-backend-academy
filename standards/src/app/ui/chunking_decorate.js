@@ -7,6 +7,7 @@ import {
   renderConsoleOutputHtml,
 } from './chunking_code_blocks.js';
 import { detectCodeLang, highlightSyntax } from './code_format.js';
+/** @param {string | null | undefined} str */
 export function _escapeSpotAttr(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -16,8 +17,10 @@ export function _escapeSpotAttr(str) {
     .replace(/'/g, '&#39;');
 }
 
+/** @param {string | null | undefined} highlightedHtml */
 export function _splitHighlightedIntoBalancedLines(highlightedHtml) {
   const rawLines = String(highlightedHtml || '').split('\n');
+  /** @type {string[]} */
   const openStack = [];
   return rawLines.map((line) => {
     const prefix = openStack.join('');
@@ -35,6 +38,7 @@ export function _splitHighlightedIntoBalancedLines(highlightedHtml) {
   });
 }
 
+/** @param {any} built */
 export function _buildSnippetOrComboHTML(built) {
   const steps = built.spotSteps;
   const lineCount = built.plainLines ? built.plainLines.length : 0;
@@ -54,7 +58,7 @@ export function _buildSnippetOrComboHTML(built) {
   const coreCodeHtml = coreLines.join('\n') + coreSuffix;
 
   const lineGroup = new Array(hlLines.length).fill(-1);
-  steps.forEach((st, idx) => {
+  steps.forEach((/** @type {any} */ st, /** @type {number} */ idx) => {
     for (let li = st.from; li <= st.to && li < hlLines.length; li++) {
       lineGroup[li] = idx;
     }
@@ -71,7 +75,7 @@ export function _buildSnippetOrComboHTML(built) {
 
   const pillsHtml =
     steps
-      .map((st, idx) => {
+      .map((/** @type {any} */ st, /** @type {number} */ idx) => {
         const safeNote = _escapeSpotAttr(st.note || '');
         return `<button type="button" class="code-spot-pill${idx === 0 ? ' is-active' : ''}" data-spot-step="${idx}" data-spot-note="${safeNote}">${_escapeSpotAttr(st.label)}</button>`;
       })
@@ -112,13 +116,15 @@ export function _buildSnippetOrComboHTML(built) {
   );
 }
 
+/** @param {string | null | undefined} htmlStr */
 export function _wrapBareCodeInJvsHtml(htmlStr) {
   // Бережно оборачивает голые технические термины внутри .jvs-box / .jvs-card, не трогая уже существующие теги
   return String(htmlStr || '').replace(
     /(<div\s+class=["'][^"']*\b(?:jvs-box|jvs-card)\b[^"']*["'][^>]*>)([\s\S]*?)(<\/div>)/gi,
     function (_full, openTag, inner, closeTag) {
+      /** @type {string[]} */
       const tokens = [];
-      const masked = inner.replace(/<code\b[^>]*>[\s\S]*?<\/code>|<[^>]+>/gi, function (m) {
+      const masked = inner.replace(/<code\b[^>]*>[\s\S]*?<\/code>|<[^>]+>/gi, function (/** @type {string} */ m) {
         const tok = '\uE000JVSMASK' + tokens.length + '\uE001';
         tokens.push(m);
         return tok;
@@ -131,12 +137,19 @@ export function _wrapBareCodeInJvsHtml(htmlStr) {
           /\b(?:dict\/set|dict|set|list|tuple|frozenset|defaultdict|Counter|KeyError|TypeError|ValueError|RuntimeError|None|SELECT|JOIN|EXPLAIN|ANALYZE|LIMIT|OFFSET|OFFSET\/LIMIT|async def|await|asyncio\.gather|Pydantic|SQLAlchemy|Alembic|Redis|Celery|Gunicorn|Uvicorn|Docker|pytest|127\.0\.0\.1|0\.0\.0\.0|DEBUG\s*=\s*False|\.env)\b/g,
           '<code>$&</code>'
         );
-      const restored = enriched.replace(/\uE000JVSMASK(\d+)\uE001/g, (_, idx) => tokens[Number(idx)] || '');
+      const restored = enriched.replace(
+        /\uE000JVSMASK(\d+)\uE001/g,
+        (/** @type {string} */ _, /** @type {string} */ idx) => tokens[Number(idx)] || ''
+      );
       return openTag + restored + closeTag;
     }
   );
 }
 
+/**
+ * @param {string} rawInner
+ * @param {string=} expLang
+ */
 function buildDecoratedPreAndConsole(rawInner, expLang) {
   const info = detectCodeLang(rawInner, expLang);
   const normalized = info.normLang === 'python' ? normalizeCodeSnippets(rawInner) : String(rawInner || '');
@@ -158,6 +171,7 @@ function buildDecoratedPreAndConsole(rawInner, expLang) {
   };
 }
 
+/** @param {string} htmlStr */
 function decorateArchDiagramCards(htmlStr) {
   return htmlStr.replace(
     /<div\b([^>]*class=["'][^"']*diagram-vector-card[^"']*["'][^>]*)>\s*(<svg\b[\s\S]*?<\/svg>)\s*<\/div>/gi,
@@ -203,6 +217,7 @@ function decorateArchDiagramCards(htmlStr) {
   );
 }
 
+/** @param {string | null | undefined} htmlStr */
 export function decorateCodeBlocksWithRunBtn(htmlStr) {
   let s = String(htmlStr || '');
   s = s.replace(/<div\s+class=["']snippet-out\s*hidden["']>\s*<\/div>/gi, '');

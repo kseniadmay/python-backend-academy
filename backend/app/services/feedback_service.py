@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.core.config import settings
 from backend.app.repositories.feedback_repo import FeedbackRepository
 from backend.app.schemas.feedback import (
     BugReportCreate,
@@ -53,9 +54,14 @@ class FeedbackService:
         now_utc = datetime.now(UTC)
         context_val = (payload.context or 'general').strip()[:500] or 'general'
         text_val = payload.resolved_text()
-        ts_val = (payload.timestamp or now_utc.isoformat()).strip()[:64]
-        created_val = (payload.createdAt or now_utc.strftime('%d.%m.%Y, %H:%M:%S')).strip()[:64]
-        meta_json = json.dumps(payload.meta, ensure_ascii=False) if isinstance(payload.meta, dict) else None
+        # Всегда используем серверную UTC-метку времени, не доверяя клиентским timestamp/createdAt
+        ts_val = now_utc.isoformat()
+        created_val = now_utc.strftime('%d.%m.%Y, %H:%M:%S')
+        meta_json = (
+            json.dumps(payload.meta, ensure_ascii=False, allow_nan=False)
+            if isinstance(payload.meta, dict)
+            else None
+        )
 
         report, total = await self._repo.create(
             context=context_val,
@@ -65,6 +71,11 @@ class FeedbackService:
             created_at_display=created_val,
             meta_json=meta_json,
         )
+        max_reports = max(10, int(settings.FEEDBACK_MAX_REPORTS or 500))
+        if total > max_reports:
+            pruned = await self._repo.prune_reports(max_reports)
+            if pruned > 0:
+                total = max(0, total - pruned)
         await self._session.commit()
         logger.info('Новое замечание #%d сохранено в БД (всего: %d)', report.id, total)
         return BugReportResponse(ok=True, count=total, id=report.id)

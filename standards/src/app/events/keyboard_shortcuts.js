@@ -8,6 +8,14 @@ import { closeSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { animateCardFlip } from './in_place_patches.js';
 
+export function hasOpenModal() {
+  if (isSettingsModalOpen) return true;
+  const sel =
+    '.modal.is-open, .modal[style*="display: block"], .search-modal-backdrop.is-open, #settings-modal, #mobile-drawer-modal, #ti-cheat-backdrop, #silkSheet.open, #echelon-triumph-modal-backdrop, #bug-report-modal, #handover-modal, #path-echelon-modal, #streak-modal, #zen-problem-sheet, .ut-start-backdrop, #path-finale-modal-overlay, .celebration-modal-overlay, #path-anchored-popover:not([style*="display: none"])';
+  return Boolean(document.querySelector(sel));
+}
+
+/** @param {any} e */
 function handleEscapeShortcut(e) {
   if (cardsHubState?.flipped) {
     e.preventDefault();
@@ -36,12 +44,39 @@ function handleEscapeShortcut(e) {
     else render();
     return true;
   }
-  if (document.getElementById('ide-note-modal')) {
+  if (document.getElementById('ti-cheat-backdrop') || document.getElementById('ide-note-modal')) {
     closeIdeNoteModal();
     return true;
   }
   if (isSettingsModalOpen) {
     closeSettingsModal();
+    return true;
+  }
+  const dismissibleModals = [
+    '#mobile-drawer-modal',
+    '#path-echelon-modal',
+    '#streak-modal',
+    '#handover-modal',
+    '#bug-report-modal',
+    '#echelon-triumph-modal-backdrop',
+    '#zen-problem-sheet',
+    '.ut-start-backdrop',
+    '#path-finale-modal-overlay',
+    '.celebration-modal-overlay',
+  ];
+  for (const modalSel of dismissibleModals) {
+    const modalEl = document.querySelector(modalSel);
+    if (!modalEl) continue;
+    const closeBtn = modalEl.querySelector(
+      '[data-close-modal], [data-close-drawer], [data-close-sheet], .modal-close, .close-btn, button[aria-label*="Закрыть"]'
+    );
+    if (closeBtn instanceof HTMLElement) {
+      e.preventDefault();
+      closeBtn.click();
+      return true;
+    }
+    e.preventDefault();
+    modalEl.remove();
     return true;
   }
   const popover = document.getElementById('path-anchored-popover');
@@ -50,7 +85,7 @@ function handleEscapeShortcut(e) {
   if (popover?.style && popover.style.display !== 'none') {
     popover.style.display = 'none';
     const returnId = popover.getAttribute('data-return-focus-unit');
-    Array.from(document.querySelectorAll('.hex-3d-node'))
+    Array.from(document.querySelectorAll('.hex-tactile-node'))
       .find((n) => n.getAttribute('data-unit-id') === returnId)
       ?.focus?.();
     return true;
@@ -58,6 +93,10 @@ function handleEscapeShortcut(e) {
   return false;
 }
 
+/**
+ * @param {any} e
+ * @param {string} digitKey
+ */
 function handleDigitShortcut(e, digitKey) {
   const taskRateDock = document.querySelector('.zen-rate-dock');
   if (taskRateDock) {
@@ -106,6 +145,7 @@ function handleDigitShortcut(e, digitKey) {
   return false;
 }
 
+/** @param {any} e */
 function handleSrsNavigationShortcuts(e) {
   const isNotesRoute = Boolean(
     cardsHubState?.hubTab === 'notes' &&
@@ -209,6 +249,7 @@ function handleSrsNavigationShortcuts(e) {
   return false;
 }
 
+/** @param {any} e */
 function handleEnterShortcut(e) {
   if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
     const bsNext = document.querySelector(
@@ -263,6 +304,7 @@ function handleEnterShortcut(e) {
   }
 }
 
+/** @param {any} e */
 export function handleGlobalKeydown(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     const runSelectors = [
@@ -307,9 +349,9 @@ export function handleGlobalKeydown(e) {
   if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
   if (e.key === 'Escape' && handleEscapeShortcut(e)) return;
 
-  const focusedPathNode = e.target?.closest ? e.target.closest('.hex-3d-node') : null;
+  const focusedPathNode = e.target?.closest ? e.target.closest('.hex-tactile-node') : null;
   if (focusedPathNode && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
-    const nodes = Array.from(document.querySelectorAll('.hex-3d-node'));
+    const nodes = Array.from(document.querySelectorAll('.hex-tactile-node'));
     const cur = nodes.indexOf(focusedPathNode);
     const next =
       e.key === 'ArrowDown'
@@ -326,21 +368,23 @@ export function handleGlobalKeydown(e) {
       return;
     }
   }
-  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
-    const activeModal = document.querySelector(
-      '.modal[style*="display: block"], #bug-report-modal, #settings-modal, #path-anchored-popover:not([style*="display: none"])'
-    );
-    const dominantCta =
-      !activeModal &&
-      document.querySelector('.dashboard-container .btn-dominant-cta, .dashboard-container .cocoon-focus-cta');
-    if (dominantCta) {
-      e.preventDefault();
-      dominantCta.click();
-      return;
+  if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+    const activeEl = document.activeElement;
+    const interactiveFocus =
+      activeEl?.closest && activeEl.closest('button, a, summary, [role="button"], [role="dialog"]');
+    if (!interactiveFocus && !hasOpenModal()) {
+      const dominantCta = document.querySelector(
+        '.dashboard-container .btn-dominant-cta, .dashboard-container .cocoon-focus-cta'
+      );
+      if (dominantCta) {
+        e.preventDefault();
+        dominantCta.click();
+        return;
+      }
     }
   }
   const interactiveSel =
-    '[data-direct-unit], [data-gate-track], .hex-challenge-node, .hex-3d-node, .path-popover-step, .pro-lesson-row, [data-pro-start]';
+    '[data-direct-unit], [data-gate-track], .hex-challenge-node, .hex-tactile-node, .path-popover-step, .pro-lesson-row, [data-pro-start]';
   const hitInteractive =
     (e.key === 'Enter' || e.code === 'Space') && e.target?.closest ? e.target.closest(interactiveSel) : null;
   if (hitInteractive) {
@@ -360,6 +404,7 @@ export function handleGlobalKeydown(e) {
     }
   }
   if (handleSrsNavigationShortcuts(e)) return;
+  /** @type {Record<string, string>} */
   const digitMap = {
     Digit1: '1',
     Numpad1: '1',

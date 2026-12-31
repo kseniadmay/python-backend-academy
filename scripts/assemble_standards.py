@@ -10,6 +10,7 @@ scripts/assemble_standards.py
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +58,21 @@ def _write_if_changed(path: Path, raw_bytes: bytes) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_file() and path.read_bytes() == raw_bytes:
         return False
-    path.write_bytes(raw_bytes)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    last_err: OSError | None = None
+    for attempt in range(4):
+        try:
+            tmp_path.write_bytes(raw_bytes)
+            os.replace(tmp_path, path)
+            return True
+        except OSError as exc:
+            last_err = exc
+            if tmp_path.exists():
+                with contextlib.suppress(OSError):
+                    tmp_path.unlink()
+            time.sleep(0.15 * (attempt + 1))
+    if last_err is not None:
+        raise last_err
     return True
 
 
@@ -131,31 +147,6 @@ def _export_lazy_chunks(base: Path) -> tuple[dict[str, dict[str, Any]], dict[str
     return data["chunksMeta"], data["curriculumMeta"]
 
 
-def _compact_html_template_whitespace(js_code: str) -> str:
-    """Безопасно сжимает HTML-отступы между блочными тегами внутри шаблонных строк, не затрагивая <pre>/<code>."""
-    out = re.sub(
-        r"(</(?:div|section|header|footer|aside|main|nav|ul|ol|li|table|thead|tbody|tr|td|th|p|h[1-6]|form|fieldset|details|summary|article|button|label|select|option|svg|g|path|rect|circle|line|polyline|polygon|text)>)[ \t]*\r?\n[ \t]+(<|\$\{)",
-        r"\1\2",
-        js_code,
-    )
-    out = re.sub(
-        r"(<(?:div|section|header|footer|aside|main|nav|ul|ol|li|table|thead|tbody|tr|td|th|form|details|article|svg|g)\b[^>]*>)[ \t]*\r?\n[ \t]+(<|\$\{)",
-        r"\1\2",
-        out,
-    )
-    out = re.sub(
-        r"(\})[ \t]*\r?\n[ \t]{2,}(</(?:div|section|header|footer|aside|main|nav|ul|ol|li|tr|td|th|p|h[1-6]|form|details|article|svg|g)>)",
-        r"\1\2",
-        out,
-    )
-    out = re.sub(
-        r"(\})[ \t]*\r?\n[ \t]{2,}(<(?:div|section|header|footer|aside|main|nav|ul|ol|li|tr|td|th|p|h[1-6]|form|details|article|svg|g)\b)",
-        r"\1\2",
-        out,
-    )
-    return out
-
-
 def _export_tracks_and_bundle(
     base: Path,
     data_dir: Path,
@@ -189,10 +180,23 @@ def _export_tracks_and_bundle(
         else:
             js_chunk_files.append(fname)
 
-    # Определяем честный стартовый набор (app.bundle.js + все его статические импорты)
-    entry_code = split_js_files.get("app.bundle.js", "")
-    static_imports = sorted(set(re.findall(r"""from\s*["']\./([^"']+\.js)["']""", entry_code)))
-    startup_files = ["app.bundle.js"] + [f for f in static_imports if f in split_js_files]
+    # Определяем честный стартовый набор через транзитивный граф статических импортов
+    startup_set: list[str] = []
+    visited: set[str] = set()
+    stack = ["app.bundle.js"]
+    while stack:
+        cur = stack.pop(0)
+        if cur in visited or cur not in split_js_files:
+            continue
+        visited.add(cur)
+        startup_set.append(cur)
+        cur_code = split_js_files[cur]
+        stack.extend(
+            imp
+            for imp in sorted(set(re.findall(r"""from\s*["']\./([^"']+\.js)["']""", cur_code)))
+            if imp not in visited and imp in split_js_files
+        )
+    startup_files = startup_set
     startup_bytes = 0
     startup_gzip_bytes = 0
     for sf in startup_files:
@@ -265,18 +269,24 @@ def _export_tracks_and_bundle(
     return thin_manifest, catalog, js_chunk_files
 
 
-def _sync_service_worker(base: Path, version: str, js_chunk_files: list[str] | None = None) -> None:
+def _sync_service_worker(base: Path, version: str, startup_files: list[str] | None = None) -> None:
     sw_path = base / "sw.js"
     if not sw_path.is_file():
         return
     raw = _read_utf8_raw(sw_path)
-    # В precache кладём только App Shell + манифест треков и точку входа app.bundle.js;
-    # хэшированные chunk-*.js, треки *.json и задачи кэшируются лениво в runtime.
-    _ = js_chunk_files
-    track_assets = [
-        "  'data/content/tracks/manifest.json',",
-        "  'data/content/tracks/app.bundle.js'",
-    ]
+    # В precache кладём App Shell, манифест треков, точку входа app.bundle.js
+    # и все её статические ESM-импорты из manifest.appBundle.startupFiles.
+    files = list(startup_files) if startup_files else ["app.bundle.js"]
+    if "app.bundle.js" not in files:
+        files.insert(0, "app.bundle.js")
+    seen: set[str] = set()
+    track_assets = ["  'data/content/tracks/manifest.json',"]
+    for idx, fname in enumerate(files):
+        if fname in seen:
+            continue
+        seen.add(fname)
+        suffix = "," if idx < len(files) - 1 else ""
+        track_assets.append(f"  'data/content/tracks/{fname}'{suffix}")
     block = (
         "  // @TRACKS_ASSETS_START\n"
         + "\n".join(track_assets)
@@ -399,10 +409,7 @@ def _bundle_app_esbuild(base: Path, entry: Path, dev: bool = False) -> str:
     )
     if proc.returncode != 0:
         raise RuntimeError(f"Ошибка сборки esbuild ({entry}):\n{proc.stderr}")
-    out = proc.stdout
-    if not dev:
-        out = _compact_html_template_whitespace(out)
-    return out
+    return proc.stdout
 
 
 def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dict[str, str]:
@@ -413,6 +420,7 @@ def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dic
         )
     with tempfile.TemporaryDirectory(prefix="pba_esbuild_") as tmp_dir:
         out_dir = Path(tmp_dir)
+        meta_path = out_dir / "metafile.json"
         cmd = [
             esbuild_bin,
             str(entry),
@@ -423,6 +431,7 @@ def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dic
             "--charset=utf8",
             "--entry-names=app.bundle",
             "--chunk-names=chunk-[name]-[hash]",
+            f"--metafile={meta_path}",
             f"--outdir={out_dir}",
         ]
         if dev:
@@ -440,10 +449,7 @@ def _bundle_app_esbuild_split(base: Path, entry: Path, dev: bool = False) -> dic
             raise RuntimeError(f"Ошибка сборки esbuild --splitting ({entry}):\n{proc.stderr}")
         out_files: dict[str, str] = {}
         for js_path in sorted(out_dir.glob("*.js")):
-            code = _read_utf8_raw(js_path)
-            if not dev:
-                code = _compact_html_template_whitespace(code)
-            out_files[js_path.name] = code
+            out_files[js_path.name] = _read_utf8_raw(js_path)
         return out_files
 
 
@@ -473,7 +479,11 @@ def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool =
         thin_manifest, catalog, js_chunk_files = _export_tracks_and_bundle(
             base, data_dir, split_js_files, chunks_meta
         )
-        _sync_service_worker(base, thin_manifest["version"], js_chunk_files)
+        _sync_service_worker(
+            base,
+            thin_manifest["version"],
+            thin_manifest["appBundle"].get("startupFiles") or js_chunk_files,
+        )
 
         if standalone:
             standalone_entry = app_parts_dir / "standalone_entry.js"
@@ -555,8 +565,7 @@ def assemble(root_dir: Path | None = None, standalone: bool = False, dev: bool =
 
     raw_bytes = html.encode("utf-8")
     digest = hashlib.sha256(raw_bytes).hexdigest()[:10]
-    if not out_path.is_file() or out_path.read_bytes() != raw_bytes:
-        out_path.write_bytes(raw_bytes)
+    _write_if_changed(out_path, raw_bytes)
     return True, digest, len(raw_bytes)
 
 

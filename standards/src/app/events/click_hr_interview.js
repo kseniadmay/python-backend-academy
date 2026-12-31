@@ -1,14 +1,14 @@
 import { HR_GENERAL_QUESTIONS, HR_KEYWORD_CARDS, HR_PRACTICE_TASKS } from '../../data/chunks_bridge.js';
 import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
-import { runIdeTaskVerification } from '../core/py_runtime.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, state } from '../core/store.js';
 import { formatDatetimeLocal } from '../domain/tech_interview_helpers.js';
 import { ensureScheduledEventsState, getHrTermPoolCards } from '../domain/tech_interview_lessons.js';
 import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
 import { propagateInterviewKnownToPath, resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { render } from '../views/router.js';
+import { executeIdeTaskRun } from './ide_run_helper.js';
+/** @param {any} e */
 export function handleHrNoteStepSwitchClick(e) {
   const hrNoteStepBtn = e.target.closest('[data-hr-note-step-idx]');
   if (hrNoteStepBtn) {
@@ -119,6 +119,7 @@ export function handleHrNoteStepSwitchClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrTaskControlsClick(e) {
   if (e.target.closest('[data-hr-task-reset-hints]')) {
     mockInterviewState.hrTaskHintLevel = 0;
@@ -172,12 +173,18 @@ export function handleHrTaskControlsClick(e) {
     const code = ed && typeof ed.value === 'string' ? ed.value : taskObj ? taskObj.initialCode : '';
     mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
     mockInterviewState.hrTaskDrafts[tid] = code;
-    mockInterviewState.hrTaskRunStatus = 'running';
-    mockInterviewState.hrDrawerTab = 'tests';
-    mockInterviewState.hrDrawerCollapsed = false;
-    render();
-    runIdeTaskVerification(taskObj, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'hr',
+      taskObj,
+      code,
+      logScope: 'events/click_hr_interview',
+      onStart: () => {
+        mockInterviewState.hrTaskRunStatus = 'running';
+        mockInterviewState.hrDrawerTab = 'tests';
+        mockInterviewState.hrDrawerCollapsed = false;
+        render();
+      },
+      onResult: (res) => {
         mockInterviewState.hrTaskRunStatus = res.passed ? 'pass' : 'fail';
         mockInterviewState.hrTaskRunOutput = res.output;
         if (res.passed && tid) {
@@ -186,8 +193,13 @@ export function handleHrTaskControlsClick(e) {
           saveState();
         }
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_hr_interview', err));
+      },
+      onError: () => {
+        mockInterviewState.hrTaskRunStatus = 'fail';
+        mockInterviewState.hrTaskRunOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
     return true;
   }
 
@@ -221,6 +233,7 @@ export function handleHrTaskControlsClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrInlineEventEditorClick(e) {
   if (e.target.closest('[data-toggle-inline-event-editor]')) {
     mockInterviewState.showEventEditor = !mockInterviewState.showEventEditor;
@@ -318,6 +331,7 @@ export function handleHrInlineEventEditorClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrCardsNavigationClick(e) {
   if (e.target.closest('[data-hr-next]')) {
     mockInterviewState.hrTermIndex++;

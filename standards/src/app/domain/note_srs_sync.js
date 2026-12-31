@@ -20,6 +20,7 @@ import {
 import { saveCardsHubPosState } from './srs_filters.js';
 import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from './tracks.js';
 
+/** @param {Record<string, any> | null | undefined} curItem @param {Record<string, any> | null | undefined} curNote @param {boolean} isFullMode @param {string | null | undefined} forcedId */
 export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, forcedId) {
   const noteObj = curNote || (curItem && curItem.noteObj) || {};
   const steps =
@@ -62,7 +63,9 @@ export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, force
 
   const hasFocusTarget = Boolean(remCtx.focusSteps.length > 0 && remCtx.focusSteps.length < steps.length);
   const isFocusedNoteMode = Boolean(!isFullMode && hasFocusTarget);
-  const activeStepIndices = isFocusedNoteMode ? remCtx.focusSteps.slice() : steps.map((_, idx) => idx);
+  const activeStepIndices = isFocusedNoteMode
+    ? remCtx.focusSteps.slice()
+    : steps.map((/** @type {unknown} */ _, /** @type {number} */ idx) => idx);
 
   let rawSIdx = Math.min(Math.max(0, Number((cardsHubState && cardsHubState.noteStepIdx) || 0)), steps.length - 1);
   if (isFocusedNoteMode && activeStepIndices.indexOf(rawSIdx) === -1) {
@@ -86,6 +89,7 @@ export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, force
   };
 }
 
+/** @param {string} cardKey @param {number} grade */
 export function syncNoteSrsFromCardRating(cardKey, grade) {
   if (!cardKey) return;
   const noteId = findOwnerNoteForDeckId(cardKey);
@@ -201,13 +205,17 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
   }
 }
 
+/** @param {number | string} taskId @param {Record<string, any>} [opts] */
 export function syncNoteSrsFromTaskFailure(taskId, opts) {
   if (taskId === null || typeof taskId === 'undefined') return;
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
   const skId = String(o.skillId || (tObj && tObj.skillId) || '').trim();
-  const sk = skId && PY_SKILLS_BY_ID[skId] ? PY_SKILLS_BY_ID[skId] : null;
+  const sk =
+    skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
+      ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
+      : null;
   let noteId = '';
   if (tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;
@@ -280,13 +288,17 @@ export function syncNoteSrsFromTaskFailure(taskId, opts) {
   runtimeCache.noteSrsStatsMemo = null;
 }
 
+/** @param {number | string} taskId @param {Record<string, any>} [opts] */
 export function healNoteSrsFromTaskSuccess(taskId, opts) {
   if (taskId === null || typeof taskId === 'undefined') return;
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
   const skId = String(o.skillId || (tObj && tObj.skillId) || '').trim();
-  const sk = skId && PY_SKILLS_BY_ID[skId] ? PY_SKILLS_BY_ID[skId] : null;
+  const sk =
+    skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
+      ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
+      : null;
   let noteId = '';
   if (tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;

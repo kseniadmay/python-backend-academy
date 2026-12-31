@@ -161,13 +161,16 @@ assert(content.includes('.activity-dot{\n    width:7px;\n    height:7px;') &&
 console.log('✓ [14/15] [Zero-Jitter] Бусины активности сайдбара и хэдера надёжно зафиксированы.');
 
 // 15. Инвариант Zero-Jitter и запрета подскакивания квантов конспекта
-const zenChunkMatch = content.match(/@keyframes zenChunkReveal\s*\{([\s\S]*?)\}/);
-assert(zenChunkMatch, '@keyframes zenChunkReveal обязан быть определён в CSS');
-assert(!zenChunkMatch[1].includes('translateY'),
+const zenChunkIdx = content.indexOf('@keyframes zenChunkReveal');
+const zenChunkBody = zenChunkIdx !== -1 ? extractBraceBlock(content, zenChunkIdx) : '';
+assert(zenChunkBody, '@keyframes zenChunkReveal обязан быть определён в CSS');
+assert(!zenChunkBody.includes('translateY'),
   '❌ ZERO-JITTER VIOLATION: В @keyframes zenChunkReveal категорически запрещён translateY! Появление квантов обязательно должно быть 0px layout shift (transform: none).');
 assert(content.includes('zenChunkReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;') &&
-       content.includes('filter: blur(4px);'),
-  '❌ ZERO-JITTER VIOLATION: .feed-chunk.feed-chunk-new обязан иметь кинематографичную анимацию zenChunkReveal без сдвигов верстки.');
+       zenChunkBody.includes('opacity: 0') &&
+       zenChunkBody.includes('opacity: 1') &&
+       !zenChunkBody.includes('filter:'),
+  '❌ ZERO-JITTER VIOLATION: .feed-chunk.feed-chunk-new обязан иметь композитную анимацию zenChunkReveal (opacity 0 -> 1) без сдвигов верстки и покадрового filter.');
 console.log('✓ [15/16] [Zero-Jitter] Отсутствие подскакивания и сдвигов при появлении квантов конспекта (0 translateY) аппаратно зафиксировано.');
 
 // 16. Инвариант стабильного слота кнопки «Назад» (0px Layout Shift при появлении кнопки Назад)

@@ -16,8 +16,10 @@ import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { state } from '../core/store.js';
 
+/** @param {number} ts */
 export function formatDatetimeLocal(ts) {
   const d = new Date(ts);
+  /** @param {number} n */
   const pad = (n) => String(n).padStart(2, '0');
   const yyyy = d.getFullYear();
   const MM = pad(d.getMonth() + 1);
@@ -27,6 +29,7 @@ export function formatDatetimeLocal(ts) {
   return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
 }
 
+/** @param {number} ms */
 export function formatTiTurboInterval(ms) {
   const m = Math.round(ms / 60000);
   if (m < 60) return `${Math.max(1, m)} мин`;
@@ -36,6 +39,7 @@ export function formatTiTurboInterval(ms) {
   return `${d} дн.`;
 }
 
+/** @param {number | string} sec */
 export function formatTiTimerClock(sec) {
   const s = Math.max(0, Math.floor(Number(sec) || 0));
   const m = Math.floor(s / 60);
@@ -43,11 +47,23 @@ export function formatTiTimerClock(sec) {
   return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
 }
 
+/**
+ * @param {number | string} taskId
+ * @param {number} budgetSec
+ * @param {boolean} hasHints
+ * @param {boolean} hasCheat
+ */
 export function buildTiBudgetNudgeHTML(taskId, budgetSec, hasHints, hasCheat) {
   const mins = Math.round((Number(budgetSec) || 900) / 60);
   return html`<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}"><span>Бюджет времени (${mins} мин) вышел — самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span><div class="ti-ide-budget-nudge__actions">${hasHints ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>` : ''}${hasCheat ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : ''}<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button></div></div>`;
 }
 
+/**
+ * @param {string} itemType
+ * @param {string | number | null | undefined} itemId
+ * @param {string=} fallbackStageId
+ * @param {number=} fallbackTheoryIdx
+ */
 export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallbackTheoryIdx) {
   const stages = Array.isArray(TECH_INTERVIEW_STAGES) ? TECH_INTERVIEW_STAGES : [];
   if (fallbackStageId && typeof fallbackTheoryIdx === 'number' && fallbackTheoryIdx >= 0) {
@@ -60,6 +76,7 @@ export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallb
       };
     }
   }
+  /** @type {Record<string, any[]>} */
   const planMap = TECH_STAGE_LESSON_PLAN ? TECH_STAGE_LESSON_PLAN : {};
   if (itemType === 'card' && itemId) {
     const cid = String(itemId);
@@ -84,7 +101,7 @@ export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallb
         const plan = Array.isArray(planMap[st.id]) ? planMap[st.id] : [];
         for (let idx = 0; idx < plan.length; idx++) {
           const slot = plan[idx];
-          if (slot && Array.isArray(slot.tasks) && slot.tasks.some((x) => Number(x) === tid)) {
+          if (slot && Array.isArray(slot.tasks) && slot.tasks.some((/** @type {any} */ x) => Number(x) === tid)) {
             if (Array.isArray(st.cheatsheet) && st.cheatsheet[idx]) {
               return { stageId: st.id, theoryIdx: idx, theoryKey: `theory:${st.id}:${idx}` };
             }
@@ -96,6 +113,11 @@ export function resolveTechTheoryTarget(itemType, itemId, fallbackStageId, fallb
   return null;
 }
 
+/**
+ * @param {any} tiState
+ * @param {string} theoryKey
+ * @param {string} action
+ */
 export function resolveTechTheorySrsReview(tiState, theoryKey, action) {
   if (!tiState || !theoryKey) return null;
   tiState.srs = tiState.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
@@ -133,6 +155,7 @@ export function resolveTechTheorySrsReview(tiState, theoryKey, action) {
   return tiState.srs[theoryKey];
 }
 
+/** @param {any} entry */
 export function buildTechTheoryErrorReasonText(entry) {
   if (!entry || typeof entry !== 'object') return 'Разбор ошибок';
   const fc =
@@ -145,10 +168,12 @@ export function buildTechTheoryErrorReasonText(entry) {
   return parts.length ? `Разбор ошибок · ${parts.join(', ')}` : 'Разбор ошибок';
 }
 
+/** @param {any} st */
 export function getHrStageCardCats(st) {
   return st && Array.isArray(st.cardCats) && st.cardCats.length ? st.cardCats : st && st.cardCat ? [st.cardCat] : [];
 }
 
+/** @param {any} st */
 export function getHrStageCards(st) {
   if (st && Array.isArray(st.cardIds) && st.cardIds.length) {
     return HR_KEYWORD_CARDS.filter((c) => st.cardIds.includes(c.id));
@@ -157,14 +182,17 @@ export function getHrStageCards(st) {
   return HR_KEYWORD_CARDS.filter((c) => cats.includes(c.cat));
 }
 
+/** @param {any} st */
 export function getHrStageFilterKey(st) {
   return getHrStageCardCats(st).join(',');
 }
 
+/** @param {string} stageId */
 export function getTechStageCards(stageId) {
   return TECH_INTERVIEW_CARDS.filter((c) => c.stageId === stageId);
 }
 
+/** @param {number | string} tid */
 export function isTechIdeTaskSolved(tid) {
   if (getIdeSolvedMap) {
     const sm = getIdeSolvedMap();
@@ -178,46 +206,52 @@ export function isTechIdeTaskSolved(tid) {
         state.completedTasks.includes(String(tid)))
     )
       return true;
-    if (state.ideSolved && state.ideSolved[tid]) return true;
-    if (state.solvedTasks && state.solvedTasks[tid]) return true;
+    if (/** @type {any} */ (state.ideSolved)?.[tid]) return true;
+    if (/** @type {any} */ (state.solvedTasks)?.[tid]) return true;
   }
   return false;
 }
 
+/** @param {string} stageId */
 export function getTechStageTasks(stageId) {
-  const ids = TECH_STAGE_TASK_IDS[stageId] || [];
+  const ids = /** @type {Record<string, number[]>} */ (TECH_STAGE_TASK_IDS)[stageId] || [];
+  const titles = /** @type {Record<string, string>} */ (TECH_STAGE_TASK_TITLES);
   return ids.map((id, idx) => {
     if (IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[id]) {
       return IDE_TASKS_BY_ID[id];
     }
-    const fallbackTitle = TECH_STAGE_TASK_TITLES[id] ? TECH_STAGE_TASK_TITLES[id] : `Задача ${idx + 1}`;
+    const fallbackTitle = titles[id] ? titles[id] : `Задача ${idx + 1}`;
     return { id, title: fallbackTitle, topic: '', desc: '', initialCode: '', _unavailable: true };
   });
 }
 
+/** @param {any} stage */
 export function getTechLessonSteps(stage) {
   if (!stage) return [];
+  /** @type {any[]} */
   const steps = [];
   const cheats = stage.cheatsheet || [];
   const theoryTotal = cheats.length;
   const stCards = getTechStageCards(stage.id);
   const stTasks = getTechStageTasks(stage.id);
+  /** @type {Record<string, any>} */
   const cardsById = {};
   stCards.forEach((c) => {
     if (c && c.id) cardsById[c.id] = c;
   });
+  /** @type {Record<number, any>} */
   const tasksById = {};
-  stTasks.forEach((t) => {
+  stTasks.forEach((/** @type {any} */ t) => {
     if (t && t.id !== undefined) tasksById[Number(t.id)] = t;
   });
 
-  const plan = TECH_STAGE_LESSON_PLAN[stage.id] || [];
+  const plan = /** @type {Record<string, any[]>} */ (TECH_STAGE_LESSON_PLAN)[stage.id] || [];
   const usedCards = new Set();
   const usedTasks = new Set();
   let cardCursor = 0;
   let taskCursor = 0;
 
-  cheats.forEach((item, idx) => {
+  cheats.forEach((/** @type {any} */ item, /** @type {number} */ idx) => {
     steps.push({
       type: 'theory',
       theoryIdx: idx,
@@ -229,8 +263,9 @@ export function getTechLessonSteps(stage) {
     });
     const slot = plan[idx] || null;
     if (slot && Array.isArray(slot.cards)) {
+      /** @type {any[]} */
       const slotValidCards = [];
-      slot.cards.forEach((cid) => {
+      slot.cards.forEach((/** @type {string} */ cid) => {
         if (cardsById[cid] && !usedCards.has(cid)) {
           usedCards.add(cid);
           slotValidCards.push(cardsById[cid]);
@@ -251,7 +286,7 @@ export function getTechLessonSteps(stage) {
       });
     }
     if (slot && Array.isArray(slot.tasks)) {
-      slot.tasks.forEach((rawTid) => {
+      slot.tasks.forEach((/** @type {any} */ rawTid) => {
         const tid = Number(rawTid);
         if (tasksById[tid] && !usedTasks.has(tid)) {
           usedTasks.add(tid);
@@ -268,6 +303,7 @@ export function getTechLessonSteps(stage) {
     }
   });
 
+  /** @type {any[]} */
   const extraCards = [];
   stCards.forEach((card) => {
     if (card && card.id && !usedCards.has(card.id)) {
@@ -287,7 +323,7 @@ export function getTechLessonSteps(stage) {
       theoryIdx: -1,
     });
   });
-  stTasks.forEach((task) => {
+  stTasks.forEach((/** @type {any} */ task) => {
     const tid = Number(task && task.id);
     if (task && !Number.isNaN(tid) && !usedTasks.has(tid)) {
       usedTasks.add(tid);

@@ -25,6 +25,7 @@ import { DECK_TO_SKILLS_MAP, TASK_TO_SKILLS_MAP, UNITS_BY_ID } from './tracks_ut
 
 /* bumpStreak deferred until after UPGRADE_JS multi-source hydration */
 
+/** @param {string} id */
 export function isMastered(id) {
   if (state.mastered.includes(id)) return true;
 
@@ -34,23 +35,29 @@ export function isMastered(id) {
 
   if (!lessonIds || !node || lessonIds.length === 0 || lessonIds.length < node.outline.length) return false;
 
-  return lessonIds.every(function (lid) {
+  return lessonIds.every(function (/** @type {string} */ lid) {
     return state.completedLessons.includes(lid);
   });
 }
 
+/** @param {any} node */
 export function nodeState(node) {
   if (isMastered(node.id)) return 'mastered';
 
-  const unmet = node.prereqs.filter((p) => !isMastered(p));
+  const unmet = node.prereqs.filter((/** @type {string} */ p) => !isMastered(p));
 
   return unmet.length === 0 ? 'available' : 'locked';
 }
 
+/** @param {any} node */
 export function unmetPrereqs(node) {
-  return node.prereqs.filter((p) => !isMastered(p));
+  return node.prereqs.filter((/** @type {string} */ p) => !isMastered(p));
 }
 
+/**
+ * @param {string} id
+ * @param {boolean} on
+ */
 export function toggleMastered(id, on) {
   state.mastered = state.mastered.filter((x) => x !== id);
 
@@ -63,6 +70,7 @@ export function toggleMastered(id, on) {
 
 export const ECHELON_ORDER = ['start', 'junior', 'junior_plus', 'middle_bigtech'];
 
+/** @type {Record<string, string>} */
 export const LEGACY_ECHELON_ID_MAP = {
   hr: 'start',
   screening: 'start',
@@ -76,6 +84,7 @@ export const LEGACY_ECHELON_ID_MAP = {
   tier6: 'middle_bigtech',
 };
 
+/** @type {Record<string, { id: string, title: string, shortTitle: string, icon: string, focus: string, targetLabel: string, desc: string, units: string[] }>} */
 export const ECHELONS_BY_ID = {
   start: {
     id: 'start',
@@ -119,6 +128,7 @@ export const ECHELONS_BY_ID = {
   },
 };
 
+/** @type {Record<number, { color: string, gradient: string }>} */
 export const ECHELON_STYLE_TOKENS = {
   1: { color: '#34d399', gradient: 'linear-gradient(90deg, #059669, #34d399)' },
   2: { color: '#38bdf8', gradient: 'linear-gradient(90deg, #0284c7, #38bdf8)' },
@@ -126,22 +136,27 @@ export const ECHELON_STYLE_TOKENS = {
   4: { color: '#c084fc', gradient: 'linear-gradient(90deg, #a855f7, #ec4899)' },
 };
 
+/** @type {Record<string, string>} */
 export const UNIT_TO_ECHELON_ID = {};
 
+/** @type {Record<string, number>} */
 export const UNIT_RANK_IN_ECHELON = {};
 
+/** @type {Record<string, any>} */
 export const UNIT_INTERVIEW_META = {};
 
 export function getOrderedEchelonIds() {
   return ECHELON_ORDER.slice();
 }
 
+/** @param {string | number} idOrNum */
 export function getEchelonDisplayNum(idOrNum) {
   const echId = resolveEchelonId(idOrNum);
   const idx = ECHELON_ORDER.indexOf(echId);
   return idx >= 0 ? idx + 1 : 1;
 }
 
+/** @type {Record<string, any>} */
 export const INTERVIEW_ECHELONS = {};
 
 // Map each of the 18 Skill Tree nodes (#/map & #/topic/<id>) to its corresponding units across the 7 modules
@@ -198,6 +213,7 @@ export const NODE_TO_UNITS_MAP = {
   interview: ['1.1', '1.4', '2.2', '3.1', '4.1', '5.2', '5.4', '7.1'],
 };
 
+/** @param {string | number | null | undefined} idOrNum */
 export function resolveEchelonId(idOrNum) {
   if (idOrNum === 'all') return 'all';
   if (typeof idOrNum === 'string') {
@@ -217,12 +233,18 @@ export function resolveEchelonId(idOrNum) {
   return getDefaultActiveEchelonId();
 }
 
+/** @param {string | number | null | undefined} idOrNum */
 export function getEchelonMeta(idOrNum) {
   const echId = resolveEchelonId(idOrNum);
   return INTERVIEW_ECHELONS[echId] || INTERVIEW_ECHELONS.start || buildDynamicEchelonMeta('start');
 }
 
+/**
+ * @param {string | number | null | undefined} idOrNum
+ * @param {import('../types.d.ts').UnitObj[]=} sourceUnits
+ */
 export function getEchelonUnits(idOrNum, sourceUnits) {
+  /** @type {Record<string, import('../types.d.ts').UnitObj>} */
   const byId = {};
   if (Array.isArray(sourceUnits)) {
     sourceUnits.forEach((u) => {
@@ -232,6 +254,7 @@ export function getEchelonUnits(idOrNum, sourceUnits) {
     Object.assign(byId, UNITS_BY_ID);
   }
   if (idOrNum === 'all') {
+    /** @type {import('../types.d.ts').UnitObj[]} */
     const out = [];
     getOrderedEchelonIds().forEach((echId) => {
       {
@@ -251,6 +274,7 @@ export function getEchelonUnits(idOrNum, sourceUnits) {
   return ech.units.map((uid) => byId[uid]).filter(Boolean);
 }
 
+/** @param {string | number | null | undefined} idOrNum */
 export function getEchelonProgress(idOrNum) {
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
   const cacheKey = String(idOrNum);
@@ -286,6 +310,7 @@ export function getEchelonProgress(idOrNum) {
   const meta = getEchelonMeta(echId);
   const echDef = ECHELONS_BY_ID[echId] || { units: [] };
   const units = getEchelonUnits(echId);
+  /** @type {import('../types.d.ts').SkillObj[]} */
   const skills = [];
   units.forEach((u) => {
     (u.skills || []).forEach((s) => {
@@ -341,6 +366,10 @@ export function getEchelonProgress(idOrNum) {
   return res;
 }
 
+/**
+ * @param {string | number | null | undefined} echelonTier
+ * @param {import('../types.d.ts').UnitObj[]=} allUnits
+ */
 export function getEchelonUnitsAndChapters(echelonTier, allUnits) {
   const sourceUnits = allUnits || ALL_UNITS_COMBINED;
 
@@ -419,6 +448,7 @@ export function getEchelonUnitsAndChapters(echelonTier, allUnits) {
   return { units, chapters };
 }
 
+/** @param {import('../types.d.ts').UnitObj | null | undefined} u */
 export function isUnitCompleted(u) {
   if (!u || !u.skills || u.skills.length === 0) return false;
 
@@ -497,12 +527,12 @@ export function initStaticUnitEchelonMeta() {
 
   ALL_UNITS_COMBINED.forEach((u) => {
     UNITS_BY_ID[u.id] = u;
-    (u.skills || []).forEach((s) => {
-      (s.taskIds || []).forEach((tid) => {
+    (u.skills || []).forEach((/** @type {import('../types.d.ts').SkillObj} */ s) => {
+      (s.taskIds || []).forEach((/** @type {number} */ tid) => {
         if (!TASK_TO_SKILLS_MAP[tid]) TASK_TO_SKILLS_MAP[tid] = [];
         TASK_TO_SKILLS_MAP[tid].push(s);
       });
-      (s.fIds || []).forEach((fid) => {
+      (s.fIds || []).forEach((/** @type {string} */ fid) => {
         if (!DECK_TO_SKILLS_MAP[fid]) DECK_TO_SKILLS_MAP[fid] = [];
         DECK_TO_SKILLS_MAP[fid].push(s);
       });
@@ -510,6 +540,7 @@ export function initStaticUnitEchelonMeta() {
   });
 }
 
+/** @param {string} echId */
 export function buildDynamicEchelonMeta(echId) {
   const base = ECHELONS_BY_ID[echId] || ECHELONS_BY_ID.start;
   const idx = ECHELON_ORDER.indexOf(base.id);

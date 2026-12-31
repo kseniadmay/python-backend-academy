@@ -8,6 +8,7 @@ import { dateIsoKey } from '../core/time_and_streak.js';
 import { getNoteSpacedRepetitionStats, getNoteSrsInfo } from './note_srs.js';
 import { getPracticeSrsStats } from './practical_srs.js';
 import {
+  getDeckMaxReviewedAt,
   getEffectiveSrsQueueResetAt,
   isDeckAllowedInSrsQueue,
   isNoteAllowedInSrsQueue,
@@ -38,6 +39,7 @@ export function hydrateCardsHubStateFromStore() {
     cardsHubState.deckId = 'Ф-001';
   }
 
+  /** @type {import('../types.d.ts').DueQueueItem[]} */
   let savedDueQueue = [];
   if (
     isSameDay &&
@@ -70,6 +72,7 @@ export function hydrateCardsHubStateFromStore() {
   cardsHubState.completed = isSameDay ? !!initPos.completed || hasDrainedSavedQueue : false;
   cardsHubState.savedDate = todayKey;
 
+  /** @type {Record<number, boolean>} */
   const reviewedDue = {};
   if (isSameDay && Array.isArray(savedDueQueue)) {
     savedDueQueue.forEach((item, idx) => {
@@ -99,7 +102,10 @@ export function resetSrsQueueKeepHistory(opts) {
     cardsHubState.flipped = false;
     cardsHubState.sprintFinished = false;
     cardsHubState.sprintReviewedCount = 0;
-    cardsHubState.reviewedDueMap = {};
+    cardsHubState.sprintStep = 0;
+    cardsHubState.sprintStartPos = 0;
+    cardsHubState.completed = false;
+    cardsHubState.reviewedDueIndices = {};
   }
   if (globalThis.window) {
     runtimeCache.dueCardsQueueMemo = null;
@@ -138,6 +144,7 @@ export function collectDueCardsQueue() {
   syncStage1LessonsToSrs();
   const srsMap = state.cardSrs || {};
   const ratings = state.cardRatings || {};
+  /** @type {import('../types.d.ts').DueQueueItem[]} */
   const queue = [];
   const seen = new Set();
   Object.keys(srsMap).forEach((k) => {
@@ -192,13 +199,7 @@ export function collectDueCardsQueue() {
     const totalInDeck = getDeckCardCount(dObj);
     if (!dObj || !isDeckAllowedInSrsQueue(did) || totalInDeck === 0) return;
 
-    if (resetAt > 0) {
-      const deckPrefix = did + ':';
-      const hasFreshReview = Object.keys(srsMap).some(
-        (k) => k.startsWith(deckPrefix) && (Number(srsMap[k] && srsMap[k].reviewedAt) || 0) >= resetAt
-      );
-      if (!hasFreshReview) return;
-    }
+    if (resetAt > 0 && getDeckMaxReviewedAt(did, srsMap) < resetAt) return;
 
     for (let cIdx = 0; cIdx < totalInDeck; cIdx++) {
       const k = did + ':' + cIdx;
@@ -216,13 +217,15 @@ export function collectDueCardsQueue() {
 
     const bHasDate = !!b.dueDate;
 
-    if (aHasDate && bHasDate) return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0;
+    if (aHasDate && bHasDate && a.dueDate && b.dueDate) {
+      return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0;
+    }
 
     if (aHasDate && !bHasDate) return -1;
 
     if (!aHasDate && bHasDate) return 1;
 
-    return (a.rating || 0) - (b.rating || 0);
+    return (Number(a.rating) || 0) - (Number(b.rating) || 0);
   });
 
   runtimeCache.dueCardsQueueMemo = { key: memoKey, val: queue };
@@ -236,7 +239,9 @@ export function collectDueNotesQueue() {
 
   const stats = getNoteSpacedRepetitionStats();
 
-  const dueQueue = (stats.dueNotes || []).filter((item) => item && isNoteAllowedInSrsQueue(item.noteId));
+  const dueQueue = (stats.dueNotes || []).filter(
+    (/** @type {any} */ item) => item && isNoteAllowedInSrsQueue(item.noteId)
+  );
 
   const forcedId =
     cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
@@ -416,13 +421,7 @@ export function getSpacedRepetitionStats() {
     const dObj = ALL_DECKS_COMBINED[did];
     const totalInDeck = getDeckCardCount(dObj);
     if (!dObj || !isDeckAllowedInSrsQueue(did) || totalInDeck === 0) return;
-    if (resetAt > 0) {
-      const deckPrefix = did + ':';
-      const hasFreshReview = Object.keys(srsMap).some(
-        (k) => k.startsWith(deckPrefix) && (Number(srsMap[k] && srsMap[k].reviewedAt) || 0) >= resetAt
-      );
-      if (!hasFreshReview) return;
-    }
+    if (resetAt > 0 && getDeckMaxReviewedAt(did, srsMap) < resetAt) return;
     for (let cIdx = 0; cIdx < totalInDeck; cIdx++) {
       const k = did + ':' + cIdx;
       if (countedDueKeys.has(k) || srsMap[k] || Number(ratings[k]) > 0) continue;

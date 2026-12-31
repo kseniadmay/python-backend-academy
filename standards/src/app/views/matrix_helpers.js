@@ -32,6 +32,7 @@ import { getCleanSkillFids } from '../domain/tracks_utils.js';
 import { uiProgressFill } from '../ui/primitives.js';
 
 export function getAllTrackSkills() {
+  /** @type {any[]} */
   const res = [];
   const seen = new Set();
   Object.values(MASTERY_TRACKS).forEach((tr) => {
@@ -45,6 +46,7 @@ export function getAllTrackSkills() {
   return res;
 }
 
+/** @param {number} pct */
 export function renderDashProgressBarHTML(pct) {
   return html`<div class="dash-progress">${uiProgressFill(`dash-progress__fill${pct <= 0 ? ' is-zero' : ''}`, pct)}</div>`;
 }
@@ -70,6 +72,10 @@ export function getMatrixTodayKey() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+/**
+ * @param {any} s
+ * @param {string} [todayKey]
+ */
 export function isSkillSrsDue(s, todayKey) {
   if (!s) return false;
   ensureExtendedState();
@@ -103,6 +109,10 @@ export function isSkillSrsDue(s, todayKey) {
   return false;
 }
 
+/**
+ * @param {any} s
+ * @param {string} [todayKey]
+ */
 export function getMatrixSkillStatus(s, todayKey) {
   const mp = getSkillMP(s.id);
   if (isSkillSrsDue(s, todayKey)) return 'srs';
@@ -111,14 +121,17 @@ export function getMatrixSkillStatus(s, todayKey) {
   return 'ahead';
 }
 
+/** @param {any} raw */
 export function cleanMatrixSkillTitle(raw) {
   return String(raw || '')
     .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
     .trim();
 }
 
+/** @param {string} trackKey */
 export function getMatrixDomainTitle(trackKey) {
-  if (MATRIX_DOMAIN_META[trackKey]) return MATRIX_DOMAIN_META[trackKey].title;
+  const domainMeta = /** @type {Record<string, { title: string }>} */ (MATRIX_DOMAIN_META);
+  if (domainMeta[trackKey]) return domainMeta[trackKey].title;
   const tr = MASTERY_TRACKS[trackKey];
   if (!tr) return 'Направление';
   return String(tr.shortTitle || tr.title || '')
@@ -127,6 +140,7 @@ export function getMatrixDomainTitle(trackKey) {
     .trim();
 }
 
+/** @param {any} s */
 export function getMatrixSkillHref(s) {
   const trk = getTrackForSkill(s.id);
   const routePfx = s.routePrefix || (trk && trk.routePrefix) || '/python';
@@ -140,9 +154,14 @@ export function getMatrixGroups() {
     return ordered.map((e) => {
       const ep = getEchelonProgress(e.id);
       const list = (ep && ep.skills) || [];
-      const mastered = list.filter((s) => getSkillMP(s.id) >= 100).length;
-      const srsCount = list.filter((s) => isSkillSrsDue(s, today)).length;
-      const pct = list.length > 0 ? Math.round(list.reduce((acc, s) => acc + getSkillMP(s.id), 0) / list.length) : 0;
+      const mastered = list.filter((/** @type {any} */ s) => getSkillMP(s.id) >= 100).length;
+      const srsCount = list.filter((/** @type {any} */ s) => isSkillSrsDue(s, today)).length;
+      const pct =
+        list.length > 0
+          ? Math.round(
+              list.reduce((/** @type {number} */ acc, /** @type {any} */ s) => acc + getSkillMP(s.id), 0) / list.length
+            )
+          : 0;
       return {
         key: e.id,
         title: e.shortTitle || e.title,
@@ -174,9 +193,14 @@ export function getMatrixGroups() {
     });
 }
 
+/**
+ * @param {any[]} skillsList
+ * @param {boolean} showDomainSubtitle
+ * @param {string} todayKey
+ */
 export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayKey) {
   if (!skillsList.length) {
-    return html`<div class="s-mhl-1">По выбранному фильтру или запросу навыки не найдены.</div>`;
+    return html`<div class="mx-empty-state">По выбранному фильтру или запросу навыки не найдены.</div>`;
   }
   return joinHtml(
     skillsList.map((s) => {
@@ -216,6 +240,7 @@ export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayK
   );
 }
 
+/** @param {any[]} groups */
 export function getMatrixFilteredSkills(groups) {
   const todayKey = getMatrixTodayKey();
   const q = kmSearchQuery.trim().toLowerCase();
@@ -225,7 +250,7 @@ export function getMatrixFilteredSkills(groups) {
   const basePool = isGlobalSearch ? allSkills : activeGroup ? activeGroup.skills : allSkills;
 
   const searchPool = isGlobalSearch
-    ? basePool.filter((s) => {
+    ? basePool.filter((/** @type {any} */ s) => {
         const t = cleanMatrixSkillTitle(s.title).toLowerCase();
         const d = getMatrixDomainTitle(s.trackKey).toLowerCase();
         const desc = String(s.practiceDesc || '').toLowerCase();
@@ -234,12 +259,12 @@ export function getMatrixFilteredSkills(groups) {
     : basePool;
 
   const counts = { all: searchPool.length, inprogress: 0, srs: 0, mastered: 0, ahead: 0 };
-  searchPool.forEach((s) => {
+  searchPool.forEach((/** @type {any} */ s) => {
     const st = getMatrixSkillStatus(s, todayKey);
     counts[st]++;
   });
 
-  const filtered = searchPool.filter((s) => {
+  const filtered = searchPool.filter((/** @type {any} */ s) => {
     if (kmCurrentFilter === 'all') return true;
     return getMatrixSkillStatus(s, todayKey) === kmCurrentFilter;
   });
@@ -272,7 +297,8 @@ export function updateMatrixSkillsSectionDOM() {
       const fid = btn.getAttribute('data-mx-filter');
       btn.setAttribute('aria-selected', String(fid === kmCurrentFilter));
       const cntEl = btn.querySelector('.mx-tab__cnt');
-      if (cntEl && res.counts[fid] !== undefined) cntEl.textContent = String(res.counts[fid]);
+      if (cntEl && res.counts[/** @type {keyof typeof res.counts} */ (fid)] !== undefined)
+        cntEl.textContent = String(res.counts[/** @type {keyof typeof res.counts} */ (fid)]);
     });
   }
   if (listEl) {
@@ -280,7 +306,13 @@ export function updateMatrixSkillsSectionDOM() {
   }
 }
 
+/**
+ * @param {any[]} allSkills
+ * @param {any[]} activeGroupSkills
+ * @param {string} todayKey
+ */
 export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey) {
+  /** @param {any} s */
   const renderTile = function (s) {
     const mp = getSkillMP(s.id);
     const st = getMatrixSkillStatus(s, todayKey);
@@ -294,9 +326,11 @@ export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey)
   return html`<div class="mx-heat-grid" role="list" aria-label="Тепловая карта навыков">${list.map(renderTile)}</div>`;
 }
 
+/** @param {string | number} targetKey */
 export function getKhanTrackSkills(targetKey) {
   if (targetKey === 'all') {
     if (getEchelonUnits) {
+      /** @type {any[]} */
       const out = [];
       getEchelonUnits('all').forEach((u) => {
         (u.skills || []).forEach((s) => {
@@ -316,7 +350,7 @@ export function getKhanTrackSkills(targetKey) {
     const ech = getEchelonProgress(Number(tierMatch[1]));
     return (ech && ech.skills) || [];
   }
-  const tr = MASTERY_TRACKS[targetKey] || MASTERY_TRACKS.python;
+  const tr = MASTERY_TRACKS[String(targetKey)] || MASTERY_TRACKS.python;
   return (tr && tr.skills) || [];
 }
 
@@ -346,7 +380,7 @@ export function calculateKhanMastery(targetKey = 'all') {
   let pr = 0;
   let n = 0;
   let sumMp = 0;
-  skills.forEach((s) => {
+  skills.forEach((/** @type {any} */ s) => {
     const mp = getSkillMP(s.id);
     sumMp += mp;
     if (mp >= 100) m++;
@@ -362,6 +396,11 @@ export function calculateKhanMastery(targetKey = 'all') {
   return res;
 }
 
+/**
+ * @param {string} title
+ * @param {string} domTitle
+ * @param {number} mp
+ */
 export function previewMatrixHeatTile(title, domTitle, mp) {
   const el = document.getElementById('mx-heat-preview');
   if (!el) return;
@@ -371,12 +410,14 @@ export function previewMatrixHeatTile(title, domTitle, mp) {
   );
 }
 
+/** @param {string} mode */
 export function setMatrixHeatMode(mode) {
   set_kmHeatMode(mode === 'domains' || mode === 'echelons' ? mode : 'all');
   set_kmGroupBy(kmHeatMode === 'echelons' ? 'echelons' : 'domains');
   requestRender();
 }
 
+/** @param {string} trackKey */
 export function selectKhanTrack(trackKey) {
   set_kmActiveTrack(trackKey || 'python');
   if (kmGroupBy === 'echelons' && ECHELONS_BY_ID[String(trackKey)]) {
@@ -396,16 +437,19 @@ export function selectKhanTrack(trackKey) {
   }
 }
 
+/** @param {string} mode */
 export function setMatrixGroupBy(mode) {
   set_kmGroupBy(mode === 'echelons' ? 'echelons' : 'domains');
   requestRender();
 }
 
+/** @param {string} flt */
 export function setMatrixFilter(flt) {
   set_kmCurrentFilter(flt || 'all');
   updateMatrixSkillsSectionDOM();
 }
 
+/** @param {string} q */
 export function searchMatrixSkills(q) {
   set_kmSearchQuery(String(q || ''));
   updateMatrixSkillsSectionDOM();
@@ -414,7 +458,7 @@ export function searchMatrixSkills(q) {
 export function focusMatrixSrs() {
   set_kmCurrentFilter('srs');
   set_kmSearchQuery('');
-  const inp = document.getElementById('mx-search-input');
+  const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('mx-search-input'));
   if (inp) inp.value = '';
   const groups = getMatrixGroups();
   const active = groups.find((g) => String(g.key) === String(kmActiveTrack));
@@ -433,6 +477,7 @@ export function focusMatrixSrs() {
   document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 }
 
+/** @param {string} sid */
 export function openKhanSkillModal(sid) {
   const s = resolveSkillOrUnit(sid) || PY_SKILLS_BY_ID[sid];
   if (!s) return;

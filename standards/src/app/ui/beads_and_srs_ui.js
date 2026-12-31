@@ -9,6 +9,12 @@ import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
 
 // Адаптивный гибридный трекер прогресса карточек: Режим A (до 12 карточек — бусины) и Режим B (> 12 карточек — непрерывная шкала)
 
+/**
+ * @param {number} total
+ * @param {number} currentIdx
+ * @param {Function | any[] | null | undefined} getRatingOrItems
+ * @param {string=} clickAttr
+ */
 export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, clickAttr) {
   const count = Math.max(1, Number(total) || 1);
 
@@ -21,28 +27,18 @@ export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, c
   const jewels = [];
 
   for (let i = 0; i < count; i++) {
-    let _r = 0;
-
     let previewText = '';
 
     if (getRatingOrItems instanceof Function) {
       const res = getRatingOrItems(i);
 
       if (typeof res === 'object' && res !== null) {
-        _r = Number(res.rating) || 0;
-
         previewText = res.preview || '';
-      } else {
-        _r = Number(res) || 0;
       }
     } else if (Array.isArray(getRatingOrItems)) {
       const item = getRatingOrItems[i];
 
       if (item) {
-        const ck = item.deckId && typeof item.cardIdx === 'number' ? item.deckId + ':' + item.cardIdx : null;
-
-        if (ck && state.cardRatings) _r = Number(state.cardRatings[ck]) || 0;
-
         const dObj = item.deckId ? ALL_DECKS_COMBINED[item.deckId] : null;
 
         const cObj = dObj && dObj.cards ? dObj.cards[item.cardIdx] : null;
@@ -110,6 +106,7 @@ export function buildSrsDailyProgressBarHTML() {
   return '';
 }
 
+/** @param {any} opts */
 export function buildDockQuantaBeadsHTML(opts) {
   const cfg = opts || {};
   const total = Math.max(0, Number(cfg.total) || 0);
@@ -143,6 +140,7 @@ export function buildDockQuantaBeadsHTML(opts) {
   return joinHtml(dots);
 }
 
+/** @param {any} opts */
 export function buildDockQuantaRowHTML(opts) {
   const cfg = opts || {};
   const beadsHTML = cfg.beadsHTML || '';
@@ -155,6 +153,7 @@ export function buildDockQuantaRowHTML(opts) {
   return `<div class="${spacerCls}"><div class="${rowCls}"${idAttr}${roleAttrs}>${beadsHTML}</div></div>`;
 }
 
+/** @param {any} opts */
 export function buildNoteParagraphBeadsHTML(opts) {
   const cfg = opts || {};
   const list = Array.isArray(cfg.items) ? cfg.items : [];
@@ -166,7 +165,7 @@ export function buildNoteParagraphBeadsHTML(opts) {
     slidingWindow: true,
     jumpAttr: cfg.jumpAttr || '',
     isDoneAt: cfg.isDoneAt,
-    getTitle: (i) => {
+    getTitle: (/** @type {number} */ i) => {
       const stObj = list[i] || {};
       const rawTitle = stObj.title || `Параграф ${i + 1}`;
       return String(rawTitle)
@@ -177,6 +176,7 @@ export function buildNoteParagraphBeadsHTML(opts) {
   });
 }
 
+/** @param {any} opts */
 export function buildNoteParagraphBeadsRowHTML(opts) {
   const cfg = opts || {};
   const list = Array.isArray(cfg.items) ? cfg.items : [];
@@ -189,48 +189,62 @@ export function buildNoteParagraphBeadsRowHTML(opts) {
   });
 }
 
+/**
+ * @param {any[]} steps
+ * @param {string} activeK
+ * @param {number} curStepPos
+ * @param {boolean} isRead
+ */
 export function buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead) {
   return buildNoteParagraphBeadsHTML({
     items: steps,
     currentIdx: curStepPos,
     jumpAttr: 'data-py-jump-step',
-    isDoneAt: (i) => Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    isDoneAt: (/** @type {number} */ i) =>
+      Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
   });
 }
 
+/**
+ * @param {number} qPos
+ * @param {number} qLen
+ */
 export function buildPySkillCardBeadsHTML(qPos, qLen) {
   return buildDockQuantaBeadsHTML({
     total: qLen,
     currentIdx: qPos,
     slidingWindow: false,
-    getTitle: (i, total) => `Карточка ${i + 1} из ${total}`,
+    getTitle: (/** @type {number} */ i, /** @type {number} */ total) => `Карточка ${i + 1} из ${total}`,
   });
 }
 
+/**
+ * @param {number} curChunkIdx
+ * @param {number} totalChunks
+ */
 export function buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks) {
   return buildDockQuantaBeadsHTML({
     total: totalChunks,
     currentIdx: curChunkIdx,
     slidingWindow: true,
-    getTitle: (i, total) => `Часть ${i + 1} из ${total}`,
+    getTitle: (/** @type {number} */ i, /** @type {number} */ total) => `Часть ${i + 1} из ${total}`,
   });
 }
 
+/**
+ * @param {any} _srsInfo
+ * @param {boolean} isFlipped
+ * @param {string=} rateAttr
+ * @param {string=} flipAttr
+ * @param {string=} topSlotHTML
+ */
 export function buildSrsRatingDockHTML(
-  srsInfo,
+  _srsInfo,
   isFlipped,
   rateAttr = 'data-hub-rate',
   flipAttr = 'data-action="flip-card" data-hub-flip',
   topSlotHTML = ''
 ) {
-  const info = srsInfo || { again: { days: 1 }, hard: { days: 2 }, good: { days: 3 }, easy: { days: 7 } };
-
-  const _hardDays = info.hard && info.hard.days ? info.hard.days : 2;
-
-  const _goodDays = info.good && info.good.days ? info.good.days : 3;
-
-  const _easyDays = info.easy && info.easy.days ? info.easy.days : 7;
-
   const rateAttrName = rateAttr || 'data-hub-rate';
   const flipAttrPart = flipAttr || 'data-action="flip-card" data-hub-flip';
 
@@ -291,6 +305,11 @@ export function buildSrsRatingDockHTML(
   `;
 }
 
+/**
+ * @param {string} activeTab
+ * @param {number} dueCardsCount
+ * @param {number} dueNotesCount
+ */
 export function buildSrsFlowTabsHTML(activeTab, dueCardsCount, dueNotesCount) {
   const isCards = activeTab !== 'notes';
 
@@ -300,7 +319,7 @@ export function buildSrsFlowTabsHTML(activeTab, dueCardsCount, dueNotesCount) {
 
   return `
 
-    <div class="srs-flow-selector s-bds-5" role="tablist" aria-label="Потоки повторения">
+    <div class="srs-flow-selector srs-hdr-group-bare" role="tablist" aria-label="Потоки повторения">
 
       <button type="button" class="srs-flow-tab-btn c-srs-tab ${isCards ? 'srs-flow-tab-active is-active' : ''}" data-srs-switch-tab="cards" role="tab" aria-selected="${isCards ? 'true' : 'false'}" >
         <span>Карточки</span>
@@ -315,24 +334,15 @@ export function buildSrsFlowTabsHTML(activeTab, dueCardsCount, dueNotesCount) {
     </div>`;
 }
 
-export function buildFlashcardNoteFooterHTML(cardKey) {
-  const kId = findOwnerNoteForDeckId(cardKey);
-  if (!kId) return '';
-  const noteObj = ALL_NOTES_COMBINED[kId] ? ALL_NOTES_COMBINED[kId] : null;
-  const rawTitle = noteObj && noteObj.title ? noteObj.title : '';
-  const cleanNoteTitle = rawTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim() || 'Конспект теории';
-
-  return `
-              <div class="fc-card-footer c-fc-footer">
-                <button type="button" class="srs-card-note-link-btn s-bds-4" data-srs-force-note="${kId}" data-srs-force-card="${escapeHtmlStr(cardKey || '')}" title="Открыть параграф конспекта «${escapeHtmlStr(cleanNoteTitle)}»">
-                  <span class="s-bds-3">📖</span>
-                  <span class="s-bds-2">Конспект:</span>
-                  <span class="srs-card-note-link-title c-fc-note-title">${escapeHtmlStr(cleanNoteTitle)}</span>
-                  <span class="c-fc-note-arrow">➔</span>
-                </button>
-              </div>`;
-}
-
+/**
+ * @param {string} cardKey
+ * @param {number} idx
+ * @param {number} total
+ * @param {string} rescueAttrName
+ * @param {boolean} isRescueOpen
+ * @param {boolean=} showCounter
+ * @param {boolean=} showTheoryAnchor
+ */
 export function buildFlashcardTopFrontHTML(
   cardKey,
   idx,
@@ -377,6 +387,13 @@ export function buildFlashcardTopFrontHTML(
               </div>`;
 }
 
+/**
+ * @param {number} currentIdx
+ * @param {number} totalCount
+ * @param {string=} itemPrefix
+ * @param {string=} stepClickAttr
+ * @param {string=} rightChipText
+ */
 export function buildUnifiedMicroStepperHTML(currentIdx, totalCount, itemPrefix, stepClickAttr, rightChipText) {
   const total = Math.max(1, Number(totalCount) || 1);
 
@@ -432,6 +449,12 @@ export function buildUnifiedMicroStepperHTML(currentIdx, totalCount, itemPrefix,
     </div>`;
 }
 
+/**
+ * @param {any[]} items
+ * @param {number} curIdx
+ * @param {number=} maxWindow
+ * @param {string=} necklaceId
+ */
 export function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15, necklaceId = '') {
   const list = Array.isArray(items) ? items : [];
   let startIdx = 0;
@@ -459,7 +482,7 @@ export function buildMockBeadsBarHTML(items, curIdx, maxWindow = 15, necklaceId 
   }
   const idAttr = necklaceId ? ` id="${escapeHtmlStr(necklaceId)}"` : '';
   return `
-    <div class="srs-deck-beads-bar srs-beads-pure-floating s-bds-1">
+    <div class="srs-deck-beads-bar srs-beads-pure-floating beads-stack-wrap">
       <div${idAttr} class="srs-beads-necklace fc-beads-necklace u-stage-dots">
         ${beadsHTML.join('')}
       </div>

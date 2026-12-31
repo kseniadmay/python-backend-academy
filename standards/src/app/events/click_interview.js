@@ -27,6 +27,7 @@ import {
 import { showToast } from '../ui/effects.js';
 import { renderLazyEventsModalHTML as renderEventsModalHTML } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
+/** @param {any} e */
 export function handleTechInterviewLessonRateClick(e) {
   if (!techInterviewState) return false;
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
@@ -121,6 +122,7 @@ export function handleTechInterviewLessonRateClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTechInterviewStageFiltersClick(e) {
   if (!techInterviewState) return false;
   const tiOpenStageCardsBtn = e.target.closest('[data-ti-open-stage-cards]');
@@ -224,6 +226,7 @@ export function handleTechInterviewStageFiltersClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleTechInterviewCardDeckControlsClick(e) {
   if (!techInterviewState) return false;
   const tiGotoCardBtn = e.target.closest('[data-ti-goto-card]');
@@ -327,6 +330,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHrEventCrudAndLevelClick(e) {
   const delEv = e.target.closest('[data-delete-event]');
   if (delEv) {

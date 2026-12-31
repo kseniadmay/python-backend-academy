@@ -1,4 +1,4 @@
-'use strict';
+
 /**
  * test_helpers.js
  * Единый модуль общих путей, кэшированного чтения артефактов и инвариантов (DRY)
@@ -199,6 +199,10 @@ function runAcademyScriptsInVm(htmlText, context, opts) {
     }
     const appCode = getReadableAppSourceFromEsm() || fs.readFileSync(appBundlePath, 'utf-8');
     vm.runInContext(appCode, context, { timeout: options.timeout || 5000 });
+    // В тестовой VM-песочнице разворачиваем единый namespace __ACADEMY_API__ для обратной совместимости
+    if (context.window && context.window.__ACADEMY_API__) {
+      Object.defineProperties(context.window, Object.getOwnPropertyDescriptors(context.window.__ACADEMY_API__));
+    }
   }
 }
 

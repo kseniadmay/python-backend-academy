@@ -1,6 +1,6 @@
 import { LESSON_ORDER, LESSONS, NODES_BY_ID } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
-import { escapeHtmlStr } from '../core/html.js';
+import { escapeHtmlStr, html, trustedNoteHtml } from '../core/html.js';
 import { lessonMicroState, lessonState, set_lessonMicroState, state } from '../core/store.js';
 import { getEchelonProgress } from '../domain/echelons.js';
 import { ensureLessonState, lessonStageSequence } from '../domain/lesson_engine.js';
@@ -18,26 +18,28 @@ export function lessonBackLink() {
   return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
 }
 
+/** @param {string} id */
 export function viewLesson(id) {
   if (LESSONS[id]) {
     ensureLessonState(id);
     const stage = lessonState ? lessonState.stage : 'theory';
-    if (stage === 'theory') return lessonTheoryHTML();
-    if (stage === 'check') return lessonCheckHTML();
-    if (stage === 'practice') return lessonStageHTML('practice');
-    if (stage === 'task') return lessonStageHTML('task');
-    if (stage === 'practice2') return lessonStageHTML('practice2');
-    if (stage === 'task2') return lessonStageHTML('task2');
-    if (stage === 'debug') return lessonStageHTML('debug');
-    return lessonDoneHTML();
+    if (stage === 'theory') return trustedNoteHtml(lessonTheoryHTML());
+    if (stage === 'check') return trustedNoteHtml(lessonCheckHTML());
+    if (stage === 'practice') return trustedNoteHtml(lessonStageHTML('practice'));
+    if (stage === 'task') return trustedNoteHtml(lessonStageHTML('task'));
+    if (stage === 'practice2') return trustedNoteHtml(lessonStageHTML('practice2'));
+    if (stage === 'task2') return trustedNoteHtml(lessonStageHTML('task2'));
+    if (stage === 'debug') return trustedNoteHtml(lessonStageHTML('debug'));
+    return trustedNoteHtml(lessonDoneHTML());
   }
   const resolved = resolveSkillOrUnit(id);
   if (resolved) {
     return viewPythonSkill(resolved.id);
   }
-  return `<div class="container"><p>Урок не найден.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
+  return html`<div class="container"><p>Урок не найден.</p><a href="#/map" class="btn btn-ghost">К карте</a></div>`;
 }
 
+/** @param {string} stage */
 function buildBaseLessonStageHTML(stage) {
   if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
@@ -48,6 +50,7 @@ function buildBaseLessonStageHTML(stage) {
   const status = lessonState[stage + 'Status'];
   const output = lessonState[stage + 'Output'];
   const message = lessonState[stage + 'Message'];
+  /** @type {Record<string, string>} */
   const labels = {
     practice: 'практика',
     task: 'итоговое задание',
@@ -91,9 +94,9 @@ function buildBaseLessonStageHTML(stage) {
     <div class="container">
       ${lessonBackLink()}
       <div class="topic-badge">Урок · ${label}</div>
-      <p class="s-lsn-13">${block.prompt}</p>
+      <p class="lsn-icon-lg">${block.prompt}</p>
       ${editorHTML}
-      <div class="s-lsn-12">
+      <div class="lsn-actions-row">
         <button class="btn btn-primary" ${verifyAttr}="${stage}">${ICONS.play} Проверить</button>
         <button class="btn btn-ghost" data-lesson-hint="${stage}" ${hintLevel >= block.hints.length ? 'disabled' : ''}>Подсказка</button>
       </div>
@@ -174,7 +177,7 @@ export function lessonTheoryHTML() {
   }
   const isLastStepAndChunk = sIdx + 1 >= steps.length && !hasMoreChunks;
   const e1 = getEchelonProgress(1);
-  const remE1 = e1.skills.filter((s) => getSkillMP(s.id) < 100).length;
+  const remE1 = e1.skills.filter((/** @type {any} */ s) => getSkillMP(s.id) < 100).length;
   const streakVal = state && state.streak ? state.streak : 1;
   const activeCount = Math.min(6, Math.max(1, streakVal % 6 || 6));
   const finishSprintBanner = isLastStepAndChunk
@@ -210,18 +213,18 @@ export function lessonTheoryHTML() {
         </div>
       </div>
       <div class="countdown-shift-card">
-        <div class="s-lsn-11">
+        <div class="lsn-section-head">
           <span>🎯 Готовность: ${e1.pct}% ➔ ${Math.min(100, e1.pct + 2)}%</span>
-          <span class="s-lsn-10">⏳ Осталось ${remE1} ${pluralRuTopics(remE1)}!</span>
+          <span class="lsn-moss-text">⏳ Осталось ${remE1} ${pluralRuTopics(remE1)}!</span>
         </div>
         <div class="cd-bar cd-bar-track">${uiProgressFill('cd-fill cd-bar-fill', Math.max(8, Math.min(100, e1.pct + 2)))}</div>
       </div>
     </div>`
     : '';
   const primaryLessonActionHTML = `
-    <div class="floating-step-nav s-lsn-9">
+    <div class="floating-step-nav lsn-foot-bar">
       ${backBtnHTML}
-      <div class="s-lsn-8">
+      <div class="lsn-mid-cluster">
         ${primaryActionHTML}
       </div>
     </div>`;
@@ -230,18 +233,18 @@ export function lessonTheoryHTML() {
       <summary><span>🧭 Навигация: ${escapeHtmlStr(NODES_BY_ID[l.nodeId].title)}</span><span class="meta">Все шаги (${steps.length}) ▾</span></summary>
       <div class="sprint-step-header">
         <div class="microstep-dots">${dots}</div>
-        <span class="meta s-lsn-7">Шаг ${sIdx + 1}/${steps.length}<span class="sr-only"> Микро-шаг ${sIdx + 1} из ${steps.length}</span></span>
+        <span class="meta lsn-badge-nowrap">Шаг ${sIdx + 1}/${steps.length}<span class="sr-only"> Микро-шаг ${sIdx + 1} из ${steps.length}</span></span>
       </div>
       ${lessonBackLink()}
-      <h1 class="s-lsn-6">${l.title}</h1>
-      <div class="s-lsn-5">
+      <h1 class="lsn-sub-title">${l.title}</h1>
+      <div class="lsn-head-row">
         <button class="link-quiet" data-lstep-toggle-full>${lessonMicroState.fullMode ? 'По шагам' : 'Показать весь текст'}</button>
         <button class="btn btn-primary u-btn-compact" data-lesson-next="check">Дальше: мини-проверка ${ICONS.arrowRight}</button>
       </div>
     </details>`;
   const body = lessonMicroState.fullMode
     ? `${navDrawerHTML}<div class="microstep-card"><div class="lesson-theory">${decorateCodeBlocksWithRunBtn(l.theory)}</div></div>`
-    : `<div class="card interactive-step-card s-lsn-4">
+    : `<div class="card interactive-step-card lsn-card-flex">
         <div class="u-flex-1">${feedHTML}</div>
         ${primaryLessonActionHTML}
       </div>
@@ -270,10 +273,17 @@ export function lessonTheoryHTML() {
     </div>`;
 }
 
+/** @param {number} pct */
 function renderSprintProgressTrackHTML(pct) {
   return `<div class="sprint-progress-track">${uiProgressFill('sprint-progress-fill', pct)}</div>`;
 }
 
+/**
+ * @param {any} l
+ * @param {string} rightLabel
+ * @param {number} pct
+ * @param {string} xpLabel
+ */
 export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
   return `
     <div class="sprint-focus-topbar sprint-topbar">
@@ -313,7 +323,7 @@ export function lessonCheckHTML() {
   const isTokenChips =
     c.chips ||
     (c.options.length <= 6 &&
-      c.options.every((o) => o.length <= 22 && !o.includes('\n')) &&
+      c.options.every((/** @type {string} */ o) => o.length <= 22 && !o.includes('\n')) &&
       (/\[|`|%|==|\+=|def|hash|len|index/.test(c.q) || c.options.length <= 4));
   let questionBodyHTML = '';
   if (isTokenChips) {
@@ -332,7 +342,7 @@ export function lessonCheckHTML() {
       promptText = promptText.replace(/`([^`]+)`/g, '<span class="inline-code-pill">$1</span>');
     }
     const chipsHTML = c.options
-      .map(function (opt, i) {
+      .map(function (/** @type {string} */ opt, /** @type {number} */ i) {
         let cls = 'tap-chip';
         if (revealed) {
           if (i === c.correct) cls += ' selected-correct';
@@ -345,9 +355,9 @@ export function lessonCheckHTML() {
       .join('');
     questionBodyHTML = `
       <div class="tap-chip-card">
-        <p class="s-lsn-3">${promptText}</p>
+        <p class="lsn-body-lead">${promptText}</p>
         <div class="tap-code-slot-container">
-          <span class="s-lsn-2">Подстановка: </span>
+          <span class="lsn-soft-sm">Подстановка: </span>
           <span class="tap-code-slot ${slotClass}">${slotText}</span>
         </div>
         <div class="tap-chips-bank-label">Банк токенов (Zero-Keyboard Scaffolding):</div>
@@ -355,7 +365,7 @@ export function lessonCheckHTML() {
       </div>`;
   } else {
     const optsHTML = c.options
-      .map(function (opt, i) {
+      .map(function (/** @type {string} */ opt, /** @type {number} */ i) {
         let cls = 'quiz-opt';
         if (revealed) {
           if (i === c.correct) cls += ' quiz-opt--correct';
@@ -372,7 +382,6 @@ export function lessonCheckHTML() {
   }
   const isLast = idx + 1 >= checks.length;
   const nextTarget = isLast ? 'practice' : 'next-check';
-  const _nextLabel = isLast ? 'Дальше: практика' : 'Следующий вопрос';
   const bottomSheetHTML = revealed
     ? `
     <div class="academy-bottom-sheet lesson-drawer ${isCorrect ? 'academy-bottom-sheet--correct' : 'academy-bottom-sheet--wrong'}">
@@ -381,7 +390,7 @@ export function lessonCheckHTML() {
         <span class="bs-badge">${isCorrect ? '✓ Верно' : 'Разбор'}</span>
       </div>
       <div class="bs-explain-text">${formatRichInlineText(c.explain)}</div>
-      <button class="${isCorrect ? 'btn-3d-emerald btn-action-emerald' : 'btn-3d-ruby btn-action-ruby'} btn-sprint-cta" data-lesson-next="${nextTarget}">
+      <button class="${isCorrect ? 'btn-tactile-emerald btn-action-emerald' : 'btn-tactile-ruby btn-action-ruby'} btn-sprint-cta" data-lesson-next="${nextTarget}">
         ${isCorrect ? 'ПРОДОЛЖИТЬ ➔' : isLast ? 'ПРОДОЛЖИТЬ (ПРАКТИКА) ➔' : 'ПРОДОЛЖИТЬ ➔'}
       </button>
     </div>`
@@ -396,12 +405,14 @@ export function lessonCheckHTML() {
     </div>`;
 }
 
+/** @param {string} stage */
 export function lessonStageHTML(stage) {
   if (!lessonState) return '';
   const l = LESSONS[lessonState.lessonId];
   const seq = lessonStageSequence(l);
   const seqIdx = Math.max(0, seq.indexOf(stage));
   const pct = Math.min(98, Math.round(70 + ((seqIdx + 1) / Math.max(1, seq.length)) * 25));
+  /** @type {Record<string, string>} */
   const labels = {
     practice: 'Практика',
     task: 'Задание',
@@ -435,7 +446,7 @@ export function lessonDoneHTML() {
   const finishCard = `
     <div class="sprint-finish-card u-mt-16">
       <div class="sprint-finish-orb">👑</div>
-      <h2 class="s-lsn-1">Урок завершён!</h2>
+      <h2 class="lsn-hero-title">Урок завершён!</h2>
       <div class="daily-activity-strip">
         <div class="daily-activity-head">
           <span>✓ Дневная активность выполнена!</span>

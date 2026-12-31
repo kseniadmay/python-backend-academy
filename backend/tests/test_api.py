@@ -80,14 +80,23 @@ def test_sync_push_pull_revisions_and_restore(client: TestClient) -> None:
         assert revs_data['total'] == 2
         oldest_rev_id = revs_data['revisions'][-1]['id']
 
-        restore_res = client.post(f'/api/v1/sync/revisions/{oldest_rev_id}/restore')
+        restore_res = client.post(
+            f'/api/v1/sync/revisions/{oldest_rev_id}/restore',
+            headers={'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'},
+        )
         assert restore_res.status_code == 200
         assert restore_res.json()['restoredFromRevisionId'] == oldest_rev_id
         assert restore_res.json()['bundle']['academyState']['xp'] == 150
         assert restore_res.json()['bundle']['academyState']['readNotes'] == ['К-001']
 
         # Несуществующая ревизия -> 404
-        assert client.post('/api/v1/sync/revisions/99999/restore').status_code == 404
+        assert (
+            client.post(
+                '/api/v1/sync/revisions/99999/restore',
+                headers={'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'},
+            ).status_code
+            == 404
+        )
 
 
 def test_sync_conflict_lost_update_guard(client: TestClient) -> None:
@@ -128,13 +137,8 @@ def test_feedback_create_list_and_delete(client: TestClient) -> None:
     assert r2.status_code == 200
     assert r2.json()['count'] == 2
 
-    listing = client.get('/api/v1/feedback')
-    assert listing.status_code == 200
-    assert listing.json()['count'] == 2
-    texts = {item['text'] for item in listing.json()['reports']}
-    assert texts == {'Кнопка смещена', 'Опечатка в карточке'}
-
-    # Удаление требует прав администратора
+    # Просмотр списка и удаление требуют прав администратора
+    assert client.get('/api/v1/feedback').status_code == 401
     assert client.delete(f'/api/v1/feedback/{report_id}').status_code == 401
     with (
         patch.object(settings, 'ADMIN_USERNAME', TEST_ADMIN_USER),
@@ -144,11 +148,18 @@ def test_feedback_create_list_and_delete(client: TestClient) -> None:
             '/api/v1/auth/login',
             json={'username': TEST_ADMIN_USER, 'password': TEST_ADMIN_PASSWORD},
         ).status_code == 200
-        del_res = client.delete(f'/api/v1/feedback/{report_id}')
+        listing = client.get('/api/v1/feedback')
+        assert listing.status_code == 200
+        assert listing.json()['count'] == 2
+        texts = {item['text'] for item in listing.json()['reports']}
+        assert texts == {'Кнопка смещена', 'Опечатка в карточке'}
+
+        same_origin = {'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'}
+        del_res = client.delete(f'/api/v1/feedback/{report_id}', headers=same_origin)
         assert del_res.status_code == 200
         assert del_res.json()['deletedId'] == report_id
         assert del_res.json()['count'] == 1
-        assert client.delete('/api/v1/feedback/999999').status_code == 404
+        assert client.delete('/api/v1/feedback/999999', headers=same_origin).status_code == 404
 
 
 def test_sync_sanitizes_corrupted_utf8_keys_and_preserves_progress(client: TestClient) -> None:

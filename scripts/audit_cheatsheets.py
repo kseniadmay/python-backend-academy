@@ -449,14 +449,13 @@ def extract_semantic_stems(text: str) -> set[str]:
 
 
 def extract_code_snippets(raw_html_or_md: str) -> list[str]:
-    out: list[str] = []
-    for m in re.finditer(r'<code[^>]*>([\s\S]*?)</code>', raw_html_or_md, re.IGNORECASE):
-        out.append(html_lib.unescape(re.sub(r'<[^>]+>', '', m.group(1))))
-    for m in re.finditer(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```', raw_html_or_md):
-        out.append(m.group(1))
+    out = [
+        html_lib.unescape(re.sub(r'<[^>]+>', '', m.group(1)))
+        for m in re.finditer(r'<code[^>]*>([\s\S]*?)</code>', raw_html_or_md, re.IGNORECASE)
+    ]
+    out.extend(m.group(1) for m in re.finditer(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```', raw_html_or_md))
     cleaned = re.sub(r'```[\s\S]*?```', ' ', raw_html_or_md)
-    for m in re.finditer(r'`([^`\n]+)`', cleaned):
-        out.append(m.group(1))
+    out.extend(m.group(1) for m in re.finditer(r'`([^`\n]+)`', cleaned))
     return out
 
 
@@ -571,8 +570,7 @@ def extract_card_api_tokens(text: str) -> list[str]:
         if ' ' in t:
             for p in t.split():
                 composite_parts.add(p)
-    filtered = [t for t in found if t not in composite_parts]
-    return filtered
+    return [t for t in found if t not in composite_parts]
 
 
 def token_in_step(token: str, step_text: str, step_lower: str) -> bool:
@@ -599,7 +597,7 @@ def token_in_step(token: str, step_text: str, step_lower: str) -> bool:
         return False
     if tok in CPYTHON_OPCODES:
         return bool(re.search(rf'(?<![A-Za-z0-9_]){re.escape(tok)}(?![A-Za-z0-9_])', step_text))
-    if tok.startswith('git ') or tok.startswith('docker ') or tok.startswith('kubectl ') or tok.startswith('alembic '):
+    if tok.startswith(('git ', 'docker ', 'kubectl ', 'alembic ')):
         parts = tok.lower().split()
         if tok.lower() in step_lower:
             return True

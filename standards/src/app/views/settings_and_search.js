@@ -27,6 +27,10 @@ import { todayXp } from '../domain/tracks_gamification.js';
 import { showTactileToast } from '../ui/effects.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 
+/**
+ * @param {string} unitId
+ * @param {string} trackKey
+ */
 export function renderQuizModal(unitId, trackKey) {
   unitId = unitId || '1.1';
 
@@ -95,9 +99,9 @@ export function openBugReportModal() {
             .reverse()
             .map(
               (b, _idx) =>
-                html`<div class="panel s-cfg-48">
+                html`<div class="panel cfg-item-pad">
 
-          <div class="meta s-cfg-47">
+          <div class="meta cfg-meta-split">
 
             <span><b>${b.context || ''}</b></span>
 
@@ -105,7 +109,7 @@ export function openBugReportModal() {
 
           </div>
 
-          <div class="s-cfg-46">${b.text || ''}</div>
+          <div class="cfg-pre-body">${b.text || ''}</div>
 
         </div>`
             )
@@ -138,9 +142,9 @@ export function openBugReportModal() {
 
       <p class="meta u-mb-8">Текущий экран зафиксирован автоматически: <code>${ctxStr}</code></p>
 
-      <textarea id="bug-report-input" class="code-editor s-cfg-45" placeholder="Опиши ошибку, опечатку или неудобство на этом экране…"></textarea>
+      <textarea id="bug-report-input" class="code-editor cfg-textarea-md" placeholder="Опиши ошибку, опечатку или неудобство на этом экране…"></textarea>
 
-      <div class="s-cfg-44">
+      <div class="cfg-toolbar-row">
 
         <button class="btn btn-primary" data-save-bug-report>💾 Сохранить замечание</button>
 
@@ -152,7 +156,7 @@ export function openBugReportModal() {
 
       <textarea id="bug-reports-export-box" class="sr-only" readonly>${mdExport}</textarea>
 
-      <div class="s-cfg-43">${listHtml}</div>
+      <div class="cfg-scroll-box">${listHtml}</div>
 
     </div>`
   );
@@ -160,11 +164,16 @@ export function openBugReportModal() {
   document.body.appendChild(modal);
 }
 
+/**
+ * @param {boolean} isGame
+ * @param {boolean} isPro
+ * @param {string} pathNodeStyle
+ */
 function buildSettingsNavAndPathSectionHTML(isGame, isPro, pathNodeStyle) {
   return html`
     <div class="settings-section">
       <div class="settings-section-title">🧭 Разделы платформы</div>
-      <div class="s-cfg-42">
+      <div class="cfg-stats-grid">
         <a href="#/" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">🏠 Дашборд</a>
         <a href="#/path" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">🗺️ Путь</a>
         <a href="#/map" class="btn btn-ghost u-nav-chip-link" data-ui-click="close-settings-modal">📚 Карта модулей</a>
@@ -177,7 +186,7 @@ function buildSettingsNavAndPathSectionHTML(isGame, isPro, pathNodeStyle) {
     </div>
     <div class="settings-section">
       <div class="settings-section-title">🎓 Режим экрана «Путь»</div>
-      <p class="meta s-cfg-41">Выберите предпочтительный стиль отображения программы обучения:</p>
+      <p class="meta cfg-field-gap">Выберите предпочтительный стиль отображения программы обучения:</p>
       <div class="settings-mode-grid">
         <button type="button" class="settings-mode-card ${isGame ? 'active' : ''}" data-set-path-mode="game">
           <div class="settings-mode-card-header">
@@ -213,18 +222,18 @@ function buildSettingsUiAndSrsSectionHTML() {
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled && window.isAcademySnowEnabled() ? '❄️ Снег: Включён' : '❄️ Снег: Выключен'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" id="settings-hotkeys-toggle" data-toggle-hotkey-hints title="Отображать подсказки горячих клавиш на карточках">${state.showHotkeyHints ? '⌨️ Подсказки клавиш: Вкл' : '⌨️ Подсказки клавиш: Выкл'}</button>
       </div>
-      <p class="meta s-cfg-38">Подсказки горячих клавиш (<kbd>Пробел</kbd>, <kbd>Esc</kbd>, <kbd>1</kbd>–<kbd>4</kbd>) на кнопках карточек. Сами клавиши активны всегда.</p>
+      <p class="meta cfg-hint-muted">Подсказки горячих клавиш (<kbd>Пробел</kbd>, <kbd>Esc</kbd>, <kbd>1</kbd>–<kbd>4</kbd>) на кнопках карточек. Сами клавиши активны всегда.</p>
     </div>
     <div class="settings-section u-mt-20">
       <div class="settings-section-title">🃏 Интервальное повторение (SRS)</div>
-      <div class="sidebar-srs-settings s-cfg-37">
+      <div class="sidebar-srs-settings cfg-row-card-md">
         <div>
           <div class="u-row-title"><span>🧘</span> <span>Дзен-пауза при завершении спринта</span></div>
           <div class="u-row-sub">Передышка и осмысление после повторения карточек</div>
         </div>
         <button type="button" class="btn btn-ghost c-toggle-chip${isZenFinish ? ' c-toggle-chip--emerald' : ''}" data-action="toggle-srs-finish-mode">${isZenFinish ? 'ВКЛ' : 'ВЫКЛ'}</button>
       </div>
-      <div class="sidebar-srs-settings s-cfg-36">
+      <div class="sidebar-srs-settings cfg-row-card-sm">
         <div>
           <div class="u-row-title"><span>⚡</span> <span>Режим «Интенсив» (до скрининга)</span></div>
           <div class="u-row-sub">«Не знаю» возвращает карточку через 2–3 шага, короткие интервалы (0/1/1–2/2–3 дн)</div>
@@ -234,6 +243,7 @@ function buildSettingsUiAndSrsSectionHTML() {
     </div>`;
 }
 
+/** @param {number} cutoff */
 function buildSettingsCutoffSectionHTML(cutoff) {
   const presets = [
     { h: 0, label: '00:00 (Полночь)' },
@@ -246,35 +256,35 @@ function buildSettingsCutoffSectionHTML(cutoff) {
   return html`
     <div class="settings-section u-mt-20">
       <div class="settings-section-title u-row-between">
-        <span class="s-cfg-35"><span>🌙</span> <span>Окончание суток (смена учебного дня)</span></span>
-        <span class="settings-cutoff-badge s-cfg-34" id="settings-cutoff-badge">${cutoffStr}</span>
+        <span class="cfg-inline-sm"><span>🌙</span> <span>Окончание суток (смена учебного дня)</span></span>
+        <span class="settings-cutoff-badge cfg-amber-pill" id="settings-cutoff-badge">${cutoffStr}</span>
       </div>
-      <p class="meta s-cfg-33">
+      <p class="meta cfg-note-prose">
         Час смены суток для ударного режима (стрика), суточного опыта и очереди повторений. Занятия до этого часа засчитываются в зачёт предыдущего дня — это защищает стрик от сгорания при ночной учёбе.
       </p>
-      <div class="settings-cutoff-controller s-cfg-32">
-        <div class="s-cfg-31">
-          <div class="s-cfg-30">
+      <div class="settings-cutoff-controller cfg-surface-card">
+        <div class="cfg-split-row">
+          <div class="cfg-inline-lg">
             <button type="button" class="btn btn-ghost u-btn-square-38" data-action="adjust-cutoff" data-delta="-1" title="Уменьшить на 1 час">−</button>
-            <div class="s-cfg-29">
-              <span id="settings-cutoff-display" class="s-cfg-28">${cutoffStr}</span>
-              <span id="settings-cutoff-desc" class="s-cfg-27">${getCutoffDescription(cutoff)}</span>
+            <div class="cfg-col">
+              <span id="settings-cutoff-display" class="cfg-stat-mono">${cutoffStr}</span>
+              <span id="settings-cutoff-desc" class="cfg-caption-muted">${getCutoffDescription(cutoff)}</span>
             </div>
           </div>
           <button type="button" class="btn btn-ghost u-btn-square-38" data-action="adjust-cutoff" data-delta="1" title="Увеличить на 1 час">+</button>
         </div>
         <div class="u-row u-gap-10">
           <span class="u-mono-xs u-muted u-shrink-0">00:00</span>
-          <input type="range" id="settings-cutoff-slider" min="0" max="23" step="1" value="${cutoff}" class="s-cfg-26">
+          <input type="range" id="settings-cutoff-slider" min="0" max="23" step="1" value="${cutoff}" class="cfg-range-amber">
           <span class="u-mono-xs u-muted u-shrink-0">23:00</span>
         </div>
-        <div class="s-cfg-25" role="group" aria-label="Быстрый выбор времени смены суток">
+        <div class="cfg-chips-row" role="group" aria-label="Быстрый выбор времени смены суток">
           ${presets.map(
             (p) =>
               html`<button type="button" class="btn btn-ghost cutoff-preset-chip c-cutoff-chip ${cutoff === p.h ? 'active' : ''}" data-set-cutoff="${p.h}">${p.label}</button>`
           )}
         </div>
-        <div id="settings-cutoff-status-info" class="s-cfg-24">
+        <div id="settings-cutoff-status-info" class="cfg-soft-bar">
           <span class="u-muted">🗓 Учебный день: <strong class="u-ink">${formatEffectiveDateHuman()}</strong></span>
           <span class="u-emerald u-fw-700">⏳ До смены дня: ${formatTimeUntilCutoff(cutoff)}</span>
         </div>
@@ -299,11 +309,11 @@ function buildSettingsDataAndDangerSectionHTML() {
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-explain>${state.utShowExplanations ? '📝 Разбор после ответа: Вкл' : '📝 Разбор после ответа: Выкл'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-skipmodal>${state.utSkipStartModal ? '⏭️ Открывать тест без модалки: Вкл' : '⏭️ Открывать тест без модалки: Выкл'}</button>
       </div>
-      <p class="meta s-cfg-23">Стартовая модалка — окно «Готовы начать тест?» перед рубежным тестом. Дублирует тихую ссылку под её кнопками.</p>
+      <p class="meta cfg-hint-sm">Стартовая модалка — окно «Готовы начать тест?» перед рубежным тестом. Дублирует тихую ссылку под её кнопками.</p>
     </div>
-    <div class="settings-section s-cfg-22">
+    <div class="settings-section cfg-divider-md">
       <div class="settings-section-title">⏱️ Дневной лимит практического SRS</div>
-      <p class="meta s-cfg-21">Ограничивает количество остывших задач на повторение в день в разделе «Интервалка → Практика».</p>
+      <p class="meta cfg-note-md">Ограничивает количество остывших задач на повторение в день в разделе «Интервалка → Практика».</p>
       <div class="settings-limit-grid" role="group" aria-label="Дневной лимит практического SRS">
         ${limitOpts.map((opt) => html`<button type="button" class="settings-limit-btn ${curLim === opt.val ? 'active' : ''}" data-set-practice-limit="${opt.val}">${opt.label}</button>`)}
       </div>
@@ -311,10 +321,10 @@ function buildSettingsDataAndDangerSectionHTML() {
     <div class="settings-section u-divider-top">
       <div class="settings-section-title u-row-between">
         <span>💾 Управление данными и сохранение</span>
-        <span id="settings-save-feedback" class="s-cfg-20">✓ Прогресс сохранён</span>
+        <span id="settings-save-feedback" class="cfg-saved-badge">✓ Прогресс сохранён</span>
       </div>
-      <p class="meta s-cfg-19">Мгновенная фиксация прогресса в памяти браузера и скачивание резервной копии .json:</p>
-      <div class="s-cfg-18">
+      <p class="meta cfg-note-lg">Мгновенная фиксация прогресса в памяти браузера и скачивание резервной копии .json:</p>
+      <div class="cfg-actions-row">
         <button type="button" class="btn btn-primary c-quick-save-btn" id="btn-settings-quick-save" data-action="quick-save-backup"><span>💾</span> <span>Сохраниться</span></button>
         <button type="button" class="btn btn-ghost u-btn-icon-md" id="btn-settings-quick-upload" data-action="quick-upload-backup"><span>📂</span> <span>Загрузить бэкап</span></button>
         <button type="button" class="btn btn-ghost u-btn-icon-md" data-open-handover><span>🔄</span> <span>Перенос контекста</span></button>
@@ -324,11 +334,11 @@ function buildSettingsDataAndDangerSectionHTML() {
     </div>
     ${
       isHttp
-        ? html`<div class="settings-section s-cfg-17" id="settings-auth-section">
+        ? html`<div class="settings-section cfg-divider-lg" id="settings-auth-section">
         <div class="settings-section-title">🔐 Сессия</div>
         <p class="meta u-caption-sm">${isAuth ? 'Завершить текущую сессию доступа на этом устройстве.' : 'Войти для доступа к личному профилю и синхронизации.'}</p>
-        <div class="s-cfg-16">
-          <button type="button" class="btn btn-ghost s-cfg-15" id="settings-auth-toggle" data-auth-action="toggle">
+        <div class="cfg-row-md">
+          <button type="button" class="btn btn-ghost cfg-action-btn" id="settings-auth-toggle" data-auth-action="toggle">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             <span class="auth-btn-label">${isAuth ? 'Выйти из сессии' : 'Войти'}</span>
           </button>
@@ -336,12 +346,12 @@ function buildSettingsDataAndDangerSectionHTML() {
       </div>`
         : ''
     }
-    <div class="settings-section s-cfg-14">
-      <div class="settings-section-title s-cfg-13"><span>🚨 Опасная зона</span></div>
+    <div class="settings-section cfg-danger-divider">
+      <div class="settings-section-title cfg-danger-label"><span>🚨 Опасная зона</span></div>
       <p class="meta u-caption-sm">Сброс обнулит пройденные микро-шаги, карточки и решения. Резервная копия будет сохранена автоматически.</p>
-      <div class="s-cfg-12">
-        <button type="button" class="btn btn-ghost s-cfg-11" id="settings-reset-srs-queue-btn">🔄 Обнулить очередь SRS (сохранить историю)</button>
-        <button type="button" class="btn btn-ghost s-cfg-10" id="settings-reset-btn">⚠️ Сбросить прогресс</button>
+      <div class="cfg-row-lg">
+        <button type="button" class="btn btn-ghost cfg-alert-amber" id="settings-reset-srs-queue-btn">🔄 Обнулить очередь SRS (сохранить историю)</button>
+        <button type="button" class="btn btn-ghost cfg-alert-danger" id="settings-reset-btn">⚠️ Сбросить прогресс</button>
       </div>
     </div>`;
 }
@@ -372,8 +382,8 @@ export function openSettingsModal() {
   renderHtml(
     modal,
     html`<div class="modal-card settings-modal-card">
-      <div class="s-cfg-9">
-        <h2 class="s-cfg-8"><span>⚙️</span> Настройки платформы</h2>
+      <div class="cfg-head-row">
+        <h2 class="cfg-page-title"><span>⚙️</span> Настройки платформы</h2>
         <button class="btn btn-ghost u-pad-sm" data-close-settings-modal aria-label="Закрыть">✕ Закрыть</button>
       </div>
       ${buildSettingsNavAndPathSectionHTML(isGame, isPro, pathNodeStyle)}
@@ -395,14 +405,14 @@ export function openSettingsModal() {
   const cutoffSlider = modal.querySelector('#settings-cutoff-slider');
   if (cutoffSlider) {
     cutoffSlider.addEventListener('input', (e) => {
-      const h = parseInt((e.target && e.target.value) || '', 10);
+      const h = parseInt(/** @type {HTMLInputElement | null} */ (e.target)?.value || '', 10);
       if (!isNaN(h)) {
         setDayCutoffHour(h);
         updateCutoffInSettingsModal(h, false);
       }
     });
     cutoffSlider.addEventListener('change', (e) => {
-      const h = parseInt((e.target && e.target.value) || '', 10);
+      const h = parseInt(/** @type {HTMLInputElement | null} */ (e.target)?.value || '', 10);
       if (!isNaN(h)) {
         showTactileToast('✓ Окончание суток: ' + String(h).padStart(2, '0') + ':00');
         playSound('click');
@@ -411,6 +421,10 @@ export function openSettingsModal() {
   }
 }
 
+/**
+ * @param {number | string} h
+ * @param {boolean} [updateSlider]
+ */
 export function updateCutoffInSettingsModal(h, updateSlider) {
   const hour = Math.max(0, Math.min(23, Math.floor(Number(h) || 0)));
   const hourStr = String(hour).padStart(2, '0') + ':00';
@@ -501,31 +515,31 @@ export function openStreakModal() {
 
     <div class="modal-card streak-modal-card c-streak-modal">
 
-      <div class="s-cfg-7">🔥</div>
+      <div class="cfg-hero-glow">🔥</div>
 
-      <h3 class="s-cfg-6">Ударный режим: ${streakDays} ${streakPlural} подряд</h3>
+      <h3 class="cfg-modal-title">Ударный режим: ${streakDays} ${streakPlural} подряд</h3>
 
-      <p class="s-cfg-5">
+      <p class="cfg-muted-lead">
 
         Занимайтесь каждый день хотя бы по 2 минуты (1 микро-шаг), чтобы сохранять прогресс и приумножать стрик!
 
       </p>
 
-      <div class="s-cfg-4">
+      <div class="cfg-amber-banner">
 
         ⚡ Опыт за сутки: ${todayXp()} XP (Цель: ${state.dailyGoal || 50} XP)
 
       </div>
 
-      <div class="s-cfg-3">
+      <div class="cfg-center-note">
         <span>🌙 Окончание суток: <strong class="u-ink">${String(getDayCutoffHour()).padStart(2, '0')}:00</strong></span>
         <span>·</span>
-        <button type="button" data-open-settings-from-streak class="s-cfg-2">
+        <button type="button" data-open-settings-from-streak class="cfg-link-btn">
           настроить
         </button>
       </div>
 
-      <button type="button" class="btn btn-primary s-cfg-1" data-close-streak-modal>
+      <button type="button" class="btn btn-primary cfg-amber-cta" data-close-streak-modal>
 
         Продолжить ➔
 
@@ -544,7 +558,7 @@ export function openStreakModal() {
     modal.remove();
   };
 
-  if (closeBtn) closeBtn.onclick = closeModal;
+  if (closeBtn) /** @type {HTMLElement} */ (closeBtn).onclick = closeModal;
 
   modal.onclick = (e) => {
     if (e.target === modal) closeModal();

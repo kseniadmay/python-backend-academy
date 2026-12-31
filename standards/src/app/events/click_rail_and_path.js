@@ -9,6 +9,7 @@ import { showTactileToast } from '../ui/effects.js';
 import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
+/** @param {any} e */
 export function handleSettingsQuickTogglesClick(e) {
   if (e.target.closest('#settings-theme-toggle')) {
     toggleTheme();
@@ -90,6 +91,7 @@ export function handleSettingsQuickTogglesClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleEchelonModalSelectionClick(e) {
   if (e.target.closest('[data-close-echelon-modal]') || e.target.id === 'path-echelon-modal-backdrop') {
     const modal = document.getElementById('path-echelon-modal');
@@ -185,6 +187,7 @@ export function handleEchelonModalSelectionClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleRailGotoTabClick(e) {
   // Right Rail: Direct Launch Active Step Micro-Pipeline (Theory, Cards, Zen IDE)
 
@@ -209,7 +212,8 @@ export function handleRailGotoTabClick(e) {
         const trk = getTrackForUnit(uid);
 
         const actSk =
-          (unitObj.skills || []).find((sk) => getSkillMP(sk.id) < 80) || (unitObj.skills && unitObj.skills[0]);
+          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) ||
+          (unitObj.skills && unitObj.skills[0]);
 
         const targetSkId = actSk ? actSk.id : '';
 
@@ -247,7 +251,7 @@ export function handleRailGotoTabClick(e) {
 
       render();
 
-      const targetNode = document.querySelector(`.hex-3d-node[data-unit-id="${uid}"]`);
+      const targetNode = document.querySelector(`.hex-tactile-node[data-unit-id="${uid}"]`);
 
       if (targetNode) {
         targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -263,6 +267,7 @@ export function handleRailGotoTabClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleRailUnitLaunchClick(e) {
   // Right Rail: Direct Launch Active Lesson (Hero Single CTA & Zen Play)
 
@@ -285,7 +290,8 @@ export function handleRailUnitLaunchClick(e) {
         const trk = getTrackForUnit(uid);
 
         const actSk =
-          (unitObj.skills || []).find((sk) => getSkillMP(sk.id) < 80) || (unitObj.skills && unitObj.skills[0]);
+          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) ||
+          (unitObj.skills && unitObj.skills[0]);
 
         const targetSkId = actSk ? actSk.id : '';
 
@@ -311,7 +317,7 @@ export function handleRailUnitLaunchClick(e) {
         }
       }
 
-      const targetNode = document.querySelector(`.hex-3d-node[data-unit-id="${uid}"]`);
+      const targetNode = document.querySelector(`.hex-tactile-node[data-unit-id="${uid}"]`);
 
       if (targetNode) {
         targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -344,7 +350,7 @@ export function handleRailUnitLaunchClick(e) {
     }
 
     const examNode =
-      document.querySelector('.hex-challenge-node') || document.querySelector('.hex-3d-node:last-of-type');
+      document.querySelector('.hex-challenge-node') || document.querySelector('.hex-tactile-node:last-of-type');
 
     if (examNode) {
       examNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -377,7 +383,7 @@ function ensureRailHoverSyncBound() {
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
       if (uid) {
-        const node = document.querySelector('.hex-3d-node[data-unit-id="' + uid + '"]');
+        const node = document.querySelector('.hex-tactile-node[data-unit-id="' + uid + '"]');
         if (node) node.classList.add('hex-node--linked-hover');
       }
     }
@@ -388,13 +394,14 @@ function ensureRailHoverSyncBound() {
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
       if (uid) {
-        const node = document.querySelector('.hex-3d-node[data-unit-id="' + uid + '"]');
+        const node = document.querySelector('.hex-tactile-node[data-unit-id="' + uid + '"]');
         if (node) node.classList.remove('hex-node--linked-hover');
       }
     }
   });
 }
 
+/** @param {any} e */
 export function handleRailFocusAndPathModeClick(e) {
   ensureRailHoverSyncBound();
 

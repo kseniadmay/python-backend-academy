@@ -8,6 +8,7 @@ let _modalsMod = null;
 /** @type {Promise<any> | null} */
 let _modalsPromise = null;
 
+/** @param {any} mod */
 export function preloadLazyModalsSync(mod) {
   if (mod) _modalsMod = mod;
 }
@@ -30,36 +31,43 @@ function ensureModalsSuite() {
   return _modalsPromise;
 }
 
+/** @param {any[]} args */
 function lazyOpenSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.openSettingsModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openSettingsModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyCloseSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.closeSettingsModal(...args);
   return undefined;
 }
 
+/** @param {any[]} args */
 function lazyOpenStreakModal(...args) {
   if (_modalsMod) return _modalsMod.openStreakModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openStreakModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyRenderQuizModal(...args) {
   if (_modalsMod) return _modalsMod.renderQuizModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.renderQuizModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyOpenBugReportModal(...args) {
   if (_modalsMod) return _modalsMod.openBugReportModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openBugReportModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyUpdateCutoffInSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.updateCutoffInSettingsModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.updateCutoffInSettingsModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyGetCurrentBugContextString(...args) {
   if (_modalsMod && _modalsMod.getCurrentBugContextString) {
     return _modalsMod.getCurrentBugContextString(...args);
@@ -67,21 +75,25 @@ function lazyGetCurrentBugContextString(...args) {
   return '';
 }
 
+/** @param {any[]} args */
 function lazyOpenQuickSearchModal(...args) {
   if (_modalsMod) return _modalsMod.openQuickSearchModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openQuickSearchModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 function lazyCloseQuickSearchModal(...args) {
   if (_modalsMod) return _modalsMod.closeQuickSearchModal(...args);
   return undefined;
 }
 
+/** @param {any[]} args */
 function lazyOpenHandoverModal(...args) {
   if (_modalsMod) return _modalsMod.openHandoverModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openHandoverModal(...args) : undefined));
 }
 
+/** @param {any[]} args */
 async function lazyImportAndMergeBackupJsonString(...args) {
   if (_modalsMod) return _modalsMod.importAndMergeBackupJsonString(...args);
   const mod = await ensureModalsSuite();

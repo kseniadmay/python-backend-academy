@@ -16,9 +16,9 @@ let _navRenderer = null;
 let _awardXpHandler = null;
 /**
  * @type {{
- *   showToast: ((msg: string, durationMs?: number) => unknown) | null,
- *   showTactileToast: ((msg: string, durationMs?: number) => unknown) | null,
- *   triggerSparksBurst: ((x: number, y: number, count?: number) => unknown) | null,
+ *   showToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
+ *   showTactileToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
+ *   triggerSparksBurst: ((x: any, y?: any, count?: number) => unknown) | null,
  * }}
  */
 const _toastHandlers = {
@@ -56,6 +56,7 @@ export function currentRoute() {
   return h;
 }
 
+/** @param {string} text */
 export function fallbackCopyText(text) {
   try {
     const ta = document.createElement('textarea');
@@ -73,6 +74,7 @@ export function fallbackCopyText(text) {
   }
 }
 
+/** @param {(() => import('../types.d.ts').AcademyState) | null} fn */
 export function registerStateGetter(fn) {
   _stateGetter = fn || null;
 }
@@ -81,6 +83,7 @@ export function getActiveState() {
   return _stateGetter ? _stateGetter() : null;
 }
 
+/** @param {(() => unknown) | null} fn */
 export function registerRenderer(fn) {
   _renderer = fn || null;
 }
@@ -124,6 +127,7 @@ export function runSilentUiRerender() {
   }
 }
 
+/** @param {(() => unknown) | null} fn */
 export function registerNavRenderer(fn) {
   _navRenderer = fn || null;
 }
@@ -133,15 +137,27 @@ export function requestRenderNav() {
   return undefined;
 }
 
+/** @param {((amount: number, opts?: Record<string, unknown>) => unknown) | null} fn */
 export function registerAwardXp(fn) {
   _awardXpHandler = fn || null;
 }
 
+/**
+ * @param {number} amount
+ * @param {Record<string, unknown>} [opts]
+ */
 export function emitAwardXp(amount, opts) {
   if (_awardXpHandler) return _awardXpHandler(amount, opts);
   return undefined;
 }
 
+/**
+ * @param {{
+ *   showToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
+ *   showTactileToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
+ *   triggerSparksBurst?: ((x: any, y?: any, count?: number) => unknown) | null,
+ * }} handlers
+ */
 export function registerToastHandlers(handlers) {
   if (!handlers || typeof handlers !== 'object') return;
   if (handlers.showToast) _toastHandlers.showToast = handlers.showToast;
@@ -149,21 +165,37 @@ export function registerToastHandlers(handlers) {
   if (handlers.triggerSparksBurst) _toastHandlers.triggerSparksBurst = handlers.triggerSparksBurst;
 }
 
-export function notifyToast(msg, durationMs) {
-  if (_toastHandlers.showToast) return _toastHandlers.showToast(msg, durationMs);
+/**
+ * @param {string} msg
+ * @param {string} [type]
+ * @param {{ text?: string, onClick?: () => void } | null} [action]
+ */
+export function notifyToast(msg, type, action) {
+  if (_toastHandlers.showToast) return _toastHandlers.showToast(msg, type, action);
   return undefined;
 }
 
-export function notifyTactileToast(msg, durationMs) {
-  if (_toastHandlers.showTactileToast) return _toastHandlers.showTactileToast(msg, durationMs);
+/**
+ * @param {string} msg
+ * @param {string} [type]
+ * @param {{ text?: string, onClick?: () => void } | null} [action]
+ */
+export function notifyTactileToast(msg, type, action) {
+  if (_toastHandlers.showTactileToast) return _toastHandlers.showTactileToast(msg, type, action);
   return undefined;
 }
 
+/**
+ * @param {any} x
+ * @param {any} [y]
+ * @param {number} [count]
+ */
 export function emitSparksBurst(x, y, count) {
   if (_toastHandlers.triggerSparksBurst) return _toastHandlers.triggerSparksBurst(x, y, count);
   return undefined;
 }
 
+/** @param {() => void} fn */
 export function registerBeforeSaveHook(fn) {
   if (fn && !_beforeSaveHooks.includes(fn)) {
     _beforeSaveHooks.push(fn);
@@ -180,6 +212,13 @@ export function runBeforeSaveHooks() {
   }
 }
 
+/**
+ * @param {{
+ *   getSnapshot?: (() => import('../types.d.ts').TechInterviewState | null) | null,
+ *   mergeIncoming?: ((incoming: Record<string, any> | null | undefined, opts?: { replace?: boolean }) => boolean) | null,
+ *   reset?: (() => void) | null,
+ * }} hooks
+ */
 export function registerTechInterviewStateHooks(hooks) {
   if (!hooks || typeof hooks !== 'object') return;
   if (hooks.getSnapshot) _techInterviewStateGetter = hooks.getSnapshot;
@@ -191,6 +230,10 @@ export function getTechInterviewStateSnapshot() {
   return _techInterviewStateGetter ? _techInterviewStateGetter() : null;
 }
 
+/**
+ * @param {Record<string, any> | null | undefined} incoming
+ * @param {{ replace?: boolean }} [opts]
+ */
 export function mergeIncomingTechInterviewState(incoming, opts) {
   if (_techInterviewStateMerger && incoming && typeof incoming === 'object') {
     return Boolean(_techInterviewStateMerger(incoming, opts));
@@ -202,15 +245,26 @@ export function resetTechInterviewStateStore() {
   if (_techInterviewStateResetter) _techInterviewStateResetter();
 }
 
+/** @param {((tasks: import('../types.d.ts').IdeTaskObj[], tasksById: Record<number, import('../types.d.ts').IdeTaskObj>) => unknown) | null} fn */
 export function registerIdeTasksLoadedHook(fn) {
   _ideTasksLoadedHook = fn || null;
 }
 
+/**
+ * @param {import('../types.d.ts').IdeTaskObj[]} tasks
+ * @param {Record<number, import('../types.d.ts').IdeTaskObj>} tasksById
+ */
 export function emitIdeTasksLoaded(tasks, tasksById) {
   if (_ideTasksLoadedHook) return _ideTasksLoadedHook(tasks, tasksById);
   return undefined;
 }
 
+/**
+ * @param {{
+ *   scheduleProgressSync?: (() => unknown) | null,
+ *   applyProgressSyncUiUpdate?: (() => unknown) | null,
+ * }} hooks
+ */
 export function registerProgressSyncHooks(hooks) {
   if (!hooks || typeof hooks !== 'object') return;
   if (hooks.scheduleProgressSync) _progressSyncHooks.scheduleProgressSync = hooks.scheduleProgressSync;
@@ -227,6 +281,7 @@ export function emitApplyProgressSyncUiUpdate() {
   return undefined;
 }
 
+/** @param {(() => Promise<boolean> | boolean) | null} fn */
 export function registerPyRuntimeChunkLoader(fn) {
   _pyRuntimeChunkLoader = fn || null;
 }
@@ -236,12 +291,14 @@ export function ensurePyRuntimeChunkLoaded() {
   return Promise.resolve(true);
 }
 
+/** @param {(bundleId: string) => unknown} fn */
 export function registerRouteBundleLoadedHook(fn) {
   if (fn && !_routeBundleLoadedHooks.includes(fn)) {
     _routeBundleLoadedHooks.push(fn);
   }
 }
 
+/** @param {string} bundleId */
 export function emitRouteBundleLoaded(bundleId) {
   if (_routeBundleLoadedHooks.length === 0) return Promise.resolve();
   return Promise.all(

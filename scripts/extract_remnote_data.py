@@ -59,9 +59,7 @@ def build_test_for_task(t):
                 if isinstance(tg, ast.Name):
                     assigns.append((tg.id, n.value))
                 elif isinstance(tg, ast.Tuple):
-                    for el in tg.elts:
-                        if isinstance(el, ast.Name):
-                            assigns.append((el.id, None))
+                    assigns.extend((el.id, None) for el in tg.elts if isinstance(el, ast.Name))
         elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name):
             assigns.append((n.target.id, n.value))
 
@@ -142,14 +140,14 @@ def build_test_for_task(t):
                             deleted_vars.add(dt.id)
         for tn in trailing_nodes:
             if isinstance(tn, ast.Assign):
-                for tg in tn.targets:
-                    if (
-                        isinstance(tg, ast.Name)
-                        and not tg.id.startswith('_')
-                        and tg.id not in deleted_vars
-                        and not (isinstance(tn.value, ast.Constant) and tn.value.value is None)
-                    ):
-                        checks.append(f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"')
+                checks.extend(
+                    f'assert "{tg.id}" in globals(), "Переменная {tg.id} должна быть вычислена"'
+                    for tg in tn.targets
+                    if isinstance(tg, ast.Name)
+                    and not tg.id.startswith('_')
+                    and tg.id not in deleted_vars
+                    and not (isinstance(tn.value, ast.Constant) and tn.value.value is None)
+                )
     else:
         deleted_vars = set()
         for tn in tree.body:
@@ -170,13 +168,13 @@ def build_test_for_task(t):
                     if len(tok) >= 3 and tok.lower() not in [x.lower() for x in seen_t]:
                         seen_t.append(tok)
                 important = seen_t[:7] if len(seen_t) <= 7 else (seen_t[:4] + seen_t[-3:])
-                for tok in important:
-                    checks.append(f'assert isinstance({vname}, str) and "{tok}".lower() in {vname}.lower(), "Строка {vname} должна содержать ключевой элемент \'{tok}\'"')
+                checks.extend(
+                    f'assert isinstance({vname}, str) and "{tok}".lower() in {vname}.lower(), "Строка {vname} должна содержать ключевой элемент \'{tok}\'"'
+                    for tok in important
+                )
             else:
                 checks.append(f'assert {vname} != "__TODO__", "Заполните значение переменной {vname}"')
-        for a_src in top_asserts:
-            if a_src:
-                checks.append(a_src)
+        checks.extend(a_src for a_src in top_asserts if a_src)
 
     if test_fns:
         checks.append('''
@@ -340,10 +338,7 @@ def build_starter_for_task(t):
                     n_copy.body = [ast.Pass()]
                 lines.append(ast.unparse(n_copy))
     else:
-        import_lines = []
-        for n in tree.body:
-            if isinstance(n, (ast.Import, ast.ImportFrom)):
-                import_lines.append(ast.unparse(n))
+        import_lines = [ast.unparse(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
         if import_lines:
             lines.extend(import_lines)
             lines.append('')
@@ -356,9 +351,7 @@ def build_starter_for_task(t):
                     if isinstance(tg, ast.Name) and not tg.id.startswith('_'):
                         targets.append(tg.id)
                     elif isinstance(tg, ast.Tuple):
-                        for el in tg.elts:
-                            if isinstance(el, ast.Name) and not el.id.startswith('_'):
-                                targets.append(el.id)
+                        targets.extend(el.id for el in tg.elts if isinstance(el, ast.Name) and not el.id.startswith('_'))
                 if targets:
                     all_assigns.append((targets, n.value, n))
             elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and not n.target.id.startswith('_'):
@@ -374,8 +367,7 @@ def build_starter_for_task(t):
             lines.append(f'{tg} = """\n\n"""')
         elif len(all_assigns) == 1:
             tgs, _, _ = all_assigns[0]
-            for tg in tgs:
-                lines.append(f'{tg} = None')
+            lines.extend(f'{tg} = None' for tg in tgs)
         else:
             for i, (tgs, val_node, orig_node) in enumerate(all_assigns):
                 is_last = (i == len(all_assigns) - 1)
@@ -390,8 +382,7 @@ def build_starter_for_task(t):
 
     res = '\n'.join(lines).strip()
     res = re.sub(r'#\s*TODO.*', '', res)
-    res = '\n'.join(line.rstrip() for line in res.split('\n'))
-    return res
+    return '\n'.join(line.rstrip() for line in res.split('\n'))
 
 def generate_pedagogical_hint(t):
     title = (t.get('title') or '').lower()
@@ -719,7 +710,7 @@ else:
         else:
             ide_lines = ide_content.split('\n')
             TASKS_381 = json.loads(ide_lines[317].strip()[len('const TASKS = '):-1])
-_TIER1_ENRICH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'content', 'tier1_enrichment.json')
+_TIER1_ENRICH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tier1_enrichment.json')
 _TIER1_ENRICH = {}
 if os.path.isfile(_TIER1_ENRICH_PATH):
     try:
@@ -748,7 +739,7 @@ for _t in TASKS_381:
         _t['initialCode'] = build_starter_for_task(_t)
     _stripped_code = _code.strip()
     _doc_m = None
-    if _stripped_code.startswith('"""') or _stripped_code.startswith("'''"):
+    if _stripped_code.startswith(('"""', "'''")):
         _doc_m = re.match(r'^(?:"""|\'\'\')(.*?)(?:"""|\'\'\')', _stripped_code, re.S)
     if not _TASKS_FROM_CANONICAL or not _t.get('desc'):
         if _t['id'] in _TASK_OVERRIDES and 'desc' in _TASK_OVERRIDES[_t['id']]:
@@ -1049,8 +1040,7 @@ def md_inline(text):
     # Clean stray spaces before punctuation after </code> and inside parens ( <code>...</code> )
     text = re.sub(r'</code>\s+([,.;:?!])', r'</code>\1', text)
     text = re.sub(r'\(\s+<code>', r'(<code>', text)
-    text = re.sub(r'</code>\s+\)', r'</code>)', text)
-    return text
+    return re.sub(r'</code>\s+\)', r'</code>)', text)
 
 _NON_PY_PREFIX_RE = re.compile(
     r'^(SELECT|FROM|INSERT|UPDATE|DELETE|CREATE|ALTER|GET |POST |PUT |PATCH |HEAD |OPTIONS |HTTP/|pip |poetry |uvicorn |gunicorn |django-admin |pytest |python |curl |git |docker |alembic )'
@@ -1060,7 +1050,7 @@ def ascii_to_vector_svg(raw_text: str, title: str = "СХЕМА АРХИТЕКТ
     raw_lines = raw_text.splitlines()
     if not raw_lines:
         return ""
-    uid = f"d{hashlib.md5(raw_text.encode('utf-8')).hexdigest()[:8]}"
+    uid = f"d{hashlib.md5(raw_text.encode('utf-8'), usedforsecurity=False).hexdigest()[:8]}"
     max_cols = max(len(line) for line in raw_lines)
     num_rows = len(raw_lines)
     char_w = 9.8
@@ -1255,7 +1245,7 @@ def md_chunk_to_html(md_chunk, ctx_blocks=None):
                             notice_parts.append(f'<p>{badge} {md_inline(rest)}</p>')
                         else:
                             pending_prefix = badge
-                    elif bl.startswith('- ') or bl.startswith('* '):
+                    elif bl.startswith(('- ', '* ')):
                         if pending_prefix:
                             notice_parts.append(f'<p>{pending_prefix}</p>')
                             pending_prefix = ''
@@ -1324,16 +1314,14 @@ def md_chunk_to_html(md_chunk, ctx_blocks=None):
             if bq_content:
                 bq_lines.append(bq_content)
             continue
-        else:
-            flush_bq()
+        flush_bq()
 
         if s.startswith('|') and s.endswith('|'):
             flush_ul()
             in_table = True
             table_rows.append(s)
             continue
-        else:
-            flush_table()
+        flush_table()
 
         if s.startswith('# '):
             flush_ul()
@@ -1353,7 +1341,7 @@ def md_chunk_to_html(md_chunk, ctx_blocks=None):
             if not chunk_title:
                 chunk_title = t
             out.append(f'<h4>{md_inline(t)}</h4>')
-        elif s.startswith('- ') or s.startswith('* '):
+        elif s.startswith(('- ', '* ')):
             if not in_ul:
                 out.append('<ul>')
                 in_ul = True

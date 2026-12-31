@@ -13,6 +13,7 @@ import { getEffectiveSrsQueueResetAt, isDeckAllowedInSrsQueue, syncStage1Lessons
 import { ALL_DECKS_COMBINED } from './tracks.js';
 import { pluralizeRu } from './tracks_utils.js';
 
+/** @param {string | null | undefined} [excludeKey] */
 export function getNextSrsStream(excludeKey) {
   const d = getSrsDailyProgressData();
   const streams = [
@@ -57,6 +58,7 @@ export function getSrsTomorrowForecast() {
   let earliestDate = '';
   const dateBuckets = Object.create(null);
 
+  /** @param {string} isoDate @param {'practice' | 'cards' | 'notes'} kind */
   function addBucket(isoDate, kind) {
     if (!isoDate || isoDate <= today) return;
     if (!earliestDate || isoDate < earliestDate) earliestDate = isoDate;
@@ -98,7 +100,7 @@ export function getSrsTomorrowForecast() {
 
   // Конспекты
   const noteStats = getNoteSpacedRepetitionStats();
-  (noteStats.scheduledNotes || []).forEach((item) => {
+  (noteStats.scheduledNotes || []).forEach((/** @type {any} */ item) => {
     {
       const due = String((item && item.dueDate) || '');
       if (due > today) addBucket(due, 'notes');
@@ -118,6 +120,7 @@ export function getSrsTomorrowForecast() {
   };
 }
 
+/** @param {number} n @param {string} one @param {string} few @param {string} many */
 export function _srsPlural(n, one, few, many) {
   if (pluralizeRu) return pluralizeRu(n, one, few, many);
   const abs = Math.abs(Number(n) || 0) % 100;
@@ -128,6 +131,7 @@ export function _srsPlural(n, one, few, many) {
   return many;
 }
 
+/** @param {{ practice: number, cards: number, notes: number } | null | undefined} bucket */
 export function _formatForecastSummary(bucket) {
   if (!bucket) return '';
   const parts = [];
@@ -138,6 +142,7 @@ export function _formatForecastSummary(bucket) {
   return parts.join(' · ');
 }
 
+/** @param {string} [_cardKey] */
 export function isCardRescuePrimed(_cardKey) {
   return false;
 }
@@ -151,6 +156,7 @@ export function resetCardsHubDeckRescueState() {
   cardsHubState.rescuedCardIndices = {};
 }
 
+/** @param {string} cardKey */
 export function computeRemNoteIntervals(cardKey) {
   ensureExtendedState();
 
@@ -185,7 +191,7 @@ export function computeRemNoteIntervals(cardKey) {
   let hardDays;
 
   if (reps === 0) hardDays = 2;
-  else if (reps === 1) hardDays = 2;
+  else if (reps === 1) hardDays = Math.max(2, Math.round(curI * 1.1));
   else hardDays = Math.max(curI + 1, Math.round(curI * 1.2));
 
   // Grade 3: Хорошо (Уверенно) -> стандартная прогрессия SuperMemo-2 / FSRS
@@ -193,7 +199,7 @@ export function computeRemNoteIntervals(cardKey) {
   let goodDays;
 
   if (reps === 0) goodDays = 3;
-  else if (reps === 1) goodDays = 3;
+  else if (reps === 1) goodDays = Math.max(hardDays + 1, Math.round(Math.max(curI, 2) * ease * 0.6));
   else goodDays = Math.max(hardDays + 1, Math.round(curI * ease));
 
   // Grade 4: Легко (Назубок) -> ускоренная прогрессия с бонусом
@@ -201,7 +207,7 @@ export function computeRemNoteIntervals(cardKey) {
   let easyDays;
 
   if (reps === 0) easyDays = 7;
-  else if (reps === 1) easyDays = 7;
+  else if (reps === 1) easyDays = Math.max(goodDays + 2, Math.round(Math.max(curI, 3) * ease * 1.2));
   else easyDays = Math.max(goodDays + 2, Math.round(curI * ease * 1.35));
 
   return {
@@ -222,6 +228,7 @@ export function computeRemNoteIntervals(cardKey) {
  * с учетом фактора извлечения qFactor и фактора зрелости карточки maturity.
  * При «Не знаю» (g=1): 0°C (полное остывание следа памяти, Mastery Learning без штрафов).
  */
+/** @param {string | number} cardKeyOrInterval @param {number | string} grade @param {number} [optReps] @param {number} [optEase] */
 export function computeThermodynamicDegreeDelta(cardKeyOrInterval, grade, optReps, optEase) {
   const g = Number(grade) || 3;
   if (g === 1) return 0; // Полное остывание следа памяти, но 0 штрафа
@@ -268,6 +275,7 @@ export function computeThermodynamicDegreeDelta(cardKeyOrInterval, grade, optRep
   return Math.max(1, Math.round(rawDeg));
 }
 
+/** @param {string} cardKey @param {number | string} grade */
 export function applyRemNoteCardRating(cardKey, grade) {
   ensureExtendedState();
 
@@ -321,7 +329,7 @@ export function applyRemNoteCardRating(cardKey, grade) {
     if (deckIdFromKey && ALL_DECKS_COMBINED[deckIdFromKey]) {
       const dCards = ALL_DECKS_COMBINED[deckIdFromKey].cards || [];
       if (dCards.length > 0) {
-        const allCardsRated = dCards.every((_, idx) => {
+        const allCardsRated = dCards.every((/** @type {unknown} */ _, /** @type {number} */ idx) => {
           const k = deckIdFromKey + ':' + idx;
           return Number(state.cardRatings && state.cardRatings[k]) > 0 || Boolean(state.cardSrs && state.cardSrs[k]);
         });
@@ -351,6 +359,7 @@ export function applyRemNoteCardRating(cardKey, grade) {
 
 // Непрерывная физическая шкала накала памяти и прогрева горна (предвычисленный PCHIP Spline)
 export const _THERMO_PCHIP_FNS = (function () {
+  /** @param {number[]} xs @param {number[]} ys */
   function createPchip(xs, ys) {
     const n = xs.length;
     const del = [];
@@ -377,6 +386,7 @@ export const _THERMO_PCHIP_FNS = (function () {
     if (d[n - 1] * del[n - 2] <= 0) d[n - 1] = 0;
     else if (del[n - 2] * del[n - 3] < 0 && Math.abs(d[n - 1]) > Math.abs(3 * del[n - 2])) d[n - 1] = 3 * del[n - 2];
 
+    /** @param {number} x */
     return function (x) {
       if (x <= xs[0]) return ys[0];
       if (x >= xs[n - 1]) return ys[n - 1];
@@ -424,8 +434,10 @@ export const _THERMO_PCHIP_FNS = (function () {
   };
 })();
 
+/** @param {number} pct */
 function buildThermodynamicVisualPayload(pct) {
   const fns = _THERMO_PCHIP_FNS;
+  /** @param {(x: number) => number} rFn @param {(x: number) => number} gFn @param {(x: number) => number} bFn @param {(x: number) => number} aFn */
   const sample = (rFn, gFn, bFn, aFn) => [
     Math.round(rFn(pct)),
     Math.round(gFn(pct)),
@@ -458,11 +470,6 @@ function buildThermodynamicVisualPayload(pct) {
   if (coronaAlpha > 0) shadowGlow += `, 0 0 ${Math.round(20 + 8 * (pct / 100))}px rgba(251, 191, 36, ${coronaAlpha})`;
   const isTriumph = pct >= 100;
   const textCol = isTriumph ? '#0f172a' : '#ffffff';
-  const _textShadow = isTriumph
-    ? '0 1px 0 rgba(255, 255, 255, 0.65)'
-    : pct >= 90
-      ? '0 1px 2px rgba(0, 0, 0, 0.75), 0 0 8px rgba(251, 191, 36, 0.65)'
-      : '0 1px 2px rgba(0, 0, 0, 0.70)';
   const iconStr = pct < 25 ? '🥀' : pct < 50 ? '🌱' : pct < 75 ? '🌹' : pct < 90 ? '🌺' : '✨';
   const cssClass = isTriumph ? 'optics-dazzling-triumph' : '';
   const labelHtml = isTriumph
@@ -529,7 +536,7 @@ export function getThermodynamicCooldownData() {
   });
   const noteSrsStats = getNoteSpacedRepetitionStats();
   const notesDue = Number(noteSrsStats.dueCount) || 0;
-  totalStudied += Number(/** @type {any} */ (noteSrsStats).totalStudiedNotesCount) || notesDue;
+  totalStudied += Math.max(Number(noteSrsStats.totalRead) || 0, notesDue);
   overdueCount += notesDue;
   let pct = 100;
   if (totalStudied === 0) pct = 100;

@@ -260,12 +260,13 @@ export const SoundFx = {
       logRuntimeWarning('core/audio', e);
     }
   },
+  /** @param {number | string} [grade] */
   playRate: function (grade) {
     try {
       const ctx = this._getCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const g = parseInt(grade, 10) || 3;
+      const g = parseInt(String(grade), 10) || 3;
       if (g === 1) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -324,13 +325,19 @@ export const SoundFx = {
   },
 };
 
+/**
+ * @param {string} kind
+ * @param {number | string} [opt]
+ */
 export function playSound(kind, opt) {
   if (!state || !state.soundEnabled) return;
   if (kind === 'timerComplete' || kind === 'timer') SoundFx.playTimerComplete();
   else if (kind === 'xp') SoundFx.playXp();
-  else if (kind === 'mastery' || kind === 'success') SoundFx.playSuccess();
+  else if (kind === 'mastery' || kind === 'success' || kind === 'complete') SoundFx.playSuccess();
+  else if (kind === 'fanfare') SoundFx.playTriumph();
   else if (kind === 'flip') SoundFx.playFlip();
-  else if (kind === 'tick') SoundFx.playTick();
+  else if (kind === 'tick' || kind === 'click') SoundFx.playTick();
+  else if (kind === 'error') SoundFx.playRate(1);
   else if (kind === 'rate') SoundFx.playRate(opt);
 }
 
@@ -346,11 +353,13 @@ function syncPomoDisplays() {
   });
 }
 
+/** @param {number} [mins] */
 export function togglePomodoro(mins) {
   playSound('tick');
   if (mins && mins !== pomoState.modeMin) {
     pomoState.modeMin = mins;
     pomoState.secondsLeft = mins * 60;
+    pomoState.endAt = null;
     pomoState.running = false;
     if (pomoState.intervalId) {
       clearInterval(pomoState.intervalId);
@@ -358,21 +367,32 @@ export function togglePomodoro(mins) {
     }
   }
   if (pomoState.running) {
+    if (pomoState.endAt) {
+      pomoState.secondsLeft = Math.max(0, Math.round((pomoState.endAt - Date.now()) / 1000));
+    }
+    pomoState.endAt = null;
     pomoState.running = false;
     if (pomoState.intervalId) {
       clearInterval(pomoState.intervalId);
       pomoState.intervalId = null;
     }
   } else {
+    if (pomoState.secondsLeft <= 0) {
+      pomoState.secondsLeft = Math.max(1, Number(pomoState.modeMin) || 25) * 60;
+    }
+    pomoState.endAt = Date.now() + pomoState.secondsLeft * 1000;
     pomoState.running = true;
-    pomoState.intervalId = setInterval(function () {
-      if (pomoState.secondsLeft > 0) {
-        pomoState.secondsLeft--;
+    pomoState.intervalId = setInterval(() => {
+      const remaining = pomoState.endAt ? Math.max(0, Math.round((pomoState.endAt - Date.now()) / 1000)) : 0;
+      pomoState.secondsLeft = remaining;
+      if (remaining > 0) {
         syncPomoDisplays();
       } else {
         if (pomoState.intervalId !== null) clearInterval(pomoState.intervalId);
         pomoState.intervalId = null;
+        pomoState.endAt = null;
         pomoState.running = false;
+        pomoState.secondsLeft = Math.max(1, Number(pomoState.modeMin) || 25) * 60;
         playSound('timerComplete');
         emitAwardXp(25);
         requestRender();
@@ -383,6 +403,7 @@ export function togglePomodoro(mins) {
   requestRender();
 }
 
+/** @param {number} sec */
 export function formatPomo(sec) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -447,6 +468,7 @@ export const theoryAudioPlayer = {
   currentText: '',
   /** @type {SpeechSynthesisUtterance | null} */
   utterance: null,
+  /** @param {string} text */
   normalizePythonTerms(text) {
     if (!text) return '';
     let t = String(text)
@@ -457,6 +479,7 @@ export const theoryAudioPlayer = {
     for (const [pat, repl] of THEORY_AUDIO_TERMS) t = t.replace(pat, String(repl));
     return t.replace(/\s+/g, ' ').trim();
   },
+  /** @param {string} [text] */
   play(text) {
     if (!globalThis.speechSynthesis) return;
     try {
@@ -511,6 +534,7 @@ export const theoryAudioPlayer = {
     this.isPaused = false;
     this.updateUI();
   },
+  /** @param {string} [text] */
   togglePlay(text) {
     if (this.isPlaying) {
       if (this.isPaused) this.resume();

@@ -7,7 +7,7 @@ import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { cardsHubState, pomoState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, state, techInterviewState } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { getNoteSpacedRepetitionStats } from '../domain/note_srs.js';
@@ -58,7 +58,8 @@ function resolveHeroFocusSkillAndEchelon() {
   if (!focusTargetSk) {
     for (let i = 0; i < nonEmpty.length; i++) {
       const cand = nonEmpty[i].skills.find(
-        (s) => (!state.mastered || !state.mastered.includes(s.id)) && getSkillMP(s.id) < 100
+        (/** @type {import('../types.d.ts').SkillObj} */ s) =>
+          (!state.mastered || !state.mastered.includes(s.id)) && getSkillMP(s.id) < 100
       );
       if (cand) {
         focusTargetSk = cand;
@@ -73,6 +74,13 @@ function resolveHeroFocusSkillAndEchelon() {
   return { focusTargetSk, activeEchProg };
 }
 
+/**
+ * @param {import('../types.d.ts').SkillObj | null} focusTargetSk
+ * @param {string} activeUnitId
+ * @param {Record<string, string>} dashSolvedMap
+ * @param {boolean} isNewbie
+ * @param {string} lessonDirectRoute
+ */
 function buildHeroStageStatus(focusTargetSk, activeUnitId, dashSolvedMap, isNewbie, lessonDirectRoute) {
   const focusHasIdeTasks = focusTargetSk ? skillHasIdeTasks(focusTargetSk) : true;
   const focusKIds = focusTargetSk && focusTargetSk.kIds && focusTargetSk.kIds.length ? focusTargetSk.kIds : [];
@@ -87,7 +95,7 @@ function buildHeroStageStatus(focusTargetSk, activeUnitId, dashSolvedMap, isNewb
   const doneT = focusTIds.filter((t) => dashSolvedMap[t] === 'solved' || dashSolvedMap[String(t)] === 'solved').length;
   const isUnitExamPassed = Boolean(
     (state.passedUnitTests && state.passedUnitTests.includes(activeUnitId)) ||
-      (state.unitTests && state.unitTests[activeUnitId])
+      /** @type {Record<string, any> | undefined} */ (state.unitTests)?.[activeUnitId]
   );
 
   const isTheoryDone = focusKIds.length > 0 && doneK >= focusKIds.length;
@@ -186,6 +194,7 @@ export function getDominantHeroCardData() {
     .replace(/^[·•\-–—]\s*/, '')
     .trim();
 
+  /** @type {import('../types.d.ts').SkillObj[]} */
   const curUnitSkills = activeUnit && Array.isArray(activeUnit.skills) ? activeUnit.skills : [];
   const unitTotal = curUnitSkills.length || 1;
   const unitDoneCount = curUnitSkills.filter((s) => getSkillMP(s.id) >= 100).length;
@@ -296,6 +305,7 @@ export function getDominantHeroCardData() {
   return res;
 }
 
+/** @param {boolean=} isMobile */
 export function renderDominantHeroCard(isMobile) {
   const d = getDominantHeroCardData();
   const clickAttr = isMobile ? safeAttr('data-ui-click', 'close-mobile-drawer') : '';
@@ -313,6 +323,16 @@ export function renderDominantHeroCard(isMobile) {
   `;
 }
 
+/**
+ * @param {boolean} isMobile
+ * @param {string} activeRoute
+ * @param {boolean} isSrsActive
+ * @param {boolean} isSrsChildActive
+ * @param {any} clickAttr
+ * @param {any} cardSrsStats
+ * @param {any} noteSrsStats
+ * @param {any} pracSrsStats
+ */
 function buildSrsNavSublistHTML(
   isMobile,
   activeRoute,
@@ -355,6 +375,11 @@ function buildSrsNavSublistHTML(
     </div>`;
 }
 
+/**
+ * @param {boolean} isMobile
+ * @param {string} activeRoute
+ * @param {any} clickAttr
+ */
 function buildMockNavSublistHTML(isMobile, activeRoute, clickAttr) {
   const isMockRouteActive = activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0;
   const tiState = techInterviewState || loadTechInterviewState();
@@ -373,6 +398,10 @@ function buildMockNavSublistHTML(isMobile, activeRoute, clickAttr) {
     </div>`;
 }
 
+/**
+ * @param {boolean=} isMobile
+ * @param {string | null=} curRoute
+ */
 export function renderUnifiedNavLinks(isMobile, curRoute) {
   const rawRoute = curRoute !== undefined && curRoute !== null ? curRoute : currentRoute();
   const activeRoute = String(rawRoute || '/');
@@ -438,7 +467,7 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
         const subListHtml =
           it.route === '/srs'
             ? buildSrsNavSublistHTML(
-                isMobile,
+                Boolean(isMobile),
                 activeRoute,
                 isSrsActive,
                 isSrsChildActive,
@@ -448,10 +477,10 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
                 pracSrsStats
               )
             : it.route === '/mock'
-              ? buildMockNavSublistHTML(isMobile, activeRoute, clickAttr)
+              ? buildMockNavSublistHTML(Boolean(isMobile), activeRoute, clickAttr)
               : '';
 
-        const iconPart = ICONS[it.icon] || '';
+        const iconPart = /** @type {Record<string, any>} */ (ICONS)[it.icon] || '';
         if (isMobile) {
           return html`<a href="#${it.route}" class="${cls}"${clickAttr}><div class="u-row u-gap-10">${iconPart}<span>${it.label}</span></div>${dotHtml}</a>${subListHtml}`;
         }
@@ -464,11 +493,10 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
 }
 
 // 4. Single Source of Truth for Unified Sidebar Footer HUD
+/** @param {boolean=} isMobile */
 export function buildUnifiedSidebarFootHTML(isMobile) {
   const cdData = getThermodynamicCooldownData();
-  const _pomoTime = pomoState && pomoState.timeStr ? pomoState.timeStr : '15:00';
   const prefix = isMobile ? 'drawer' : 'sidebar';
-  const _streakDays = state && state.streak ? state.streak : 0;
   const closeForceAttr = isMobile ? safeAttr('data-ui-click', 'close-mobile-drawer-force') : '';
   const themeClickAttr = isMobile ? safeAttr('data-ui-click', 'toggle-theme') : '';
 
@@ -506,16 +534,18 @@ export function renderNav() {
     if (heroBox) {
       const nextHeroHtml = renderDominantHeroCard(false);
       const nextHeroStr = String(nextHeroHtml);
-      if (heroBox.__lastHtml !== nextHeroStr) {
-        heroBox.__lastHtml = nextHeroStr;
+      const heroBoxAny = /** @type {any} */ (heroBox);
+      if (heroBoxAny.__lastHtml !== nextHeroStr) {
+        heroBoxAny.__lastHtml = nextHeroStr;
         renderHtml(heroBox, nextHeroHtml);
       }
     }
     if (desk) {
       const nextDeskHtml = renderUnifiedNavLinks(false);
       const nextDeskStr = String(nextDeskHtml);
-      if (desk.__lastHtml !== nextDeskStr) {
-        desk.__lastHtml = nextDeskStr;
+      const deskAny = /** @type {any} */ (desk);
+      if (deskAny.__lastHtml !== nextDeskStr) {
+        deskAny.__lastHtml = nextDeskStr;
         renderHtml(desk, nextDeskHtml);
       }
       updateSidebarLevelBadge();
@@ -556,6 +586,7 @@ export function renderNav() {
   const pracDueCountMob = Number(pracSrsStatsMob.availableToday) || 0;
   const hasDueMob = cardsDueCountMob > 0 || notesDueCountMob > 0 || pracDueCountMob > 0;
 
+  /** @param {string} itRoute */
   function isMobTabActive(itRoute) {
     const h = location.hash || '';
     if (itRoute === '/') return !h || h === '#/' || h === '#/dashboard';
@@ -610,7 +641,7 @@ export function renderNav() {
               ? html`<span class="tabbar__due-dot" title="Есть темы для повторения"></span>`
               : '';
           return html`<a href="#${it.route}" class="tabbar__item ${act ? 'active' : ''}" data-route="${it.route}">
-        <span class="tabbar__icon-wrap">${ICONS[it.icon] || ICONS.dot}${dotHtml}</span>
+        <span class="tabbar__icon-wrap">${/** @type {Record<string, any>} */ (ICONS)[it.icon] || ICONS.dot}${dotHtml}</span>
         <span>${lbl}</span>
       </a>`;
         })

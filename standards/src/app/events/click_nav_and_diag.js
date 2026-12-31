@@ -12,6 +12,7 @@ import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
+/** @param {any} e */
 export function handleNavLinkClick(e) {
   // Навигация по боковой панели сайдбара (десктоп .navlink)
 
@@ -104,6 +105,7 @@ export function handleNavLinkClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsRestartActionClick(e) {
   // Кнопка повторного запуска тренировки карточек
 
@@ -136,6 +138,7 @@ export function handleSrsRestartActionClick(e) {
 
         const ratings = state.cardRatings || {};
 
+        /** @type {any[]} */
         const repeatTodayQueue = [];
 
         Object.keys(srsMap).forEach((k) => {
@@ -206,6 +209,7 @@ export function handleSrsRestartActionClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleCodeCopyAndComboClick(e) {
   const copyBtn = e.target.closest('[data-copy-code]');
   if (copyBtn) {
@@ -272,7 +276,7 @@ export function handleCodeCopyAndComboClick(e) {
           if (isAct) activeNote = p.getAttribute('data-spot-note') || '';
         });
         const isAll = targetKey === 'all';
-        wrap.querySelectorAll('.code-combo-panel--spot .code-line').forEach((ln) => {
+        wrap.querySelectorAll('.code-combo-panel--spot .code-line').forEach((/** @type {any} */ ln) => {
           if (isAll) {
             ln.classList.remove('is-dim', 'is-focus');
           } else {
@@ -312,6 +316,7 @@ export function handleCodeCopyAndComboClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsToggleFinishClick(e) {
   const srsToggleFinishBtn = e.target.closest('[data-action="toggle-srs-finish-mode"]');
   if (srsToggleFinishBtn) {

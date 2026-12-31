@@ -30,6 +30,13 @@ import {
   saveTechInterviewState,
 } from './tech_interview_srs.js';
 
+/**
+ * @param {any} tiState
+ * @param {number | string | null | undefined} taskId
+ * @param {string} outcome
+ * @param {string=} fallbackStageId
+ * @param {number=} fallbackTheoryIdx
+ */
 export function syncTechTheorySrsFromTaskEvent(tiState, taskId, outcome, fallbackStageId, fallbackTheoryIdx) {
   if (!tiState || taskId === null || typeof taskId === 'undefined' || taskId === '') return null;
   const target = resolveTechTheoryTarget('task', taskId, fallbackStageId, fallbackTheoryIdx);
@@ -44,7 +51,9 @@ export function syncTechTheorySrsFromTaskEvent(tiState, taskId, outcome, fallbac
     if (!entry) return { triggered: false, newlyTriggered: false, healed: false, theoryKey: key };
     const failedCards = Array.isArray(entry.failedCards) ? entry.failedCards.slice() : [];
     const partialCards = Array.isArray(entry.partialCards) ? entry.partialCards.slice() : [];
-    const failedTasks = Array.isArray(entry.failedTasks) ? entry.failedTasks.filter((k) => k !== tidStr) : [];
+    const failedTasks = Array.isArray(entry.failedTasks)
+      ? entry.failedTasks.filter((/** @type {string} */ k) => k !== tidStr)
+      : [];
     const pressure = failedCards.length * 1.0 + partialCards.length * 0.5 + failedTasks.length * 1.5;
     entry.failedCards = failedCards;
     entry.partialCards = partialCards;
@@ -96,10 +105,13 @@ export function syncTechTheorySrsFromTaskEvent(tiState, taskId, outcome, fallbac
   return null;
 }
 
+/** @param {any} tiState */
 export function collectTechTurboSrsDue(tiState) {
   const srsMap = tiState && tiState.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
   const now = Date.now();
+  /** @type {any[]} */
   const due = [];
+  /** @type {any[]} */
   const upcoming = [];
   let totalScheduled = 0;
   let nextUpcoming = 0;
@@ -162,6 +174,7 @@ export function collectTechTurboSrsDue(tiState) {
   return { due, upcoming, totalScheduled, nextUpcoming, now };
 }
 
+/** @param {any} tiState */
 export function advanceTechSrsStream(tiState) {
   const ti = tiState || techInterviewState || loadTechInterviewState();
   const info = collectTechTurboSrsDue(ti);
@@ -211,6 +224,10 @@ export function advanceTechSrsStream(tiState) {
   }
 }
 
+/**
+ * @param {any} baseRaw
+ * @param {any} incomingRaw
+ */
 export function mergeTechInterviewStates(baseRaw, incomingRaw) {
   const a = sanitizeTechInterviewState(baseRaw);
   const b = sanitizeTechInterviewState(incomingRaw);
@@ -297,6 +314,7 @@ export function mergeTechInterviewStates(baseRaw, incomingRaw) {
   return sanitizeTechInterviewState(merged);
 }
 
+/** @param {string=} nextMode */
 export function resetInterviewToPathRoot(nextMode) {
   const tiSt = techInterviewState ? techInterviewState : loadTechInterviewState();
   if (tiSt) {
@@ -324,22 +342,25 @@ export function getTechInterviewStats() {
   const totalNotes = TECH_INTERVIEW_STAGES.length;
   const doneNotes = TECH_INTERVIEW_STAGES.filter((st) => !!readNotesMap[st.id]).length;
   const totalStages = TECH_INTERVIEW_STAGES.length;
+  const taskIdsMap = /** @type {Record<string, number[]>} */ (TECH_STAGE_TASK_IDS);
   const doneStages = TECH_INTERVIEW_STAGES.filter((st) => {
     if (completedStagesMap[st.id]) return true;
     const stCards = getTechStageCards(st.id);
-    const stTasks = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
+    const stTasks = Array.isArray(taskIdsMap[st.id]) ? taskIdsMap[st.id] : [];
     const stTasksDone =
-      stTasks.length === 0 || stTasks.every((tid) => (isTechIdeTaskSolved ? isTechIdeTaskSolved(tid) : false));
+      stTasks.length === 0 ||
+      stTasks.every((/** @type {number} */ tid) => (isTechIdeTaskSolved ? isTechIdeTaskSolved(tid) : false));
     return !!readNotesMap[st.id] && stCards.length > 0 && stCards.every((c) => knownMap[c.id] === true) && stTasksDone;
   }).length;
   let totalTasks = 0;
   let doneTasks = 0;
   let nextTaskStageId = '';
+  /** @type {number | null} */
   let nextTaskId = null;
-  if (TECH_STAGE_TASK_IDS) {
+  if (taskIdsMap) {
     TECH_INTERVIEW_STAGES.forEach((st) => {
-      const ids = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
-      ids.forEach((tid) => {
+      const ids = Array.isArray(taskIdsMap[st.id]) ? taskIdsMap[st.id] : [];
+      ids.forEach((/** @type {number} */ tid) => {
         totalTasks += 1;
         const solved = isTechIdeTaskSolved(tid);
         if (solved) {
@@ -352,8 +373,8 @@ export function getTechInterviewStats() {
     });
     if (nextTaskId === null) {
       for (let i = 0; i < TECH_INTERVIEW_STAGES.length; i++) {
-        const ids = Array.isArray(TECH_STAGE_TASK_IDS[TECH_INTERVIEW_STAGES[i].id])
-          ? TECH_STAGE_TASK_IDS[TECH_INTERVIEW_STAGES[i].id]
+        const ids = Array.isArray(taskIdsMap[TECH_INTERVIEW_STAGES[i].id])
+          ? taskIdsMap[TECH_INTERVIEW_STAGES[i].id]
           : [];
         if (ids.length > 0) {
           nextTaskStageId = TECH_INTERVIEW_STAGES[i].id;
@@ -389,6 +410,7 @@ export function getTechInterviewStats() {
   };
 }
 
+/** @param {boolean=} forceReshuffle */
 export function getTechInterviewPoolCards(forceReshuffle) {
   const ti = techInterviewState || loadTechInterviewState();
   const filter = ti.selectedStageId || 'all';
@@ -426,24 +448,28 @@ export function getTechInterviewPoolCards(forceReshuffle) {
     ti.cardOrderHidePath = hidePath;
     saveTechInterviewState(ti);
   }
+  /** @type {Record<string, any>} */
   const byId = {};
   baseCards.forEach((c) => {
     byId[c.id] = c;
   });
-  return ti.cardOrder.map((id) => byId[id]).filter(Boolean);
+  return ti.cardOrder.map((/** @type {string} */ id) => byId[id]).filter(Boolean);
 }
 
+/** @type {Record<string, string[]> | null} */
 export let _interviewSyncIndex = null;
 
 export function invalidateInterviewSyncIndex() {
   _interviewSyncIndex = null;
 }
 
+/** @param {string} cardKey */
 export function _normalizeSyncCardKey(cardKey) {
   if (typeof cardKey !== 'string' || !cardKey) return '';
   return sanitizeCardKey(cardKey);
 }
 
+/** @param {string} cardKey */
 export function isPathCardKnown(cardKey) {
   const k = _normalizeSyncCardKey(cardKey);
   if (!k || state === undefined || !state) return false;
@@ -454,19 +480,21 @@ export function isPathCardKnown(cardKey) {
   return false;
 }
 
+/** @param {any} card */
 export function isCardKnownViaPath(card) {
   if (!card || !Array.isArray(card.syncCardKeys) || card.syncCardKeys.length === 0) return false;
-  return card.syncCardKeys.some((k) => isPathCardKnown(k));
+  return card.syncCardKeys.some((/** @type {string} */ k) => isPathCardKnown(k));
 }
 
 export function _getInterviewSyncIndex() {
   if (_interviewSyncIndex) return _interviewSyncIndex;
   const idx = Object.create(null);
+  /** @param {any[] | undefined} arr */
   const addList = (arr) => {
     if (!Array.isArray(arr)) return;
     arr.forEach((card) => {
       if (!card || !card.id || !Array.isArray(card.syncCardKeys)) return;
-      card.syncCardKeys.forEach((rawKey) => {
+      card.syncCardKeys.forEach((/** @type {string} */ rawKey) => {
         const k = _normalizeSyncCardKey(rawKey);
         if (!k) return;
         if (!idx[k]) idx[k] = [];
@@ -480,20 +508,7 @@ export function _getInterviewSyncIndex() {
   return idx;
 }
 
-export function getPathCardInterviewSync(cardKey) {
-  const k = _normalizeSyncCardKey(cardKey);
-  if (!k) return false;
-  const idx = _getInterviewSyncIndex();
-  const linkedIds = idx[k];
-  if (!Array.isArray(linkedIds) || linkedIds.length === 0) return false;
-  const hrKnown = state && state.hrKnownTerms && typeof state.hrKnownTerms === 'object' ? state.hrKnownTerms : null;
-  const tiKnown =
-    techInterviewState && techInterviewState.knownCards && typeof techInterviewState.knownCards === 'object'
-      ? techInterviewState.knownCards
-      : null;
-  return linkedIds.some((id) => Boolean((hrKnown && hrKnown[id] === true) || (tiKnown && tiKnown[id] === true)));
-}
-
+/** @param {any} card */
 export function propagateInterviewKnownToPath(card) {
   if (!card || !Array.isArray(card.syncCardKeys) || card.syncCardKeys.length === 0) return false;
   if (state === undefined || !state) return false;
@@ -503,7 +518,7 @@ export function propagateInterviewKnownToPath(card) {
   const todayStr = dateIsoKey();
   const dueStr = addDaysToDateKey(todayStr, 3);
   let changed = false;
-  card.syncCardKeys.forEach((rawKey) => {
+  card.syncCardKeys.forEach((/** @type {string} */ rawKey) => {
     const k = _normalizeSyncCardKey(rawKey);
     if (!k) return;
     const alreadyKnown =
@@ -527,6 +542,7 @@ export function propagateInterviewKnownToPath(card) {
   return changed;
 }
 
+/** @param {boolean=} isMale */
 export function getHrPitchTemplate(isMale) {
   const p = runtimeCache.privateProfileData;
   if (isMale) {
@@ -540,6 +556,7 @@ export function getHrOfferSalary() {
   return mockInterviewState.hrOfferSalary || ui.defaultOfferSalary || 85000;
 }
 
+/** @param {number=} salary */
 export function getHrOfferSalaryPhrase(salary) {
   const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
   const s = (salary !== undefined ? salary : getHrOfferSalary()).toLocaleString('ru-RU');

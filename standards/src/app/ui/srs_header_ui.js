@@ -19,8 +19,9 @@ export function updateThermodynamicPills() {
         : 'cooldown-pill sidebar-deck-cell';
       const nextTipHtml = html`<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>${cdData.tooltipDesc ? html`<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}`;
       const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
-      if (cdPill.__lastThermoStyleKey !== styleKey) {
-        cdPill.__lastThermoStyleKey = styleKey;
+      const cdPillAny = /** @type {any} */ (cdPill);
+      if (cdPillAny.__lastThermoStyleKey !== styleKey) {
+        cdPillAny.__lastThermoStyleKey = styleKey;
         cdPill.className = nextClass;
         cdPill.style.background = cdData.bgGrad;
         cdPill.style.borderColor = cdData.borderCol;
@@ -30,8 +31,9 @@ export function updateThermodynamicPills() {
         cdPill.style.cursor = 'default';
       }
       const nextLabelStr = String(cdData.labelHtml);
-      if (cdLabel.__lastHtml !== nextLabelStr) {
-        cdLabel.__lastHtml = nextLabelStr;
+      const cdLabelAny = /** @type {any} */ (cdLabel);
+      if (cdLabelAny.__lastHtml !== nextLabelStr) {
+        cdLabelAny.__lastHtml = nextLabelStr;
         renderHtml(cdLabel, cdData.labelHtml);
       }
       let tipEl = cdPill.querySelector('.glass-hud-tooltip');
@@ -41,8 +43,9 @@ export function updateThermodynamicPills() {
         cdPill.appendChild(tipEl);
       }
       const nextTipStr = String(nextTipHtml);
-      if (tipEl.__lastHtml !== nextTipStr) {
-        tipEl.__lastHtml = nextTipStr;
+      const tipElAny = /** @type {any} */ (tipEl);
+      if (tipElAny.__lastHtml !== nextTipStr) {
+        tipElAny.__lastHtml = nextTipStr;
         renderHtml(tipEl, nextTipHtml);
       }
     }
@@ -52,13 +55,14 @@ export function updateThermodynamicPills() {
     const dayVal = todayXp();
     document.querySelectorAll('.sprint-xp-pill').forEach(function (el) {
       renderHtml(el, html`🔥 +${dayVal}°C<span class="sprint-xp-subtext"> за сутки</span>`);
-      el.title = `Прогрев горна за сутки: ${dayVal}°C`;
+      /** @type {HTMLElement} */ (el).title = `Прогрев горна за сутки: ${dayVal}°C`;
     });
   } catch (_e) {
     logRuntimeWarning('ui/srs_header_ui', _e);
   }
 }
 
+/** @param {number} pct */
 export function getThermodynamicProgressStyle(pct) {
   const p = Math.max(0, Math.min(100, Number(pct) || 0));
   const stops = [
@@ -70,6 +74,7 @@ export function getThermodynamicProgressStyle(pct) {
     { p: 100, r: 255, g: 255, b: 255 },
   ];
 
+  /** @param {number} val */
   function interpolate(val) {
     const c = Math.max(0, Math.min(100, val));
     let l = stops[0],
@@ -111,6 +116,13 @@ export function getThermodynamicProgressStyle(pct) {
   };
 }
 
+/**
+ * @param {string} activeTab
+ * @param {number} dueCardsCount
+ * @param {number} dueNotesCount
+ * @param {any} noteProgress
+ * @param {any} daily
+ */
 function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, noteProgress, daily) {
   const isNotes = activeTab === 'notes';
   const isPractice = activeTab === 'practice';
@@ -212,12 +224,19 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
   };
 }
 
+/**
+ * @param {boolean} isPractice
+ * @param {boolean} isNotes
+ * @param {boolean} isForcedNote
+ * @param {any} noteProgress
+ * @param {any} m
+ */
 function buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteProgress, m) {
   const closeSvg = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
   if (isPractice) {
-    return html`${m.pracTotal > 0 ? html`<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.pracStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.pracTotal}</span></div>` : ''}<a href="#/srs" class="srs-header-close-btn zen-vector-btn u-plat-01" title="К плану на день" aria-label="К плану на день">${closeSvg}</a>`;
+    return html`${m.pracTotal > 0 ? html`<div class="zen-counter-3a srs-hdr-counter-lg" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.pracStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.pracTotal}</span></div>` : ''}<a href="#/srs" class="srs-header-close-btn zen-vector-btn srs-hdr-close" title="К плану на день" aria-label="К плану на день">${closeSvg}</a>`;
   }
-  const closeLink = html`<a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn u-plat-01"${safeAttr('data-srs-exit-force-note', isForcedNote)} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">${closeSvg}</a>`;
+  const closeLink = html`<a href="${isForcedNote ? '#/cards' : '#/srs'}" class="srs-header-close-btn zen-vector-btn srs-hdr-close"${safeAttr('data-srs-exit-force-note', isForcedNote)} title="${isForcedNote ? 'Вернуться к текущей карточке' : 'К плану на день'}">${closeSvg}</a>`;
   if (isNotes) {
     if (isForcedNote || !(noteProgress && typeof noteProgress.total === 'number' && noteProgress.total > 0))
       return closeLink;
@@ -227,15 +246,20 @@ function buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteP
         ? 'Вернуться к нужному параграфу'
         : 'Свернуть в пошаговый режим'
       : 'Показать весь конспект';
-    return html`<div class="zen-counter-3a u-plat-11" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.noteStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.noteTotal}</span></div><button type="button" class="btn btn-ghost note-util-btn zen-vector-btn c-zen-icon-btn ${isFull ? 'is-active' : ''}" data-srs-note-toggle-full title="${fullTitle}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></button>${closeLink}`;
+    return html`<div class="zen-counter-3a srs-hdr-counter-lg" title="${m.goalTitle}"><span class="zen-counter-cur u-ink u-fw-800">${m.noteStep}</span><span class="zen-counter-sep u-counter-sep">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78">${m.noteTotal}</span></div><button type="button" class="btn btn-ghost note-util-btn zen-vector-btn c-zen-icon-btn ${isFull ? 'is-active' : ''}" data-srs-note-toggle-full title="${fullTitle}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></button>${closeLink}`;
   }
   const boltSvg = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>`;
   const counterHTML = !isForcedNote
-    ? html`<div class="zen-counter-3a u-plat-06" title="${m.goalTitle}"><span class="srs-emoji-kern srs-header-bolt-icon u-ink u-inline-row u-lh-1">${String(m.iconStr).includes('⚡') ? boltSvg : m.iconStr}</span><span class="zen-counter-cur u-ink u-fw-800 u-lh-1 u-ib">${m.displaySprintNum}</span><span class="zen-counter-sep u-counter-sep u-lh-1 u-ib">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78 u-lh-1 u-ib">${m.totalSprintsToday}</span></div>`
+    ? html`<div class="zen-counter-3a srs-hdr-counter" title="${m.goalTitle}"><span class="srs-emoji-kern srs-header-bolt-icon u-ink u-inline-row u-lh-1">${String(m.iconStr).includes('⚡') ? boltSvg : m.iconStr}</span><span class="zen-counter-cur u-ink u-fw-800 u-lh-1 u-ib">${m.displaySprintNum}</span><span class="zen-counter-sep u-counter-sep u-lh-1 u-ib">/</span><span class="zen-counter-tot u-muted u-fw-600 u-fs-78 u-lh-1 u-ib">${m.totalSprintsToday}</span></div>`
     : '';
   return html`${counterHTML}${closeLink}`;
 }
 
+/**
+ * @param {number} pct
+ * @param {string} bg
+ * @param {{ echelon?: boolean, thin?: boolean, title?: string }=} opts
+ */
 export function buildThermoProgressTrackHTML(pct, bg, opts = {}) {
   const fillCls = opts.echelon ? 'srs-header-progress-fill-echelon' : 'srs-header-progress-fill';
   const trackMod = opts.thin ? ' c-srs-track--thin' : '';
@@ -243,6 +267,12 @@ export function buildThermoProgressTrackHTML(pct, bg, opts = {}) {
   return html`<div class="srs-header-progress-track c-srs-track${trackMod}" style="--p-w:${pct}%;--p-bg:${bg};"${titleAttr}><div class="srs-header-progress-glow c-srs-glow"></div><div class="${fillCls} c-srs-fill"${titleAttr}></div></div>`;
 }
 
+/**
+ * @param {string} activeTab
+ * @param {number} dueCardsCount
+ * @param {number} dueNotesCount
+ * @param {any=} noteProgress
+ */
 export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProgress) {
   const isNotes = activeTab === 'notes';
   const isPractice = activeTab === 'practice';
@@ -254,13 +284,14 @@ export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, n
   const progressFillTitle = `${thermo.title} (Исходный накал: ${m.baseHeat}%)`;
 
   return html`
-    <header class="srs-unified-header-bar u-plat-10">
-      <div class="u-plat-05"><span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : isPractice ? 'Практика SRS' : 'Карточки SRS'}</span></div>
+    <header class="srs-unified-header-bar srs-hdr-bar-sm">
+      <div class="srs-hdr-left"><span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>${isNotes ? 'Конспекты SRS' : isPractice ? 'Практика SRS' : 'Карточки SRS'}</span></div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-28 u-shrink-0">${buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteProgress, m)}</div>
       ${buildThermoProgressTrackHTML(progressFillWidth, thermo.bg, { title: progressFillTitle })}
     </header>`;
 }
 
+/** @param {string | null | undefined} rawTitle */
 export function formatDeckTopicTitle(rawTitle) {
   if (!rawTitle) return '';
 
@@ -275,6 +306,10 @@ export function formatDeckTopicTitle(rawTitle) {
   return s;
 }
 
+/**
+ * @param {number} total
+ * @param {number} currentIdx
+ */
 export function getSrsDueSprintWindow(total, currentIdx) {
   const SPRINT_SIZE = 15;
   const count = Math.max(1, Number(total) || 1);
@@ -299,6 +334,11 @@ export function getSrsDueSprintWindow(total, currentIdx) {
   return { SPRINT_SIZE, startIdx, endIdx, sprintStep, cur };
 }
 
+/**
+ * @param {number} i
+ * @param {boolean} isPreReloadDone
+ * @param {Function | any[] | null | undefined} getRatingOrItems
+ */
 function getSrsContextBeadPreview(i, isPreReloadDone, getRatingOrItems) {
   if (isPreReloadDone) return '';
   if (getRatingOrItems instanceof Function) {
@@ -324,6 +364,16 @@ function getSrsContextBeadPreview(i, isPreReloadDone, getRatingOrItems) {
   return '';
 }
 
+/**
+ * @param {any} _deckTitle
+ * @param {number} total
+ * @param {number} currentIdx
+ * @param {Function | any[] | null | undefined} getRatingOrItems
+ * @param {string=} clickAttr
+ * @param {string=} echelonOpts
+ * @param {string=} unitOpts
+ * @param {string=} deckOpts
+ */
 export function buildSrsDeckContextBarHTML(
   _deckTitle,
   total,

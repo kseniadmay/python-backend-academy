@@ -14,6 +14,7 @@ import { triggerSparksBurst } from '../ui/effects.js';
 import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
 import { render } from '../views/router.js';
 import { patchPySkillCardInPlace } from './in_place_patches.js';
+/** @param {any} e */
 export function handleSkillFinishCardsClick(e) {
   // Кнопка перехода с экрана завершения карточек: к следующей теме или в IDE-практику
 
@@ -25,7 +26,7 @@ export function handleSkillFinishCardsClick(e) {
 
     const fid = pySkillViewState.fId;
 
-    const sk = PY_SKILLS_BY_ID[pySkillViewState.sid];
+    const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
 
     const kIds = (sk && sk.kIds) || [];
 
@@ -94,6 +95,7 @@ export function handleSkillFinishCardsClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillRateCardClick(e) {
   // Обработка 4 кнопок интервального повторения SRS в уроке
 
@@ -147,7 +149,7 @@ export function handleSkillRateCardClick(e) {
     }
 
     // Исчерпывающе умная термодинамика памяти (логарифм стабильности без хардкода)
-    const earnedDegrees = computeThermodynamicDegreeDelta(ck, rating);
+    const earnedDegrees = computeThermodynamicDegreeDelta(ck || '', rating);
 
     prc._skipSparksInAward = true;
     const _pySparksAnchor = prc;
@@ -232,17 +234,18 @@ export function handleSkillRateCardClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillNextDeckClick(e) {
   // Универсальный обработчик data-py-next-deck (экран завершения колоды карточек)
   const pyNextDeckBtn = e.target.closest('[data-py-next-deck]');
   if (pyNextDeckBtn) {
     const fid = pySkillViewState.fId;
-    const sk = PY_SKILLS_BY_ID[pySkillViewState.sid];
+    const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
     const ownerKid = findOwnerNoteForDeck
       ? findOwnerNoteForDeck(fid, sk) || pySkillViewState.kId
       : pySkillViewState.kId;
     const noteDecks = getMatchingDecksForNote(ownerKid, sk);
-    const curDIdx = noteDecks.indexOf(fid);
+    const curDIdx = fid ? noteDecks.indexOf(fid) : -1;
 
     if (curDIdx >= 0 && curDIdx + 1 < noteDecks.length) {
       const nextFid = noteDecks[curDIdx + 1];

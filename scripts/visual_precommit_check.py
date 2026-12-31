@@ -13,6 +13,7 @@ visual_precommit_check.py
    html:not([data-theme="dark"]) в git diff --cached.
 """
 
+import json
 import os
 import re
 import subprocess
@@ -34,9 +35,9 @@ def _require(cond: bool, msg: str) -> None:
         sys.exit(1)
 
 # Ratchet-потолки для standards/standards.html (исторический хвост может только уменьшаться)
-MAX_LEGACY_ONLY_LIGHT = 1
-MAX_IMPORTANT = 17
-MAX_LEGACY_ONLY_NOT_DARK = 111
+MAX_LEGACY_ONLY_LIGHT = 0
+MAX_IMPORTANT = 4
+MAX_LEGACY_ONLY_NOT_DARK = 0
 MAX_LEGACY_NON_NONE_BACKDROP = 222
 MAX_LEGACY_SCALE_HITS = 162
 
@@ -184,7 +185,7 @@ def check_staged_diff_light_pairing() -> list[str]:
     raw_lines = res.stdout.splitlines()
     new_lines: list[tuple[bool, str]] = []
     for ln in raw_lines:
-        if ln.startswith("+++") or ln.startswith("---") or ln.startswith("diff "):
+        if ln.startswith(("+++", "---", "diff ")):
             new_lines.append((False, "@@"))
             continue
         if ln.startswith("@@"):
@@ -286,7 +287,7 @@ def run_checks() -> int:
 
     # 4. Метрики, ratchet-потолки и парность матрицы #/map
     metrics = analyze_css_metrics(combined_clean_css)
-    imp_cnt = sum(len(re.findall(r"!important", re.sub(r"/\*[\s\S]*?\*/", "", f.read_text(encoding="utf-8")))) for f in (_ROOT / "standards" / "src" / "styles").glob("*.css"))
+    imp_cnt = sum(len(re.findall(r"!important", strip_css_comments(f.read_text(encoding="utf-8"))[0])) for f in (_ROOT / "standards" / "src" / "styles").glob("*.css"))
     if imp_cnt > MAX_IMPORTANT:
         errors.append(f"Рост !important: {imp_cnt} > {MAX_IMPORTANT}")
     if metrics["only_light"] > MAX_LEGACY_ONLY_LIGHT:
@@ -307,9 +308,11 @@ def run_checks() -> int:
         )
 
     paired_blob = "\n".join(metrics["paired_selectors"])
-    for req_sel in REQUIRED_PAIRED_MATRIX_SELECTORS:
-        if req_sel not in paired_blob:
-            errors.append(f"Потерян парный светлый селектор матрицы #/map: {req_sel}")
+    errors.extend(
+        f"Потерян парный светлый селектор матрицы #/map: {req_sel}"
+        for req_sel in REQUIRED_PAIRED_MATRIX_SELECTORS
+        if req_sel not in paired_blob
+    )
 
     # 5. Staged-diff guard
     errors.extend(check_staged_diff_light_pairing())
@@ -728,9 +731,9 @@ def _check_js_logic_ratchet():
     _require(_dyn_style <= 25, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 25)")
     _require(_raw_trusted_html_ext <= 4, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 4)")
     _require(
-        _render_trusted_html_ext <= 11 and _render_trusted_html_outside_router == 0,
+        _render_trusted_html_ext == 0 and _render_trusted_html_outside_router == 0,
         f"JS XSS ratchet: renderTrustedHtml() = {_render_trusted_html_ext} "
-        f"(outside views/router.js: {_render_trusted_html_outside_router}, max 11 / 0)",
+        f"(outside views/router.js: {_render_trusted_html_outside_router}, max 0 / 0)",
     )
     _require(_max_fn_loc <= 150, f"JS ratchet: max function LOC = {_max_fn_loc} in {_max_fn_name} (max 150)")
     _require(_max_file_loc <= 700, f"JS ratchet: max file LOC = {_max_file_loc} in {_max_file_name} (max 700)")
@@ -755,13 +758,99 @@ def _check_js_logic_ratchet():
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
         f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, static_style={_static_style}/0, "
         f"dyn_style={_dyn_style}/25, trusted_html={_raw_trusted_html_ext}/4, "
-        f"render_trusted={_render_trusted_html_ext}/11, "
+        f"render_trusted={_render_trusted_html_ext}/0, "
         f"broken_root={_broken_root}/0, raw_rgba={_raw_rgba}/0, raw_hex={_raw_hex}/0, "
         f"u_d={_u_d_classes}/0, magic_z={_magic_zindex}/0, cross_file_sels={_cross_file_sels}/0, "
         f"width_media={len(_width_media)}/4 OK"
     )
 
+
+def _check_shell_scripts_ratchet() -> None:
+    targets = [
+        _ROOT / "standards" / "src" / "head.js",
+        _ROOT / "standards" / "src" / "tail.js",
+        _ROOT / "sw.js",
+    ]
+    var_total = 0
+    empty_catch_total = 0
+    for path in targets:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        # Убираем однострочные комментарии перед поиском
+        cleaned = re.sub(r"(?<!:)//.*", "", text)
+        var_total += len(re.findall(r"(?<![.\w$])var\s+[A-Za-z_$]", cleaned))
+        empty_catch_total += len(re.findall(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", cleaned))
+    _require(var_total == 0, f"Shell JS ratchet (head/tail/sw): var declarations = {var_total} (max 0)")
+    _require(empty_catch_total == 0, f"Shell JS ratchet (head/tail/sw): empty catch blocks = {empty_catch_total} (max 0)")
+    tpl_path = _ROOT / "standards" / "src" / "template.html"
+    if tpl_path.is_file():
+        tpl_styles = len(re.findall(r'(?<![a-zA-Z0-9_-])style="[^"]*"', tpl_path.read_text(encoding="utf-8")))
+        _require(tpl_styles == 0, f"Template HTML ratchet: static style= attributes = {tpl_styles} (max 0)")
+
+
+def _check_dom_bypasses_and_prohibited_terms() -> None:
+    app_dir = _ROOT / "standards" / "src" / "app"
+    pat_bypass = re.compile(r"\.outerHTML\s*=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\bcreateContextualFragment\s*\(")
+    pat_coddy = re.compile(r"coddy|кодди", re.I)
+    pat_d3 = re.compile(r"\b3d\b|3д", re.I)
+    bypasses = 0
+    prohibited = 0
+    for path in sorted(app_dir.rglob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        no_cmt = re.sub(r"(?m)/\*[\s\S]*?\*/|(?<!:)//[^\n]*$", "", text)
+        bypasses += len(pat_bypass.findall(no_cmt))
+        prohibited += len(pat_coddy.findall(text)) + len(pat_d3.findall(text))
+    _require(bypasses == 0, f"DOM XSS bypass ratchet: outerHTML/insertAdjacentHTML/document.write = {bypasses} (max 0)")
+    _require(prohibited == 0, f"Prohibited terms ratchet (app/): coddy/3d = {prohibited} (max 0)")
+
+
+def _check_public_bridge_window_count() -> None:
+    bridge = _ROOT / "standards" / "src" / "app" / "public_bridge.js"
+    if not bridge.is_file():
+        return
+    text = bridge.read_text(encoding="utf-8")
+    m = re.search(r"Object\.assign\(\s*window\s*,\s*\{([\s\S]*?)\}\s*\)", text)
+    assign_keys = 0
+    if m:
+        body = m.group(1)
+        assign_keys = len(re.findall(r"^\s*[A-Za-z_$][\w$]*\s*(?::|,)", body, flags=re.M))
+    dm = re.search(r"Object\.defineProperties\(\s*window\s*,\s*\{([\s\S]*?)\}\s*\)", text)
+    def_props = 0
+    if dm:
+        def_props = len(re.findall(r"^\s{4}[A-Za-z_$][\w$]*\s*:\s*\{", dm.group(1), flags=re.M))
+    total = assign_keys + def_props
+    _require(total <= 15, f"Public bridge ratchet: window globals = {total} (assign={assign_keys}, defineProps={def_props}, max 15)")
+    print(f"  [Shell & Bridge Ratchet] shell_var=0/0, shell_empty_catch=0/0, bridge_globals={total}/15 OK")
+
+
+def _check_sw_precache_startup_files() -> None:
+    manifest_path = _ROOT / "data" / "content" / "tracks" / "manifest.json"
+    sw_path = _ROOT / "sw.js"
+    if not manifest_path.is_file() or not sw_path.is_file():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    startup_files = (manifest.get("appBundle") or {}).get("startupFiles") or []
+    sw_text = sw_path.read_text(encoding="utf-8")
+    missing_in_sw = []
+    missing_on_disk = []
+    for fname in startup_files:
+        asset_rel = f"data/content/tracks/{fname}"
+        if f"'{asset_rel}'" not in sw_text and f'"{asset_rel}"' not in sw_text:
+            missing_in_sw.append(fname)
+        if not (_ROOT / asset_rel).is_file():
+            missing_on_disk.append(fname)
+    if missing_in_sw:
+        raise SystemExit(f"SW precache ratchet: startupFiles отсутствуют в sw.js: {missing_in_sw}")
+    if missing_on_disk:
+        raise SystemExit(f"SW precache ratchet: startupFiles отсутствуют на диске: {missing_on_disk}")
+
+
 if __name__ == "__main__":
     _check_platinum_ratchets()
     _check_js_logic_ratchet()
+    _check_shell_scripts_ratchet()
+    _check_public_bridge_window_count()
+    _check_sw_precache_startup_files()
+    _check_dom_bypasses_and_prohibited_terms()
     sys.exit(run_checks())

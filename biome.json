@@ -1,7 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
-    "includes": ["standards/src/app/**/*.js"]
+    "includes": [
+      "standards/src/app/**/*.js",
+      "standards/src/head.js",
+      "standards/src/tail.js",
+      "tests/**/*.js",
+      "tests/**/*.mjs"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -45,5 +51,22 @@
         "noDelete": "off"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["tests/**/*.js", "tests/**/*.mjs"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noEmptyBlockStatements": "off",
+            "noTemplateCurlyInString": "off",
+            "useIterableCallbackReturn": "off"
+          },
+          "style": {
+            "useNodejsImportProtocol": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -28,6 +28,7 @@ import { buildFlashcardTopBackHTML } from '../views/cards_hub.js';
 import { render } from '../views/router.js';
 // Точечный патчинг DOM на месте (Zero-Jitter & Mobile INP Guard)
 
+/** @param {boolean} willBeFlipped */
 export function transitionSrsActionDock(willBeFlipped) {
   const showBtn =
     document.getElementById('btn-show-answer') || document.querySelector('[data-py-flip-card].btn-cta-dominant');
@@ -65,6 +66,7 @@ export function transitionSrsActionDock(willBeFlipped) {
   }
 }
 
+/** @param {any} cardEl */
 export function clearCardFlipTimer(cardEl) {
   if (cardEl && cardEl._flipTimer) {
     clearTimeout(cardEl._flipTimer);
@@ -72,6 +74,7 @@ export function clearCardFlipTimer(cardEl) {
   }
 }
 
+/** @param {any} cardEl */
 export function resetCardFlipInstant(cardEl) {
   clearCardFlipTimer(cardEl);
   cardEl._isAnimatingFlip = false;
@@ -83,6 +86,11 @@ export function resetCardFlipInstant(cardEl) {
   transitionSrsActionDock(false);
 }
 
+/**
+ * @param {any} cardEl
+ * @param {boolean} willBeFlipped
+ * @param {(() => void)} [onComplete]
+ */
 export function animateCardFlip(cardEl, willBeFlipped, onComplete) {
   if (!cardEl) {
     if (onComplete) onComplete();
@@ -157,6 +165,7 @@ function patchSrsHeaderProgressInPlace() {
   }
 }
 
+/** @param {boolean} isDueStream */
 export function patchSrsActiveCardInPlace(isDueStream) {
   const cardEl = document.getElementById('srs-active-card');
   if (!cardEl) return false;
@@ -385,14 +394,18 @@ export function patchPySkillTheoryStepInPlace() {
   const beadsContainer = document.getElementById('py-quanta-beads');
   if (steps.length > 1) {
     if (!beadsContainer && dockWrap) {
-      dockWrap.insertAdjacentHTML(
-        'afterbegin',
-        buildDockQuantaRowHTML({
-          id: 'py-quanta-beads',
-          ariaLabel: `Параграф ${stepIdx + 1} из ${steps.length}`,
-          beadsHTML: buildPySkillTheoryBeadsHTML(steps, activeK, stepIdx, isRead),
-        })
+      const tpl = document.createElement('div');
+      renderHtml(
+        tpl,
+        trustedNoteHtml(
+          buildDockQuantaRowHTML({
+            id: 'py-quanta-beads',
+            ariaLabel: `Параграф ${stepIdx + 1} из ${steps.length}`,
+            beadsHTML: buildPySkillTheoryBeadsHTML(steps, activeK, stepIdx, isRead),
+          })
+        )
       );
+      dockWrap.prepend(...Array.from(tpl.childNodes));
     } else if (beadsContainer) {
       renderHtml(beadsContainer, buildPySkillTheoryBeadsHTML(steps, activeK, stepIdx, isRead));
       beadsContainer.setAttribute('aria-label', `Параграф ${stepIdx + 1} из ${steps.length}`);
@@ -436,6 +449,7 @@ export function patchPySkillTheoryStepInPlace() {
   return true;
 }
 
+/** @param {any} el */
 export function followNoteChunkScroll(el) {
   if (!el || !globalThis.window || typeof window.scrollBy !== 'function') return;
   const runScroll = () => {
@@ -500,7 +514,7 @@ export function advancePracticeHubNextTask() {
     {
       const sk = PY_SKILLS_BY_ID[sid];
       if (sk)
-        (sk.taskIds || []).forEach((tid) => {
+        (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
           gapTaskIds.add(tid);
         });
     }
@@ -554,10 +568,10 @@ export function advancePracticeHubNextTask() {
   render();
 }
 
+/** @param {any} explicitTid */
 export function advancePySkillFromTask(explicitTid) {
   const tid = parseInt(explicitTid, 10);
   const sk = ensurePySkillState(pySkillViewState.sid);
-  const _tIds = sk.taskIds && sk.taskIds.length ? sk.taskIds : [20, 19, 39, 255, 258];
   const kIds = sk.kIds || [];
 
   if (!isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId) {
@@ -579,7 +593,7 @@ export function advancePySkillFromTask(explicitTid) {
     ? findOwnerNoteForTask(pySkillViewState.taskId, sk) || pySkillViewState.kId
     : pySkillViewState.kId;
   const noteTasks = getMatchingTasksForNote(ownerKid, sk);
-  const curTaskIdxInNote = noteTasks.indexOf(pySkillViewState.taskId);
+  const curTaskIdxInNote = pySkillViewState.taskId !== null ? noteTasks.indexOf(pySkillViewState.taskId) : -1;
 
   if (curTaskIdxInNote >= 0 && curTaskIdxInNote + 1 < noteTasks.length) {
     const nextTid = noteTasks[curTaskIdxInNote + 1];

@@ -1,8 +1,7 @@
 import { STAR_SCENARIOS } from '../../data/chunks_bridge.js';
 import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
-import { IDE_TASKS, IDE_TASKS_BY_ID, runIdeTaskVerification } from '../core/py_runtime.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
+import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { isSettingsModalOpen, mockInterviewState, set_unitTestState, state, unitTestState } from '../core/store.js';
 import { saveUnitTestDraftState } from '../domain/lesson_engine.js';
@@ -22,6 +21,8 @@ import {
 } from '../views/cards_hub_modes.js';
 import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
+import { executeIdeTaskRun } from './ide_run_helper.js';
+/** @param {any} e */
 export function handleMockTabAndTimerClick(e) {
   if (e.target.closest('[data-paste-pitch-template]')) {
     const tpl = getHrPitchTemplate(false);
@@ -103,6 +104,7 @@ export function handleMockTabAndTimerClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleMockDrawerAndResetClick(e) {
   const mReset = e.target.closest('[data-mock-reset]');
   if (mReset) {
@@ -163,34 +165,50 @@ export function handleMockDrawerAndResetClick(e) {
 
     saveIdeDraft(tid, code);
 
-    mockInterviewState.runStatus = 'running';
-    mockInterviewState.liveDrawerTab = 'tests';
-    mockInterviewState.liveDrawerCollapsed = false;
-
-    render();
-
-    runIdeTaskVerification(tObj, code)
-      .then((res) => {
+    executeIdeTaskRun({
+      runnerKey: 'mock',
+      taskObj: tObj,
+      code,
+      logScope: 'events/click_mock_and_ut',
+      onStart: () => {
+        mockInterviewState.runStatus = 'running';
+        mockInterviewState.liveDrawerTab = 'tests';
+        mockInterviewState.liveDrawerCollapsed = false;
+        render();
+      },
+      isStillActive: () => Number(mockInterviewState.taskId) === tid || mockInterviewState.runStatus === 'running',
+      onResult: (res) => {
         mockInterviewState.runStatus = res.passed ? 'pass' : 'fail';
         mockInterviewState.runOutput = res.output;
         if (res.passed) {
+          const alreadySolved = Array.isArray(state.completedTasks)
+            ? state.completedTasks.includes(tid) || state.completedTasks.includes(String(tid))
+            : false;
           mockInterviewState.hintLevel = 0; // Scaffold Fading
           recordTaskSrsReview(tid, { failedAttempts: 0, usedHelp: false });
           setIdeTaskSolved(tid, code);
-          state.mockCompletedCount = (state.mockCompletedCount || 0) + 1;
-          awardXp(40);
-          saveState(state);
+          if (!alreadySolved) {
+            state.mockCompletedCount = (state.mockCompletedCount || 0) + 1;
+            awardXp(40);
+            saveState(state);
+          }
           renderNav();
         }
         render();
-      })
-      .catch((err) => logRuntimeWarning('events/click_mock_and_ut', err));
+      },
+      onError: () => {
+        mockInterviewState.runStatus = 'fail';
+        mockInterviewState.runOutput = 'Ошибка запуска проверки. Попробуйте ещё раз.';
+        render();
+      },
+    });
 
     return true;
   }
   return false;
 }
 
+/** @param {any} e */
 export function handleStarScenarioSelectClick(e) {
   const stScen = e.target.closest('[data-star-scenario]');
   if (stScen) {
@@ -256,6 +274,7 @@ export function handleStarScenarioSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleStarFillDemoClick(e) {
   if (e.target.closest('[data-star-fill-demo]')) {
     const curScen = STAR_SCENARIOS.find((x) => x.id === mockInterviewState.starScenarioId) || STAR_SCENARIOS[0];
@@ -360,6 +379,7 @@ export function handleStarFillDemoClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleUnitTestStartAndExplainClick(e) {
   // Unit Test start modal actions («Готовы начать тест?»)
 
@@ -438,6 +458,7 @@ export function handleUnitTestStartAndExplainClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleUnitTestNavButtonsClick(e) {
   if (e.target.closest('[data-ut-prev]') && unitTestState && unitTestState.idx > 0) {
     unitTestState.idx--;
@@ -458,6 +479,7 @@ export function handleUnitTestNavButtonsClick(e) {
 
     const isCourse = unitTestState.unitId === 'course';
 
+    /** @type {any[]} */
     let baseQuestions = [];
 
     if (isCourse) {
@@ -498,7 +520,7 @@ export function handleUnitTestNavButtonsClick(e) {
         awardXp(50);
 
         if (isCourse) {
-          tr.data.units.forEach((u) => {
+          tr.data.units.forEach((/** @type {any} */ u) => {
             if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
           });
         } else {
@@ -522,6 +544,7 @@ export function handleUnitTestNavButtonsClick(e) {
     const uid = utDelta.getAttribute('data-ut-delta-retry');
     const tr = getTrackForUnit(uid, curUt.trackKey);
     const isCourse = uid === 'course';
+    /** @type {any[]} */
     let baseQuestions = [];
     if (isCourse) {
       Object.values(tr.data.unitTests).forEach((ut) => {
@@ -532,6 +555,7 @@ export function handleUnitTestNavButtonsClick(e) {
     }
     const prevPool =
       curUt.isDeltaRetest && Array.isArray(curUt.retryIndices) ? curUt.retryIndices : baseQuestions.map((_, i) => i);
+    /** @type {number[]} */
     const nextRetryIndices = [];
     prevPool.forEach((origIdx, pos) => {
       const q = baseQuestions[origIdx];

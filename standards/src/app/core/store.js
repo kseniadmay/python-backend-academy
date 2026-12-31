@@ -1,18 +1,70 @@
 import { registerStateGetter } from './app_bus.js';
 import { dateIsoKeyFromDate } from './date_utils.js';
+import { runtimeCache } from './runtime_cache.js';
 import { loadState } from './state_sanitize.js';
+
+/**
+ * Фабрика изолированного стора приложения (без DOM/storage side-effects при создании).
+ * При каждом setState() инкрементирует stateRevision и сбрасывает зависимые мемо-кэши.
+ * @param {import('../types.d.ts').AcademyState} initialState
+ * @param {{ onChange?: (next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void }} [opts]
+ */
+export function createAppStore(initialState, opts = {}) {
+  /** @type {import('../types.d.ts').AcademyState} */
+  let current = initialState;
+  let revision = 0;
+  /** @type {Set<(next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void>} */
+  const listeners = new Set();
+
+  return {
+    getState() {
+      return current;
+    },
+    getRevision() {
+      return revision;
+    },
+    /** @param {import('../types.d.ts').AcademyState} nextVal */
+    setState(nextVal) {
+      const prev = current;
+      current = nextVal;
+      revision += 1;
+      runtimeCache.dueCardsQueueMemo = null;
+      runtimeCache.srsStatsMemo = null;
+      runtimeCache.heroDataMemo = null;
+      runtimeCache.khanMasteryMemo = null;
+      if (typeof opts.onChange === 'function') {
+        opts.onChange(current, prev);
+      }
+      for (const listener of listeners) {
+        listener(current, prev);
+      }
+      return current;
+    },
+    /** @param {(next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void} listener */
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
 
 /** @type {import('../types.d.ts').AcademyState} */
 export let state = loadState();
-registerStateGetter(() => state);
+export const appStore = createAppStore(state, {
+  onChange(next) {
+    state = next;
+  },
+});
+registerStateGetter(() => appStore.getState());
 
 /**
  * @param {import('../types.d.ts').AcademyState} nextVal
  * @returns {import('../types.d.ts').AcademyState}
  */
 export function set_state(nextVal) {
-  state = nextVal;
-  return state;
+  return appStore.setState(nextVal);
 }
 
 /* ================= DIAGNOSTIC QUIZ ================= */
@@ -47,6 +99,7 @@ export function set_lessonState(nextVal) {
 
 export let kmActiveTrack = 'python';
 
+/** @param {string} nextVal */
 export function set_kmActiveTrack(nextVal) {
   kmActiveTrack = nextVal;
   return kmActiveTrack;
@@ -54,6 +107,7 @@ export function set_kmActiveTrack(nextVal) {
 
 export let kmGroupBy = 'domains';
 
+/** @param {string} nextVal */
 export function set_kmGroupBy(nextVal) {
   kmGroupBy = nextVal;
   return kmGroupBy;
@@ -62,6 +116,7 @@ export function set_kmGroupBy(nextVal) {
 // 'domains' | 'echelons'
 export let kmHeatMode = 'all';
 
+/** @param {string} nextVal */
 export function set_kmHeatMode(nextVal) {
   kmHeatMode = nextVal;
   return kmHeatMode;
@@ -70,6 +125,7 @@ export function set_kmHeatMode(nextVal) {
 // 'all' | 'domains' | 'echelons'
 export let kmCurrentFilter = 'all';
 
+/** @param {string} nextVal */
 export function set_kmCurrentFilter(nextVal) {
   kmCurrentFilter = nextVal;
   return kmCurrentFilter;
@@ -78,6 +134,7 @@ export function set_kmCurrentFilter(nextVal) {
 // 'all' | 'inprogress' | 'srs' | 'mastered' | 'ahead'
 export let kmSearchQuery = '';
 
+/** @param {string} nextVal */
 export function set_kmSearchQuery(nextVal) {
   kmSearchQuery = nextVal;
   return kmSearchQuery;
@@ -118,6 +175,7 @@ export let pySkillViewState = {
   labDrafts: {},
 };
 
+/** @param {import('../types.d.ts').PySkillViewState} nextVal */
 export function set_pySkillViewState(nextVal) {
   pySkillViewState = nextVal;
   return pySkillViewState;
@@ -125,6 +183,7 @@ export function set_pySkillViewState(nextVal) {
 
 export let backendPartFilter = 'all';
 
+/** @param {string} nextVal */
 export function set_backendPartFilter(nextVal) {
   backendPartFilter = nextVal;
   return backendPartFilter;
@@ -132,6 +191,7 @@ export function set_backendPartFilter(nextVal) {
 
 export let trackTierFilter = 'all';
 
+/** @param {string} nextVal */
 export function set_trackTierFilter(nextVal) {
   trackTierFilter = nextVal;
   return trackTierFilter;
@@ -139,6 +199,7 @@ export function set_trackTierFilter(nextVal) {
 
 export let lastTrackKeyForTierFilter = '';
 
+/** @param {string} nextVal */
 export function set_lastTrackKeyForTierFilter(nextVal) {
   lastTrackKeyForTierFilter = nextVal;
   return lastTrackKeyForTierFilter;
@@ -258,6 +319,7 @@ export const practiceHubState = {
 /** @type {import('../types.d.ts').BossViewState} */
 export let bossViewState = { trackKey: null, codeDraft: '', hintLevel: 0, runStatus: null, runOutput: '' };
 
+/** @param {import('../types.d.ts').BossViewState} nextVal */
 export function set_bossViewState(nextVal) {
   bossViewState = nextVal;
   return bossViewState;
@@ -315,6 +377,7 @@ export const mapViewState = { mode: 'tree' };
 /** @type {import('../types.d.ts').LessonMicroState} */
 export let lessonMicroState = { lessonId: null, stepIdx: 0, chunkIdx: 0, fullMode: false };
 
+/** @param {import('../types.d.ts').LessonMicroState} nextVal */
 export function set_lessonMicroState(nextVal) {
   lessonMicroState = nextVal;
   return lessonMicroState;
@@ -322,6 +385,7 @@ export function set_lessonMicroState(nextVal) {
 
 export let dashStage = 1;
 
+/** @param {number} nextVal */
 export function set_dashStage(nextVal) {
   dashStage = nextVal;
   return dashStage;
@@ -329,6 +393,7 @@ export function set_dashStage(nextVal) {
 
 export let isSettingsModalOpen = false;
 
+/** @param {boolean} nextVal */
 export function set_isSettingsModalOpen(nextVal) {
   isSettingsModalOpen = nextVal;
   return isSettingsModalOpen;
@@ -336,6 +401,7 @@ export function set_isSettingsModalOpen(nextVal) {
 
 export let _drawerSavedScrollY = 0;
 
+/** @param {number} nextVal */
 export function set__drawerSavedScrollY(nextVal) {
   _drawerSavedScrollY = nextVal;
   return _drawerSavedScrollY;

@@ -359,12 +359,7 @@ def collect_skill_bundles(
                         'deck': deck_obj,
                     })
 
-                tasks_items = []
-                for tid in t_ids:
-                    tasks_items.append({
-                        'id': tid,
-                        'task': tasks_by_id.get(tid),
-                    })
+                tasks_items = [{'id': tid, 'task': tasks_by_id.get(tid)} for tid in t_ids]
 
                 bundles.append({
                     'skill_id': sid,
@@ -423,10 +418,8 @@ def run_level1(bundle: dict[str, Any]) -> dict[str, Any]:
             red_flags.append(f'[{kid}] Конспект не найден ни в standards.html, ни в data/content/notes.json')
             continue
         rep = aca.check_note_quality(kid, note_obj, item['canonical_note'])
-        for msg in rep['red_flags']:
-            red_flags.append(f'[{kid}] {msg}')
-        for msg in rep['warnings']:
-            warnings.append(f'[{kid}] {msg}')
+        red_flags.extend(f'[{kid}] {msg}' for msg in rep['red_flags'])
+        warnings.extend(f'[{kid}] {msg}' for msg in rep['warnings'])
         for idx, st in enumerate(note_obj.get('steps', []), 1):
             angle_hits = _detect_eaten_angles(st.get('html', ''))
             if angle_hits:
@@ -442,8 +435,7 @@ def run_level1(bundle: dict[str, Any]) -> dict[str, Any]:
             red_flags.append(f'[{fid}] Колода карточек не найдена')
             continue
         rep = aca.check_deck_quality(fid, deck_obj)
-        for msg in rep['red_flags']:
-            red_flags.append(f'[{fid}] {msg}')
+        red_flags.extend(f'[{fid}] {msg}' for msg in rep['red_flags'])
         for idx, card in enumerate(deck_obj.get('cards', []), 1):
             for side_name, raw_side in (('вопросе', card.get('q', '')), ('ответе', card.get('a', ''))):
                 angle_hits = _detect_eaten_angles(raw_side)
@@ -457,10 +449,8 @@ def run_level1(bundle: dict[str, Any]) -> dict[str, Any]:
         tid = item['id']
         task_obj = item['task']
         rep = aca.check_task_quality(tid, task_obj)
-        for msg in rep['red_flags']:
-            red_flags.append(f'[Задача #{tid}] {msg}')
-        for msg in rep['warnings']:
-            warnings.append(f'[Задача #{tid}] {msg}')
+        red_flags.extend(f'[Задача #{tid}] {msg}' for msg in rep['red_flags'])
+        warnings.extend(f'[Задача #{tid}] {msg}' for msg in rep['warnings'])
 
         if task_obj is not None:
             hint_text = task_obj.get('hint', '')
@@ -487,10 +477,8 @@ def run_level1(bundle: dict[str, Any]) -> dict[str, Any]:
 
     # 4. Рубежный тест юнита + детектор перекоса ответов и длин
     ut_rep = aca.check_unit_test_quality(bundle['unit_id'], bundle['tier'], bundle['unit_test'])
-    for msg in ut_rep['red_flags']:
-        red_flags.append(f'[Тест {bundle["unit_id"]}] {msg}')
-    for msg in ut_rep['warnings']:
-        warnings.append(f'[Тест {bundle["unit_id"]}] {msg}')
+    red_flags.extend(f'[Тест {bundle["unit_id"]}] {msg}' for msg in ut_rep['red_flags'])
+    warnings.extend(f'[Тест {bundle["unit_id"]}] {msg}' for msg in ut_rep['warnings'])
 
     utest = bundle['unit_test']
     if utest and len(utest.get('questions', [])) >= 4:
@@ -969,29 +957,25 @@ def write_markdown_report(entries: list[dict[str, Any]]) -> None:
 
         if l1['red_flags']:
             lines.append('- **L1 Red Flags:**')
-            for msg in l1['red_flags']:
-                lines.append(f'  - `{msg}`')
+            lines.extend(f'  - `{msg}`' for msg in l1['red_flags'])
         if l1['warnings']:
             lines.append('- **L1 Предупреждения:**')
-            for msg in l1['warnings']:
-                lines.append(f'  - {msg}')
+            lines.extend(f'  - {msg}' for msg in l1['warnings'])
         if l2 and l2['errors']:
             lines.append('- **L2 Ошибки исполнения:**')
-            for msg in l2['errors']:
-                lines.append(f'  - `{msg}`')
+            lines.extend(f'  - `{msg}`' for msg in l2['errors'])
         if l2 and l2['warnings']:
             lines.append('- **L2 Замечания статического анализа:**')
-            for msg in l2['warnings']:
-                lines.append(f'  - {msg}')
+            lines.extend(f'  - {msg}' for msg in l2['warnings'])
         if l3:
             lines.append(f'- **L3 Резюме ({l3["model"]}):** {l3["summary"]}')
             if l3.get('issues'):
                 lines.append('- **L3 Замечания:**')
-                for iss in l3['issues']:
-                    lines.append(
-                        f'  - **[{iss["severity"].upper()} | {iss["area"]}] {iss["target"]}**: '
-                        f'{iss["problem"]} -> *Исправление:* {iss["fix"]}'
-                    )
+                lines.extend(
+                    f'  - **[{iss["severity"].upper()} | {iss["area"]}] {iss["target"]}**: '
+                    f'{iss["problem"]} -> *Исправление:* {iss["fix"]}'
+                    for iss in l3['issues']
+                )
         lines.append('')
 
     REPORT_PATH.write_text('\n'.join(lines), encoding='utf-8')

@@ -10,6 +10,7 @@ import { showTactileToast } from '../ui/effects.js';
 import { closeSilkSheet } from '../ui/silk_sheet.js';
 import { render } from '../views/router.js';
 import { patchPySkillTheoryStepInPlace } from './in_place_patches.js';
+/** @param {any} e */
 export function handleLessonMicroStepControlClick(e) {
   // Lesson micro-steps
 
@@ -65,6 +66,7 @@ export function handleLessonMicroStepControlClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHeatmapAndSkillOpenClick(e) {
   const hc = e.target.closest('[data-heat-day]');
   if (hc) {
@@ -151,6 +153,7 @@ export function handleHeatmapAndSkillOpenClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillTabAndNoteSelectClick(e) {
   const pt = e.target.closest('[data-py-tab]');
   if (pt) {
@@ -241,6 +244,7 @@ export function handleSkillTabAndNoteSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSkillNextStepAndCardJumpClick(e) {
   const pns = e.target.closest('[data-py-next-step]');
   if (pns) {

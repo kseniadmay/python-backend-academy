@@ -2,7 +2,7 @@ import { playSound } from '../core/audio.js';
 import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { cardsHubState, pySkillViewState } from '../core/store.js';
+import { cardsHubState, pySkillViewState, state } from '../core/store.js';
 import { getDayCutoffHour, setDayCutoffHour } from '../core/time_and_streak.js';
 import { saveReadingPosition } from '../domain/lesson_engine.js';
 import { _resolveCardObjectByKey, selectBestNoteStepForCard } from '../domain/note_resolvers.js';
@@ -18,6 +18,7 @@ import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
+/** @param {any} e */
 export function handleSrsNoteSelectClick(e) {
   const srsGotoNoteBtn = e.target.closest('[data-srs-goto-note]');
   if (srsGotoNoteBtn) {
@@ -110,6 +111,7 @@ export function handleSrsNoteSelectClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsExitForceNoteClick(e) {
   if (e.target.closest('[data-srs-exit-force-note]')) {
     cardsHubState.forcedNoteId = null;
@@ -141,6 +143,7 @@ export function handleSrsExitForceNoteClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsNoteChunkMoreClick(e) {
   // Пошаговое раскрытие квантов-шагов конспекта со звуком и анимацией
 
@@ -167,10 +170,15 @@ export function handleSrsNoteChunkMoreClick(e) {
     const chunks = getStepChunks(curStep, pureStepTitle);
     const nextCIdx = (Number(cardsHubState.noteChunkIdx) || 0) + 1;
 
-    try {
-      awardXp(10);
-    } catch (err) {
-      globalThis.console?.warn?.('[academy]', err);
+    const chunkXpKey = `srs-note:${curItem.noteId || forcedId || 'note'}:${sIdx}:${nextCIdx}`;
+    if (!state.unlockedChunks) state.unlockedChunks = {};
+    if (!state.unlockedChunks[chunkXpKey]) {
+      state.unlockedChunks[chunkXpKey] = true;
+      try {
+        awardXp(10);
+      } catch (err) {
+        globalThis.console?.warn?.('[academy]', err);
+      }
     }
     try {
       playSound('tick');
@@ -246,14 +254,18 @@ export function handleSrsNoteChunkMoreClick(e) {
     const curNoteItem = curNoteQ[curNotePos] || {};
     const nId = curNoteItem.noteId || cardsHubState.forcedNoteId || 'note';
     if (!cardsHubState.reviewedNoteSteps) cardsHubState.reviewedNoteSteps = {};
-    cardsHubState.reviewedNoteSteps[`${nId}:${cardsHubState.noteStepIdx || 0}`] = true;
+    const finishStepKey = `${nId}:${cardsHubState.noteStepIdx || 0}`;
+    const alreadyReviewedStep = Boolean(cardsHubState.reviewedNoteSteps[finishStepKey]);
+    cardsHubState.reviewedNoteSteps[finishStepKey] = true;
 
     cardsHubState.noteCompleted = true;
 
-    try {
-      awardXp(15);
-    } catch (err) {
-      globalThis.console?.warn?.('[academy]', err);
+    if (!alreadyReviewedStep) {
+      try {
+        awardXp(15);
+      } catch (err) {
+        globalThis.console?.warn?.('[academy]', err);
+      }
     }
 
     try {
@@ -271,6 +283,7 @@ export function handleSrsNoteChunkMoreClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsNoteChunkPrevClick(e) {
   const srsChunkPrevBtn = e.target.closest('[data-srs-note-chunk-prev]');
   if (srsChunkPrevBtn) {
@@ -334,12 +347,16 @@ export function handleSrsNoteChunkPrevClick(e) {
       : curNoteQ[curNotePos] || {};
     const nId = curNoteItem.noteId || forcedId || 'note';
     if (!cardsHubState.reviewedNoteSteps) cardsHubState.reviewedNoteSteps = {};
-    cardsHubState.reviewedNoteSteps[`${nId}:${cardsHubState.noteStepIdx || 0}`] = true;
+    const nextStepKey = `${nId}:${cardsHubState.noteStepIdx || 0}`;
+    const alreadyRewardedStep = Boolean(cardsHubState.reviewedNoteSteps[nextStepKey]);
+    cardsHubState.reviewedNoteSteps[nextStepKey] = true;
 
-    try {
-      awardXp(10);
-    } catch (err) {
-      globalThis.console?.warn?.('[academy]', err);
+    if (!alreadyRewardedStep) {
+      try {
+        awardXp(10);
+      } catch (err) {
+        globalThis.console?.warn?.('[academy]', err);
+      }
     }
     try {
       playSound('tick');
@@ -378,6 +395,7 @@ export function handleSrsNoteChunkPrevClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleSrsNoteReviewRatingClick(e) {
   if (e.target.closest('[data-srs-note-toggle-full]')) {
     cardsHubState.noteFullMode = !cardsHubState.noteFullMode;
@@ -496,6 +514,7 @@ export function handleSrsNoteReviewRatingClick(e) {
   return false;
 }
 
+/** @param {any} e */
 export function handleHubRescueAndOpenDeckClick(e) {
   const hubRescueBtn = e.target.closest('[data-hub-rescue]');
   if (hubRescueBtn) {

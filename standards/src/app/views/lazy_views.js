@@ -12,12 +12,14 @@ const _loadedBundles = Object.create(null);
 /** @type {Record<string, Promise<boolean>>} */
 const _inFlightBundles = Object.create(null);
 
+/** @type {Record<string, () => Promise<any>>} */
 const BUNDLE_LOADERS = {
   interview: () => import('./lazy_interview_suite.js'),
   secondary: () => import('./lazy_secondary_views.js'),
   learning: () => import('./lazy_learning_views.js'),
 };
 
+/** @param {Record<string, any>} bundlesMap */
 export function preloadLazyViewBundlesSync(bundlesMap) {
   if (!bundlesMap || typeof bundlesMap !== 'object') return;
   Object.keys(bundlesMap).forEach((k) => {
@@ -25,14 +27,17 @@ export function preloadLazyViewBundlesSync(bundlesMap) {
   });
 }
 
+/** @param {string} bundleId */
 export function isViewBundleLoaded(bundleId) {
   return Boolean(_loadedBundles[bundleId]);
 }
 
+/** @param {string} bundleId */
 export function getLoadedViewBundle(bundleId) {
   return _loadedBundles[bundleId] || null;
 }
 
+/** @param {string} bundleId */
 export function ensureViewBundleLoaded(bundleId) {
   if (!bundleId || !BUNDLE_LOADERS[bundleId]) return Promise.resolve(true);
   if (_loadedBundles[bundleId]) return Promise.resolve(true);
@@ -54,12 +59,14 @@ export function ensureViewBundleLoaded(bundleId) {
   return promise;
 }
 
+/** @param {string[]} bundleIds */
 export function ensureViewBundlesLoaded(bundleIds) {
   const unique = Array.from(new Set((bundleIds || []).filter((id) => Boolean(id && BUNDLE_LOADERS[id]))));
   if (unique.length === 0) return Promise.resolve(true);
   return Promise.all(unique.map((id) => ensureViewBundleLoaded(id))).then((res) => res.every(Boolean));
 }
 
+/** @param {string} route */
 export function resolveRequiredViewBundlesForRoute(route) {
   const r = String(route || '/');
   const out = [];
@@ -109,11 +116,13 @@ export function renderLazyEventsModalHTML() {
   return mod && mod.renderEventsModalHTML ? mod.renderEventsModalHTML() : '';
 }
 
+/** @param {string} theoryKey */
 export function renderLazyTechTheoryReviewDockHTML(theoryKey) {
   const mod = _loadedBundles.interview;
   return mod && mod.buildTechTheoryReviewDockHTML ? mod.buildTechTheoryReviewDockHTML(theoryKey) : '';
 }
 
+/** @param {any} salary */
 export function renderLazyHrOfferTaxBreakdownHTML(salary) {
   const mod = _loadedBundles.interview;
   return mod && mod.buildHrOfferTaxBreakdownHTML ? mod.buildHrOfferTaxBreakdownHTML(salary) : '';
@@ -129,6 +138,7 @@ export function runLazySandbox() {
   });
 }
 
+/** @param {any[]} args */
 export function renderLazyProPath(...args) {
   const mod = _loadedBundles.secondary;
   if (mod && mod.viewProPath) return mod.viewProPath(...args);
@@ -138,6 +148,7 @@ export function renderLazyProPath(...args) {
   return '';
 }
 
+/** @param {any[]} args */
 export function renderLazyPathSerpentine(...args) {
   const mod = _loadedBundles.learning;
   if (mod && mod.viewPathSerpentine) return mod.viewPathSerpentine(...args);
@@ -147,6 +158,7 @@ export function renderLazyPathSerpentine(...args) {
   return '';
 }
 
+/** @param {any[]} args */
 export function renderLazyPythonSkill(...args) {
   const mod = _loadedBundles.learning;
   if (mod && mod.viewPythonSkill) return mod.viewPythonSkill(...args);

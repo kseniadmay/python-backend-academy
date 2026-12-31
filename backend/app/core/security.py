@@ -14,11 +14,15 @@ from fastapi import Header, HTTPException, Request, Response, status
 from backend.app.core.config import settings
 
 SESSION_COOKIE_NAME = 'pba_session'
+SECURE_SESSION_COOKIE_NAME = '__Host-pba_session'
 _SCRYPT_SCHEME = 'scrypt'
 _SCRYPT_DEFAULT_N = 16384
 _SCRYPT_DEFAULT_R = 8
 _SCRYPT_DEFAULT_P = 1
 _SCRYPT_DKLEN = 32
+_SCRYPT_LIMITER = anyio.CapacityLimiter(2)
+_MAX_SESSION_TOKEN_LEN = 1024
+_REVOKED_JTIS: dict[str, float] = {}
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -87,18 +91,20 @@ def verify_password_hash(password: str, encoded_hash: str) -> bool:
 
 
 def verify_sync_token(authorization_header: str | None) -> bool:
-    """Проверяет Bearer token синхронизации (constant-time). Fail-closed в production или при SITE_LOCK."""
+    """Проверяет Bearer token синхронизации (constant-time SHA-256). Fail-closed в production или при SITE_LOCK."""
     if not settings.SYNC_TOKEN:
         return settings.APP_ENV != 'production' and not settings.SITE_LOCK_ENABLED
     if not authorization_header:
         return False
     prefix = 'Bearer '
-    supplied = (
-        authorization_header[len(prefix):]
-        if authorization_header.startswith(prefix)
-        else authorization_header
-    )
-    return hmac.compare_digest(supplied.strip(), settings.SYNC_TOKEN)
+    if not authorization_header.startswith(prefix):
+        return False
+    supplied = authorization_header[len(prefix):].strip()
+    if not supplied:
+        return False
+    supplied_digest = hashlib.sha256(supplied.encode('utf-8')).digest()
+    expected_digest = hashlib.sha256(settings.SYNC_TOKEN.encode('utf-8')).digest()
+    return hmac.compare_digest(supplied_digest, expected_digest)
 
 
 def verify_admin_credentials(username: str, password: str) -> bool:
@@ -116,13 +122,18 @@ def verify_admin_credentials(username: str, password: str) -> bool:
 
 
 async def verify_admin_credentials_async(username: str, password: str) -> bool:
-    """Неблокирующая проверка логина и scrypt-хэша пароля в worker-потоке."""
+    """Неблокирующая проверка логина и scrypt-хэша пароля в ограниченном пуле worker-потоков."""
     expected_user = settings.ADMIN_USERNAME
     expected_hash = settings.ADMIN_PASSWORD_HASH
     if not expected_user or not expected_hash:
         return False
     user_ok = hmac.compare_digest(username.encode('utf-8'), expected_user.encode('utf-8'))
-    pass_ok = await anyio.to_thread.run_sync(verify_password_hash, password, expected_hash)
+    pass_ok = await anyio.to_thread.run_sync(
+        verify_password_hash,
+        password,
+        expected_hash,
+        limiter=_SCRYPT_LIMITER,
+    )
     return user_ok and pass_ok
 
 
@@ -132,12 +143,21 @@ def _sign_payload(payload_b64: str) -> str:
     return _b64url_encode(digest)
 
 
+def _prune_revoked_jtis(now: float) -> None:
+    if len(_REVOKED_JTIS) < 256:
+        return
+    expired = [jti for jti, exp in _REVOKED_JTIS.items() if exp <= now]
+    for jti in expired:
+        _REVOKED_JTIS.pop(jti, None)
+
+
 def create_session_token(username: str, ttl_days: int | None = None) -> str:
-    """Создаёт подписанный HMAC-SHA256 токен сессии с временем жизни и версией отзыва."""
+    """Создаёт подписанный HMAC-SHA256 токен сессии с временем жизни, jti и версией отзыва."""
     days = ttl_days if ttl_days is not None else settings.SESSION_TTL_DAYS
     exp = int(time.time()) + max(1, days) * 86400
+    jti = secrets.token_urlsafe(12)
     payload = json.dumps(
-        {'u': username, 'exp': exp, 'v': settings.SESSION_VERSION},
+        {'u': username, 'exp': exp, 'v': str(settings.SESSION_VERSION), 'jti': jti},
         separators=(',', ':'),
         ensure_ascii=False,
     ).encode('utf-8')
@@ -146,9 +166,31 @@ def create_session_token(username: str, ttl_days: int | None = None) -> str:
     return f'{payload_b64}.{sig_b64}'
 
 
+def revoke_session_token(token: str | None) -> None:
+    """Добавляет jti токена в in-memory список отозванных сессий."""
+    if not token or len(token) > _MAX_SESSION_TOKEN_LEN or '.' not in token:
+        return
+    parts = token.split('.')
+    if len(parts) != 2:
+        return
+    try:
+        payload = json.loads(_b64url_decode(parts[0]).decode('utf-8'))
+    except Exception:
+        return
+    if not isinstance(payload, dict):
+        return
+    jti = payload.get('jti')
+    exp = payload.get('exp')
+    if isinstance(jti, str) and jti and isinstance(exp, int) and not isinstance(exp, bool):
+        now = time.time()
+        _prune_revoked_jtis(now)
+        if exp > now:
+            _REVOKED_JTIS[jti] = float(exp)
+
+
 def verify_session_token(token: str | None) -> str | None:
-    """Проверяет подпись HMAC-SHA256, срок действия и username. Защищён от не-ASCII токенов."""
-    if not token or '.' not in token:
+    """Проверяет подпись HMAC-SHA256, длину, срок действия, версию, jti и username."""
+    if not token or len(token) > _MAX_SESSION_TOKEN_LEN or '.' not in token:
         return None
     parts = token.split('.')
     if len(parts) != 2:
@@ -172,16 +214,27 @@ def verify_session_token(token: str | None) -> str | None:
         return None
     username = payload.get('u')
     exp = payload.get('exp')
-    if not isinstance(username, str) or not username or not isinstance(exp, (int, float)):
+    if (
+        not isinstance(username, str)
+        or not username
+        or not isinstance(exp, int)
+        or isinstance(exp, bool)
+    ):
         return None
-    if exp <= time.time():
+    now = time.time()
+    if exp <= now:
+        return None
+    jti = payload.get('jti')
+    if isinstance(jti, str) and jti in _REVOKED_JTIS:
         return None
     if settings.ADMIN_USERNAME and not hmac.compare_digest(
         username.encode('utf-8'),
         settings.ADMIN_USERNAME.encode('utf-8'),
     ):
         return None
-    token_ver = str(payload.get('v', '1'))
+    if 'v' not in payload:
+        return None
+    token_ver = str(payload['v'])
     if not hmac.compare_digest(token_ver.encode('utf-8'), str(settings.SESSION_VERSION).encode('utf-8')):
         return None
     return username
@@ -199,9 +252,24 @@ def is_https_request(request: Request) -> bool:
 
 def _extract_origin(url_value: str) -> str | None:
     parsed = urlsplit(url_value.strip())
-    if not parsed.scheme or not parsed.netloc:
+    if not parsed.scheme or not parsed.netloc or '@' in parsed.netloc:
         return None
-    return f'{parsed.scheme.lower()}://{parsed.netloc.lower()}'
+    scheme = parsed.scheme.lower()
+    if scheme not in ('http', 'https'):
+        return None
+    host = (parsed.hostname or '').lower()
+    if not host:
+        return None
+    port = parsed.port
+    default_port = 443 if scheme == 'https' else 80
+    if ':' in host and not host.startswith('['):
+        host = f'[{host}]'
+    netloc = host if (port is None or port == default_port) else f'{host}:{port}'
+    return f'{scheme}://{netloc}'
+
+
+def _get_session_cookie_value(request: Request) -> str | None:
+    return request.cookies.get(SECURE_SESSION_COOKIE_NAME) or request.cookies.get(SESSION_COOKIE_NAME)
 
 
 def is_csrf_origin_allowed(request: Request) -> bool:
@@ -219,49 +287,70 @@ def is_csrf_origin_allowed(request: Request) -> bool:
     referer_hdr = request.headers.get('referer', '').strip()
     candidate = _extract_origin(origin_hdr) if origin_hdr else (_extract_origin(referer_hdr) if referer_hdr else None)
     if candidate is None:
-        return True
+        has_cookie = bool(_get_session_cookie_value(request))
+        has_bearer = request.headers.get('authorization', '').startswith('Bearer ')
+        return not (has_cookie and not has_bearer and fetch_site not in ('same-origin', 'none'))
 
     is_https = is_https_request(request)
     scheme = 'https' if is_https else request.url.scheme.lower()
     host = request.headers.get('host', '').strip().lower()
-    if settings.TRUST_PROXY_HEADERS:
+    if settings.TRUST_PROXY_HEADERS and settings.TRUST_FORWARDED_HOST:
         fwd_host = request.headers.get('x-forwarded-host', '').split(',')[0].strip().lower()
-        if fwd_host:
+        if fwd_host and '@' not in fwd_host:
             host = fwd_host
 
-    allowed: set[str] = {o.lower().rstrip('/') for o in settings.allowed_origins_list}
+    allowed: set[str] = set()
+    for orig in settings.allowed_origins_list:
+        norm = _extract_origin(orig)
+        if norm:
+            allowed.add(norm)
     if host:
-        allowed.add(f'{scheme}://{host}')
+        norm_host = _extract_origin(f'{scheme}://{host}')
+        if norm_host:
+            allowed.add(norm_host)
         if not is_https:
-            allowed.add(f'http://{host}')
-    return candidate.rstrip('/') in allowed
+            norm_http = _extract_origin(f'http://{host}')
+            if norm_http:
+                allowed.add(norm_http)
+    return candidate in allowed
+
+
+def _active_cookie_name(request: Request) -> str:
+    return SECURE_SESSION_COOKIE_NAME if is_https_request(request) else SESSION_COOKIE_NAME
 
 
 def set_session_cookie(response: Response, request: Request, username: str) -> None:
     token = create_session_token(username)
+    secure = is_https_request(request)
     response.set_cookie(
-        key=SESSION_COOKIE_NAME,
+        key=_active_cookie_name(request),
         value=token,
         httponly=True,
         samesite='lax',
         max_age=settings.SESSION_TTL_DAYS * 86400,
-        secure=is_https_request(request),
+        secure=secure,
         path='/',
     )
 
 
 def clear_session_cookie(response: Response, request: Request) -> None:
-    response.delete_cookie(
-        key=SESSION_COOKIE_NAME,
-        httponly=True,
-        samesite='lax',
-        secure=is_https_request(request),
-        path='/',
-    )
+    token = _get_session_cookie_value(request)
+    revoke_session_token(token)
+    secure = is_https_request(request)
+    for cname in (SESSION_COOKIE_NAME, SECURE_SESSION_COOKIE_NAME):
+        if cname == SECURE_SESSION_COOKIE_NAME and not secure:
+            continue
+        response.delete_cookie(
+            key=cname,
+            httponly=True,
+            samesite='lax',
+            secure=secure,
+            path='/',
+        )
 
 
 def get_authenticated_admin(request: Request) -> str | None:
-    token = request.cookies.get(SESSION_COOKIE_NAME)
+    token = _get_session_cookie_value(request)
     return verify_session_token(token)
 
 
@@ -314,13 +403,21 @@ def require_write_auth(
 
 def _cli_main(argv: list[str]) -> int:
     if len(argv) >= 2 and argv[1] == 'hash-password':
-        pwd = argv[2] if len(argv) >= 3 else getpass.getpass('Введите пароль для ADMIN_PASSWORD_HASH: ')
+        if len(argv) >= 3:
+            print(
+                'Ошибка: передача пароля через аргумент командной строки запрещена (используйте stdin или интерактивный ввод).',
+                file=sys.stderr,
+            )
+            return 1
+        pwd = sys.stdin.readline().rstrip('\r\n') if not sys.stdin.isatty() else getpass.getpass(
+            'Введите пароль для ADMIN_PASSWORD_HASH: '
+        )
         if not pwd:
             print('Ошибка: пароль не может быть пустым.', file=sys.stderr)
             return 1
         print(hash_password(pwd))
         return 0
-    print('Использование: python -m backend.app.core.security hash-password [PASSWORD]', file=sys.stderr)
+    print('Использование: python -m backend.app.core.security hash-password', file=sys.stderr)
     return 1
 
 

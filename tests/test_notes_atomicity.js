@@ -17,7 +17,7 @@
  *  8. Синхронизацию канонического стандарта standards.html и academy.html.
  */
 
-'use strict';
+
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -40,7 +40,7 @@ const standardsHtml = fs.readFileSync(standardsPath, 'utf-8');
 const academyHtml = fs.readFileSync(academyPath, 'utf-8');
 
 // --- 0. Извлечение базы знаний (все 8 MASTERY объектов) ---
-const masteryNames = [
+const _masteryNames = [
   'HR_MASTERY',
   'PY_MASTERY',
   'WEB_MASTERY',
@@ -147,7 +147,7 @@ function extractChunkingEngine(srcHtml) {
 
 const allNotes = extractAllNotes(standardsHtml);
 const engine = extractChunkingEngine(standardsHtml);
-const { splitStepHtmlIntoChunks, getStepChunks } = engine;
+const { getStepChunks } = engine;
 
 // ============================================================================
 // TEST 1: 100% Coverage of All 246 Notes & 1239 Steps
@@ -180,8 +180,8 @@ function test02_ZeroEmptyChunks() {
 
   for (const [kId, note] of Object.entries(allNotes)) {
     note.steps.forEach((step, sIdx) => {
-      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
 
       assert(Array.isArray(chunks) && chunks.length > 0, `Step ${kId}:${sIdx} produced 0 chunks`);
@@ -226,8 +226,8 @@ function test03_StrictHtmlTagBalance() {
 
   for (const [kId, note] of Object.entries(allNotes)) {
     note.steps.forEach((step, sIdx) => {
-      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
 
       chunks.forEach((chunk, cIdx) => {
@@ -261,8 +261,8 @@ function test04_NoOrphanHeadings() {
 
   for (const [kId, note] of Object.entries(allNotes)) {
     note.steps.forEach((step, sIdx) => {
-      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
 
       chunks.forEach((chunk, cIdx) => {
@@ -300,8 +300,8 @@ function test05_ActiveMicrolearningCanon() {
   for (const [kId, note] of Object.entries(allNotes)) {
     note.steps.forEach((step, sIdx) => {
       totalSteps++;
-      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
       totalChunks += chunks.length;
 
@@ -369,8 +369,8 @@ function test06_SafeDomInjectionAndCodeSnippets() {
 
   for (const [kId, note] of Object.entries(allNotes)) {
     note.steps.forEach((step, sIdx) => {
-      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (sIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
 
       chunks.forEach((chunk, cIdx) => {
@@ -408,8 +408,8 @@ function test07_StateTransitionSimulation() {
     while (curStepIdx < steps.length && iterations < maxIterations) {
       iterations++;
       const step = steps[curStepIdx];
-      const cleanStepTitle = (step.title || ('Шаг ' + (curStepIdx + 1))).replace(/^К-\d+\s*[:·•\-]\s*/i, '').trim();
-      const pureStepTitle = cleanStepTitle.replace(/^\d+[\.\)\s\-·•]+\s*/, '').trim();
+      const cleanStepTitle = (step.title || ('Шаг ' + (curStepIdx + 1))).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+      const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
       const chunks = getStepChunks(step, pureStepTitle);
       const totalChunks = chunks.length;
 

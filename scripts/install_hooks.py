@@ -17,11 +17,16 @@ _QUICK_CHECK_PATH = os.path.join(_ROOT, 'scripts', 'quick_precommit_check.py')
 PRE_COMMIT_SHELL = """#!/bin/sh
 # Git pre-commit hook: быстрая проверка синтаксиса (< 0.5с)
 
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT" || exit 1
+
 PYTHON_BIN=""
 if command -v python >/dev/null 2>&1; then
   PYTHON_BIN="python"
 elif command -v python3 >/dev/null 2>&1; then
   PYTHON_BIN="python3"
+elif command -v py >/dev/null 2>&1; then
+  PYTHON_BIN="py"
 fi
 
 if [ -n "$PYTHON_BIN" ] && [ -f "scripts/quick_precommit_check.py" ]; then
@@ -30,18 +35,16 @@ if [ -n "$PYTHON_BIN" ] && [ -f "scripts/quick_precommit_check.py" ]; then
 fi
 
 # Fallback: чистая shell-проверка если Python недоступен в текущей сессии shell
-js_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\\.js$')
-for f in $js_files; do
-  if [ -f "$f" ]; then
-    node --check "$f" || { echo "[HOOK ERROR] Ошибка синтаксиса JS в $f"; exit 1; }
-  fi
-done
-
-json_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\\.json$')
-for f in $json_files; do
-  if [ -f "$f" ]; then
-    node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "[HOOK ERROR] Ошибка синтаксиса JSON в $f"; exit 1; }
-  fi
+git diff --cached --name-only --diff-filter=ACM -z | while IFS= read -r -d '' f; do
+  [ -f "$f" ] || continue
+  case "$f" in
+    *.js|*.mjs)
+      node --check "$f" || { echo "[HOOK ERROR] Ошибка синтаксиса JS в $f"; exit 1; }
+      ;;
+    *.json)
+      node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f" || { echo "[HOOK ERROR] Ошибка синтаксиса JSON в $f"; exit 1; }
+      ;;
+  esac
 done
 
 echo "✓ [Pre-Commit] Синтаксическая проверка пройдена (fallback mode)."
@@ -50,9 +53,20 @@ exit 0
 
 PRE_COMMIT_BAT = """@echo off
 rem Git pre-commit hook for Windows cmd
-python "%~dp0..\\..\\scripts\\quick_precommit_check.py"
-if errorlevel 1 exit /b 1
-exit /b 0
+where py >nul 2>&1 && (
+  py -3 "%~dp0..\\..\\scripts\\quick_precommit_check.py"
+  exit /b %errorlevel%
+)
+where python >nul 2>&1 && (
+  python "%~dp0..\\..\\scripts\\quick_precommit_check.py"
+  exit /b %errorlevel%
+)
+where python3 >nul 2>&1 && (
+  python3 "%~dp0..\\..\\scripts\\quick_precommit_check.py"
+  exit /b %errorlevel%
+)
+echo [HOOK ERROR] Python не найден в PATH.
+exit /b 1
 """
 
 

@@ -1,16 +1,36 @@
-const { execSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 
-const testDir = path.resolve(__dirname, '..', 'tests');
-const files = fs.readdirSync(testDir).filter(f => f.endsWith('.js') && f.startsWith('test_'));
+const rootDir = path.resolve(__dirname, '..');
+const testDir = path.join(rootDir, 'tests');
+const files = fs
+  .readdirSync(testDir)
+  .filter((f) => f.endsWith('.js') && f.startsWith('test_') && f !== 'test_helpers.js')
+  .sort();
 
-for(const file of files){
-    try {
-        console.log(`Running ${file}...`);
-        const out = execSync(`node ${path.join(testDir, file)}`, { encoding: 'utf-8', cwd: path.resolve(__dirname, '..') });
-        console.log(`  PASS: ${file}`);
-    } catch(err) {
-        console.log(`  FAIL: ${file} -> ${err.message.slice(0, 150)}`);
-    }
+const suites = [...files.map((f) => path.join(testDir, f)), path.join(testDir, 'unit', 'run_unit_tests.mjs')];
+
+let failures = 0;
+for (const suitePath of suites) {
+  const label = path.relative(rootDir, suitePath);
+  console.log(`Running ${label}...`);
+  const res = spawnSync(process.execPath, [suitePath], {
+    cwd: rootDir,
+    encoding: 'utf-8',
+    stdio: 'pipe',
+  });
+  if (res.status === 0) {
+    console.log(`  PASS: ${label}`);
+  } else {
+    failures += 1;
+    const tail = `${res.stderr || ''}\n${res.stdout || ''}`.trim().slice(-400);
+    console.error(`  FAIL: ${label} (exit=${res.status})\n${tail}`);
+  }
 }
+
+if (failures > 0) {
+  console.error(`\nTotal failed JS test suites: ${failures}`);
+  process.exit(1);
+}
+console.log(`\nAll ${suites.length} JS test suites passed.`);

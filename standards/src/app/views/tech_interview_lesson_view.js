@@ -38,10 +38,12 @@ import { splitTechStageHeading } from './tech_interview_path_view.js';
 import { buildTechIdeTaskSplitHTML } from './tech_interview_tasks_view.js';
 import { buildTechTheoryReviewDockHTML, buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 
+/** @param {any} ti @param {any} stage @param {any[]} steps @param {number} stepIdx @param {number} activeTopicIdx @param {number} lastTopicIdx @param {boolean} isLastTopicInStage */
 function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, lastTopicIdx, isLastTopicInStage) {
   const knownMap = ti.knownCards || {};
   const readMap = ti.readNotes || {};
   const readStepsMap = ti.readSteps || {};
+  /** @type {any[]} */
   const necklaceMeta = [];
   let activeBeadIdx = 0;
   let localTaskNum = 0;
@@ -127,6 +129,7 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
   return { necklaceMeta, activeBeadIdx };
 }
 
+/** @param {any} ti @param {any} stage @param {any[]} steps @param {any} step @param {number} stepIdx @param {boolean} _isLight */
 function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
   const readMap = ti.readNotes || {};
   const readStepsMap = ti.readSteps || {};
@@ -161,7 +164,7 @@ function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
     items: theorySections,
     currentIdx: curSecIdx,
     jumpAttr: 'data-ti-theory-next-section',
-    isDoneAt: (i) =>
+    isDoneAt: (/** @type {number} */ i) =>
       Boolean(readMap[stage.id] || readStepsMap[`${stage.id}:theory:${step.theoryIdx}`] || i < curSecIdx),
   });
 
@@ -178,9 +181,9 @@ function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
     : '';
 
   const bodyHTML = `
-    <div class="ti-lesson-clean-body s-tlv-25">
+    <div class="ti-lesson-clean-body tlv-pad-y">
       ${errorReviewBannerHTML}${pathBaseBannerHTML}
-      <h2 class="s-tlv-24">${formatRichInlineText(secMeta.title || step.title)}</h2>
+      <h2 class="tlv-lesson-title">${formatRichInlineText(secMeta.title || step.title)}</h2>
       <div class="scroll-feed feed-container u-card-answer-flow" id="ti-note-feed">
         ${sectionChunks
           .slice(0, curChunkIdx + 1)
@@ -203,6 +206,7 @@ function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
   return { bodyHTML, fixedDockHTML };
 }
 
+/** @param {any} ti @param {any} step @param {boolean} _isLight */
 function renderTechLessonCardBody(ti, step, _isLight) {
   const card = step.card;
   const knownMap = ti.knownCards || {};
@@ -230,7 +234,7 @@ function renderTechLessonCardBody(ti, step, _isLight) {
 
   return `
     <div class="cards-hub-content u-w100-700-c">
-      <main class="srs-card-stage fc-stage s-tlv-23">
+      <main class="srs-card-stage fc-stage tlv-card-stage">
         <div class="fc-card demo-card ti-card-rich ${isFlipped ? 'is-flipped fc-card--flipped' : ''} u-w100-700" id="ti-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-ti-flip="true">
           <div class="card-face card-front fc-card-front">
             <div class="fc-top-row u-flex-between-8">
@@ -239,14 +243,14 @@ function renderTechLessonCardBody(ti, step, _isLight) {
               </div>
               <span class="fc-card-counter-badge">${cardClusterIdx + 1} / ${cardClusterTotal}</span>
             </div>
-            <div class="fc-card-body fc-q s-tlv-22">${formattedQ}</div>
+            <div class="fc-card-body fc-q tlv-question-lead">${formattedQ}</div>
           </div>
           <div class="card-face card-back fc-card-back">
             <div class="fc-top-row u-flex-between-8">
               <div class="fc-badge-group u-flex-1-min0-8"><span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span></div>
               <div class="fc-top-actions-cluster u-flex-shrink0-8">
                 <span class="fc-card-counter-badge">${cardClusterIdx + 1} / ${cardClusterTotal}</span>
-                <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span></button>
+                <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn fc-back-link-btn" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span></button>
               </div>
             </div>
             <div class="fc-card-body u-card-pad-y">
@@ -275,6 +279,7 @@ function renderTechLessonCardBody(ti, step, _isLight) {
     </div>`;
 }
 
+/** @param {any} ti @param {any} stage @param {any[]} steps @param {any} step @param {number} stepIdx @param {boolean} _isLight */
 function renderTechLessonIdeOrFinaleBody(ti, stage, steps, step, stepIdx, _isLight) {
   if (step.type === 'ide_task') {
     const task = step.task;
@@ -287,13 +292,13 @@ function renderTechLessonIdeOrFinaleBody(ti, stage, steps, step, stepIdx, _isLig
       }
       const isFileProto = typeof location === 'object' && location.protocol === 'file:';
       return `
-        <div class="card srs-empty-glow-card srs-zen-rest-screen s-tlv-21">
+        <div class="card srs-empty-glow-card srs-zen-rest-screen tlv-empty-card">
           <div class="c-zen-pill-tag">Практика в Zen IDE</div>
-          <h2 class="s-tlv-20">${escapeHtmlStr(task.title)}</h2>
-          <p class="s-tlv-19">
+          <h2 class="tlv-empty-title">${escapeHtmlStr(task.title)}</h2>
+          <p class="tlv-empty-desc">
             ${isFileProto ? 'База задач Zen IDE не загружается при открытии файла напрямую (file://). Запустите локальный HTTP-сервер из корня проекта.' : 'Не удалось загрузить условие и тесты задачи. Проверьте, что сервер отдаёт каталог data/content/tasks/.'}
           </p>
-          <div class="s-tlv-18">
+          <div class="tlv-actions-narrow">
             <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-ti-ide-retry="${task.id}"><span>Повторить загрузку</span></button>
             <button type="button" class="btn btn-ghost ti-touch-btn u-btn-outline-full" data-ti-subview="path">Вернуться на Путь</button>
           </div>
@@ -322,19 +327,19 @@ function renderTechLessonIdeOrFinaleBody(ti, stage, steps, step, stepIdx, _isLig
 
   const nextStage = TECH_INTERVIEW_STAGES.find((s) => s.stepNum === stage.stepNum + 1) || null;
   const actionsHTML = step.isProjectDefense
-    ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-mock-tab="star"><span>Перейти к практике (STAR)</span></button>${nextStage ? `<button type="button" class="btn btn-ghost ti-touch-btn s-tlv-17" data-ti-start-lesson="${nextStage.id}">Следующий этап: ${escapeHtmlStr(nextStage.title)}</button>` : ''}`
+    ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-mock-tab="star"><span>Перейти к практике (STAR)</span></button>${nextStage ? `<button type="button" class="btn btn-ghost ti-touch-btn tlv-btn-outline" data-ti-start-lesson="${escapeHtmlStr(nextStage.id)}">Следующий этап: ${escapeHtmlStr(nextStage.title)}</button>` : ''}`
     : nextStage
-      ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-ti-start-lesson="${nextStage.id}"><span>Следующий этап: ${escapeHtmlStr(nextStage.title)}</span></button><button type="button" class="btn btn-ghost ti-touch-btn u-btn-outline-full" data-ti-subview="path">Вернуться на Путь</button>`
+      ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-ti-start-lesson="${escapeHtmlStr(nextStage.id)}"><span>Следующий этап: ${escapeHtmlStr(nextStage.title)}</span></button><button type="button" class="btn btn-ghost ti-touch-btn u-btn-outline-full" data-ti-subview="path">Вернуться на Путь</button>`
       : `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-ti-subview="path"><span>Вернуться на Путь</span></button>`;
 
   return `
-    <div class="card srs-empty-glow-card srs-zen-rest-screen s-tlv-16">
+    <div class="card srs-empty-glow-card srs-zen-rest-screen tlv-done-card">
       <div class="c-zen-pill-tag">Финал этапа ${stage.stepNum}</div>
       <h2 class="u-zen-title-md">${escapeHtmlStr(step.title)}</h2>
-      <p class="s-tlv-15">
+      <p class="tlv-done-desc">
         ${step.isProjectDefense ? 'Теория и карточки этапа пройдены. Закрепите защиту в STAR или переходите к следующему этапу.' : 'Теория, карточки и лайвкодинг этапа пройдены.'}
       </p>
-      <div class="s-tlv-14">${actionsHTML}</div>
+      <div class="tlv-actions-col">${actionsHTML}</div>
     </div>`;
 }
 
@@ -378,12 +383,12 @@ export function renderTechInterviewLessonHTML() {
   const barPct = isSrsStream ? Math.max(8, Math.min(100, Math.round((srsCurNum / srsTotalCount) * 100))) : progressPct;
 
   const headerHTML = `
-    <header class="srs-unified-header-bar u-plat-15">
+    <header class="srs-unified-header-bar srs-hdr-bar-md">
       <div class="srs-header-title-wrap u-min-w-0 u-flex-grow u-row u-gap-10 u-h-30 u-justify-start">
         <span class="srs-header-mode-title u-stage-badge"><span class="srs-live-status-dot"></span><span class="srs-header-mode-label">${isSrsStream ? 'Повторение техсобеса' : 'Урок техсобеса'}</span></span>
       </div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-30 u-shrink-0">
-        ${isSrsStream ? `<span class="s-tlv-13" title="Шаг ${srsCurNum} из ${srsTotalCount} в очереди повторения">${srsCurNum} / ${srsTotalCount}</span>` : ''}
+        ${isSrsStream ? `<span class="tlv-counter-mono" title="Шаг ${srsCurNum} из ${srsTotalCount} в очереди повторения">${srsCurNum} / ${srsTotalCount}</span>` : ''}
         <button type="button" class="srs-header-close-btn zen-vector-btn" data-ti-subview="path" title="Закрыть (На Путь)" aria-label="Закрыть">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
@@ -404,14 +409,13 @@ export function renderTechInterviewLessonHTML() {
         : step.type === 'practice'
           ? 'Финал этапа'
           : step.title || 'Конспект';
-  const _sepStyle = `color:${isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)'};font-size:0.72rem;user-select:none;`;
   const breadcrumbHTML = `
-    <nav class="srs-note-breadcrumbs ti-lesson-breadcrumbs s-tlv-12" aria-label="Путь урока">
-      <button type="button" class="srs-breadcrumb-track s-tlv-11" data-ti-subview="path" title="К этапам (юнитам)">${shieldSvg}<span>Этап ${stage.stepNum}</span></button>
+    <nav class="srs-note-breadcrumbs ti-lesson-breadcrumbs tlv-crumb-row" aria-label="Путь урока">
+      <button type="button" class="srs-breadcrumb-track tlv-ink-label" data-ti-subview="path" title="К этапам (юнитам)">${shieldSvg}<span>Этап ${stage.stepNum}</span></button>
       <span class="srs-breadcrumb-sep u-crumb-sep">/</span>
-      <button type="button" class="srs-breadcrumb-topic s-tlv-10" data-ti-subview="path" title="К этапам (юнитам)">${escapeHtmlStr(stageCrumbName)}</button>
+      <button type="button" class="srs-breadcrumb-topic tlv-soft-sm" data-ti-subview="path" title="К этапам (юнитам)">${escapeHtmlStr(stageCrumbName)}</button>
       <span class="srs-breadcrumb-sep u-crumb-sep">/</span>
-      <span class="srs-breadcrumb-skill s-tlv-9" title="${escapeHtmlStr(step.type === 'ide_task' && step.task && step.task.title ? step.task.title : stepKindLabel)}">${escapeHtmlStr(stepKindLabel)}</span>
+      <span class="srs-breadcrumb-skill tlv-emerald-sm" title="${escapeHtmlStr(step.type === 'ide_task' && step.task && step.task.title ? step.task.title : stepKindLabel)}">${escapeHtmlStr(stepKindLabel)}</span>
     </nav>`;
 
   let bodyHTML = '';
@@ -433,17 +437,18 @@ export function renderTechInterviewLessonHTML() {
     </div>`;
 }
 
+/** @param {any} opts */
 export function buildInterviewCardsTopBarHTML(opts) {
   const hidePath = !!opts.hidePath;
   return `
-    <div class="hr-terms-top-bar s-tlv-8">
-      <div class="ti-filter-scroll s-tlv-7">
+    <div class="hr-terms-top-bar tlv-head-row">
+      <div class="ti-filter-scroll tlv-scroll-strip">
         ${opts.catChipsHTML}
       </div>
-      <div class="hr-terms-utils s-tlv-6">
+      <div class="hr-terms-utils tlv-inline-fixed">
         <button type="button" class="btn btn-ghost c-ti-hidepath-btn ${hidePath ? 'active' : ''}" ${opts.hidePathAttr}="true" aria-pressed="${hidePath ? 'true' : 'false'}">Скрыть изученные</button>
-        <button type="button" class="btn btn-ghost s-tlv-5" ${opts.shuffleAttr}="true" title="Перемешать карточки" aria-label="Перемешать карточки">⇄</button>
-        <div class="hr-srs-status-chip s-tlv-4">
+        <button type="button" class="btn btn-ghost tlv-close-pill" ${opts.shuffleAttr}="true" title="Перемешать карточки" aria-label="Перемешать карточки">⇄</button>
+        <div class="hr-srs-status-chip tlv-status-pill">
           ${opts.knownCount} / ${opts.totalCount} · ${opts.pct}%
         </div>
       </div>
@@ -451,6 +456,7 @@ export function buildInterviewCardsTopBarHTML(opts) {
   `;
 }
 
+/** @param {any} ti @param {any[]} allCards @param {any[]} weakCards @param {number} knownCount @param {number} pct @param {string} filter @param {boolean} _isLight */
 function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, pct, filter, _isLight) {
   const hidePath = !!ti.hidePathKnown;
   const filtersOpen = !!ti._filtersOpen;
@@ -459,10 +465,10 @@ function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, 
   const thermo = getThermodynamicProgressStyle(pct);
 
   const headerBarHTML = `
-    <header class="srs-unified-header-bar u-plat-10">
-      <div class="u-plat-05"><span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>Карточки техсобеса</span></div>
+    <header class="srs-unified-header-bar srs-hdr-bar-sm">
+      <div class="srs-hdr-left"><span class="srs-header-mode-title u-stage-pill"><span class="srs-live-status-dot"></span>Карточки техсобеса</span></div>
       <div class="srs-header-right-cluster u-row u-gap-6 u-h-28 u-shrink-0">
-        <div class="zen-counter-3a u-plat-06" title="Освоено: ${knownCount} из ${allCards.length} (${pct}%)">
+        <div class="zen-counter-3a srs-hdr-counter" title="Освоено: ${knownCount} из ${allCards.length} (${pct}%)">
           <span class="srs-emoji-kern srs-header-bolt-icon u-ink u-inline-row u-lh-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg></span>
           <span class="zen-counter-cur u-ink u-fw-800 u-lh-1 u-ib">${knownCount}</span>
           <span class="zen-counter-sep u-counter-sep u-lh-1 u-ib">/</span>
@@ -471,7 +477,7 @@ function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, 
         <button type="button" class="btn btn-ghost note-util-btn zen-vector-btn c-zen-icon-btn ${filtersOpen || hasActiveFilter ? 'is-active' : ''}" data-ti-toggle-filters="true" aria-expanded="${filtersOpen ? 'true' : 'false'}" title="Фильтры этапов и перемешивание" aria-label="Фильтры этапов">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
         </button>
-        <button type="button" class="srs-header-close-btn zen-vector-btn u-plat-13" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
+        <button type="button" class="srs-header-close-btn zen-vector-btn srs-hdr-close-static" data-ti-subview="path" title="Закрыть (К этапам)" aria-label="Закрыть">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -497,7 +503,7 @@ function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, 
       .replace(/^\d+\.\s*/, '')
       .trim();
     return `
-      <button type="button" class="ti-cards-filter-stage ${filter === st.id ? 'active' : ''}" data-ti-filter="${st.id}">
+      <button type="button" class="ti-cards-filter-stage ${filter === st.id ? 'active' : ''}" data-ti-filter="${escapeHtmlStr(st.id)}">
         <div class="ti-cards-filter-stage-head">
           <span class="ti-cards-filter-stage-left"><span class="ti-cards-filter-idx">${String(st.stepNum || idx + 1).padStart(2, '0')}</span><span class="ti-cards-filter-stage-name">${escapeHtmlStr(cleanName)}</span></span>
           <span class="ti-cards-filter-stat">${stDone}/${stCards.length}</span>
@@ -523,6 +529,7 @@ function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, 
   return { headerBarHTML, filterDrawerHTML };
 }
 
+/** @param {string} headerBarHTML @param {string} filterDrawerHTML @param {string} filter @param {any[]} allCards @param {any[]} weakCards @param {any[]} filteredCards @param {number} knownCount @param {boolean} _isLight @param {boolean} sprintFinished */
 function renderTechCardsEmptyOrFinished(
   headerBarHTML,
   filterDrawerHTML,
@@ -535,10 +542,10 @@ function renderTechCardsEmptyOrFinished(
   sprintFinished
 ) {
   if (filter === 'weak' && weakCards.length === 0) {
-    return `<div class="ti-cards-shell">${headerBarHTML}${filterDrawerHTML}<div class="card srs-empty-glow-card u-zen-empty"><h3 class="s-tlv-3">Карточек на повторение нет</h3><p class="u-zen-sub-soft">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь к этапам.</p><button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-16" data-ti-filter="all">Показать все карточки (${allCards.length})</button></div></div>`;
+    return `<div class="ti-cards-shell">${headerBarHTML}${filterDrawerHTML}<div class="card srs-empty-glow-card u-zen-empty"><h3 class="tlv-done-title">Карточек на повторение нет</h3><p class="u-zen-sub-soft">Все отмеченные карточки усвоены. Откройте полный пул из ${allCards.length} вопросов или вернитесь к этапам.</p><button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-cta-centered" data-ti-filter="all">Показать все карточки (${allCards.length})</button></div></div>`;
   }
   if (filteredCards.length === 0) {
-    return `<div class="ti-cards-shell">${headerBarHTML}${filterDrawerHTML}<div class="card srs-empty-glow-card u-zen-empty"><h3 class="u-zen-title-sm">Все карточки здесь уже знакомы по Пути</h3><p class="u-zen-sub-soft">Отключите фильтр, чтобы потренировать устную подачу даже по знакомым темам.</p><button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-16" data-ti-toggle-hide-path="true">Показать все карточки</button></div></div>`;
+    return `<div class="ti-cards-shell">${headerBarHTML}${filterDrawerHTML}<div class="card srs-empty-glow-card u-zen-empty"><h3 class="u-zen-title-sm">Все карточки здесь уже знакомы по Пути</h3><p class="u-zen-sub-soft">Отключите фильтр, чтобы потренировать устную подачу даже по знакомым темам.</p><button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-cta-centered" data-ti-toggle-hide-path="true">Показать все карточки</button></div></div>`;
   }
   if (!sprintFinished) return null;
   const currentStage = TECH_INTERVIEW_STAGES.find((st) => st.id === filter) || null;
@@ -551,9 +558,9 @@ function renderTechCardsEmptyOrFinished(
         </div>
         <h2 class="u-zen-title-md">${currentStage ? `Все ${filteredCards.length} карточек этапа пройдены` : 'Колода техсобеса отработана'}</h2>
         <p class="u-zen-sub-muted-tall">Освоено: <b class="u-emerald">${knownCount} из ${allCards.length}</b> карточек. Вы можете перейти к следующему этапу или повторить колоду.</p>
-        <div class="s-tlv-2">
-          ${nextStage ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-17" data-ti-filter="${nextStage.id}">К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)}</button>` : `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta u-plat-17" data-ti-subview="path">Вернуться к этапам</button>`}
-          <button type="button" class="btn btn-ghost srs-notes-btn s-tlv-1" data-ti-restart-cards="true">Повторить колоду ещё раз ↺</button>
+        <div class="tlv-actions-center">
+          ${nextStage ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-cta-full" data-ti-filter="${escapeHtmlStr(nextStage.id)}">К этапу ${nextStage.stepNum}: ${escapeHtmlStr(nextStage.title)}</button>` : `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-cta-full" data-ti-subview="path">Вернуться к этапам</button>`}
+          <button type="button" class="btn btn-ghost srs-notes-btn tlv-btn-solid" data-ti-restart-cards="true">Повторить колоду ещё раз ↺</button>
         </div>
       </div>
     </div>`;
@@ -600,7 +607,7 @@ export function renderTechInterviewCardsHTML() {
   const totalInFilter = filteredCards.length;
 
   const beadsBarHTML = buildMockBeadsBarHTML(
-    filteredCards.map((cItem, i) => ({
+    filteredCards.map((/** @type {any} */ cItem, /** @type {number} */ i) => ({
       isDone: knownMap[cItem.id] === true,
       attrs: `data-ti-goto-card="${i}"`,
       title: `Карточка ${i + 1} из ${totalInFilter}: ${String(cItem.q || '')
@@ -625,7 +632,7 @@ export function renderTechInterviewCardsHTML() {
   return `
     <div class="ti-cards-shell">${headerBarHTML}${filterDrawerHTML}${beadsBarHTML}
       <div class="cards-hub-content u-w100-700-c">
-        <main class="srs-card-stage fc-stage u-w100-700-3d">
+        <main class="srs-card-stage fc-stage u-w100-700-bold">
           <div class="fc-card demo-card ti-card-rich ${isFlipped ? 'is-flipped fc-card--flipped' : ''} u-w100-700" id="ti-active-card" data-flipped="${isFlipped ? 'true' : 'false'}" data-ti-flip="true">
             <div class="card-face card-front fc-card-front">
               <div class="fc-top-row u-flex-between-8"><div class="fc-badge-group u-row u-gap-6 u-min-w-0 u-flex-grow"><span class="srs-card-vopros-chip">Вопрос</span></div></div>
@@ -635,7 +642,7 @@ export function renderTechInterviewCardsHTML() {
               <div class="fc-top-row u-flex-between-8">
                 <div class="fc-badge-group u-row u-gap-6 u-min-w-0 u-flex-grow"><span class="srs-card-otvet-chip">${checkIconSvg}<span>Ответ</span></span></div>
                 <div class="fc-top-actions-cluster u-flex-shrink0-8">
-                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn u-plat-02" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint c-fc-kbd">Esc</kbd></span></button>
+                  <button type="button" class="btn btn-ghost btn-hub-turn-back fc-flip-back-btn fc-back-link-btn" data-ti-flip="true">${flipIconSvg}<span>К вопросу</span> <span class="hide-on-mobile"><span class="fc-kbd-sep"> </span><kbd class="fc-kbd-hint c-fc-kbd">Esc</kbd></span></button>
                 </div>
               </div>
               <div class="fc-card-body">
@@ -648,8 +655,8 @@ export function renderTechInterviewCardsHTML() {
         <footer class="srs-action-dock u-mt-14">
           <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ${isFlipped ? 'srs-hidden' : ''}" id="ti-btn-show-answer" data-ti-flip="true" ><span>Показать ответ</span></button>
           <div class="srs-rating-grid card-rating-grid hr-rating-grid ${isFlipped ? '' : 'srs-hidden'}" id="ti-rating-panel" >
-            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again" data-ti-rate="repeat" data-card-id="${card.id}"><span class="srs-btn-title">Повторить</span><span class="kbd-badge hide-on-mobile u-micro-dim">1</span></button>
-            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent" data-ti-rate="know" data-card-id="${card.id}"><span class="srs-btn-title">Знаю</span><span class="kbd-badge hide-on-mobile u-micro-dim">2</span></button>
+            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--again fc-rate-btn--again" data-ti-rate="repeat" data-card-id="${escapeHtmlStr(card.id)}"><span class="srs-btn-title">Повторить</span><span class="kbd-badge hide-on-mobile u-micro-dim">1</span></button>
+            <button type="button" class="fc-rate-btn card-rating-btn card-rating-btn--good fc-rate-btn--good action-accent" data-ti-rate="know" data-card-id="${escapeHtmlStr(card.id)}"><span class="srs-btn-title">Знаю</span><span class="kbd-badge hide-on-mobile u-micro-dim">2</span></button>
           </div>
         </footer>
       </div>

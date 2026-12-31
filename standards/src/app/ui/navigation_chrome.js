@@ -24,22 +24,15 @@ export function openMobileDrawer() {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
 
-  const curRoute =
-    currentRoute !== undefined ? currentRoute : globalThis.location?.hash ? location.hash.replace('#', '') : '/';
-  const mCount = state && Array.isArray(state.mastered) ? state.mastered.length : 0;
-  let _level = 'Старт';
-  if (mCount >= 80) _level = 'Middle';
-  else if (mCount >= 50) _level = 'Junior+';
-  else if (mCount >= 25) _level = 'Junior 2';
-  else if (mCount >= 10) _level = 'Junior 1';
+  const curRoute = currentRoute();
 
   renderHtml(
     modal,
     html`
     <div class="mobile-side-drawer-panel">
       <!-- Header with Clickable Logo & Level Badge -->
-      <div class="s-nch-8">
-        <div class="s-nch-7">
+      <div class="navc-head-bar">
+        <div class="navc-brand-row">
           <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
             <circle cx="18" cy="6" r="2.2" fill="currentColor"/>
@@ -47,13 +40,13 @@ export function openMobileDrawer() {
             <path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4" stroke="currentColor" stroke-width="2"/>
           </svg>
           <div>
-            <div class="s-nch-6">Academy</div>
-            <div class="s-nch-5">Python Backend</div>
+            <div class="navc-brand-title">Academy</div>
+            <div class="navc-brand-sub">Python Backend</div>
           </div>
         </div>
         <div class="u-row u-gap-8">
-          <button class="btn btn-ghost mobile-drawer-close-btn s-nch-4" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="s-nch-3" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button class="btn btn-ghost mobile-drawer-close-btn navc-icon-btn" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navc-icon-md" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
       </div>
@@ -64,10 +57,10 @@ export function openMobileDrawer() {
       <!-- Unified Nav Groups (Top, Тренажёры, Инструменты) -->
       ${renderUnifiedNavLinks(true, curRoute)}
 
-      <div class="s-nch-2"></div>
+      <div class="navc-flex-spacer"></div>
 
       <!-- Unified Footer HUD -->
-      <div class="sidebar-foot s-nch-1">
+      <div class="sidebar-foot navc-footer-stack">
         ${buildUnifiedSidebarFootHTML(true)}
       </div>
     </div>
@@ -148,7 +141,14 @@ export function openMobileDrawer() {
   requestAnimationFrame(() => modal.classList.add('is-open'));
 }
 
+/** @param {boolean=} immediate */
 export function closeMobileDrawer(immediate) {
+  const m = document.getElementById('mobile-drawer-modal');
+  const isLocked =
+    document.body.classList.contains('mobile-drawer-open') ||
+    document.documentElement.classList.contains('mobile-drawer-open');
+  if (!m && !isLocked) return;
+
   const savedY = _drawerSavedScrollY || 0;
   document.body.style.position = '';
   document.body.style.top = '';
@@ -156,9 +156,8 @@ export function closeMobileDrawer(immediate) {
   document.body.style.overflow = '';
   document.body.classList.remove('mobile-drawer-open');
   document.documentElement.classList.remove('mobile-drawer-open');
-  window.scrollTo(0, savedY);
+  if (isLocked) window.scrollTo(0, savedY);
 
-  const m = document.getElementById('mobile-drawer-modal');
   if (!m) return;
   if (immediate) {
     if (m && m.parentNode) m.remove();

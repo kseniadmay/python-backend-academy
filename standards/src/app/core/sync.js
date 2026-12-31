@@ -111,6 +111,7 @@ export function rerenderTiPreservingScroll() {
   }
 }
 
+/** @param {boolean} isFlipped */
 export function patchTiCardFlipInPlace(isFlipped) {
   const cardEl = globalThis.document ? document.getElementById('ti-active-card') : null;
   if (!cardEl) return false;
@@ -190,6 +191,7 @@ export function applyProgressSyncUiUpdate() {
   }
 }
 
+/** @param {Record<string, any> | null | undefined} bundle */
 function progressSyncMergeBundle(bundle) {
   if (!bundle || typeof bundle !== 'object') return false;
 
@@ -255,6 +257,7 @@ function progressSyncMergeBundle(bundle) {
   return changed;
 }
 
+/** @param {number | string} revision */
 function progressSyncSaveRevision(revision) {
   try {
     localStorage.setItem(PROGRESS_SYNC_REVISION_KEY, String(Number(revision) || 0));
@@ -263,6 +266,10 @@ function progressSyncSaveRevision(revision) {
   }
 }
 
+/**
+ * @param {string} method
+ * @param {Record<string, unknown>} [payload]
+ */
 export async function progressSyncRequest(method, payload) {
   const token = localStorage.getItem(PROGRESS_SYNC_TOKEN_KEY) || '';
 

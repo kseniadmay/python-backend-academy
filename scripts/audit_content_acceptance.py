@@ -530,7 +530,7 @@ def run_audit(tier_filter: str, top_n: int) -> dict:
         all_m_notes.update(_tr_obj.get('notes') or {})
         all_m_decks.update(_tr_obj.get('decks') or {})
 
-    for _m_name, obj in masteries.items():
+    for obj in masteries.values():
         m_notes = all_m_notes
         m_decks = all_m_decks
         m_utests = obj.get('unitTests', {})

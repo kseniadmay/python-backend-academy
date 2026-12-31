@@ -173,6 +173,7 @@ let _lazyInterviewHandlers = null;
 /** @type {Promise<Array<(e: MouseEvent) => boolean>> | null} */
 let _lazyInterviewHandlersPromise = null;
 
+/** @param {Array<(e: any) => boolean>} handlers */
 export function preloadLazyInterviewClickHandlersSync(handlers) {
   if (Array.isArray(handlers)) _lazyInterviewHandlers = handlers;
 }

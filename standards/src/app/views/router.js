@@ -1,7 +1,7 @@
 import { LESSONS } from '../../data/chunks_bridge.js';
 import { currentRoute, registerRenderer } from '../core/app_bus.js';
 import { formatPomo, theoryAudioPlayer } from '../core/audio.js';
-import { html, renderHtml, renderTrustedHtml } from '../core/html.js';
+import { html, renderHtml } from '../core/html.js';
 import { localSaveState } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -31,14 +31,16 @@ import {
   resolveRequiredViewBundlesForRoute,
 } from './lazy_views.js';
 
+/** @param {string | null} route */
 function markActiveNav(route) {
-  const isSrsRoot = route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?'));
-  const isSrsChild =
+  const isSrsRoot = Boolean(route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?')));
+  const isSrsChild = Boolean(
     route === '/cards' ||
-    route === '/notes-review' ||
-    route === '/practice-review' ||
-    (route &&
-      (route.startsWith('/cards') || route.startsWith('/notes-review') || route.startsWith('/practice-review')));
+      route === '/notes-review' ||
+      route === '/practice-review' ||
+      (route &&
+        (route.startsWith('/cards') || route.startsWith('/notes-review') || route.startsWith('/practice-review')))
+  );
   const isSrs = isSrsRoot || isSrsChild;
   document.querySelectorAll('[data-route]').forEach((el) => {
     const r = el.getAttribute('data-route');
@@ -57,6 +59,7 @@ function markActiveNav(route) {
 
 // Override render() to handle all routes (#/python, #/web, #/backend, #/algorithms, #/databases, #/architecture, #/infra, #/<track>/boss, #/mock, #/cards, #/practice, #/docs, #/map, #/sandbox, #/diagnostic)
 
+/** @type {Record<string, string>} */
 const TRACK_ROUTE_PREFIXES = {
   hr: 'hr',
   python: 'python',
@@ -69,6 +72,10 @@ const TRACK_ROUTE_PREFIXES = {
   infrastructure: 'infra',
 };
 
+/**
+ * @param {string} route
+ * @param {any} root
+ */
 function renderTrackRoute(route, root) {
   const m = route.match(/^\/([a-z]+)(?:\/(boss|skill|unittest)(?:\/(.+))?)?$/);
   if (!m) return null;
@@ -94,7 +101,7 @@ function renderTrackRoute(route, root) {
     return `/${trackKey}`;
   }
   if (sub === 'skill' && param) {
-    renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(param) : '');
+    renderHtml(root, learningMod ? learningMod.viewPythonSkill(param) : '');
     return trackKey === 'hr' || trackKey === 'python' ? getTrackForSkill(param).routePrefix : `/${trackKey}`;
   }
   if (sub === 'unittest' && param) {
@@ -105,10 +112,14 @@ function renderTrackRoute(route, root) {
   return null;
 }
 
+/**
+ * @param {string} route
+ * @param {any} root
+ */
 function renderCardsOrNotesRoute(route, root) {
   const matchTab = route.match(/[?&]tab=(notes|cards)/);
   if (matchTab) {
-    cardsHubState.hubTab = matchTab[1];
+    cardsHubState.hubTab = matchTab[1] === 'notes' ? 'notes' : 'cards';
   } else if (route === '/notes-review' || route.indexOf('/notes-review?') === 0) {
     cardsHubState.hubTab = 'notes';
   } else {
@@ -118,20 +129,20 @@ function renderCardsOrNotesRoute(route, root) {
     cardsHubState.dueMode = true;
   }
   try {
-    renderTrustedHtml(root, viewCardsHub());
+    renderHtml(root, viewCardsHub());
   } catch (renderCardsErr) {
     console.error('viewCardsHub render error:', renderCardsErr);
     cardsHubState.dueMode = true;
     cardsHubState.dueQueue = collectDueCardsQueue();
     try {
-      renderTrustedHtml(root, viewCardsHub());
+      renderHtml(root, viewCardsHub());
     } catch (_secondErr) {
       renderHtml(
         root,
-        html`<div class="container cards-hub-container s-rout-4">
-          <h2 class="s-rout-3">Очередь повторений обновляется</h2>
-          <p class="s-rout-2">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
-          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass s-rout-1">Обновить экран ➔</a>
+        html`<div class="container cards-hub-container router-err-box">
+          <h2 class="router-err-title">Очередь повторений обновляется</h2>
+          <p class="router-err-sub">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
+          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass router-err-cta">Обновить экран ➔</a>
         </div>`
       );
     }
@@ -139,6 +150,16 @@ function renderCardsOrNotesRoute(route, root) {
   return cardsHubState.hubTab === 'notes' ? '/notes-review' : '/cards';
 }
 
+/** @param {string} route */
+export function isMockRoutePath(route) {
+  const r = String(route || '');
+  return r === '/mock' || r.startsWith('/mock/') || r.startsWith('/mock?') || r === '/interview-sim';
+}
+
+/**
+ * @param {string} route
+ * @param {any} root
+ */
 function renderMockRoute(route, root) {
   const tiSt = techInterviewState || loadTechInterviewState();
   if (route === '/mock/tech' && tiSt && tiSt.activeMode !== 'tech') {
@@ -151,12 +172,13 @@ function renderMockRoute(route, root) {
     if (mockInterviewState) mockInterviewState.tab = 'hr';
   }
   const interviewMod = getLoadedViewBundle('interview');
-  renderTrustedHtml(root, interviewMod ? interviewMod.viewMockInterview() : '');
+  renderHtml(root, interviewMod ? interviewMod.viewMockInterview() : '');
   return route === '/mock/tech' || (route === '/mock' && tiSt && tiSt.activeMode === 'tech')
     ? '/mock/tech'
     : '/mock/hr';
 }
 
+/** @param {Element | null} activeNode */
 function positionPathPopover(activeNode) {
   const popover = document.getElementById('path-anchored-popover');
   if (!popover || !activeNode || window.innerWidth > 640) return;
@@ -176,11 +198,17 @@ function positionPathPopover(activeNode) {
   }
 }
 
+/** @param {Element | null} activeNode */
 function bindPathScrollControls(activeNode) {
-  const jumpBtn = document.getElementById('path-jump-btn');
-  if (!jumpBtn || !activeNode) return;
   const updateJumpBtn = () => {
-    const rect = activeNode.getBoundingClientRect();
+    if (currentRoute() !== '/path') {
+      document.body.classList.remove('path-scrolled');
+      return;
+    }
+    const jumpBtn = document.getElementById('path-jump-btn');
+    const curNode = document.querySelector('.hex-node--active');
+    if (!jumpBtn || !curNode) return;
+    const rect = curNode.getBoundingClientRect();
     const vh = window.innerHeight || 800;
     const isVisible = rect.top >= 60 && rect.bottom <= vh - 60;
     document.body.classList.toggle('path-scrolled', window.scrollY > 30);
@@ -194,13 +222,14 @@ function bindPathScrollControls(activeNode) {
     jumpBtn.title = isAbove ? 'Вернуться к текущему уроку (вверх)' : 'Перейти к текущему уроку (вниз)';
   };
   const updateRailActive = () => {
+    if (currentRoute() !== '/path') return;
     const railBtns = document.querySelectorAll('.pfc-rail-btn');
     if (!railBtns.length) return;
     const viewMid = window.innerHeight / 2;
     let currentActiveChap = 1;
     railBtns.forEach((btn) => {
       const startIdx = parseInt(btn.getAttribute('data-jump-chapter') || '', 10);
-      const node = document.querySelector(`.hex-3d-node[data-node-idx="${startIdx}"]`);
+      const node = document.querySelector(`.hex-tactile-node[data-node-idx="${startIdx}"]`);
       if (node && node.getBoundingClientRect().top <= viewMid + 150) {
         currentActiveChap = parseInt(btn.getAttribute('data-chapter-num') || '1', 10);
       }
@@ -217,14 +246,20 @@ function bindPathScrollControls(activeNode) {
     window.addEventListener(
       'scroll',
       () => {
+        if (currentRoute() !== '/path') {
+          document.body.classList.remove('path-scrolled');
+          return;
+        }
         updateJumpBtn();
         updateRailActive();
       },
       { passive: true }
     );
   }
-  updateJumpBtn();
-  updateRailActive();
+  if (activeNode) {
+    updateJumpBtn();
+    updateRailActive();
+  }
 }
 
 function syncPathPostRender() {
@@ -248,11 +283,15 @@ function syncPathPostRender() {
   }
 }
 
+/**
+ * @param {string} idOrUid
+ * @param {any} root
+ */
 function renderResolvedSkillOrFallback(idOrUid, root) {
   const resolved = resolveSkillOrUnit(idOrUid);
   if (resolved) {
     const learningMod = getLoadedViewBundle('learning');
-    renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
+    renderHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
     const tr = getTrackForSkill(resolved.id);
     return tr ? tr.routePrefix : '/map';
   }
@@ -260,9 +299,13 @@ function renderResolvedSkillOrFallback(idOrUid, root) {
   return '/';
 }
 
+/**
+ * @param {string} route
+ * @param {any} root
+ */
 function dispatchRouteView(route, root) {
   if (route === '/' || route === '/dashboard') {
-    renderTrustedHtml(root, viewDashboard());
+    renderHtml(root, viewDashboard());
     return '/';
   }
   const trackNav = renderTrackRoute(route, root);
@@ -272,7 +315,7 @@ function dispatchRouteView(route, root) {
     return renderMockRoute(route, root);
   }
   if (route === '/srs' || route.indexOf('/srs?') === 0 || route === '/interval') {
-    renderTrustedHtml(root, viewSrsToday());
+    renderHtml(root, viewSrsToday());
     return '/srs';
   }
   if (route === '/practice-review' || route.indexOf('/practice-review?') === 0) {
@@ -307,7 +350,7 @@ function dispatchRouteView(route, root) {
     document.body.classList.add('is-path-route');
     const secMod = getLoadedViewBundle('secondary');
     const learningMod = getLoadedViewBundle('learning');
-    renderTrustedHtml(
+    renderHtml(
       root,
       state.pathViewMode === 'pro' && secMod
         ? secMod.viewProPath()
@@ -345,17 +388,17 @@ function dispatchRouteView(route, root) {
     const lid = route.slice(8);
     const secMod = getLoadedViewBundle('secondary');
     if (LESSONS[lid]) {
-      renderTrustedHtml(root, secMod ? secMod.viewLesson(lid) : '');
+      renderHtml(root, secMod ? secMod.viewLesson(lid) : '');
       return '/map';
     }
     const resolved = resolveSkillOrUnit(lid);
     if (resolved) {
       const learningMod = getLoadedViewBundle('learning');
-      renderTrustedHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
+      renderHtml(root, learningMod ? learningMod.viewPythonSkill(resolved.id) : '');
       const tr = getTrackForSkill(resolved.id);
       return tr ? tr.routePrefix : '/map';
     }
-    renderTrustedHtml(root, secMod ? secMod.viewLesson(lid) : '');
+    renderHtml(root, secMod ? secMod.viewLesson(lid) : '');
     return '/';
   }
   const mTrackLesson = route.match(
@@ -367,6 +410,10 @@ function dispatchRouteView(route, root) {
   return '/';
 }
 
+/**
+ * @param {boolean} isSprintFocus
+ * @param {string} navRoute
+ */
 function syncPostRenderWidgets(isSprintFocus, navRoute) {
   markActiveNav(isSprintFocus ? null : navRoute);
   try {
@@ -405,6 +452,7 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
   if (tsBtn) tsBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
 }
 
+/** @param {{ skipTrackGate?: boolean }} [renderOpts] */
 export function render(renderOpts) {
   const skipTrackGate = Boolean(renderOpts && renderOpts.skipTrackGate);
   const preRoute = currentRoute();
@@ -463,7 +511,7 @@ export function render(renderOpts) {
       runtimeCache.proBeaconObs.disconnect?.();
       runtimeCache.proBeaconObs = null;
     }
-    const isMockRoute = route === '/mock' || route.startsWith('/mock?') || route === '/interview-sim';
+    const isMockRoute = isMockRoutePath(route);
     if (!isMockRoute && mockInterviewState) {
       if (mockInterviewState.intervalId) {
         clearInterval(mockInterviewState.intervalId);
@@ -477,7 +525,11 @@ export function render(renderOpts) {
       }
     }
     const isTechIntRoute =
-      route === '/tech-interview' || route.startsWith('/tech-interview') || route.startsWith('/interview');
+      route === '/tech-interview' ||
+      route.startsWith('/tech-interview') ||
+      route.startsWith('/interview') ||
+      route === '/mock/tech' ||
+      route.startsWith('/mock/tech?');
     if (!isTechIntRoute && runtimeCache.tiTaskTimerInterval) {
       clearInterval(/** @type {any} */ (runtimeCache.tiTaskTimerInterval));
       runtimeCache.tiTaskTimerInterval = null;
@@ -490,9 +542,11 @@ export function render(renderOpts) {
       route.indexOf('/unit/') === 0 ||
       /^\/[^/]+\/lesson\//.test(route);
     const isInteractiveRoute =
-      ['/cards', '/notes-review', '/practice-review', '/practice', '/mock', '/interview-sim', '/sandbox'].some(
+      isMockRoute ||
+      ['/cards', '/notes-review', '/practice-review', '/practice', '/sandbox'].some(
         (p) => route === p || route.indexOf(p + '?') === 0
-      ) || route.indexOf('/boss') !== -1;
+      ) ||
+      route.indexOf('/boss') !== -1;
     const isDashboardRoute = route === '/' || route === '/dashboard' || !route;
 
     try {

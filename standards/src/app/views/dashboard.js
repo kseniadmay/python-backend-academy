@@ -4,7 +4,6 @@ import { html, joinHtml, safeAttr } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap, saveState } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
 import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { hasDeckCardAt } from '../domain/track_loader.js';
@@ -14,6 +13,7 @@ import { getDominantHeroCardData } from '../ui/navigation.js';
 import { uiProgressFill } from '../ui/primitives.js';
 import { calculateKhanMastery, renderDashProgressBarHTML } from './matrix_helpers.js';
 
+/** @param {number} n */
 function pluralizeRuTopics(n) {
   const rem = Math.abs(Number(n) || 0) % 100;
   const last = rem % 10;
@@ -23,6 +23,7 @@ function pluralizeRuTopics(n) {
   return 'тем';
 }
 
+/** @param {any} d */
 function buildDashboardHorizonHTML(d) {
   const echTier = d.activeEchProg ? d.activeEchProg.tier : 1;
   const echTitle = d.activeEchProg ? d.activeEchProg.shortTitle || '' : 'Старт';
@@ -69,6 +70,7 @@ function buildDashboardHorizonHTML(d) {
     </div>`;
 }
 
+/** @param {any} d */
 function buildDashboardRhythmStripHTML(d) {
   const xpByDate = state && state.dailyXpByDate && typeof state.dailyXpByDate === 'object' ? state.dailyXpByDate : {};
   const last7Days = [];
@@ -113,6 +115,7 @@ function computeDashboardCapitalStats() {
   const hasDecksPool = Object.keys(decksPool).length > 0;
   const knownCardsSet = new Set();
   const studiedCardsSet = new Set();
+  /** @param {string} k */
   const cardExistsInDecks = (k) => {
     if (!hasDecksPool) return true;
     const parts = k.split(':');
@@ -184,7 +187,7 @@ function buildDashboardTracksSectionHTML() {
             <div class="dash-track-item__sub"><span class="dash-track-item__role">${tr.role}</span><span class="dash-track-item__count">${tr.countLabel}</span></div>
           </a>`
         )
-      : html`<div class="dash-glass s-dsh-1">В этой категории пока нет направлений — продолжай текущий маршрут.</div>`;
+      : html`<div class="dash-glass dash-tracks-empty">В этой категории пока нет направлений — продолжай текущий маршрут.</div>`;
 
   return html`
     <div class="dash-tracks-wrap">
@@ -219,20 +222,22 @@ export function viewDashboard() {
       : `${d.tXp} из ${d.dailyGoal} XP сегодня`;
 
   const stagesHTML = !d.isSrs
-    ? html`<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages.map((st, idx) => {
-        const upperLabel =
-          st.key === 'theory'
-            ? 'ТЕОРИЯ'
-            : st.key === 'cards'
-              ? 'КАРТОЧКИ'
-              : st.key === 'practice'
-                ? 'ПРАКТИКА'
-                : 'ЗАЧЁТ';
-        return html`<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
-      })}</div>`
+    ? html`<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages.map(
+        (/** @type {any} */ st, /** @type {number} */ idx) => {
+          const upperLabel =
+            st.key === 'theory'
+              ? 'ТЕОРИЯ'
+              : st.key === 'cards'
+                ? 'КАРТОЧКИ'
+                : st.key === 'practice'
+                  ? 'ПРАКТИКА'
+                  : 'ЗАЧЁТ';
+          return html`<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
+        }
+      )}</div>`
     : '';
 
-  const moduleRowsHTML = d.curUnitSkills.map((sk, idx) => {
+  const moduleRowsHTML = d.curUnitSkills.map((/** @type {any} */ sk, /** @type {number} */ idx) => {
     const skTitle = String(sk.title || '')
       .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
       .replace(/^[·•-]\s*/, '')
@@ -335,32 +340,8 @@ export function closeEchelonTriumphModal() {
   if (b) b.style.display = 'none';
 }
 
+/** @param {string} filter */
 export function setDashTrackFilter(filter) {
   runtimeCache.dashTrackFilter = filter || 'all';
   requestRender();
-}
-
-export function toggleDashAccordion(forceState, triggerEl) {
-  const acc = document.querySelector('.dash-accordion');
-  if (!acc) return;
-  const isOpen = acc.hasAttribute('open');
-  const willOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
-  if (willOpen) acc.setAttribute('open', '');
-  else acc.removeAttribute('open');
-  state.dashAccordionOpen = willOpen;
-  try {
-    saveState(state);
-  } catch (err) {
-    logRuntimeWarning('dashboard:accordion', err);
-  }
-  const sum = acc.querySelector('.dash-accordion-summary');
-  if (sum) sum.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-  const collapseTarget = triggerEl?.closest
-    ? triggerEl.closest('[data-collapse-dash-accordion]')
-    : triggerEl?.target?.closest?.('[data-collapse-dash-accordion]');
-  if (!willOpen && collapseTarget) {
-    requestAnimationFrame(() => {
-      acc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-  }
 }

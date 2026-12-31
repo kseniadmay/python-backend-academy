@@ -14,6 +14,13 @@ import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
 import { uiProgressFill } from '../ui/primitives.js';
 
+/**
+ * @param {any} tr
+ * @param {string} unitId
+ * @param {boolean} isCourse
+ * @param {string} title
+ * @param {any[]} questions
+ */
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
   const answers = unitTestState ? unitTestState.answers : [];
   const score = questions.filter((q, i) => answers[i] === q.correct).length;
@@ -31,7 +38,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
   }
   const nextUnfinishedSkill =
     finishedUnitObj && finishedUnitObj.skills
-      ? finishedUnitObj.skills.find((s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
+      ? finishedUnitObj.skills.find((/** @type {any} */ s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
       : null;
   /** @type {import('../core/html.js').TrustedHtml | string} */
   let passedStatusMsg = 'Для зачёта нужно набрать не менее 75%. Пройдите дельта-ретест только по ошибочным вопросам.';
@@ -55,8 +62,8 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
       </div>
       <div class="microstep-card">
         <h1>${passed ? (finishedUnitSum && finishedUnitSum.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось — попробуй ещё раз'}</h1>
-        <p class="s-utt-4">Результат: <b>${score} из ${questions.length}</b> (${pct}%). ${passedStatusMsg}</p>
-        <div class="s-utt-3">
+        <p class="ut-finish-score">Результат: <b>${score} из ${questions.length}</b> (${pct}%). ${passedStatusMsg}</p>
+        <div class="ut-finish-actions">
           ${!passed && wrongCount > 0 ? html`<button type="button" class="btn btn-primary" data-ut-delta-retry="${unitId}">Закрыть пробелы (${wrongCount} вопр.)</button>` : passed && nextUnfinishedSkill ? html`<a href="#${tr.routePrefix}/skill/${nextUnfinishedSkill.id}" class="btn btn-primary">Допройти материалы темы</a>` : html`<a href="#${tr.routePrefix}" class="btn btn-primary">Вернуться к маршруту</a>`}
           <button class="btn btn-ghost" data-ut-restart="${unitId}">Пройти ещё раз</button>
         </div>
@@ -64,6 +71,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
     </div>`;
 }
 
+/** @param {number} qn */
 function buildUnitTestStartModalHTML(qn) {
   const qWord =
     qn % 10 === 1 && qn % 100 !== 11
@@ -89,9 +97,14 @@ function buildUnitTestStartModalHTML(qn) {
     </div>`;
 }
 
+/**
+ * @param {string} unitId
+ * @param {string} [trackKey]
+ */
 export function viewPythonUnitTest(unitId, trackKey) {
   const tr = getTrackForUnit(unitId, trackKey);
   const isCourse = unitId === 'course';
+  /** @type {any[]} */
   let questions = [];
   let title = '';
   if (isCourse) {
@@ -144,14 +157,14 @@ export function viewPythonUnitTest(unitId, trackKey) {
         </div>
         <div class="microstep-card">
           <h1>Вопросы для этого зачёта пока не загружены</h1>
-          <div class="s-utt-3"><a href="#/path" class="btn btn-primary">Вернуться к маршруту</a></div>
+          <div class="ut-finish-actions"><a href="#/path" class="btn btn-primary">Вернуться к маршруту</a></div>
         </div>
       </div>`;
   }
   const answeredSel = ut.answers[ut.idx];
   const pendingSel = typeof ut.pending === 'number' ? ut.pending : answeredSel;
   const rev = ut.revealed;
-  const optsHTML = q.options.map((opt, i) => {
+  const optsHTML = q.options.map((/** @type {string} */ opt, /** @type {number} */ i) => {
     let cls = 'quiz-opt';
     if (rev) {
       if (i === q.correct) cls += ' quiz-opt--correct';
@@ -165,7 +178,7 @@ export function viewPythonUnitTest(unitId, trackKey) {
     <div class="container">
       <div class="diag-header-row">
         <a href="#/path" class="back-link">${ICONS.chevronLeft} На Путь</a>
-        <div class="s-utt-2">
+        <div class="ut-badges-row">
           ${ut.isDeltaRetest ? html`<span class="topic-badge c-ut-retake-badge">Дельта-ретест</span>` : (state.passedUnitTests || []).includes(unitId) && !isCourse ? html`<span class="topic-badge c-ut-retake-badge">✓ Сдан · ретейк</span>` : ''}
           <div class="topic-badge">${title} · Вопрос ${ut.idx + 1} из ${activeQuestions.length}</div>
         </div>
@@ -174,7 +187,7 @@ export function viewPythonUnitTest(unitId, trackKey) {
       <div class="microstep-card">
         <h2 class="u-mb-16">${trustedCodeHtml(formatQuizQuestionPromptHTML(q.q))}</h2>
         <div class="u-stack u-gap-9">${optsHTML}</div>
-        <div class="s-utt-1">
+        <div class="ut-actions-row">
           ${ut.idx > 0 ? html`<button type="button" class="btn btn-ghost" data-ut-prev>← Предыдущий вопрос</button>` : html`<span></span>`}
           ${rev ? html`<button type="button" class="btn btn-primary" data-ut-next>${ut.idx + 1 >= activeQuestions.length ? 'Завершить зачёт' : 'Следующий вопрос'} ${ICONS.arrowRight}</button>` : typeof pendingSel === 'number' ? html`<button type="button" class="btn btn-primary" data-ut-confirm>Ответить</button>` : html`<span></span>`}
         </div>

@@ -1,7 +1,7 @@
 import { MOCK_CURATED_TASK_IDS, MODULE_BOSS_TASKS } from '../../data/chunks_bridge.js';
 import { formatPomo } from '../core/audio.js';
 import { ICONS } from '../core/constants.js';
-import { html, safeAttr, trustedCodeHtml } from '../core/html.js';
+import { escapeHtmlStr, html, safeAttr, trustedCodeHtml } from '../core/html.js';
 import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
@@ -25,6 +25,7 @@ import { getActiveMockEchelonId, getMockCandidateTasks } from './cards_hub_modes
 import { renderHrSprintRoomHTML } from './hr_interview_view.js';
 import { buildMockEventEditorHTML, buildMockSlimHeaderHTML } from './tech_interview_path_view.js';
 import { renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
+/** @param {string} trackKey */
 export function viewModuleBoss(trackKey) {
   const tr = MASTERY_TRACKS[trackKey] || MASTERY_TRACKS.python;
 
@@ -63,7 +64,7 @@ export function viewModuleBoss(trackKey) {
   const shownHints = socraticHints
     .slice(0, bossViewState.hintLevel)
     .map(
-      (h, idx) =>
+      (/** @type {any} */ h, /** @type {number} */ idx) =>
         html`<div class="hint-box"><strong>${socraticLabels[idx] || 'Уровень опоры ' + idx}:</strong> ${trustedCodeHtml(h)}</div>`
     );
 
@@ -82,13 +83,13 @@ export function viewModuleBoss(trackKey) {
 
     <div class="boss-victory-banner">
 
-      <div class="s-bmk-14">🏆👑✨</div>
+      <div class="bmk-hero-icon">🏆👑✨</div>
 
       <div>
 
-        <div class="s-bmk-13">Босс модуля «${tr.title}» повержен!</div>
+        <div class="bmk-card-title">Босс модуля «${tr.title}» повержен!</div>
 
-        <div class="meta s-bmk-12">Все навыки трека получили ранг Мастерства (100 MP).</div>
+        <div class="meta bmk-text-sm">Все навыки трека получили ранг Мастерства (100 MP).</div>
 
       </div>
 
@@ -103,7 +104,7 @@ export function viewModuleBoss(trackKey) {
 
       <div class="microstep-card boss-arena-card">
 
-        <div class="s-bmk-11">
+        <div class="bmk-head-row">
 
           <span class="topic-badge u-m0">${boss.tier} · ${boss.topic}</span>
 
@@ -133,7 +134,7 @@ export function viewModuleBoss(trackKey) {
 
         ${buildCodeEditorWithGutterHTML('boss-code-editor', bossViewState.codeDraft, 'min-height:240px;', 'boss-code-editor')}
 
-        <div class="s-bmk-10">
+        <div class="bmk-actions-row">
 
           <button class="btn btn-primary" data-boss-run="${tr.key}">${ICONS.play} Проверить решение Босса (Ctrl+Enter)</button>
 
@@ -186,7 +187,7 @@ function renderMockLiveCodingHTML() {
     .map((id) => {
       const t = IDE_TASKS_BY_ID[id];
       const eMeta = getEchelonMeta(getTaskEchelonId(t.id));
-      return `<option value="${t.id}" ${t.id === curTask.id ? 'selected' : ''}>#${t.id} [${eMeta.shortLabel} · ${t.tier}] ${t.title} (${t.topic})</option>`;
+      return `<option value="${escapeHtmlStr(t.id)}" ${t.id === curTask.id ? 'selected' : ''}>#${escapeHtmlStr(t.id)} [${escapeHtmlStr(eMeta.shortLabel)} · ${escapeHtmlStr(t.tier)}] ${escapeHtmlStr(t.title)} (${escapeHtmlStr(t.topic)})</option>`;
     })
     .join('');
   const curEchMeta = getEchelonMeta(getTaskEchelonId(curTask.id));
@@ -221,30 +222,30 @@ function renderMockLiveCodingHTML() {
   `;
   return `
     <div class="mock-live-ide-wrap">
-      <div class="mock-live-toolbar s-bmk-9">
-        <div class="mock-timer-ring-wrap mock-timer-wrap${timerStateCls} s-bmk-8">
+      <div class="mock-live-toolbar bmk-toolbar-card">
+        <div class="mock-timer-ring-wrap mock-timer-wrap${timerStateCls} bmk-gap-md">
           <svg class="mock-timer-svg circular-progress-ring" width="42" height="42" viewBox="0 0 54 54" aria-hidden="true">
             <circle class="mock-timer-ring-bg mock-timer-circle-bg" cx="27" cy="27" r="22" fill="none" stroke-width="4"></circle>
             <circle id="mock-timer-ring-fg" class="mock-timer-ring-fg mock-timer-circle-fg" cx="27" cy="27" r="22" fill="none" stroke="${ringColor}" stroke-width="4" stroke-dasharray="${ringCircum}" stroke-dashoffset="${ringOffset}"></circle>
           </svg>
           <div>
-            <div class="s-bmk-7">Регламент 20 мин</div>
+            <div class="bmk-caption-muted">Регламент 20 мин</div>
             <div id="mock-timer-display" class="c-timer-display${isDangerTime ? ' c-timer-display--danger' : isWarningTime ? ' c-timer-display--warn' : ''}">${formatPomo(mockInterviewState.secondsLeft)}</div>
           </div>
         </div>
-        <div class="s-bmk-6">
-          <select id="mock-echelon-select" class="code-editor s-bmk-5">
+        <div class="bmk-chips-row">
+          <select id="mock-echelon-select" class="code-editor bmk-chip-auto">
             <option value="auto" ${mockFilterVal === 'auto' ? 'selected' : ''}>🎯 Авто (${effEchelonMeta.icon} Эшелон ${effEchelonMeta.tier})</option>
             ${mockOrderedEchelons.map((e) => `<option value="${e.id}" ${mockFilterVal === e.id ? 'selected' : ''}>${e.icon} Эшелон ${e.tier} · ${e.shortTitle}</option>`).join('')}
             <option value="all" ${mockFilterVal === 'all' ? 'selected' : ''}>🌐 Все 4 эшелона</option>
           </select>
-          <button type="button" class="btn ${mockInterviewState.running ? 'btn-clay' : 'btn-primary'} s-bmk-4" data-mock-timer-toggle>${mockInterviewState.running ? '⏸ Пауза' : '▶ Старт 20:00'}</button>
-          <button type="button" class="btn btn-ghost s-bmk-3" data-mock-timer-reset title="Сброс таймера">↺</button>
-          <button type="button" class="btn btn-ghost s-bmk-2" data-mock-random-task>🎲 Случайная</button>
+          <button type="button" class="btn ${mockInterviewState.running ? 'btn-clay' : 'btn-primary'} bmk-pill-plain" data-mock-timer-toggle>${mockInterviewState.running ? '⏸ Пауза' : '▶ Старт 20:00'}</button>
+          <button type="button" class="btn btn-ghost bmk-pill-sm" data-mock-timer-reset title="Сброс таймера">↺</button>
+          <button type="button" class="btn btn-ghost bmk-pill-md" data-mock-random-task>🎲 Случайная</button>
         </div>
       </div>
       <div class="u-mb-14">
-        <select id="mock-task-select" class="code-editor s-bmk-1">${taskOpts}</select>
+        <select id="mock-task-select" class="code-editor bmk-opt-btn">${taskOpts}</select>
       </div>
       ${buildCanonicalIdeSplitHTML({
         stageBadgeHTML: mockStageBadgeHTML,
@@ -252,8 +253,8 @@ function renderMockLiveCodingHTML() {
         socraticHints,
         hintLevel: mockInterviewState.hintLevel,
         hintAttr: 'data-mock-hint',
-        descHTML: !mockDescRedundant ? formatTaskRichHTML(curTask.desc) : '',
-        examplesHTML: buildCanonicalExamplesHTML(curTask, curTask.desc),
+        descHTML: !mockDescRedundant ? formatTaskRichHTML(String(curTask.desc || '')) : '',
+        examplesHTML: buildCanonicalExamplesHTML(curTask, String(curTask.desc || '')),
         leftExtraHTML: mockInterviewerBubbleHTML,
         hintsHTML: shownHints,
         editorId: 'mock-code-editor',
@@ -320,11 +321,11 @@ export function viewMockInterview() {
   if (curTab === 'hr') bodyHTML = renderHrSprintRoomHTML();
   else if (curTab === 'live') bodyHTML = renderMockLiveCodingHTML();
   else bodyHTML = renderUnifiedStarSplitHTML();
-  return `
+  return html`
     <div class="container cards-hub-container lesson-monolith-shell ${isWideMock ? 'lesson-monolith-shell--wide' : ''} mock-monolith-shell${isCanvasRouteMock ? ' mock-monolith-shell--canvas' : ''}">
-      ${slimHeaderHTML}
-      ${eventEditorHTML}
-      ${bodyHTML}
+      ${trustedCodeHtml(slimHeaderHTML)}
+      ${trustedCodeHtml(eventEditorHTML)}
+      ${trustedCodeHtml(bodyHTML)}
     </div>
   `;
 }

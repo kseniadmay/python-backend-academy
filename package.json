@@ -1,5 +1,5 @@
 {
-  "name": "python-backend-academy-sync",
+  "name": "python-backend-academy",
   "version": "1.0.0",
   "private": true,
   "description": "Python Backend Academy web app and cross-device progress sync API",
@@ -18,7 +18,13 @@
     "verify:full": "python verify_all.py --full",
     "build": "python scripts/build.py",
     "typecheck": "tsc -p jsconfig.json --noEmit",
-    "lint": "biome check --error-on-warnings standards/src/app",
+    "typecheck:py": "python -m mypy --strict backend/app/ backend/run.py",
+    "lint": "biome check --error-on-warnings standards/src/app standards/src/head.js standards/src/tail.js",
+    "lint:py": "python -m ruff check backend/ scripts/",
+    "audit:content": "python scripts/audit_content_acceptance.py --tier all --strict",
+    "visual:check": "python scripts/visual_precommit_check.py",
+    "test:closed-loop": "node tests/test_closed_loop_coverage.js",
+    "hooks:install": "python scripts/install_hooks.py",
     "format": "biome check --write standards/src/app",
     "check": "python scripts/quick_precommit_check.py",
     "sync:etalons": "python scripts/sync_etalons.py"

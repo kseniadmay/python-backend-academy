@@ -6,6 +6,7 @@ import { _decodeCodeEntities, highlightSyntax } from './code_highlight.js';
 
 export { _resolveCardObjectByKey };
 
+/** @param {string | null | undefined} str */
 export function _decodeCodeHtmlEntities(str) {
   return String(str || '')
     .replace(/&lt;/g, '<')
@@ -17,6 +18,10 @@ export function _decodeCodeHtmlEntities(str) {
 
 // 4-Level Socratic Scaffolding (Zero -> Conceptual -> Structural -> Tactical, strictly 0 solution code, <=70 words, 1 question per turn)
 
+/**
+ * @param {string | null | undefined} rawStr
+ * @param {{ inline?: boolean }=} opts
+ */
 export function formatTaskRichHTML(rawStr, opts) {
   const inlineOnly = !!(opts && opts.inline);
   let s = String(rawStr || '').replace(/\r\n/g, '\n');
@@ -27,10 +32,11 @@ export function formatTaskRichHTML(rawStr, opts) {
   } else if (!hasHtml) {
     s = escapeHtmlStr(s);
   }
+  /** @type {string[]} */
   const maskVault = [];
   s = s.replace(
     /<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>/gi,
-    function (m) {
+    function (/** @type {string} */ m) {
       const tok = '\uE000TASKMASK' + maskVault.length + '\uE001';
       maskVault.push(m);
       return tok;
@@ -46,6 +52,7 @@ export function formatTaskRichHTML(rawStr, opts) {
   return s;
 }
 
+/** @param {string} text */
 function capitalizeSentenceStart(text) {
   if (!text) return '';
   const t = text.trim();
@@ -58,6 +65,7 @@ function capitalizeSentenceStart(text) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+/** @param {string | null | undefined} str */
 function hasTerminalPunctuation(str) {
   if (!str) return false;
   const t = String(str).trim();
@@ -79,9 +87,12 @@ function hasTerminalPunctuation(str) {
   return false;
 }
 
+/** @param {string} s */
 function formatSemicolonAnswerParts(s) {
+  /** @type {Record<string, string>} */
   const tokenMap = {};
   let tokenCounter = 0;
+  /** @param {string} val */
   const createToken = (val) => {
     const key = `\uE000TK_${tokenCounter++}\uE001`;
     tokenMap[key] = val;
@@ -102,6 +113,7 @@ function formatSemicolonAnswerParts(s) {
     .filter(Boolean);
   if (rawParts.length <= 1) return null;
 
+  /** @param {string} text */
   const restoreTokens = (text) => {
     let res = text;
     let changed = true;
@@ -122,6 +134,7 @@ function formatSemicolonAnswerParts(s) {
   const parts = rawParts.map(restoreTokens);
   const p1 = (parts[0] || '').trim();
   const p2 = (parts[1] || '').trim();
+  /** @param {string} str */
   const stripCodeForDash = (str) =>
     String(str || '')
       .replace(/<code[\s\S]*?<\/code>/gi, '')
@@ -155,6 +168,7 @@ function formatSemicolonAnswerParts(s) {
   return `<div class="fc-answer-multiline">${itemsHtml}</div>`;
 }
 
+/** @param {string | null | undefined} rawAnswer */
 export function formatCardAnswerHTML(rawAnswer) {
   if (!rawAnswer) return '';
   let s = String(rawAnswer).trim();
@@ -237,6 +251,10 @@ export function formatCardAnswerHTML(rawAnswer) {
 
 /* ================= TECH INTERVIEW MODE (6 STAGES & BLITZ CARDS) ================= */
 
+/**
+ * @param {string | null | undefined} rawStr
+ * @returns {string}
+ */
 export function formatTechCardRichHTML(rawStr) {
   const s = String(rawStr || '');
   if (!s) return '';
@@ -246,6 +264,7 @@ export function formatTechCardRichHTML(rawStr) {
     const srHtml = formatTechCardRichHTML(jvsMatch[2].trim());
     return `<div class="jvs-grid"><div class="jvs-card jvs-card--junior"><div class="jvs-title"><span class="jvs-icon jvs-icon--jr" aria-hidden="true">✕</span>Подход Junior</div><div>${jrHtml}</div></div><div class="jvs-card jvs-card--senior"><div class="jvs-title"><span class="jvs-icon jvs-icon--sr" aria-hidden="true">✓</span>Подход Senior</div><div>${srHtml}</div></div></div>`;
   }
+  /** @type {string[]} */
   const blocks = [];
   const withPlaceholders = s.replace(/```([a-z0-9_+-]+)?\s*([\s\S]*?)```/gi, function (_, lang, codeInner) {
     const token = '\uE000TICODEBLOCK' + blocks.length + '\uE001';
@@ -254,21 +273,22 @@ export function formatTechCardRichHTML(rawStr) {
     const escaped = escapeHtmlStr(decoded);
     const highlighted = highlightSyntax(escaped, lang || '');
     blocks.push(
-      `<pre class="quiz-question-code fc-code-block notranslate s-caf-2" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
+      `<pre class="quiz-question-code fc-code-block notranslate card-ans-block" translate="no"><code class="notranslate" translate="no">${highlighted}</code></pre>`
     );
     return token;
   });
   let html = formatRichInlineText(withPlaceholders);
+  /** @type {string[]} */
   const boldVault = [];
   html = html.replace(
     /<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>|<[^>]+>/gi,
-    function (m) {
+    function (/** @type {string} */ m) {
       const tok = '\uE000TIBOLDMASK' + boldVault.length + '\uE001';
       boldVault.push(m);
       return tok;
     }
   );
-  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="s-caf-1">$1</strong>');
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="card-ans-strong">$1</strong>');
   boldVault.forEach((mHtml, idx) => {
     html = html.split('\uE000TIBOLDMASK' + idx + '\uE001').join(mHtml);
   });
@@ -279,12 +299,19 @@ export function formatTechCardRichHTML(rawStr) {
   return html;
 }
 
+/**
+ * @param {string | null | undefined} rawAnswer
+ * @param {string | null | undefined} _rawQuestion
+ * @param {string | null | undefined} cardKey
+ * @param {string | null | undefined=} explicitRescueTerm
+ */
 export function buildActiveRescueScaffoldHTML(rawAnswer, _rawQuestion, cardKey, explicitRescueTerm) {
   const _rescueUi = uiSession ? uiSession : { rescueMaskRevealed: Object.create(null) };
   if (!_rescueUi.rescueMaskRevealed) _rescueUi.rescueMaskRevealed = Object.create(null);
 
   const isMaskOpen = !!(cardKey && _rescueUi.rescueMaskRevealed[cardKey]);
 
+  /** @param {string} str */
   const decodeEntities = function (str) {
     return _decodeCodeEntities(str);
   };

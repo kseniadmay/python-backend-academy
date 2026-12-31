@@ -4,7 +4,7 @@
  * Проверяет соответствие каноническим инвариантам AGENTS.md и правилам проекта.
  */
 
-'use strict';
+
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -12,7 +12,6 @@ const { getCombinedHtmlAndJs } = require('./test_helpers');
 
 const rootDir = path.resolve(__dirname, '..');
 const academyPath = path.join(rootDir, 'academy.html');
-const etalonyPath = path.join(rootDir, 'standards', 'standards.html');
 
 console.log('================================================================');
 console.log('   FLASHCARDS & SRS TRAINER REGRESSION TEST SUITE               ');

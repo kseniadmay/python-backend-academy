@@ -100,15 +100,15 @@ export function renderHrSprintRoomHTML() {
 
     innerHTML = `
       <div class="hr-rehearsal-wrapper">
-        <div class="mock-subtabs-bar s-hrv-16" role="tablist" aria-label="Разделы репетиции HR">
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'questions' ? 'active' : ''}" data-hr-rehearsal-subtab="questions">
+        <div class="mock-subtabs-bar hrv-head-divider" role="tablist" aria-label="Разделы репетиции HR">
+          <button type="button" role="tab" aria-selected="${mockInterviewState.hrRehearsalSubTab === 'questions' ? 'true' : 'false'}" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'questions' ? 'active' : ''}" data-hr-rehearsal-subtab="questions">
             <span>Вопросы</span>
             <span class="mock-subtab-badge">${HR_GENERAL_QUESTIONS.length}</span>
           </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'pitch' ? 'active' : ''}" data-hr-rehearsal-subtab="pitch">
+          <button type="button" role="tab" aria-selected="${mockInterviewState.hrRehearsalSubTab === 'pitch' ? 'true' : 'false'}" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'pitch' ? 'active' : ''}" data-hr-rehearsal-subtab="pitch">
             <span>Питч 120с</span>
           </button>
-          <button type="button" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'plan' ? 'active' : ''}" data-hr-rehearsal-subtab="plan">
+          <button type="button" role="tab" aria-selected="${mockInterviewState.hrRehearsalSubTab === 'plan' ? 'true' : 'false'}" class="mock-subtab-btn ${mockInterviewState.hrRehearsalSubTab === 'plan' ? 'active' : ''}" data-hr-rehearsal-subtab="plan">
             <span>${escapeHtmlStr(ui.rehearsalPlanTabLabel || 'Оффер и вилка')}</span>
           </button>
         </div>
@@ -117,6 +117,7 @@ export function renderHrSprintRoomHTML() {
     `;
   }
 
+  /** @type {Record<string, string>} */
   const hrSubLabels = {
     notes: 'Конспекты',
     terms: 'Карточки',
@@ -126,9 +127,9 @@ export function renderHrSprintRoomHTML() {
   const hrSubNavHTML =
     mockInterviewState.hrSubTab !== 'path' && mockInterviewState.hrSubTab !== 'notes'
       ? `
-    <div class="s-hrv-15">
-      <button type="button" class="btn btn-ghost ti-touch-btn s-hrv-14" data-hr-subtab="path">← К этапам</button>
-      <span class="s-hrv-13">${hrSubLabels[mockInterviewState.hrSubTab] || ''}</span>
+    <div class="hrv-head-row">
+      <button type="button" class="btn btn-ghost ti-touch-btn hrv-btn-outline" data-hr-subtab="path">← К этапам</button>
+      <span class="hrv-kicker">${hrSubLabels[mockInterviewState.hrSubTab] || ''}</span>
     </div>
   `
       : '';
@@ -144,6 +145,18 @@ export function renderHrSprintRoomHTML() {
   `;
 }
 
+/**
+ * @param {any} st
+ * @param {boolean} isActive
+ * @param {boolean} isDone
+ * @param {Record<string, any>} readMap
+ * @param {Record<string, any>} _knownMap
+ * @param {Record<string, any>} solvedMap
+ * @param {any[]} stCards
+ * @param {number} stNotesDone
+ * @param {number} stCardsDone
+ * @param {number} stTasksDone
+ */
 function buildHrPathStageRows(
   st,
   isActive,
@@ -156,8 +169,10 @@ function buildHrPathStageRows(
   stCardsDone,
   stTasksDone
 ) {
+  /** @type {any[]} */
   const rows = [];
   let firstActivePicked = false;
+  /** @param {boolean} doneFlag */
   const pickActive = (doneFlag) => {
     if (isActive && !doneFlag && !firstActivePicked) {
       firstActivePicked = true;
@@ -166,8 +181,8 @@ function buildHrPathStageRows(
     return false;
   };
 
-  const firstUnreadNote = st.noteIds.find((id) => !readMap[id]) || st.noteIds[0];
-  const firstUnsolvedTask = st.taskIds.find((id) => !solvedMap[id]) || st.taskIds[0];
+  const firstUnreadNote = st.noteIds.find((/** @type {string} */ id) => !readMap[id]) || st.noteIds[0];
+  const firstUnsolvedTask = st.taskIds.find((/** @type {string} */ id) => !solvedMap[id]) || st.taskIds[0];
   const shortTopic = String(st.shortTitle || '')
     .replace(/^\d+\.\s*/, '')
     .trim();
@@ -192,7 +207,7 @@ function buildHrPathStageRows(
     let nextHrNotePicked = false;
     const noteSubitems =
       st.noteIds.length >= 2
-        ? st.noteIds.map((nid) => {
+        ? st.noteIds.map((/** @type {string} */ nid) => {
             const nObj = hrNotesPool.find((n) => n.id === nid) || {};
             const nDone = !!readMap[nid];
             const isNextN = isActive && !nDone && !nextHrNotePicked;
@@ -204,7 +219,7 @@ function buildHrPathStageRows(
               status: nDone ? 'прочитан' : '',
               state: nDone ? 'done' : isNextN ? 'next' : 'todo',
               isExam: false,
-              attrs: `data-hr-path-open-note="${nid}"`,
+              attrs: `data-hr-path-open-note="${escapeHtmlStr(nid)}"`,
             };
           })
         : null;
@@ -221,7 +236,7 @@ function buildHrPathStageRows(
       isDone: notesAllDone,
       isActive: pickActive(notesAllDone),
       hasPartial: stNotesDone > 0 && !notesAllDone,
-      attrs: `data-hr-path-open-note="${firstUnreadNote}"`,
+      attrs: `data-hr-path-open-note="${escapeHtmlStr(firstUnreadNote)}"`,
       subitems: noteSubitems,
     });
   }
@@ -235,7 +250,7 @@ function buildHrPathStageRows(
       isDone: cardsAllDone,
       isActive: pickActive(cardsAllDone),
       hasPartial: stCardsDone > 0 && !cardsAllDone,
-      attrs: `data-hr-path-open-cards="${getHrStageFilterKey(st)}"`,
+      attrs: `data-hr-path-open-cards="${escapeHtmlStr(getHrStageFilterKey(st))}"`,
     });
   }
   if (st.taskIds.length > 0) {
@@ -245,7 +260,7 @@ function buildHrPathStageRows(
     let nextHrTaskPicked = false;
     const taskSubitems =
       st.taskIds.length >= 2
-        ? st.taskIds.map((tid) => {
+        ? st.taskIds.map((/** @type {string} */ tid) => {
             const tObj = hrTasksPool.find((t) => t.id === tid);
             const tDone = !!solvedMap[tid];
             const isNextT = isActive && !tDone && !nextHrTaskPicked;
@@ -257,7 +272,7 @@ function buildHrPathStageRows(
               status: tDone ? 'решена' : '',
               state: tDone ? 'done' : isNextT ? 'next' : 'todo',
               isExam: false,
-              attrs: `data-hr-path-open-task="${tid}"`,
+              attrs: `data-hr-path-open-task="${escapeHtmlStr(tid)}"`,
             };
           })
         : null;
@@ -268,7 +283,7 @@ function buildHrPathStageRows(
       isDone: tasksAllDone,
       isActive: pickActive(tasksAllDone),
       hasPartial: stTasksDone > 0 && !tasksAllDone,
-      attrs: `data-hr-path-open-task="${firstUnsolvedTask}"`,
+      attrs: `data-hr-path-open-task="${escapeHtmlStr(firstUnsolvedTask)}"`,
       subitems: taskSubitems,
     });
   } else if (st.practiceTab) {
@@ -285,7 +300,7 @@ function buildHrPathStageRows(
       isDone,
       isActive: pickActive(isDone),
       hasPartial: false,
-      attrs: `data-hr-subtab="${st.practiceTab}"`,
+      attrs: `data-hr-subtab="${escapeHtmlStr(st.practiceTab)}"`,
     });
   }
   return rows;
@@ -298,18 +313,18 @@ export function renderHrPathTabHTML() {
     const stCards = getHrStageCards(st);
     const stTotal = st.noteIds.length + stCards.length + st.taskIds.length;
     const stDone =
-      st.noteIds.filter((id) => readMap[id]).length +
+      st.noteIds.filter((/** @type {string} */ id) => readMap[id]).length +
       stCards.filter((c) => knownMap[c.id] === true).length +
-      st.taskIds.filter((id) => solvedMap[id]).length;
+      st.taskIds.filter((/** @type {string} */ id) => solvedMap[id]).length;
     if (!(stTotal > 0 && stDone === stTotal) && activeStageIdx === -1) activeStageIdx = idx;
   });
   if (activeStageIdx === -1) activeStageIdx = Math.max(0, HR_SCREENING_PATH.length - 1);
 
   const chapters = HR_SCREENING_PATH.map((st, idx) => {
-    const stNotesDone = st.noteIds.filter((id) => readMap[id]).length;
+    const stNotesDone = st.noteIds.filter((/** @type {string} */ id) => readMap[id]).length;
     const stCards = getHrStageCards(st);
     const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
-    const stTasksDone = st.taskIds.filter((id) => solvedMap[id]).length;
+    const stTasksDone = st.taskIds.filter((/** @type {string} */ id) => solvedMap[id]).length;
     const stTotal = st.noteIds.length + stCards.length + st.taskIds.length;
     const stDone = stNotesDone + stCardsDone + stTasksDone;
     const isDone = stTotal > 0 && stDone === stTotal;
@@ -358,12 +373,18 @@ export function renderHrPathTabHTML() {
   return buildMockProPathHTML({ topExtraHTML: hrBentoPairHTML, chapters });
 }
 
+/**
+ * @param {number} hrReadCount
+ * @param {number} totalNotes
+ * @param {number} hrProgPct
+ * @param {boolean} isLightHr
+ */
 function buildHrNoteHeaderHTML(hrReadCount, totalNotes, hrProgPct, isLightHr) {
   const hrBarBg = isLightHr
     ? 'linear-gradient(90deg, #be123c 0%, #d97706 42%, #7c3aed 82%, #6d28d9 100%)'
     : 'linear-gradient(90deg, #e11d48 0%, #f43f5e 28%, #10b981 72%, #34d399 90%, #a7f3d0 100%)';
   return `
-    <header class="srs-unified-header-bar u-plat-15">
+    <header class="srs-unified-header-bar srs-hdr-bar-md">
       <div class="srs-header-title-wrap u-min-w-0 u-flex-grow u-row u-gap-10 u-h-30 u-justify-start">
         <span class="srs-header-mode-title u-stage-badge"><span class="srs-live-status-dot"></span><span class="srs-header-mode-label">Конспект HR-скрининга</span></span>
       </div>
@@ -440,7 +461,8 @@ export function renderHrNotesTabHTML() {
     items: noteSections,
     currentIdx: curSecIdx,
     jumpAttr: 'data-hr-note-next-section',
-    isDoneAt: (i) => Boolean(isCurRead || readNoteSections[`${curNote.id}:${i}`] || i < curSecIdx),
+    isDoneAt: (/** @type {number} */ i) =>
+      Boolean(isCurRead || readNoteSections[`${curNote.id}:${i}`] || i < curSecIdx),
   });
 
   const isLightHr = isLightThemeActive();
@@ -468,17 +490,17 @@ export function renderHrNotesTabHTML() {
         <div class="srs-note-card">
           <div class="srs-note-top-row u-stage-bar">
             <nav class="srs-note-breadcrumbs u-stage-crumbs" aria-label="Путь конспекта">
-              <button type="button" class="srs-breadcrumb-track s-hrv-12" data-hr-subtab="path" title="К этапам HR-скрининга">${hrNoteShieldSvg}<span>${curStage ? `Этап ${curStage.stepNum}` : 'HR-скрининг'}</span></button>
+              <button type="button" class="srs-breadcrumb-track hrv-label-nowrap" data-hr-subtab="path" title="К этапам HR-скрининга">${hrNoteShieldSvg}<span>${curStage ? `Этап ${curStage.stepNum}` : 'HR-скрининг'}</span></button>
               <span class="srs-breadcrumb-sep">/</span>
-              <span class="srs-breadcrumb-topic s-hrv-11">${escapeHtmlStr(curNote.title)}</span>
+              <span class="srs-breadcrumb-topic hrv-soft-bold">${escapeHtmlStr(curNote.title)}</span>
             </nav>
             <div class="srs-top-right-group u-inline-row u-gap-8 u-shrink-0">
-              <button type="button" class="btn btn-ghost srs-return-to-card-btn c-hr-done-toggle ${isCurRead ? 'is-read' : ''}" data-hr-toggle-note-done="${curNote.id}">${isCurRead ? '✓ Изучено' : 'Отметить'}</button>
+              <button type="button" class="btn btn-ghost srs-return-to-card-btn c-hr-done-toggle ${isCurRead ? 'is-read' : ''}" data-hr-toggle-note-done="${escapeHtmlStr(curNote.id)}">${isCurRead ? '✓ Изучено' : 'Отметить'}</button>
             </div>
           </div>
           ${pathBaseBannerHTML}
           <h2 class="srs-note-step-title u-my-bar">${formatRichInlineText(secMeta.title || curNote.title)}</h2>
-          <div class="note-canvas-body s-hrv-10">
+          <div class="note-canvas-body hrv-prose-lead">
             ${curSecIdx === 0 && curNote.summary ? `<div class="hr-note-lead-card"><p class="hr-note-lead-text">${escapeHtmlStr(curNote.summary)}</p></div>` : ''}
             <div class="scroll-feed feed-container u-card-answer-flow" id="hr-note-feed">${feedChunksHTML}</div>
           </div>
@@ -493,13 +515,14 @@ export function renderHrNotesTabHTML() {
     </div>`;
 }
 
+/** @param {any} curTask */
 function buildHrTaskPassExtraHTML(curTask) {
   const curStage = HR_SCREENING_PATH.find((st) => st.taskIds && st.taskIds.includes(curTask.id)) || null;
   let nextBtnHTML = '';
   if (curStage && curStage.taskIds) {
     const tIdx = curStage.taskIds.indexOf(curTask.id);
     if (tIdx < curStage.taskIds.length - 1) {
-      nextBtnHTML = `<div class="u-mt-10"><button type="button" class="btn btn-primary dominant-btn u-btn-primary-md" data-hr-task-select="${curStage.taskIds[tIdx + 1]}">Следующая задача (${tIdx + 2}/${curStage.taskIds.length})</button></div>`;
+      nextBtnHTML = `<div class="u-mt-10"><button type="button" class="btn btn-primary dominant-btn u-btn-primary-md" data-hr-task-select="${escapeHtmlStr(curStage.taskIds[tIdx + 1])}">Следующая задача (${tIdx + 2}/${curStage.taskIds.length})</button></div>`;
     } else {
       const lbl =
         curStage.practiceTab === 'offer'
@@ -507,14 +530,14 @@ function buildHrTaskPassExtraHTML(curTask) {
           : curStage.practiceTab === 'pitch'
             ? 'Задачи решены · К питчу'
             : 'Задачи этапа решены · На Путь';
-      nextBtnHTML = `<div class="u-mt-10"><button type="button" class="btn btn-primary dominant-btn u-btn-primary-md" data-hr-subtab="${curStage.practiceTab || 'path'}">${lbl}</button></div>`;
+      nextBtnHTML = `<div class="u-mt-10"><button type="button" class="btn btn-primary dominant-btn u-btn-primary-md" data-hr-subtab="${escapeHtmlStr(curStage.practiceTab || 'path')}">${escapeHtmlStr(lbl)}</button></div>`;
     }
   }
   return `
-    <div class="s-hrv-9">
+    <div class="hrv-divider-top">
       <div class="c-accent-eyebrow">Разбор эталонного решения</div>
-      <pre class="s-hrv-8">${escapeHtmlStr(curTask.solution)}</pre>
-      <div class="s-hrv-7"><b>Сложность:</b> ${escapeHtmlStr(curTask.complexity || 'Время: O(N), Память: O(N)')}</div>
+      <pre class="hrv-code-box">${escapeHtmlStr(curTask.solution)}</pre>
+      <div class="hrv-note-sm"><b>Сложность:</b> ${escapeHtmlStr(curTask.complexity || 'Время: O(N), Память: O(N)')}</div>
       ${nextBtnHTML}
     </div>`;
 }
@@ -552,7 +575,7 @@ export function renderHrTasksTabHTML() {
   const hintLevel = Math.min(mockInterviewState.hrTaskHintLevel || 0, taskHints.length);
   const hintsHTML = buildSocraticHintsListHTML(taskHints, hintLevel, {
     mode: 'count',
-    formatFn: (hText) => formatTaskRichHTML(hText, { inline: true }),
+    formatFn: (/** @type {string} */ hText) => formatTaskRichHTML(hText, { inline: true }),
   });
 
   const curTaskStage = !mockInterviewState.hrTasksAllMode
@@ -560,26 +583,28 @@ export function renderHrTasksTabHTML() {
     : null;
   const stageTasks =
     curTaskStage && Array.isArray(curTaskStage.taskIds) && curTaskStage.taskIds.length
-      ? curTaskStage.taskIds.map((tid) => HR_PRACTICE_TASKS.find((t) => t.id === tid)).filter(Boolean)
+      ? curTaskStage.taskIds
+          .map((/** @type {string} */ tid) => HR_PRACTICE_TASKS.find((t) => t.id === tid))
+          .filter(Boolean)
       : HR_PRACTICE_TASKS;
   const curTaskIdx = Math.max(
     0,
-    stageTasks.findIndex((t) => t.id === curTask.id)
+    stageTasks.findIndex((/** @type {any} */ t) => t.id === curTask.id)
   );
   const nextTask = curTaskIdx < stageTasks.length - 1 ? stageTasks[curTaskIdx + 1] : curTask;
   const isCurSolved = !!solvedMap[curTask.id];
 
   const taskBeadsHTML = buildMockBeadsBarHTML(
-    stageTasks.map((t, idx) => ({
+    stageTasks.map((/** @type {any} */ t, /** @type {number} */ idx) => ({
       isDone: !!solvedMap[t.id],
       title: `${idx + 1}. ${t.title}`,
-      attrs: `data-hr-task-select="${t.id}"`,
+      attrs: `data-hr-task-select="${escapeHtmlStr(t.id)}"`,
     })),
     curTaskIdx,
     0
   );
   const hrBreadcrumbsHTML = `
-    <nav class="srs-note-breadcrumbs s-hrv-6" aria-label="Путь задачи">
+    <nav class="srs-note-breadcrumbs hrv-crumb-bar" aria-label="Путь задачи">
       <button type="button" class="srs-breadcrumb-track u-ink u-fw-700 u-nowrap" data-hr-subtab="path" title="К этапам HR-скрининга">${curTaskStage ? `Этап ${curTaskStage.stepNum}` : 'HR-скрининг'}</button>
       <span class="srs-breadcrumb-sep">/</span>
       <span class="srs-breadcrumb-topic u-ink-soft u-fw-600 u-nowrap">Задача ${curTaskIdx + 1} из ${stageTasks.length}</span>
@@ -589,17 +614,17 @@ export function renderHrTasksTabHTML() {
 
   const hrLeftExtraHTML = `${
     curTask.vocalPlan
-      ? `<details class="s-hrv-5"><summary class="s-hrv-4"><span>Что проговорить вслух интервьюеру</span><span class="u-fs-72 u-muted">Раскрыть ▾</span></summary><div class="s-hrv-3">${formatTaskRichHTML(curTask.vocalPlan, { inline: true })}</div></details>`
+      ? `<details class="hrv-tray-box"><summary class="hrv-details-head"><span>Что проговорить вслух интервьюеру</span><span class="u-fs-72 u-muted">Раскрыть ▾</span></summary><div class="hrv-body-text">${formatTaskRichHTML(curTask.vocalPlan, { inline: true })}</div></details>`
       : ''
   }${
     hintLevel > 0
-      ? `<div class="u-mt-8"><button type="button" class="btn btn-ghost s-hrv-2" data-hr-task-reset-hints="true">↺ Скрыть подсказки</button></div>`
+      ? `<div class="u-mt-8"><button type="button" class="btn btn-ghost hrv-pill-muted" data-hr-task-reset-hints="true">↺ Скрыть подсказки</button></div>`
       : ''
   }`;
   const hasNextHrTask = curTaskIdx < stageTasks.length - 1;
 
   return `
-    <div class="s-hrv-1">
+    <div class="hrv-container">
       ${taskBeadsHTML}
       ${buildCanonicalIdeSplitHTML({
         breadcrumbsHTML: hrBreadcrumbsHTML,
@@ -615,12 +640,12 @@ export function renderHrTasksTabHTML() {
         editorId: 'hr-task-editor',
         codeDraft: draftCode,
         minHeight: 270,
-        resetAttr: `data-hr-task-reset="${curTask.id}"`,
+        resetAttr: `data-hr-task-reset="${escapeHtmlStr(curTask.id)}"`,
         drawerHTML: hrDrawerHTML,
         isPassed: mockInterviewState.hrTaskRunStatus === 'pass' || isCurSolved,
-        runAttr: `data-hr-task-run="${curTask.id}"`,
+        runAttr: `data-hr-task-run="${escapeHtmlStr(curTask.id)}"`,
         runStatus: mockInterviewState.hrTaskRunStatus,
-        nextAttr: hasNextHrTask ? `data-hr-task-select="${nextTask.id}"` : '',
+        nextAttr: hasNextHrTask ? `data-hr-task-select="${escapeHtmlStr(nextTask.id)}"` : '',
         nextLabel: hasNextHrTask ? 'Следующая задача' : '',
       })}
     </div>`;

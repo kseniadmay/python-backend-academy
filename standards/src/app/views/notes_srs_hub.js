@@ -1,7 +1,6 @@
 import { NOTE_SRS_SCHEDULE } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { cardsHubState, state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { findLinkedSkillAndDeckForNote } from '../domain/note_resolvers.js';
 import { getNoteSpacedRepetitionStats, getNoteSrsInfo } from '../domain/note_srs.js';
 import { resolveSrsNoteSessionContext } from '../domain/note_srs_sync.js';
@@ -14,19 +13,22 @@ import { buildDockQuantaRowHTML, buildSrsHeaderBarHTML, buildSrsNoteChunkBeadsHT
 import { decorateCodeBlocksWithRunBtn, getStepChunks, normalizeHeadingForCompare } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
 
+/**
+ * @param {string} headerBarHTML
+ * @param {any} stats
+ */
 function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
   const nextSrsAfterNotes = getNextSrsStream('notes');
   const notesDonePrimaryHref = nextSrsAfterNotes ? nextSrsAfterNotes.href : '#/path';
   const notesDonePrimaryText = nextSrsAfterNotes ? nextSrsAfterNotes.nextLabel : 'К следующему уроку на Пути';
-  const _light = isLightThemeActive();
   return `
     <div class="container cards-hub-container u-note-shell">
       ${headerBarHTML}
       <div class="card srs-empty-glow-card srs-zen-rest-screen c-zen-rest-card">
         <div class="c-zen-spark">✨</div>
         <div class="c-zen-pill-tag">Точечный разбор ошибок</div>
-        <h2 class="s-nsh-20">Параграфов на разбор ошибок нет</h2>
-        <p class="s-nsh-19">
+        <h2 class="nsh-empty-title">Параграфов на разбор ошибок нет</h2>
+        <p class="nsh-empty-desc">
           Конспекты не повторяются целиком по таймеру – сюда автоматически попадают только конкретные параграфы по ошибкам в карточках или задачах.
         </p>
         <div class="u-flex u-gap-10 u-justify-center u-mb-24 u-wrap">
@@ -34,13 +36,17 @@ function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
           <span class="cocoon-pill">🔥 Стрик: <b>${state.streak || 1} дн</b></span>
         </div>
         <div class="u-row-center u-gap-12 u-wrap">
-          <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta s-nsh-18">${escapeHtmlStr(notesDonePrimaryText)}</a>
-          <a href="#/srs" class="btn btn-ghost srs-notes-btn s-nsh-17">К плану на день</a>
+          <a href="${notesDonePrimaryHref}" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta nsh-link-cap">${escapeHtmlStr(notesDonePrimaryText)}</a>
+          <a href="#/srs" class="btn btn-ghost srs-notes-btn nsh-link-primary">К плану на день</a>
         </div>
       </div>
     </div>`;
 }
 
+/**
+ * @param {any} curItem
+ * @param {any} opts
+ */
 function buildNotesSrsActionAreaHTML(curItem, opts) {
   const {
     isCompleted,
@@ -55,7 +61,7 @@ function buildNotesSrsActionAreaHTML(curItem, opts) {
   } = opts;
   if (isCompleted) {
     return `
-      <div class="finish-rating-panel s-nsh-16">
+      <div class="finish-rating-panel nsh-narrow-col">
         <div class="fc-rate-row note-rate-row rating-buttons-grid u-grid-3">
           <button type="button" class="btn-solid-again fc-rate-btn card-rating-btn card-rating-btn--again rate-btn rate-btn-again u-rate-btn-fail" data-srs-note-reset="${curItem.noteId}">
             <span class="srs-btn-title rate-label u-title-sm">Сложно</span>
@@ -96,6 +102,14 @@ function buildNotesSrsActionAreaHTML(curItem, opts) {
   `;
 }
 
+/**
+ * @param {any} curItem
+ * @param {any[]} steps
+ * @param {number[]} activeStepIndices
+ * @param {number} activePos
+ * @param {number} sIdx
+ * @param {boolean} isFocusedNoteMode
+ */
 function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activePos, sIdx, isFocusedNoteMode) {
   const displayIndices = activeStepIndices.length > 0 ? activeStepIndices : [0];
   const totalSrsSteps = Math.max(1, displayIndices.length);
@@ -132,7 +146,7 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
     );
   }
   return `
-    <div class="srs-deck-beads-bar srs-beads-pure-floating s-nsh-15">
+    <div class="srs-deck-beads-bar srs-beads-pure-floating nsh-center-stack">
       <div class="srs-beads-necklace fc-beads-necklace u-stage-dots">
         ${beadsHTML.join('')}
       </div>
@@ -140,6 +154,10 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
   `;
 }
 
+/**
+ * @param {any[]} steps
+ * @param {any} remCtx
+ */
 function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
   const inner = steps
     .map((st, i) => {
@@ -168,7 +186,7 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
         <div class="${isFocusStepInFull ? 'ide-note-focus-step ' : ''}c-note-step-block${i < steps.length - 1 ? ' c-note-step-block--sep' : ''}">
           ${
             sTitle
-              ? `<h4 class="s-nsh-14">${formatRichInlineText(
+              ? `<h4 class="nsh-sub-heading">${formatRichInlineText(
                   sTitle
                     .replace(/^[✦✧★\s]+/g, '')
                     .replace(/[✦✧★]/g, '')
@@ -176,13 +194,19 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
                 )}${isFocusStepInFull ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</h4>`
               : ''
           }
-          <div class="lesson-theory s-nsh-13">${sHtml}</div>
+          <div class="lesson-theory nsh-prose-text">${sHtml}</div>
         </div>`;
     })
     .join('');
-  return `<div class="note-review-body s-nsh-12">${inner}</div>`;
+  return `<div class="note-review-body nsh-prose-copy">${inner}</div>`;
 }
 
+/**
+ * @param {any} curItem
+ * @param {string} cleanTitle
+ * @param {any} remCtx
+ * @param {any} opts
+ */
 function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
   const { hasFocusTarget, isFocusedNoteMode, sIdx, steps, activeStepIndices, activePos, forcedId } = opts;
   const linkedSkill = findLinkedSkillAndDeckForNote(curItem.noteId).skill;
@@ -223,8 +247,8 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
             : 'целевой параграф';
   const focusMetaStripHTML = hasFocusTarget
     ? `
-      <div class="srs-note-focus-strip s-nsh-11" data-srs-focus-mode="${isFocusedNoteMode ? 'paragraph' : 'full'}">
-        <span class="ide-note-focus-badge s-nsh-10">
+      <div class="srs-note-focus-strip nsh-tools-row" data-srs-focus-mode="${isFocusedNoteMode ? 'paragraph' : 'full'}">
+        <span class="ide-note-focus-badge nsh-flush-left">
           ${
             isFocusedNoteMode
               ? `Параграф ${sIdx + 1} из ${steps.length}${activeStepIndices.length > 1 ? ` · ${activePos + 1} из ${activeStepIndices.length}` : ''} · ${focusReasonText}`
@@ -237,16 +261,16 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
       </div>`
     : '';
   return `
-    <div class="srs-note-top-row s-nsh-9">
-      <nav class="srs-note-breadcrumbs s-nsh-8" aria-label="Путь конспекта">
-        <a href="#/path" class="srs-breadcrumb-track s-nsh-7" title="К юнитам">${noteShieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
+    <div class="srs-note-top-row nsh-top-bar">
+      <nav class="srs-note-breadcrumbs nsh-crumb-bar" aria-label="Путь конспекта">
+        <a href="#/path" class="srs-breadcrumb-track nsh-crumb-pill" title="К юнитам">${noteShieldSvg}<span>${escapeHtmlStr(echelonLabel)}</span></a>
         <span class="srs-breadcrumb-sep u-crumb-sep">/</span>
         ${
           displayLessonTitle && displayLessonTitle !== cleanTitle
-            ? `<a href="#/path" class="srs-breadcrumb-topic s-nsh-6" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a><span class="srs-breadcrumb-sep u-crumb-sep">/</span>`
+            ? `<a href="#/path" class="srs-breadcrumb-topic nsh-crumb-ink" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a><span class="srs-breadcrumb-sep u-crumb-sep">/</span>`
             : ''
         }
-        <span class="srs-breadcrumb-skill s-nsh-5" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
+        <span class="srs-breadcrumb-skill nsh-crumb-emerald" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
       </nav>
       ${
         forcedId
@@ -257,10 +281,13 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
     ${focusMetaStripHTML}`;
 }
 
+/** @param {any} [noteSrsStats] */
 export function viewNotesSrsHub(noteSrsStats) {
   const stats = noteSrsStats || getNoteSpacedRepetitionStats();
   const srsGlobalStats = getSpacedRepetitionStats();
-  const dueQueue = (stats.dueNotes || []).filter((item) => item && isNoteAllowedInSrsQueue(item.noteId));
+  const dueQueue = (stats.dueNotes || []).filter(
+    (/** @type {any} */ item) => item && isNoteAllowedInSrsQueue(item.noteId)
+  );
   const forcedId =
     cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
   const activeQueue = forcedId
@@ -309,14 +336,16 @@ export function viewNotesSrsHub(noteSrsStats) {
   const curIntervalDays = curItem
     ? NOTE_SRS_SCHEDULE[Math.min(curItem.step || 0, NOTE_SRS_SCHEDULE.length - 1)] || 1
     : null;
-  const headerBarHTML = buildSrsHeaderBarHTML('notes', srsGlobalStats.dueTodayCardsCount || 0, stats.dueCount || 0, {
-    current: notePos,
-    total: qLen,
-    isForced: !!forcedId,
-    intervalDays: curIntervalDays,
-    isFullMode,
-    hasFocusTarget: sessionCtx.hasFocusTarget,
-  });
+  const headerBarHTML = String(
+    buildSrsHeaderBarHTML('notes', srsGlobalStats.dueTodayCardsCount || 0, stats.dueCount || 0, {
+      current: notePos,
+      total: qLen,
+      isForced: !!forcedId,
+      intervalDays: curIntervalDays,
+      isFullMode,
+      hasFocusTarget: sessionCtx.hasFocusTarget,
+    })
+  );
   if (qLen === 0 || notePos >= qLen) {
     return renderNotesSrsEmptyHTML(headerBarHTML, stats);
   }
@@ -364,7 +393,7 @@ export function viewNotesSrsHub(noteSrsStats) {
     totalChunks,
   });
   const titleRawText = (!isFullMode ? pureStepTitle || cleanTitle : cleanTitle).trim();
-  const titleFormattedHTML = `<span class="s-nsh-4">${formatRichInlineText(titleRawText)}</span>`;
+  const titleFormattedHTML = `<span class="nsh-title-strong">${formatRichInlineText(titleRawText)}</span>`;
   const topMetaHTML = buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, {
     hasFocusTarget,
     isFocusedNoteMode,
@@ -377,7 +406,7 @@ export function viewNotesSrsHub(noteSrsStats) {
   const bodyContentHTML = isFullMode
     ? buildNotesSrsFullModeBodyHTML(steps, remCtx)
     : `
-      <div class="scroll-feed feed-container s-nsh-3" id="srs-note-feed">
+      <div class="scroll-feed feed-container nsh-card-col" id="srs-note-feed">
         ${chunks
           .slice(0, curChunkIdx + 1)
           .map(
@@ -393,8 +422,8 @@ export function viewNotesSrsHub(noteSrsStats) {
     <main class="srs-card-stage u-stage-shell">
       <div class="srs-note-card">
         ${topMetaHTML}
-        <h2 class="srs-note-step-title s-nsh-2">${titleFormattedHTML}</h2>
-        <div class="note-canvas-body s-nsh-1" id="srs-note-text">${bodyContentHTML}</div>
+        <h2 class="srs-note-step-title nsh-block-gap">${titleFormattedHTML}</h2>
+        <div class="note-canvas-body nsh-prose-body" id="srs-note-text">${bodyContentHTML}</div>
       </div>
     </main>
     <footer class="srs-action-dock note-action-dock srs-action-dock-container srs-note-fixed-dock">

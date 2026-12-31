@@ -85,7 +85,7 @@ export function normalizeTrackId(trackId) {
   const key = String(trackId || '')
     .trim()
     .toLowerCase();
-  return TRACK_ALIASES[key] || null;
+  return /** @type {Record<string, string>} */ (TRACK_ALIASES)[key] || null;
 }
 
 /** @param {import('../types.d.ts').DeckObj | null | undefined} deck @returns {number} */
@@ -119,14 +119,16 @@ function ensureTrackLookupMaps() {
       Object.keys(entry.deckMeta || {}).forEach((f) => {
         _deckToTrackCache[f] = tid;
       });
-      (entry.units || []).forEach((u) => {
+      const rawUnits = /** @type {any} */ (entry.units);
+      (Array.isArray(rawUnits) ? rawUnits : []).forEach((/** @type {any} */ u) => {
         if (u?.id) _unitToTrackCache[u.id] = tid;
       });
     });
   }
-  Object.keys(TRACK_OBJECTS_BY_ID).forEach((tid) => {
+  const trackObjMap = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID);
+  Object.keys(trackObjMap).forEach((tid) => {
     if (tid === 'extra') return;
-    const obj = TRACK_OBJECTS_BY_ID[tid];
+    const obj = trackObjMap[tid];
     if (!obj) return;
     Object.keys(obj.notes || {}).forEach((k) => {
       if (!_noteToTrackCache[k]) _noteToTrackCache[k] = tid;
@@ -134,18 +136,20 @@ function ensureTrackLookupMaps() {
     Object.keys(obj.decks || {}).forEach((f) => {
       if (!_deckToTrackCache[f]) _deckToTrackCache[f] = tid;
     });
-    (obj.units || []).forEach((u) => {
+    (obj.units || []).forEach((/** @type {any} */ u) => {
       if (u?.id && !_unitToTrackCache[u.id]) _unitToTrackCache[u.id] = tid;
     });
   });
 }
 
+/** @param {string | null | undefined} noteId */
 export function resolveTrackIdForNote(noteId) {
   if (!noteId) return null;
   ensureTrackLookupMaps();
   return _noteToTrackCache[String(noteId)] || null;
 }
 
+/** @param {string | null | undefined} deckId */
 export function resolveTrackIdForDeck(deckId) {
   if (!deckId) return null;
   ensureTrackLookupMaps();
@@ -153,6 +157,7 @@ export function resolveTrackIdForDeck(deckId) {
   return _deckToTrackCache[baseId] || null;
 }
 
+/** @param {string | null | undefined} unitId */
 export function resolveTrackIdForUnit(unitId) {
   if (!unitId) return null;
   ensureTrackLookupMaps();
@@ -170,11 +175,18 @@ export function isTrackLoaded(trackId) {
   if (normId === 'extra') {
     return Boolean(runtimeCache.extraLessonsLoaded || Object.keys(EXTRA_LESSONS).length > 0);
   }
-  const obj = TRACK_OBJECTS_BY_ID[normId];
+  const obj = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID)[normId];
   if (!obj) return false;
   if (obj._loaded === true) return true;
   const noteValues = Object.values(obj.notes || {});
-  if (noteValues.length > 0 && noteValues.every((n) => n && !n._stub)) {
+  const deckValues = Object.values(obj.decks || {});
+  const notesReady = noteValues.length > 0 && noteValues.every((n) => n && !n._stub);
+  const decksReady = deckValues.length === 0 || deckValues.every((d) => d && !d._stub);
+  const hasTests =
+    !obj._unitTestCounts ||
+    Object.keys(obj._unitTestCounts).length === 0 ||
+    Object.keys(obj.unitTests || {}).length > 0;
+  if (notesReady && decksReady && hasTests) {
     obj._loaded = true;
     return true;
   }
@@ -192,9 +204,14 @@ function invalidateCachesAfterTrackLoad() {
   runtimeCache.unitSummaryMemo = null;
   runtimeCache.echProgMemo = null;
   runtimeCache.dashboardCapMemo = null;
+  runtimeCache.noteTierCache = null;
+  runtimeCache.deckTierCache = null;
+  runtimeCache.heroDataMemo = null;
+  runtimeCache.khanMasteryMemo = null;
   runtimeCache.stateRevision = (Number(runtimeCache.stateRevision) || 1) + 1;
 }
 
+/** @param {string | null | undefined} trackId @param {Record<string, any> | null | undefined} payload */
 export function applyLoadedTrackData(trackId, payload) {
   const normId = normalizeTrackId(trackId);
   if (!normId || !payload || typeof payload !== 'object') return false;
@@ -205,7 +222,7 @@ export function applyLoadedTrackData(trackId, payload) {
     invalidateCachesAfterTrackLoad();
     return true;
   }
-  const target = TRACK_OBJECTS_BY_ID[normId];
+  const target = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID)[normId];
   if (!target) return false;
   if (payload.notes && typeof payload.notes === 'object') {
     Object.assign(target.notes, payload.notes);
@@ -231,6 +248,7 @@ function getTracksBaseCandidates() {
     : ['data/content/tracks/', '../data/content/tracks/'];
 }
 
+/** @param {string[]} bases @param {string} fileName @param {string} querySuffix @param {number} idx @returns {Promise<any>} */
 function fetchTrackChunkFromBases(bases, fileName, querySuffix, idx) {
   const url = `${bases[idx]}${fileName}${querySuffix}`;
   return fetch(url, { cache: 'no-cache' })
@@ -261,9 +279,11 @@ export function ensureTrackLoaded(trackId) {
   const promise = fetchTrackChunkFromBases(bases, fileName, querySuffix, 0)
     .then((data) => applyLoadedTrackData(normId, data))
     .catch((err) => {
-      delete _inFlightTrackLoads[normId];
       logRuntimeWarning(`track_loader:${normId}`, err);
       return false;
+    })
+    .finally(() => {
+      delete _inFlightTrackLoads[normId];
     });
   _inFlightTrackLoads[normId] = promise;
   return promise;
@@ -271,6 +291,7 @@ export function ensureTrackLoaded(trackId) {
 
 /** @param {string[] | null | undefined} trackIds @returns {Promise<boolean>} */
 export function ensureTracksLoaded(trackIds) {
+  /** @type {string[]} */
   const unique = [];
   const seen = new Set();
   (trackIds || []).forEach((id) => {
@@ -290,10 +311,12 @@ export function ensureAllTracksLoaded() {
 
 export function resolveRequiredTracksForSrsState() {
   const needed = new Set(['python']);
+  /** @param {string | null | undefined} did */
   const addDeck = (did) => {
     const tid = resolveTrackIdForDeck(did);
     if (tid) needed.add(tid);
   };
+  /** @param {string | null | undefined} nid */
   const addNote = (nid) => {
     const tid = resolveTrackIdForNote(nid);
     if (tid) needed.add(tid);
@@ -313,6 +336,7 @@ export function resolveRequiredTracksForSrsState() {
   return Array.from(needed);
 }
 
+/** @param {string[]} out @param {Record<string, any> | null | undefined} sk */
 function appendSkillMaterialTracks(out, sk) {
   if (!sk) return;
   const fIds = sk.decks || sk.fIds || [];
@@ -327,6 +351,7 @@ function appendSkillMaterialTracks(out, sk) {
   }
 }
 
+/** @param {string[]} out @param {Record<string, any> | null | undefined} sk @param {string | null | undefined} rawParam */
 function appendUnitOrSkillDependencyTracks(out, sk, rawParam) {
   if (sk) appendSkillMaterialTracks(out, sk);
   const uid = sk?.unitId || (rawParam ? String(rawParam).trim() : '');
@@ -405,6 +430,7 @@ export function prefetchActiveTrackInBackground() {
 
 export function syncIdeTasksToSkills() {
   if (IDE_TASKS === undefined || !Array.isArray(IDE_TASKS) || IDE_TASKS.length === 0) return;
+  /** @type {Record<string, any>} */
   const skillById = {};
   const masteryObjects = [
     HR_MASTERY !== undefined ? HR_MASTERY : null,
@@ -429,8 +455,9 @@ export function syncIdeTasksToSkills() {
     }
   }
   if (PY_SKILLS_BY_ID) {
-    Object.keys(PY_SKILLS_BY_ID).forEach(function (k) {
-      if (!skillById[k]) skillById[k] = PY_SKILLS_BY_ID[k];
+    const pyMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
+    Object.keys(pyMap).forEach(function (k) {
+      if (!skillById[k]) skillById[k] = pyMap[k];
     });
   }
   for (let i = 0; i < IDE_TASKS.length; i++) {
@@ -439,12 +466,12 @@ export function syncIdeTasksToSkills() {
     const sk = skillById[t.skillId];
     if (!sk) continue;
     if (!Array.isArray(sk.taskIds)) sk.taskIds = [];
-    if (!sk.taskIds.some((id) => String(id) === String(t.id))) {
+    if (!sk.taskIds.some((/** @type {any} */ id) => String(id) === String(t.id))) {
       sk.taskIds.push(t.id);
     }
     if (TASK_TO_SKILLS_MAP) {
       if (!Array.isArray(TASK_TO_SKILLS_MAP[t.id])) TASK_TO_SKILLS_MAP[t.id] = [];
-      if (!TASK_TO_SKILLS_MAP[t.id].some((item) => item && item.id === sk.id)) {
+      if (!TASK_TO_SKILLS_MAP[t.id].some((/** @type {any} */ item) => item && item.id === sk.id)) {
         TASK_TO_SKILLS_MAP[t.id].push(sk);
       }
     }
@@ -490,9 +517,11 @@ export function ensureChunkLoaded(chunkId) {
       return ok;
     })
     .catch((err) => {
-      delete _inFlightChunkLoads[chunkId];
       logRuntimeWarning(`chunk_loader:${chunkId}`, err);
       return false;
+    })
+    .finally(() => {
+      delete _inFlightChunkLoads[chunkId];
     });
   _inFlightChunkLoads[chunkId] = promise;
   return promise;
@@ -500,6 +529,7 @@ export function ensureChunkLoaded(chunkId) {
 
 /** @param {string[] | null | undefined} chunkIds @returns {Promise<boolean>} */
 export function ensureChunksLoaded(chunkIds) {
+  /** @type {string[]} */
   const unique = [];
   const seen = new Set();
   (chunkIds || []).forEach((id) => {

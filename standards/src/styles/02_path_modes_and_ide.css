@@ -52,13 +52,14 @@
 
     box-shadow: inset 0 1px 1px 0 rgba(var(--rgb-white), 0.12), 0 8px 24px rgba(var(--rgb-black), 0.4);
 
-    backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
 
-    -webkit-backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(18px);
 
   }
 
-  html:not([data-theme="dark"]) .path-mode-switcher {
+  html:not([data-theme="dark"]) .path-mode-switcher,
+html[data-theme="light"] .path-mode-switcher {
 
     background: rgba(var(--rgb-white), 0.90);
 
@@ -92,7 +93,7 @@
 
     cursor: pointer;
 
-    transition: all 0.20s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.20s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.20s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.20s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.20s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.20s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.20s cubic-bezier(0.34, 1.56, 0.64, 1);
 
     display: inline-flex;
 
@@ -104,7 +105,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .path-mode-btn {
+  html:not([data-theme="dark"]) .path-mode-btn,
+html[data-theme="light"] .path-mode-btn {
 
     color: var(--pal-slate-500);
 
@@ -118,7 +120,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .path-mode-btn:hover:not(.active) {
+  html:not([data-theme="dark"]) .path-mode-btn:hover:not(.active),
+html[data-theme="light"] .path-mode-btn:hover:not(.active) {
 
     color: var(--pal-slate-900);
 
@@ -156,11 +159,11 @@
 
   /* ================= PRO MODE (#/path - 'pro') ================= */
 
-  
 
-  
 
-  
+
+
+
 
   .pro-floating-beacon {
 
@@ -252,9 +255,9 @@
 
   }
 
-  
 
-  
+
+
 
   .pro-hero-card-head {
 
@@ -276,7 +279,7 @@
 
   }
 
-  
+
 
   .pro-hero-title {
 
@@ -296,13 +299,14 @@
 
   }
 
-  html:not([data-theme="dark"]) .pro-hero-title {
+  html:not([data-theme="dark"]) .pro-hero-title,
+html[data-theme="light"] .pro-hero-title {
 
     color: var(--pal-slate-900);
 
   }
 
-  
+
 
   .pro-hero-cta {
 
@@ -336,7 +340,7 @@
 
     box-shadow: inset 0 1px 1px rgba(var(--rgb-white), 0.20), 0 4px 20px -2px rgba(var(--rgb-emerald-500), 0.35);
 
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   }
 
@@ -366,21 +370,21 @@
 
   @media (max-width: 640px) {
 
-    
+
 
     .pro-hero-card-head { flex-direction: column; align-items: stretch; gap: 12px; }
 
-    
+
 
     .pro-hero-cta { width: 100%; text-align: center; padding: 13px 22px; }
 
   }
 
-  
 
-  
 
-  
+
+
+
 
   .pro-chapter-box {
 
@@ -404,7 +408,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .pro-chapter-box {
+  html:not([data-theme="dark"]) .pro-chapter-box,
+html[data-theme="light"] .pro-chapter-box {
 
     background: rgba(var(--rgb-white), 0.50);
 
@@ -422,7 +427,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .pro-chapter-box--active {
+  html:not([data-theme="dark"]) .pro-chapter-box--active,
+html[data-theme="light"] .pro-chapter-box--active {
 
     border-color: rgba(var(--rgb-violet-600), 0.40);
 
@@ -436,20 +442,20 @@
 
   }
 
-  
 
-  
 
-  
 
-  
 
-  
 
-  
+
+
+
+
+
+
 
   /* Активная изучаемая глава: Dark Ruby Leather (платиновый текст на глубоком рубиновом вине, 0% розового) */
-  
+
 
   /* Интерактивный бейдж эшелона в крошках */
   .echelon-interactive-pill {
@@ -469,7 +475,7 @@
     cursor: pointer;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   }
   .echelon-interactive-pill:hover {
     background: linear-gradient(180deg, rgba(var(--rgb-rose-800), 0.55) 0%, rgba(var(--rgb-c-580a23), 0.70) 100%);
@@ -478,18 +484,18 @@
   }
 
   /* Завершённая на 100% глава: изумрудный триумф */
-  
+
 
   /* Будущая глава: спокойный титановый монохром */
-  
 
-  
 
-  
 
-  
 
-  
+
+
+
+
+
 
   .pro-lesson-list {
 
@@ -499,9 +505,10 @@
 
   }
 
-  
 
-  html:not([data-theme="dark"]) .pro-lesson-row {
+
+  html:not([data-theme="dark"]) .pro-lesson-row,
+html[data-theme="light"] .pro-lesson-row {
     border-bottom: none;
 
   }
@@ -512,11 +519,11 @@
 
   }
 
-  
 
-  
 
-  
+
+
+
 
   .pro-lesson-row--active {
     background: rgba(var(--rgb-emerald-500), 0.08);
@@ -526,7 +533,8 @@
     padding: 11px 12px;
   }
 
-  html:not([data-theme="dark"]) .pro-lesson-row--active {
+  html:not([data-theme="dark"]) .pro-lesson-row--active,
+html[data-theme="light"] .pro-lesson-row--active {
     background: rgba(var(--rgb-violet-600), 0.06);
     border: 1px solid rgba(var(--rgb-violet-600), 0.35);
     border-radius: 10px;
@@ -534,7 +542,7 @@
     padding: 11px 12px;
   }
 
-  
+
 
   .pro-lesson-status-icon {
 
@@ -632,7 +640,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .pro-icon-locked {
+  html:not([data-theme="dark"]) .pro-icon-locked,
+html[data-theme="light"] .pro-icon-locked {
 
     background: rgba(var(--rgb-black), 0.04);
 
@@ -668,19 +677,20 @@
 
   }
 
-  html:not([data-theme="dark"]) .pro-lesson-title {
+  html:not([data-theme="dark"]) .pro-lesson-title,
+html[data-theme="light"] .pro-lesson-title {
 
     color: var(--pal-slate-900);
 
   }
 
-  
 
-  
 
-  
 
-  
+
+
+
+
 
   .pro-lesson-tail {
 
@@ -694,7 +704,7 @@
 
   @media (max-width: 640px) {
 
-    
+
 
     .pro-lesson-status-icon {
 
@@ -726,11 +736,11 @@
 
   /* ================= SETTINGS MODAL ================= */
 
-  
+
 
   /* Day Cutoff Settings Styles */
   .cutoff-preset-chip {
-    transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .cutoff-preset-chip.active {
     background: rgba(var(--rgb-amber-500), 0.16);
@@ -739,7 +749,8 @@
     font-weight: 700;
     box-shadow: 0 0 0 1px var(--pal-amber-500), 0 2px 8px rgba(var(--rgb-amber-500), 0.25);
   }
-  html:not([data-theme="dark"]) .cutoff-preset-chip.active {
+  html:not([data-theme="dark"]) .cutoff-preset-chip.active,
+html[data-theme="light"] .cutoff-preset-chip.active {
     background: rgba(var(--rgb-amber-500), 0.14);
     border-color: var(--pal-amber-600);
     color: var(--pal-amber-700);
@@ -795,7 +806,7 @@
 
     cursor: pointer;
 
-    transition: all 0.18s ease;
+    transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 
     display: flex;
 
@@ -812,8 +823,8 @@
     }
 }
 
-
-  html:not([data-theme="dark"]) .settings-mode-card {
+  html:not([data-theme="dark"]) .settings-mode-card,
+html[data-theme="light"] .settings-mode-card {
 
     border: 1.5px solid rgba(var(--rgb-black), 0.08);
 
@@ -829,7 +840,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .settings-mode-card:hover {
+  html:not([data-theme="dark"]) .settings-mode-card:hover,
+html[data-theme="light"] .settings-mode-card:hover {
 
     background: rgba(var(--rgb-black), 0.04);
 
@@ -871,7 +883,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .settings-mode-name {
+  html:not([data-theme="dark"]) .settings-mode-name,
+html[data-theme="light"] .settings-mode-name {
 
     color: var(--pal-slate-900);
 
@@ -933,7 +946,7 @@
 
     cursor: pointer;
 
-    transition: all 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
   }
 
@@ -973,7 +986,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .theory-audio-bar {
+  html:not([data-theme="dark"]) .theory-audio-bar,
+html[data-theme="light"] .theory-audio-bar {
 
     background: rgba(var(--rgb-white), 0.94);
 
@@ -1035,13 +1049,17 @@
 
   /* V15/V20: светлые темы консолей вывода — пергаментная палитра вместо тёмного квадрата */
 
-  html:not([data-theme="dark"]) .snippet-out {
+  html:not([data-theme="dark"]) .snippet-out,
+/* V15/V20: светлые темы консолей вывода — пергаментная палитра вместо тёмного квадрата */
+
+  html[data-theme="light"] .snippet-out {
 
     background:var(--pal-x-f1f5f9);border-color:var(--pal-slate-300);color:var(--pal-slate-900);
 
   }
 
-  html:not([data-theme="dark"]) #code-output{
+  html:not([data-theme="dark"]) #code-output,
+html[data-theme="light"] #code-output{
 
     background:var(--pal-x-f1f5f9);border-color:var(--pal-slate-300);color:var(--pal-slate-900);
 
@@ -1065,7 +1083,7 @@
 
     .modal-backdrop{align-items:flex-start;padding:8px;}
 
-    
+
 
     .settings-mode-desc{display:none;}
 
@@ -1129,7 +1147,8 @@
 
   }
 
-  html:not([data-theme="dark"]) .lesson-theory strong > code:not(pre code) {
+  html:not([data-theme="dark"]) .lesson-theory strong > code:not(pre code),
+html[data-theme="light"] .lesson-theory strong > code:not(pre code) {
 
     background:rgba(var(--rgb-violet-700), 0.08);
 
@@ -1161,7 +1180,7 @@
 
     background:var(--surface);
 
-    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
 
     border:1px solid var(--line);border-radius:26px;
 
@@ -1232,7 +1251,7 @@
   }
 
   /* Target lesson shedding Fog of Mastery */
-  .hex-3d-node.gate-breakthrough-target {
+  .hex-tactile-node.gate-breakthrough-target {
     opacity: 1;
     filter: none;
     animation: gateTargetAwaken 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1240,21 +1259,15 @@
   @keyframes gateTargetAwaken {
     0% {
       transform: scale(0.95);
-      filter: blur(4px) drop-shadow(0 0 0 transparent);
+      opacity: 0.7;
     }
     40% {
       transform: scale(1.15);
-      filter: blur(0px) drop-shadow(0 0 35px rgba(var(--rgb-emerald-400), 0.95)) drop-shadow(0 0 20px rgba(var(--rgb-yellow-200), 0.9));
+      opacity: 1;
     }
     100% {
       transform: scale(1);
-      filter: drop-shadow(0 0 16px rgba(var(--rgb-emerald-500), 0.7));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hex-3d-node.gate-breakthrough-target {
-      animation: none !important;
+      opacity: 1;
     }
   }
 
@@ -1276,7 +1289,7 @@
 
   border-radius: 12px;
 
-  transition: all .2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color .2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color .2s cubic-bezier(0.34, 1.56, 0.64, 1), color .2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .2s cubic-bezier(0.34, 1.56, 0.64, 1);
 
 }
 
@@ -1346,7 +1359,7 @@
 
   text-decoration: none;
 
-  transition: all .2s ease;
+  transition: transform .2s ease, opacity .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
 
 }
 
@@ -1406,8 +1419,6 @@
 
 /* ===== Topbar Help Button Icon ===== */
 
-
-
 .topbar-help-btn:hover {
 
   border-color: var(--moss);
@@ -1434,7 +1445,7 @@
 
   @media (max-width: 640px) {
 
-    
+
 
     .dashboard-container .topbar-audio-btn .topbar-audio-text {
 
@@ -1442,7 +1453,7 @@
 
     }
 
-    
+
 
     .sprint-focus-topbar { padding: 6px 8px; gap: 6px; }
 
@@ -1517,7 +1528,6 @@
     }
 }
 
-
   .echelon-clean-wrap {
 
     flex: 1;
@@ -1556,7 +1566,6 @@
 
     }
 }
-
 
   .echelon-clean-meta {
 
@@ -1612,7 +1621,6 @@
 
     }
 }
-
 
   .echelon-bordeaux-title {
 
@@ -1728,7 +1736,7 @@
 
   /* ================= ЕДИНЫЙ ПЕДАГОГИЧЕСКИЙ ТРЕКЕР: CONTINUOUS ATOMIC DOTS ================= */
 
-  
+
 
   .topic-eyebrow-tags {
 
@@ -1762,7 +1770,7 @@
 
   @media (max-width: 640px) {
 
-    
+
 
     .dot-jewel {
 
@@ -1774,7 +1782,7 @@
 
   }
 
-  
+
 
   .dots-necklace::-webkit-scrollbar {
 
@@ -1782,7 +1790,7 @@
 
   }
 
-  
+
 
   #radar-dots-necklace .dot-jewel.active::before,
 .dots-necklace .dot-jewel.active::before {
@@ -1863,7 +1871,7 @@
 
   }
 
-  
+
 
   /* Точки трекера для Светлой темы (Пергамент) */
 
@@ -1875,7 +1883,7 @@
 
   }
 
-  
+
 
   @keyframes radar-core-breathe-emerald {
 
@@ -1951,9 +1959,9 @@
 
   /* ---------- RemNote Spaced Repetition (SRS) Badges & Interval Previews ---------- */
 
-  
 
-  
+
+
 
   .srs-status-due{
 
@@ -1989,7 +1997,7 @@
 
   }
 
-  
+
 
   .srs-btn-xp{
 
@@ -2011,7 +2019,7 @@
 
   /* ---------- Dashboard Flow State & Aesthetic Supremacy ---------- */
 
-  
+
 
   .cocoon-focus-card {
 
@@ -2019,7 +2027,7 @@
 
     border:1.5px solid rgba(var(--rgb-emerald-400), 0.38);border-radius:24px;padding:18px 20px;margin-bottom:11px;
 
-    box-shadow:var(--shadow-1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    box-shadow:var(--shadow-1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
 
     max-width:100%;box-sizing:border-box;
 
@@ -2053,7 +2061,6 @@
 @media (max-width: 640px) {
   .cocoon-focus-card {padding:13px 14px;border-radius:18px;margin-bottom:10px;}
 }
-
 
   .cocoon-focus-card:hover {
 
@@ -2133,7 +2140,7 @@
 
   }
 
-  
+
 
   .btn-dominant-cta:focus-visible {
 
@@ -2143,13 +2150,13 @@
 
   }
 
-  
 
-  
 
-  
 
-  
+
+
+
+
 
   @keyframes button-shimmer {
 
@@ -2257,13 +2264,13 @@
 
   }
 
-  
 
-  
 
-  
 
-  
+
+
+
+
 
   /* Jewel necklace specific overrides */
 
@@ -2301,7 +2308,7 @@
 
   }
 
-  
+
 
   .srs-locked-preview {
 
@@ -2347,11 +2354,11 @@
 
     }
 
-    
+
 
   }
 
-  
+
 
   .dash-accordion:hover {
 
@@ -2427,9 +2434,9 @@
 
   @media (max-width: 640px) {
 
-    
 
-    
+
+
 
     .dashboard-container .topbar-audio-btn svg {
 
@@ -2495,9 +2502,9 @@
 
     }
 
-    
 
-    
+
+
 
     .dashboard-container .topbar-help-btn .topbar-help-text {
 
@@ -2817,7 +2824,7 @@
 
   }
 
-  
+
 
   @media (max-width: 640px) {
 
@@ -2987,11 +2994,11 @@
 
   }
 
-  
+
 
   @media (max-width: 640px) {
 
-    
+
 
     .dash-accordion-summary {
 
@@ -3192,16 +3199,6 @@
     background: rgba(var(--rgb-white), 0.08);
 
     box-shadow: none;
-
-  }
-
-  /* Анимация кнопки Спринта на дашборде (идентично фирменной анимации btn-shimmer из блока чтения конспектов) */
-
-  @keyframes btn-shimmer {
-
-    0% { left: -60%; }
-
-    20%, 100% { left: 140%; }
 
   }
 

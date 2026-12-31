@@ -30,7 +30,9 @@ export function renderPathModeSwitcherHTML() {
   `;
 }
 
+/** @param {any[]} allUnits */
 export function getPathChaptersMeta(allUnits) {
+  /** @param {string} tk */
   const byTrack = (tk) => (allUnits || []).filter((u) => u && u.trackKey === tk);
   const res = [
     { num: 0, title: 'HR-скрининг', units: byTrack('hr') },
@@ -45,6 +47,7 @@ export function getPathChaptersMeta(allUnits) {
   return res;
 }
 
+/** @param {string} curEchelon */
 export function renderEchelonCardsModalHTML(curEchelon) {
   const curId = curEchelon === 'all' ? 'all' : resolveEchelonId(curEchelon);
 
@@ -118,7 +121,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 
   const allCard = html`
 
-    <div class="echelon-prog-card ${isAllActive ? 'is-active' : ''} s-pem-1" data-select-echelon="all" role="button" tabindex="0" aria-label="Сквозной курс, все ${allUnitsTotal} уроков.">
+    <div class="echelon-prog-card ${isAllActive ? 'is-active' : ''} ech-card-all-wrap" data-select-echelon="all" role="button" tabindex="0" aria-label="Сквозной курс, все ${allUnitsTotal} уроков.">
 
       <div class="echelon-prog-card-top">
 
@@ -157,6 +160,14 @@ export function renderEchelonCardsModalHTML(curEchelon) {
   return html`${cards}${allCard}`;
 }
 
+/**
+ * @param {any} _totalCompletedUnits
+ * @param {string} streakText
+ * @param {string} curTier
+ * @param {number} activeChapterNum
+ * @param {number} chapterCompleted
+ * @param {number} chapterTotal
+ */
 export function renderPathMobileStatsHTML(
   _totalCompletedUnits,
   streakText,

@@ -33,13 +33,13 @@ export function diagIntroHTML() {
       </div>
       <h1 class="u-mb-10">Калибровка приоритетов перед стартом</h1>
       <p>${CORE_QUESTIONS.length} вопросов по ключевым темам <b>⚡ Техскрининга</b> — Python Core, словари/хеширование, типизация/GIL, Git, базовый SQL/JOIN, HTTP/REST и Big-O. Это не экзамен, а умная калибровка твоего маршрута:</p>
-      <ul class="s-dgn-11">
+      <ul class="diag-bullet-list">
         <li>За каждый верный блок связанные навыки автоматически получают <b>50 MP (Знакомство)</b> — ты не тратишь время на очевидное;</li>
         <li>Вопросы с ошибками формируют <b>Очередь приоритета №1 («Пробелы скрининга»)</b> на Дашборде и в модулях;</li>
         <li>В конце по желанию можно открыть продвинутый блок (${ADVANCED_QUESTIONS.length} вопросов по ООП и алгоритмам).</li>
       </ul>
-      <div class="panel s-dgn-10">
-        <div class="s-dgn-9">4 волны готовности к рынку:</div>
+      <div class="panel diag-summary-card">
+        <div class="diag-box-title">4 волны готовности к рынку:</div>
         <p class="meta u-m0">Программа ведёт последовательно через 4 эшелона: <b>🌱 Старт</b> (первый сервис и отклики) → <b>⚡ Junior</b> (боевой стек и оффер) → <b>🚀 Junior+</b> (продакшен и глубина) → <b>🏛️ Middle и BigTech</b> (System Design, графы/DP и второй стек).</p>
       </div>
       <div class="u-flex u-gap-10 u-wrap u-mt-18">
@@ -67,6 +67,10 @@ export function viewDiagnostic() {
   return diagResultsHTML();
 }
 
+/**
+ * @param {any[]} pool
+ * @param {string} label
+ */
 export function diagQuestionHTML(pool, label) {
   if (!diagState) return diagIntroHTML();
   const ds = diagState;
@@ -77,7 +81,7 @@ export function diagQuestionHTML(pool, label) {
   const hasSelection = chosen !== undefined && chosen !== null;
   const isRevealed = !!ds.revealed;
   const isCorrect = chosen === q.correct;
-  const optsHTML = q.options.map(function (opt, i) {
+  const optsHTML = q.options.map(function (/** @type {string} */ opt, /** @type {number} */ i) {
     let cls = 'quiz-opt';
     if (isRevealed) {
       if (i === q.correct) cls += ' quiz-opt--correct';
@@ -88,13 +92,13 @@ export function diagQuestionHTML(pool, label) {
     return html`<button class="${cls}" data-diag-answer="${i}"${safeAttr('disabled', isRevealed)}><b>${String.fromCharCode(65 + i)}.</b> ${trustedCodeHtml(formatRichInlineText(opt))}</button>`;
   });
   const idkSelected = chosen === -1;
-  const idkBtnHTML = html`<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''} s-dgn-8" data-diag-answer="-1"${safeAttr('disabled', isRevealed)}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
+  const idkBtnHTML = html`<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''} diag-dashed-box" data-diag-answer="-1"${safeAttr('disabled', isRevealed)}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
   const prevBtnHTML =
     ds.idx > 0 ? html`<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : html`<span></span>`;
   const actionRowHTML = hasSelection
     ? html`<div class="u-mt-16 u-row-between u-gap-10 u-wrap">
         ${prevBtnHTML}
-        <div class="s-dgn-7">
+        <div class="diag-item-actions">
           ${!isRevealed ? html`<button class="btn btn-clay" data-diag-confirm>✓ Проверить ответ</button>` : ''}
           <button class="btn btn-primary" data-diag-next>${ds.idx + 1 < pool.length ? 'Следующий вопрос' : 'Завершить блок'} ${ICONS.arrowRight}</button>
         </div>
@@ -111,8 +115,8 @@ export function diagQuestionHTML(pool, label) {
         <span class="bs-badge">${isCorrect ? '✓ Верно' : 'Диагностика'}</span>
       </div>
       <div class="bs-explain-text">${trustedCodeHtml(formatRichInlineText(q.explain))}</div>
-      <div class="s-dgn-6">
-        ${ds.idx > 0 ? html`<button class="btn btn-ghost s-dgn-5" data-diag-prev>← Назад</button>` : ''}
+      <div class="diag-item-row">
+        ${ds.idx > 0 ? html`<button class="btn btn-ghost diag-muted-pad" data-diag-prev>← Назад</button>` : ''}
         <button class="${isCorrect ? 'btn-action-emerald' : 'btn-action-ruby'} btn-sprint-cta u-flex-1" data-diag-next>
           ${ds.idx + 1 < pool.length ? 'Следующий вопрос ➔' : 'Завершить блок ➔'}
         </button>
@@ -152,7 +156,7 @@ export function diagResultsHTML() {
     else if (c.perfect)
       action = html`<p class="meta u-moss-deep">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
     else if (c.score === 0)
-      action = html`<p class="meta s-dgn-4">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
+      action = html`<p class="meta diag-danger-text">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
     else if (c.optional)
       action = html`<p class="meta">Частичное знакомство (${pctCat}%) — тема включена в программу с разбором пробелов.</p>`;
     else
@@ -164,15 +168,15 @@ export function diagResultsHTML() {
     .map((sid) => {
       const sk = PY_SKILLS_BY_ID[sid];
       if (!sk) return '';
-      return html`<button class="btn btn-clay s-dgn-3" data-py-open-skill="${sid}">🚨 ${sid.replace('s-', '')} · ${sk.title}</button>`;
+      return html`<button class="btn btn-clay diag-mini-btn" data-py-open-skill="${sid}">🚨 ${sid.replace('s-', '')} · ${sk.title}</button>`;
     })
     .filter(Boolean);
   const calibratedNotice = html`
-    <div class="panel s-dgn-2">
+    <div class="panel diag-result-box">
       <div class="topic-badge">Калибровка Матрицы Мастерства выполнена</div>
       <h3 class="u-mb-6">Зачтено базовое знакомство (50 MP): ${cal.passedSkills.length} · Пробелов в Очереди №1: ${cal.gaps.length}</h3>
       <p class="meta u-mb-10">${cal.gaps.length > 0 ? 'Темы с ошибками или ответом «Не знаю» НЕ зачтены и поставлены в приоритет №1:' : 'Все проверенные навыки скрининга получили базовые 50 MP! Для полного мастерства (100 MP) нужно пройти практику кода и тесты.'}</p>
-      ${gapButtons.length > 0 ? html`<div class="s-dgn-1">${gapButtons}</div>` : ''}
+      ${gapButtons.length > 0 ? html`<div class="diag-chips-row">${gapButtons}</div>` : ''}
       <button class="btn-quick-start" data-quick-microstep="">⚡ Начать закрывать пробелы по шагам</button>
     </div>`;
   return html`

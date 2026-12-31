@@ -20,24 +20,36 @@ export function closeTechCheatModal() {
   }
 }
 
+/**
+ * @param {any} stepObj
+ * @param {((h: string) => string)=} decorateFn
+ */
 export function formatWholeStepHtml(stepObj, decorateFn) {
   if (!stepObj) return '';
-  const fn = decorateFn instanceof Function ? decorateFn : (h) => h;
+  const fn = decorateFn instanceof Function ? decorateFn : (/** @type {string} */ h) => h;
   const bodyHtml = fn(String(stepObj.html || '')).trim();
   const titleStr = String(stepObj.title || '').trim();
   if (titleStr && !/^<h[1-5]\b/i.test(bodyHtml)) {
-    return `<h3 class="ide-note-step-heading s-zmd-4">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
+    return `<h3 class="ide-note-step-heading zen-modal-heading">${escapeHtmlStr(titleStr)}</h3>\n${bodyHtml}`;
   }
   return bodyHtml;
 }
 
+/**
+ * @param {string} stageId
+ * @param {number} theoryIdx
+ * @param {number | string | null | undefined} taskId
+ */
 export function openTechCheatModal(stageId, theoryIdx, taskId) {
   const st = Array.isArray(TECH_INTERVIEW_STAGES) ? TECH_INTERVIEW_STAGES.find((s) => s && s.id === stageId) : null;
   if (!st || !Array.isArray(st.cheatsheet) || !st.cheatsheet[theoryIdx]) return;
 
   const tObj =
-    taskId && IDE_TASKS_BY_ID ? IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null : null;
+    taskId && IDE_TASKS_BY_ID
+      ? IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null
+      : null;
 
+  /** @param {any} cItem */
   const getSteps = (cItem) => {
     const resolvedSteps = resolveTechTheorySteps(cItem);
     if (Array.isArray(resolvedSteps) && resolvedSteps.length > 0) {
@@ -56,7 +68,7 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
     let bestAltIdx = chosenIdx;
     let bestAltSteps = steps;
     let bestAltPick = pick;
-    st.cheatsheet.forEach((candItem, idx) => {
+    st.cheatsheet.forEach((/** @type {any} */ candItem, /** @type {number} */ idx) => {
       {
         if (idx === theoryIdx || !candItem) return;
         const candSteps = getSteps(candItem);
@@ -113,10 +125,15 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
   });
 }
 
+/**
+ * @param {HTMLElement} backdrop
+ * @param {HTMLElement} panel
+ * @param {any} mem
+ */
 function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
-  const pinBtn = panel.querySelector('[data-ti-cheat-pin]');
-  const closeBtn = panel.querySelector('[data-ti-cheat-close]');
-  const header = panel.querySelector('.ti-cheat-float__header');
+  const pinBtn = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-ti-cheat-pin]'));
+  const closeBtn = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-ti-cheat-close]'));
+  const header = /** @type {HTMLElement} */ (panel.querySelector('.ti-cheat-float__header'));
 
   pinBtn.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -137,7 +154,7 @@ function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
     if (ev.target === backdrop && !mem.pinned) closeTechCheatModal();
   });
 
-  runtimeCache.tiCheatEscHandler = (ev) => {
+  runtimeCache.tiCheatEscHandler = (/** @type {KeyboardEvent} */ ev) => {
     if (ev.key === 'Escape' && !mem.pinned) closeTechCheatModal();
   };
   document.addEventListener('keydown', runtimeCache.tiCheatEscHandler);
@@ -148,7 +165,7 @@ function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
   let origLeft = 0;
   let origTop = 0;
   header.addEventListener('pointerdown', (ev) => {
-    if (ev.target.closest('button')) return;
+    if (/** @type {Element | null} */ (ev.target)?.closest('button')) return;
     dragging = true;
     const r = panel.getBoundingClientRect();
     startX = ev.clientX;
@@ -176,6 +193,7 @@ function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
   header.addEventListener('pointercancel', stopDrag);
 }
 
+/** @param {any} opts */
 export function openFloatingTheoryModal(opts) {
   const cfg = opts || {};
   closeTechCheatModal();
@@ -233,9 +251,9 @@ export function openFloatingTheoryModal(opts) {
       const exEl = panel.querySelector('[data-ti-cheat-view="excerpt"]');
       const fullEl = panel.querySelector('[data-ti-cheat-view="full"]');
       const pillEl = panel.querySelector('.ide-note-excerpt-pill');
-      if (exEl) exEl.style.display = expanded ? 'none' : '';
-      if (fullEl) fullEl.style.display = expanded ? '' : 'none';
-      if (pillEl) pillEl.style.display = expanded ? 'none' : '';
+      if (exEl) exEl.classList.toggle('u-hidden', expanded);
+      if (fullEl) fullEl.classList.toggle('u-hidden', !expanded);
+      if (pillEl) pillEl.classList.toggle('u-hidden', expanded);
       renderHtml(
         toggleFullBtn,
         expanded ? html`<span>${collapseLabel}</span><span>▴</span>` : html`<span>${expandLabel}</span><span>▾</span>`
@@ -268,6 +286,11 @@ export function openFloatingTheoryModal(opts) {
   bindFloatingModalControlsAndDrag(backdrop, panel, mem);
 }
 
+/**
+ * @param {any[]} validNoteRefs
+ * @param {string} noteId
+ * @param {number | string | null | undefined} taskId
+ */
 function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
   const modalPanel = document.querySelector('#ti-cheat-backdrop .ti-cheat-float');
   if (!modalPanel) return;
@@ -276,7 +299,7 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
   const primaryWrapEls = modalPanel.querySelectorAll(
     '.ide-note-excerpt-pill:not(.ide-note-ref-panel .ide-note-excerpt-pill), [data-ti-cheat-view="excerpt"], [data-ti-cheat-view="full"], [data-ti-cheat-toggle-full]'
   );
-  const boostBtn = modalPanel.querySelector('[data-boost-note-cards]');
+  const boostBtn = /** @type {HTMLButtonElement | null} */ (modalPanel.querySelector('[data-boost-note-cards]'));
   tabButtons.forEach((btn) => {
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -286,22 +309,20 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
       });
       if (key === 'primary') {
         refPanels.forEach((p) => {
-          p.style.display = 'none';
+          p.classList.add('u-hidden');
         });
         const toggleBtnEl = modalPanel.querySelector('[data-ti-cheat-toggle-full]');
         const isFullExpanded = Boolean(toggleBtnEl && toggleBtnEl.getAttribute('data-expanded') === '1');
         primaryWrapEls.forEach((el) => {
-          {
-            const view = el.getAttribute('data-ti-cheat-view');
-            if (view === 'full') el.style.display = isFullExpanded ? '' : 'none';
-            else if (view === 'excerpt' || el.classList.contains('ide-note-excerpt-pill'))
-              el.style.display = isFullExpanded ? 'none' : '';
-            else el.style.display = '';
-          }
+          const view = el.getAttribute('data-ti-cheat-view');
+          if (view === 'full') el.classList.toggle('u-hidden', !isFullExpanded);
+          else if (view === 'excerpt' || el.classList.contains('ide-note-excerpt-pill'))
+            el.classList.toggle('u-hidden', isFullExpanded);
+          else el.classList.remove('u-hidden');
         });
         if (boostBtn) {
           boostBtn.setAttribute('data-boost-note-cards', noteId);
-          boostBtn.setAttribute('data-boost-task-id', taskId || '');
+          boostBtn.setAttribute('data-boost-task-id', String(taskId || ''));
           boostBtn.removeAttribute('data-boost-note-step');
           boostBtn.disabled = false;
           boostBtn.textContent = '🃏 Поднять 3 карточки в SRS';
@@ -310,10 +331,10 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
       }
       const idx = Number(key);
       primaryWrapEls.forEach((el) => {
-        el.style.display = 'none';
+        el.classList.add('u-hidden');
       });
       refPanels.forEach((p) => {
-        p.style.display = Number(p.getAttribute('data-note-ref-panel')) === idx ? '' : 'none';
+        p.classList.toggle('u-hidden', Number(p.getAttribute('data-note-ref-panel')) !== idx);
       });
       const ref = validNoteRefs[idx];
       if (ref) {
@@ -333,6 +354,10 @@ function bindIdeNoteRefTabs(validNoteRefs, noteId, taskId) {
   });
 }
 
+/**
+ * @param {string} noteId
+ * @param {number | string | null | undefined} taskId
+ */
 export function openIdeNoteModal(noteId, taskId) {
   const noteObj = ALL_NOTES_COMBINED[noteId] || null;
   if (!noteObj) return;
@@ -356,7 +381,8 @@ export function openIdeNoteModal(noteId, taskId) {
   /** @type {import('../types.d.ts').IdeTaskObj | null} */
   let tObj = null;
   if (taskId) {
-    tObj = IDE_TASKS_BY_ID[Number(taskId)] || IDE_TASKS_BY_ID[String(taskId)] || null;
+    tObj =
+      IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null;
     if (!tObj && Array.isArray(HR_PRACTICE_TASKS))
       tObj = HR_PRACTICE_TASKS.find((t) => String(t.id) === String(taskId)) || null;
     if (!tObj && MODULE_BOSS_TASKS)
@@ -373,16 +399,16 @@ export function openIdeNoteModal(noteId, taskId) {
     ? formatWholeStepHtml(allSteps[focusStepIdx], decorateCodeBlocksWithRunBtn)
     : '';
   const stepsHTML = allSteps
-    .map((st, idx) => {
+    .map((/** @type {any} */ st, /** @type {number} */ idx) => {
       const isFocus = idx === focusStepIdx;
       return `<div ${isFocus ? 'id="ide-note-modal-focus-step" ' : ''}class="${isFocus ? 'ide-note-focus-step ' : ''}c-ide-step-row${idx > 0 ? ' c-ide-step-row--sep' : ''}"><div class="u-fs-78 u-muted u-mb-4 u-fw-700">Шаг ${idx + 1} из ${allSteps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div><div class="lesson-theory">${formatWholeStepHtml(st, decorateCodeBlocksWithRunBtn)}</div></div>`;
     })
     .join('');
 
   const srsBoostBannerHTML = `
-    <div class="s-zmd-3">
-      <span class="s-zmd-2">Закрепить теорию перед попыткой?</span>
-      <button type="button" class="btn btn-ghost s-zmd-1" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${taskId || ''}">🃏 Поднять 3 карточки в SRS</button>
+    <div class="zen-modal-toolbar">
+      <span class="zen-modal-hint">Закрепить теорию перед попыткой?</span>
+      <button type="button" class="btn btn-ghost zen-modal-mini-btn" data-boost-note-cards="${escapeHtmlStr(noteId)}" data-boost-task-id="${escapeHtmlStr(String(taskId || ''))}">🃏 Поднять 3 карточки в SRS</button>
     </div>`;
 
   const validNoteRefs =
@@ -393,13 +419,13 @@ export function openIdeNoteModal(noteId, taskId) {
             r.noteId &&
             ALL_NOTES_COMBINED[r.noteId] &&
             Array.isArray(ALL_NOTES_COMBINED[r.noteId].steps) &&
-            ALL_NOTES_COMBINED[r.noteId].steps[r.stepIndex]
+            /** @type {any[]} */ (ALL_NOTES_COMBINED[r.noteId].steps)[r.stepIndex]
         )
       : [];
   let refTabsHtml = '';
   if (validNoteRefs.length > 0) {
     const tabBtns = [
-      `<button type="button" class="ide-note-ref-tab is-active" data-note-ref-tab="primary">1. Основной (${escapeHtmlStr(noteId)})</button>`,
+      `<button type="button" class="ide-note-ref-tab is-active" data-note-ref-tab="primary">1. Основной конспект</button>`,
     ];
     validNoteRefs.forEach((r, idx) => {
       tabBtns.push(
@@ -409,7 +435,7 @@ export function openIdeNoteModal(noteId, taskId) {
     const refPanels = validNoteRefs
       .map((r, idx) => {
         const rn = ALL_NOTES_COMBINED[r.noteId];
-        return `<div class="ide-note-ref-panel u-hidden" data-note-ref-panel="${idx}"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(rn.steps[r.stepIndex], decorateCodeBlocksWithRunBtn)}</div></div>`;
+        return `<div class="ide-note-ref-panel u-hidden" data-note-ref-panel="${idx}"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(/** @type {any[]} */ (rn.steps)[r.stepIndex], decorateCodeBlocksWithRunBtn)}</div></div>`;
       })
       .join('');
     refTabsHtml = `<div class="ide-note-ref-tabs" role="tablist">${tabBtns.join('')}</div>${refPanels}`;
@@ -437,6 +463,11 @@ export function closeIdeNoteModal() {
   if (m) m.remove();
 }
 
+/**
+ * @param {any[]} queue
+ * @param {number} idx
+ * @param {string=} domain
+ */
 export function _loadPracticeReviewTaskAt(queue, idx, domain) {
   const list = Array.isArray(queue) ? queue : [];
   const t = list[idx];

@@ -10,6 +10,11 @@ import type {
 } from './types.d.ts';
 
 declare global {
+  var __ACADEMY_APP_BOOTED__: boolean | undefined;
+  var __TRACKS_CATALOG__: TrackCatalog | undefined;
+  var __TRACKS_MANIFEST__: TrackManifest | undefined;
+  var __TRACKS_MODE__: 'thin' | 'standalone' | undefined;
+
   interface Window {
     __TRACKS_DATA__?: Record<string, TrackData | Record<string, LessonObj>>;
     __TRACKS_MODE__?: 'thin' | 'standalone';

@@ -32,6 +32,7 @@ export function diagCategories() {
   ];
   return defs
     .map(function (c) {
+      /** @type {number[]} */
       const idxs = [];
       c.list.forEach(function (q, i) {
         if (q.cat === c.id) idxs.push(i);
@@ -71,11 +72,11 @@ export function applyDiagnosticCalibration() {
         total++;
         if (ans === q.correct) {
           score++;
-          (q.skillIds || []).forEach((sid) => {
+          (q.skillIds || []).forEach((/** @type {string} */ sid) => {
             passedSkills.add(sid);
           });
         } else {
-          (q.skillIds || []).forEach((sid) => {
+          (q.skillIds || []).forEach((/** @type {string} */ sid) => {
             missedSkills.add(sid);
           });
         }
@@ -88,11 +89,11 @@ export function applyDiagnosticCalibration() {
         total++;
         if (ans === q.correct) {
           score++;
-          (q.skillIds || []).forEach((sid) => {
+          (q.skillIds || []).forEach((/** @type {string} */ sid) => {
             passedSkills.add(sid);
           });
         } else {
-          (q.skillIds || []).forEach((sid) => {
+          (q.skillIds || []).forEach((/** @type {string} */ sid) => {
             missedSkills.add(sid);
           });
         }
@@ -111,15 +112,21 @@ export function applyDiagnosticCalibration() {
       setSkillMP(sid, 50);
     }
   });
+  /** @type {string[]} */
   const nextGaps = [];
   missedSkills.forEach((sid) => {
-    if (PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
+    if (/** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
       nextGaps.push(sid);
     }
   });
   // Keep previous unresolved gaps unless they were just passed in this calibration
   (state.diagnosticGaps || []).forEach((sid) => {
-    if (!passedSkills.has(sid) && PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
+    if (
+      !passedSkills.has(sid) &&
+      /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] &&
+      getSkillMP(sid) < 100 &&
+      !nextGaps.includes(sid)
+    ) {
       nextGaps.push(sid);
     }
   });
@@ -162,6 +169,7 @@ export function startDiag() {
   saveDiagDraftState();
 }
 
+/** @param {number} i */
 export function selectDiagAnswer(i) {
   if (!diagState || diagState.revealed) return;
   const arr = diagState.stage === 'advanced' ? diagState.advAnswers : diagState.coreAnswers;
@@ -215,6 +223,8 @@ export function restartDiag() {
 
 export function nextDiagQuestion() {
   if (!diagState) return;
+  if (diagState.stage === 'core' && CORE_QUESTIONS.length === 0) return;
+  if (diagState.stage === 'advanced' && ADVANCED_QUESTIONS.length === 0) return;
   diagState.idx++;
   diagState.revealed = false;
   if (diagState.stage === 'core' && diagState.idx >= CORE_QUESTIONS.length) {
@@ -231,7 +241,7 @@ export function nextDiagQuestion() {
 }
 
 export function skipAdvancedDiag() {
-  if (!diagState) return;
+  if (!diagState || CORE_QUESTIONS.length === 0) return;
   applyDiagnosticCalibration();
   diagState.stage = 'results';
   toggleMastered('diag', true);
