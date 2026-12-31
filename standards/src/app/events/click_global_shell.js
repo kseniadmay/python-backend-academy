@@ -4,12 +4,14 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
+import { getDayCutoffHour, setDayCutoffHour } from '../core/time_and_streak.js';
 import { handleAuthToggleAction } from '../domain/auth_profile.js';
 import { collectDueCardsQueue, saveCardsHubPosState } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
-import { activateModalFocusTrap } from '../ui/modal_focus.js';
+import { showTactileToast } from '../ui/effects.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
-import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
+import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
 /** @param {string | null} nextMode */
@@ -112,6 +114,54 @@ export function handleGlobalNavLinkClick(e) {
 
 /** @param {any} e */
 export function handleGlobalSettingsAndAuthClick(e) {
+  if (e.target.closest('[data-open-settings-modal]')) {
+    try {
+      closeMobileDrawer(true);
+    } catch (_e) {
+      logRuntimeWarning('events/click_global_shell', _e);
+    }
+    openSettingsModal();
+    return true;
+  }
+  if (e.target.closest('[data-close-settings-modal]') || e.target.id === 'settings-modal') {
+    closeSettingsModal();
+    return true;
+  }
+  if (e.target.closest('[data-open-settings-from-streak]')) {
+    const sm = document.getElementById('streak-modal');
+    if (sm) {
+      releaseModalFocusTrap(sm);
+      sm.remove();
+    }
+    openSettingsModal();
+    return true;
+  }
+  const setCutoffBtn = e.target.closest('[data-set-cutoff]');
+  if (setCutoffBtn) {
+    const h = parseInt(setCutoffBtn.getAttribute('data-set-cutoff'), 10);
+    if (!Number.isNaN(h)) {
+      setDayCutoffHour(h);
+      updateCutoffInSettingsModal(h, true);
+      if (showTactileToast) {
+        showTactileToast('✓ Окончание суток: ' + String(h).padStart(2, '0') + ':00');
+      }
+      playSound('click');
+    }
+    return true;
+  }
+  const adjCutoffBtn = e.target.closest('[data-action="adjust-cutoff"]');
+  if (adjCutoffBtn) {
+    const delta = parseInt(adjCutoffBtn.getAttribute('data-delta'), 10) || 0;
+    const cur = getDayCutoffHour();
+    const next = (cur + delta + 24) % 24;
+    setDayCutoffHour(next);
+    updateCutoffInSettingsModal(next, true);
+    if (showTactileToast) {
+      showTactileToast('✓ Окончание суток: ' + String(next).padStart(2, '0') + ':00');
+    }
+    playSound('click');
+    return true;
+  }
   if (e.target.closest('#settings-theme-toggle')) {
     toggleTheme();
     openSettingsModal();

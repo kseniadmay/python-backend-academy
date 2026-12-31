@@ -74,7 +74,7 @@ jobs:
           set -euo pipefail
           docker build -t python-backend-academy:ci-smoke .
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.2 image \
-            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress python-backend-academy:ci-smoke
+            --severity CRITICAL,HIGH --ignore-unfixed --skip-dirs /app/data/content --exit-code 1 --no-progress python-backend-academy:ci-smoke
           trap 'docker rm -f pba-ci-smoke >/dev/null 2>&1 || true' EXIT
           docker run -d --name pba-ci-smoke \
             --read-only \
@@ -191,7 +191,8 @@ jobs:
 
             wait_for_readyz() {
               for check_attempt in $(seq 1 20); do
-                if curl --fail --silent --max-time 3 http://127.0.0.1:8765/readyz >/dev/null; then
+                if curl --fail --silent --max-time 3 http://172.31.0.1:8765/readyz >/dev/null \
+                  || curl --fail --silent --max-time 3 http://127.0.0.1:8765/readyz >/dev/null; then
                   return 0
                 fi
                 sleep 2

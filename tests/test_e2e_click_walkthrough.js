@@ -446,9 +446,12 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   await page.evaluate(() => { location.hash = '#/sandbox'; });
   await page.waitForTimeout(300);
   await auditScreen(page, `${profile}:sandbox`, stats);
-  await page.evaluate(() => { if (typeof openQuickSearchModal === 'function') openQuickSearchModal(); });
-  await page.waitForTimeout(250);
+  await page.evaluate(async () => {
+    const fn = window.__ACADEMY_API__?.openQuickSearchModal || globalThis.openQuickSearchModal;
+    if (typeof fn === 'function') await fn();
+  });
   const qsInput = page.locator('#sidebar-search-input').first();
+  await qsInput.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   assert(await qsInput.isVisible(), `[${profile}] Модалка быстрого поиска (#sidebar-search-input) не открылась`);
   await qsInput.fill('FastAPI');
   await page.waitForTimeout(220);
@@ -459,8 +462,11 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   logStep(tag, 13, totalSteps, 'Справочник (#/docs), Песочница (#/sandbox) и Быстрый поиск (Ctrl+K)');
 
   // [14] Настройки + переключение тем («Утренний Шёлк» ↔ «Вечерний Обсидиан»)
-  await page.evaluate(() => { if (typeof openSettingsModal === 'function') openSettingsModal(); });
-  await page.waitForTimeout(280);
+  await page.evaluate(async () => {
+    const fn = window.__ACADEMY_API__?.openSettingsModal || globalThis.openSettingsModal;
+    if (typeof fn === 'function') await fn();
+  });
+  await page.locator('#settings-modal').waitFor({ state: 'visible', timeout: 5000 });
   const settingsText = await page.locator('#settings-modal').innerText();
   assert(!settingsText.includes('Порядок воронки') && !settingsText.includes('BigTech (алгоритмы'), `[${profile}] В настройках осталась старая воронка`);
   await safeClick(page.locator('[data-close-settings-modal]').first());
@@ -511,15 +517,19 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   // [16] (--full) Полный построчный обход всех 49 юнитов, 134 навыков и 49 рубежных тестов
   if (FULL_MODE) {
     console.log(`  ↳ [${tag}] Построчный обход всех 4 эшелонов (49 юнитов, 134 навыка, 49 тестов)...`);
-    const catalog = await page.evaluate(() => {
-      return getOrderedEchelons().map((em) => {
-        const units = getEchelonUnits(em.id);
+    const catalog = await page.evaluate(async () => {
+      const api = window.__ACADEMY_API__ || globalThis;
+      if (typeof api.ensureAllTracksLoaded === 'function') {
+        await api.ensureAllTracksLoaded();
+      }
+      return api.getOrderedEchelons().map((em) => {
+        const units = api.getEchelonUnits(em.id);
         return {
           id: em.id,
           tier: em.tier,
           title: em.title,
           units: units.map((u) => {
-            const tr = getTrackForUnit(u.id);
+            const tr = api.getTrackForUnit(u.id);
             const pfx = tr ? tr.routePrefix : '/python';
             return {
               id: u.id,

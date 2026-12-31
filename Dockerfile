@@ -42,7 +42,16 @@ COPY data/content/tasks/*.json ./data/content/tasks/
 RUN sed -i 's/\r$//' /app/deploy/docker-entrypoint.sh \
     && chmod +x /app/deploy/docker-entrypoint.sh \
     && mkdir -p /app/data/db /app/data/private \
-    && chown -R appuser:appuser /app/data/db
+    && chown -R appuser:appuser /app/data/db \
+    && rm -rf /usr/local/lib/python3.12/ensurepip \
+              /usr/local/lib/python3.12/site-packages/pip* \
+              /usr/local/lib/python3.12/site-packages/setuptools* \
+              /usr/local/lib/python3.12/site-packages/wheel* \
+              /usr/local/bin/pip* \
+              /opt/venv/lib/python3.12/site-packages/pip* \
+              /opt/venv/lib/python3.12/site-packages/setuptools* \
+              /opt/venv/lib/python3.12/site-packages/wheel* \
+              /opt/venv/bin/pip*
 
 USER appuser
 

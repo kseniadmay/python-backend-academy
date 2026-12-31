@@ -3,7 +3,6 @@ import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, pySkillViewState, state } from '../core/store.js';
-import { getDayCutoffHour, setDayCutoffHour } from '../core/time_and_streak.js';
 import { saveReadingPosition } from '../domain/lesson_engine.js';
 import { _resolveCardObjectByKey, selectBestNoteStepForCard } from '../domain/note_resolvers.js';
 import { applyNoteReview, computeNoteThermodynamicDelta } from '../domain/note_srs.js';
@@ -13,10 +12,7 @@ import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
 import { awardXp, triggerSrsDegreeToast } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
-import { showTactileToast, triggerSparksBurst } from '../ui/effects.js';
-import { releaseModalFocusTrap } from '../ui/modal_focus.js';
-import { closeMobileDrawer } from '../ui/navigation_chrome.js';
-import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/lazy_modals.js';
+import { triggerSparksBurst } from '../ui/effects.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 /** @param {any} e */
@@ -567,57 +563,5 @@ export function handleHubRescueAndOpenDeckClick(e) {
     }
   }
 
-  if (e.target.closest('[data-open-settings-modal]')) {
-    try {
-      closeMobileDrawer(true);
-    } catch (_e) {
-      logRuntimeWarning('events/click_main', _e);
-    }
-    openSettingsModal();
-    return true;
-  }
-
-  if (e.target.closest('[data-close-settings-modal]') || e.target.id === 'settings-modal') {
-    closeSettingsModal();
-    return true;
-  }
-
-  if (e.target.closest('[data-open-settings-from-streak]')) {
-    const sm = document.getElementById('streak-modal');
-    if (sm) {
-      releaseModalFocusTrap(sm);
-      sm.remove();
-    }
-    openSettingsModal();
-    return true;
-  }
-
-  const setCutoffBtn = e.target.closest('[data-set-cutoff]');
-  if (setCutoffBtn) {
-    const h = parseInt(setCutoffBtn.getAttribute('data-set-cutoff'), 10);
-    if (!Number.isNaN(h)) {
-      setDayCutoffHour(h);
-      updateCutoffInSettingsModal(h, true);
-      if (showTactileToast) {
-        showTactileToast('✓ Окончание суток: ' + String(h).padStart(2, '0') + ':00');
-      }
-      playSound('click');
-    }
-    return true;
-  }
-
-  const adjCutoffBtn = e.target.closest('[data-action="adjust-cutoff"]');
-  if (adjCutoffBtn) {
-    const delta = parseInt(adjCutoffBtn.getAttribute('data-delta'), 10) || 0;
-    const cur = getDayCutoffHour();
-    const next = (cur + delta + 24) % 24;
-    setDayCutoffHour(next);
-    updateCutoffInSettingsModal(next, true);
-    if (showTactileToast) {
-      showTactileToast('✓ Окончание суток: ' + String(next).padStart(2, '0') + ':00');
-    }
-    playSound('click');
-    return true;
-  }
   return false;
 }
