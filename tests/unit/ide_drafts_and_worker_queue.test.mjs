@@ -12,13 +12,13 @@ const { runtimeCache } = await import('../../standards/src/app/core/runtime_cach
 const { runPythonInWorkerWatchdog } = await import('../../standards/src/app/core/py_worker.js');
 const { getDeckMaxReviewedAt } = await import('../../standards/src/app/domain/srs_filters.js');
 
-describe('Волна 3–4: LRU черновиков и O(1)-индекс cardSrs', () => {
+describe('LRU черновиков IDE, индекс cardSrs и очередь Web Worker', () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
     runtimeCache.stateRevision = (runtimeCache.stateRevision || 1) + 1;
   });
 
-  it('P1-17: pickOldestIdeDraftKeys выбирает самые старые черновики (LRU) и удаляет их мета-ключи', () => {
+  it('pickOldestIdeDraftKeys выбирает самые старые черновики (LRU) и удаляет их мета-ключи', () => {
     const base = Date.now();
     globalThis.localStorage.setItem(
       IDE_DRAFTS_META_KEY,
@@ -41,7 +41,7 @@ describe('Волна 3–4: LRU черновиков и O(1)-индекс cardSr
     assert.ok(typeof metaTouched['99'] === 'number' && metaTouched['99'] >= base);
   });
 
-  it('Волна 4: getDeckMaxReviewedAt возвращает максимум по deckId и сбрасывается при смене stateRevision', () => {
+  it('getDeckMaxReviewedAt возвращает максимум по deckId и сбрасывается при смене stateRevision', () => {
     const srsMap = {
       'Ф-001:0': { reviewedAt: 1000 },
       'Ф-001:1': { reviewedAt: 5000 },
@@ -61,7 +61,7 @@ describe('Волна 3–4: LRU черновиков и O(1)-индекс cardSr
     assert.equal(getDeckMaxReviewedAt('Ф-001', srsMap), 7000);
   });
 
-  it('P1-13: runPythonInWorkerWatchdog сериализует параллельные вызовы через FIFO-очередь на одном воркере', async () => {
+  it('runPythonInWorkerWatchdog сериализует параллельные вызовы через FIFO-очередь на одном воркере', async () => {
     const origWorker = globalThis.Worker;
     const origBlob = globalThis.Blob;
     const origUrl = globalThis.URL;

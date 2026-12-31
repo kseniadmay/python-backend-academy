@@ -18,7 +18,7 @@ const { isNoteAllowedInSrsQueue } = await import('../../standards/src/app/domain
 const { sanitizeTechInterviewState } = await import('../../standards/src/app/domain/tech_interview_srs.js');
 const { TECH_INTERVIEW_STAGES } = await import('../../standards/src/data/chunks_bridge.js');
 
-describe('Волна 1: регрессионные unit-тесты P0-02..P0-06', () => {
+describe('Регрессионные тесты SRS, конспектов и фильтров интервью', () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
     state.cardSrs = {};
@@ -38,8 +38,8 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     clearPendingSaveTimer(runtimeCache);
   });
 
-  it('P0-02: getSkillFreshnessStatus читает ns.dueDate и errorTriggered', () => {
-    const skillId = 'wave1-test-skill';
+  it('getSkillFreshnessStatus читает ns.dueDate и errorTriggered', () => {
+    const skillId = 'test-freshness-skill';
     PY_SKILLS_BY_ID[skillId] = { id: skillId, title: 'Тест', notes: ['К-991'], fIds: [], taskIds: [] };
     state.noteSrs['К-991'] = { dueDate: '2020-01-01', errorTriggered: true, step: 0, interval: 1 };
     const status = getSkillFreshnessStatus(skillId);
@@ -47,9 +47,9 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     delete PY_SKILLS_BY_ID[skillId];
   });
 
-  it('P0-03: getThermodynamicCooldownData учитывает totalRead из getNoteSpacedRepetitionStats', () => {
+  it('getThermodynamicCooldownData учитывает totalRead из getNoteSpacedRepetitionStats', () => {
     for (let i = 0; i < 10; i++) {
-      const kid = `К-W1-${i}`;
+      const kid = `К-TEST-${i}`;
       ALL_NOTES_COMBINED[kid] = { id: kid, title: `Конспект ${i}`, steps: [{ title: '1', html: '<p>x</p>' }] };
       state.readNotes.push(kid);
       state.noteSrs[kid] = {
@@ -66,10 +66,10 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     runtimeCache.thermoCooldownMemo = null;
     const thermo = getThermodynamicCooldownData();
     assert.equal(thermo.pct, 90);
-    for (let i = 0; i < 10; i++) delete ALL_NOTES_COMBINED[`К-W1-${i}`];
+    for (let i = 0; i < 10; i++) delete ALL_NOTES_COMBINED[`К-TEST-${i}`];
   });
 
-  it('P0-04: resetSrsQueueKeepHistory очищает reviewedDueIndices и поля спринта', () => {
+  it('resetSrsQueueKeepHistory очищает reviewedDueIndices и поля спринта', () => {
     cardsHubState.reviewedDueIndices = { 0: true, 1: true };
     cardsHubState.sprintStep = 4;
     cardsHubState.sprintStartPos = 2;
@@ -81,8 +81,8 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     assert.equal(cardsHubState.completed, false);
   });
 
-  it('P0-05: getNoteSrsInfo не мутирует state.noteSrs, а migrateReadNotesToNoteSrs переносит readNotes с reviewedAt/lastSignalAt', () => {
-    const kid = 'К-W1-PURE';
+  it('getNoteSrsInfo не мутирует state.noteSrs, а migrateReadNotesToNoteSrs переносит readNotes с reviewedAt/lastSignalAt', () => {
+    const kid = 'К-TEST-PURE';
     ALL_NOTES_COMBINED[kid] = { id: kid, title: 'Чистый геттер', steps: [{ title: '1', html: '<p>x</p>' }] };
     state.readNotes = [kid];
     state.srsQueueResetAt = Date.now() - 10_000;
@@ -102,7 +102,7 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     delete ALL_NOTES_COMBINED[kid];
   });
 
-  it('P0-06: sanitizeTechInterviewState не сбрасывает фильтры до гидрации tech_interview', () => {
+  it('sanitizeTechInterviewState не сбрасывает фильтры до гидрации tech_interview', () => {
     if (TECH_INTERVIEW_STAGES.length === 0) {
       const cleaned = sanitizeTechInterviewState({
         selectedStageId: 'python_core',

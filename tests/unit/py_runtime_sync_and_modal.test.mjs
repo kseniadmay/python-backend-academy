@@ -1,5 +1,5 @@
 /**
- * Unit-тесты Волны 3: P1-12 (SRI + ленивая загрузка), P1-22(б) (srs_thermo.js),
+ * Unit-тесты: SRI и ленивая загрузка Python-рантайма, srs_thermo.js,
  * валидация endpoint/content-type в sync.js и focus trap в ui/modal_focus.js.
  */
 
@@ -21,7 +21,7 @@ const { runtimeCache } = await import('../../standards/src/app/core/runtime_cach
 const { dateIsoKey } = await import('../../standards/src/app/core/time_and_streak.js');
 const { activateModalFocusTrap, releaseModalFocusTrap } = await import('../../standards/src/app/ui/modal_focus.js');
 
-describe('P1-12 — SRI и ленивая загрузка Brython/Pyodide', () => {
+describe('SRI и ленивая загрузка Brython/Pyodide', () => {
   it('константы SRI содержат валидные sha384-хэши и попадают в исходник Web Worker', () => {
     for (const sri of [BRYTHON_CORE_SRI, BRYTHON_STDLIB_SRI, PYODIDE_SCRIPT_SRI]) {
       assert.match(sri, /^sha384-[A-Za-z0-9+/=]{64}$/);
@@ -74,7 +74,7 @@ describe('P1-12 — SRI и ленивая загрузка Brython/Pyodide', () 
   });
 });
 
-describe('P1-22(б) — getThermodynamicCooldownData в srs_thermo.js', () => {
+describe('getThermodynamicCooldownData в srs_thermo.js', () => {
   it('учитывает hasDeckCardAt, resetAt (и memoKey) и lastReview === today', () => {
     clearPendingSaveTimer(runtimeCache);
     storage.clear();
@@ -117,7 +117,7 @@ describe('P1-22(б) — getThermodynamicCooldownData в srs_thermo.js', () => {
   });
 });
 
-describe('core/constants.js + core/sync.js — безопасность endpoint и content-type', () => {
+describe('core/constants.js + core/sync.js – безопасность endpoint и content-type', () => {
   it('resolveSafeSyncEndpoint пропускает относительные пути и same-origin, отклоняет чужие URL', () => {
     assert.equal(resolveSafeSyncEndpoint('/api/v1/sync', 'https://app.test'), '/api/v1/sync');
     assert.equal(resolveSafeSyncEndpoint('/custom/sync', 'https://app.test'), '/custom/sync');
@@ -150,7 +150,7 @@ describe('core/constants.js + core/sync.js — безопасность endpoint
   });
 });
 
-describe('ui/modal_focus.js — focus trap и возврат фокуса', () => {
+describe('ui/modal_focus.js – focus trap и возврат фокуса', () => {
   it('переносит фокус в модалку, циклит Tab и возвращает фокус при закрытии', () => {
     const origDoc = globalThis.document;
     const origHTMLElement = globalThis.HTMLElement;

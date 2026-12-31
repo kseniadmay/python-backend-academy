@@ -18,7 +18,7 @@ const { cleanNoteTitle, cleanStepTitle, cleanUnitTitle, pluralizeRu } = await im
   '../../standards/src/app/domain/tracks_utils.js'
 );
 
-describe('Волна 6 – покрытие domain/ и утилит DRY', () => {
+describe('Доменные движки (diagnostic, lesson_engine, note_srs_sync) и утилиты', () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
     state.mastered = [];
@@ -31,8 +31,8 @@ describe('Волна 6 – покрытие domain/ и утилит DRY', () => 
 
   afterEach(() => {
     clearPendingSaveTimer(runtimeCache);
-    delete ALL_NOTES_COMBINED.__TEST_W6_NOTE__;
-    delete PY_SKILLS_BY_ID.__TEST_W6_SKILL__;
+    delete ALL_NOTES_COMBINED.__TEST_SYNC_NOTE__;
+    delete PY_SKILLS_BY_ID.__TEST_SYNC_SKILL__;
   });
 
   it('nextDiagQuestion и skipAdvancedDiag не завершают диагностику ложно при пустом пуле вопросов', () => {
@@ -49,8 +49,8 @@ describe('Волна 6 – покрытие domain/ и утилит DRY', () => 
   });
 
   it('syncNoteSrsFromTaskFailure эскалирует penaltyLevel, а healNoteSrsFromTaskSuccess снимает errorTriggered', () => {
-    const noteId = '__TEST_W6_NOTE__';
-    const skId = '__TEST_W6_SKILL__';
+    const noteId = '__TEST_SYNC_NOTE__';
+    const skId = '__TEST_SYNC_SKILL__';
     ALL_NOTES_COMBINED[noteId] = {
       id: noteId,
       title: 'Тестовый конспект',

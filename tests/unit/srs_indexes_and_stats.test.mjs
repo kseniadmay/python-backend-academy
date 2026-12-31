@@ -1,5 +1,5 @@
 /**
- * Unit-тесты Волны 4A: проверка O(1)-индексов и согласованности статистики SRS.
+ * Unit-тесты: проверка O(1)-индексов и согласованности статистики SRS.
  */
 
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ const { getSkillFreshnessStatus } = await import('../../standards/src/app/domain
 const { boostNoteCardsIntoSrsQueue } = await import('../../standards/src/app/domain/note_resolvers.js');
 const { getPracticeDailyLimit, getPracticeSrsStats } = await import('../../standards/src/app/domain/practical_srs.js');
 
-describe('Волна 4A — O(1)-индексы и однопроходная статистика SRS', () => {
+describe('O(1)-индексы и однопроходная статистика SRS', () => {
   it('getSkillFreshnessStatus кэширует свежесть карточек и инвалидирует при смене stateRevision', () => {
     clearPendingSaveTimer(runtimeCache);
     storage.clear();
