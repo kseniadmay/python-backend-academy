@@ -14,28 +14,32 @@ export function transitionSrsActionDock(willBeFlipped) {
 
   if (willBeFlipped) {
     if (showBtn) {
-      showBtn.style.setProperty('display', 'none', 'important');
+      showBtn.classList.add('srs-hidden');
+      showBtn.style.removeProperty('display');
       showBtn.style.removeProperty('opacity');
       showBtn.style.removeProperty('transform');
       showBtn.style.removeProperty('transition');
       showBtn.style.removeProperty('pointer-events');
     }
     if (ratingPanel) {
-      ratingPanel.style.setProperty('display', 'grid', 'important');
+      ratingPanel.classList.remove('srs-hidden');
+      ratingPanel.style.removeProperty('display');
       ratingPanel.style.removeProperty('opacity');
       ratingPanel.style.removeProperty('transform');
       ratingPanel.style.removeProperty('animation');
     }
   } else {
     if (ratingPanel) {
-      ratingPanel.style.setProperty('display', 'none', 'important');
+      ratingPanel.classList.add('srs-hidden');
+      ratingPanel.style.removeProperty('display');
       ratingPanel.style.removeProperty('opacity');
       ratingPanel.style.removeProperty('transform');
       ratingPanel.style.removeProperty('transition');
       ratingPanel.style.removeProperty('pointer-events');
     }
     if (showBtn) {
-      showBtn.style.setProperty('display', 'flex', 'important');
+      showBtn.classList.remove('srs-hidden');
+      showBtn.style.removeProperty('display');
       showBtn.style.removeProperty('opacity');
       showBtn.style.removeProperty('transform');
       showBtn.style.removeProperty('animation');

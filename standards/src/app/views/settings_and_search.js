@@ -25,6 +25,7 @@ import { resetSrsQueueKeepHistory } from '../domain/srs.js';
 import { MASTERY_TRACKS } from '../domain/tracks.js';
 import { todayXp } from '../domain/tracks_gamification.js';
 import { showTactileToast } from '../ui/effects.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 
 /**
@@ -162,6 +163,9 @@ export function openBugReportModal() {
   );
 
   document.body.appendChild(modal);
+  activateModalFocusTrap(modal, {
+    initialFocusEl: /** @type {HTMLElement | null} */ (modal.querySelector('#bug-report-input')),
+  });
 }
 
 /**
@@ -394,6 +398,7 @@ export function openSettingsModal() {
   );
 
   document.body.appendChild(modal);
+  activateModalFocusTrap(modal);
 
   const resetSrsQueueBtn = modal.querySelector('#settings-reset-srs-queue-btn');
   if (resetSrsQueueBtn) {
@@ -480,7 +485,10 @@ export function closeSettingsModal() {
 
   const m = document.getElementById('settings-modal');
 
-  if (m) m.remove();
+  if (m) {
+    releaseModalFocusTrap(m);
+    m.remove();
+  }
 
   requestRender();
 }
@@ -551,10 +559,12 @@ export function openStreakModal() {
   );
 
   document.body.appendChild(modal);
+  activateModalFocusTrap(modal);
 
   const closeBtn = modal.querySelector('[data-close-streak-modal]');
 
   const closeModal = () => {
+    releaseModalFocusTrap(modal);
     modal.remove();
   };
 

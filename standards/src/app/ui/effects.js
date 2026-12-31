@@ -5,6 +5,7 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js';
 import { uiProgressFill } from './primitives.js';
 
 /**
@@ -371,6 +372,7 @@ export function openFinaleDiplomaModal() {
   `
   );
   overlay.classList.add('open');
+  activateModalFocusTrap(box);
 }
 
 export function openFinalePortalModal() {
@@ -407,6 +409,7 @@ export function openFinalePortalModal() {
   `
   );
   overlay.classList.add('open');
+  activateModalFocusTrap(box);
 }
 
 /**
@@ -439,11 +442,17 @@ export function openFinaleLockedModal(completedChaps, totalChaps, masteryPct) {
   `
   );
   overlay.classList.add('open');
+  activateModalFocusTrap(box);
 }
 
 export function closeFinaleModal() {
   const overlay = document.getElementById('path-finale-modal-overlay');
-  if (overlay) overlay.classList.remove('open');
+  const box = document.getElementById('path-finale-modal-box');
+  if (box) releaseModalFocusTrap(box);
+  if (overlay) {
+    releaseModalFocusTrap(overlay);
+    overlay.classList.remove('open');
+  }
 }
 
 /** @param {boolean} isUnlocked */

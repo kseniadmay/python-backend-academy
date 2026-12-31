@@ -2,6 +2,7 @@ import {
   getTechInterviewStateSnapshot,
   hasRegisteredRenderer,
   mergeIncomingTechInterviewState,
+  notifyTactileToast,
   registerProgressSyncHooks,
   requestRender,
   requestRenderNav,
@@ -12,10 +13,19 @@ import {
   PROGRESS_SYNC_DEVICE_KEY,
   PROGRESS_SYNC_ENDPOINT,
   PROGRESS_SYNC_INTERVAL_MS,
+  PROGRESS_SYNC_KEEPALIVE_MAX_BYTES,
   PROGRESS_SYNC_REVISION_KEY,
+  PROGRESS_SYNC_TIMEOUT_MS,
   PROGRESS_SYNC_TOKEN_KEY,
+  resolveSafeSyncEndpoint,
 } from './constants.js';
-import { flushSaveState, getIdeSolvedMap, localSaveState, writeWindowNameBackup } from './persistence.js';
+import {
+  flushSaveState,
+  getIdeSolvedMap,
+  localSaveState,
+  syncToIndexedDBAsync,
+  writeWindowNameBackup,
+} from './persistence.js';
 import { restoreSnippetOutputs } from './py_runtime.js';
 import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
@@ -65,8 +75,9 @@ function progressSyncClientId() {
   }
 }
 
-function progressSyncBundle() {
-  flushSaveState(false);
+/** @param {boolean} [skipFlush] */
+function progressSyncBundle(skipFlush) {
+  if (!skipFlush) flushSaveState(false);
 
   return {
     academyState: state,
@@ -121,12 +132,12 @@ export function patchTiCardFlipInPlace(isFlipped) {
   const showBtn = document.getElementById('ti-btn-show-answer');
   if (showBtn) {
     showBtn.classList.toggle('srs-hidden', !!isFlipped);
-    showBtn.style.setProperty('display', isFlipped ? 'none' : 'flex', 'important');
+    showBtn.style.removeProperty('display');
   }
   const ratingPanel = document.getElementById('ti-rating-panel');
   if (ratingPanel) {
     ratingPanel.classList.toggle('srs-hidden', !isFlipped);
-    ratingPanel.style.setProperty('display', isFlipped ? 'grid' : 'none', 'important');
+    ratingPanel.style.removeProperty('display');
   }
   return true;
 }
@@ -252,6 +263,11 @@ function progressSyncMergeBundle(bundle) {
   if (changed) {
     localSaveState(state);
     writeWindowNameBackup(state);
+    try {
+      syncToIndexedDBAsync(state);
+    } catch (e) {
+      logRuntimeWarning('core/sync', e);
+    }
   }
 
   return changed;
@@ -267,31 +283,77 @@ function progressSyncSaveRevision(revision) {
 }
 
 /**
+ * Вычисляет размер строки в байтах UTF-8 для проверки лимита `keepalive`.
+ * @param {string} str
+ * @returns {number}
+ */
+function utf8ByteLength(str) {
+  if ('TextEncoder' in globalThis) {
+    return new TextEncoder().encode(str).length;
+  }
+  if ('Blob' in globalThis) {
+    return new Blob([str]).size;
+  }
+  return str.length * 3;
+}
+
+/**
  * @param {string} method
  * @param {Record<string, unknown>} [payload]
  */
 export async function progressSyncRequest(method, payload) {
   const token = localStorage.getItem(PROGRESS_SYNC_TOKEN_KEY) || '';
+  const endpoint = resolveSafeSyncEndpoint(
+    globalThis.window?.ACADEMY_SYNC_ENDPOINT || PROGRESS_SYNC_ENDPOINT,
+    globalThis.location?.origin
+  );
 
   /** @type {Record<string, string>} */
   const headers = {};
   if (method === 'POST') headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = 'Bearer ' + token;
 
-  const response = await fetch(PROGRESS_SYNC_ENDPOINT, {
-    method,
+  const controller = 'AbortController' in globalThis ? new AbortController() : null;
+  const timeoutId = controller
+    ? setTimeout(() => {
+        controller.abort();
+      }, PROGRESS_SYNC_TIMEOUT_MS)
+    : null;
 
-    headers,
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method,
+      headers,
+      cache: 'no-cache',
+      body: method === 'POST' ? JSON.stringify(payload) : undefined,
+      signal: controller ? controller.signal : undefined,
+    });
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
-    cache: 'no-cache',
-
-    body: method === 'POST' ? JSON.stringify(payload) : undefined,
-  });
-
-  const data = await response.json();
+  const contentType = (response.headers?.get?.('content-type') || '').toLowerCase();
+  const isJson = contentType.includes('application/json');
+  /** @type {Record<string, any>} */
+  let data = {};
+  if (isJson) {
+    data = await response.json();
+  } else {
+    try {
+      await response.text();
+    } catch (_e) {
+      logRuntimeWarning('core/sync', _e);
+    }
+    if (response.ok || response.status === 409) {
+      const ctErr = /** @type {Error & { status?: number }} */ (new Error('invalid-content-type'));
+      ctErr.status = response.status;
+      throw ctErr;
+    }
+  }
 
   if (!response.ok && response.status !== 409) {
-    const error = new Error(data.error || 'HTTP ' + response.status);
+    const error = /** @type {Error & { status?: number }} */ (new Error(data.error || 'HTTP ' + response.status));
     error.status = response.status;
     throw error;
   }
@@ -362,16 +424,9 @@ export async function runProgressSync() {
   } catch (e) {
     if (e && e.status === 401 && !progressSyncPromptOpen && !progressSyncAuthPrompted) {
       progressSyncPromptOpen = true;
-
       progressSyncAuthPrompted = true;
-
       try {
-        const code = window.prompt('Введите код синхронизации с сервером (одинаковый на ПК и телефоне):');
-
-        if (code && code.trim()) {
-          localStorage.setItem(PROGRESS_SYNC_TOKEN_KEY, code.trim());
-          progressSyncDirty = true;
-        }
+        notifyTactileToast('Требуется код синхронизации – введите его в Настройках');
       } catch (ignore) {
         logRuntimeWarning('core/sync', ignore);
       } finally {
@@ -389,6 +444,7 @@ export async function runProgressSync() {
 
 export function scheduleProgressSync() {
   progressSyncDirty = true;
+  runtimeCache.sync409Count = 0;
 
   if (progressSyncTimer) clearTimeout(progressSyncTimer);
 
@@ -411,6 +467,9 @@ export function bindSaveStateLifecycleFlush() {
 }
 
 export function bindWindowProgressSyncTriggers() {
+  if (runtimeCache.progressSyncTriggersBound) return;
+  runtimeCache.progressSyncTriggersBound = true;
+
   window.addEventListener('focus', runProgressSync);
 
   window.addEventListener('online', runProgressSync);
@@ -426,19 +485,25 @@ export function bindWindowProgressSyncTriggers() {
       flushSaveState(true);
 
       const body = JSON.stringify({
-        bundle: progressSyncBundle(),
+        bundle: progressSyncBundle(true),
         baseUpdatedAt: Number(localStorage.getItem(PROGRESS_SYNC_REVISION_KEY)) || 0,
         clientId: progressSyncClientId(),
         device: 'pagehide',
       });
 
+      if (utf8ByteLength(body) > PROGRESS_SYNC_KEEPALIVE_MAX_BYTES) return;
+
+      const endpoint = resolveSafeSyncEndpoint(
+        globalThis.window?.ACADEMY_SYNC_ENDPOINT || PROGRESS_SYNC_ENDPOINT,
+        globalThis.location?.origin
+      );
       const token = localStorage.getItem(PROGRESS_SYNC_TOKEN_KEY) || '';
 
       /** @type {Record<string, string>} */
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
 
-      fetch(PROGRESS_SYNC_ENDPOINT, {
+      fetch(endpoint, {
         method: 'POST',
         headers,
         body,

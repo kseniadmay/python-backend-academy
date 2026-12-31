@@ -10,6 +10,7 @@ import { syncNoteSrsFromCardRating } from './note_srs_sync.js';
 import { isTaskAllowedInSrsQueue } from './practical_srs.js';
 import { getSrsDailyProgressData } from './srs.js';
 import { getEffectiveSrsQueueResetAt, isDeckAllowedInSrsQueue, syncStage1LessonsToSrs } from './srs_filters.js';
+import { hasDeckCardAt } from './track_loader.js';
 import { ALL_DECKS_COMBINED } from './tracks.js';
 import { pluralizeRu } from './tracks_utils.js';
 
@@ -496,7 +497,11 @@ function buildThermodynamicVisualPayload(pct) {
 export function getThermodynamicCooldownData() {
   ensureExtendedState();
   const today = dateIsoKey();
-  const memoKey = (runtimeCache.stateRevision || 1) + ':' + today;
+  const p = globalThis.window ? runtimeCache.privateProfileData : null;
+  const ui = p && p.ui && typeof p.ui === 'object' ? p.ui : {};
+  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const resetAt = getEffectiveSrsQueueResetAt();
+  const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':' + cutoffTs + ':' + resetAt;
   if (runtimeCache.thermoCooldownMemo && runtimeCache.thermoCooldownMemo.key === memoKey) {
     return runtimeCache.thermoCooldownMemo.val;
   }
@@ -508,31 +513,30 @@ export function getThermodynamicCooldownData() {
   let overdueCount = 0;
   const countedKeys = new Set();
   Object.keys(srsMap).forEach((k) => {
-    {
-      const item = srsMap[k];
-      if (item && typeof item === 'object') {
-        const [did, idxStr] = k.split(':');
-        const cIdx = parseInt(idxStr, 10);
-        if (!decks[did] || !decks[did].cards || !decks[did].cards[cIdx]) return;
-        totalStudied++;
-        countedKeys.add(k);
-        if (item.dueDate && item.dueDate <= today) overdueCount++;
-      }
+    const item = srsMap[k];
+    if (!item || typeof item !== 'object') return;
+    const [did, idxStr] = k.split(':');
+    const cIdx = parseInt(idxStr, 10);
+    if (!hasDeckCardAt(decks[did], cIdx)) return;
+    if (!isDeckAllowedInSrsQueue(did, k)) return;
+    totalStudied++;
+    countedKeys.add(k);
+    const beforeReset = resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt;
+    if (!beforeReset && item.dueDate && item.dueDate <= today && item.lastReview !== today) {
+      overdueCount++;
     }
   });
   Object.keys(ratings).forEach((k) => {
-    {
-      if (countedKeys.has(k)) return;
-      const r = Number(ratings[k]);
-      if (r > 0) {
-        const [did, idxStr] = k.split(':');
-        const cIdx = parseInt(idxStr, 10);
-        if (!decks[did] || !decks[did].cards || !decks[did].cards[cIdx]) return;
-        totalStudied++;
-        countedKeys.add(k);
-        if (r >= 1 && r <= 2) overdueCount++;
-      }
-    }
+    if (countedKeys.has(k)) return;
+    const r = Number(ratings[k]);
+    if (r <= 0) return;
+    const [did, idxStr] = k.split(':');
+    const cIdx = parseInt(idxStr, 10);
+    if (!hasDeckCardAt(decks[did], cIdx)) return;
+    if (!isDeckAllowedInSrsQueue(did, k)) return;
+    totalStudied++;
+    countedKeys.add(k);
+    if (r >= 1 && r <= 2 && resetAt <= 0) overdueCount++;
   });
   const noteSrsStats = getNoteSpacedRepetitionStats();
   const notesDue = Number(noteSrsStats.dueCount) || 0;

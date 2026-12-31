@@ -30,6 +30,7 @@ import { ALL_PY_SKILLS, getTrackForSkill } from '../domain/tracks.js';
 import { getFirstUnmasteredSkillInEchelon, startTwoMinuteMicroStep } from '../domain/tracks_echelon_meta.js';
 import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast, showToast } from '../ui/effects.js';
+import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 /** @param {any} e */
@@ -253,7 +254,10 @@ export function handleLockedNoticeAndHandoverClick(e) {
   if (e.target.closest('[data-close-handover]') || e.target.id === 'handover-modal') {
     const m = document.getElementById('handover-modal');
 
-    if (m) m.remove();
+    if (m) {
+      releaseModalFocusTrap(m);
+      m.remove();
+    }
 
     return true;
   }

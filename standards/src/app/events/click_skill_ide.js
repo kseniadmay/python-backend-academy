@@ -11,6 +11,7 @@ import { registerNoteInitialRead } from '../domain/note_srs.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import { getTrackForSkill, MASTERY_TRACKS, setSkillMP } from '../domain/tracks.js';
 import { awardXp } from '../domain/tracks_gamification.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { renderNav } from '../ui/navigation.js';
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
@@ -323,19 +324,28 @@ export function handleSkillExamAndProblemSheetClick(e) {
   // Мобильный Bottom Sheet условия задачи (Sticky Problem Anchor)
   if (e.target.closest('[data-open-zen-problem-sheet]')) {
     const sheet = document.getElementById('zen-problem-sheet');
-    if (sheet) sheet.classList.add('is-open');
+    if (sheet) {
+      sheet.classList.add('is-open');
+      activateModalFocusTrap(sheet);
+    }
     return true;
   }
 
   if (e.target.closest('[data-close-zen-problem-sheet]') && !e.target.closest('.zen-problem-sheet')) {
     const sheet = document.getElementById('zen-problem-sheet');
-    if (sheet) sheet.classList.remove('is-open');
+    if (sheet) {
+      sheet.classList.remove('is-open');
+      releaseModalFocusTrap(sheet);
+    }
     return true;
   }
 
   if (e.target.closest('.zen-problem-sheet-close')) {
     const sheet = document.getElementById('zen-problem-sheet');
-    if (sheet) sheet.classList.remove('is-open');
+    if (sheet) {
+      sheet.classList.remove('is-open');
+      releaseModalFocusTrap(sheet);
+    }
     return true;
   }
 

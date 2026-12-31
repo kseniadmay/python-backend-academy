@@ -49,6 +49,7 @@ import {
   totalWebMP,
 } from '../domain/tracks.js';
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 
 /** @param {string} q */
 function collectQuickSearchMatches(q) {
@@ -208,12 +209,15 @@ export function ensureQuickSearchModal() {
 export function openQuickSearchModal() {
   const modal = ensureQuickSearchModal();
   modal.classList.add('is-open');
-  const inp = modal.querySelector('#sidebar-search-input');
+  const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector('#sidebar-search-input'));
   if (inp) {
     inp.value = '';
     inp.dispatchEvent(new Event('input'));
+  }
+  activateModalFocusTrap(modal, { initialFocusEl: inp });
+  if (inp) {
     setTimeout(function () {
-      inp.focus();
+      if (modal.classList.contains('is-open')) inp.focus({ preventScroll: true });
     }, 50);
   }
 }
@@ -222,6 +226,7 @@ export function closeQuickSearchModal() {
   const modal = document.getElementById('sidebar-search-modal');
   if (modal) {
     modal.classList.remove('is-open');
+    releaseModalFocusTrap(modal);
   }
 }
 
@@ -501,4 +506,5 @@ export function openHandoverModal() {
   );
 
   document.body.appendChild(modal);
+  activateModalFocusTrap(modal);
 }

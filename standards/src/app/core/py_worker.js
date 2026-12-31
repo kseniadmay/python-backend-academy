@@ -1,7 +1,20 @@
 // Изолированный Execution Watchdog (2000 мс) через переиспользуемый тёплый Web Worker.
+import { BRYTHON_CORE_SRI, BRYTHON_CORE_URL, BRYTHON_STDLIB_SRI, BRYTHON_STDLIB_URL } from './constants.js';
 
 export const EXECUTION_WATCHDOG_MS = 2000;
 export const WORKER_INIT_TIMEOUT_MS = 15000;
+
+/**
+ * Возвращает конфигурацию URL и SRI-хэшей Brython для Web Worker.
+ */
+export function getBrythonWorkerConfig() {
+  return {
+    coreUrl: BRYTHON_CORE_URL,
+    coreSri: BRYTHON_CORE_SRI,
+    stdlibUrl: BRYTHON_STDLIB_URL,
+    stdlibSri: BRYTHON_STDLIB_SRI,
+  };
+}
 
 /** @type {Worker | null} */
 let _warmWorker = null;
@@ -12,38 +25,64 @@ let _workerRunSeq = 0;
 let _workerQueue = Promise.resolve();
 
 /**
- * Создаёт исходник изолированного Worker для исполнения Python-скрипта (Brython 3.13.0).
- * @param {string} brythonCdnUrl
+ * Создаёт исходник изолированного Worker для исполнения Python-скрипта (Brython 3.13.0)
+ * с обязательной SRI-верификацией перед `importScripts`.
+ * @param {string} brythonCoreUrl
+ * @param {string} brythonCoreSri
  * @param {string} brythonStdlibUrl
+ * @param {string} brythonStdlibSri
  */
-function buildWorkerSource(brythonCdnUrl, brythonStdlibUrl) {
+export function buildVerifiedWorkerSource(brythonCoreUrl, brythonCoreSri, brythonStdlibUrl, brythonStdlibSri) {
   return [
     'self.window = self;',
     'self.document = undefined;',
     'let __brythonLoaded = false;',
-    'function loadRt() {',
+    'async function fetchVerifiedBlobUrl(url, expectedSri) {',
+    '  const res = await fetch(url, { mode: "cors", credentials: "omit", integrity: expectedSri });',
+    '  if (!res.ok) throw new Error("fetch-failed-" + res.status);',
+    '  const buf = await res.arrayBuffer();',
+    '  if (expectedSri && expectedSri.startsWith("sha384-")) {',
+    '    if (!self.crypto || !self.crypto.subtle) throw new Error("subtle-crypto-unavailable");',
+    '    const digest = await self.crypto.subtle.digest("SHA-384", buf);',
+    '    const bytes = new Uint8Array(digest);',
+    '    let bin = "";',
+    '    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);',
+    '    if (btoa(bin) !== expectedSri.slice(7)) throw new Error("sri-mismatch");',
+    '  }',
+    '  return URL.createObjectURL(new Blob([buf], { type: "application/javascript" }));',
+    '}',
+    'async function loadRt() {',
     '  if (__brythonLoaded) return true;',
+    '  let coreBlobUrl = "";',
+    '  let stdlibBlobUrl = "";',
     '  try {',
-    `    importScripts(${JSON.stringify(brythonCdnUrl)}, ${JSON.stringify(brythonStdlibUrl)});`,
+    `    [coreBlobUrl, stdlibBlobUrl] = await Promise.all([`,
+    `      fetchVerifiedBlobUrl(${JSON.stringify(brythonCoreUrl)}, ${JSON.stringify(brythonCoreSri)}),`,
+    `      fetchVerifiedBlobUrl(${JSON.stringify(brythonStdlibUrl)}, ${JSON.stringify(brythonStdlibSri)}),`,
+    '    ]);',
+    '    importScripts(coreBlobUrl, stdlibBlobUrl);',
     '    if (self.__BRYTHON__ && self.brython) {',
     '      if (!self.__BRYTHON__.builtins) self.brython({ debug: 0 });',
     '      __brythonLoaded = !!self.__BRYTHON__.builtins;',
     '    }',
     '  } catch (_e) {',
     '    return false;',
+    '  } finally {',
+    '    try { if (coreBlobUrl) URL.revokeObjectURL(coreBlobUrl); } catch (_r1) { self.console?.warn?.("[py_worker]", _r1); }',
+    '    try { if (stdlibBlobUrl) URL.revokeObjectURL(stdlibBlobUrl); } catch (_r2) { self.console?.warn?.("[py_worker]", _r2); }',
     '  }',
     '  return __brythonLoaded;',
     '}',
-    'self.onmessage = function (ev) {',
+    'self.onmessage = async function (ev) {',
     '  const data = ev && ev.data ? ev.data : {};',
     '  const id = data.id;',
     '  if (data.type === "warmup") {',
-    '    const ok = loadRt();',
+    '    const ok = await loadRt();',
     '    self.postMessage({ id, ready: ok, fallback: !ok });',
     '    return;',
     '  }',
     '  const out = [];',
-    '  if (!loadRt() || !self.__BRYTHON__ || !self.__BRYTHON__.runPythonSource) {',
+    '  if (!(await loadRt()) || !self.__BRYTHON__ || !self.__BRYTHON__.runPythonSource) {',
     "    self.postMessage({ id, fallback: true, error: 'worker-brython-unavailable' });",
     '    return;',
     '  }',
@@ -70,6 +109,9 @@ function buildWorkerSource(brythonCdnUrl, brythonStdlibUrl) {
     '      error: String(err),',
     '    });',
     '  } finally {',
+    '    self.pba_stdout_cb = undefined;',
+    '    self.pba_stderr_cb = undefined;',
+    '    self.pba_result_bridge = undefined;',
     '    try { if (self.__BRYTHON__.imported) delete self.__BRYTHON__.imported[modName]; } catch (_e) { self.console?.warn?.("[py_worker]", _e); }',
     '  }',
     '};',
@@ -98,8 +140,12 @@ function disposeWarmWorker() {
 
 function ensureWarmWorker() {
   if (_warmWorker) return _warmWorker;
-  const brythonBase = 'https://cdnjs.cloudflare.com/ajax/libs/brython/3.13.0/';
-  const workerSrc = buildWorkerSource(brythonBase + 'brython.min.js', brythonBase + 'brython_stdlib.js');
+  const workerSrc = buildVerifiedWorkerSource(
+    BRYTHON_CORE_URL,
+    BRYTHON_CORE_SRI,
+    BRYTHON_STDLIB_URL,
+    BRYTHON_STDLIB_SRI
+  );
   const blob = new Blob([workerSrc], { type: 'application/javascript' });
   _warmWorkerBlobUrl = URL.createObjectURL(blob);
   _warmWorker = new Worker(_warmWorkerBlobUrl);

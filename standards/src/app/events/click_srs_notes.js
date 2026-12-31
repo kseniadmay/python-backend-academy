@@ -14,6 +14,7 @@ import { awardXp, triggerSrsDegreeToast } from '../domain/tracks_gamification.js
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
 import { showTactileToast, triggerSparksBurst } from '../ui/effects.js';
+import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { closeSettingsModal, openSettingsModal, updateCutoffInSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
@@ -189,7 +190,7 @@ export function handleSrsNoteChunkMoreClick(e) {
     cardsHubState.noteChunkIdx = nextCIdx;
     saveCardsHubPosState();
 
-    const feedContainer = document.getElementById('srs-note-feed') || document.getElementById('srs-note-text');
+    const feedContainer = document.getElementById('srs-note-feed');
     if (feedContainer && nextCIdx < chunks.length) {
       const decorateFn = decorateCodeBlocksWithRunBtn;
 
@@ -587,7 +588,10 @@ export function handleHubRescueAndOpenDeckClick(e) {
 
   if (e.target.closest('[data-open-settings-from-streak]')) {
     const sm = document.getElementById('streak-modal');
-    if (sm) sm.remove();
+    if (sm) {
+      releaseModalFocusTrap(sm);
+      sm.remove();
+    }
     openSettingsModal();
     return true;
   }

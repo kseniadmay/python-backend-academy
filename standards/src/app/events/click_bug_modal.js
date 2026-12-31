@@ -4,6 +4,7 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { set_dashStage, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
+import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
@@ -11,7 +12,10 @@ import { render } from '../views/router.js';
 export function handleBugModalCloseClick(e) {
   if (e.target.closest('[data-close-bug-modal]') || e.target.id === 'bug-report-modal') {
     const bm = document.getElementById('bug-report-modal');
-    if (bm) bm.remove();
+    if (bm) {
+      releaseModalFocusTrap(bm);
+      bm.remove();
+    }
     return true;
   }
   return false;

@@ -7,7 +7,6 @@ import {
   bindCrossTabProgressSync,
   hydrateAndMergeAllProgressSources,
 } from './core/persistence.js';
-import { preloadIdeTasksIfSupported } from './core/py_runtime.js';
 import { installGlobalErrorHandlers } from './core/safe_runtime.js';
 import { bindSaveStateLifecycleFlush, bindWindowProgressSyncTriggers } from './core/sync.js';
 import { applyInitialThemeAndHotkeys, bindDesktopProgressResetButton } from './core/theme.js';
@@ -47,7 +46,6 @@ bindLanguageToggleClicks();
 applyInitialThemeAndHotkeys();
 bindCoreClickAndThemeControls();
 bindDesktopProgressResetButton();
-preloadIdeTasksIfSupported();
 registerExtraLessonsData();
 hydrateCardsHubStateFromStore();
 initSessionRevisionAndStreak();

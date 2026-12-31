@@ -1,6 +1,14 @@
 import { BRYTHON_PRELUDE, buildIdeVerificationScript } from '../../data/chunks_bridge.js';
 import { emitIdeTasksLoaded, ensurePyRuntimeChunkLoaded, fallbackCopyText, requestRenderNav } from './app_bus.js';
-import { PYODIDE_VERSION } from './constants.js';
+import {
+  BRYTHON_CORE_SRI,
+  BRYTHON_CORE_URL,
+  BRYTHON_STDLIB_SRI,
+  BRYTHON_STDLIB_URL,
+  PYODIDE_CDN_BASE,
+  PYODIDE_SCRIPT_SRI,
+  PYODIDE_SCRIPT_URL,
+} from './constants.js';
 import { EXECUTION_WATCHDOG_MS, runPythonInWorkerWatchdog } from './py_worker.js';
 import { runtimeCache, uiSession } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
@@ -18,33 +26,80 @@ function set_pyodidePromise(nextVal) {
   return pyodidePromise;
 }
 
+/** @type {Promise<boolean> | null} */
+let brythonLoadPromise = null;
+
+/**
+ * Загружает внешний скрипт с обязательной проверкой SRI и удалением тега при ошибке.
+ * @param {string} src
+ * @param {string} integrity
+ * @returns {Promise<void>}
+ */
+function loadExternalScriptWithSri(src, integrity) {
+  return new Promise(function (resolve, reject) {
+    if (!globalThis.document || !document.head) {
+      reject(new Error('dom-unavailable'));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.crossOrigin = 'anonymous';
+    s.integrity = integrity;
+    s.async = true;
+    s.onload = function () {
+      resolve();
+    };
+    s.onerror = function () {
+      try {
+        s.remove();
+      } catch (_e) {
+        logRuntimeWarning('core/py_runtime', _e);
+      }
+      reject(new Error('cdn-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+}
+
+/**
+ * Лениво загружает Brython (core + stdlib) с проверкой SHA-384 SRI.
+ * @returns {Promise<boolean>}
+ */
+export function ensureBrythonLoaded() {
+  if (ensureBrythonInit()) return Promise.resolve(true);
+  if (brythonLoadPromise) return brythonLoadPromise;
+  if (!globalThis.document || !document.head) return Promise.resolve(false);
+  const p = loadExternalScriptWithSri(BRYTHON_CORE_URL, BRYTHON_CORE_SRI)
+    .then(function () {
+      return loadExternalScriptWithSri(BRYTHON_STDLIB_URL, BRYTHON_STDLIB_SRI);
+    })
+    .then(function () {
+      return ensureBrythonInit();
+    })
+    .catch(function (err) {
+      brythonLoadPromise = null;
+      logRuntimeWarning('core/py_runtime', err);
+      return false;
+    });
+  brythonLoadPromise = p;
+  return p;
+}
+
 /** @returns {Promise<import('../types.d.ts').PyodideRuntime>} */
 function getPyodide() {
   if (!pyodidePromise) {
     set_pyodidePromise(
-      new Promise(function (resolve, reject) {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/pyodide.js';
-        s.crossOrigin = 'anonymous';
-        s.onload = function () {
+      loadExternalScriptWithSri(PYODIDE_SCRIPT_URL, PYODIDE_SCRIPT_SRI)
+        .then(function () {
           if (!window.loadPyodide) {
-            set_pyodidePromise(null);
-            reject(new Error('loadPyodide-missing'));
-            return;
+            throw new Error('loadPyodide-missing');
           }
-          window
-            .loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/' })
-            .then(resolve, (err) => {
-              set_pyodidePromise(null);
-              reject(err);
-            });
-        };
-        s.onerror = function () {
+          return window.loadPyodide({ indexURL: PYODIDE_CDN_BASE });
+        })
+        .catch(function (err) {
           set_pyodidePromise(null);
-          reject(new Error('cdn-load-failed'));
-        };
-        document.head.appendChild(s);
-      })
+          throw err;
+        })
     );
   }
   return /** @type {Promise<import('../types.d.ts').PyodideRuntime>} */ (pyodidePromise);
@@ -243,6 +298,9 @@ function ensureBrythonInit() {
 export async function getFastPythonRunner(opts) {
   await ensurePyRuntimeChunkLoaded();
   const forcePyodide = !!(opts && opts.forcePyodide);
+  if (!forcePyodide) {
+    await ensureBrythonLoaded();
+  }
 
   if (!forcePyodide && ensureBrythonInit() && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource) {
     const brythonRt = window.__BRYTHON__;
@@ -300,9 +358,15 @@ export async function getFastPythonRunner(opts) {
           `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\n    _bw.pba_result_bridge.rep = str(__report_json__) if '__report_json__' in globals() else ''\nexcept Exception:\n    pass\n`;
 
         const modName = '__main_' + Math.random().toString(36).slice(2);
+        /** @type {Record<string, any>} */
+        let bridge = {};
         try {
           brythonRt.runPythonSource?.(wrapped, modName);
+          bridge = window.pba_result_bridge || {};
         } finally {
+          window.pba_stdout_cb = undefined;
+          window.pba_stderr_cb = undefined;
+          window.pba_result_bridge = undefined;
           try {
             if (brythonRt.imported) delete (/** @type {Record<string, unknown>} */ (brythonRt.imported)[modName]);
           } catch (_e) {
@@ -310,7 +374,6 @@ export async function getFastPythonRunner(opts) {
           }
         }
 
-        const bridge = window.pba_result_bridge || {};
         lastGlobals = {
           __result__: bridge.res,
 
@@ -425,10 +488,21 @@ export function copySnippetCode(btnEl) {
   if (!rawText) return;
 
   function markCopied() {
-    const origText = targetBtn.textContent;
+    const btnAny = /** @type {any} */ (targetBtn);
+    if (!btnAny.dataset) {
+      btnAny._copyOrigText = btnAny._copyOrigText ?? targetBtn.textContent ?? '';
+    } else if (btnAny.dataset.copyOrigText === undefined) {
+      btnAny.dataset.copyOrigText = targetBtn.textContent ?? '';
+    }
+    const origText = btnAny.dataset ? btnAny.dataset.copyOrigText : btnAny._copyOrigText;
+    if (btnAny._copyTimer) {
+      clearTimeout(btnAny._copyTimer);
+      btnAny._copyTimer = null;
+    }
     targetBtn.classList.add('is-copied');
     targetBtn.textContent = '✓ Скопировано';
-    setTimeout(function () {
+    btnAny._copyTimer = setTimeout(function () {
+      btnAny._copyTimer = null;
       targetBtn.classList.remove('is-copied');
       targetBtn.textContent = origText;
     }, 1600);
@@ -564,6 +638,49 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
   }
 
   return { passed: passed, output: buf.trim(), report: null };
+}
+
+/**
+ * Возвращает `true`, если маршрут может исполнять Python-код в браузере.
+ * @param {string | null | undefined} route
+ * @returns {boolean}
+ */
+export function isCodeExecutionRoute(route) {
+  if (!route || typeof route !== 'string') return false;
+  const clean = route.split('?')[0];
+  if (
+    clean === '/practice' ||
+    clean === '/practice-review' ||
+    clean === '/sandbox' ||
+    clean === '/mock' ||
+    clean.startsWith('/mock/') ||
+    clean === '/interview-sim' ||
+    clean.startsWith('/skill/') ||
+    clean.startsWith('/lesson/') ||
+    clean.startsWith('/unit/')
+  ) {
+    return true;
+  }
+  return /^\/(?:hr|python|web|backend|algorithms|databases|architecture|infra|infrastructure)\/(?:skill|lesson|unit)\//.test(
+    clean
+  );
+}
+
+/**
+ * Лениво прогревает задачи IDE и рантайм Python строго на маршрутах с кодом.
+ * @param {string | null | undefined} route
+ */
+export function preloadPythonRuntimeForRoute(route) {
+  if (!isCodeExecutionRoute(route)) return;
+  if ('fetch' in globalThis) {
+    ensureIdeTasksLoaded();
+  }
+  const isFileProto = typeof location === 'object' && location.protocol === 'file:';
+  if (!isFileProto && globalThis.document && document.head) {
+    ensureBrythonLoaded().catch(function (err) {
+      logRuntimeWarning('core/py_runtime', err);
+    });
+  }
 }
 
 export function preloadIdeTasksIfSupported() {

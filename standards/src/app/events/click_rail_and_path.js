@@ -6,6 +6,7 @@ import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
 import { getEchelonMeta, resolveEchelonId } from '../domain/echelons.js';
 import { ALL_UNITS_COMBINED, getSkillMP, getTrackForUnit } from '../domain/tracks.js';
 import { showTactileToast } from '../ui/effects.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
@@ -77,6 +78,8 @@ export function handleSettingsQuickTogglesClick(e) {
 
       backdrop.classList.add('is-open');
 
+      activateModalFocusTrap(modal);
+
       if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(10);
@@ -98,7 +101,10 @@ export function handleEchelonModalSelectionClick(e) {
 
     const backdrop = document.getElementById('path-echelon-modal-backdrop');
 
-    if (modal) modal.classList.remove('is-open');
+    if (modal) {
+      modal.classList.remove('is-open');
+      releaseModalFocusTrap(modal);
+    }
 
     if (backdrop) backdrop.classList.remove('is-open');
 
@@ -127,7 +133,10 @@ export function handleEchelonModalSelectionClick(e) {
 
     const backdrop = document.getElementById('path-echelon-modal-backdrop');
 
-    if (modal) modal.classList.remove('is-open');
+    if (modal) {
+      modal.classList.remove('is-open');
+      releaseModalFocusTrap(modal);
+    }
 
     if (backdrop) backdrop.classList.remove('is-open');
 

@@ -103,6 +103,24 @@ for i in range(1, 4):
 
 export const PYODIDE_VERSION = '0.26.4';
 
+export const BRYTHON_VERSION = '3.13.0';
+
+export const BRYTHON_CDN_BASE = `https://cdnjs.cloudflare.com/ajax/libs/brython/${BRYTHON_VERSION}/`;
+
+export const BRYTHON_CORE_URL = BRYTHON_CDN_BASE + 'brython.min.js';
+
+export const BRYTHON_CORE_SRI = 'sha384-loFUB06AesqohOkc5BD/kaAbwFmuoxlKnUG0LBtxlSC4OUim6q6ZYem0IAwLwmby';
+
+export const BRYTHON_STDLIB_URL = BRYTHON_CDN_BASE + 'brython_stdlib.js';
+
+export const BRYTHON_STDLIB_SRI = 'sha384-BIluYjjFBnRHElVQS47WE5vCvY7GCXDub63y8+/W2C4hS+Q9AE0TrzPD9CUHf6Oe';
+
+export const PYODIDE_CDN_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+
+export const PYODIDE_SCRIPT_URL = PYODIDE_CDN_BASE + 'pyodide.js';
+
+export const PYODIDE_SCRIPT_SRI = 'sha384-i3R37b3tF+HWudsUf1VSEOY2YxwSNMqY8DQa9Z0O3xh+NkJ9o+yjcGyIi5huj+nB';
+
 // Add icons for new sections
 ICONS.path = _svg(
   '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H12"/></svg>'
@@ -157,11 +175,43 @@ export const PRE_RESET_BACKUP_KEY = 'academy_state_pre_reset_backup';
 
 export const WIN_NAME_PREFIX = '__ACADEMY_SYNC_V1__:';
 
+/**
+ * Валидирует endpoint синхронизации: разрешает только относительный путь `/...` (не `//...`)
+ * либо абсолютный URL строго того же `origin` (защита от утечки Bearer-токена).
+ * @param {unknown} rawEndpoint
+ * @param {string} [baseOrigin]
+ * @returns {string}
+ */
+export function resolveSafeSyncEndpoint(rawEndpoint, baseOrigin) {
+  const fallback = '/api/v1/sync';
+  if (typeof rawEndpoint !== 'string') return fallback;
+  const trimmed = rawEndpoint.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  const refOrigin = baseOrigin && baseOrigin !== 'null' ? baseOrigin : '';
+  if (!refOrigin) return fallback;
+  try {
+    const parsed = new URL(trimmed, refOrigin);
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin === refOrigin) {
+      return parsed.href;
+    }
+  } catch (_e) {
+    return fallback;
+  }
+  return fallback;
+}
+
 /** @type {string} */
-export const PROGRESS_SYNC_ENDPOINT =
-  typeof window !== 'undefined' && typeof window.ACADEMY_SYNC_ENDPOINT === 'string' && window.ACADEMY_SYNC_ENDPOINT
-    ? window.ACADEMY_SYNC_ENDPOINT
-    : '/api/v1/sync';
+export const PROGRESS_SYNC_ENDPOINT = resolveSafeSyncEndpoint(
+  globalThis.window?.ACADEMY_SYNC_ENDPOINT,
+  globalThis.location?.origin
+);
+
+export const PROGRESS_SYNC_TIMEOUT_MS = 12000;
+
+export const PROGRESS_SYNC_KEEPALIVE_MAX_BYTES = 60000;
 
 export const PROGRESS_SYNC_TOKEN_KEY = 'academy_sync_access_code';
 

@@ -3,6 +3,7 @@ import { playSound } from '../core/audio.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, isSettingsModalOpen, pySkillViewState } from '../core/store.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
+import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeSettingsModal } from '../views/lazy_modals.js';
 import { callLazyCloseIdeNoteModal } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
@@ -11,7 +12,7 @@ import { animateCardFlip } from './card_flip.js';
 export function hasOpenModal() {
   if (isSettingsModalOpen) return true;
   const sel =
-    '.modal.is-open, .modal[style*="display: block"], .search-modal-backdrop.is-open, #settings-modal, #mobile-drawer-modal, #ti-cheat-backdrop, #silkSheet.open, #echelon-triumph-modal-backdrop, #bug-report-modal, #handover-modal, #path-echelon-modal, #streak-modal, #zen-problem-sheet, .ut-start-backdrop, #path-finale-modal-overlay, .celebration-modal-overlay, #path-anchored-popover:not([style*="display: none"])';
+    '.modal.is-open, .modal[style*="display: block"], .search-modal-backdrop.is-open, #settings-modal, #mobile-drawer-modal, #ti-cheat-backdrop, #silkSheet.open, #echelon-triumph-modal-backdrop[style*="flex"], #bug-report-modal, #handover-modal, #path-echelon-modal.is-open, #streak-modal, #zen-problem-sheet.is-open, .ut-start-backdrop, #path-finale-modal-overlay.open, .celebration-modal-overlay, #path-anchored-popover:not([style*="display: none"])';
   return Boolean(document.querySelector(sel));
 }
 
@@ -54,28 +55,29 @@ function handleEscapeShortcut(e) {
   }
   const dismissibleModals = [
     '#mobile-drawer-modal',
-    '#path-echelon-modal',
+    '#path-echelon-modal.is-open',
     '#streak-modal',
     '#handover-modal',
     '#bug-report-modal',
-    '#echelon-triumph-modal-backdrop',
-    '#zen-problem-sheet',
+    '#echelon-triumph-modal-backdrop[style*="flex"]',
+    '#zen-problem-sheet.is-open',
     '.ut-start-backdrop',
-    '#path-finale-modal-overlay',
+    '#path-finale-modal-overlay.open',
     '.celebration-modal-overlay',
   ];
   for (const modalSel of dismissibleModals) {
     const modalEl = document.querySelector(modalSel);
     if (!modalEl) continue;
     const closeBtn = modalEl.querySelector(
-      '[data-close-modal], [data-close-drawer], [data-close-sheet], .modal-close, .close-btn, button[aria-label*="Закрыть"]'
+      '[data-close-modal], [data-close-drawer], [data-close-sheet], [data-close-streak-modal], [data-close-handover], [data-close-bug-modal], [data-close-echelon-modal], .zen-problem-sheet-close, .modal-close, .close-btn, button[aria-label*="Закрыть"]'
     );
-    if (closeBtn instanceof HTMLElement) {
+    if (closeBtn && 'HTMLElement' in globalThis && closeBtn instanceof globalThis.HTMLElement) {
       e.preventDefault();
       closeBtn.click();
       return true;
     }
     e.preventDefault();
+    releaseModalFocusTrap(modalEl);
     modalEl.remove();
     return true;
   }

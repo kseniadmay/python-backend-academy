@@ -114,7 +114,7 @@ export function patchSrsActiveCardInPlace(isDueStream) {
 
   renderHtml(
     frontFace,
-    html`${buildFlashcardTopFrontHTML(curCardKey, curIdx, total, 'data-hub-rescue', showRescue, showCounter)}<div class="fc-card-body fc-q u-card-prompt-top" id="srs-card-prompt">${trustedCodeHtml(qHTML)}</div>${rescueHTML ? trustedCodeHtml(rescueHTML) : ''}`
+    html`${buildFlashcardTopFrontHTML(curCardKey, curIdx, total, 'data-hub-rescue', showRescue, showCounter)}<div class="fc-card-body fc-q u-card-prompt" id="srs-card-prompt">${trustedCodeHtml(qHTML)}</div>${rescueHTML ? trustedCodeHtml(rescueHTML) : ''}`
   );
 
   renderHtml(
@@ -273,7 +273,7 @@ export function patchPySkillTheoryStepInPlace() {
         .slice(0, curChunkIdx + 1)
         .map(
           (ch, ci) =>
-            html`<div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'}" data-chunk-idx="${ci}">${trustedNoteHtml(ch)}</div>`
+            html`<div class="feed-chunk ${ci < curChunkIdx ? 'feed-chunk-prev' : 'feed-chunk-new'} lesson-theory" data-chunk-idx="${ci}">${trustedNoteHtml(ch)}</div>`
         )
     )
   );
@@ -341,11 +341,6 @@ export function patchPySkillTheoryStepInPlace() {
     finishBtnText = cta.text;
   }
   renderHtml(ctaBtn, html`<span>${finishBtnText}</span>`);
-
-  const srStep = document.querySelector('.echelon-clean-meta .sr-only');
-  if (srStep) {
-    srStep.textContent = `Шаг ${stepIdx + 1}/${steps.length}`;
-  }
 
   if (globalThis.window?.scrollY > 80 && 'scrollTo' in window) {
     window.scrollTo(0, 0);

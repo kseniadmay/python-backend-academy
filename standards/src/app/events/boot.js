@@ -5,7 +5,7 @@ import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { practiceReviewState, state } from '../core/store.js';
+import { isSettingsModalOpen, practiceReviewState, state } from '../core/store.js';
 import { applyThemeIcon, toggleTheme, ttmEl } from '../core/theme.js';
 import { bumpStreak } from '../core/time_and_streak.js';
 import { toggleMastered } from '../domain/echelons.js';
@@ -13,6 +13,7 @@ import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import { syncDynamicEchelonLabels } from '../domain/tracks_echelon_meta.js';
 import { showTactileToast } from '../ui/effects.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
+import { closeSettingsModal } from '../views/lazy_modals.js';
 import { runLazySandbox } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
 import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './touch_gestures.js';
@@ -75,6 +76,7 @@ export function bindCoreClickAndThemeControls() {
   window.addEventListener('hashchange', () => {
     try {
       closeMobileDrawer(true);
+      if (isSettingsModalOpen) closeSettingsModal();
     } catch (err) {
       logRuntimeWarning('events/boot', err);
     }

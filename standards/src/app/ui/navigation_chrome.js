@@ -5,6 +5,7 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { _drawerSavedScrollY, set__drawerSavedScrollY, state } from '../core/store.js';
 import { applyThemeIcon } from '../core/theme.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js';
 import {
   buildUnifiedSidebarFootHTML,
   renderDominantHeroCard,
@@ -138,7 +139,10 @@ export function openMobileDrawer() {
 
   document.body.appendChild(modal);
   applyThemeIcon();
-  requestAnimationFrame(() => modal.classList.add('is-open'));
+  requestAnimationFrame(() => {
+    modal.classList.add('is-open');
+    activateModalFocusTrap(modal);
+  });
 }
 
 /** @param {boolean=} immediate */
@@ -159,6 +163,7 @@ export function closeMobileDrawer(immediate) {
   if (isLocked) window.scrollTo(0, savedY);
 
   if (!m) return;
+  releaseModalFocusTrap(m);
   if (immediate) {
     if (m && m.parentNode) m.remove();
     return;

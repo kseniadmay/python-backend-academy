@@ -10,10 +10,15 @@ import { ensureTrackLoaded, resolveTrackIdForNote } from '../domain/track_loader
 import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
 import { formatTechCardRichHTML } from './card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn, resolveTechTheorySteps } from './chunking.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js';
 
 export function closeTechCheatModal() {
   const el = document.getElementById('ti-cheat-backdrop');
-  if (el) el.remove();
+  if (el) {
+    const innerPanel = el.querySelector('.ti-cheat-float');
+    releaseModalFocusTrap(innerPanel || el);
+    el.remove();
+  }
   if (runtimeCache.tiCheatEscHandler) {
     document.removeEventListener('keydown', runtimeCache.tiCheatEscHandler);
     runtimeCache.tiCheatEscHandler = null;
@@ -284,6 +289,7 @@ export function openFloatingTheoryModal(opts) {
       : Math.max(16, Math.round((vh - rect.height) * 0.18))) + 'px';
 
   bindFloatingModalControlsAndDrag(backdrop, panel, mem);
+  activateModalFocusTrap(panel);
 }
 
 /**

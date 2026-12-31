@@ -3,7 +3,7 @@ import { currentRoute, registerRenderer } from '../core/app_bus.js';
 import { formatPomo, theoryAudioPlayer } from '../core/audio.js';
 import { html, renderHtml } from '../core/html.js';
 import { localSaveState } from '../core/persistence.js';
-import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
+import { IDE_TASKS_BY_ID, preloadPythonRuntimeForRoute } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
@@ -21,6 +21,7 @@ import {
 } from '../domain/track_loader.js';
 import { getTrackForSkill, resolveSkillOrUnit } from '../domain/tracks.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
+import { activateModalFocusTrap } from '../ui/modal_focus.js';
 import { renderNav } from '../ui/navigation.js';
 import { viewDashboard } from './dashboard.js';
 import {
@@ -451,6 +452,8 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
   if (spEl) spEl.textContent = formatPomo(pomoState.secondsLeft);
   const tsBtn = document.getElementById('topbar-sound-btn');
   if (tsBtn) tsBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+  const utStartBackdrop = document.querySelector('.ut-start-backdrop');
+  if (utStartBackdrop) activateModalFocusTrap(utStartBackdrop);
 }
 
 /** @param {{ skipTrackGate?: boolean }} [renderOpts] */
@@ -502,6 +505,7 @@ export function render(renderOpts) {
     ensureExtendedState();
 
     const route = currentRoute();
+    preloadPythonRuntimeForRoute(route);
     if (route && state.lastRoute !== route) {
       state.lastRoute = route;
       localSaveState(state);

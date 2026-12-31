@@ -4,7 +4,8 @@
 
 /** @param {Date | string | number | null} [d] @returns {string} */
 export function dateIsoKeyFromDate(d) {
-  const dt = d instanceof Date ? d : new Date(d || Date.now());
+  const rawDt = d instanceof Date ? d : d !== null && d !== undefined && d !== '' ? new Date(d) : new Date();
+  const dt = Number.isNaN(rawDt.getTime()) ? new Date() : rawDt;
   return (
     dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
   );
@@ -37,12 +38,31 @@ export function normalizeLegacyDateToVisitStr(v) {
   return s;
 }
 
+/**
+ * Строго разбирает календарный ключ `YYYY-MM-DD`; при невалидной строке возвращает текущую дату.
+ * @param {string | null | undefined} rawKey
+ * @returns {Date}
+ */
+function parseStrictIsoKey(rawKey) {
+  if (typeof rawKey === 'string') {
+    const m = rawKey.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      const y = Number(m[1]);
+      const mon = Number(m[2]);
+      const day = Number(m[3]);
+      const dt = new Date(y, mon - 1, day);
+      if (dt.getFullYear() === y && dt.getMonth() === mon - 1 && dt.getDate() === day) {
+        return dt;
+      }
+    }
+  }
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
 /** @param {string | null | undefined} isoKey @param {number} days @returns {string} */
 export function addDaysToIsoKeyPure(isoKey, days) {
-  const parts = String(isoKey || dateIsoKeyFromDate(new Date()))
-    .split('-')
-    .map(Number);
-  const dt = new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+  const dt = parseStrictIsoKey(isoKey);
   dt.setDate(dt.getDate() + Math.round(Number(days) || 0));
   return (
     dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
@@ -51,16 +71,11 @@ export function addDaysToIsoKeyPure(isoKey, days) {
 
 /** @param {string | null | undefined} baseDateKey @param {number} days @returns {string} */
 export function addDaysToDateKeyPure(baseDateKey, days) {
-  try {
-    const base = String(baseDateKey || dateIsoKeyFromDate(new Date()));
-    const parts = base.split('-').map(Number);
-    const dt = new Date(parts[0], parts[1] - 1, parts[2] + (Number(days) || 0));
-    return (
-      dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
-    );
-  } catch (_e) {
-    return dateIsoKeyFromDate(new Date());
-  }
+  const dt = parseStrictIsoKey(baseDateKey);
+  dt.setDate(dt.getDate() + Math.round(Number(days) || 0));
+  return (
+    dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
+  );
 }
 
 /** @param {number} h @returns {string} */
@@ -76,7 +91,9 @@ export function getCutoffDescription(h) {
 
 /** @param {number} totalMins @returns {string} */
 export function formatDurationHuman(totalMins) {
-  const mins = Math.max(1, Math.round(Number(totalMins) || 0));
+  const raw = Number(totalMins);
+  if (!Number.isFinite(raw) || raw <= 0) return '0 мин';
+  const mins = Math.max(1, Math.round(raw));
   if (mins < 60) return `${mins} мин`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;

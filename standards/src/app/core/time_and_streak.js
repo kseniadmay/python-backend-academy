@@ -36,7 +36,9 @@ export function setDayCutoffHour(h) {
 
 /** @param {Date | string | number | null} [d] @returns {Date} */
 export function getEffectiveDate(d) {
-  const base = d ? (d instanceof Date ? new Date(d.getTime()) : new Date(d)) : new Date();
+  const hasVal = d !== null && d !== undefined && d !== '';
+  const rawBase = hasVal ? (d instanceof Date ? new Date(d.getTime()) : new Date(d)) : new Date();
+  const base = Number.isNaN(rawBase.getTime()) ? new Date() : rawBase;
   const cutoff = getDayCutoffHour();
   if (cutoff === 0) return base;
   return new Date(base.getTime() - cutoff * 3600000);
@@ -49,7 +51,9 @@ export function todayStr() {
 
 /** @param {Date | string | number | null} [d] @returns {string} */
 export function dateIsoKey(d) {
-  const dt = d ? (d instanceof Date ? d : new Date(d)) : getEffectiveDate();
+  const hasVal = d !== null && d !== undefined && d !== '';
+  const rawDt = hasVal ? (d instanceof Date ? d : new Date(d)) : getEffectiveDate();
+  const dt = Number.isNaN(rawDt.getTime()) ? getEffectiveDate() : rawDt;
   return (
     dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
   );
@@ -100,21 +104,31 @@ export function formatEffectiveDateHuman() {
 
 // Upgrade bumpStreak so it runs AFTER multi-source hydration, consumes streakFreezes on missed days, and never resets a student's streak on update
 
+/**
+ * Переводит локальную дату timestamp в DST-устойчивый номер календарного дня UTC.
+ * @param {number} ts
+ * @returns {number}
+ */
+function toUtcDayNumber(ts) {
+  const dt = new Date(ts);
+  return Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
+}
+
 /** @returns {void} */
 export function bumpStreak() {
   ensureExtendedState();
   const today = todayStr();
   const todayTs = parseVisitTimestamp(today);
   const prevTs = parseVisitTimestamp(state.lastVisit);
-  if (state.lastVisit === today || (prevTs > 0 && Math.round((todayTs - prevTs) / 86400000) === 0)) {
+  const diffDays = prevTs > 0 && todayTs > 0 ? toUtcDayNumber(todayTs) - toUtcDayNumber(prevTs) : null;
+  if (state.lastVisit === today || diffDays === 0) {
     if ((state.streak || 0) < 1) state.streak = 1;
     state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
     state.lastVisit = today;
     saveState(state);
     return;
   }
-  if (prevTs > 0) {
-    const diffDays = Math.round((todayTs - prevTs) / 86400000);
+  if (diffDays !== null) {
     if (diffDays === 1) {
       state.streak = Math.max(1, (state.streak || 0) + 1);
     } else if (diffDays > 1) {
@@ -123,7 +137,7 @@ export function bumpStreak() {
         state.streakFreezes = (state.streakFreezes || 0) - missedDays;
         state.streak = Math.max(1, (state.streak || 0) + 1);
       } else {
-        if ((state.streakFreezes || 0) > 0) state.streakFreezes = 0;
+        // Неиспользованные заморозки сохраняются, если их не хватило спасти серию.
         state.streak = 1;
       }
     } else {

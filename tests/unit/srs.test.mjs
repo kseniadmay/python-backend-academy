@@ -132,9 +132,10 @@ describe('domain/srs.js и domain/srs_thermo.js — интервалы, сбро
     assert.equal(idle.pct, 100);
     assert.equal(idle.cssClass, 'optics-dazzling-triumph');
 
+    const freshTs = Date.now();
     state.cardSrs = {
-      'Ф-001:0': { dueDate: tomorrow, interval: 3, reps: 1 },
-      'Ф-001:1': { dueDate: yesterday, interval: 1, reps: 1 },
+      'Ф-001:0': { dueDate: tomorrow, interval: 3, reps: 1, reviewedAt: freshTs },
+      'Ф-001:1': { dueDate: yesterday, interval: 1, reps: 1, reviewedAt: freshTs },
     };
     runtimeCache.thermoCooldownMemo = null;
     runtimeCache.stateRevision = (runtimeCache.stateRevision || 1) + 1;

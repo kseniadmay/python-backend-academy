@@ -10,6 +10,7 @@ import { hasDeckCardAt } from '../domain/track_loader.js';
 import { ALL_DECKS_COMBINED, getSkillMP, getTrackForSkill } from '../domain/tracks.js';
 import { calculateKhanMastery } from '../domain/tracks_echelon_meta.js';
 import { pluralizeRuCards } from '../domain/tracks_utils.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { getDominantHeroCardData } from '../ui/navigation.js';
 import { renderDashProgressBarHTML, uiProgressFill } from '../ui/primitives.js';
 
@@ -331,13 +332,17 @@ export function showEchelonTriumphModal() {
   const b = document.getElementById('echelon-triumph-modal-backdrop');
   if (b) {
     b.style.display = 'flex';
+    activateModalFocusTrap(b);
     playSound('mastery');
   }
 }
 
 export function closeEchelonTriumphModal() {
   const b = document.getElementById('echelon-triumph-modal-backdrop');
-  if (b) b.style.display = 'none';
+  if (b) {
+    releaseModalFocusTrap(b);
+    b.style.display = 'none';
+  }
 }
 
 /** @param {string} filter */

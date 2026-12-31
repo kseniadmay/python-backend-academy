@@ -12,6 +12,7 @@ import {
   getUnitCompletionSummary,
 } from '../domain/tracks.js';
 import { _currentSilkData, getSilkSheetContext, positionSilkPopover, set__currentSilkData } from './effects.js';
+import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js';
 
 // Декомпозированный контроллер Silk Sheet и Horizon Beacon
 
@@ -430,11 +431,18 @@ export function openChapterSheet(chapNum, chapTitle, doneCount, totalCount, chap
   positionSilkPopover(triggerEl);
   backdrop.classList.add('open');
   sheet.classList.add('open');
+  activateModalFocusTrap(sheet, {
+    returnFocusEl:
+      triggerEl && 'HTMLElement' in globalThis && triggerEl instanceof globalThis.HTMLElement ? triggerEl : null,
+  });
 }
 export function closeSilkSheet() {
   const sheet = document.getElementById('silkSheet');
   const backdrop = document.getElementById('silkBackdrop');
-  if (sheet) sheet.classList.remove('open');
+  if (sheet) {
+    sheet.classList.remove('open');
+    releaseModalFocusTrap(sheet);
+  }
   if (backdrop) backdrop.classList.remove('open');
   set__currentSilkData(null);
 }

@@ -25,6 +25,7 @@ import {
 import { awardXp, todayXp } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { getStepChunks, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
+import { activateModalFocusTrap } from '../ui/modal_focus.js';
 import { openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
@@ -52,6 +53,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
       modal.style.display = 'block';
       setTimeout(() => {
         modal.classList.add('is-open');
+        activateModalFocusTrap(modal);
       }, 10);
     }
     if (backdrop) {

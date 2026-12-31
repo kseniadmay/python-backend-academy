@@ -177,6 +177,21 @@ function handleScreeningAndSearchKeydown(e) {
     document.getElementById(nextMode === 'tech' ? 'tab-mode-tech' : 'tab-mode-hr')?.focus?.();
     return;
   }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.keyCode === 75)) {
+    e.preventDefault();
+    const modal = document.getElementById('sidebar-search-modal');
+    if (modal?.classList.contains('is-open')) closeQuickSearchModal();
+    else openQuickSearchModal();
+    return;
+  }
+  if (e.key === 'Escape') {
+    const searchModal = document.getElementById('sidebar-search-modal');
+    if (searchModal?.classList.contains('is-open')) {
+      closeQuickSearchModal();
+      return;
+    }
+  }
+  if (hasOpenModal()) return;
   if (mockInterviewState.tab === 'hr') {
     if (techInterviewState?.activeMode === 'tech') {
       if (techInterviewState.subView === 'cards' && handleTechCardsKeydown(e)) return;
@@ -190,14 +205,6 @@ function handleScreeningAndSearchKeydown(e) {
       return;
     }
   }
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.keyCode === 75)) {
-    e.preventDefault();
-    const modal = document.getElementById('sidebar-search-modal');
-    if (modal?.classList.contains('is-open')) closeQuickSearchModal();
-    else openQuickSearchModal();
-    return;
-  }
-  if (e.key === 'Escape') closeQuickSearchModal();
 }
 
 /**

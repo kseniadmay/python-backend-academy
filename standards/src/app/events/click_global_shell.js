@@ -7,6 +7,7 @@ import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
 import { handleAuthToggleAction } from '../domain/auth_profile.js';
 import { collectDueCardsQueue, saveCardsHubPosState } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
+import { activateModalFocusTrap } from '../ui/modal_focus.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
@@ -149,6 +150,7 @@ export function handleGlobalSettingsAndAuthClick(e) {
       void modal.offsetWidth;
       modal.classList.add('is-open');
       backdrop.classList.add('is-open');
+      activateModalFocusTrap(modal);
       if (globalThis.navigator && 'vibrate' in globalThis.navigator) {
         try {
           navigator.vibrate(10);
