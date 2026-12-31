@@ -11,12 +11,11 @@
     (() => {
       let theme = 'dark';
       try {
+        theme = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         const raw = localStorage.getItem('academy_state_v1');
         if (raw) {
           const st = JSON.parse(raw);
           if (st && (st.theme === 'light' || st.theme === 'dark')) theme = st.theme;
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          theme = 'light';
         }
       } catch (err) {
         globalThis.console?.warn?.('[index]', err);
@@ -63,12 +62,14 @@
       background: var(--cta-bg); border: 1.5px solid var(--cta-border); color: #ffffff;
       padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none;
     }
+    .gate-title { margin-top: 0; font-size: 1.35rem; font-weight: 700; }
+    .gate-sub { color: var(--ink-muted); margin-bottom: 22px; font-size: 0.94rem; }
   </style>
 </head>
 <body>
   <div class="gate-card">
-    <h2 style="margin-top:0;font-size:1.35rem;font-weight:700;">Python Backend Academy</h2>
-    <p style="color:var(--ink-muted);margin-bottom:22px;font-size:0.94rem;">Открывается интерактивный тренажёр с конспектами и Zen IDE.</p>
+    <h2 class="gate-title">Python Backend Academy</h2>
+    <p class="gate-sub">Открывается интерактивный тренажёр с конспектами и Zen IDE.</p>
     <a href="academy.html#/" class="gate-btn">Перейти к обучению</a>
   </div>
 </body>

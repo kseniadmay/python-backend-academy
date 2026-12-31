@@ -263,7 +263,7 @@ function buildSettingsCutoffSectionHTML(cutoff) {
         <span class="settings-cutoff-badge cfg-amber-pill" id="settings-cutoff-badge">${cutoffStr}</span>
       </div>
       <p class="meta cfg-note-prose">
-        Час смены суток для ударного режима (стрика), суточного опыта и очереди повторений. Занятия до этого часа засчитываются в зачёт предыдущего дня — это защищает стрик от сгорания при ночной учёбе.
+        Час смены суток для ударного режима (стрика), суточного опыта и очереди повторений. Занятия до этого часа засчитываются в зачёт предыдущего дня – это защищает стрик от сгорания при ночной учёбе.
       </p>
       <div class="settings-cutoff-controller cfg-surface-card">
         <div class="cfg-split-row">
@@ -312,7 +312,7 @@ function buildSettingsDataAndDangerSectionHTML() {
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-explain>${state.utShowExplanations ? '📝 Разбор после ответа: Вкл' : '📝 Разбор после ответа: Выкл'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" data-ut-toggle-skipmodal>${state.utSkipStartModal ? '⏭️ Открывать тест без модалки: Вкл' : '⏭️ Открывать тест без модалки: Выкл'}</button>
       </div>
-      <p class="meta cfg-hint-sm">Стартовая модалка — окно «Готовы начать тест?» перед рубежным тестом. Дублирует тихую ссылку под её кнопками.</p>
+      <p class="meta cfg-hint-sm">Стартовая модалка – окно «Готовы начать тест?» перед рубежным тестом. Дублирует тихую ссылку под её кнопками.</p>
     </div>
     <div class="settings-section cfg-divider-md">
       <div class="settings-section-title">⏱️ Дневной лимит практического SRS</div>

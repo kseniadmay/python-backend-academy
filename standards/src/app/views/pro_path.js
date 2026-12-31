@@ -1,11 +1,10 @@
-import { NODES, STAGES } from '../../data/chunks_bridge.js';
 import { ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { mapViewState, state } from '../core/store.js';
+import { state } from '../core/store.js';
 import {
   getDefaultActiveEchelonId,
   getEchelonDisplayNum,
@@ -20,10 +19,9 @@ import { collectDuePracticeTasksQueue } from '../domain/practical_srs.js';
 import { collectDueCardsQueue, collectDueNotesQueue } from '../domain/srs.js';
 import { ALL_UNITS_COMBINED, getSkillCompletionBreakdown, getUnitCompletionSummary } from '../domain/tracks.js';
 import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
+import { buildPathEchelonModalHTML } from '../ui/primitives.js';
 import { showEchelonTriumphModal } from './dashboard.js';
-import { renderEchelonCardsModalHTML, viewPathSerpentine } from './path_serpentine.js';
-import { buildPriorityRoadmapWidgetHTML } from './python_mastery.js';
-import { nodeCardHTML } from './skill_matrix.js';
+import { renderEchelonCardsModalHTML } from './path_serpentine.js';
 import { buildRouteChaptersHTML, buildSpectralProgressBarHTML } from './tech_interview_path_view.js';
 
 /** @param {string} curEchId */
@@ -49,24 +47,13 @@ function renderProPathEmptyEchelon(curEchId) {
           </div>
           <div class="pro-hero-card-head">
             <div class="pro-hero-card-left">
-              <h2 class="pro-hero-title">${devMeta.icon} ${devMeta.title} — раздел в разработке</h2>
+              <h2 class="pro-hero-title">${devMeta.icon} ${devMeta.title} – раздел в разработке</h2>
               <p class="pro-hero-desc pp-note-text">Скоро появятся 4 урока по самопрезентации, разбору опыта, поведенческим вопросам и переговорам об оффере.</p>
             </div>
             <button type="button" class="pro-hero-cta" data-select-echelon="${nextAvailMeta.id}">К ${nextAvailMeta.shortTitle} ➔</button>
           </div>
         </div>
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
-          <div class="path-echelon-modal-handle"></div>
-          <div class="path-echelon-modal-head">
-            <div>
-              <h3 class="path-echelon-modal-title" id="path-echelon-modal-title">Программы подготовки к собеседованию</h3>
-              <p class="path-echelon-modal-sub">Выберите целевой эшелон. Маршрут обучения перестроится под выбранную программу.</p>
-            </div>
-            <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
-          </div>
-          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchId))}</div>
-        </div>
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchId))}
       </div>
     </div>`;
 }
@@ -386,18 +373,7 @@ export function viewProPath(rawOptions) {
         <button type="button" id="pro-floating-beacon" class="pro-floating-beacon u-hidden" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
           <span>⚡</span> <span>К уроку ${activeChap.units.findIndex((/** @type {any} */ x) => x.id === curActiveUnit.id) + 1}</span>
         </button>
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
-          <div class="path-echelon-modal-handle"></div>
-          <div class="path-echelon-modal-head">
-            <div>
-              <h3 class="path-echelon-modal-title" id="path-echelon-modal-title">Программы подготовки к собеседованию</h3>
-              <p class="path-echelon-modal-sub">Выберите целевой эшелон. Маршрут обучения перестроится под выбранную программу.</p>
-            </div>
-            <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
-          </div>
-          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchelon))}</div>
-        </div>
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchelon))}
         <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" data-ui-backdrop-close="closeEchelonTriumphModal">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>
@@ -415,75 +391,5 @@ export function viewProPath(rawOptions) {
           </div>
         </div>
       </div>
-    </div>`;
-}
-
-export function viewOldStagesMap() {
-  const stagesHTML = STAGES.map((s, i) => {
-    const nodes = NODES.filter((n) => n.stage === i);
-
-    return `
-
-      <div class="stage">
-
-        <div class="stage__spine">
-
-          <div class="stage__dot">${i + 1}</div>
-
-        </div>
-
-        <div class="stage__body">
-
-          <h2 class="stage__title">${s.title}</h2>
-
-          <p class="stage__desc meta">${s.desc}</p>
-
-          <div class="node-grid">${nodes.map(nodeCardHTML).join('')}</div>
-
-        </div>
-
-      </div>`;
-  }).join('');
-
-  const mode = mapViewState?.mode ? mapViewState.mode : 'tree';
-
-  const modeSwitcherHTML = `
-
-    <div class="subtabs subtabs--compact u-mb-16">
-
-      <button class="subtab ${mode === 'path' ? 'active' : ''}" data-map-mode="path">🏔 Путь курса (Serpentine)</button>
-
-      <button class="subtab ${mode === 'tree' ? 'active' : ''}" data-map-mode="tree">🗺 Дерево и Эшелоны собеседования</button>
-
-    </div>`;
-
-  if (mode === 'path') {
-    return state.pathViewMode === 'pro'
-      ? `
-
-      <div class="container pp-header-pad">
-
-        ${modeSwitcherHTML}
-
-      </div>
-
-      ${viewProPath()}`
-      : viewPathSerpentine();
-  }
-
-  return `
-
-    <div class="container">
-
-      <h1 class="u-mb-6">Карта навыков: Матрица компетенций и Эшелоны собеседования</h1>
-
-      <p class="meta u-mb-14">Единая архитектура: 4 сквозных эшелона приоритета (от 100% обязательного тех-скрининга до архитектурного резерва) синхронизированы с 18 узлами дерева навыков и 45 уроками в 7 модулях.</p>
-
-      ${modeSwitcherHTML}
-
-      ${buildPriorityRoadmapWidgetHTML({ compact: false })}
-
-      ${stagesHTML}
-
     </div>`;
 }

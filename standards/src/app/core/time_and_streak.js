@@ -60,7 +60,7 @@ export function dateIsoKey(d) {
 }
 
 /** @param {number} [cutoffHour] @returns {{ hours: number, minutes: number, totalMs: number }} */
-export function getTimeUntilDayCutoff(cutoffHour) {
+function getTimeUntilDayCutoff(cutoffHour) {
   const cutoff = typeof cutoffHour === 'number' ? cutoffHour : getDayCutoffHour();
   const now = new Date();
   const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), cutoff, 0, 0, 0);

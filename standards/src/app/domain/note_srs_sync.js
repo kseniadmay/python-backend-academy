@@ -179,19 +179,7 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
       if (!entry.errorTriggered && entry.dueDate && entry.dueDate > today) {
         entry.prevDueDate = entry.dueDate;
       }
-      const prevPenalty = Number(entry.penaltyLevel) || 0;
-      if (pressure >= 2.5 || failedTasks.length > 0) {
-        if (prevPenalty < 2) {
-          entry.step = 0;
-          entry.interval = NOTE_SRS_SCHEDULE[0];
-          entry.penaltyLevel = 2;
-        }
-      } else if (prevPenalty < 1) {
-        const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
-        entry.step = Math.max(0, curStep - 1);
-        entry.interval = NOTE_SRS_SCHEDULE[entry.step];
-        entry.penaltyLevel = 1;
-      }
+      applyNotePenaltyEscalation(entry, pressure >= 2.5 || failedTasks.length > 0);
       entry.errorTriggered = true;
       entry.dueDate = today;
       entry.mastered = false;
@@ -202,6 +190,27 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
     }
     runtimeCache.noteSrsStatsMemo = null;
     return;
+  }
+}
+
+/**
+ * Единая эскалация penaltyLevel для конспекта при сбое карточки или задачи.
+ * @param {any} entry
+ * @param {boolean} hardReset
+ */
+function applyNotePenaltyEscalation(entry, hardReset) {
+  const prevPenalty = Number(entry.penaltyLevel) || 0;
+  if (hardReset) {
+    if (prevPenalty < 2) {
+      entry.step = 0;
+      entry.interval = NOTE_SRS_SCHEDULE[0];
+      entry.penaltyLevel = 2;
+    }
+  } else if (prevPenalty < 1) {
+    const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
+    entry.step = Math.max(0, curStep - 1);
+    entry.interval = NOTE_SRS_SCHEDULE[entry.step];
+    entry.penaltyLevel = 1;
   }
 }
 
@@ -268,19 +277,7 @@ export function syncNoteSrsFromTaskFailure(taskId, opts) {
   entry.mastered = false;
   entry.lastSignalAt = Date.now();
 
-  const prevPenalty = Number(entry.penaltyLevel) || 0;
-  if (pressure >= 2.0) {
-    if (prevPenalty < 2) {
-      entry.step = 0;
-      entry.interval = NOTE_SRS_SCHEDULE[0];
-      entry.penaltyLevel = 2;
-    }
-  } else if (prevPenalty < 1) {
-    const curStep = Math.min(Math.max(0, Number(entry.step) || 0), NOTE_SRS_SCHEDULE.length - 1);
-    entry.step = Math.max(0, curStep - 1);
-    entry.interval = NOTE_SRS_SCHEDULE[entry.step];
-    entry.penaltyLevel = 1;
-  }
+  applyNotePenaltyEscalation(entry, pressure >= 2.0);
   if (buildNoteRemediationContext) {
     const remAfterTask = buildNoteRemediationContext(noteId, ALL_NOTES_COMBINED[noteId]);
     entry.focusSteps = Array.isArray(remAfterTask.focusSteps) ? remAfterTask.focusSteps.slice() : [];

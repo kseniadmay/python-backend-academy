@@ -1,33 +1,16 @@
-import { NODES } from '../../data/chunks_bridge.js';
 import { requestRender } from '../core/app_bus.js';
 import { MATRIX_DOMAIN_META } from '../core/constants.js';
 import { html, joinHtml, renderHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { matrixFilterState, state } from '../core/store.js';
-import { ECHELONS_BY_ID, getEchelonProgress, getOrderedEchelons, nodeState } from '../domain/echelons.js';
+import { ECHELONS_BY_ID, getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { getNoteSrsInfo } from '../domain/note_srs.js';
-import { getSkillMP, getTrackForSkill, MASTERY_TRACKS, PY_SKILLS_BY_ID, resolveSkillOrUnit } from '../domain/tracks.js';
+import { getSkillMP, getTrackForSkill, MASTERY_TRACKS } from '../domain/tracks.js';
 import { calculateKhanMastery, getAllTrackSkills, getKhanTrackSkills } from '../domain/tracks_echelon_meta.js';
 import { getCleanSkillFids } from '../domain/tracks_utils.js';
 import { renderDashProgressBarHTML } from '../ui/primitives.js';
 
 export { calculateKhanMastery, getAllTrackSkills, getKhanTrackSkills, renderDashProgressBarHTML };
-
-export function stageProgress() {
-  return {
-    total: NODES.length,
-
-    mastered: NODES.filter((n) => nodeState(n) === 'mastered').length,
-
-    available: NODES.filter((n) => nodeState(n) === 'available').length,
-
-    locked: NODES.filter((n) => nodeState(n) === 'locked').length,
-  };
-}
-
-export function firstOpenNode() {
-  return NODES.find((n) => nodeState(n) === 'available') || null;
-}
 
 export function getMatrixTodayKey() {
   const d = new Date();
@@ -38,7 +21,7 @@ export function getMatrixTodayKey() {
  * @param {any} s
  * @param {string} [todayKey]
  */
-export function isSkillSrsDue(s, todayKey) {
+function isSkillSrsDue(s, todayKey) {
   if (!s) return false;
   ensureExtendedState();
   const today = todayKey || getMatrixTodayKey();
@@ -84,14 +67,14 @@ export function getMatrixSkillStatus(s, todayKey) {
 }
 
 /** @param {any} raw */
-export function cleanMatrixSkillTitle(raw) {
+function cleanMatrixSkillTitle(raw) {
   return String(raw || '')
     .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
     .trim();
 }
 
 /** @param {string} trackKey */
-export function getMatrixDomainTitle(trackKey) {
+function getMatrixDomainTitle(trackKey) {
   const domainMeta = /** @type {Record<string, { title: string }>} */ (MATRIX_DOMAIN_META);
   if (domainMeta[trackKey]) return domainMeta[trackKey].title;
   const tr = MASTERY_TRACKS[trackKey];
@@ -103,7 +86,7 @@ export function getMatrixDomainTitle(trackKey) {
 }
 
 /** @param {any} s */
-export function getMatrixSkillHref(s) {
+function getMatrixSkillHref(s) {
   const trk = getTrackForSkill(s.id);
   const routePfx = s.routePrefix || trk?.routePrefix || '/python';
   return '#' + routePfx + '/skill/' + s.id;
@@ -234,7 +217,7 @@ export function getMatrixFilteredSkills(groups) {
   return { activeGroup, isGlobalSearch, counts, filtered, todayKey };
 }
 
-export function updateMatrixSkillsSectionDOM() {
+function updateMatrixSkillsSectionDOM() {
   const groups = getMatrixGroups();
   const res = getMatrixFilteredSkills(groups);
   const titleEl = document.getElementById('mx-focus-title');
@@ -329,12 +312,6 @@ export function selectKhanTrack(trackKey) {
   }
 }
 
-/** @param {string} mode */
-export function setMatrixGroupBy(mode) {
-  matrixFilterState.groupBy = mode === 'echelons' ? 'echelons' : 'domains';
-  requestRender();
-}
-
 /** @param {string} flt */
 export function setMatrixFilter(flt) {
   matrixFilterState.currentFilter = flt || 'all';
@@ -367,11 +344,4 @@ export function focusMatrixSrs() {
   }
   updateMatrixSkillsSectionDOM();
   document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-}
-
-/** @param {string} sid */
-export function openKhanSkillModal(sid) {
-  const s = resolveSkillOrUnit(sid) || PY_SKILLS_BY_ID[sid];
-  if (!s) return;
-  location.hash = getMatrixSkillHref(s);
 }

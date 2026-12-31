@@ -138,7 +138,7 @@ export function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, n
 }
 
 /** @param {Record<string, any> | null | undefined} task */
-export function getTechTaskTimeBudgetSec(task) {
+function getTechTaskTimeBudgetSec(task) {
   if (!task) return 600;
   const sol = String(task.solution || task.code || '');
   const initCode = String(task.initialCode || '');
@@ -152,11 +152,11 @@ export function getTechTaskTimeBudgetSec(task) {
   const hasClass = /\bclass\s+[A-Za-z_]/.test(src);
 
   // Золотая калибровка для подготовки к техсобесу (5 / 10 / 15 мин):
-  // 15 мин — крупные классы/сервисы (>=19 значимых строк или >=3 методов)
+  // 15 мин – крупные классы/сервисы (>=19 значимых строк или >=3 методов)
   if (lineCount >= 19 || defCount >= 3 || (hasClass && defCount >= 3)) return 900;
-  // 5 мин — короткие SQL-запросы и одиночные функции (до 8 строк без классов)
+  // 5 мин – короткие SQL-запросы и одиночные функции (до 8 строк без классов)
   if (lineCount > 0 && lineCount <= 8 && !hasClass && defCount <= 1) return 300;
-  // 10 мин — типовые средние задачи (9–18 строк, схемы, зависимости, тесты)
+  // 10 мин – типовые средние задачи (9–18 строк, схемы, зависимости, тесты)
   return 600;
 }
 

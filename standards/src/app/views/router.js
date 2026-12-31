@@ -152,7 +152,7 @@ function renderCardsOrNotesRoute(route, root) {
 }
 
 /** @param {string} route */
-export function isMockRoutePath(route) {
+function isMockRoutePath(route) {
   const r = String(route || '');
   return r === '/mock' || r.startsWith('/mock/') || r.startsWith('/mock?') || r === '/interview-sim';
 }

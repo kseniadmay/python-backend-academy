@@ -39,7 +39,7 @@ export function getLoadedViewBundle(bundleId) {
 }
 
 /** @param {string} bundleId */
-export function ensureViewBundleLoaded(bundleId) {
+function ensureViewBundleLoaded(bundleId) {
   if (!bundleId || !BUNDLE_LOADERS[bundleId]) return Promise.resolve(true);
   if (_loadedBundles[bundleId]) return Promise.resolve(true);
   const existing = _inFlightBundles[bundleId];

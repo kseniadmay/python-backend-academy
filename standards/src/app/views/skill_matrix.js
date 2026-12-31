@@ -233,11 +233,11 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
   if (st !== 'locked') {
     if (st === 'mastered' && earnedViaLessons) {
-      masteryBlock = html`<div class="mastery-box"><p class="meta">${ICONS.check} Все уроки модуля пройдены по-настоящему — эта тема закрыта честно, без ручной отметки.</p></div>`;
+      masteryBlock = html`<div class="mastery-box"><p class="meta">${ICONS.check} Все уроки модуля пройдены по-настоящему – эта тема закрыта честно, без ручной отметки.</p></div>`;
     } else if (st === 'mastered') {
       masteryBlock = html`<div class="mastery-box"><p class="meta u-mb-8">Отмечено как известная тема.</p><button class="btn btn-ghost" data-unmaster="${n.id}">Отменить отметку</button></div>`;
     } else {
-      masteryBlock = html`<div class="mastery-box"><p class="meta u-mb-8">Можно пройти по урокам ниже, а если тема и так знакома целиком — отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
+      masteryBlock = html`<div class="mastery-box"><p class="meta u-mb-8">Можно пройти по урокам ниже, а если тема и так знакома целиком – отметить вручную, чтобы двигаться по дереву дальше.</p><button class="btn btn-clay" data-master="${n.id}">Я уже уверенно знаю эту тему</button></div>`;
     }
   }
 
@@ -249,12 +249,12 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
   const outlineHTML = n.outline.map(function (/** @type {any} */ o) {
     if (typeof o === 'string') {
-      return html`<li>${ICONS.bullet}<span>${o} <span class="meta">— скоро</span></span></li>`;
+      return html`<li>${ICONS.bullet}<span>${o} <span class="meta">– скоро</span></span></li>`;
     }
 
     const done = state.completedLessons.includes(o.lessonId);
 
-    return html`<li><a href="#/lesson/${o.lessonId}">${done ? ICONS.check : ICONS.dot}<span>${o.title}${done ? html` <span class="meta">— пройдено</span>` : ''}</span></a></li>`;
+    return html`<li><a href="#/lesson/${o.lessonId}">${done ? ICONS.check : ICONS.dot}<span>${o.title}${done ? html` <span class="meta">– пройдено</span>` : ''}</span></a></li>`;
   });
 
   let contentNotice;

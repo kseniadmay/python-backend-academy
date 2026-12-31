@@ -150,7 +150,7 @@ export function resolveTrackIdForNote(noteId) {
 }
 
 /** @param {string | null | undefined} deckId */
-export function resolveTrackIdForDeck(deckId) {
+function resolveTrackIdForDeck(deckId) {
   if (!deckId) return null;
   ensureTrackLookupMaps();
   const baseId = String(deckId).split(':')[0].trim();
@@ -158,7 +158,7 @@ export function resolveTrackIdForDeck(deckId) {
 }
 
 /** @param {string | null | undefined} unitId */
-export function resolveTrackIdForUnit(unitId) {
+function resolveTrackIdForUnit(unitId) {
   if (!unitId) return null;
   ensureTrackLookupMaps();
   const clean = String(unitId).trim();
@@ -212,7 +212,7 @@ function invalidateCachesAfterTrackLoad() {
 }
 
 /** @param {string | null | undefined} trackId @param {Record<string, any> | null | undefined} payload */
-export function applyLoadedTrackData(trackId, payload) {
+function applyLoadedTrackData(trackId, payload) {
   const normId = normalizeTrackId(trackId);
   if (!normId || !payload || typeof payload !== 'object') return false;
   if (normId === 'extra') {
@@ -309,7 +309,7 @@ export function ensureAllTracksLoaded() {
   return ensureTracksLoaded(Object.keys(TRACK_OBJECTS_BY_ID));
 }
 
-export function resolveRequiredTracksForSrsState() {
+function resolveRequiredTracksForSrsState() {
   const needed = new Set(['python']);
   /** @param {string | null | undefined} did */
   const addDeck = (did) => {
@@ -428,7 +428,7 @@ export function prefetchActiveTrackInBackground() {
   }
 }
 
-export function syncIdeTasksToSkills() {
+function syncIdeTasksToSkills() {
   if (IDE_TASKS === undefined || !Array.isArray(IDE_TASKS) || IDE_TASKS.length === 0) return;
   /** @type {Record<string, any>} */
   const skillById = {};

@@ -239,7 +239,7 @@ export function hasNoteErrorTrigger(entry) {
 }
 
 /** @param {string | null | undefined} noteId */
-export function findOwnerSkillForNoteId(noteId) {
+function findOwnerSkillForNoteId(noteId) {
   if (!noteId) return null;
   if (PY_SKILLS_BY_ID !== undefined) {
     const skillsMap = /** @type {Record<string, import('../types.d.ts').SkillObj>} */ (PY_SKILLS_BY_ID);

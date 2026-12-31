@@ -196,7 +196,7 @@ export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap, tech
   }
 }
 
-export function restoreFromIndexedDBIfNeeded() {
+function restoreFromIndexedDBIfNeeded() {
   try {
     const req = openAcademyProgressDB();
     if (!req) return;
@@ -345,7 +345,7 @@ export function hydrateAndMergeAllProgressSources() {
   }
 }
 
-export function evictOlderIdeDrafts() {
+function evictOlderIdeDrafts() {
   try {
     const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     const keys = Object.keys(dr);
@@ -363,7 +363,7 @@ export function evictOlderIdeDrafts() {
 }
 
 /** @param {import('../types.d.ts').AcademyState | null | undefined} [s] @param {boolean} [forceBackup] */
-export function _performSaveStateNow(s, forceBackup) {
+function _performSaveStateNow(s, forceBackup) {
   let target = ensureExtendedState(s || runtimeCache.saveStatePendingTarget || state);
   if (!runtimeCache.isResettingProgress) {
     try {
@@ -529,7 +529,7 @@ export function saveState(s) {
 }
 
 /** @param {number | string | null | undefined} taskId @param {string} codeStr */
-export function localSaveIdeDraft(taskId, codeStr) {
+function localSaveIdeDraft(taskId, codeStr) {
   if (taskId === undefined || taskId === null || typeof codeStr !== 'string') return;
   /** @type {Record<string, string>} */
   let dr = {};
@@ -572,7 +572,7 @@ export function saveIdeDraft(taskId, codeStr) {
 }
 
 /** @param {number | string} taskId @param {string} [codeStr] */
-export function localSetIdeTaskSolved(taskId, codeStr) {
+function localSetIdeTaskSolved(taskId, codeStr) {
   if (IDE_TASKS_BY_ID[Number(taskId)] || String(taskId).indexOf('boss-') === 0) {
     try {
       ensureExtendedState();

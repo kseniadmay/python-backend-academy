@@ -77,7 +77,7 @@ export function handleSkillFinishCardsClick(e) {
 
       pySkillViewState.sessionDone = false;
     } else {
-      // Все темы и карточки освоены — переход к практике в IDE
+      // Все темы и карточки освоены – переход к практике в IDE
 
       pySkillViewState.tab = 'code';
 
@@ -177,7 +177,7 @@ export function handleSkillRateCardClick(e) {
 
     if (rating === 1) {
       // «Один спасательный круг»: максимум 1 возврат за сессию через 2–3 карточки с раскрытой зацепкой.
-      // При повторном «Не знаю» или на последней карточке — без зацикливания, перенос в SRS на завтра.
+      // При повторном «Не знаю» или на последней карточке – без зацикливания, перенос в SRS на завтра.
       if (!pySkillViewState.sessionRescuedMap || typeof pySkillViewState.sessionRescuedMap !== 'object') {
         pySkillViewState.sessionRescuedMap = {};
       }

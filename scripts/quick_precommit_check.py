@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -112,13 +113,23 @@ def main() -> int:
     if app_parts_changed and has_node:
         npx_bin = shutil.which('npx') or shutil.which('npx.cmd')
         if npx_bin:
-            c_esb = subprocess.run(
-                [npx_bin, 'esbuild', 'standards/src/app/index.js', '--bundle', '--format=iife', '--target=es2020'],
-                capture_output=True,
-                text=True,
-                encoding='utf-8',
-                errors='replace'
-            )
+            with tempfile.TemporaryDirectory() as tmp_out:
+                c_esb = subprocess.run(
+                    [
+                        npx_bin,
+                        'esbuild',
+                        'standards/src/app/index.js',
+                        '--bundle',
+                        '--splitting',
+                        '--format=esm',
+                        '--target=es2020',
+                        f'--outdir={tmp_out}',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding='utf-8',
+                    errors='replace',
+                )
             if c_esb.returncode != 0:
                 print(f'[HOOK ERROR] Ошибка сборки ES-модулей (esbuild):\n{c_esb.stderr}')
                 return 1
@@ -150,7 +161,26 @@ def main() -> int:
             if c_bio.returncode != 0:
                 print(f'[HOOK ERROR] Ошибка линтера/форматтера JS (biome):\n{c_bio.stdout or c_bio.stderr}')
                 return 1
-            print('✓ [Pre-Commit] ES-модули (esbuild + tsc --checkJs + biome) проверены.')
+            c_bio_ext = subprocess.run(
+                [
+                    npx_bin,
+                    'biome',
+                    'lint',
+                    '--error-on-warnings',
+                    'tests',
+                    'scripts/visual_test.js',
+                    'scripts/run_all_js_tests.js',
+                    'scripts/export_lazy_chunks.mjs',
+                ],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace',
+            )
+            if c_bio_ext.returncode != 0:
+                print(f'[HOOK ERROR] Ошибка линтера тестов/скриптов (biome):\n{c_bio_ext.stdout or c_bio_ext.stderr}')
+                return 1
+            print('✓ [Pre-Commit] ES-модули (esbuild --splitting + tsc --checkJs + biome) проверены.')
 
     # Защита педагогики активного микрообучения: при правках стандартов, академии или тестов валидируем конспекты, DOM и карточки
     html_or_notes_changed = any(
@@ -314,6 +344,25 @@ def main() -> int:
                 return 1
             if c_loop.stdout.strip():
                 print(c_loop.stdout.strip())
+
+    unit_tests_changed = app_parts_changed or any(
+        'tests/unit/' in f.replace('\\', '/') or f.endswith('quick_precommit_check.py')
+        for f in files
+    )
+    if unit_tests_changed and has_node:
+        unit_runner = os.path.join(_ROOT, 'tests', 'unit', 'run_unit_tests.mjs')
+        if os.path.isfile(unit_runner):
+            c_unit = subprocess.run(
+                ['node', unit_runner],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace',
+            )
+            if c_unit.returncode != 0:
+                print(f'[HOOK ERROR] Сбой unit-тестов:\n{c_unit.stderr or c_unit.stdout}')
+                return 1
+            print('✓ [Pre-Commit] Unit-тесты (node tests/unit/run_unit_tests.mjs) пройдены.')
 
     print('✓ [Pre-Commit] Синтаксическая проверка пройдена (JS, Python, JSON, HTML inline в норме).')
     return 0

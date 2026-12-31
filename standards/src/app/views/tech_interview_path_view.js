@@ -1,7 +1,6 @@
 import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/chunks_bridge.js';
 import { ICONS, ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
-import { runtimeCache } from '../core/runtime_cache.js';
 import { mockInterviewState, sessionViewState } from '../core/store.js';
 import {
   formatDatetimeLocal,
@@ -17,44 +16,11 @@ import { getThermodynamicProgressStyle } from '../ui/beads_and_srs_ui.js';
 import { uiProgressFill } from '../ui/primitives.js';
 import { buildTechInterviewBentoHubHTML } from './tech_interview_view.js';
 
-export function renderScreeningBannerHTML() {
-  const ev = getActiveScheduledEvent();
-  if (!ev) return '';
-
-  const ui = runtimeCache.privateProfileData?.ui || {};
-  const badgeTitle = ui.screeningBadgeTitle || 'ТРЕНАЖЁР СКРИНИНГА';
-  const bannerDesc =
-    ui.screeningBannerDesc || 'Экспресс-подготовка: Питч 120с · 74 карточки · Кейсы STAR · Условия оффера';
-  const bannerCta = ui.screeningBannerCta || 'К ПОДГОТОВКЕ ➔';
-
-  const diffMs = ev.date - Date.now();
-  const diffHours = Math.max(0, Math.round(diffMs / (3600 * 1000)));
-  const diffDays = Math.floor(diffHours / 24);
-  const remHours = diffHours % 24;
-  const timeLabel = diffDays > 0 ? `${diffDays} д. ${remHours} ч.` : `${diffHours} ч.`;
-
-  return `
-    <div class="sprint-war-room-banner u-mb-16">
-      <div class="swr-content tpv-raised">
-        <div class="swr-badge">
-          <span class="swr-pulse-dot"></span>
-          <span>${escapeHtmlStr(badgeTitle)} · ДО ИНТЕРВЬЮ: ${timeLabel}</span>
-        </div>
-        <h2 class="swr-title tpv-hero-title">${escapeHtmlStr(ev.title)} (${escapeHtmlStr(ev.company)})</h2>
-        <p class="swr-desc tpv-soft-desc">${escapeHtmlStr(bannerDesc)}</p>
-      </div>
-      <div class="swr-actions tpv-raised-row">
-        <button class="btn btn-primary dominant-btn tpv-cta-bold" data-open-hr-sprint="true">${escapeHtmlStr(bannerCta)}</button>
-      </div>
-    </div>
-  `;
-}
-
 /**
  * @param {number} index1Based
  * @param {any} [rawOpts]
  */
-export function buildRouteStepIconHTML(index1Based, rawOpts) {
+function buildRouteStepIconHTML(index1Based, rawOpts) {
   const opts = rawOpts || {};
   const numStr = String(index1Based);
   if (opts.isDone) {
@@ -67,7 +33,7 @@ export function buildRouteStepIconHTML(index1Based, rawOpts) {
 }
 
 /** @param {any[]} subitems */
-export function buildRouteSubtreeHTML(subitems) {
+function buildRouteSubtreeHTML(subitems) {
   if (!Array.isArray(subitems) || subitems.length < 1) return '';
   return `<div class="route-sub-tree">${subitems
     .map((it, idx) => {
@@ -118,7 +84,7 @@ export function buildSpectralProgressBarHTML(pct, ariaLabel) {
   `;
 }
 
-export function buildRouteEventLinkHTML() {
+function buildRouteEventLinkHTML() {
   const ev = getActiveScheduledEvent();
   const companyRaw = ev?.company
     ? String(ev.company)
@@ -321,7 +287,7 @@ export function renderScreeningModeSwitcherHTML() {
  * @param {number} cardsCount
  * @param {number} tasksCount
  */
-export function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount) {
+function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount) {
   const parts = [];
   const nCnt = Number(notesCount) || 0;
   const cCnt = Number(cardsCount) || 0;

@@ -247,7 +247,7 @@ export function handleSkillNextCardClick(e) {
       const wasStudied = state.cardRatings[ck] !== undefined && state.cardRatings[ck] > 0;
 
       if (!wasStudied) {
-        // Ещё не изучена — помечаем как «Сложно» чтобы появилась в dueQueue
+        // Ещё не изучена – помечаем как «Сложно» чтобы появилась в dueQueue
 
         if (applyRemNoteCardRating) {
           applyRemNoteCardRating(ck, 2);

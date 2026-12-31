@@ -46,11 +46,11 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
       passedStatusMsg =
         'Зачёт курса засчитан (+20% к каждой теме). Полные 100% открываются после прохождения всех конспектов, карточек и задач.';
     } else if (finishedUnitSum?.fullyCompleted) {
-      passedStatusMsg = 'Все конспекты, карточки, задачи и рубежный зачёт пройдены — тема освоена на 100%!';
+      passedStatusMsg = 'Все конспекты, карточки, задачи и рубежный зачёт пройдены – тема освоена на 100%!';
     } else {
       const curPctTxt = finishedUnitSum ? `${finishedUnitSum.unitPct}%` : '20%';
       const remTxt = remParts.length ? ` Осталось закрыть: ${remParts.join(', ')}.` : '';
-      passedStatusMsg = html`Рубежный зачёт засчитан (+20%), текущий прогресс темы — <b>${curPctTxt}</b>.${remTxt} 100% появится после прохождения всех материалов темы.`;
+      passedStatusMsg = html`Рубежный зачёт засчитан (+20%), текущий прогресс темы – <b>${curPctTxt}</b>.${remTxt} 100% появится после прохождения всех материалов темы.`;
     }
   }
   return html`
@@ -60,7 +60,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
         <div class="topic-badge">${title}${isDelta ? ' · дельта-ретест' : ''}</div>
       </div>
       <div class="microstep-card">
-        <h1>${passed ? (finishedUnitSum?.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось — попробуй ещё раз'}</h1>
+        <h1>${passed ? (finishedUnitSum?.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось – попробуй ещё раз'}</h1>
         <p class="ut-finish-score">Результат: <b>${score} из ${questions.length}</b> (${pct}%). ${passedStatusMsg}</p>
         <div class="ut-finish-actions">
           ${!passed && wrongCount > 0 ? html`<button type="button" class="btn btn-primary" data-ut-delta-retry="${unitId}">Закрыть пробелы (${wrongCount} вопр.)</button>` : passed && nextUnfinishedSkill ? html`<a href="#${tr.routePrefix}/skill/${nextUnfinishedSkill.id}" class="btn btn-primary">Допройти материалы темы</a>` : html`<a href="#${tr.routePrefix}" class="btn btn-primary">Вернуться к маршруту</a>`}

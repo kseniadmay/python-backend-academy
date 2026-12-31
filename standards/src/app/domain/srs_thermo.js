@@ -359,7 +359,7 @@ export function applyRemNoteCardRating(cardKey, grade) {
 }
 
 // Непрерывная физическая шкала накала памяти и прогрева горна (предвычисленный PCHIP Spline)
-export const _THERMO_PCHIP_FNS = (function () {
+const _THERMO_PCHIP_FNS = (function () {
   /** @param {number[]} xs @param {number[]} ys */
   function createPchip(xs, ys) {
     const n = xs.length;

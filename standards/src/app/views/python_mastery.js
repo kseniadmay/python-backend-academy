@@ -2,13 +2,7 @@ import { html } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap } from '../core/persistence.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state, trackFilterState } from '../core/store.js';
-import {
-  getEchelonMeta,
-  getEchelonProgress,
-  getOrderedEchelons,
-  resolveEchelonId,
-  UNIT_RANK_IN_ECHELON,
-} from '../domain/echelons.js';
+import { getEchelonMeta, getOrderedEchelons, resolveEchelonId, UNIT_RANK_IN_ECHELON } from '../domain/echelons.js';
 import {
   ALL_NOTES_COMBINED,
   getMpBadgeTier,
@@ -16,7 +10,6 @@ import {
   MASTERY_TRACKS,
   maxTrackMP,
   mpLabel,
-  PY_SKILLS_BY_ID,
   totalTrackMP,
 } from '../domain/tracks.js';
 import {
@@ -25,7 +18,7 @@ import {
   getFirstUnmasteredSkillInEchelon,
   getUnitEchelonId,
 } from '../domain/tracks_echelon_meta.js';
-import { cleanUnitTitle, pluralizeRu } from '../domain/tracks_utils.js';
+import { cleanUnitTitle } from '../domain/tracks_utils.js';
 import { uiProgressFill } from '../ui/primitives.js';
 
 /**
@@ -34,71 +27,6 @@ import { uiProgressFill } from '../ui/primitives.js';
  */
 function renderMpProgressBarHTML(pct, extraCls = '') {
   return html`<div class="mp-progress-track${extraCls ? ' ' + extraCls : ''}">${uiProgressFill('mp-progress-fill', pct)}</div>`;
-}
-
-/** @param {any} [opts] */
-export function buildPriorityRoadmapWidgetHTML(opts) {
-  ensureExtendedState();
-  const o = opts || {};
-  const ordered = getOrderedEchelons();
-  const echelons = ordered.map((e) => getEchelonProgress(e.id));
-  const firstTodoEch =
-    echelons.find((ep) => !ep.isInDevelopment && ep.pct < 100) ||
-    echelons.find((ep) => !ep.isInDevelopment) ||
-    echelons[0];
-  const openGaps = (state.diagnosticGaps || []).filter((sid) => PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100);
-  const nextSk =
-    openGaps.length > 0
-      ? PY_SKILLS_BY_ID[openGaps[0]]
-      : getFirstUnmasteredSkillInEchelon(firstTodoEch ? firstTodoEch.id : 'start', o.trackKey);
-  const cardsHTML = echelons.map((ep) => {
-    const meta = getEchelonMeta(ep.id);
-    const statusLine = ep.isInDevelopment
-      ? html`<span class="meta">🛠️ Скоро · ${ep.plannedUnitsCount} ${pluralizeRu(ep.plannedUnitsCount, 'урок', 'урока', 'уроков')} в разработке</span>`
-      : html`<span class="meta">${ep.curMp} / ${ep.maxMp} MP (${ep.unitsCount} ${pluralizeRu(ep.unitsCount, 'урок', 'урока', 'уроков')})</span>`;
-    const actionHTML = ep.isInDevelopment
-      ? html`<span class="meta pms-meta-dim">В разработке</span>`
-      : html`<button class="link-quiet pms-caption-bold" data-open-echelon-next="${ep.id}">Изучать →</button>`;
-    return html`
-      <div class="echelon-card">
-        <div>
-          <div class="echelon-card__header">
-            <span class="echelon-badge ${ep.badgeClass}">${meta.label}</span>
-            <span class="echelon-pct-chip">${ep.isInDevelopment ? 'Скоро' : ep.pct + '%'}</span>
-          </div>
-          <div class="meta pms-hint-copy">${meta.desc}</div>
-        </div>
-        <div>
-          ${renderMpProgressBarHTML(ep.isInDevelopment ? 0 : ep.pct, 'u-mp-track-sm')}
-          <div class="pms-foot-row">
-            ${statusLine}
-            ${actionHTML}
-          </div>
-        </div>
-      </div>`;
-  });
-  const gapsBanner = html`
-    <div class="c-gaps-banner">
-      <div class="pms-inline-row">
-        <span class="badge c-gaps-badge">🎯 Следующий рубеж</span>
-        <span class="pms-text-ink">Следующий рубеж: ${firstTodoEch ? firstTodoEch.title : 'Старт'}${openGaps.length > 0 ? html` · Точек внимания: <b>${openGaps.length}</b>` : ''}</span>
-      </div>
-      <a href="#/path" class="link-quiet pms-text-bold-sm">К Пути обучения ➔</a>
-    </div>`;
-  return html`
-    <div class="priority-roadmap-card">
-      <div class="pms-split-head">
-        <div>
-          <div class="topic-badge u-mb-4">🎯 4 волны готовности к рынку</div>
-          <h3 class="u-m0">От первого рабочего сервиса до уровня Middle и BigTech</h3>
-        </div>
-        <div class="u-row u-gap-8 u-wrap">
-          ${nextSk ? html`<button class="btn btn-clay u-pad-sm u-fs-78" data-priority-next-skill="${nextSk.id}">🚀 Следующий приоритетный шаг</button>` : ''}
-        </div>
-      </div>
-      <div class="echelon-grid">${cardsHTML}</div>
-      ${gapsBanner}
-    </div>`;
 }
 
 /**
@@ -225,7 +153,7 @@ export function viewPythonMastery(trackKey) {
     const mp = getSkillMP(s.id);
     const mpTier = getMpBadgeTier(mp);
     const effTier = getEffectiveSkillTier(s.id);
-    return html`<button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="[Эшелон ${effTier}] ${s.id} ${s.title} — ${mpLabel(mp)}">${mp >= 100 ? '👑' : mp || ''}</button>`;
+    return html`<button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="[Эшелон ${effTier}] ${s.id} ${s.title} – ${mpLabel(mp)}">${mp >= 100 ? '👑' : mp || ''}</button>`;
   });
   let visibleUnits =
     tr.key === 'backend' && trackFilterState.backendPart !== 'all'
@@ -244,7 +172,7 @@ export function viewPythonMastery(trackKey) {
     if (byTier.length > 0) {
       visibleUnits = byTier;
     } else {
-      emptyTierFallbackNotice = html`<div class="notice pms-action-btn">В этом модуле нет уроков из «${emFilter.title}» — показаны все уроки модуля.</div>`;
+      emptyTierFallbackNotice = html`<div class="notice pms-action-btn">В этом модуле нет уроков из «${emFilter.title}» – показаны все уроки модуля.</div>`;
     }
   }
   if (sortMode === 'priority') {

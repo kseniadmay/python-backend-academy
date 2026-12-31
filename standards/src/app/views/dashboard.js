@@ -52,7 +52,7 @@ function buildDashboardHorizonHTML(d) {
         <a href="#/map" class="dash-horizon__node${isDone ? ' is-done' : isCur ? ' is-current' : ''}">
           <div class="dash-horizon__node-top">
             <span class="dash-horizon__node-name"><span class="dash-horizon__node-mark" aria-hidden="true">${mark}</span><span>${shortName}</span></span>
-            <span class="dash-horizon__node-pct">${p.pct > 0 ? p.pct + '%' : '—'}</span>
+            <span class="dash-horizon__node-pct">${p.pct > 0 ? p.pct + '%' : '–'}</span>
           </div>
           ${renderDashProgressBarHTML(p.pct)}
         </a>`;
@@ -169,7 +169,7 @@ function buildDashboardTracksSectionHTML() {
     const total = Number(stat.total) || 0;
     const role = pct >= 100 ? 'Закрыто' : pct >= 60 ? 'Фундамент' : pct > 0 ? 'В фокусе' : tr.baseRole;
     const genWord = total % 10 === 1 && total % 100 !== 11 ? 'темы' : 'тем';
-    return { ...tr, pct, role, countLabel: total > 0 ? `${mastered} из ${total} ${genWord}` : '—' };
+    return { ...tr, pct, role, countLabel: total > 0 ? `${mastered} из ${total} ${genWord}` : '–' };
   });
   const curFilter = runtimeCache.dashTrackFilter || 'all';
   const filteredTracks = tracksWithPct.filter((tr) =>
@@ -182,13 +182,13 @@ function buildDashboardTracksSectionHTML() {
           <a href="#/map" data-ui-track="${tr.key}" class="dash-glass dash-track-item">
             <div class="dash-track-item__top">
               <span class="dash-track-item__name">${tr.name}</span>
-              <span class="dash-track-item__pct${tr.pct > 0 ? ' is-pos' : ''}">${tr.pct > 0 ? tr.pct + '%' : '—'}</span>
+              <span class="dash-track-item__pct${tr.pct > 0 ? ' is-pos' : ''}">${tr.pct > 0 ? tr.pct + '%' : '–'}</span>
             </div>
             ${renderDashProgressBarHTML(tr.pct)}
             <div class="dash-track-item__sub"><span class="dash-track-item__role">${tr.role}</span><span class="dash-track-item__count">${tr.countLabel}</span></div>
           </a>`
         )
-      : html`<div class="dash-glass dash-tracks-empty">В этой категории пока нет направлений — продолжай текущий маршрут.</div>`;
+      : html`<div class="dash-glass dash-tracks-empty">В этой категории пока нет направлений – продолжай текущий маршрут.</div>`;
 
   return html`
     <div class="dash-tracks-wrap">
@@ -251,7 +251,7 @@ export function viewDashboard() {
     return html`<a href="${skHref}" class="dash-spoiler__row${isCur ? ' is-cur' : ''}"><span>${idx + 1}. ${skTitle}</span><span class="c-dash-spoiler-mark${isDone || isCur ? ' c-dash-spoiler-mark--active' : ''}">${isDone ? '✓' : isCur ? '●' : '○'}</span></a>`;
   });
 
-  const heroSub = d.isSrs && d.srsDue > 15 ? 'Спокойный мини-спринт из 15 карточек — остальное подождёт' : d.sub;
+  const heroSub = d.isSrs && d.srsDue > 15 ? 'Спокойный мини-спринт из 15 карточек – остальное подождёт' : d.sub;
   const ctaLabel = d.isSrs && d.srsDue > 15 ? 'Начать спринт (15)' : d.dashBtnText || 'Продолжить';
 
   return html`

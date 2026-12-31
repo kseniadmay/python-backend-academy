@@ -34,7 +34,7 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY backend/ ./backend/
 COPY deploy/docker-entrypoint.sh ./deploy/docker-entrypoint.sh
-COPY academy.html manifest.json sw.js icon.svg icon-dark.svg icon-light.svg apple-touch-icon.png ./
+COPY academy.html manifest.json sw.js icon.svg icon-dark.svg icon-light.svg icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png ./
 COPY data/content/tracks/ ./data/content/tracks/
 COPY data/content/chunks/ ./data/content/chunks/
 COPY data/content/tasks/*.json ./data/content/tasks/

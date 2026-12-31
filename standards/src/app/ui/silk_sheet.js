@@ -37,13 +37,13 @@ function renderHrStageSilkChips(chipsEl, hrStageObj) {
   const tasksDone = hrStageObj.taskIds.length > 0 ? stTasksDone === hrStageObj.taskIds.length : false;
   const step3 =
     hrStageObj.taskIds.length > 0
-      ? html`<button type="button" class="hr-sheet-step-card ${tasksDone ? 'step--done' : ''}" data-hr-path-open-task="${firstUnsolvedTask}"><div class="hr-step-left"><span class="hr-step-indicator">${tasksDone ? '✓' : '3'}</span><div class="hr-step-content"><span class="hr-step-title">⚡ Задачи в Zen IDE</span><span class="hr-step-desc">Решено ${stTasksDone} из ${hrStageObj.taskIds.length} задач · ~25 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`
-      : html`<button type="button" class="hr-sheet-step-card" data-hr-subtab="${hrStageObj.practiceTab}"><div class="hr-step-left"><span class="hr-step-indicator">3</span><div class="hr-step-content"><span class="hr-step-title">🎯 ${hrStageObj.practiceLabel}</span><span class="hr-step-desc">Репетиция и тайминг ответа · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>`;
+      ? html`<button type="button" class="hr-sheet-step-card ${tasksDone ? 'step--done' : ''}" data-hr-path-open-task="${firstUnsolvedTask}"><div class="hr-step-left"><span class="hr-step-indicator">${tasksDone ? '✓' : '3'}</span><div class="hr-step-content"><span class="hr-step-title">⚡ Задачи в Zen IDE</span><span class="hr-step-desc">Решено ${stTasksDone} из ${hrStageObj.taskIds.length} задач</span></div></div><span class="hr-step-arrow">➔</span></button>`
+      : html`<button type="button" class="hr-sheet-step-card" data-hr-subtab="${hrStageObj.practiceTab}"><div class="hr-step-left"><span class="hr-step-indicator">3</span><div class="hr-step-content"><span class="hr-step-title">🎯 ${hrStageObj.practiceLabel}</span><span class="hr-step-desc">Репетиция и тайминг ответа</span></div></div><span class="hr-step-arrow">➔</span></button>`;
   renderHtml(
     chipsEl,
     html`
-    <button type="button" class="hr-sheet-step-card ${notesDone ? 'step--done' : ''}" data-hr-path-open-note="${firstUnreadNote}"><div class="hr-step-left"><span class="hr-step-indicator">${notesDone ? '✓' : '1'}</span><div class="hr-step-content"><span class="hr-step-title">📖 Теоретический конспект</span><span class="hr-step-desc">Освоено ${stNotesDone} из ${hrStageObj.noteIds.length} тем · ~15 мин</span></div></div><span class="hr-step-arrow">➔</span></button>
-    <button type="button" class="hr-sheet-step-card ${cardsDone ? 'step--done' : ''}" data-hr-path-open-cards="${getHrStageFilterKey(hrStageObj)}"><div class="hr-step-left"><span class="hr-step-indicator">${cardsDone ? '✓' : '2'}</span><div class="hr-step-content"><span class="hr-step-title">🗂 Карточки: ${hrStageObj.cardLabel}</span><span class="hr-step-desc">Сдано ${stCardsDone} из ${stCards.length} карточек · ~10 мин</span></div></div><span class="hr-step-arrow">➔</span></button>
+    <button type="button" class="hr-sheet-step-card ${notesDone ? 'step--done' : ''}" data-hr-path-open-note="${firstUnreadNote}"><div class="hr-step-left"><span class="hr-step-indicator">${notesDone ? '✓' : '1'}</span><div class="hr-step-content"><span class="hr-step-title">📖 Теоретический конспект</span><span class="hr-step-desc">Освоено ${stNotesDone} из ${hrStageObj.noteIds.length} тем</span></div></div><span class="hr-step-arrow">➔</span></button>
+    <button type="button" class="hr-sheet-step-card ${cardsDone ? 'step--done' : ''}" data-hr-path-open-cards="${getHrStageFilterKey(hrStageObj)}"><div class="hr-step-left"><span class="hr-step-indicator">${cardsDone ? '✓' : '2'}</span><div class="hr-step-content"><span class="hr-step-title">🗂 Карточки: ${hrStageObj.cardLabel}</span><span class="hr-step-desc">Сдано ${stCardsDone} из ${stCards.length} карточек</span></div></div><span class="hr-step-arrow">➔</span></button>
     ${step3}
   `
   );
@@ -164,7 +164,7 @@ function renderUnitSyllabusSilkChips(chipsEl, uObj) {
       const isNext = !unitSum.allMaterialsDone && idx === nextIdx;
       const rowCls =
         it.done || it.materialsDone ? 'syl-row-btn--done' : isNext ? 'syl-row-btn--next' : 'syl-row-btn--todo';
-      let statusHtml = html`<span class="syl-status syl-status--todo">—</span>`;
+      let statusHtml = html`<span class="syl-status syl-status--todo">–</span>`;
       if (it.done) statusHtml = html`<span class="syl-status syl-status--done">сдан</span>`;
       else if (it.materialsDone) statusHtml = html`<span class="syl-status syl-status--done">материалы ✓</span>`;
       else if (isNext)

@@ -8,7 +8,12 @@ import { practiceReviewState, state } from '../core/store.js';
 import { addDaysToIsoKey, dateIsoKey } from '../core/time_and_streak.js';
 import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask, getTaskCanonicalNoteId } from './note_resolvers.js';
 import { healNoteSrsFromTaskSuccess, syncNoteSrsFromTaskFailure } from './note_srs_sync.js';
-import { getEffectiveSrsQueueResetAt, isNoteAllowedInSrsQueue, syncStage1LessonsToSrs } from './srs_filters.js';
+import {
+  getAllowedEchelonsForKind,
+  getEffectiveSrsQueueResetAt,
+  isNoteAllowedInSrsQueue,
+  syncStage1LessonsToSrs,
+} from './srs_filters.js';
 import { getTrackForSkill } from './tracks.js';
 import { getEffectiveSkillTier, getSkillFreshnessStatus, getTaskInterviewTier } from './tracks_echelon_meta.js';
 
@@ -40,15 +45,7 @@ export function isTaskAllowedInSrsQueue(task, entry) {
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
   if (!p) return true;
   const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
-  const allowed = Array.isArray(ui.practiceSrsAllowedEchelons)
-    ? ui.practiceSrsAllowedEchelons
-    : Array.isArray(p.practiceSrsAllowedEchelons)
-      ? p.practiceSrsAllowedEchelons
-      : Array.isArray(ui.noteSrsAllowedEchelons)
-        ? ui.noteSrsAllowedEchelons
-        : Array.isArray(p.noteSrsAllowedEchelons)
-          ? p.noteSrsAllowedEchelons
-          : [1, 2];
+  const allowed = getAllowedEchelonsForKind('practice', p);
   if (!allowed.length) return true;
   const skId = String(entry?.skillId || task?.skillId || '').trim();
   /** @type {number | null} */
@@ -77,7 +74,7 @@ export function isTaskAllowedInSrsQueue(task, entry) {
 }
 
 /** @returns {number} */
-export function getPracticeReviewedTodayCount() {
+function getPracticeReviewedTodayCount() {
   ensureExtendedState();
   syncStage1LessonsToSrs();
   const today = dateIsoKey();
@@ -92,7 +89,7 @@ export function getPracticeReviewedTodayCount() {
 }
 
 /** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @returns {string} */
-export function getTaskDomainKey(task) {
+function getTaskDomainKey(task) {
   if (!task) return 'py';
   const sid = task.skillId || '';
   if (sid) {
@@ -281,7 +278,7 @@ export function recordTaskSrsReview(taskId, opts) {
   return entry;
 }
 
-export function syncSolvedTasksToSrs() {
+function syncSolvedTasksToSrs() {
   ensureExtendedState();
   if (IDE_TASKS_BY_ID === undefined || !IDE_TASKS_BY_ID) return false;
   if (!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};

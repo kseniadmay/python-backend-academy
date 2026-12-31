@@ -270,7 +270,7 @@ export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
   }
 }
 
-export function launchFinaleConfetti() {
+function launchFinaleConfetti() {
   try {
     let canvas = document.getElementById('finaleConfettiCanvas');
     if (!canvas) {

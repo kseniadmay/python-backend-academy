@@ -65,7 +65,7 @@ function loadExternalScriptWithSri(src, integrity) {
  * Лениво загружает Brython (core + stdlib) с проверкой SHA-384 SRI.
  * @returns {Promise<boolean>}
  */
-export function ensureBrythonLoaded() {
+function ensureBrythonLoaded() {
   if (ensureBrythonInit()) return Promise.resolve(true);
   if (brythonLoadPromise) return brythonLoadPromise;
   if (!globalThis.document || !document.head) return Promise.resolve(false);
@@ -682,11 +682,5 @@ export function preloadPythonRuntimeForRoute(route) {
     ensureBrythonLoaded().catch(function (err) {
       logRuntimeWarning('core/py_runtime', err);
     });
-  }
-}
-
-export function preloadIdeTasksIfSupported() {
-  if ('fetch' in globalThis) {
-    ensureIdeTasksLoaded();
   }
 }

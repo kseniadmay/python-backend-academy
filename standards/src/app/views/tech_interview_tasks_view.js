@@ -61,7 +61,7 @@ export function buildTechIdeTaskSplitHTML(opts) {
     ? `Задача решена за ${formatTiTimerClock(timerRec.elapsedSec)}`
     : timerRec.paused
       ? 'Нажмите, чтобы продолжить таймер'
-      : `Ориентир самостоятельного решения: ${budgetMin} мин. Клик — пауза.`;
+      : `Ориентир самостоятельного решения: ${budgetMin} мин. Клик – пауза.`;
   const budgetNudgeHTML =
     isOverBudget && !timerRec.nudgeDismissed
       ? buildTiBudgetNudgeHTML(task.id, timerRec.budgetSec, hintLvl < socraticHints.length, hasTiCheat)
@@ -339,7 +339,7 @@ export function renderUnifiedStarSplitHTML() {
           ${scenRailHTML}
 
           <div class="mock-glass-box ttv-card-pad">
-            <div class="ttv-label-muted">🎤 Таймер устного питча (2 мин)</div>
+            <div class="ttv-label-muted">🎤 Таймер устного питча</div>
             <div class="u-row-between u-gap-8">
               <strong id="star-pitch-display" class="pitch-timer-display ttv-stat-emerald">${formatPomo(mockInterviewState.pitchSecondsLeft || 120)}</strong>
               <div class="u-flex u-gap-5">
@@ -361,19 +361,19 @@ export function renderUnifiedStarSplitHTML() {
 
           <div class="star-matrix-grid">
             <div class="star-quadrant-card">
-              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>S — Situation (Контекст, стек)</span><span>${String(mockInterviewState.starS || '').trim().length >= 25 ? '✓' : '≥25 симв.'}</span></label>
+              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>S – Situation (Контекст, стек)</span><span>${String(mockInterviewState.starS || '').trim().length >= 25 ? '✓' : '≥25 симв.'}</span></label>
               <textarea id="star-s-input" class="code-editor u-textarea-sm" placeholder="Например: В сервисе заказов на FastAPI + PostgreSQL при нагрузке 300 RPS...">${escapeHtmlStr(mockInterviewState.starS)}</textarea>
             </div>
             <div class="star-quadrant-card">
-              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>T — Task (Инженерная цель)</span><span>${String(mockInterviewState.starT || '').trim().length >= 20 ? '✓' : '≥20 симв.'}</span></label>
+              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>T – Task (Инженерная цель)</span><span>${String(mockInterviewState.starT || '').trim().length >= 20 ? '✓' : '≥20 симв.'}</span></label>
               <textarea id="star-t-input" class="code-editor u-textarea-sm" placeholder="Например: Нужно было снизить p95 латентность ниже 150 мс...">${escapeHtmlStr(mockInterviewState.starT)}</textarea>
             </div>
             <div class="star-quadrant-card">
-              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>A — Action (Личный вклад: «Я…»)</span><span>${String(mockInterviewState.starA || '').trim().length >= 35 ? '✓' : 'глагол «Я»'}</span></label>
+              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>A – Action (Личный вклад: «Я…»)</span><span>${String(mockInterviewState.starA || '').trim().length >= 35 ? '✓' : 'глагол «Я»'}</span></label>
               <textarea id="star-a-input" class="code-editor ttv-input-area" placeholder="Например: Я снял план через EXPLAIN ANALYZE, добавил индекс и selectinload...">${escapeHtmlStr(mockInterviewState.starA)}</textarea>
             </div>
             <div class="star-quadrant-card">
-              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>R — Result (Метрики: мс, %, RPS)</span><span>${/(\d+|%|мс|ms|сек|раз|x)/i.test(String(mockInterviewState.starR || '')) ? '✓' : 'числа/%'}</span></label>
+              <label class="meta u-fw-700 u-flex-between u-mb-4"><span>R – Result (Метрики: мс, %, RPS)</span><span>${/(\d+|%|мс|ms|сек|раз|x)/i.test(String(mockInterviewState.starR || '')) ? '✓' : 'числа/%'}</span></label>
               <textarea id="star-r-input" class="code-editor u-textarea-sm" placeholder="Например: Время ответа упало с 4000 мс до 45 мс, нагрузка на БД −65%...">${escapeHtmlStr(mockInterviewState.starR)}</textarea>
             </div>
           </div>

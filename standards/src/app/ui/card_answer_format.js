@@ -158,7 +158,7 @@ function formatSemicolonAnswerParts(s) {
     .map((part) => {
       let normalized = capitalizeSentenceStart(part.replace(/^\s*(?:—|–|-|•|\*)\s*/, '').trim()).replace(
         /\s+(?:—|–|-)\s+/g,
-        ' — '
+        ' – '
       );
       if (!hasTerminalPunctuation(normalized) && !normalized.endsWith(';') && !normalized.endsWith(':'))
         normalized += '.';

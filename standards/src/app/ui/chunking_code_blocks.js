@@ -93,7 +93,7 @@ export function normalizeCodeSnippets(codeText) {
       continue;
     }
 
-    // Проверяем инвертированную пару в данных: строка i — комментарий со значением # [...], строка i+1 — код операции
+    // Проверяем инвертированную пару в данных: строка i – комментарий со значением # [...], строка i+1 – код операции
     if (i + 1 < lines.length) {
       const curTrim = line.trim();
       const nextTrim = lines[i + 1].trim();
@@ -289,7 +289,7 @@ export function _inferStepNote(label, linesSlice, _normLang) {
   const low = String(label || '').toLowerCase();
   if (low.includes('__init__') || low.includes('бакет') || low.includes('инициализ')) {
     if (/\[\]\s*for\s+_\s+in\s+range/i.test(joined)) {
-      return 'Генератор создаёт независимые пустые списки-бакеты — запись в один слот не заденет остальные.';
+      return 'Генератор создаёт независимые пустые списки-бакеты – запись в один слот не заденет остальные.';
     }
     return 'Задаём начальное состояние и внутренние поля экземпляра.';
   }
@@ -298,7 +298,7 @@ export function _inferStepNote(label, linesSlice, _normLang) {
   }
   if (low === 'put' || low === 'set' || low === 'add' || low === 'insert' || low === 'push') {
     if (/enumerate|bucket/i.test(joined)) {
-      return 'Если ключ уже есть в бакете — перезаписываем значение; если нет — добавляем новую пару.';
+      return 'Если ключ уже есть в бакете – перезаписываем значение; если нет – добавляем новую пару.';
     }
     return 'Добавляем или обновляем элемент в структуре данных.';
   }
@@ -315,7 +315,7 @@ export function _inferStepNote(label, linesSlice, _normLang) {
     return 'Объявляем каркас класса и его базовые атрибуты.';
   }
   if (/^\s*async\s+def\s+/.test(joined)) {
-    return 'Асинхронная корутина — отдаёт управление циклу событий на точках await.';
+    return 'Асинхронная корутина – отдаёт управление циклу событий на точках await.';
   }
   if (/^\s*def\s+/.test(joined)) {
     return 'Отдельная функция со своей зоной ответственности.';
@@ -326,7 +326,7 @@ export function _inferStepNote(label, linesSlice, _normLang) {
   if (/^\s*(?:import|from)\s+/.test(joined)) {
     return 'Подключаем нужные модули и зависимости для примера.';
   }
-  return 'Логический этап кода — сфокусируйтесь на этих строках, затем переходите к следующему шагу.';
+  return 'Логический этап кода – сфокусируйтесь на этих строках, затем переходите к следующему шагу.';
 }
 
 /**

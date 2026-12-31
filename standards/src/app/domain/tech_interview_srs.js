@@ -35,7 +35,7 @@ export function isTechTheoryBaseReadOnPath(item) {
  * @param {string[] | null | undefined} syncIds
  * @param {string=} sourceTag
  */
-export function syncInterviewNoteIdsToAcademy(syncIds, sourceTag) {
+function syncInterviewNoteIdsToAcademy(syncIds, sourceTag) {
   if (state === undefined || !state) return { anyNewNote: false, stateMutated: false };
   ensureExtendedState();
   state.readNotes = Array.isArray(state.readNotes) ? state.readNotes : [];
@@ -393,7 +393,7 @@ export function resolveTiTurboItemType(itemType, itemKey) {
  * @param {number} now
  * @param {number} intervalMs
  */
-export function computeTiTurboNextDue(now, intervalMs) {
+function computeTiTurboNextDue(now, intervalMs) {
   if (intervalMs < TI_TURBO_SRS_MS.d1) return now + intervalMs;
   const days = Math.max(1, Math.round(intervalMs / TI_TURBO_SRS_MS.d1));
   const d = new Date(now);
@@ -407,7 +407,7 @@ export function computeTiTurboNextDue(now, intervalMs) {
  * @param {string} grade
  * @param {string} itemType
  */
-export function computeTiTurboNext(entry, grade, itemType) {
+function computeTiTurboNext(entry, grade, itemType) {
   const isTask = itemType === 'task';
   const reps = entry ? Number(entry.reps) || 0 : 0;
   const prevMs = entry ? Number(entry.intervalMs) || 0 : 0;

@@ -1,4 +1,3 @@
-import { TRAIL_ICON_PATHS } from '../core/constants.js';
 import { escapeHtmlStr, html, trustedCodeHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
@@ -13,131 +12,14 @@ import {
 } from '../domain/echelons.js';
 import { ALL_UNITS_COMBINED, getTrackForUnit, getUnitCompletionSummary } from '../domain/tracks.js';
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
+import { buildPathEchelonModalHTML } from '../ui/primitives.js';
 import { renderEchelonCardsModalHTML } from './path_echelon_modal.js';
-/**
- * @param {number} x
- * @param {number} y
- * @param {string} name
- * @param {number} size
- * @param {string} color
- */
-export function trailIconCenter(x, y, name, size, color) {
-  const iconPaths = /** @type {Record<string, string>} */ (TRAIL_ICON_PATHS);
-  const d = iconPaths[name] || iconPaths.star;
-
-  return `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${(size / 24).toFixed(3)})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${d}</g>`;
-}
-
-/**
- * @param {number} x
- * @param {number} y
- * @param {string} fill
- * @param {string} stroke
- * @param {number} strokeWidth
- */
-export function trailPawShape(x, y, fill, stroke, strokeWidth) {
-  const parts =
-    '<circle cx="-15" cy="-14" r="6.2"/><circle cx="-5" cy="-22" r="6.2"/><circle cx="5" cy="-22" r="6.2"/><circle cx="15" cy="-14" r="6.2"/><path d="M-18 6c-1-7 3-16 9-17 4-.7 6 3 9 3s5-3.7 9-3c6 1 10 10 9 17-1 7-8 11-16 6-2-1-3-1-5 0-8 5-15 1-16-6z"/>';
-
-  return `<g class="path-node-paw" transform="translate(${x} ${y})"><g transform="translate(0 2)" fill="rgba(0,0,0,0.30)" stroke="none">${parts}</g><g class="path-paw-face" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round">${parts}</g></g>`;
-}
-
-/**
- * @param {number} x
- * @param {number} y
- * @param {string} fill
- * @param {string} stroke
- * @param {number} strokeWidth
- * @param {boolean} isCompleted
- * @param {boolean} isActive
- */
-export function trailIsometricButton(x, y, fill, stroke, strokeWidth, isCompleted, isActive) {
-  const shadowY = y + 16;
-
-  const glowShadow = isActive
-    ? 'filter="drop-shadow(0 0 28px rgba(245, 158, 11, 0.95)) drop-shadow(0 0 14px rgba(254, 240, 138, 0.75))"'
-    : isCompleted
-      ? 'filter="drop-shadow(0 0 16px rgba(245, 158, 11, 0.60))"'
-      : '';
-
-  return `<ellipse cx="${x}" cy="${shadowY}" rx="24" ry="8" fill="rgba(0,0,0,0.50)" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.70))"/><g class="path-button-face" ${glowShadow}><circle class="path-button-top" cx="${x}" cy="${y}" r="26" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/><circle cx="${x}" cy="${y}" r="23.8" fill="none" stroke="rgba(254, 240, 138, ${isCompleted ? '0.38' : isActive ? '0.65' : '0.06'})" stroke-width="1"/></g>`;
-}
-
-// Семантический маппинг иконок узлов Пути по темам юнитов (челлендж-трофей вынесен в боковую ветку)
-
-/**
- * @param {any} u
- * @param {number} [_i]
- * @param {boolean} [_isChapterLast]
- */
-export function getSemanticTrailIcon(u, _i, _isChapterLast) {
-  if (!u) return 'star';
-
-  const uid = String(u.id);
-
-  /** @type {Record<string, string>} */
-  const map = {
-    1.1: 'terminal',
-    1.2: 'code',
-    1.3: 'zap',
-    1.4: 'layers',
-    1.5: 'layers',
-    1.6: 'shield',
-    1.7: 'wrench',
-    1.8: 'zap',
-    1.9: 'wrench',
-
-    2.1: 'globe',
-    2.2: 'globe',
-    2.3: 'code',
-    2.4: 'shield',
-
-    3.1: 'terminal',
-    3.2: 'layers',
-    3.3: 'code',
-    3.4: 'code',
-    3.5: 'shield',
-    3.6: 'layers',
-    3.7: 'zap',
-    3.8: 'cloud',
-
-    4.1: 'zap',
-    4.2: 'branch',
-    4.3: 'layers',
-    4.4: 'database',
-    4.5: 'branch',
-    4.6: 'star',
-
-    5.1: 'database',
-    5.2: 'database',
-    5.3: 'database',
-    5.4: 'shield',
-    5.5: 'layers',
-    5.6: 'zap',
-
-    6.1: 'shield',
-    6.2: 'layers',
-    6.3: 'layers',
-    6.4: 'book',
-    6.5: 'layers',
-    6.6: 'cloud',
-
-    7.1: 'branch',
-    7.2: 'cloud',
-    7.3: 'cloud',
-    7.4: 'wrench',
-    7.5: 'terminal',
-    7.6: 'wrench',
-  };
-
-  return map[uid] || 'star';
-}
 
 /**
  * @param {any[]} chapterBreakpoints
  * @param {number} activeChapterNum
  */
-export function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
+function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
   if (!chapterBreakpoints?.length) return '';
   const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
@@ -212,18 +94,7 @@ function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
             <button type="button" class="btn btn-ghost" data-open-echelon-modal="1">Все эшелоны</button>
           </div>
         </div>
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
-          <div class="path-echelon-modal-handle"></div>
-          <div class="path-echelon-modal-head">
-            <div>
-              <h3 class="path-echelon-modal-title" id="path-echelon-modal-title">Программы подготовки к собеседованию</h3>
-              <p class="path-echelon-modal-sub">Выберите целевой эшелон. Маршрут обучения перестроится под выбранную программу.</p>
-            </div>
-            <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
-          </div>
-          <div class="path-echelon-cards-list">${renderEchelonCardsModalHTML(curEchId)}</div>
-        </div>
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchId))}
       </div>
     </div>`;
 }
@@ -612,18 +483,7 @@ export function viewPathSerpentine(rawOptions) {
           <button type="button" class="sheet-action-btn sheet-action-btn--primary" id="silkBtn">Начать урок</button>
         </div>
 
-        <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
-        <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
-          <div class="path-echelon-modal-handle"></div>
-          <div class="path-echelon-modal-head">
-            <div>
-              <h3 class="path-echelon-modal-title" id="path-echelon-modal-title">Программы подготовки к собеседованию</h3>
-              <p class="path-echelon-modal-sub">Выберите целевой эшелон. Маршрут обучения перестроится под выбранную программу.</p>
-            </div>
-            <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
-          </div>
-          <div class="path-echelon-cards-list">${trustedCodeHtml(renderEchelonCardsModalHTML(curEchelon))}</div>
-        </div>
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchelon))}
       </div>
       ${trustedCodeHtml(renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum))}
     </div>`;

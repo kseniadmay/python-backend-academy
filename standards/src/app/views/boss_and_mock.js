@@ -52,13 +52,13 @@ export function viewModuleBoss(trackKey) {
   const socraticHints = buildSocraticHintsForTask(boss);
 
   const socraticLabels = [
-    'Уровень 0 (Zero Hint — Граничные условия)',
+    'Уровень 0 (Zero Hint – Граничные условия)',
 
-    'Уровень 1 (Conceptual Hint — Концепция)',
+    'Уровень 1 (Conceptual Hint – Концепция)',
 
-    'Уровень 2 (Structural Hint — Декомпозиция)',
+    'Уровень 2 (Structural Hint – Декомпозиция)',
 
-    'Уровень 3 (Tactical Hint — Сигнатура и контракт)',
+    'Уровень 3 (Tactical Hint – Сигнатура и контракт)',
   ];
 
   const shownHints = socraticHints

@@ -418,7 +418,7 @@ export function renderHrTermsTabHTML() {
         </footer>
         <div class="hrt-foot-split">
           <button type="button" class="btn btn-ghost u-btn-pill-md" data-hr-prev="true" ${curIdx === 0 ? 'disabled' : ''}>← Предыдущая</button>
-          <div class="hide-on-mobile u-fs-76 u-muted">Горячие клавиши: <b>Пробел</b> — оборот · <b>1–2</b> — оценка · <b>H</b> — тезисы</div>
+          <div class="hide-on-mobile u-fs-76 u-muted">Горячие клавиши: <b>Пробел</b> – оборот · <b>1–2</b> – оценка · <b>H</b> – тезисы</div>
           <button type="button" class="btn btn-ghost u-btn-pill-md" data-hr-next="true" ${curIdx === filteredCards.length - 1 ? 'disabled' : ''}>Следующая →</button>
         </div>
       </div>

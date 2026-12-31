@@ -55,7 +55,7 @@ export function formatTiTimerClock(sec) {
  */
 export function buildTiBudgetNudgeHTML(taskId, budgetSec, hasHints, hasCheat) {
   const mins = Math.round((Number(budgetSec) || 900) / 60);
-  return html`<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}"><span>Бюджет времени (${mins} мин) вышел — самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span><div class="ti-ide-budget-nudge__actions">${hasHints ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>` : ''}${hasCheat ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : ''}<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button></div></div>`;
+  return html`<div class="ti-ide-budget-nudge" data-ti-budget-nudge="${taskId}"><span>Бюджет времени (${mins} мин) вышел – самое время взять подсказку Сократа или заглянуть в абзац конспекта.</span><div class="ti-ide-budget-nudge__actions">${hasHints ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-hint="1">Подсказка</button>` : ''}${hasCheat ? html`<button type="button" class="ti-ide-budget-nudge__btn" data-ti-nudge-note="1">Абзац</button>` : ''}<button type="button" class="ti-ide-budget-nudge__close" data-ti-nudge-dismiss="${taskId}" title="Скрыть напоминание" aria-label="Скрыть напоминание">✕</button></div></div>`;
 }
 
 /**
@@ -213,7 +213,7 @@ export function isTechIdeTaskSolved(tid) {
 }
 
 /** @param {string} stageId */
-export function getTechStageTasks(stageId) {
+function getTechStageTasks(stageId) {
   const ids = /** @type {Record<string, number[]>} */ (TECH_STAGE_TASK_IDS)[stageId] || [];
   const titles = /** @type {Record<string, string>} */ (TECH_STAGE_TASK_TITLES);
   return ids.map((id, idx) => {

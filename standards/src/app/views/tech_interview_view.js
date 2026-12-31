@@ -337,7 +337,7 @@ export function renderTechInterviewSrsHTML() {
     bodyHTML = `
       <div class="card srs-empty-glow-card u-zen-empty-wide">
         <h3 class="tiv-empty-title">Очередь Турбо SRS пока пуста</h3>
-        <p class="tiv-empty-desc">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) — созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
+        <p class="tiv-empty-desc">Оценивайте карточки и задачи в уроках техсобеса (Не знаю / Частично / Почти / Всё) – созревшие элементы появятся здесь. Конспекты попадают в очередь автоматически только после ошибок в карточках или задачах.</p>
         <button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-srs-start-btn ti-touch-btn u-mw-260 u-mx-auto" data-ti-subview="path">Открыть этапы техсобеса</button>
       </div>
     `;

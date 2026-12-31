@@ -64,7 +64,7 @@ export function getUnitEchelonId(unitId) {
 }
 
 /** @param {string} skillId */
-export function getSkillEchelonId(skillId) {
+function getSkillEchelonId(skillId) {
   const s = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skillId];
   if (!s) return 'start';
   return getUnitEchelonId(s.unitId);

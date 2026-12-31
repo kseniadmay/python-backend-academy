@@ -363,7 +363,7 @@ export async function progressSyncRequest(method, payload) {
   return { data, status: response.status };
 }
 
-export async function runProgressSync() {
+async function runProgressSync() {
   if (progressSyncInFlight || location.protocol === 'file:') return;
 
   flushSaveState(false);

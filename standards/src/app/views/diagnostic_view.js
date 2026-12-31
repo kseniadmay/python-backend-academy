@@ -9,13 +9,13 @@ import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_format.js';
 import { uiProgressFill } from '../ui/primitives.js';
 
-export function diagOfferHTML() {
+function diagOfferHTML() {
   return html`
     <div class="container">
       <a href="#/map" class="back-link">${ICONS.chevronLeft} К карте навыков</a>
       <div class="topic-badge">Диагностика · развилка</div>
       <h1 class="u-mb-12">Основная часть готова</h1>
-      <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее — про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
+      <p>Можно сразу увидеть результат. А можно пройти ещё ${ADVANCED_QUESTIONS.length} вопросов посложнее – про ООП и алгоритмы. Если пока рано, ничего страшного: эти темы всё равно ждут впереди по программе.</p>
       <div class="u-flex u-gap-10 u-wrap u-mt-18">
         <button class="btn btn-primary" data-diag-goadv>Давай, посложнее</button>
         <button class="btn btn-ghost" data-diag-skipadv>Сразу к результату</button>
@@ -23,7 +23,7 @@ export function diagOfferHTML() {
     </div>`;
 }
 
-export function diagIntroHTML() {
+function diagIntroHTML() {
   ensureExtendedState();
   return html`
     <div class="container">
@@ -32,9 +32,9 @@ export function diagIntroHTML() {
         <div class="topic-badge">Этап 0 · Калибровочная диагностика (Техскрининг)</div>
       </div>
       <h1 class="u-mb-10">Калибровка приоритетов перед стартом</h1>
-      <p>${CORE_QUESTIONS.length} вопросов по ключевым темам <b>⚡ Техскрининга</b> — Python Core, словари/хеширование, типизация/GIL, Git, базовый SQL/JOIN, HTTP/REST и Big-O. Это не экзамен, а умная калибровка твоего маршрута:</p>
+      <p>${CORE_QUESTIONS.length} вопросов по ключевым темам <b>⚡ Техскрининга</b> – Python Core, словари/хеширование, типизация/GIL, Git, базовый SQL/JOIN, HTTP/REST и Big-O. Это не экзамен, а умная калибровка твоего маршрута:</p>
       <ul class="diag-bullet-list">
-        <li>За каждый верный блок связанные навыки автоматически получают <b>50 MP (Знакомство)</b> — ты не тратишь время на очевидное;</li>
+        <li>За каждый верный блок связанные навыки автоматически получают <b>50 MP (Знакомство)</b> – ты не тратишь время на очевидное;</li>
         <li>Вопросы с ошибками формируют <b>Очередь приоритета №1 («Пробелы скрининга»)</b> на Дашборде и в модулях;</li>
         <li>В конце по желанию можно открыть продвинутый блок (${ADVANCED_QUESTIONS.length} вопросов по ООП и алгоритмам).</li>
       </ul>
@@ -72,7 +72,7 @@ export function viewDiagnostic() {
  * @param {any[]} pool
  * @param {string} label
  */
-export function diagQuestionHTML(pool, label) {
+function diagQuestionHTML(pool, label) {
   if (!sessionViewState.diag) return diagIntroHTML();
   const ds = sessionViewState.diag;
   const q = pool[ds.idx];
@@ -93,7 +93,7 @@ export function diagQuestionHTML(pool, label) {
     return html`<button class="${cls}" data-diag-answer="${i}"${safeAttr('disabled', isRevealed)}><b>${String.fromCharCode(65 + i)}.</b> ${trustedCodeHtml(formatRichInlineText(opt))}</button>`;
   });
   const idkSelected = chosen === -1;
-  const idkBtnHTML = html`<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''} diag-dashed-box" data-diag-answer="-1"${safeAttr('disabled', isRevealed)}><b>🤷</b> Не знаю — разобрать эту тему с нуля (без угадывания)</button>`;
+  const idkBtnHTML = html`<button class="quiz-opt ${isRevealed && idkSelected ? 'quiz-opt--wrong' : idkSelected ? 'quiz-opt--selected' : ''} diag-dashed-box" data-diag-answer="-1"${safeAttr('disabled', isRevealed)}><b>🤷</b> Не знаю – разобрать эту тему с нуля (без угадывания)</button>`;
   const prevBtnHTML =
     ds.idx > 0 ? html`<button class="btn btn-ghost" data-diag-prev>← Предыдущий вопрос</button>` : html`<span></span>`;
   const actionRowHTML = hasSelection
@@ -112,7 +112,7 @@ export function diagQuestionHTML(pool, label) {
     ? html`
     <div class="academy-bottom-sheet ${isCorrect ? 'academy-bottom-sheet--correct' : 'academy-bottom-sheet--wrong'}">
       <div class="bs-title-row">
-        <span>${isCorrect ? '✓ Правильно! (Ответ уровня Senior)' : chosen === -1 ? '🤷 Честный выбор — тема добавлена в маршрут' : '✕ Не совсем.'}</span>
+        <span>${isCorrect ? '✓ Правильно! (Ответ уровня Senior)' : chosen === -1 ? '🤷 Честный выбор – тема добавлена в маршрут' : '✕ Не совсем.'}</span>
         <span class="bs-badge">${isCorrect ? '✓ Верно' : 'Диагностика'}</span>
       </div>
       <div class="bs-explain-text">${trustedCodeHtml(formatRichInlineText(q.explain))}</div>
@@ -140,7 +140,7 @@ export function diagQuestionHTML(pool, label) {
     </div>`;
 }
 
-export function diagResultsHTML() {
+function diagResultsHTML() {
   const cal = applyDiagnosticCalibration();
   const cats = diagCategories();
   const totalScore = cats.reduce(function (a, c) {
@@ -157,11 +157,11 @@ export function diagResultsHTML() {
     else if (c.perfect)
       action = html`<p class="meta u-moss-deep">✓ Отличный результат (${c.score}/${c.total}). Базовое знакомство (50 MP) зачтено, практика кода впереди.</p>`;
     else if (c.score === 0)
-      action = html`<p class="meta diag-danger-text">🚨 Тема не пройдена (${c.score}/${c.total}) — добавлена в приоритет №1 с самого начала.</p>`;
+      action = html`<p class="meta diag-danger-text">🚨 Тема не пройдена (${c.score}/${c.total}) – добавлена в приоритет №1 с самого начала.</p>`;
     else if (c.optional)
-      action = html`<p class="meta">Частичное знакомство (${pctCat}%) — тема включена в программу с разбором пробелов.</p>`;
+      action = html`<p class="meta">Частичное знакомство (${pctCat}%) – тема включена в программу с разбором пробелов.</p>`;
     else
-      action = html`<p class="meta">Есть пробелы (${c.score}/${c.total}) — добавлено в персональный маршрут Эшелона 1.</p>`;
+      action = html`<p class="meta">Есть пробелы (${c.score}/${c.total}) – добавлено в персональный маршрут Эшелона 1.</p>`;
     return html`<div class="panel u-mb-0"><h3>${c.title}</h3><p class="meta">${c.score} из ${c.total} верно (${pctCat}%)</p>${action}</div>`;
   });
   const gapButtons = (cal.gaps || [])

@@ -23,7 +23,7 @@ import { bumpStreak } from './time_and_streak.js';
 
 /* ================= THEME ================= */
 
-export function effectiveDark() {
+function effectiveDark() {
   if (document.documentElement.getAttribute('data-theme') === 'dark') return true;
   if (document.documentElement.getAttribute('data-theme') === 'light') return false;
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches;
@@ -197,7 +197,7 @@ export function bindDesktopProgressResetButton() {
 }
 
 /** @param {import('../types.d.ts').ThemeMode} mode */
-export function setTheme(mode) {
+function setTheme(mode) {
   const prevTheme = document.documentElement.getAttribute('data-theme') || null;
   if (mode) {
     document.documentElement.setAttribute('data-theme', mode);

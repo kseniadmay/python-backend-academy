@@ -8,7 +8,7 @@ import { getSpacedRepetitionStats, isNoteAllowedInSrsQueue } from '../domain/srs
 import { getNextSrsStream } from '../domain/srs_thermo.js';
 import { ALL_NOTES_COMBINED, ALL_UNITS_COMBINED } from '../domain/tracks.js';
 import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
-import { cleanUnitTitle } from '../domain/tracks_utils.js';
+import { cleanStepTitle, cleanUnitTitle } from '../domain/tracks_utils.js';
 import { buildDockQuantaRowHTML, buildSrsHeaderBarHTML, buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { decorateCodeBlocksWithRunBtn, getStepChunks, normalizeHeadingForCompare } from '../ui/chunking.js';
 import { formatRichInlineText } from '../ui/code_format.js';
@@ -266,7 +266,7 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
             ? `<a href="#/path" class="srs-breadcrumb-topic nsh-crumb-ink" title="К юнитам: ${escapeHtmlStr(displayLessonTitle)}">${escapeHtmlStr(displayLessonTitle)}</a><span class="srs-breadcrumb-sep u-crumb-sep">/</span>`
             : ''
         }
-        <span class="srs-breadcrumb-skill nsh-crumb-emerald" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanTitle.split(/[:·•–—]/)[0].trim() || cleanTitle)}</span>
+        <span class="srs-breadcrumb-skill nsh-crumb-emerald" title="${escapeHtmlStr(cleanTitle)}">${escapeHtmlStr(cleanStepTitle(cleanTitle) || cleanTitle)}</span>
       </nav>
       ${
         forcedId

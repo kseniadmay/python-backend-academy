@@ -2,7 +2,7 @@
 import { BRYTHON_CORE_SRI, BRYTHON_CORE_URL, BRYTHON_STDLIB_SRI, BRYTHON_STDLIB_URL } from './constants.js';
 
 export const EXECUTION_WATCHDOG_MS = 2000;
-export const WORKER_INIT_TIMEOUT_MS = 15000;
+const WORKER_INIT_TIMEOUT_MS = 15000;
 
 /**
  * Возвращает конфигурацию URL и SRI-хэшей Brython для Web Worker.

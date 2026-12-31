@@ -101,11 +101,11 @@ for i in range(1, 4):
 
 /* ================= PYODIDE SANDBOX ================= */
 
-export const PYODIDE_VERSION = '0.26.4';
+const PYODIDE_VERSION = '0.26.4';
 
-export const BRYTHON_VERSION = '3.13.0';
+const BRYTHON_VERSION = '3.13.0';
 
-export const BRYTHON_CDN_BASE = `https://cdnjs.cloudflare.com/ajax/libs/brython/${BRYTHON_VERSION}/`;
+const BRYTHON_CDN_BASE = `https://cdnjs.cloudflare.com/ajax/libs/brython/${BRYTHON_VERSION}/`;
 
 export const BRYTHON_CORE_URL = BRYTHON_CDN_BASE + 'brython.min.js';
 
@@ -261,26 +261,6 @@ export const ROUTE_ICONS = {
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>',
   checkThin:
     '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
-};
-
-export const TRAIL_ICON_PATHS = {
-  star: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9z"/>',
-  book: '<path d="M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>',
-  code: '<path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/>',
-  terminal: '<path d="M4 17l6-5-6-5"/><path d="M12 19h8"/>',
-  globe:
-    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15.3 15.3 0 0 1 0 18 15.3 15.3 0 0 1 0-18z"/>',
-  layers: '<path d="M12 2l10 6-10 6L2 8z"/><path d="M2 14l10 6 10-6"/>',
-  zap: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
-  database:
-    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-  cloud: '<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12.6 1.7A4.2 4.2 0 0 0 6.8 19z"/>',
-  wrench: '<path d="M14.7 6.3a4.8 4.8 0 0 0-6 6L3 18l3 3 5.7-5.7a4.8 4.8 0 0 0 6-6L14 13l-3-3z"/>',
-  branch:
-    '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 15V3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
-  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  trophy:
-    '<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3"/><path d="M17 5h3v1a3 3 0 0 1-3 3"/>',
 };
 
 // ================= NOTE SPACED REPETITION ENGINE (SRS 1/3/7/21/30) =================

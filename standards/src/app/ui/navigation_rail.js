@@ -134,9 +134,9 @@ function renderRightRailFocusMonolith(ctx) {
       <div class="focus-rail-focus-title">${escapeHtmlStr(ctx.activeFocusHeadline)}</div>
       <p class="focus-rail-focus-insight">${escapeHtmlStr(ctx.activeInsight)}</p>
       <div class="focus-rail-pipeline">
-        <div class="focus-rail-pipe-step" data-rail-goto-tab="theory" data-rail-unit-id="${unitIdAttr}" title="Открыть атомарную теорию кванта (~45 сек)">
+        <div class="focus-rail-pipe-step" data-rail-goto-tab="theory" data-rail-unit-id="${unitIdAttr}" title="Открыть конспект темы">
           <span class="focus-rail-pipe-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-          <span class="focus-rail-pipe-name">Суть</span><span class="focus-rail-pipe-sub">~45 сек</span>
+          <span class="focus-rail-pipe-name">Суть</span><span class="focus-rail-pipe-sub">Конспект</span>
         </div>
         <div class="focus-rail-pipe-step" data-rail-goto-tab="cards" data-rail-unit-id="${unitIdAttr}" title="Перейти к 5 карточкам интервального повторения">
           <span class="focus-rail-pipe-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 3H4a2 2 0 0 0-2 2v10"/></svg></span>

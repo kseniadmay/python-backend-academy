@@ -146,7 +146,7 @@ export function applyDiagnosticCalibration() {
   };
 }
 
-export function saveDiagDraftState() {
+function saveDiagDraftState() {
   ensureExtendedState();
   if (!sessionViewState.diag) {
     state.diagDraft = null;

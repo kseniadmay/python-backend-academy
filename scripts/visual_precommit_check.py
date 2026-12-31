@@ -38,7 +38,7 @@ def _require(cond: bool, msg: str) -> None:
 MAX_LEGACY_ONLY_LIGHT = 0
 MAX_IMPORTANT = 4
 MAX_LEGACY_ONLY_NOT_DARK = 0
-MAX_LEGACY_NON_NONE_BACKDROP = 222
+MAX_LEGACY_NON_NONE_BACKDROP = 201
 MAX_LEGACY_SCALE_HITS = 162
 
 REQUIRED_TOKENS = (
@@ -388,7 +388,7 @@ def _check_js_logic_ratchet():
     _pat_tf = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*===\s*['\"]function['\"]")
     _pat_tu = _re.compile(r"typeof\s+[A-Za-z_$][A-Za-z0-9_$]*\s*!==\s*['\"]undefined['\"]")
     _pat_win = _re.compile(r"\bwindow\.[A-Za-z_$][A-Za-z0-9_$]*\s*=(?!=)")
-    _pat_var = _re.compile(r"(?m)^[ \t]*(?:export[ \t]+)?var\s+")
+    _pat_var = _re.compile(r"(?<![.\w$])var\s+[A-Za-z_$]")
     _pat_ecatch = _re.compile(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}")
     _pat_ihtml = _re.compile(r"\.innerHTML\s*=")
     _pat_dstyle = _re.compile(r'(?<![a-zA-Z0-9_-])style="[^"]*\$\{[^"]*"')
@@ -534,7 +534,7 @@ def _check_js_logic_ratchet():
     for _p in sorted(_app.rglob("*.js")):
         _t = _p.read_text("utf-8")
         _rel = str(_p.relative_to(_app)).replace("\\", "/")
-        _no_cmt = _re.sub(r"(?m)/\*[\s\S]*?\*/|//[^\n]*$", "", _t)
+        _no_cmt = _re.sub(r"(?m)/\*[\s\S]*?\*/|(?<!:)//[^\n]*$", "", _t)
         for _m in _pat_fn_hdr.finditer(_t):
             _locs[_m.group(1)].append(_rel)
         _typeof_fn += len(_pat_tf.findall(_no_cmt))
@@ -619,7 +619,9 @@ def _check_js_logic_ratchet():
         _u_d_classes += len(_pat_ud.findall(_clean))
         for _zm in _pat_z.finditer(_clean):
             _zv = _zm.group(1).strip().replace('!important', '').strip()
-            if _zv not in ('auto', 'inherit', 'initial', 'unset') and not _zv.startswith('var(--z-'):
+            if _zv not in ('auto', 'inherit', 'initial', 'unset') and not (
+                _zv.startswith('var(--z-') or bool(_re.match(r'^calc\(\s*var\(--z-[a-z0-9-]+\)', _zv))
+            ):
                 _magic_zindex += 1
         for _mm in _pat_media.finditer(_clean):
             _mq = _re.sub(r'\s+', ' ', _mm.group(1).strip())
@@ -659,13 +661,15 @@ def _check_js_logic_ratchet():
         parts = rel_path.split("/")
         return parts[0] if len(parts) > 1 else ""
 
+    _pat_dyn_imp = _re.compile(r"""\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)""")
     for _rel in _app_rels:
-        _src_nc = _re.sub(r"(?m)/\*[\s\S]*?\*/|//[^\n]*$", "", (_app / _rel).read_text("utf-8"))
+        _src_nc = _re.sub(r"(?m)/\*[\s\S]*?\*/|(?<!:)//[^\n]*$", "", (_app / _rel).read_text("utf-8"))
         _src_dir = os.path.dirname(_rel)
         _sl = _get_layer(_rel)
         _so = _layer_order.get(_sl, 99)
-        for _im in _pat_imp.finditer(_src_nc):
-            _spec = _im.group(1)
+        _imp_specs = [m.group(1) for m in _pat_imp.finditer(_src_nc)]
+        _imp_specs.extend(m.group(1) for m in _pat_dyn_imp.finditer(_src_nc))
+        for _spec in _imp_specs:
             if not _spec.startswith("."):
                 continue
             _dst = os.path.normpath(os.path.join(_src_dir, _spec)).replace("\\", "/")
@@ -777,8 +781,7 @@ def _check_shell_scripts_ratchet() -> None:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8")
-        # Убираем однострочные комментарии перед поиском
-        cleaned = re.sub(r"(?<!:)//.*", "", text)
+        cleaned = re.sub(r"(?m)/\*[\s\S]*?\*/|(?<!:)//.*", "", text)
         var_total += len(re.findall(r"(?<![.\w$])var\s+[A-Za-z_$]", cleaned))
         empty_catch_total += len(re.findall(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", cleaned))
     _require(var_total == 0, f"Shell JS ratchet (head/tail/sw): var declarations = {var_total} (max 0)")
@@ -791,18 +794,45 @@ def _check_shell_scripts_ratchet() -> None:
 
 def _check_dom_bypasses_and_prohibited_terms() -> None:
     app_dir = _ROOT / "standards" / "src" / "app"
-    pat_bypass = re.compile(r"\.outerHTML\s*=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\bcreateContextualFragment\s*\(")
+    css_dir = _ROOT / "standards" / "src" / "styles"
+    pat_bypass = re.compile(
+        r"\.outerHTML\s*=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\bcreateContextualFragment\s*\(|\bsetAttribute\s*\(\s*['\"]on[a-z]+"
+    )
+    pat_css_text = re.compile(r"\.style\.cssText\s*=")
+    pat_js_imp = re.compile(r"!important|\bsetProperty\s*\([^)]*['\"]important['\"]")
     pat_coddy = re.compile(r"coddy|кодди", re.I)
-    pat_d3 = re.compile(r"\b3d\b|3д", re.I)
+    pat_d3 = re.compile(r"(?<![a-zA-Z0-9_-])3d\b|3д", re.I)
     bypasses = 0
+    css_text_hits = 0
+    js_imp_hits = 0
     prohibited = 0
     for path in sorted(app_dir.rglob("*.js")):
         text = path.read_text(encoding="utf-8")
         no_cmt = re.sub(r"(?m)/\*[\s\S]*?\*/|(?<!:)//[^\n]*$", "", text)
         bypasses += len(pat_bypass.findall(no_cmt))
-        prohibited += len(pat_coddy.findall(text)) + len(pat_d3.findall(text))
-    _require(bypasses == 0, f"DOM XSS bypass ratchet: outerHTML/insertAdjacentHTML/document.write = {bypasses} (max 0)")
-    _require(prohibited == 0, f"Prohibited terms ratchet (app/): coddy/3d = {prohibited} (max 0)")
+        css_text_hits += len(pat_css_text.findall(no_cmt))
+        js_imp_hits += len(pat_js_imp.findall(no_cmt))
+        scrubbed = re.sub(r"preserve-3d", "", text, flags=re.I)
+        prohibited += len(pat_coddy.findall(scrubbed)) + len(pat_d3.findall(scrubbed))
+    shell_targets = [
+        *sorted(css_dir.glob("*.css")),
+        _ROOT / "standards" / "src" / "template.html",
+        _ROOT / "standards" / "src" / "head.js",
+        _ROOT / "standards" / "src" / "tail.js",
+    ]
+    for path in shell_targets:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        scrubbed = re.sub(r"preserve-3d", "", text, flags=re.I)
+        prohibited += len(pat_coddy.findall(scrubbed)) + len(pat_d3.findall(scrubbed))
+    _require(
+        bypasses == 0,
+        f"DOM XSS bypass ratchet: outerHTML/insertAdjacentHTML/document.write/setAttribute(on*) = {bypasses} (max 0)",
+    )
+    _require(css_text_hits <= 4, f"JS style.cssText ratchet = {css_text_hits} (max 4)")
+    _require(js_imp_hits <= 3, f"JS !important ratchet = {js_imp_hits} (max 3)")
+    _require(prohibited == 0, f"Prohibited terms ratchet (app/css/shell): coddy/3d = {prohibited} (max 0)")
 
 
 def _check_public_bridge_window_count() -> None:

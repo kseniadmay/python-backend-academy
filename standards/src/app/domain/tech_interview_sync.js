@@ -1,5 +1,4 @@
 import {
-  HR_KEYWORD_CARDS,
   HR_PITCH_TEMPLATE,
   HR_PITCH_TEMPLATE_MALE,
   TECH_INTERVIEW_CARDS,
@@ -456,21 +455,18 @@ export function getTechInterviewPoolCards(forceReshuffle) {
   return ti.cardOrder.map((/** @type {string} */ id) => byId[id]).filter(Boolean);
 }
 
-/** @type {Record<string, string[]> | null} */
-export let _interviewSyncIndex = null;
-
 export function invalidateInterviewSyncIndex() {
-  _interviewSyncIndex = null;
+  /* Индекс синхронизации карточек больше не кэшируется в модуле */
 }
 
 /** @param {string} cardKey */
-export function _normalizeSyncCardKey(cardKey) {
+function _normalizeSyncCardKey(cardKey) {
   if (typeof cardKey !== 'string' || !cardKey) return '';
   return sanitizeCardKey(cardKey);
 }
 
 /** @param {string} cardKey */
-export function isPathCardKnown(cardKey) {
+function isPathCardKnown(cardKey) {
   const k = _normalizeSyncCardKey(cardKey);
   if (!k || state === undefined || !state) return false;
   const ratings = state.cardRatings;
@@ -484,28 +480,6 @@ export function isPathCardKnown(cardKey) {
 export function isCardKnownViaPath(card) {
   if (!card || !Array.isArray(card.syncCardKeys) || card.syncCardKeys.length === 0) return false;
   return card.syncCardKeys.some((/** @type {string} */ k) => isPathCardKnown(k));
-}
-
-export function _getInterviewSyncIndex() {
-  if (_interviewSyncIndex) return _interviewSyncIndex;
-  const idx = Object.create(null);
-  /** @param {any[] | undefined} arr */
-  const addList = (arr) => {
-    if (!Array.isArray(arr)) return;
-    arr.forEach((card) => {
-      if (!card?.id || !Array.isArray(card.syncCardKeys)) return;
-      card.syncCardKeys.forEach((/** @type {string} */ rawKey) => {
-        const k = _normalizeSyncCardKey(rawKey);
-        if (!k) return;
-        if (!idx[k]) idx[k] = [];
-        if (!idx[k].includes(card.id)) idx[k].push(card.id);
-      });
-    });
-  };
-  if (HR_KEYWORD_CARDS !== undefined) addList(HR_KEYWORD_CARDS);
-  if (TECH_INTERVIEW_CARDS !== undefined) addList(TECH_INTERVIEW_CARDS);
-  _interviewSyncIndex = idx;
-  return idx;
 }
 
 /** @param {any} card */

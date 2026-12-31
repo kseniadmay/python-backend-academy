@@ -21,6 +21,18 @@
     --glass-border:rgba(0,0,0,0.07);
     --orb-burgundy:rgba(122,46,64,0.055);
     --orb-emerald:rgba(110,59,196,0.08);
+    --snow-amethyst-stroke:rgba(116,102,218,0.84);
+    --snow-amethyst-core:rgba(255,255,255,0.95);
+    --snow-amethyst-glow:rgba(136,122,236,0.22);
+    --snow-amethyst-mid:rgba(166,156,244,0.11);
+    --snow-ice-stroke:rgba(98,134,198,0.82);
+    --snow-ice-core:rgba(255,255,255,0.95);
+    --snow-ice-glow:rgba(122,166,232,0.2);
+    --snow-ice-mid:rgba(150,184,238,0.1);
+    --snow-white-stroke:rgba(118,130,174,0.8);
+    --snow-white-core:rgba(255,255,255,0.95);
+    --snow-white-glow:rgba(148,160,208,0.2);
+    --snow-white-mid:rgba(166,178,222,0.09);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -39,6 +51,18 @@
       --glass-border:rgba(255,255,255,0.10);
       --orb-burgundy:rgba(190,18,60,0.19);
       --orb-emerald:rgba(38,168,125,0.16);
+      --snow-amethyst-stroke:rgba(208,198,255,0.94);
+      --snow-amethyst-core:rgba(244,240,255,0.98);
+      --snow-amethyst-glow:rgba(164,148,255,0.32);
+      --snow-amethyst-mid:rgba(166,150,255,0.18);
+      --snow-ice-stroke:rgba(210,234,255,0.94);
+      --snow-ice-core:rgba(244,250,255,0.98);
+      --snow-ice-glow:rgba(148,206,255,0.3);
+      --snow-ice-mid:rgba(148,202,255,0.16);
+      --snow-white-stroke:rgba(238,243,255,0.95);
+      --snow-white-core:rgba(255,255,255,1);
+      --snow-white-glow:rgba(220,232,255,0.28);
+      --snow-white-mid:rgba(210,224,250,0.15);
     }
   }
 
@@ -57,6 +81,18 @@
     --glass-border:rgba(255,255,255,0.10);
     --orb-burgundy:rgba(190,18,60,0.19);
     --orb-emerald:rgba(38,168,125,0.16);
+    --snow-amethyst-stroke:rgba(208,198,255,0.94);
+    --snow-amethyst-core:rgba(244,240,255,0.98);
+    --snow-amethyst-glow:rgba(164,148,255,0.32);
+    --snow-amethyst-mid:rgba(166,150,255,0.18);
+    --snow-ice-stroke:rgba(210,234,255,0.94);
+    --snow-ice-core:rgba(244,250,255,0.98);
+    --snow-ice-glow:rgba(148,206,255,0.3);
+    --snow-ice-mid:rgba(148,202,255,0.16);
+    --snow-white-stroke:rgba(238,243,255,0.95);
+    --snow-white-core:rgba(255,255,255,1);
+    --snow-white-glow:rgba(220,232,255,0.28);
+    --snow-white-mid:rgba(210,224,250,0.15);
   }
 
     *{box-sizing:border-box;}
@@ -228,9 +264,6 @@
     box-sizing: border-box;
   }
 
-  @keyframes sbPulseAnim {
-    0%, 100%, 50% { opacity: 1; transform: none; }
-  }
   .eta-chip {
     font-family: var(--font-m);
     font-size: 0.65rem;
@@ -708,78 +741,14 @@
      ══════════════════════════════════════════════════════════════════ */
 
   /* 0% Остывшая сталь: Плотное темное тело вороненой стали + скрытый тлеющий огонек */
-  @keyframes coldIronDazzle {
-    0%, 100% {
-      border-color: rgba(var(--rgb-rose-500), 0.32);
-      box-shadow: inset 0 1px 1px rgba(var(--rgb-white), 0.16), inset 0 -1.5px 4px rgba(var(--rgb-black), 0.40), 0 0 8px rgba(var(--rgb-rose-600), 0.18);
-    }
-    50% {
-      border-color: rgba(var(--rgb-rose-500), 0.55);
-      box-shadow: inset 0 1px 2px rgba(var(--rgb-white), 0.28), inset 0 -2px 6px rgba(var(--rgb-black), 0.30), 0 0 14px rgba(var(--rgb-rose-600), 0.30);
-    }
-  }
 
   /* 25% 🌱 Тёмно-вишнёвый накал: Сочный калёный бордо каленой стали (~600°C) */
-  @keyframes cherryHeatIronDazzle {
-    0%, 100% {
-      border-color: rgba(var(--rgb-rose-600), 0.52);
-      box-shadow: inset 0 1px 1.5px rgba(var(--rgb-white), 0.35), 0 0 10px rgba(var(--rgb-rose-600), 0.30);
-    }
-    50% {
-      border-color: rgba(var(--rgb-rose-500), 0.85);
-      box-shadow: inset 0 1px 2.5px rgba(var(--rgb-white), 0.60), 0 0 18px rgba(var(--rgb-rose-600), 0.60);
-      transform: none;
-    }
-  }
 
   /* 50% 🌹 Ярко-алый горн: Чистый пламенный спелый рубин (~850°C) */
-  @keyframes rubyBudDazzle {
-    0%, 100% {
-      border-color: rgba(var(--rgb-red-400), 0.70);
-      box-shadow: inset 0 1px 1.5px rgba(var(--rgb-white), 0.45), 0 0 12px rgba(var(--rgb-red-500), 0.42);
-    }
-    50% {
-      border-color: var(--pal-c-fca5a5);
-      box-shadow: inset 0 1px 3px rgba(var(--rgb-white), 0.80), 0 0 24px rgba(var(--rgb-red-500), 0.78);
-      transform: none;
-    }
-  }
 
   /* 75% 🌺 Оранжевый накал ковки: Спелая раскалённая янтарная сталь (~1050°C, мост к золоту) */
-  @keyframes goldenRoseDazzle {
-    0%, 100% {
-      border-color: rgba(var(--rgb-orange-400), 0.80);
-      box-shadow: inset 0 1px 2px rgba(var(--rgb-white), 0.50), 0 0 14px rgba(var(--rgb-orange-500), 0.50);
-    }
-    50% {
-      border-color: var(--pal-c-fed7aa);
-      box-shadow: inset 0 1px 3px rgba(var(--rgb-white), 0.85), 0 0 26px rgba(var(--rgb-orange-500), 0.80);
-      transform: none;
-    }
-  }
 
   /* 100% ✨ Белое каление металла: Раскаленный канареечно-золотой кристалл (~1350°C) с ослепительным ядром */
-  @keyframes whiteHotMetalBreath {
-    0%, 100% {
-      border-color: rgba(var(--rgb-white), 0.92);
-      box-shadow:
-        inset 0 1px 2px var(--pal-white),
-        inset 0 0 10px rgba(var(--rgb-white), 0.50),
-        inset 0 -1.5px 4px rgba(var(--rgb-amber-600), 0.22),
-        0 0 16px rgba(var(--rgb-white), 0.60),
-        0 0 28px rgba(var(--rgb-amber-400), 0.45);
-    }
-    50% {
-      border-color: var(--pal-white);
-      box-shadow:
-        inset 0 1.5px 4px var(--pal-white),
-        inset 0 0 18px rgba(var(--rgb-white), 0.80),
-        inset 0 -2px 5px rgba(var(--rgb-amber-600), 0.30),
-        0 0 26px rgba(var(--rgb-white), 0.90),
-        0 0 44px rgba(var(--rgb-amber-400), 0.70);
-      transform: none;
-    }
-  }
 
   .optics-dazzling-triumph {
     border-radius: 10px;
@@ -1477,133 +1446,15 @@
 
 
 
-      /* ---------- Section 1.1 & 9.1: Global Topbar Pomodoro Pill & Bug Button (Mobile Tactile FAB & Hotkey) ---------- */
-
-
-
-  html:not([data-theme="dark"]) .bug-fab-btn, html[data-theme="light"] .bug-fab-btn {
-
-    background:rgba(var(--rgb-white), 0.94);
-
-    border:1.5px solid rgba(var(--rgb-rose-700), 0.40);
-
-    box-shadow:0 6px 18px rgba(var(--rgb-bordeaux), 0.18);
-
-  }
-
-  .bug-fab-btn:hover{
-
-    transform:translateY(-2px) scale(1.05);
-
-    border-color:rgba(var(--rgb-rose-400), 0.90);
-
-    box-shadow:0 8px 24px rgba(var(--rgb-rose-600), 0.40), 0 0 16px rgba(var(--rgb-rose-500), 0.30);
-
-  }
-
-  .bug-fab-btn:active{
-
-    transform:translateY(1px) scale(0.95);
-
-  }
+  /* ---------- Section 1.1 & 9.1: Global Topbar Pomodoro Pill (Mobile Layout) ---------- */
 
   @media (max-width: 960px) {
-
-
-
-    body.is-sprint-focus #bug-report-btn,
-
-    body.is-sprint-focus #bug-fab-btn-floating,
-
-    body.is-sprint-focus .bug-fab-btn{
-
-      bottom:calc(82px + env(safe-area-inset-bottom, 16px));
-
-    }
-
-    .topbar .bug-fab-btn {
-
-      display:none;
-
-    }
-
-
 
     main:not(:has(.dashboard-container)) {
 
       padding-bottom: calc(112px + env(safe-area-inset-bottom, 20px));
 
     }
-
-  }
-
-  body:has(.dash-accordion[open]) .bug-fab-btn,
-
-  .dash-accordion[open] ~ .bug-fab-btn {
-
-    opacity: 0.35;
-
-    transform: none;
-
-  }
-
-  body:has(.dash-accordion[open]) .bug-fab-btn:hover,
-
-  .dash-accordion[open] ~ .bug-fab-btn:hover {
-
-    opacity: 0.95;
-
-    transform: none;
-
-  }
-
-  body.has-jump-btn .bug-fab-btn,
-
-  .path-serpentine-wrap ~ .bug-fab-btn{
-
-    bottom:calc(132px + env(safe-area-inset-bottom, 16px));
-
-  }
-
-  body:has(.modal-backdrop) .bug-fab-btn,
-
-  .modal-backdrop ~ .bug-fab-btn{
-
-    display:none;
-
-  }
-
-  #bug-report-btn-m { display: none; }
-
-  #bug-report-btn-m:hover, #bug-report-btn-d:hover {
-
-    background:rgba(var(--rgb-bordeaux), 0.14);border-color:var(--pal-c-6b1d2f);
-
-    box-shadow:0 2px 8px rgba(var(--rgb-bordeaux), 0.20);transform:translateY(-1px);
-
-  }
-
-  :root[data-theme="dark"] #bug-report-btn-m,
-  :root[data-theme="dark"] #bug-report-btn-d {
-
-    background:rgba(var(--rgb-rose-700), 0.20);
-
-    border:1.5px solid rgba(var(--rgb-rose-400), 0.65);
-
-    box-shadow:0 0 12px rgba(var(--rgb-rose-600), 0.26), inset 0 0 4px rgba(var(--rgb-rose-500), 0.15);
-
-  }
-
-  :root[data-theme="dark"] #bug-report-btn-m:hover,
-  :root[data-theme="dark"] #bug-report-btn-d:hover {
-
-    background:rgba(var(--rgb-rose-700), 0.32);
-
-    border-color:rgba(var(--rgb-rose-400), 0.95);
-
-    box-shadow:0 0 16px rgba(var(--rgb-rose-500), 0.45), inset 0 0 6px rgba(var(--rgb-rose-500), 0.24);
-
-    transform:translateY(-1px);
 
   }
 
@@ -2063,13 +1914,6 @@
 
 
 
-  @keyframes btn-shimmer{
-
-    0%{left:-60%;}
-
-    20%, 100%{left:140%;}
-
-  }
 
   /* 4 Interview Stages Switcher & Compact 1-Line Topic Checklist */
 
@@ -2099,21 +1943,7 @@
 
   }
 
-  @keyframes pulse-focus-sq{
 
-    0%, 100%{transform:scale(1);box-shadow:0 0 4px rgba(var(--rgb-amber-500), 0.4);}
-
-    50%{transform:scale(1.18);box-shadow:0 0 10px rgba(var(--rgb-amber-500), 0.85);}
-
-  }
-
-  @keyframes fadeInStage{
-
-    from{opacity:0.4;transform:translateY(2px);}
-
-    to{opacity:1;transform:translateY(0);}
-
-  }
 
   /* Collapsible All Modules & Stats Drawer */
 
@@ -2504,13 +2334,6 @@ html[data-theme="light"] .feed-chunk-new{
 
   }
 
-  @keyframes streamChunkReveal{
-
-    0%{opacity:1;}
-
-    100%{opacity:1;}
-
-  }
 
   @keyframes chunkReveal{
 
@@ -2629,9 +2452,9 @@ html[data-theme="light"] .feed-chunk-new{
 
     border-radius:26px 26px 0 0;
 
-    backdrop-filter:blur(24px);
+    backdrop-filter:blur(18px);
 
-    -webkit-backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(18px);
 
     box-shadow:0 -12px 40px rgba(var(--rgb-black), 0.55);
 
@@ -4785,15 +4608,6 @@ html[data-theme="light"] .fc-a code {
 
   /* ---------- Section 9.3: Floating +XP Particle Burst ---------- */
 
-@keyframes srsEnergyPulse {
-
-  0% { transform: scale(1); }
-
-  35% { transform: scale(1.20); box-shadow: 0 0 18px rgba(var(--rgb-amber-500), 0.75); border-color: rgba(var(--rgb-amber-500), 0.90); }
-
-  100% { transform: scale(1); box-shadow: none; }
-
-}
 
   /* Анимация летающей плашки XP (.xp-float-particle) удалена; вместо нее искры разлетаются при нажатии */
   .srs-sparks-burst-container{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index: var(--z-toast);overflow:hidden;}

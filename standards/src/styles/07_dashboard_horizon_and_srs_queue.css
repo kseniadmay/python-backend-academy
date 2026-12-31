@@ -6012,7 +6012,7 @@ html:not([data-theme="dark"]) .fc-card-front code:not(pre code):not(.fc-code-pri
     }
   }
   /* /v187 */
-  /* v188: fix 3D hit-test on .fc-flip-back-btn:active + mobile dock 14px grid flush */
+  /* v188: fix flip hit-test on .fc-flip-back-btn:active + mobile dock 14px grid flush */
   .fc-card-back .fc-flip-back-btn:active,
   .fc-card-back .srs-card-theory-anchor:active,
   .fc-card-front .srs-card-theory-anchor:active,
@@ -6407,9 +6407,9 @@ html:not([data-theme="dark"]) .fc-rate-btn--easy .srs-btn-sub,
 
     box-shadow: 0 14px 36px rgba(var(--rgb-black), 0.48), inset 0 1px 1px 0 rgba(var(--rgb-white), 0.18), 0 0 24px rgba(var(--rgb-emerald-500), 0.10);
 
-    backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
 
-    -webkit-backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(18px);
 
     position: relative;
 
@@ -7083,9 +7083,7 @@ html[data-theme="light"] .dash-card--srs .dash-cta.dominant-btn {
 }
 
 /* 7. Аккордеон (2 колонки без "...") и тонкие шкалы 2px */
-.dash-stage .dash-spoiler,
-.dash-stage .dash-accordion,
-.dash-stage .dash-accordion-summary {
+.dash-stage .dash-spoiler {
   background: transparent;
   border-left: 0;
   border-right: 0;
@@ -7094,68 +7092,12 @@ html[data-theme="light"] .dash-card--srs .dash-cta.dominant-btn {
   border-top: 1px solid rgba(var(--rgb-white), 0.055);
   border-bottom: 1px solid rgba(var(--rgb-white), 0.055);
 }
-.dash-accordion {
 
-    background: rgba(var(--rgb-c-12161f), 0.88);
-
-    border: 1px solid rgba(var(--rgb-white), 0.08);
-
-    backdrop-filter: blur(16px);
-
-    -webkit-backdrop-filter: blur(16px);
-
-    contain: paint;
-
-    transform: translateZ(0);
-
-    will-change: auto;
-
-    position: relative;
-
-    z-index: var(--z-base);
-
-    transition: border-color 0.24s ease, box-shadow 0.24s ease;
-
-  }
-
-.dash-spoiler,
-.dash-accordion {
+.dash-spoiler {
   margin-bottom: 26px;
 }
-@media (max-width: 640px) {
-  .dash-accordion {
 
-      margin-top: 10px;
-
-      margin-bottom: 12px;
-
-      padding: 10px 14px;
-
-    }
-}
-
-@media (max-width: 640px) {
-  .dash-accordion,
-
-    .dash-accordion.cocoon-details {
-
-      padding: 8px 10px;
-
-    }
-}
-
-.dash-accordion-content {
-
-    opacity: 1;
-
-    transform: none;
-
-    transition: opacity 0.2s ease;
-
-  }
-
-.dash-spoiler__list,
-.dash-accordion-content {
+.dash-spoiler__list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 18px;
 }
@@ -7187,11 +7129,7 @@ html[data-theme="light"] .dash-card--srs .dash-cta.dominant-btn {
   transition: width .55s cubic-bezier(.22, 1, .36, 1);
 }
 html:not([data-theme="dark"]) .dash-stage .dash-spoiler,
-html[data-theme="light"] .dash-stage .dash-spoiler,
-html:not([data-theme="dark"]) .dash-stage .dash-accordion,
-html[data-theme="light"] .dash-stage .dash-accordion,
-html:not([data-theme="dark"]) .dash-stage .dash-accordion-summary,
-html[data-theme="light"] .dash-stage .dash-accordion-summary {
+html[data-theme="light"] .dash-stage .dash-spoiler {
   border-top-color: rgba(var(--rgb-plum-muted), 0.06);
   border-bottom-color: rgba(var(--rgb-plum-muted), 0.06);
 }
@@ -7381,8 +7319,7 @@ html[data-theme="light"] .dash-horizon__node:nth-child(n+3) { border-top-color: 
   html[data-theme="light"] .dash-dock__col + .dash-dock__col {
     border-top-color: rgba(var(--rgb-plum-muted), 0.055);
   }
-  .dash-spoiler__list,
-  .dash-accordion-content {
+  .dash-spoiler__list {
     grid-template-columns: 1fr;
   }
   .dash-track-item {

@@ -3,6 +3,7 @@ import { uiSession } from '../core/runtime_cache.js';
 import { getTaskCanonicalNoteId } from '../domain/note_resolvers.js';
 import { ALL_UNITS_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
 import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
+import { cleanNoteTitle, cleanStepTitle, cleanUnitTitle } from '../domain/tracks_utils.js';
 import { formatTaskRichHTML } from './card_answer_format.js';
 import { highlightPythonTokens } from './code_highlight.js';
 import {
@@ -135,7 +136,7 @@ export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
 }
 
 /** @param {any} opts */
-export function buildZenEditorTopbarHTML(opts) {
+function buildZenEditorTopbarHTML(opts) {
   const cfg = opts || {};
   const barClass = cfg.barClass || 'zen-editor-topbar';
   const filename = cfg.filename || 'solution.py';
@@ -167,7 +168,7 @@ export function buildZenEditorTopbarHTML(opts) {
 }
 
 /** @param {any} opts */
-export function buildZenEditorFrameHTML(opts) {
+function buildZenEditorFrameHTML(opts) {
   const cfg = opts || {};
   const isSection = cfg.tag === 'section';
   const frameClass = cfg.frameClass || 'zen-editor-frame';
@@ -187,7 +188,7 @@ export function buildZenEditorFrameHTML(opts) {
 }
 
 /** @param {any} opts */
-export function buildCanonicalIdeDockHTML(opts) {
+function buildCanonicalIdeDockHTML(opts) {
   const cfg = opts || {};
   if (cfg.customDockHTML) return trustedCodeHtml(cfg.customDockHTML);
   const isPassed = !!cfg.isPassed;
@@ -349,16 +350,16 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
   const tier = skId ? getEffectiveSkillTier(skId) || unit?.tier || 1 : unit?.tier || 1;
   const shieldSvg =
     '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
-  const cleanUnit = (unit ? String(unit.title || '') : '')
-    .replace(/^Юнит\s+[\d.]+\s*[·•–—:-]\s*/i, '')
+  const cleanUnit = cleanUnitTitle(unit?.id, unit ? unit.title : '')
     .replace(/^Часть\s+[IVX]+\s*[—–-]\s*/i, '')
     .trim();
-  const cleanSkill = (sk ? String(sk.title || '') : String(tObj.topic || ''))
-    .replace(/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\uFE0F|\s)+/u, '')
-    .replace(/^\d+\.\d+(?:\.\d+)?\s*[·•–—:-]?\s*/, '')
-    .replace(/^К-\d+\s*[·•–—:-]\s*/i, '')
-    .trim();
-  const shortSkill = (cleanSkill.split(/\s*[·•–—]\s*|:\s+/)[0] || cleanSkill).trim();
+  const cleanSkill = cleanNoteTitle(
+    (sk ? String(sk.title || '') : String(tObj.topic || '')).replace(
+      /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\uFE0F|\s)+/u,
+      ''
+    )
+  );
+  const shortSkill = cleanStepTitle(cleanSkill);
   const showUnit = Boolean(cleanUnit && cleanUnit !== cleanSkill && cleanUnit !== shortSkill);
   const taskUnitsHref = '#' + (sk?.routePrefix || unit?.routePrefix || '/path');
   if (!showUnit && !shortSkill) return '';
@@ -574,11 +575,6 @@ export function buildUnifiedZenIdeHTML(params) {
     nextAttr: nextBtnAttr,
     nextLabel: shortNextLabel,
   });
-}
-
-/** @param {string | null | undefined} s */
-export function escapeHtml(s) {
-  return escapeHtmlStr(s);
 }
 
 /** @param {any} tObj */

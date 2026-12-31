@@ -55,16 +55,47 @@ export function getDeckMaxReviewedAt(deckId, srsMap) {
   return _deckMaxReviewedCache.map.get(String(deckId)) || 0;
 }
 
+/**
+ * Единый резолвер разрешённых эшелонов SRS по типу очереди ('cards' | 'notes' | 'practice').
+ * @param {'cards' | 'notes' | 'practice'} kind
+ * @param {any} [profile]
+ * @returns {any[]}
+ */
+export function getAllowedEchelonsForKind(kind, profile) {
+  const p = profile !== undefined ? profile : globalThis.window ? runtimeCache.privateProfileData : null;
+  if (!p) return [];
+  const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
+  if (kind === 'cards') {
+    return Array.isArray(ui.srsAllowedEchelons)
+      ? ui.srsAllowedEchelons
+      : Array.isArray(p.srsAllowedEchelons)
+        ? p.srsAllowedEchelons
+        : [1, 2];
+  }
+  if (kind === 'practice') {
+    return Array.isArray(ui.practiceSrsAllowedEchelons)
+      ? ui.practiceSrsAllowedEchelons
+      : Array.isArray(p.practiceSrsAllowedEchelons)
+        ? p.practiceSrsAllowedEchelons
+        : Array.isArray(ui.noteSrsAllowedEchelons)
+          ? ui.noteSrsAllowedEchelons
+          : Array.isArray(p.noteSrsAllowedEchelons)
+            ? p.noteSrsAllowedEchelons
+            : [1, 2];
+  }
+  return Array.isArray(ui.noteSrsAllowedEchelons)
+    ? ui.noteSrsAllowedEchelons
+    : Array.isArray(p.noteSrsAllowedEchelons)
+      ? p.noteSrsAllowedEchelons
+      : [1, 2];
+}
+
 /** @param {string} deckId @param {string} [cardKey] */
 export function isDeckAllowedInSrsQueue(deckId, cardKey) {
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
   if (!p) return true;
   const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
-  const allowed = Array.isArray(ui.srsAllowedEchelons)
-    ? ui.srsAllowedEchelons
-    : Array.isArray(p.srsAllowedEchelons)
-      ? p.srsAllowedEchelons
-      : [1, 2];
+  const allowed = getAllowedEchelonsForKind('cards', p);
   if (!allowed.length) return true;
   if (allowed.includes(getDeckInterviewTier(deckId))) {
     return true;
@@ -245,11 +276,7 @@ export function isNoteAllowedInSrsQueue(noteId) {
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
   if (!p) return true;
   const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
-  const allowed = Array.isArray(ui.noteSrsAllowedEchelons)
-    ? ui.noteSrsAllowedEchelons
-    : Array.isArray(p.noteSrsAllowedEchelons)
-      ? p.noteSrsAllowedEchelons
-      : [1, 2];
+  const allowed = getAllowedEchelonsForKind('notes', p);
   if (!allowed.length) return true;
   if (!runtimeCache.noteTierCache) runtimeCache.noteTierCache = {};
   let tier = runtimeCache.noteTierCache[noteId];

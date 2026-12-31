@@ -38,6 +38,25 @@ export function cleanUnitTitle(id, title) {
     .trim();
 }
 
+/** @param {string | null | undefined} title @returns {string} */
+export function cleanNoteTitle(title) {
+  if (!title) return '';
+  return String(title)
+    .replace(/^К-\d+\s*[:·•\-–—]?\s*/i, '')
+    .replace(/^\d+\.\d+(?:\.\d+)?\s*[:·•\-–—]?\s*/, '')
+    .trim();
+}
+
+/** @param {string | null | undefined} title @returns {string} */
+export function cleanStepTitle(title) {
+  if (!title) return '';
+  const cleaned = cleanNoteTitle(title)
+    .replace(/^Часть\s+[IVX]+\s*[—–-]\s*/i, '')
+    .replace(/^Юнит\s+[\d.]+\s*[·•–—:-]\s*/i, '')
+    .trim();
+  return (cleaned.split(/\s*[·•–—]\s*|:\s+/)[0] || cleaned).trim();
+}
+
 /** @param {number} n @param {string | string[]} one @param {string} [two] @param {string} [five] @returns {string} */
 export function pluralizeRu(n, one, two, five) {
   let f1 = '';

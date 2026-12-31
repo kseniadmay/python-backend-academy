@@ -71,7 +71,7 @@ export function toggleMastered(id, on) {
 export const ECHELON_ORDER = ['start', 'junior', 'junior_plus', 'middle_bigtech'];
 
 /** @type {Record<string, string>} */
-export const LEGACY_ECHELON_ID_MAP = {
+const LEGACY_ECHELON_ID_MAP = {
   hr: 'start',
   screening: 'start',
   algo: 'junior',
@@ -129,7 +129,7 @@ export const ECHELONS_BY_ID = {
 };
 
 /** @type {Record<number, { color: string, gradient: string }>} */
-export const ECHELON_STYLE_TOKENS = {
+const ECHELON_STYLE_TOKENS = {
   1: { color: '#34d399', gradient: 'linear-gradient(90deg, #059669, #34d399)' },
   2: { color: '#38bdf8', gradient: 'linear-gradient(90deg, #0284c7, #38bdf8)' },
   3: { color: '#fbbf24', gradient: 'linear-gradient(90deg, #d97706, #fbbf24)' },

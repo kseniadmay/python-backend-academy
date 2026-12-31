@@ -13,7 +13,7 @@ export function viewSandbox() {
   return html`
     <div class="container">
       <h1 class="u-mb-6">Песочница</h1>
-      <p class="meta u-mb-18">Настоящий Python прямо в браузере, без установки — на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
+      <p class="meta u-mb-18">Настоящий Python прямо в браузере, без установки – на этом будет держаться вся практика с кодом. Удобнее за компьютером, но можно и с телефона.</p>
       <div class="sandbox-grid">
         <div>
           ${buildCodeEditorWithGutterHTML('code-input', savedCode, 'min-height:240px;', '')}
@@ -22,7 +22,7 @@ export function viewSandbox() {
             <span class="meta" id="run-status"></span>
           </div>
         </div>
-        <pre id="code-output">Нажми «Запустить» — при первом разе Python-движок грузится 5–15 секунд.</pre>
+        <pre id="code-output">Нажми «Запустить» – при первом разе Python-движок грузится 5–15 секунд.</pre>
       </div>
     </div>`;
 }

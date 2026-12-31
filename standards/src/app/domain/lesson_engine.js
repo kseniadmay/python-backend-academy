@@ -65,7 +65,7 @@ function initBaseLessonState(id) {
 }
 
 /** @param {string} id */
-export function markLessonComplete(id) {
+function markLessonComplete(id) {
   if (state.completedLessons.indexOf(id) === -1) state.completedLessons.push(id);
   saveState(state);
 }

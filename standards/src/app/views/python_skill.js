@@ -23,7 +23,7 @@ import {
   getUnitCompletionSummary,
 } from '../domain/tracks.js';
 import { getEffectiveSkillTier } from '../domain/tracks_echelon_meta.js';
-import { cleanUnitTitle, getCleanSkillFids } from '../domain/tracks_utils.js';
+import { cleanStepTitle, cleanUnitTitle, getCleanSkillFids } from '../domain/tracks_utils.js';
 import {
   buildDockQuantaRowHTML,
   buildFlashcardTopFrontHTML,
@@ -156,7 +156,7 @@ function buildPySkillHeaderAndEyebrowHTML(
   const cleanSkillTitleVal = mSkillParen?.[1].trim() ? mSkillParen[1].trim() : rawSkillTitle;
   const breadcrumbParentTitle =
     pySkillViewState.tab === 'exam' ? cleanUnitTitleVal : cleanSkillTitleVal || cleanUnitTitleVal;
-  const cleanItemBreadcrumb = (activeItemTitle.split(/\s*[·•–—]\s*|:\s+/)[0] || activeItemTitle).trim();
+  const cleanItemBreadcrumb = cleanStepTitle(activeItemTitle) || activeItemTitle;
   const showUnitInBreadcrumb = Boolean(
     breadcrumbParentTitle && breadcrumbParentTitle !== activeItemTitle && breadcrumbParentTitle !== cleanItemBreadcrumb
   );
@@ -521,9 +521,9 @@ function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
   }
   const examDescText = isExamPassed
     ? examUnitSum?.fullyCompleted
-      ? 'Рубежный зачёт и все материалы темы пройдены — освоение 100%.'
+      ? 'Рубежный зачёт и все материалы темы пройдены – освоение 100%.'
       : `Рубежный зачёт сдан (+20%, прогресс темы ${examUnitSum ? examUnitSum.unitPct : 20}%). Для 100% осталось пройти: ${examRemParts.join(', ')}.`
-    : 'Проверьте понимание материала на концептуальных вопросах (порог 75%). Зачёт добавляет +20% — 100% открывается после прохождения всех конспектов, карточек, задач и зачёта.';
+    : 'Проверьте понимание материала на концептуальных вопросах (порог 75%). Зачёт добавляет +20% – 100% открывается после прохождения всех конспектов, карточек, задач и зачёта.';
   return `
     <div class="card srs-empty-glow-card psk-done-card">
       <div class="psk-hero-emoji">${isExamPassed ? '👑' : '🏆'}</div>

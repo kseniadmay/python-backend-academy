@@ -12,7 +12,7 @@ import { uiProgressFill } from '../ui/primitives.js';
 import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import { viewPythonSkill } from './python_skill.js';
 
-export function lessonBackLink() {
+function lessonBackLink() {
   if (!sessionViewState.lesson) return '';
   const l = LESSONS[sessionViewState.lesson.lessonId];
   return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
@@ -54,8 +54,8 @@ function buildBaseLessonStageHTML(stage) {
   const labels = {
     practice: 'практика',
     task: 'итоговое задание',
-    practice2: 'практика — часть 2',
-    task2: 'итоговое задание — часть 2',
+    practice2: 'практика – часть 2',
+    task2: 'итоговое задание – часть 2',
     debug: 'найди и почини ошибку',
   };
   const label = labels[stage];
@@ -115,8 +115,8 @@ function buildBaseLessonDoneHTML() {
   return `
     <div class="container">
       <div class="topic-badge">Урок пройден</div>
-      <h1 class="u-mb-12">${ICONS.check} «${l.title}» — готово!</h1>
-      <p>Теория, мини-проверка, практика и итоговое задание — всё пройдено.</p>
+      <h1 class="u-mb-12">${ICONS.check} «${l.title}» – готово!</h1>
+      <p>Теория, мини-проверка, практика и итоговое задание – всё пройдено.</p>
       <div class="u-flex u-gap-10 u-wrap u-mt-18">
         ${nextId ? `<a href="#/lesson/${nextId}" class="btn btn-primary">Следующий урок ${ICONS.arrowRight}</a>` : ''}
         <a href="#/topic/${l.nodeId}" class="btn btn-ghost">К теме «${NODES_BY_ID[l.nodeId].title}»</a>
@@ -126,7 +126,7 @@ function buildBaseLessonDoneHTML() {
 
 // Микро-шаговая подача теории урока с пошаговой лентой и встроенным рантаймом Python
 
-export function lessonTheoryHTML() {
+function lessonTheoryHTML() {
   if (!sessionViewState.lesson) return '';
   const l = LESSONS[sessionViewState.lesson.lessonId];
   if (lessonMicroState.lessonId !== sessionViewState.lesson.lessonId) {
@@ -284,7 +284,7 @@ function renderSprintProgressTrackHTML(pct) {
  * @param {number} pct
  * @param {string} xpLabel
  */
-export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
+function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
   return `
     <div class="sprint-focus-topbar sprint-topbar">
       <a href="#/topic/${l.nodeId}" class="sprint-close-btn" title="${escapeHtmlStr(NODES_BY_ID[l.nodeId].title)}">✕</a>
@@ -306,7 +306,7 @@ export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
     </div>`;
 }
 
-export function lessonCheckHTML() {
+function lessonCheckHTML() {
   if (!sessionViewState.lesson) return '';
   const l = LESSONS[sessionViewState.lesson.lessonId];
   const checks = l.checks || [];
@@ -406,7 +406,7 @@ export function lessonCheckHTML() {
 }
 
 /** @param {string} stage */
-export function lessonStageHTML(stage) {
+function lessonStageHTML(stage) {
   if (!sessionViewState.lesson) return '';
   const l = LESSONS[sessionViewState.lesson.lessonId];
   const seq = lessonStageSequence(l);
@@ -437,7 +437,7 @@ export function lessonStageHTML(stage) {
   return raw;
 }
 
-export function lessonDoneHTML() {
+function lessonDoneHTML() {
   if (!sessionViewState.lesson) return '';
   const l = LESSONS[sessionViewState.lesson.lessonId];
   const topbar = buildLessonStageTopbarHTML(l, 'Завершено', 100, '✨ Готово');
@@ -479,7 +479,7 @@ export function lessonDoneHTML() {
   return base
     .replace('<div class="container">', '<div class="container">\n      ' + topbar)
     .replace(
-      '<p>Теория, мини-проверка, практика и итоговое задание — всё пройдено.</p>',
-      '<p>Теория, мини-проверка, практика и итоговое задание — всё пройдено.</p>\n' + finishCard
+      '<p>Теория, мини-проверка, практика и итоговое задание – всё пройдено.</p>',
+      '<p>Теория, мини-проверка, практика и итоговое задание – всё пройдено.</p>\n' + finishCard
     );
 }

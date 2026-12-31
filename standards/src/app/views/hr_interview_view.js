@@ -306,7 +306,7 @@ function buildHrPathStageRows(
   return rows;
 }
 
-export function renderHrPathTabHTML() {
+function renderHrPathTabHTML() {
   const { readMap, knownMap, solvedMap } = getHrOverallSprintStats();
   let activeStageIdx = -1;
   HR_SCREENING_PATH.forEach((st, idx) => {
@@ -395,7 +395,7 @@ function buildHrNoteHeaderHTML(hrReadCount, totalNotes, hrProgPct, isLightHr) {
     </header>`;
 }
 
-export function renderHrNotesTabHTML() {
+function renderHrNotesTabHTML() {
   const orderedNotes = getHrNotesOrderedList();
   mockInterviewState.hrNoteId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
   const curNote = orderedNotes.find((n) => n.id === mockInterviewState.hrNoteId) || orderedNotes[0];
@@ -542,7 +542,7 @@ function buildHrTaskPassExtraHTML(curTask) {
     </div>`;
 }
 
-export function renderHrTasksTabHTML() {
+function renderHrTasksTabHTML() {
   mockInterviewState.hrTaskId = mockInterviewState.hrTaskId || 'hr-task-1';
   mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
   mockInterviewState.hrTaskRunStatus = mockInterviewState.hrTaskRunStatus || null;

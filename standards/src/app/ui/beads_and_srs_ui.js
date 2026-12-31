@@ -5,9 +5,9 @@ import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
 
 // Helper: Build Segmented Stories-style Flashcard Progress Bar
 
-// Адаптивный гибридный трекер прогресса карточек: Режим A (до 12 карточек — бусины) и Режим B (> 12 карточек — непрерывная шкала)
+// Адаптивный гибридный трекер прогресса карточек: Режим A (до 12 карточек – бусины) и Режим B (> 12 карточек – непрерывная шкала)
 
-// Адаптивный гибридный трекер прогресса карточек: Режим A (до 12 карточек — бусины) и Режим B (> 12 карточек — непрерывная шкала)
+// Адаптивный гибридный трекер прогресса карточек: Режим A (до 12 карточек – бусины) и Режим B (> 12 карточек – непрерывная шкала)
 
 /**
  * @param {number} total
@@ -62,7 +62,7 @@ export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, c
       Boolean(itemObj && (itemObj.reviewed || itemObj.answered)) || Boolean(cardsHubState?.reviewedCardIndices?.[i]);
 
     if (isCardDone) {
-      // Пройденные карточки текущей сессии — все светятся изумрудно-зеленым независимо от ответа
+      // Пройденные карточки текущей сессии – все светятся изумрудно-зеленым независимо от ответа
       cls += ' done bead-done rating-easy';
     } else {
       // Ожидающие будущие карточки: приглушённо-обсидиановые rgba(255,255,255,0.16)
@@ -106,7 +106,7 @@ export function buildSrsDailyProgressBarHTML() {
 }
 
 /** @param {any} opts */
-export function buildDockQuantaBeadsHTML(opts) {
+function buildDockQuantaBeadsHTML(opts) {
   const cfg = opts || {};
   const total = Math.max(0, Number(cfg.total) || 0);
   if (total <= 0) return html``;
@@ -153,7 +153,7 @@ export function buildDockQuantaRowHTML(opts) {
 }
 
 /** @param {any} opts */
-export function buildNoteParagraphBeadsHTML(opts) {
+function buildNoteParagraphBeadsHTML(opts) {
   const cfg = opts || {};
   const list = Array.isArray(cfg.items) ? cfg.items : [];
   if (list.length <= 1) return '';

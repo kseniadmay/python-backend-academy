@@ -269,7 +269,7 @@ export function getStepChunks(curStep, pureStepTitle) {
 }
 
 /** @param {string | null | undefined} rawStr */
-export function splitTechTheoryIntoChunks(rawStr) {
+function splitTechTheoryIntoChunks(rawStr) {
   const s = String(rawStr || '').trim();
   if (!s) return [''];
 
@@ -373,7 +373,7 @@ export function splitTechTheoryIntoChunks(rawStr) {
 }
 
 /** @param {string | null | undefined} rawHtml */
-export function _decorateTechTheoryStepHtml(rawHtml) {
+function _decorateTechTheoryStepHtml(rawHtml) {
   const s = String(rawHtml || '');
   if (!s) return '';
   return decorateCodeBlocksWithRunBtn(s);
@@ -383,7 +383,7 @@ export function _decorateTechTheoryStepHtml(rawHtml) {
  * @param {string | null | undefined} baseHtml
  * @param {string | null | undefined} extraHtml
  */
-export function _insertBeforeJvsGrid(baseHtml, extraHtml) {
+function _insertBeforeJvsGrid(baseHtml, extraHtml) {
   const extra = String(extraHtml || '').trim();
   if (!extra) return String(baseHtml || '');
   const src = String(baseHtml || '');

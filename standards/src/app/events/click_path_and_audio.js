@@ -323,7 +323,7 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
       if (icoEl) icoEl.textContent = rec.paused ? '▶' : '⏱';
       tiTimerBtn.title = rec.paused
         ? 'Нажмите, чтобы продолжить таймер'
-        : `Ориентир самостоятельного решения: ${Math.round(rec.budgetSec / 60)} мин. Клик — пауза.`;
+        : `Ориентир самостоятельного решения: ${Math.round(rec.budgetSec / 60)} мин. Клик – пауза.`;
     }
     return true;
   }

@@ -54,8 +54,8 @@
   function writeStoredEnabled(val) {
     try {
       localStorage.setItem(STORAGE_KEY, val ? '1' : '0');
-    } catch (_err) {
-      /* Хранилище недоступно (приватный режим или квота) */
+    } catch (err) {
+      globalThis.console?.debug?.('[snow] storage unavailable', err);
     }
   }
 
@@ -63,21 +63,38 @@
     return document.documentElement.getAttribute('data-theme') === 'light';
   }
 
-  /** @param {string} rgb @param {number} alpha */
-  const rgba = (rgb, alpha) => `rgba(${rgb},${alpha})`;
+  function isFocusRoute() {
+    if (document.documentElement.hasAttribute('data-boot-sprint')) return true;
+    const h = (window.location.hash || '').replace(/^#/, '');
+    if (!h) return false;
+    return (
+      h.includes('/skill/') ||
+      h.includes('/unit/') ||
+      h.includes('/lesson/') ||
+      h.startsWith('/cards') ||
+      h.startsWith('/notes-review') ||
+      h.startsWith('/practice-review') ||
+      h.startsWith('/mock')
+    );
+  }
 
-  const PALETTE_RGB = {
-    dark: {
-      amethyst: { stroke: '208,198,255', core: '244,240,255', glow: '164,148,255', mid: '166,150,255' },
-      ice: { stroke: '210,234,255', core: '244,250,255', glow: '148,206,255', mid: '148,202,255' },
-      white: { stroke: '238,243,255', core: '255,255,255', glow: '220,232,255', mid: '210,224,250' },
-    },
-    light: {
-      amethyst: { stroke: '116,102,218', core: '255,255,255', glow: '136,122,236', mid: '166,156,244' },
-      ice: { stroke: '98,134,198', core: '255,255,255', glow: '122,166,232', mid: '150,184,238' },
-      white: { stroke: '118,130,174', core: '255,255,255', glow: '148,160,208', mid: '166,178,222' },
-    },
-  };
+  function shouldRunSnow() {
+    return state.enabled && !document.hidden && !isFocusRoute();
+  }
+
+  const MIN_FRAME_MS = 1000 / 36;
+  const TRANSPARENT_COLOR = 'transparent';
+
+  /** @param {string} name @param {string} fallback */
+  function readCssToken(name, fallback) {
+    try {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    } catch (err) {
+      globalThis.console?.debug?.('[snow] css token read failed', err);
+      return fallback;
+    }
+  }
 
   /**
    * @type {{
@@ -132,22 +149,13 @@
 
   /** @param {boolean} light @param {string} tone */
   function getPalette(light, tone) {
-    const mode = light ? 'light' : 'dark';
     const key = tone === 'amethyst' || tone === 'ice' ? tone : 'white';
-    const p = PALETTE_RGB[mode][key];
-    if (!light) {
-      return {
-        stroke: rgba(p.stroke, key === 'white' ? 0.95 : 0.94),
-        core: rgba(p.core, key === 'white' ? 1 : 0.98),
-        glow: rgba(p.glow, key === 'amethyst' ? 0.32 : key === 'ice' ? 0.3 : 0.28),
-        mid: rgba(p.mid, key === 'amethyst' ? 0.18 : key === 'ice' ? 0.16 : 0.15),
-      };
-    }
+    const fb = light ? 'currentColor' : 'white';
     return {
-      stroke: rgba(p.stroke, key === 'amethyst' ? 0.84 : key === 'ice' ? 0.82 : 0.8),
-      core: rgba(p.core, 0.95),
-      glow: rgba(p.glow, key === 'amethyst' ? 0.22 : 0.2),
-      mid: rgba(p.mid, key === 'amethyst' ? 0.11 : key === 'ice' ? 0.1 : 0.09),
+      stroke: readCssToken(`--snow-${key}-stroke`, fb),
+      core: readCssToken(`--snow-${key}-core`, 'white'),
+      glow: readCssToken(`--snow-${key}-glow`, TRANSPARENT_COLOR),
+      mid: readCssToken(`--snow-${key}-mid`, TRANSPARENT_COLOR),
     };
   }
 
@@ -161,7 +169,7 @@
     if (!c) return null;
     const R = 34;
     const pal = getPalette(state.light, tone);
-    const transparent = rgba('0,0,0', 0);
+    const transparent = TRANSPARENT_COLOR;
     c.translate(size / 2, size / 2);
 
     const aura = c.createRadialGradient(0, 0, 1, 0, 0, R * 1.15);
@@ -368,7 +376,7 @@
     state.width = nextW;
     state.height = nextH;
     state.mobile = state.width < 768;
-    state.dpr = Math.min(window.devicePixelRatio || 1, state.mobile ? 1.25 : 2);
+    state.dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     snowCanvas.width = Math.floor(state.width * state.dpr);
     snowCanvas.height = Math.floor(state.height * state.dpr);
     snowCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
@@ -398,8 +406,12 @@
 
   /** @param {number} ts */
   function tick(ts) {
-    if (!state.enabled || document.hidden) {
+    if (!shouldRunSnow()) {
       state.rafId = null;
+      return;
+    }
+    if (state.lastTime && ts - state.lastTime < MIN_FRAME_MS) {
+      state.rafId = requestAnimationFrame(tick);
       return;
     }
     if (!state.lastTime) state.lastTime = ts;
@@ -504,8 +516,15 @@
     window.addEventListener('touchend', clearPointer, { passive: true });
   }
 
+  function syncSnowRouteState() {
+    const active = shouldRunSnow();
+    snowCanvas.style.opacity = active ? '1' : '0';
+    if (active) startLoop();
+    else stopLoop();
+  }
+
   function startLoop() {
-    if (!state.enabled || document.hidden || state.rafId) return;
+    if (!shouldRunSnow() || state.rafId) return;
     if (state.clearTimer) {
       clearTimeout(state.clearTimer);
       state.clearTimer = null;
@@ -526,7 +545,7 @@
     if (state.clearTimer) clearTimeout(state.clearTimer);
     state.clearTimer = setTimeout(() => {
       state.clearTimer = null;
-      if (!state.enabled) snowCtx.clearRect(0, 0, state.width, state.height);
+      if (!shouldRunSnow()) snowCtx.clearRect(0, 0, state.width, state.height);
     }, 360);
   }
 
@@ -534,9 +553,7 @@
   function setEnabled(next) {
     state.enabled = Boolean(next);
     writeStoredEnabled(state.enabled);
-    snowCanvas.style.opacity = state.enabled ? '1' : '0';
-    if (state.enabled) startLoop();
-    else stopLoop();
+    syncSnowRouteState();
   }
 
   window.isAcademySnowEnabled = () => state.enabled;
@@ -556,13 +573,15 @@
     { passive: true }
   );
 
+  window.addEventListener('hashchange', syncSnowRouteState, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (state.rafId && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(state.rafId);
         state.rafId = null;
       }
-    } else if (state.enabled) {
+    } else if (shouldRunSnow()) {
       startLoop();
     }
   });
@@ -574,11 +593,15 @@
         state.light = nowLight;
         if (state.spritesReady) rebuildSprites();
       }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      if (!shouldRunSnow() && state.rafId) syncSnowRouteState();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-boot-sprint'],
+    });
   }
 
-  canvas.style.opacity = state.enabled ? '1' : '0';
-  if (state.enabled) {
+  canvas.style.opacity = shouldRunSnow() ? '1' : '0';
+  if (shouldRunSnow()) {
     resize(true);
     rebuildSprites();
     startLoop();

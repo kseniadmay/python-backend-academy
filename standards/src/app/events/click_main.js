@@ -44,11 +44,6 @@ export function preloadLazyRouteClickHandlersSync(handlersMap) {
   });
 }
 
-/** @param {Array<(e: any) => boolean>} handlers */
-export function preloadLazyInterviewClickHandlersSync(handlers) {
-  if (Array.isArray(handlers)) _lazyHandlersByBundle.interview = handlers;
-}
-
 /** @param {string} bundleId */
 function ensureLazyRouteClickHandlers(bundleId) {
   const loader = ROUTE_EVENT_LOADERS[bundleId];

@@ -1,24 +1,28 @@
-const CACHE_NAME = 'academy-pwa-v260-dbf560ce87';
+const CACHE_NAME = 'academy-pwa-v260-1522050612';
 const ASSETS_TO_CACHE = [
   'academy.html',
   'manifest.json',
   'icon.svg',
   'icon-dark.svg',
   'icon-light.svg',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-192.png',
+  'icon-maskable-512.png',
   'apple-touch-icon.png',
   'data/content/tasks/manifest.json',
   // @TRACKS_ASSETS_START
   'data/content/tracks/manifest.json',
   'data/content/tracks/app.bundle.js',
-  'data/content/tracks/chunk-chunk-4P7N3HIG.js',
-  'data/content/tracks/chunk-chunk-DPXEHG5V.js',
-  'data/content/tracks/chunk-chunk-FOWXICHT.js',
-  'data/content/tracks/chunk-chunk-PN63VV2Z.js',
-  'data/content/tracks/chunk-chunk-PUAPOFXD.js',
-  'data/content/tracks/chunk-chunk-TUUGND5X.js',
-  'data/content/tracks/chunk-chunk-V6XJLEHM.js',
-  'data/content/tracks/chunk-chunk-VYXVJO7S.js',
-  'data/content/tracks/chunk-chunk-XJVXBTHX.js'
+  'data/content/tracks/chunk-chunk-B5IDHWAN.js',
+  'data/content/tracks/chunk-chunk-HWIDMQLS.js',
+  'data/content/tracks/chunk-chunk-IR53S3FV.js',
+  'data/content/tracks/chunk-chunk-MKEN5Z4H.js',
+  'data/content/tracks/chunk-chunk-MVL5YYOL.js',
+  'data/content/tracks/chunk-chunk-SSNOV3E6.js',
+  'data/content/tracks/chunk-chunk-U6QI77MT.js',
+  'data/content/tracks/chunk-chunk-UOIJ45GD.js',
+  'data/content/tracks/chunk-chunk-Y7CFZOUA.js'
   // @TRACKS_ASSETS_END
 ];
 
