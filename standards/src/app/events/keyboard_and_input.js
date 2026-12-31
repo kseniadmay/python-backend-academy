@@ -13,13 +13,12 @@ import { ensureExtendedState } from '../core/state_sanitize.js';
 import {
   bossViewState,
   cardsHubState,
-  lessonState,
   mockInterviewState,
   practiceHubState,
   practiceReviewState,
   pySkillViewState,
+  sessionViewState,
   state,
-  techInterviewState,
 } from '../core/store.js';
 import { runSilentUiRerender } from '../core/sync.js';
 import { isLightThemeActive, toggleTheme } from '../core/theme.js';
@@ -62,18 +61,18 @@ import { handleGlobalKeydown, hasOpenModal } from './keyboard_shortcuts.js';
 
 /** @param {any} e */
 function handleTechCardsKeydown(e) {
-  if (!techInterviewState) return false;
+  if (!sessionViewState.techInterview) return false;
   const tag = (e.target?.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return false;
   if (e.code === 'Space') {
     e.preventDefault();
-    techInterviewState.cardFlipped = !techInterviewState.cardFlipped;
+    sessionViewState.techInterview.cardFlipped = !sessionViewState.techInterview.cardFlipped;
     playSound('flip');
-    saveTechInterviewState(techInterviewState);
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     return true;
   }
-  if (['1', '2'].includes(e.key) && techInterviewState.cardFlipped) {
+  if (['1', '2'].includes(e.key) && sessionViewState.techInterview.cardFlipped) {
     e.preventDefault();
     document.querySelector(`[data-ti-rate="${e.key === '2' ? 'know' : 'repeat'}"]`)?.click();
     return true;
@@ -81,32 +80,32 @@ function handleTechCardsKeydown(e) {
   if (e.key === 'ArrowRight') {
     e.preventDefault();
     const pool = callLazyGetTechInterviewPoolCards(false);
-    if (techInterviewState.cardIndex < pool.length - 1) {
-      techInterviewState.cardIndex++;
-      techInterviewState.cardFlipped = false;
-      saveTechInterviewState(techInterviewState);
+    if (sessionViewState.techInterview.cardIndex < pool.length - 1) {
+      sessionViewState.techInterview.cardIndex++;
+      sessionViewState.techInterview.cardFlipped = false;
+      saveTechInterviewState(sessionViewState.techInterview);
       render();
     }
     return true;
   }
   if (e.key === 'ArrowLeft') {
     e.preventDefault();
-    if (techInterviewState.cardFlipped) {
-      techInterviewState.cardFlipped = false;
-      saveTechInterviewState(techInterviewState);
+    if (sessionViewState.techInterview.cardFlipped) {
+      sessionViewState.techInterview.cardFlipped = false;
+      saveTechInterviewState(sessionViewState.techInterview);
       render();
-    } else if (techInterviewState.cardIndex > 0) {
-      techInterviewState.cardIndex--;
-      techInterviewState.cardFlipped = false;
-      saveTechInterviewState(techInterviewState);
+    } else if (sessionViewState.techInterview.cardIndex > 0) {
+      sessionViewState.techInterview.cardIndex--;
+      sessionViewState.techInterview.cardFlipped = false;
+      saveTechInterviewState(sessionViewState.techInterview);
       render();
     }
     return true;
   }
-  if (e.key === 'Escape' && techInterviewState.cardFlipped) {
+  if (e.key === 'Escape' && sessionViewState.techInterview.cardFlipped) {
     e.preventDefault();
-    techInterviewState.cardFlipped = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.cardFlipped = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     return true;
   }
@@ -169,9 +168,9 @@ function handleScreeningAndSearchKeydown(e) {
     e.preventDefault();
     const curMode = activeModeTab.getAttribute('data-screening-mode') || 'hr';
     const nextMode = e.key === 'Home' ? 'hr' : e.key === 'End' ? 'tech' : curMode === 'hr' ? 'tech' : 'hr';
-    if (techInterviewState) {
-      techInterviewState.activeMode = nextMode;
-      saveTechInterviewState(techInterviewState);
+    if (sessionViewState.techInterview) {
+      sessionViewState.techInterview.activeMode = nextMode;
+      saveTechInterviewState(sessionViewState.techInterview);
     }
     render();
     document.getElementById(nextMode === 'tech' ? 'tab-mode-tech' : 'tab-mode-hr')?.focus?.();
@@ -193,8 +192,8 @@ function handleScreeningAndSearchKeydown(e) {
   }
   if (hasOpenModal()) return;
   if (mockInterviewState.tab === 'hr') {
-    if (techInterviewState?.activeMode === 'tech') {
-      if (techInterviewState.subView === 'cards' && handleTechCardsKeydown(e)) return;
+    if (sessionViewState.techInterview?.activeMode === 'tech') {
+      if (sessionViewState.techInterview.subView === 'cards' && handleTechCardsKeydown(e)) return;
     } else if (mockInterviewState.hrSubTab === 'tasks') {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -384,8 +383,11 @@ function handleEditorDraftInput(e, id) {
     state.sandboxDraft = e.target.value;
     saveState(state);
   } else if (id === 'lesson-code') {
-    if (lessonState?.stage && ['practice', 'task', 'practice2', 'task2', 'debug'].includes(lessonState.stage)) {
-      lessonState[`${lessonState.stage}Code`] = e.target.value;
+    if (
+      sessionViewState.lesson?.stage &&
+      ['practice', 'task', 'practice2', 'task2', 'debug'].includes(sessionViewState.lesson.stage)
+    ) {
+      sessionViewState.lesson[`${sessionViewState.lesson.stage}Code`] = e.target.value;
       saveLessonDraftState();
     }
   } else if (id === 'py-skill-editor') {
@@ -403,7 +405,7 @@ function handleEditorDraftInput(e, id) {
     const boss = bossViewState.trackKey ? MODULE_BOSS_TASKS[bossViewState.trackKey] : null;
     if (boss) saveIdeDraft(boss.id, e.target.value);
   } else if (id === 'ti-ide-editor') {
-    const tid = parseInt(e.target.getAttribute('data-ti-ide-task') || techInterviewState?.activeTaskId, 10);
+    const tid = parseInt(e.target.getAttribute('data-ti-ide-task') || sessionViewState.techInterview?.activeTaskId, 10);
     if (!Number.isNaN(tid)) saveIdeDraft(tid, e.target.value);
   } else if (id === 'mock-code-editor') {
     mockInterviewState.codeDraft = e.target.value;
@@ -596,7 +598,7 @@ export function bindGlobalKeyboardAndInputEvents() {
     if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'SUMMARY'].includes(activeTag) || activeEl?.isContentEditable) {
       return;
     }
-    if (activeEl?.closest && activeEl.closest('button, a, summary, [role="button"], [role="dialog"]')) {
+    if (activeEl?.closest?.('button, a, summary, [role="button"], [role="dialog"]')) {
       return;
     }
     const heroBtn =

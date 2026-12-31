@@ -1,14 +1,7 @@
 import { html } from '../core/html.js';
 import { countSolvedIdeTasks, getIdeSolvedMap } from '../core/persistence.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import {
-  backendPartFilter,
-  lastTrackKeyForTierFilter,
-  set_lastTrackKeyForTierFilter,
-  set_trackTierFilter,
-  state,
-  trackTierFilter,
-} from '../core/store.js';
+import { state, trackFilterState } from '../core/store.js';
 import {
   getEchelonMeta,
   getEchelonProgress,
@@ -126,7 +119,7 @@ function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, e
         </div>
         <div class="u-row u-gap-6 u-wrap">
           <span class="meta u-fw-600">Фильтр эшелона:</span>
-          <button class="btn ${trackTierFilter === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-xxs" data-track-tier-filter="all">Все</button>
+          <button class="btn ${trackFilterState.tier === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-xxs" data-track-tier-filter="all">Все</button>
           ${orderedEchelons.map(
             (ech) => html`
           <button class="btn ${activeTierId === ech.id ? 'btn-primary' : 'btn-ghost'} u-btn-xxs" data-track-tier-filter="${ech.id}">${ech.icon} Эшелон ${ech.tier} · ${ech.shortTitle}</button>`
@@ -141,12 +134,12 @@ function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, e
     <div class="panel u-pad-card u-mb-16">
       <div class="meta pms-head-gap">Навигация по 8 частям Модуля 03 · ⚙️ Backend (от фреймворков с нуля до продакшен-архитектуры):</div>
       <div class="pms-chips-wrap">
-        <button class="btn ${backendPartFilter === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="all">Все 8 частей (3.1–3.8)</button>
-        <button class="btn ${backendPartFilter === '3.1' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.1">⚡ Часть I: FastAPI и Pydantic v2 (3.1)</button>
-        <button class="btn ${backendPartFilter === '3.2' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.2">🎸 Часть II: Django и ORM (3.2)</button>
-        <button class="btn ${backendPartFilter === '3.3' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.3">🛡️ Часть III: Django REST Framework (3.3)</button>
-        <button class="btn ${backendPartFilter === '3.4' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.4">🌶️ Часть IV: Flask (3.4)</button>
-        <button class="btn ${backendPartFilter === 'prod' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="prod">🏛️ Части V–VIII: Auth, Архитектура и Production (3.5–3.8)</button>
+        <button class="btn ${trackFilterState.backendPart === 'all' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="all">Все 8 частей (3.1–3.8)</button>
+        <button class="btn ${trackFilterState.backendPart === '3.1' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.1">⚡ Часть I: FastAPI и Pydantic v2 (3.1)</button>
+        <button class="btn ${trackFilterState.backendPart === '3.2' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.2">🎸 Часть II: Django и ORM (3.2)</button>
+        <button class="btn ${trackFilterState.backendPart === '3.3' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.3">🛡️ Часть III: Django REST Framework (3.3)</button>
+        <button class="btn ${trackFilterState.backendPart === '3.4' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="3.4">🌶️ Часть IV: Flask (3.4)</button>
+        <button class="btn ${trackFilterState.backendPart === 'prod' ? 'btn-primary' : 'btn-ghost'} u-btn-compact" data-backend-part-filter="prod">🏛️ Части V–VIII: Auth, Архитектура и Production (3.5–3.8)</button>
       </div>
     </div>`
       : '';
@@ -207,10 +200,10 @@ function buildMasteryUnitCardHTML(tr, u) {
 export function viewPythonMastery(trackKey) {
   ensureExtendedState();
   const tr = MASTERY_TRACKS[trackKey] || MASTERY_TRACKS.python;
-  if (lastTrackKeyForTierFilter && lastTrackKeyForTierFilter !== tr.key) {
-    set_trackTierFilter('all');
+  if (trackFilterState.lastTrackKey && trackFilterState.lastTrackKey !== tr.key) {
+    trackFilterState.tier = 'all';
   }
-  set_lastTrackKeyForTierFilter(tr.key);
+  trackFilterState.lastTrackKey = tr.key;
   const trackSkills = tr.skills;
   const trackData = tr.data;
   const curMp = totalTrackMP(tr.key);
@@ -235,15 +228,17 @@ export function viewPythonMastery(trackKey) {
     return html`<button class="m-sq m-sq--${mpTier}" data-py-open-skill="${s.id}" title="[Эшелон ${effTier}] ${s.id} ${s.title} — ${mpLabel(mp)}">${mp >= 100 ? '👑' : mp || ''}</button>`;
   });
   let visibleUnits =
-    tr.key === 'backend' && backendPartFilter !== 'all'
+    tr.key === 'backend' && trackFilterState.backendPart !== 'all'
       ? trackData.units.filter((u) =>
-          backendPartFilter === 'prod' ? ['3.5', '3.6', '3.7', '3.8'].includes(u.id) : u.id === backendPartFilter
+          trackFilterState.backendPart === 'prod'
+            ? ['3.5', '3.6', '3.7', '3.8'].includes(u.id)
+            : u.id === trackFilterState.backendPart
         )
       : trackData.units.slice();
   /** @type {import('../core/html.js').TrustedHtml | string} */
   let emptyTierFallbackNotice = '';
-  const activeTierId = trackTierFilter === 'all' ? 'all' : resolveEchelonId(trackTierFilter);
-  if (trackTierFilter !== 'all') {
+  const activeTierId = trackFilterState.tier === 'all' ? 'all' : resolveEchelonId(trackFilterState.tier);
+  if (trackFilterState.tier !== 'all') {
     const emFilter = getEchelonMeta(activeTierId);
     const byTier = visibleUnits.filter((u) => getUnitEchelonId(u.id) === activeTierId);
     if (byTier.length > 0) {
@@ -271,12 +266,8 @@ export function viewPythonMastery(trackKey) {
       : '';
   const nextTrackSk = getFirstUnmasteredSkillInEchelon(null, tr.key) || trackSkills[0];
   const nextTrackKId =
-    (nextTrackSk &&
-      nextTrackSk.kIds &&
-      nextTrackSk.kIds.find((/** @type {any} */ k) => !state.readNotes.includes(k))) ||
-    (nextTrackSk && nextTrackSk.kIds && nextTrackSk.kIds[0]) ||
-    '';
-  const nextTrackNote = (nextTrackKId && ALL_NOTES_COMBINED && ALL_NOTES_COMBINED[nextTrackKId]) || null;
+    nextTrackSk?.kIds?.find((/** @type {any} */ k) => !state.readNotes.includes(k)) || nextTrackSk?.kIds?.[0] || '';
+  const nextTrackNote = (nextTrackKId && ALL_NOTES_COMBINED?.[nextTrackKId]) || null;
   const nextTrackTitle = nextTrackNote ? (nextTrackNote.title || '').replace(/^К-\d+\s*[:·•-]\s*/i, '').trim() : '';
   return html`
     <div class="container">

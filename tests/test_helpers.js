@@ -122,8 +122,8 @@ function loadTracksFromManifest(htmlFallback) {
   if (fs.existsSync(tracksManifestPath)) {
     manifest = JSON.parse(fs.readFileSync(tracksManifestPath, 'utf-8'));
     for (const spec of MASTERY_TRACK_SPECS) {
-      const entry = manifest.tracks && manifest.tracks[spec.id];
-      const filePath = path.join(tracksDir, (entry && entry.file) || `${spec.id}.json`);
+      const entry = manifest.tracks?.[spec.id];
+      const filePath = path.join(tracksDir, (entry?.file) || `${spec.id}.json`);
       assert(fs.existsSync(filePath), `Отсутствует чанк трека: ${filePath}`);
       const obj = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
       tracksById[spec.id] = obj;
@@ -133,8 +133,8 @@ function loadTracksFromManifest(htmlFallback) {
       Object.assign(allUnitTests, obj.unitTests || {});
       if (Array.isArray(obj.units)) allUnits.push(...obj.units);
     }
-    const extraEntry = manifest.tracks && manifest.tracks.extra;
-    const extraPath = path.join(tracksDir, (extraEntry && extraEntry.file) || 'extra.json');
+    const extraEntry = manifest.tracks?.extra;
+    const extraPath = path.join(tracksDir, (extraEntry?.file) || 'extra.json');
     if (fs.existsSync(extraPath)) {
       const extraObj = JSON.parse(fs.readFileSync(extraPath, 'utf-8'));
       tracksById.extra = extraObj;
@@ -171,8 +171,7 @@ function loadTracksFromManifest(htmlFallback) {
 function runAcademyScriptsInVm(htmlText, context, opts) {
   const options = opts || {};
   const scriptRegex = /<script(?:\s+([^>]*))?>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = scriptRegex.exec(htmlText)) !== null) {
+  for (let m = scriptRegex.exec(htmlText); m !== null; m = scriptRegex.exec(htmlText)) {
     const attrs = m[1] || '';
     if (/\bsrc\s*=|\btype\s*=\s*["']application\/json["']/i.test(attrs)) continue;
     const code = m[2].trim();
@@ -183,7 +182,8 @@ function runAcademyScriptsInVm(htmlText, context, opts) {
   if (isThin && fs.existsSync(appBundlePath)) {
     if (options.hydrateTracks !== false) {
       const bundle = loadTracksFromManifest(htmlText);
-      const td = context.__TRACKS_DATA__ || (context.__TRACKS_DATA__ = {});
+      if (!context.__TRACKS_DATA__) context.__TRACKS_DATA__ = {};
+      const td = context.__TRACKS_DATA__;
       Object.keys(bundle.tracksByVar).forEach((vn) => {
         const cloned = JSON.parse(JSON.stringify(bundle.tracksByVar[vn]));
         if (cloned && typeof cloned === 'object') cloned._loaded = true;
@@ -192,7 +192,8 @@ function runAcademyScriptsInVm(htmlText, context, opts) {
     }
     if (options.hydrateChunks !== false) {
       const lazyChunks = loadLazyChunksFromDisk();
-      const cd = context.__LAZY_CHUNKS_DATA__ || (context.__LAZY_CHUNKS_DATA__ = {});
+      if (!context.__LAZY_CHUNKS_DATA__) context.__LAZY_CHUNKS_DATA__ = {};
+      const cd = context.__LAZY_CHUNKS_DATA__;
       Object.keys(lazyChunks).forEach((cid) => {
         cd[cid] = JSON.parse(JSON.stringify(lazyChunks[cid]));
       });
@@ -200,7 +201,7 @@ function runAcademyScriptsInVm(htmlText, context, opts) {
     const appCode = getReadableAppSourceFromEsm() || fs.readFileSync(appBundlePath, 'utf-8');
     vm.runInContext(appCode, context, { timeout: options.timeout || 5000 });
     // В тестовой VM-песочнице разворачиваем единый namespace __ACADEMY_API__ для обратной совместимости
-    if (context.window && context.window.__ACADEMY_API__) {
+    if (context.window?.__ACADEMY_API__) {
       Object.defineProperties(context.window, Object.getOwnPropertyDescriptors(context.window.__ACADEMY_API__));
     }
   }

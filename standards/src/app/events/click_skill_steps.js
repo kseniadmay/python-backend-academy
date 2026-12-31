@@ -2,7 +2,7 @@ import { playSound } from '../core/audio.js';
 import { saveIdeDraft, saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { lessonMicroState, lessonState, pySkillViewState, state } from '../core/store.js';
+import { lessonMicroState, pySkillViewState, sessionViewState, state } from '../core/store.js';
 import { ensurePySkillState, saveLessonDraftState, saveReadingPosition } from '../domain/lesson_engine.js';
 import { getTrackForSkill } from '../domain/tracks.js';
 import { awardXp } from '../domain/tracks_gamification.js';
@@ -22,7 +22,8 @@ export function handleLessonMicroStepControlClick(e) {
 
     if (!state.completedLessonSteps) state.completedLessonSteps = {};
 
-    const curLid = lessonMicroState.lessonId || (lessonState ? lessonState.lessonId : 'unknown');
+    const curLid =
+      lessonMicroState.lessonId || (sessionViewState.lesson ? sessionViewState.lesson.lessonId : 'unknown');
 
     const stepKey = `${curLid}:${nextIdx}`;
 
@@ -159,7 +160,7 @@ export function handleSkillTabAndNoteSelectClick(e) {
   if (pt) {
     const ed = document.getElementById('py-skill-editor');
 
-    if (ed && ed.value) {
+    if (ed?.value) {
       pySkillViewState.codeDraft = ed.value;
 
       if (pySkillViewState.taskId) saveIdeDraft(pySkillViewState.taskId, ed.value);
@@ -285,7 +286,7 @@ export function handleSkillNextStepAndCardJumpClick(e) {
   const pjc = e.target.closest('[data-py-jump-card]');
   if (pjc) {
     const targetIdx = parseInt(pjc.getAttribute('data-py-jump-card'), 10);
-    if (!isNaN(targetIdx)) {
+    if (!Number.isNaN(targetIdx)) {
       pySkillViewState.sessionPos = targetIdx;
       pySkillViewState.cardIdx = targetIdx;
       pySkillViewState.cardFlipped = false;
@@ -299,7 +300,7 @@ export function handleSkillNextStepAndCardJumpClick(e) {
   if (pjs) {
     const targetIdx = parseInt(pjs.getAttribute('data-py-jump-step'), 10);
 
-    if (!isNaN(targetIdx)) {
+    if (!Number.isNaN(targetIdx)) {
       pySkillViewState.stepIdx = targetIdx;
 
       pySkillViewState.chunkIdx = 0;

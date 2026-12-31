@@ -355,9 +355,9 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
         const pageErrors = [];
         const consoleErrors = [];
         const failedRequests = [];
-        page.on('pageerror', e => pageErrors.push(String((e && e.message) || e)));
+        page.on('pageerror', e => pageErrors.push(String((e?.message) || e)));
         page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 300)); });
-        page.on('requestfailed', r => failedRequests.push(r.url().slice(-120) + ' :: ' + ((r.failure() && r.failure().errorText) || '')));
+        page.on('requestfailed', r => failedRequests.push(r.url().slice(-120) + ' :: ' + ((r.failure()?.errorText) || '')));
         page.on('response', r => { if (r.status() >= 400) failedRequests.push(r.url().slice(-120) + ' :: HTTP ' + r.status()); });
 
         const label = `${shot.name}_${vpName}`;
@@ -429,8 +429,8 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
         // --- зонды
         const probe = await page.evaluate(() => {
           function getLum(r, g, b) {
-            const a = [r, g, b].map(v => {
-              v /= 255;
+            const a = [r, g, b].map((raw) => {
+              const v = raw / 255;
               return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
             });
             return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;

@@ -100,7 +100,7 @@ export function handleLabCodeResetClick(e) {
   if (e.target.closest('[data-reset-lab-code]')) {
     const ta = document.getElementById('skill-lab-scratchpad');
 
-    if (ta && pySkillViewState && pySkillViewState.sid) {
+    if (ta && pySkillViewState?.sid) {
       const activeK = pySkillViewState.kId || 'unknown';
 
       const stepIdx = pySkillViewState.stepIdx || 0;
@@ -250,7 +250,7 @@ export function handleHrPathNoteNavigationClick(e) {
 
   const hrOpenAllTasks = e.target.closest('[data-hr-open-all-tasks]');
   if (hrOpenAllTasks) {
-    const solvedMap = state && state.hrSolvedTasks ? state.hrSolvedTasks : {};
+    const solvedMap = state?.hrSolvedTasks ? state.hrSolvedTasks : {};
     const firstUnsolved = Array.isArray(HR_PRACTICE_TASKS)
       ? HR_PRACTICE_TASKS.find((t) => !solvedMap[t.id]) || HR_PRACTICE_TASKS[0]
       : null;

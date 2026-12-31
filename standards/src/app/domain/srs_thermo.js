@@ -103,7 +103,7 @@ export function getSrsTomorrowForecast() {
   const noteStats = getNoteSpacedRepetitionStats();
   (noteStats.scheduledNotes || []).forEach((/** @type {any} */ item) => {
     {
-      const due = String((item && item.dueDate) || '');
+      const due = String(item?.dueDate || '');
       if (due > today) addBucket(due, 'notes');
     }
   });
@@ -161,7 +161,7 @@ export function resetCardsHubDeckRescueState() {
 export function computeRemNoteIntervals(cardKey) {
   ensureExtendedState();
 
-  const entry = (state.cardSrs && state.cardSrs[cardKey]) || null;
+  const entry = state.cardSrs?.[cardKey] || null;
 
   const reps = entry ? Number(entry.reps) || 0 : 0;
 
@@ -171,7 +171,7 @@ export function computeRemNoteIntervals(cardKey) {
 
   const lapses = entry ? Number(entry.lapses) || 0 : 0;
 
-  const isIntensive = Boolean(state && state.srsIntensiveMode);
+  const isIntensive = Boolean(state?.srsIntensiveMode);
 
   if (isIntensive) {
     // Режим «Интенсив (до скрининга)»: быстрый цикл активного повторения
@@ -244,13 +244,13 @@ export function computeThermodynamicDegreeDelta(cardKeyOrInterval, grade, optRep
     ease = Number(optEase) || 2.5;
   } else if (typeof cardKeyOrInterval === 'string' && cardKeyOrInterval) {
     ensureExtendedState();
-    const entry = (state.cardSrs && state.cardSrs[cardKeyOrInterval]) || null;
+    const entry = state.cardSrs?.[cardKeyOrInterval] || null;
     reps = entry ? Number(entry.reps) || 0 : 0;
     ease = entry ? Number(entry.ease) || 2.5 : 2.5;
     if (computeRemNoteIntervals) {
       const intervals = computeRemNoteIntervals(cardKeyOrInterval);
       const gradeKey = g === 2 ? 'hard' : g === 4 ? 'easy' : 'good';
-      if (intervals && intervals[gradeKey]) {
+      if (intervals?.[gradeKey]) {
         intervalDays = intervals[gradeKey].days || 3;
       }
     }
@@ -292,7 +292,7 @@ export function applyRemNoteCardRating(cardKey, grade) {
 
   const today = dateIsoKey();
 
-  const isIntensive = Boolean(state && state.srsIntensiveMode);
+  const isIntensive = Boolean(state?.srsIntensiveMode);
   const nextDueDate = addDaysToDateKey(today, nextInfo.days);
   const keepDueToday = isIntensive && g === 1;
 
@@ -332,7 +332,7 @@ export function applyRemNoteCardRating(cardKey, grade) {
       if (dCards.length > 0) {
         const allCardsRated = dCards.every((/** @type {unknown} */ _, /** @type {number} */ idx) => {
           const k = deckIdFromKey + ':' + idx;
-          return Number(state.cardRatings && state.cardRatings[k]) > 0 || Boolean(state.cardSrs && state.cardSrs[k]);
+          return Number(state.cardRatings?.[k]) > 0 || Boolean(state.cardSrs?.[k]);
         });
         if (allCardsRated) {
           if (!Array.isArray(state.reviewedDecks)) state.reviewedDecks = [];
@@ -498,8 +498,8 @@ export function getThermodynamicCooldownData() {
   ensureExtendedState();
   const today = dateIsoKey();
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
-  const ui = p && p.ui && typeof p.ui === 'object' ? p.ui : {};
-  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const ui = p?.ui && typeof p.ui === 'object' ? p.ui : {};
+  const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
   const resetAt = getEffectiveSrsQueueResetAt();
   const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':' + cutoffTs + ':' + resetAt;
   if (runtimeCache.thermoCooldownMemo && runtimeCache.thermoCooldownMemo.key === memoKey) {

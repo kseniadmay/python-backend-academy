@@ -7,7 +7,7 @@ import { IDE_TASKS_BY_ID, preloadPythonRuntimeForRoute } from '../core/py_runtim
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { cardsHubState, mockInterviewState, pomoState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, mockInterviewState, pomoState, sessionViewState, state } from '../core/store.js';
 import { selectPracticeTask } from '../domain/editor_drafts.js';
 import { collectDueCardsQueue } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
@@ -33,7 +33,7 @@ import {
 
 /** @param {string | null} route */
 function markActiveNav(route) {
-  const isSrsRoot = Boolean(route === '/srs' || route === '/interval' || (route && route.startsWith('/srs?')));
+  const isSrsRoot = Boolean(route === '/srs' || route === '/interval' || route?.startsWith('/srs?'));
   const isSrsChild = Boolean(
     route === '/cards' ||
       route === '/notes-review' ||
@@ -162,7 +162,7 @@ export function isMockRoutePath(route) {
  * @param {any} root
  */
 function renderMockRoute(route, root) {
-  const tiSt = techInterviewState || loadTechInterviewState();
+  const tiSt = sessionViewState.techInterview || loadTechInterviewState();
   if (route === '/mock/tech' && tiSt && tiSt.activeMode !== 'tech') {
     tiSt.activeMode = 'tech';
     saveTechInterviewState();
@@ -267,14 +267,14 @@ function syncPathPostRender() {
   try {
     const activeNode = document.querySelector('.hex-node--active');
     positionPathPopover(activeNode);
-    if (activeNode && activeNode.scrollIntoView) {
+    if (activeNode?.scrollIntoView) {
       const r = activeNode.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       if (r.top < 110 || r.bottom > vh - 90) {
         const isBootOrReduced =
           Boolean(runtimeCache.isInitialBootRender) ||
-          Boolean(document.documentElement && document.documentElement.classList.contains('is-booting')) ||
-          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          Boolean(document.documentElement?.classList.contains('is-booting')) ||
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         activeNode.scrollIntoView({ behavior: isBootOrReduced ? 'instant' : 'smooth', block: 'nearest' });
       }
     }
@@ -458,7 +458,7 @@ function syncPostRenderWidgets(isSprintFocus, navRoute) {
 
 /** @param {{ skipTrackGate?: boolean }} [renderOpts] */
 export function render(renderOpts) {
-  const skipTrackGate = Boolean(renderOpts && renderOpts.skipTrackGate);
+  const skipTrackGate = Boolean(renderOpts?.skipTrackGate);
   const preRoute = currentRoute();
   if (!skipTrackGate) {
     const missingTracks =
@@ -501,7 +501,7 @@ export function render(renderOpts) {
   }
 
   try {
-    if (theoryAudioPlayer && theoryAudioPlayer.isPlaying) theoryAudioPlayer.stop();
+    if (theoryAudioPlayer?.isPlaying) theoryAudioPlayer.stop();
     ensureExtendedState();
 
     const route = currentRoute();

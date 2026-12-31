@@ -83,7 +83,7 @@ describe('domain/track_loader.js — дедупликация промисов, 
       assert.deepEqual(resolveRequiredTracksForRoute('/skill/7.5.3'), ['infra', 'backend']);
     } finally {
       globalThis.__TRACKS_CATALOG__ = prevCatalog;
-      if (prevSkill === undefined) delete PY_SKILLS_BY_ID['7.5.3'];
+      if (prevSkill === undefined) Reflect.deleteProperty(PY_SKILLS_BY_ID, '7.5.3');
       else PY_SKILLS_BY_ID['7.5.3'] = prevSkill;
     }
   });

@@ -69,7 +69,7 @@ function lazyUpdateCutoffInSettingsModal(...args) {
 
 /** @param {any[]} args */
 function lazyGetCurrentBugContextString(...args) {
-  if (_modalsMod && _modalsMod.getCurrentBugContextString) {
+  if (_modalsMod?.getCurrentBugContextString) {
     return _modalsMod.getCurrentBugContextString(...args);
   }
   return '';
@@ -97,7 +97,7 @@ function lazyOpenHandoverModal(...args) {
 async function lazyImportAndMergeBackupJsonString(...args) {
   if (_modalsMod) return _modalsMod.importAndMergeBackupJsonString(...args);
   const mod = await ensureModalsSuite();
-  if (!mod || !mod.importAndMergeBackupJsonString) {
+  if (!mod?.importAndMergeBackupJsonString) {
     throw new Error('Не удалось загрузить модуль импорта бэкапа');
   }
   return mod.importAndMergeBackupJsonString(...args);

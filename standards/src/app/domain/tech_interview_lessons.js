@@ -11,7 +11,7 @@ import { requestRender } from '../core/app_bus.js';
 import { renderHtml } from '../core/html.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState, state } from '../core/store.js';
 import {
   buildTiBudgetNudgeHTML,
   formatTiTimerClock,
@@ -26,7 +26,7 @@ import { isCardKnownViaPath } from './tech_interview_sync.js';
 
 export function ensureScheduledEventsState() {
   if (!state.scheduledEvents || !Array.isArray(state.scheduledEvents) || state.scheduledEvents.length === 0) {
-    const privEv = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.scheduledEvent) || {};
+    const privEv = runtimeCache.privateProfileData?.scheduledEvent || {};
     state.scheduledEvents = [
       {
         id: privEv.id || 'ev-hr-main',
@@ -48,9 +48,9 @@ export function getActiveScheduledEvent() {
 }
 
 export function getHrOverallSprintStats() {
-  const readMap = (state && state.hrReadNotes) || {};
-  const knownMap = (state && state.hrKnownTerms) || {};
-  const solvedMap = (state && state.hrSolvedTasks) || {};
+  const readMap = state?.hrReadNotes || {};
+  const knownMap = state?.hrKnownTerms || {};
+  const solvedMap = state?.hrSolvedTasks || {};
   const totalNotes = HR_NOTES.length;
   const doneNotes = HR_NOTES.filter((n) => readMap[n.id]).length;
   const totalCards = HR_KEYWORD_CARDS.length;
@@ -83,9 +83,9 @@ export function getRouteBeadsMaxWindow() {
 /** @param {Record<string, any>} stage @param {Record<string, any> | null | undefined} ti */
 export function getTechLessonResumeStepIdx(stage, ti) {
   const steps = /** @type {any[]} */ (getTechLessonSteps(stage));
-  const readMap = (ti && ti.readNotes) || {};
-  const readStepsMap = (ti && ti.readSteps) || {};
-  const knownMap = (ti && ti.knownCards) || {};
+  const readMap = ti?.readNotes || {};
+  const readStepsMap = ti?.readSteps || {};
+  const knownMap = ti?.knownCards || {};
   const firstPending = steps.findIndex((s) => {
     if (s.type === 'theory') return !readMap[stage.id] && !readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
     if (s.type === 'card') return knownMap[s.card.id] !== true;
@@ -130,7 +130,7 @@ export function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, n
       : [];
     const allCardsDone = stCards.length === 0 || stCards.every((c) => knownMap[c.id] === true);
     const allTasksDone = stTasks.length === 0 || stTasks.every((/** @type {any} */ tid) => isTechIdeTaskSolved(tid));
-    if (tiState.readNotes && tiState.readNotes[stObj.id] && allCardsDone && allTasksDone) {
+    if (tiState.readNotes?.[stObj.id] && allCardsDone && allTasksDone) {
       tiState.completedStages = tiState.completedStages || {};
       tiState.completedStages[stObj.id] = true;
     }
@@ -162,8 +162,9 @@ export function getTechTaskTimeBudgetSec(task) {
 
 /** @param {Record<string, any> | null | undefined} task @param {boolean} [isSolved] */
 export function getOrCreateTechTaskTimer(task, isSolved) {
-  const store = runtimeCache.tiTaskTimers || (runtimeCache.tiTaskTimers = {});
-  const key = String(task && task.id);
+  if (!runtimeCache.tiTaskTimers) runtimeCache.tiTaskTimers = {};
+  const store = runtimeCache.tiTaskTimers;
+  const key = String(task?.id);
   const budgetSec = getTechTaskTimeBudgetSec(task);
   if (!store[key]) {
     store[key] = {
@@ -188,7 +189,8 @@ export function ensureTechTaskTimerTicker() {
     if (!btn) return;
     const tid = btn.getAttribute('data-ti-timer-toggle');
     if (!tid) return;
-    const store = runtimeCache.tiTaskTimers || (runtimeCache.tiTaskTimers = {});
+    if (!runtimeCache.tiTaskTimers) runtimeCache.tiTaskTimers = {};
+    const store = runtimeCache.tiTaskTimers;
     const rec = store[String(tid)];
     if (!rec || rec.paused || rec.solved) return;
     rec.elapsedSec += 1;
@@ -226,7 +228,7 @@ export function getAllTechInterviewTasksMeta() {
       const numId = Number(tid);
       const tObj = IDE_TASKS_BY_ID ? IDE_TASKS_BY_ID[numId] : null;
       const stepMatch = steps.find((s) => s.type === 'ide_task' && s.task && Number(s.task.id) === numId) || null;
-      const title = (tObj && tObj.title) || (stageTitleMap[numId] ? stageTitleMap[numId] : `Задача #${numId}`);
+      const title = tObj?.title || (stageTitleMap[numId] ? stageTitleMap[numId] : `Задача #${numId}`);
       list.push({
         taskId: numId,
         stage: st,
@@ -245,7 +247,7 @@ export function getAllTechInterviewTasksMeta() {
 
 /** @param {Record<string, any> | null | undefined} [tiState] */
 export function getFilteredTechInterviewTasks(tiState) {
-  const ti = tiState || techInterviewState || loadTechInterviewState();
+  const ti = tiState || sessionViewState.techInterview || loadTechInterviewState();
   const filter = ti.tasksFilter || 'all';
   const all = getAllTechInterviewTasksMeta();
   if (filter === 'todo') return all.filter((x) => !x.solved);
@@ -257,12 +259,8 @@ export function getFilteredTechInterviewTasks(tiState) {
 /** @param {Record<string, any>} curNote @param {any[]} orderedNotes @param {number} curIdx */
 export function getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx) {
   const curStage =
-    HR_SCREENING_PATH !== undefined
-      ? HR_SCREENING_PATH.find((st) => st.noteIds && st.noteIds.includes(curNote.id))
-      : null;
-  const isLastNoteInStage = Boolean(
-    curStage && curStage.noteIds && curStage.noteIds[curStage.noteIds.length - 1] === curNote.id
-  );
+    HR_SCREENING_PATH !== undefined ? HR_SCREENING_PATH.find((st) => st.noteIds?.includes(curNote.id)) : null;
+  const isLastNoteInStage = Boolean(curStage?.noteIds && curStage.noteIds[curStage.noteIds.length - 1] === curNote.id);
   const stCards = curStage ? getHrStageCards(curStage) : [];
   if (isLastNoteInStage && stCards.length > 0) {
     return {
@@ -372,7 +370,9 @@ export function bindTechInterviewBeadsResize() {
         if (nowMob !== _lastTiMobBeads) {
           _lastTiMobBeads = nowMob;
           const isTiLesson =
-            techInterviewState && techInterviewState.activeMode === 'tech' && techInterviewState.subView === 'lesson';
+            sessionViewState.techInterview &&
+            sessionViewState.techInterview.activeMode === 'tech' &&
+            sessionViewState.techInterview.subView === 'lesson';
           const isSkillLesson = Boolean(document.getElementById('radar-dots-necklace'));
           if (isTiLesson || isSkillLesson) {
             requestRender();

@@ -2,7 +2,7 @@ import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { cardsHubState, mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
 import { handleAuthToggleAction } from '../domain/auth_profile.js';
 import { collectDueCardsQueue, saveCardsHubPosState } from '../domain/srs.js';
@@ -14,7 +14,7 @@ import { render } from '../views/router.js';
 
 /** @param {string | null} nextMode */
 function resetInterviewToPathRootLight(nextMode) {
-  const tiSt = techInterviewState ? techInterviewState : loadTechInterviewState();
+  const tiSt = sessionViewState.techInterview ? sessionViewState.techInterview : loadTechInterviewState();
   if (tiSt) {
     if (nextMode === 'tech' || nextMode === 'hr') {
       tiSt.activeMode = nextMode;
@@ -36,7 +36,7 @@ export function handleGlobalNavLinkClick(e) {
   );
   if (heroRepeat) {
     const href = heroRepeat.getAttribute('href');
-    if (href && href.startsWith('#') && location.hash === href) {
+    if (href?.startsWith('#') && location.hash === href) {
       e.preventDefault();
       render();
       return true;

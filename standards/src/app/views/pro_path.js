@@ -175,7 +175,7 @@ function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
   const unitTokens = [];
   (u.skills || []).forEach((/** @type {any} */ s) => {
     const m = String(s.title || '').match(/\(([^)]+)\)/);
-    if (m && m[1]) {
+    if (m?.[1]) {
       m[1].split(',').forEach((tok) => {
         const cleanTok = tok.trim();
         if (cleanTok && cleanTok.length < 24 && !unitTokens.includes(cleanTok)) unitTokens.push(cleanTok);
@@ -198,7 +198,7 @@ function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
       .replace(/^[\d.]+\s*[:·•-]?\s*/, '')
       .trim();
     const mParen = sRaw.match(/^(.*?)\s*\((.*?)\)$/);
-    const sClean = mParen && mParen[1].trim() ? mParen[1].trim() : sRaw;
+    const sClean = mParen?.[1].trim() ? mParen[1].trim() : sRaw;
     const bd = getSkillCompletionBreakdown(s.id);
     const sDone = Boolean(bd.fullyCompleted || bd.allMaterialsDone);
     const isNextS = isActive && !sDone && !nextSkillPicked;
@@ -299,13 +299,13 @@ function buildProHybridSrsHTML() {
     </section>`;
 }
 
-/** @param {any} [options] */
-export function viewProPath(options) {
-  options = options || {};
+/** @param {any} [rawOptions] */
+export function viewProPath(rawOptions) {
+  const options = rawOptions || {};
   ensureExtendedState();
 
   const curEchelon =
-    options.echelon !== undefined ? options.echelon : (state && state.selectedEchelon) || getDefaultActiveEchelonId();
+    options.echelon !== undefined ? options.echelon : state?.selectedEchelon || getDefaultActiveEchelonId();
   const curEchId = curEchelon === 'all' ? 'all' : resolveEchelonId(curEchelon);
   const { units: allUnits, chapters } = getEchelonUnitsAndChapters(curEchId, ALL_UNITS_COMBINED);
   chapters.forEach((ch, idx) => {
@@ -445,7 +445,7 @@ export function viewOldStagesMap() {
       </div>`;
   }).join('');
 
-  const mode = mapViewState && mapViewState.mode ? mapViewState.mode : 'tree';
+  const mode = mapViewState?.mode ? mapViewState.mode : 'tree';
 
   const modeSwitcherHTML = `
 

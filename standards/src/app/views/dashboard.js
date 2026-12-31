@@ -73,7 +73,7 @@ function buildDashboardHorizonHTML(d) {
 
 /** @param {any} d */
 function buildDashboardRhythmStripHTML(d) {
-  const xpByDate = state && state.dailyXpByDate && typeof state.dailyXpByDate === 'object' ? state.dailyXpByDate : {};
+  const xpByDate = state?.dailyXpByDate && typeof state.dailyXpByDate === 'object' ? state.dailyXpByDate : {};
   const last7Days = [];
   let hasRealHistory = false;
   const nowDate = new Date();
@@ -110,8 +110,8 @@ function computeDashboardCapitalStats() {
   ) {
     return capMemo;
   }
-  const srsMap = state && state.cardSrs && typeof state.cardSrs === 'object' ? state.cardSrs : {};
-  const cardRatingsMap = state && state.cardRatings && typeof state.cardRatings === 'object' ? state.cardRatings : {};
+  const srsMap = state?.cardSrs && typeof state.cardSrs === 'object' ? state.cardSrs : {};
+  const cardRatingsMap = state?.cardRatings && typeof state.cardRatings === 'object' ? state.cardRatings : {};
   const decksPool = ALL_DECKS_COMBINED || {};
   const hasDecksPool = Object.keys(decksPool).length > 0;
   const knownCardsSet = new Set();
@@ -314,8 +314,8 @@ if (globalThis.document && !runtimeCache.__dashAccordionToggleBound) {
   document.addEventListener(
     'toggle',
     (ev) => {
-      const target = /** @type {HTMLDetailsElement | null} */ (ev && ev.target);
-      if (target && target.matches && target.matches('details[data-dash-accordion]')) {
+      const target = /** @type {HTMLDetailsElement | null} */ (ev?.target);
+      if (target?.matches?.('details[data-dash-accordion]')) {
         state.dashAccordionOpen = Boolean(target.open);
         try {
           saveState(state);

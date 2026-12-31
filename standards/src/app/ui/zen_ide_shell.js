@@ -52,16 +52,15 @@ export function buildZenTerminalDrawerHTML(opts) {
   /** @type {import('../core/html.js').TrustedHtml | string} */
   let drawerBody = '';
   if (drawerTab === 'stdout') {
-    const termText =
-      cachedRep && cachedRep.stdout
-        ? cachedRep.stdout
-        : runOutput || '[Python 3.12 Sandboxed Session]\n>>> Вывод print() появится здесь после запуска.';
+    const termText = cachedRep?.stdout
+      ? cachedRep.stdout
+      : runOutput || '[Python 3.12 Sandboxed Session]\n>>> Вывод print() появится здесь после запуска.';
     drawerBody = html`<pre class="zshell-pre-wrap">${termText}</pre>`;
   } else if (runStatus === 'running') {
     drawerBody = html`<div class="test-running-shimmer zshell-warn-text">⚡ Выполняю проверки в песочнице…</div>`;
   } else if (runStatus === 'pass') {
     const passCases =
-      cachedRep && cachedRep.passed && Array.isArray(cachedRep.cases)
+      cachedRep?.passed && Array.isArray(cachedRep.cases)
         ? cachedRep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')
         : [];
     const casesListHtml =
@@ -347,7 +346,7 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
       unit = ALL_UNITS_COMBINED.find((u) => u && u.id === uid) || null;
     }
   }
-  const tier = skId ? getEffectiveSkillTier(skId) || (unit && unit.tier) || 1 : (unit && unit.tier) || 1;
+  const tier = skId ? getEffectiveSkillTier(skId) || unit?.tier || 1 : unit?.tier || 1;
   const shieldSvg =
     '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
   const cleanUnit = (unit ? String(unit.title || '') : '')
@@ -361,7 +360,7 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
     .trim();
   const shortSkill = (cleanSkill.split(/\s*[·•–—]\s*|:\s+/)[0] || cleanSkill).trim();
   const showUnit = Boolean(cleanUnit && cleanUnit !== cleanSkill && cleanUnit !== shortSkill);
-  const taskUnitsHref = '#' + ((sk && sk.routePrefix) || (unit && unit.routePrefix) || '/path');
+  const taskUnitsHref = '#' + (sk?.routePrefix || unit?.routePrefix || '/path');
   if (!showUnit && !shortSkill) return '';
   return `
     <nav class="srs-note-breadcrumbs zen-task-breadcrumbs zshell-crumb-bar" aria-label="Путь задачи">
@@ -433,8 +432,7 @@ function buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) {
     context === 'practice_review' ? 'Оцени задачу – и сразу к следующей' : 'Оцени задачу, чтобы перейти дальше';
   const nextHintMatch =
     context === 'sprint' ? String(nextBtnAttr || '').match(/data-py-next-task-btn="([^"]+)"/) : null;
-  const nextHintAttr =
-    nextHintMatch && nextHintMatch[1] ? `data-rate-next-tid="${escapeHtmlStr(nextHintMatch[1])}"` : '';
+  const nextHintAttr = nextHintMatch?.[1] ? `data-rate-next-tid="${escapeHtmlStr(nextHintMatch[1])}"` : '';
   return `
     <div class="zen-rate-dock finish-rating-panel" role="group" aria-label="Оценка сложности задачи">
       <div class="zen-rate-meta"><span>${ratePromptText}</span><button type="button" class="zen-rate-retry-btn" ${runBtnAttr}>Проверить снова</button></div>
@@ -524,8 +522,7 @@ export function buildUnifiedZenIdeHTML(params) {
     dataAttr: `data-zen-drawer="${editorId}"`,
   });
 
-  const isZenSurrendered =
-    context !== 'mock' && !!((uiSession && uiSession.zenSurrenderedTasks) || {})[String(tObj.id)];
+  const isZenSurrendered = context !== 'mock' && !!uiSession?.zenSurrenderedTasks?.[String(tObj.id)];
   const twoFailBannerHTML =
     context !== 'mock' && runStatus === 'fail' && failedAttempts >= 2 && !isZenSurrendered
       ? `<div class="ide-note-ref-banner ide-note-ref-banner--minimal" role="region" aria-label="Показать эталонное решение"><div class="ide-note-ref-actions"><button type="button" class="btn btn-zen-surrender" data-zen-surrender-task="${tObj.id}" data-zen-surrender-skill="${escapeHtmlStr(tObj.skillId || '')}" data-zen-surrender-fails="${failedAttempts}">Сдаюсь</button></div></div>`
@@ -595,7 +592,7 @@ export function buildSocraticHintsForTask(tObj) {
   if (customSteps.length > 0) {
     return customSteps.slice(0, 4).map((/** @type {string} */ s) => formatTaskRichHTML(s, { inline: true }));
   }
-  const rawHint = String((tObj && tObj.hint) || '').trim();
+  const rawHint = String(tObj?.hint || '').trim();
   if (!rawHint) return [];
   const parsed = rawHint
     .split(/(?:^|\s+)Шаг\s+\d+\s*:\s*/)

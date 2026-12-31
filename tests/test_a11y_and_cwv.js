@@ -307,7 +307,7 @@ async function run() {
         const consoleErrors = [];
         const failedRequests = [];
 
-        page.on('pageerror', (e) => pageErrors.push(String((e && e.message) || e)));
+        page.on('pageerror', (e) => pageErrors.push(String((e?.message) || e)));
         page.on('console', (msg) => {
           if (msg.type() === 'error') {
             const text = msg.text();

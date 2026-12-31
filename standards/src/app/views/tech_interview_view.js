@@ -1,7 +1,7 @@
 import { TECH_INTERVIEW_STAGES } from '../../data/chunks_bridge.js';
 import { ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
-import { techInterviewState } from '../core/store.js';
+import { sessionViewState } from '../core/store.js';
 import { formatTiTurboInterval, getTechLessonSteps } from '../domain/tech_interview_helpers.js';
 import {
   hasTechTheoryErrorTrigger,
@@ -29,7 +29,7 @@ export function buildTechTheoryReviewDockHTML(theoryKey) {
 /** @param {any} opts */
 export function buildTechTurboSrsGridHTML(opts) {
   const o = opts || {};
-  const entry = techInterviewState && techInterviewState.srs && o.itemKey ? techInterviewState.srs[o.itemKey] : null;
+  const entry = sessionViewState.techInterview?.srs && o.itemKey ? sessionViewState.techInterview.srs[o.itemKey] : null;
   const itemType = resolveTiTurboItemType(o.itemType, o.itemKey);
   const grades = [
     { key: 'again', label: 'Не знаю', cls: 'card-rating-btn--again fc-rate-btn--again' },
@@ -108,10 +108,10 @@ export function buildBentoTrainersCapsHTML(opts) {
 export function buildTechInterviewBentoHubHTML(ti, tiStats) {
   const info = collectTechTurboSrsDue(ti);
   const now = info.now || Date.now();
-  const totalCards = Number(tiStats && tiStats.totalCards) || 0;
-  const doneCards = Number(tiStats && tiStats.doneCards) || 0;
-  const totalTasks = Number(tiStats && tiStats.totalTasks) || 0;
-  const doneTasks = Number(tiStats && tiStats.doneTasks) || 0;
+  const totalCards = Number(tiStats?.totalCards) || 0;
+  const doneCards = Number(tiStats?.doneCards) || 0;
+  const totalTasks = Number(tiStats?.totalTasks) || 0;
+  const doneTasks = Number(tiStats?.doneTasks) || 0;
   const cardsMeta = doneCards > 0 ? `${doneCards}/${totalCards}` : `${totalCards}`;
   const tasksMeta = doneTasks > 0 ? `${doneTasks}/${totalTasks}` : `${totalTasks}`;
   const { cardsCapHTML, tasksCapHTML, pairHTML } = buildBentoTrainersCapsHTML({
@@ -229,9 +229,9 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
 }
 
 export function renderTechInterviewSrsHTML() {
-  const ti = techInterviewState || loadTechInterviewState();
+  const ti = sessionViewState.techInterview || loadTechInterviewState();
   const info = collectTechTurboSrsDue(ti);
-  const srsMap = ti && ti.srs && typeof ti.srs === 'object' ? ti.srs : {};
+  const srsMap = ti?.srs && typeof ti.srs === 'object' ? ti.srs : {};
   const now = info.now || Date.now();
   /** @type {Record<string, string>} */
   const kindLabels = { theory: 'Конспект', card: 'Карточка', task: 'IDE' };
@@ -276,7 +276,7 @@ export function renderTechInterviewSrsHTML() {
         return;
       }
       const entry = srsMap[key];
-      if (!entry || !entry.nextDue || entry.nextDue <= now) return;
+      if (!entry?.nextDue || entry.nextDue <= now) return;
       if (kind === 'theory' && !hasTechTheoryErrorTrigger(entry)) return;
       upcoming.push({
         stageId: st.id,

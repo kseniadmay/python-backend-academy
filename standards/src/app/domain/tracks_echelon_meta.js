@@ -137,11 +137,12 @@ export function getDeckEchelonId(deckOrId) {
 export function getDeckInterviewTier(deckOrId) {
   if (typeof deckOrId === 'string') {
     const cacheKey = 'v4:' + deckOrId;
-    if (runtimeCache.deckTierCache && Object.prototype.hasOwnProperty.call(runtimeCache.deckTierCache, cacheKey)) {
+    if (runtimeCache.deckTierCache && Object.hasOwn(runtimeCache.deckTierCache, cacheKey)) {
       return runtimeCache.deckTierCache[cacheKey];
     }
     const res = getEchelonDisplayNum(getDeckEchelonId(deckOrId));
-    const cache = runtimeCache.deckTierCache || (runtimeCache.deckTierCache = Object.create(null));
+    if (!runtimeCache.deckTierCache) runtimeCache.deckTierCache = Object.create(null);
+    const cache = runtimeCache.deckTierCache;
     if (cache) cache[cacheKey] = res;
     return res;
   }
@@ -158,9 +159,7 @@ export function getFirstUnmasteredSkillInEchelon(idOrNum, preferredTrackKey) {
       const sk = (poolUnits[i].skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 100);
       if (sk) return sk;
     }
-    return (
-      (MASTERY_TRACKS[preferredTrackKey].skills && MASTERY_TRACKS[preferredTrackKey].skills[0]) || ALL_PY_SKILLS[0]
-    );
+    return MASTERY_TRACKS[preferredTrackKey].skills?.[0] || ALL_PY_SKILLS[0];
   }
   const units = idOrNum ? getEchelonUnits(idOrNum) : getEchelonUnits('all');
   for (let i = 0; i < units.length; i++) {
@@ -264,7 +263,7 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
 
   const fallbackTr = (preferredTrackKey && MASTERY_TRACKS[preferredTrackKey]) || MASTERY_TRACKS.python;
 
-  const firstSk = (fallbackTr.skills && fallbackTr.skills[0]) || ALL_PY_SKILLS[0];
+  const firstSk = fallbackTr.skills?.[0] || ALL_PY_SKILLS[0];
 
   if (firstSk) goToSkillSprint(firstSk);
 }
@@ -350,7 +349,7 @@ export function getSkillFreshnessStatus(skillId) {
     kIds.forEach((/** @type {string} */ kid) => {
       {
         totalTheory++;
-        const ns = state.noteSrs && state.noteSrs[kid];
+        const ns = state.noteSrs?.[kid];
         const due = ns ? ns.dueDate || ns.due : null;
         if (ns && !ns.errorTriggered && (!due || String(due) > today)) {
           freshTheory++;
@@ -370,7 +369,7 @@ export function getSkillFreshnessStatus(skillId) {
     taskIds.forEach((/** @type {number} */ tid) => {
       {
         const isSolved = solvedMap[tid] === 'solved';
-        const ts = state.taskSrs && state.taskSrs[String(tid)];
+        const ts = state.taskSrs?.[String(tid)];
         if (isSolved || ts) {
           solvedCount++;
           if (ts) {
@@ -446,15 +445,15 @@ export function getKhanTrackSkills(targetKey) {
   }
   if (ECHELONS_BY_ID[String(targetKey)]) {
     const ech = getEchelonProgress(String(targetKey));
-    return (ech && ech.skills) || [];
+    return ech?.skills || [];
   }
   const tierMatch = String(targetKey).match(/^(?:tier)?([1-4])$/);
   if (tierMatch) {
     const ech = getEchelonProgress(Number(tierMatch[1]));
-    return (ech && ech.skills) || [];
+    return ech?.skills || [];
   }
   const tr = MASTERY_TRACKS[String(targetKey)] || MASTERY_TRACKS.python;
-  return (tr && tr.skills) || [];
+  return tr?.skills || [];
 }
 
 /** @param {string} [targetKey] */
@@ -462,17 +461,17 @@ export function calculateKhanMastery(targetKey = 'all') {
   const curRev = runtimeCache.stateRevision || 1;
   const solvedRef = getIdeSolvedMap();
   const ideLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
-  const kmStore = globalThis.window
-    ? runtimeCache.khanMasteryMemo ||
-      (runtimeCache.khanMasteryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
-    : null;
+  if (globalThis.window && !runtimeCache.khanMasteryMemo) {
+    runtimeCache.khanMasteryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) };
+  }
+  const kmStore = globalThis.window ? runtimeCache.khanMasteryMemo : null;
   if (kmStore) {
     if (kmStore.rev !== curRev || kmStore.solvedRef !== solvedRef || kmStore.ideLen !== ideLen) {
       kmStore.rev = curRev;
       kmStore.solvedRef = solvedRef;
       kmStore.ideLen = ideLen;
       kmStore.map = Object.create(null);
-    } else if (Object.prototype.hasOwnProperty.call(kmStore.map, targetKey)) {
+    } else if (Object.hasOwn(kmStore.map, targetKey)) {
       return kmStore.map[targetKey];
     }
   }

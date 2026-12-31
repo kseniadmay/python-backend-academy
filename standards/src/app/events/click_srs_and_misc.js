@@ -422,7 +422,7 @@ export function handleDirectUnitOpenClick(e) {
       const track = getTrackForUnit(uid);
 
       const activeSkill =
-        (u.skills || []).find((/** @type {any} */ s) => (getSkillMP(s.id) || 0) < 80) || (u.skills && u.skills[0]);
+        (u.skills || []).find((/** @type {any} */ s) => (getSkillMP(s.id) || 0) < 80) || u.skills?.[0];
 
       const targetSkillId = activeSkill ? activeSkill.id : '';
 

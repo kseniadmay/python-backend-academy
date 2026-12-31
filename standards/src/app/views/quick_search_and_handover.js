@@ -11,7 +11,7 @@ import {
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJsonObj } from '../core/state_merge.js';
 import { sanitizeAcademyState } from '../core/state_sanitize.js';
-import { dashStage, set_state, set_techInterviewState, state, techInterviewState } from '../core/store.js';
+import { appStore, sessionViewState, shellUiState, state } from '../core/store.js';
 import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import {
@@ -60,9 +60,9 @@ function collectQuickSearchMatches(q) {
   const allSkills = [];
   const seenSkillIds = new Set();
   allUnits.forEach((u) => {
-    if (Array.isArray(u && u.skills)) {
+    if (Array.isArray(u?.skills)) {
       u.skills.forEach((/** @type {any} */ sk) => {
-        if (sk && sk.id && !seenSkillIds.has(sk.id)) {
+        if (sk?.id && !seenSkillIds.has(sk.id)) {
           seenSkillIds.add(sk.id);
           allSkills.push(sk);
         }
@@ -71,7 +71,7 @@ function collectQuickSearchMatches(q) {
   });
   if (Array.isArray(ALL_PY_SKILLS)) {
     ALL_PY_SKILLS.forEach((sk) => {
-      if (sk && sk.id && !seenSkillIds.has(sk.id)) {
+      if (sk?.id && !seenSkillIds.has(sk.id)) {
         seenSkillIds.add(sk.id);
         allSkills.push(sk);
       }
@@ -82,8 +82,7 @@ function collectQuickSearchMatches(q) {
     allUnits.slice(0, 6).forEach((u) => {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk =
-        (u.skills && u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
+      const actSk = u.skills?.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),
@@ -104,8 +103,7 @@ function collectQuickSearchMatches(q) {
     ) {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk =
-        (u.skills && u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80)) || (u.skills && u.skills[0]);
+      const actSk = u.skills?.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),
@@ -124,7 +122,7 @@ function collectQuickSearchMatches(q) {
         .includes(q)
     ) {
       const trk = getTrackForSkill(s.id);
-      const rPfx = s.routePrefix || (trk && trk.routePrefix) || '/python';
+      const rPfx = s.routePrefix || trk?.routePrefix || '/python';
       matches.push({
         href: `#${rPfx}/skill/${s.id}`,
         title: s.title,
@@ -173,7 +171,7 @@ export function ensureQuickSearchModal() {
 
   modal.addEventListener('click', (e) => {
     const tgt = e.target;
-    if (tgt === modal || (tgt && tgt.closest?.('#sidebar-search-esc-btn'))) closeQuickSearchModal();
+    if (tgt === modal || tgt?.closest?.('#sidebar-search-esc-btn')) closeQuickSearchModal();
   });
 
   const inp = modal.querySelector('#sidebar-search-input');
@@ -299,7 +297,7 @@ export function buildHandoverMarkdown() {
 
 - **Текущий ранг**: ${getEchelonProgress('start').pct >= 60 ? '🌱 Старт почти готов' : '🌱 Старт подготовки'}
 
-- **Фокус на дашборде**: Основы Python · **Этап подготовки**: ${dashStage !== undefined ? dashStage : 1}
+- **Фокус на дашборде**: Основы Python · **Этап подготовки**: ${shellUiState.dashStage !== undefined ? shellUiState.dashStage : 1}
 
 - **Пробелов диагностики в очереди**: ${(state.diagnosticGaps || []).length}
 
@@ -349,17 +347,16 @@ export function importAndMergeBackupJsonString(rawText) {
     throw new Error('JSON должен быть объектом с данными прогресса');
   }
 
-  const incState =
-    parsed && parsed.academyState && typeof parsed.academyState === 'object' ? parsed.academyState : parsed;
+  const incState = parsed?.academyState && typeof parsed.academyState === 'object' ? parsed.academyState : parsed;
 
   if (incState && typeof incState === 'object') {
-    set_state(mergeProgressStates(state, incState));
+    appStore.setState(mergeProgressStates(state, incState));
     sanitizeAcademyState(state);
 
     saveState(state);
   }
 
-  if (parsed && parsed.ideStatus && typeof parsed.ideStatus === 'object') {
+  if (parsed?.ideStatus && typeof parsed.ideStatus === 'object') {
     const curIde = getIdeSolvedMap();
 
     const mergedIde = mergeIdeStatusMaps(curIde, parsed.ideStatus);
@@ -379,7 +376,7 @@ export function importAndMergeBackupJsonString(rawText) {
     syncToIndexedDBAsync(state, mergedIde);
   }
 
-  if (parsed && parsed.ideDrafts && typeof parsed.ideDrafts === 'object') {
+  if (parsed?.ideDrafts && typeof parsed.ideDrafts === 'object') {
     const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
 
     const mergedDr = mergeIdeDraftMaps(curDr, parsed.ideDrafts);
@@ -395,12 +392,12 @@ export function importAndMergeBackupJsonString(rawText) {
     syncToIndexedDBAsync(state, getIdeSolvedMap(), mergedDr);
   }
 
-  if (parsed && parsed.techInterviewState && typeof parsed.techInterviewState === 'object') {
+  if (parsed?.techInterviewState && typeof parsed.techInterviewState === 'object') {
     const curTi = loadTechInterviewState();
 
     const mergedTi = mergeTechInterviewStates(curTi, parsed.techInterviewState);
 
-    if (techInterviewState !== undefined) set_techInterviewState(mergedTi);
+    if (sessionViewState.techInterview !== undefined) sessionViewState.techInterview = mergedTi;
 
     saveTechInterviewState(mergedTi);
   }

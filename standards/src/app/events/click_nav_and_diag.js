@@ -151,7 +151,7 @@ export function handleSrsRestartActionClick(e) {
 
             const cIdx = parseInt(parts[1], 10);
 
-            if (ALL_DECKS_COMBINED[did] && ALL_DECKS_COMBINED[did].cards && ALL_DECKS_COMBINED[did].cards[cIdx]) {
+            if (ALL_DECKS_COMBINED[did]?.cards?.[cIdx]) {
               repeatTodayQueue.push({
                 deckId: did,
                 cardIdx: cIdx,
@@ -185,7 +185,7 @@ export function handleSrsRestartActionClick(e) {
   const heroLaser = e.target.closest('.card-laser .dominant-btn, #sidebar-hero-action-container .dominant-btn');
   if (heroLaser) {
     const href = heroLaser.getAttribute('href');
-    if (href && href.startsWith('#')) {
+    if (href?.startsWith('#')) {
       if (location.hash === href) {
         e.preventDefault();
         render();
@@ -198,7 +198,7 @@ export function handleSrsRestartActionClick(e) {
   const focusDominantCta = e.target.closest('.cocoon-focus-cta');
   if (focusDominantCta) {
     const href = focusDominantCta.getAttribute('href');
-    if (href && href.startsWith('#')) {
+    if (href?.startsWith('#')) {
       if (location.hash === href) {
         e.preventDefault();
         render();

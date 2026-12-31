@@ -78,7 +78,7 @@ registerRouteBundleLoadedHook((bundleId) => {
 
 export function bindMainDelegatedClickDispatcher() {
   document.addEventListener('click', function (e) {
-    if (!e || !e.target) return;
+    if (!e?.target) return;
     for (let i = 0; i < CLICK_HANDLERS.length; i++) {
       if (CLICK_HANDLERS[i](e)) return;
     }

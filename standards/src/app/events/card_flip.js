@@ -49,7 +49,7 @@ export function transitionSrsActionDock(willBeFlipped) {
 
 /** @param {any} cardEl */
 export function clearCardFlipTimer(cardEl) {
-  if (cardEl && cardEl._flipTimer) {
+  if (cardEl?._flipTimer) {
     clearTimeout(cardEl._flipTimer);
     cardEl._flipTimer = null;
   }

@@ -231,8 +231,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
     assert(!/[A-Za-z0-9_]+\.<code/i.test(noPre), `${loc} [${field}]: оторванный префикс перед <code>`);
 
     const reParen = /<code\b[^>]*>([\s\S]*?)<\/code>(\)?)/gi;
-    let m;
-    while ((m = reParen.exec(noPre)) !== null) {
+    for (let m = reParen.exec(noPre); m !== null; m = reParen.exec(noPre)) {
       const inner = decodeBasic(stripTags(m[1]));
       const op = (inner.match(/\(/g) || []).length;
       const cl = (inner.match(/\)/g) || []).length;
@@ -240,7 +239,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
     }
 
     const preRe = /<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi;
-    while ((m = preRe.exec(rend)) !== null) {
+    for (let m = preRe.exec(rend); m !== null; m = preRe.exec(rend)) {
       const plain = decodeBasic(stripTags(m[1]));
       if (!/html|xml|xss|jinja|markdown|template/i.test(raw)) {
         assert(!/<(?:code|span|strong|div|pre)\b/i.test(plain), `${loc} [${field}]: буквальный HTML-тег внутри <pre>: ${plain.slice(0, 80)}`);
@@ -251,7 +250,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
     }
 
     const capRe = /<div class="fc-code-capsule[^"]*">\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/div>/gi;
-    while ((m = capRe.exec(rend)) !== null) {
+    for (let m = capRe.exec(rend); m !== null; m = capRe.exec(rend)) {
       const plain = decodeBasic(stripTags(m[1]));
       for (const ln of plain.split('\n')) {
         assert(ln.length <= 46, `${loc} [${field}]: строка капсулы длиннее 46 символов (${ln.length}): ${ln}`);
@@ -273,7 +272,7 @@ console.log('✓ Имитационный тест formatCardAnswerHTML (401 vs 
 
   let checkedCount = 0;
   for (const [did, deck] of Object.entries(allDecks)) {
-    const jc = (cardsJson[did] && cardsJson[did].cards) || [];
+    const jc = (cardsJson[did]?.cards) || [];
     const hc = deck.cards || [];
     assert.strictEqual(hc.length, jc.length, `Колода ${did}: расхождение количества с cards.json`);
     for (let i = 0; i < hc.length; i++) {

@@ -32,8 +32,7 @@ function runDomSmokeTest(htmlRelPath) {
 
   const staticIds = new Set();
   const idRegex = /id=["']([^"']+)["']/g;
-  let m;
-  while ((m = idRegex.exec(markup)) !== null) {
+  for (let m = idRegex.exec(markup); m !== null; m = idRegex.exec(markup)) {
     staticIds.add(m[1]);
   }
 
@@ -113,7 +112,7 @@ function runDomSmokeTest(htmlRelPath) {
       return elementsById[id] || null;
     },
     querySelector: (sel) => {
-      if (sel && sel.startsWith('#')) {
+      if (sel?.startsWith('#')) {
         const id = sel.slice(1);
         return elementsById[id] || null;
       }

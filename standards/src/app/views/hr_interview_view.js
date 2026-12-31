@@ -6,7 +6,7 @@ import {
 } from '../../data/chunks_bridge.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { getHrStageCards, getHrStageFilterKey } from '../domain/tech_interview_helpers.js';
 import { getHrNoteFinalActionMeta, getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
@@ -42,7 +42,7 @@ import { renderTechInterviewRoomHTML } from './tech_interview_room.js';
 import { renderUnifiedStarSplitHTML } from './tech_interview_tasks_view.js';
 import { buildBentoTrainersCapsHTML } from './tech_interview_view.js';
 export function renderHrSprintRoomHTML() {
-  const ti = techInterviewState ? techInterviewState : loadTechInterviewState();
+  const ti = sessionViewState.techInterview ? sessionViewState.techInterview : loadTechInterviewState();
   const activeMode = ti && ti.activeMode === 'tech' ? 'tech' : 'hr';
 
   if (activeMode === 'tech') {
@@ -69,7 +69,7 @@ export function renderHrSprintRoomHTML() {
   }
   mockInterviewState.hrRehearsalSubTab = mockInterviewState.hrRehearsalSubTab || 'questions';
 
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   mockInterviewState.hrTermFilter = mockInterviewState.hrTermFilter || 'all';
   mockInterviewState.hrTermIndex = mockInterviewState.hrTermIndex || 0;
   mockInterviewState.hrPitchText = mockInterviewState.hrPitchText || state.hrPitchText || '';
@@ -266,7 +266,7 @@ function buildHrPathStageRows(
             const isNextT = isActive && !tDone && !nextHrTaskPicked;
             if (isNextT) nextHrTaskPicked = true;
             return {
-              title: String((tObj && tObj.title) || tid)
+              title: String(tObj?.title || tid)
                 .replace(/^\d+\.\s*/, '')
                 .trim(),
               status: tDone ? 'решена' : '',
@@ -437,7 +437,7 @@ export function renderHrNotesTabHTML() {
     noteSections.map((secObj, secIdx) => ({
       isDone: isCurRead || Boolean(readNoteSections[`${curNote.id}:${secIdx}`]),
       title: `${secIdx + 1}. ${
-        String((secObj && secObj.title) || curNote.title || 'Раздел ' + (secIdx + 1))
+        String(secObj?.title || curNote.title || 'Раздел ' + (secIdx + 1))
           .replace(/^К-\d+\s*[:·•-]\s*/i, '')
           .replace(/^\d+[.)\s\-·•]+\s*/, '')
           .replace(/`/g, '')
@@ -517,9 +517,9 @@ export function renderHrNotesTabHTML() {
 
 /** @param {any} curTask */
 function buildHrTaskPassExtraHTML(curTask) {
-  const curStage = HR_SCREENING_PATH.find((st) => st.taskIds && st.taskIds.includes(curTask.id)) || null;
+  const curStage = HR_SCREENING_PATH.find((st) => st.taskIds?.includes(curTask.id)) || null;
   let nextBtnHTML = '';
-  if (curStage && curStage.taskIds) {
+  if (curStage?.taskIds) {
     const tIdx = curStage.taskIds.indexOf(curTask.id);
     if (tIdx < curStage.taskIds.length - 1) {
       nextBtnHTML = `<div class="u-mt-10"><button type="button" class="btn btn-primary dominant-btn u-btn-primary-md" data-hr-task-select="${escapeHtmlStr(curStage.taskIds[tIdx + 1])}">Следующая задача (${tIdx + 2}/${curStage.taskIds.length})</button></div>`;
@@ -568,10 +568,9 @@ export function renderHrTasksTabHTML() {
     passExtraHTML: buildHrTaskPassExtraHTML(curTask),
   });
 
-  const taskHints =
-    curTask.hints && curTask.hints.length
-      ? curTask.hints
-      : [curTask.hint || 'Внимательно проверьте входные данные и ожидаемый результат.'];
+  const taskHints = curTask.hints?.length
+    ? curTask.hints
+    : [curTask.hint || 'Внимательно проверьте входные данные и ожидаемый результат.'];
   const hintLevel = Math.min(mockInterviewState.hrTaskHintLevel || 0, taskHints.length);
   const hintsHTML = buildSocraticHintsListHTML(taskHints, hintLevel, {
     mode: 'count',

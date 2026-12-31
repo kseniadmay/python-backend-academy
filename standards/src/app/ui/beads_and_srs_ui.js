@@ -41,9 +41,9 @@ export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, c
       if (item) {
         const dObj = item.deckId ? ALL_DECKS_COMBINED[item.deckId] : null;
 
-        const cObj = dObj && dObj.cards ? dObj.cards[item.cardIdx] : null;
+        const cObj = dObj?.cards ? dObj.cards[item.cardIdx] : null;
 
-        if (cObj && cObj.q) {
+        if (cObj?.q) {
           previewText =
             ' · ' +
             String(cObj.q)
@@ -59,8 +59,7 @@ export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, c
 
     const itemObj = Array.isArray(getRatingOrItems) ? getRatingOrItems[i] : null;
     const isCardDone =
-      Boolean(itemObj && (itemObj.reviewed || itemObj.answered)) ||
-      Boolean(cardsHubState && cardsHubState.reviewedCardIndices && cardsHubState.reviewedCardIndices[i]);
+      Boolean(itemObj && (itemObj.reviewed || itemObj.answered)) || Boolean(cardsHubState?.reviewedCardIndices?.[i]);
 
     if (isCardDone) {
       // Пройденные карточки текущей сессии — все светятся изумрудно-зеленым независимо от ответа
@@ -200,8 +199,7 @@ export function buildPySkillTheoryBeadsHTML(steps, activeK, curStepPos, isRead) 
     items: steps,
     currentIdx: curStepPos,
     jumpAttr: 'data-py-jump-step',
-    isDoneAt: (/** @type {number} */ i) =>
-      Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    isDoneAt: (/** @type {number} */ i) => Boolean(isRead || state.completedNoteSteps?.[`${activeK}:${i}`]),
   });
 }
 
@@ -358,7 +356,7 @@ export function buildFlashcardTopFrontHTML(
   const safeTotal = Math.max(1, Number(total) || 1);
   const linkedKid = showTheoryAnchor ? findOwnerNoteForDeckId(cardKey) : null;
   const linkedNote = linkedKid && ALL_NOTES_COMBINED !== undefined ? ALL_NOTES_COMBINED[linkedKid] : null;
-  const rawNoteTitle = linkedNote && linkedNote.title ? linkedNote.title : '';
+  const rawNoteTitle = linkedNote?.title ? linkedNote.title : '';
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid
     ? html`

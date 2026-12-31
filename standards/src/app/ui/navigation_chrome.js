@@ -3,7 +3,7 @@ import { html, renderHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { _drawerSavedScrollY, set__drawerSavedScrollY, state } from '../core/store.js';
+import { shellUiState, state } from '../core/store.js';
 import { applyThemeIcon } from '../core/theme.js';
 import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js';
 import {
@@ -90,7 +90,7 @@ export function openMobileDrawer() {
     drawerPanelEl.addEventListener(
       'touchend',
       function (e) {
-        if (!e.changedTouches || !e.changedTouches.length) return;
+        if (!e.changedTouches?.length) return;
         const dx = e.changedTouches[0].clientX - swipeStartX;
         const dy = e.changedTouches[0].clientY - swipeStartY;
         if (dx < -55 && Math.abs(dy) < 60) closeMobileDrawer();
@@ -129,9 +129,10 @@ export function openMobileDrawer() {
   );
 
   // Надёжный Scroll Lock фона с запоминанием позиции
-  set__drawerSavedScrollY(window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0);
+  shellUiState.drawerSavedScrollY =
+    window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
   document.body.style.position = 'fixed';
-  document.body.style.top = `-${_drawerSavedScrollY}px`;
+  document.body.style.top = `-${shellUiState.drawerSavedScrollY}px`;
   document.body.style.width = '100%';
   document.body.style.overflow = 'hidden';
   document.body.classList.add('mobile-drawer-open');
@@ -153,7 +154,7 @@ export function closeMobileDrawer(immediate) {
     document.documentElement.classList.contains('mobile-drawer-open');
   if (!m && !isLocked) return;
 
-  const savedY = _drawerSavedScrollY || 0;
+  const savedY = shellUiState.drawerSavedScrollY || 0;
   document.body.style.position = '';
   document.body.style.top = '';
   document.body.style.width = '';
@@ -165,13 +166,13 @@ export function closeMobileDrawer(immediate) {
   if (!m) return;
   releaseModalFocusTrap(m);
   if (immediate) {
-    if (m && m.parentNode) m.remove();
+    if (m?.parentNode) m.remove();
     return;
   }
   if (m.classList.contains('is-closing')) return;
   m.classList.add('is-closing');
   setTimeout(() => {
-    if (m && m.parentNode) m.remove();
+    if (m?.parentNode) m.remove();
   }, 190);
 }
 
@@ -293,23 +294,20 @@ export function mountAmbientChromeAndSidebarShell() {
       };
       window.addEventListener('scroll', syncZenAnchorVisibility, { passive: true });
       document.addEventListener('focusin', function (e) {
-        const ed =
-          e.target && e.target.closest
-            ? e.target.closest('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror')
-            : null;
+        const ed = e.target?.closest
+          ? e.target.closest('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror')
+          : null;
         const anchor = document.getElementById('zen-sticky-anchor');
         if (ed && anchor) anchor.classList.add('is-editor-focused');
       });
       document.addEventListener('focusout', function (e) {
-        const ed =
-          e.target && e.target.closest
-            ? e.target.closest('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror')
-            : null;
+        const ed = e.target?.closest
+          ? e.target.closest('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror')
+          : null;
         if (ed) {
           setTimeout(function () {
             const act = document.activeElement;
-            const stillIn =
-              act && act.closest && act.closest('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror');
+            const stillIn = act?.closest?.('#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror');
             const anchor = document.getElementById('zen-sticky-anchor');
             if (!stillIn && anchor) anchor.classList.remove('is-editor-focused');
           }, 80);

@@ -34,9 +34,9 @@ export function setPracticeDailyLimit(limitVal) {
 /** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @param {import('../types.d.ts').TaskSrsEntry | null} [entry] @returns {boolean} */
 export function isTaskAllowedInSrsQueue(task, entry) {
   const resetAt = getEffectiveSrsQueueResetAt();
-  const taskTs = Number(entry && entry.reviewedAt) || 0;
+  const taskTs = Number(entry?.reviewedAt) || 0;
   if (resetAt > 0 && taskTs < resetAt) return false;
-  if (entry && entry.neededHelp) return true;
+  if (entry?.neededHelp) return true;
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
   if (!p) return true;
   const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
@@ -50,7 +50,7 @@ export function isTaskAllowedInSrsQueue(task, entry) {
           ? p.noteSrsAllowedEchelons
           : [1, 2];
   if (!allowed.length) return true;
-  const skId = String((entry && entry.skillId) || (task && task.skillId) || '').trim();
+  const skId = String(entry?.skillId || task?.skillId || '').trim();
   /** @type {number | null} */
   let tier = null;
   if (skId) {
@@ -66,8 +66,8 @@ export function isTaskAllowedInSrsQueue(task, entry) {
   }
   if (tier === null) return true;
   if (allowed.includes(tier)) return true;
-  if (entry && entry.lastReviewed && !entry.syncedFromSolved) {
-    const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  if (entry?.lastReviewed && !entry.syncedFromSolved) {
+    const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
     if (cutoffTs <= 0) return true;
     const revTs = Date.parse(String(entry.lastReviewed) + 'T23:59:59');
     if (!Number.isNaN(revTs) && revTs >= cutoffTs) return true;
@@ -97,7 +97,7 @@ export function getTaskDomainKey(task) {
   const sid = task.skillId || '';
   if (sid) {
     const trk = getTrackForSkill(sid);
-    if (trk && trk.routePrefix) {
+    if (trk?.routePrefix) {
       const pfx = trk.routePrefix.replace(/^\//, '');
       if (pfx === 'python') return 'py';
       if (pfx === 'algorithms') return 'algo';
@@ -201,7 +201,7 @@ export function recordTaskSrsReview(taskId, opts) {
   const tidStr = String(taskId);
   const tObj = IDE_TASKS_BY_ID[Number(taskId)] || {};
   const today = dateIsoKey();
-  const prev = state.taskSrs && state.taskSrs[tidStr] ? state.taskSrs[tidStr] : null;
+  const prev = state.taskSrs?.[tidStr] ? state.taskSrs[tidStr] : null;
   const isSameDay = !!(prev && prev.lastReviewed === today);
   const failedAttempts = Number(o.failedAttempts) || 0;
   const usedHelp = !!o.usedHelp;
@@ -253,7 +253,7 @@ export function recordTaskSrsReview(taskId, opts) {
     lapses: m.lapses,
     due,
     lastReviewed: today,
-    lastPracticeReviewDate: o.fromPracticeReview ? today : (prev && prev.lastPracticeReviewDate) || null,
+    lastPracticeReviewDate: o.fromPracticeReview ? today : prev?.lastPracticeReviewDate || null,
     reviewedAt: Date.now(),
     lastOutcome: m.normOutcome,
     neededHelp: m.neededHelp,
@@ -261,7 +261,7 @@ export function recordTaskSrsReview(taskId, opts) {
     dayBaseEase: m.baseEase,
     dayBaseReps: m.baseReps,
     dayBaseLapses: m.baseLapses,
-    skillId: o.skillId || tObj.skillId || (prev && prev.skillId) || '',
+    skillId: o.skillId || tObj.skillId || prev?.skillId || '',
   };
   if (!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
   state.taskSrs[tidStr] = entry;
@@ -410,7 +410,7 @@ export function getPracticeSrsStats(domainFilter) {
   let neededHelpCount = 0;
   allDue.forEach((t) => {
     const e = srs[String(t.id)];
-    if (e && e.neededHelp) neededHelpCount++;
+    if (e?.neededHelp) neededHelpCount++;
   });
   let scheduledCount = 0;
   /** @type {string | null} */

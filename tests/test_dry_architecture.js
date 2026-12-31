@@ -91,14 +91,14 @@ const tracksBundle = loadTracksFromManifest(academyRaw.toString('utf8'));
 const pyMastery = tracksBundle.tracksByVar.PY_MASTERY;
 assert(pyMastery, 'Объект PY_MASTERY должен присутствовать в data/content/tracks/ или academy.html');
 
-const unitKeys = (pyMastery.units || []).map((u, idx) => (u && u.id) || String(idx));
+const unitKeys = (pyMastery.units || []).map((u, idx) => (u?.id) || String(idx));
 const uniqueUnitKeys = new Set(unitKeys);
 assert.strictEqual(unitKeys.length, uniqueUnitKeys.size, '[DRY ERROR] Обнаружены дубликаты ID юнитов в PY_MASTERY.units!');
 
 // Б) Проверка уникальности определений конспектов (К-XXX) по всем 8 трекам
 const noteKeys = [];
 Object.values(tracksBundle.tracksByVar).forEach((tr) => {
-  if (tr && tr.notes && typeof tr.notes === 'object') {
+  if (tr?.notes && typeof tr.notes === 'object') {
     noteKeys.push(...Object.keys(tr.notes));
   }
 });
@@ -238,7 +238,7 @@ function makeFakeEl(id = '', tag = 'div'){
     querySelector: () => null,
     querySelectorAll: () => [],
     appendChild: (c) => {
-      if(c && c.id) fakeElementsById[c.id] = c;
+      if(c?.id) fakeElementsById[c.id] = c;
       return c;
     },
     removeChild: (c) => c,
@@ -254,9 +254,8 @@ function makeFakeEl(id = '', tag = 'div'){
 }
 const fakeElementsById = {};
 const markupOnly = htmlContent.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-let idM;
 const idRx = /id=["']([^"']+)["']/g;
-while((idM = idRx.exec(markupOnly)) !== null){
+for (let idM = idRx.exec(markupOnly); idM !== null; idM = idRx.exec(markupOnly)) {
   fakeElementsById[idM[1]] = makeFakeEl(idM[1]);
 }
 const fakeStorageMap = {};
@@ -271,7 +270,7 @@ const fakeDocument = {
   body: makeFakeEl('body', 'body'),
   head: makeFakeEl('head', 'head'),
   getElementById: (id) => fakeElementsById[id] || null,
-  querySelector: (sel) => (sel && sel.startsWith('#') ? (fakeElementsById[sel.slice(1)] || null) : makeFakeEl('', 'div')),
+  querySelector: (sel) => (sel?.startsWith('#') ? (fakeElementsById[sel.slice(1)] || null) : makeFakeEl('', 'div')),
   querySelectorAll: () => [],
   createElement: (tag) => makeFakeEl('', tag),
   addEventListener: () => {},
@@ -369,16 +368,16 @@ assert.strictEqual(ctx.resolveEchelonId('system_design'), 'middle_bigtech');
 
 // 7.5 Санитизация и слияние legacy state (stackBranch и funnelPreset удаляются, selectedEchelon мигрирует)
 const cleanedLegacy = ctx.sanitizeAcademyState({ stackBranch: 'django', selectedEchelon: 'backend', funnelPreset: 'product', xp: 120 });
-assert.strictEqual(Object.prototype.hasOwnProperty.call(cleanedLegacy, 'stackBranch'), false, 'Legacy stackBranch должен удаляться при санитизации');
-assert.strictEqual(Object.prototype.hasOwnProperty.call(cleanedLegacy, 'funnelPreset'), false, 'Legacy funnelPreset должен удаляться при санитизации');
+assert.strictEqual(Object.hasOwn(cleanedLegacy, 'stackBranch'), false, 'Legacy stackBranch должен удаляться при санитизации');
+assert.strictEqual(Object.hasOwn(cleanedLegacy, 'funnelPreset'), false, 'Legacy funnelPreset должен удаляться при санитизации');
 assert.strictEqual(cleanedLegacy.selectedEchelon, 'junior', 'Legacy selectedEchelon "backend" должен безопасно мигрировать на "junior"');
 
 const mergedState = ctx.mergeProgressStates(
   { updatedAt: 100, funnelPreset: 'bigtech', stackBranch: 'fastapi', xp: 50 },
   { updatedAt: 200, funnelPreset: 'product', xp: 75 }
 );
-assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'funnelPreset'), false, 'mergeProgressStates не должен сохранять legacy funnelPreset');
-assert.strictEqual(Object.prototype.hasOwnProperty.call(mergedState, 'stackBranch'), false, 'mergeProgressStates не должен сохранять stackBranch');
+assert.strictEqual(Object.hasOwn(mergedState, 'funnelPreset'), false, 'mergeProgressStates не должен сохранять legacy funnelPreset');
+assert.strictEqual(Object.hasOwn(mergedState, 'stackBranch'), false, 'mergeProgressStates не должен сохранять stackBranch');
 
 // 7.6 В настройках SPA отсутствует упразднённая секция Порядок воронки и есть кнопка обнуления очереди SRS
 ctx.openSettingsModal();

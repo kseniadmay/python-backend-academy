@@ -43,7 +43,7 @@ function getFocusableElements(container) {
  * @param {HTMLElement | null} el
  */
 function safeFocus(el) {
-  if (!el || !el.isConnected || typeof el.focus !== 'function') return;
+  if (!el?.isConnected || typeof el.focus !== 'function') return;
   try {
     el.focus({ preventScroll: true });
   } catch (err) {
@@ -78,7 +78,7 @@ export function activateModalFocusTrap(modalEl, opts) {
   if (existingIdx !== -1) {
     const [existing] = _modalFocusStack.splice(existingIdx, 1);
     _modalFocusStack.push(existing);
-    if (opts && opts.initialFocusEl) safeFocus(opts.initialFocusEl);
+    if (opts?.initialFocusEl) safeFocus(opts.initialFocusEl);
     return;
   }
 
@@ -121,7 +121,7 @@ export function activateModalFocusTrap(modalEl, opts) {
   _modalFocusStack.push({ modalEl, prevFocus, keydownHandler });
   document.addEventListener?.('keydown', keydownHandler, true);
 
-  const initialEl = opts && opts.initialFocusEl ? opts.initialFocusEl : null;
+  const initialEl = opts?.initialFocusEl ? opts.initialFocusEl : null;
   if (initialEl) {
     safeFocus(initialEl);
   } else {

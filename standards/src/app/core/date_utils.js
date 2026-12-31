@@ -18,10 +18,10 @@ export function parseVisitTimestamp(v) {
   const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (isoM) {
     const d = new Date(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3]));
-    return isNaN(d.getTime()) ? 0 : d.getTime();
+    return Number.isNaN(d.getTime()) ? 0 : d.getTime();
   }
   const t = Date.parse(s);
-  return isNaN(t) ? 0 : t;
+  return Number.isNaN(t) ? 0 : t;
 }
 
 /** @param {unknown} v @returns {string | null} */
@@ -31,10 +31,10 @@ export function normalizeLegacyDateToVisitStr(v) {
   const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (isoM) {
     const d = new Date(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3]));
-    if (!isNaN(d.getTime())) return d.toDateString();
+    if (!Number.isNaN(d.getTime())) return d.toDateString();
   }
   const t = Date.parse(s);
-  if (!isNaN(t)) return new Date(t).toDateString();
+  if (!Number.isNaN(t)) return new Date(t).toDateString();
   return s;
 }
 

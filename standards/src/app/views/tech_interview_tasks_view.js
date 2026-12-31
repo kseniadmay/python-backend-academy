@@ -5,7 +5,7 @@ import { getIdeDraft } from '../core/persistence.js';
 import { ensureIdeTasksLoaded } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { mockInterviewState, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState } from '../core/store.js';
 import { runSilentUiRerender } from '../core/sync.js';
 import { buildTiBudgetNudgeHTML, formatTiTimerClock, isTechIdeTaskSolved } from '../domain/tech_interview_helpers.js';
 import {
@@ -28,7 +28,7 @@ import {
 import { buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 /** @param {any} opts */
 export function buildTechIdeTaskSplitHTML(opts) {
-  const ti = opts.ti || techInterviewState || loadTechInterviewState();
+  const ti = opts.ti || sessionViewState.techInterview || loadTechInterviewState();
   const task = opts.task;
   const stage = opts.stage || null;
   const isSolved = isTechIdeTaskSolved(task.id);
@@ -38,7 +38,7 @@ export function buildTechIdeTaskSplitHTML(opts) {
   const runOutput = isThisTaskRun ? ti._ideRunOutput || '' : '';
   const socraticHints = buildSocraticHintsForTask(task);
   const hintLvl = isThisTaskRun ? Math.min(ti._ideHintLevel || 0, socraticHints.length) : 0;
-  const tiCheatStageId = opts.cheatStageId || (stage && stage.id) || '';
+  const tiCheatStageId = opts.cheatStageId || stage?.id || '';
   const tiCheatIdx = typeof opts.cheatIdx === 'number' && opts.cheatIdx >= 0 ? opts.cheatIdx : -1;
   const hasTiCheat = !!(
     tiCheatStageId &&
@@ -136,7 +136,7 @@ export function buildTechIdeTaskSplitHTML(opts) {
 }
 
 export function renderTechInterviewTasksHTML() {
-  const ti = techInterviewState || loadTechInterviewState();
+  const ti = sessionViewState.techInterview || loadTechInterviewState();
   const allMeta = getAllTechInterviewTasksMeta();
   const solvedCount = allMeta.filter((x) => x.solved).length;
   const todoCount = allMeta.length - solvedCount;
@@ -392,7 +392,7 @@ export function renderUnifiedStarSplitHTML() {
 
 /** @param {any} salary */
 export function buildHrOfferTaxBreakdownHTML(salary) {
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   const sal = Number(salary) || ui.defaultOfferSalary || 85000;
   const grossSalary = Math.round(sal / 0.87);
   const tkGrossTotal = Math.round(grossSalary * 1.3);

@@ -154,9 +154,7 @@ export function viewPracticeReview() {
   const stats = getPracticeSrsStats(curDomain);
   const curPrTask =
     practiceReviewState.active && practiceReviewState.queue ? practiceReviewState.queue[practiceReviewState.idx] : null;
-  const isCurTaskSurrendered = Boolean(
-    curPrTask && uiSession.zenSurrenderedTasks && uiSession.zenSurrenderedTasks[String(curPrTask.id)]
-  );
+  const isCurTaskSurrendered = Boolean(curPrTask && uiSession.zenSurrenderedTasks?.[String(curPrTask.id)]);
   const isHoldingSolvedTask = Boolean(
     practiceReviewState.active &&
       (practiceReviewState.runStatus === 'pass' || isCurTaskSurrendered) &&

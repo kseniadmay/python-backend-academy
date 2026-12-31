@@ -2,15 +2,7 @@ import { LESSON_ORDER, NODES_BY_ID, STAGES } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { html } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import {
-  kmActiveTrack,
-  kmCurrentFilter,
-  kmGroupBy,
-  kmHeatMode,
-  kmSearchQuery,
-  set_kmActiveTrack,
-  state,
-} from '../core/store.js';
+import { matrixFilterState, state } from '../core/store.js';
 import {
   getEchelonDisplayNum,
   getEchelonMeta,
@@ -70,9 +62,9 @@ function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
       <div class="mx-heat-wrap">
         <div class="mx-heat-head">
           <div class="mx-seg" id="mx-heat-seg" role="tablist" aria-label="Срез тепловой карты">
-            <button type="button" class="mx-seg__btn ${kmHeatMode === 'all' ? 'is-active' : ''}" data-mx-heatmode="all" data-ui-click="set-matrix-heat" data-ui-arg="all">Общая</button>
-            <button type="button" class="mx-seg__btn ${kmHeatMode === 'domains' ? 'is-active' : ''}" data-mx-heatmode="domains" data-ui-click="set-matrix-heat" data-ui-arg="domains">Направления</button>
-            <button type="button" class="mx-seg__btn ${kmHeatMode === 'echelons' ? 'is-active' : ''}" data-mx-heatmode="echelons" data-ui-click="set-matrix-heat" data-ui-arg="echelons">Эшелоны</button>
+            <button type="button" class="mx-seg__btn ${matrixFilterState.heatMode === 'all' ? 'is-active' : ''}" data-mx-heatmode="all" data-ui-click="set-matrix-heat" data-ui-arg="all">Общая</button>
+            <button type="button" class="mx-seg__btn ${matrixFilterState.heatMode === 'domains' ? 'is-active' : ''}" data-mx-heatmode="domains" data-ui-click="set-matrix-heat" data-ui-arg="domains">Направления</button>
+            <button type="button" class="mx-seg__btn ${matrixFilterState.heatMode === 'echelons' ? 'is-active' : ''}" data-mx-heatmode="echelons" data-ui-click="set-matrix-heat" data-ui-arg="echelons">Эшелоны</button>
           </div>
         </div>
         <div id="mx-heat-body">${heatBodyHTML}</div>
@@ -90,10 +82,10 @@ export function viewMap() {
   const todayKey = getMatrixTodayKey();
   const allSkills = getAllTrackSkills();
   const groups = getMatrixGroups();
-  if (!groups.some((g) => String(g.key) === String(kmActiveTrack))) {
+  if (!groups.some((g) => String(g.key) === String(matrixFilterState.activeTrack))) {
     const preferred =
-      kmGroupBy === 'domains' && groups.some((g) => g.key === 'python') ? 'python' : groups[0] && groups[0].key;
-    if (preferred) set_kmActiveTrack(preferred);
+      matrixFilterState.groupBy === 'domains' && groups.some((g) => g.key === 'python') ? 'python' : groups[0]?.key;
+    if (preferred) matrixFilterState.activeTrack = preferred;
   }
   let totalMastered = 0;
   let totalSrs = 0;
@@ -138,14 +130,14 @@ export function viewMap() {
     { id: 'mastered', label: 'Освоено' },
     { id: 'ahead', label: 'Впереди' },
   ];
-  const gridCls = 'mx-domains-grid' + (kmGroupBy === 'echelons' ? ' mx-domains-grid--echelons' : '');
+  const gridCls = 'mx-domains-grid' + (matrixFilterState.groupBy === 'echelons' ? ' mx-domains-grid--echelons' : '');
   return html`
     <div class="mx-page">
       ${buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML)}
       <section aria-label="Направления и эшелоны">
         <div class="${gridCls}">
           ${groups.map((g) => {
-            const isAct = String(g.key) === String(res.activeGroup && res.activeGroup.key);
+            const isAct = String(g.key) === String(res.activeGroup?.key);
             return html`
               <button type="button" class="mx-crystal mx-domain-card ${isAct ? 'is-active' : ''}" data-ui-track="${g.key}">
                 <div class="mx-domain-card__head">
@@ -173,14 +165,14 @@ export function viewMap() {
             </div>
             <label class="mx-search-wrap" aria-label="Поиск по всем навыкам">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="u-muted u-shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="mx-search-input" type="search" class="mx-search-input" value="${kmSearchQuery}" data-ui-input="search-matrix-skills" placeholder="Найти навык...">
+              <input id="mx-search-input" type="search" class="mx-search-input" value="${matrixFilterState.searchQuery}" data-ui-input="search-matrix-skills" placeholder="Найти навык...">
             </label>
           </div>
           <div class="mx-controls-bar">
             <div class="mx-tablist" id="mx-filter-tablist" role="tablist" aria-label="Фильтр навыков">
               ${filterDefs.map(
                 (f) => html`
-                <button type="button" class="mx-tab" role="tab" aria-selected="${kmCurrentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
+                <button type="button" class="mx-tab" role="tab" aria-selected="${matrixFilterState.currentFilter === f.id}" data-mx-filter="${f.id}" data-ui-mx-filter="${f.id}">
                   <span>${f.label}</span>
                   <span class="mx-tab__cnt">${res.counts[/** @type {keyof typeof res.counts} */ (f.id)]}</span>
                 </button>

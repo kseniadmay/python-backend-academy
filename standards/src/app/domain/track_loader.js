@@ -18,7 +18,7 @@ import { registerIdeTasksLoadedHook, registerPyRuntimeChunkLoader } from '../cor
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { cardsHubState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, sessionViewState, state } from '../core/store.js';
 import {
   ALL_DECKS_COMBINED,
   ALL_NOTES_COMBINED,
@@ -405,7 +405,7 @@ export function resolveRequiredTracksForRoute(route) {
     return resolveRequiredTracksForSrsState();
   }
   if (r === '/mock' || r === '/mock/tech' || r === '/mock/hr' || r === '/interview-sim') {
-    if (techInterviewState?.subView === 'lesson') {
+    if (sessionViewState.techInterview?.subView === 'lesson') {
       return ['hr', 'python', 'web', 'backend', 'algorithms', 'databases', 'architecture', 'infra'];
     }
     return ['hr'];
@@ -450,7 +450,7 @@ export function syncIdeTasksToSkills() {
       if (!unit || !Array.isArray(unit.skills)) continue;
       for (let s = 0; s < unit.skills.length; s++) {
         const sk = unit.skills[s];
-        if (sk && sk.id) skillById[sk.id] = sk;
+        if (sk?.id) skillById[sk.id] = sk;
       }
     }
   }
@@ -462,7 +462,7 @@ export function syncIdeTasksToSkills() {
   }
   for (let i = 0; i < IDE_TASKS.length; i++) {
     const t = IDE_TASKS[i];
-    if (!t || !t.skillId || t.id === undefined || t.id === null) continue;
+    if (!t?.skillId || t.id === undefined || t.id === null) continue;
     const sk = skillById[t.skillId];
     if (!sk) continue;
     if (!Array.isArray(sk.taskIds)) sk.taskIds = [];

@@ -120,13 +120,13 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
     startPos = Math.max(0, Math.min(curSrsPos - 3, totalSrsSteps - 7));
     endPos = startPos + 7;
   }
-  const noteKey = curItem && curItem.noteId ? curItem.noteId : cardsHubState.forcedNoteId || 'note';
+  const noteKey = curItem?.noteId ? curItem.noteId : cardsHubState.forcedNoteId || 'note';
   const beadsHTML = [];
   for (let pos = startPos; pos < endPos; pos++) {
     const idx = displayIndices[pos];
     let cls = 'dot-jewel';
     const isNoteStepDone = Boolean(
-      (cardsHubState.reviewedNoteSteps && cardsHubState.reviewedNoteSteps[`${noteKey}:${idx}`]) ||
+      cardsHubState.reviewedNoteSteps?.[`${noteKey}:${idx}`] ||
         (!isFocusedNoteMode && state.completedNoteSteps && state.completedNoteSteps[`${noteKey}:${idx}`]) ||
         pos < curSrsPos
     );
@@ -210,7 +210,7 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
 function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
   const { hasFocusTarget, isFocusedNoteMode, sIdx, steps, activeStepIndices, activePos, forcedId } = opts;
   const linkedSkill = findLinkedSkillAndDeckForNote(curItem.noteId).skill;
-  const rawTopicTitle = (linkedSkill && linkedSkill.title) || cleanTitle.split(/[:·•-]/)[0] || cleanTitle;
+  const rawTopicTitle = linkedSkill?.title || cleanTitle.split(/[:·•-]/)[0] || cleanTitle;
   const topicTitle = rawTopicTitle
     .replace(/^К-\d+\s*[:·•-]/i, '')
     .replace(/^(?:🗺️|⚙️|[🐍🚀🌐📊])+\s*/u, '')
@@ -225,11 +225,7 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
     (linkedSkill && (linkedSkill.unitTitle || linkedSkill.title)) ||
     rawTopicTitle;
   const displayLessonTitle = cleanUnitTitle(linkedUnit ? linkedUnit.id : null, rawLessonTitle) || topicTitle;
-  const effTier = linkedSkill
-    ? getEffectiveSkillTier(linkedSkill.id)
-    : linkedUnit && linkedUnit.tier
-      ? linkedUnit.tier
-      : 1;
+  const effTier = linkedSkill ? getEffectiveSkillTier(linkedSkill.id) : linkedUnit?.tier ? linkedUnit.tier : 1;
   const echelonLabel = `Эшелон ${effTier}`;
   const noteShieldSvg =
     '<svg class="srs-echelon-shield-svg" width="11" height="13" viewBox="2.5 0.5 19 23" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
@@ -314,8 +310,8 @@ export function viewNotesSrsHub(noteSrsStats) {
   const notePos = forcedId ? 0 : Math.min(cardsHubState.notePos, Math.max(0, qLen - 1));
   const curItem = qLen > 0 && notePos < qLen ? activeQueue[notePos] : null;
   const isFullMode = !!cardsHubState.noteFullMode;
-  const curNote = curItem && curItem.noteObj ? curItem.noteObj : {};
-  const cleanTitle = curItem && curItem.title ? curItem.title : 'Конспект теории';
+  const curNote = curItem?.noteObj ? curItem.noteObj : {};
+  const cleanTitle = curItem?.title ? curItem.title : 'Конспект теории';
   const sessionCtx = curItem
     ? resolveSrsNoteSessionContext(curItem, curNote, isFullMode, forcedId)
     : {

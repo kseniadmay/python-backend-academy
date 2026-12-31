@@ -112,8 +112,7 @@ if (fs.existsSync(liveDumpPath)) {
 // =========================================================================
 const inlineScripts = [];
 const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-let sm;
-while ((sm = scriptRe.exec(htmlRaw)) !== null) {
+for (let sm = scriptRe.exec(htmlRaw); sm !== null; sm = scriptRe.exec(htmlRaw)) {
   const attrs = sm[1] || '';
   if (/\bsrc\s*=|\btype\s*=\s*["']application\/json["']/i.test(attrs)) continue;
   inlineScripts.push(sm[2]);
@@ -194,8 +193,7 @@ Object.defineProperty(tabbarEl, 'innerHTML', {
     tabbarEl._innerHTML = String(v || '');
     const routes = [];
     const rRe = /data-route="([^"]+)"/g;
-    let rm;
-    while ((rm = rRe.exec(tabbarEl._innerHTML)) !== null) routes.push(rm[1]);
+    for (let rm = rRe.exec(tabbarEl._innerHTML); rm !== null; rm = rRe.exec(tabbarEl._innerHTML)) routes.push(rm[1]);
     tabbarEl._tabItems = routes.map(rt => {
       const item = makeFakeElement('a', '', 'tabbar__item');
       item.setAttribute('data-route', rt);
@@ -303,14 +301,20 @@ const sandbox = {
       if (sel === '.tabbar') return [tabbarEl];
       return [];
     },
-    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
+    addEventListener(ev, fn) {
+      if (!listeners[ev]) listeners[ev] = [];
+      listeners[ev].push(fn);
+    }
   },
   innerWidth: 390,
   innerHeight: 844,
   scrollY: 0,
   scrollTo() {},
   name: JSON.stringify({ v: 1, s: dirtyState }),
-  addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
+  addEventListener(ev, fn) {
+    if (!listeners[ev]) listeners[ev] = [];
+    listeners[ev].push(fn);
+  }
 };
 sandbox.window = sandbox;
 sandbox.self = sandbox;

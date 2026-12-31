@@ -203,8 +203,7 @@ console.log('✓ [18/22] [Tech Zero-Jitter] Подавление transition в i
 assert(content.includes('function patchTiCardFlipInPlace(isFlipped)'),
   '❌ TECH-JITTER VIOLATION: Функция patchTiCardFlipInPlace(isFlipped) обязана существовать для переворота карточек Техсобеса на месте.');
 const tiFlipHandlerMatch = content.match(/if\s*\(e\.target\.closest\(['"]\[data-ti-flip\]['"]\)\)\s*\{([\s\S]*?)return(?:\s+true)?;\s*\}/);
-assert(tiFlipHandlerMatch &&
-       tiFlipHandlerMatch[1].includes('patchTiCardFlipInPlace(') &&
+assert(tiFlipHandlerMatch?.[1].includes('patchTiCardFlipInPlace(') &&
        !/\brender\(\)/.test(tiFlipHandlerMatch[1]),
   '❌ TECH-JITTER VIOLATION: Обработчик [data-ti-flip] обязан вызывать patchTiCardFlipInPlace(), а не перестраивать весь экран через render().');
 console.log('✓ [19/22] [Tech Zero-Jitter] Переворот карточки Техсобеса выполняется точечно на месте (patchTiCardFlipInPlace).');
@@ -212,8 +211,7 @@ console.log('✓ [19/22] [Tech Zero-Jitter] Переворот карточки 
 // 20. Инвариант Техсобеса: сохранение скролла и фокуса редактора на локальных действиях
 const preserveHelperIdx = content.indexOf('function rerenderTiPreservingScroll()');
 const preserveHelperBody = preserveHelperIdx !== -1 ? extractBraceBlock(content, preserveHelperIdx) : '';
-assert(preserveHelperBody &&
-       preserveHelperBody.includes('runSilentUiRerender()') &&
+assert(preserveHelperBody?.includes('runSilentUiRerender()') &&
        preserveHelperBody.includes('selectionStart') &&
        preserveHelperBody.includes('preventScroll: true'),
   '❌ TECH-JITTER VIOLATION: rerenderTiPreservingScroll() обязан сохранять scrollY и состояние активного #ti-ide-editor (фокус с preventScroll, курсор, scrollTop).');
@@ -228,7 +226,7 @@ const tiLocalHandlers = [
 ];
 for (const h of tiLocalHandlers) {
   const m = content.match(h.re);
-  assert(m && m[1].includes('rerenderTiPreservingScroll()') && !/\brender\(\)/.test(m[1]),
+  assert(m?.[1].includes('rerenderTiPreservingScroll()') && !/\brender\(\)/.test(m[1]),
     `❌ TECH-JITTER VIOLATION: Локальный обработчик [${h.name}] обязан использовать rerenderTiPreservingScroll() вместо голого render().`);
 }
 const tiIdeRunMatch = content.match(/const tiIdeRunBtn = e\.target\.closest\(['"]\[data-ti-ide-run\]['"]\);([\s\S]*?)const tiIdeResetBtn/);

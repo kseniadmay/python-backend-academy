@@ -31,7 +31,7 @@ export function showToast(msg, type = 'info', action = null) {
 
     const icon = type === 'info' ? 'ℹ️' : type === 'warn' ? '⚠️' : '⚡';
 
-    if (action && action.text) {
+    if (action?.text) {
       toast.style.pointerEvents = 'auto';
       renderHtml(
         toast,
@@ -60,7 +60,7 @@ export function showToast(msg, type = 'info', action = null) {
 
     if (runtimeCache.toastTimeout) clearTimeout(runtimeCache.toastTimeout);
 
-    const toastDuration = action && action.text ? 4500 : 2800;
+    const toastDuration = action?.text ? 4500 : 2800;
 
     runtimeCache.toastTimeout = setTimeout(() => {
       if (toast) {
@@ -87,10 +87,10 @@ function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   let anchorEl = null;
   /** @type {{ clientX?: number, clientY?: number } | null} */
   let evt = null;
-  if (anchorOrEvent && anchorOrEvent.target && anchorOrEvent.clientX !== undefined) {
+  if (anchorOrEvent?.target && anchorOrEvent.clientX !== undefined) {
     evt = anchorOrEvent;
     anchorEl = anchorOrEvent.target;
-  } else if (anchorOrEvent && anchorOrEvent.getBoundingClientRect) {
+  } else if (anchorOrEvent?.getBoundingClientRect) {
     anchorEl = anchorOrEvent;
   } else if (anchorOrEvent && anchorOrEvent.clientX !== undefined && anchorOrEvent.clientY !== undefined) {
     originX = anchorOrEvent.clientX;
@@ -105,7 +105,7 @@ function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   ) {
     originX = evt.clientX;
     originY = evt.clientY;
-  } else if (anchorEl && anchorEl.getBoundingClientRect) {
+  } else if (anchorEl?.getBoundingClientRect) {
     const r = anchorEl.getBoundingClientRect();
     if (r && (r.width > 0 || r.height > 0)) {
       originX = Math.round(r.left + r.width / 2);
@@ -120,7 +120,7 @@ function resolveSparksThemeConfig(gradeOrAmount) {
   let grade = gradeOrAmount;
   if (typeof grade === 'string') {
     const parsed = parseInt(grade, 10);
-    if (!isNaN(parsed)) grade = parsed;
+    if (!Number.isNaN(parsed)) grade = parsed;
     else if (grade === 'again' || grade === 'reset') grade = 1;
     else if (grade === 'hard') grade = 2;
     else if (grade === 'good' || grade === 'pass') grade = 3;
@@ -213,7 +213,7 @@ function createSparkParticle(color, index, originX, originY) {
  */
 export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
   try {
-    if (!document || !document.body) return;
+    if (!document?.body) return;
     const { originX, originY, anchorEl } = resolveSparksOrigin(anchorOrEvent, maybeEvent);
     if (anchorEl) {
       const anchorAny = /** @type {any} */ (anchorEl);
@@ -221,7 +221,7 @@ export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
       anchorAny._sparksTriggered = true;
       setTimeout(() => {
         try {
-          delete anchorAny._sparksTriggered;
+          Reflect.deleteProperty(anchorAny, '_sparksTriggered');
         } catch (_e) {
           logRuntimeWarning('ui/effects', _e);
         }
@@ -352,7 +352,7 @@ export function openFinaleDiplomaModal() {
   const body = document.getElementById('path-finale-modal-body');
   if (!overlay || !box || !body) return;
   box.className = 'finale-modal-box';
-  const xpCount = (state && state.xp) || 0;
+  const xpCount = state?.xp || 0;
   renderHtml(
     body,
     html`

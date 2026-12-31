@@ -46,7 +46,7 @@ export function getDeckMaxReviewedAt(deckId, srsMap) {
       if (sep <= 0) continue;
       const did = k.slice(0, sep);
       const entry = srsMap[k];
-      const ts = Number(entry && entry.reviewedAt) || 0;
+      const ts = Number(entry?.reviewedAt) || 0;
       const prev = next.get(did) || 0;
       if (ts > prev) next.set(did, ts);
     }
@@ -69,7 +69,7 @@ export function isDeckAllowedInSrsQueue(deckId, cardKey) {
   if (allowed.includes(getDeckInterviewTier(deckId))) {
     return true;
   }
-  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
   if (cutoffTs > 0 && state && state.cardSrs) {
     if (cardKey) {
       const entry = state.cardSrs[cardKey];
@@ -116,13 +116,13 @@ export function syncStage1LessonsToSrs() {
     const revSet = new Set(Array.isArray(state.reviewedDecks) ? state.reviewedDecks : []);
     if (deckIds.size > 0 && Array.from(deckIds).every((d) => revSet.has(d))) return true;
     const p = globalThis.window ? runtimeCache.privateProfileData : null;
-    const ui = p && p.ui && typeof p.ui === 'object' ? p.ui : {};
+    const ui = p?.ui && typeof p.ui === 'object' ? p.ui : {};
     const forced = Array.isArray(ui.srsSeedCompletedUnits)
       ? ui.srsSeedCompletedUnits
       : p && Array.isArray(p.srsSeedCompletedUnits)
         ? p.srsSeedCompletedUnits
         : null;
-    if (forced && forced.includes('1.1')) return true;
+    if (forced?.includes('1.1')) return true;
     return false;
   })();
   if (!isUnit11Completed) return;
@@ -183,14 +183,14 @@ export function syncStage1LessonsToSrs() {
           reviewedAt: freshTs,
           lastOutcome: 'good',
           neededHelp: false,
-          skillId: skId || (tObj && tObj.skillId) || '',
+          skillId: skId || tObj?.skillId || '',
         };
         changed = true;
       } else if ((Number(cur.reviewedAt) || 0) < resetAt && cur.lastReviewed !== today) {
         state.taskSrs[tidStr] = Object.assign({}, cur, {
           due: today,
           reviewedAt: freshTs,
-          skillId: cur.skillId || skId || (tObj && tObj.skillId) || '',
+          skillId: cur.skillId || skId || tObj?.skillId || '',
         });
         changed = true;
       }
@@ -224,7 +224,7 @@ function isHrNoteId(noteId) {
   if (_hrNoteIdSetCache.ref !== arr || _hrNoteIdSetCache.len !== arr.length) {
     const next = new Set();
     for (let i = 0; i < arr.length; i++) {
-      if (arr[i] && arr[i].id) next.add(String(arr[i].id));
+      if (arr[i]?.id) next.add(String(arr[i].id));
     }
     _hrNoteIdSetCache = { len: arr.length, ref: arr, set: next };
   }
@@ -280,7 +280,7 @@ export function isNoteAllowedInSrsQueue(noteId) {
   }
   if (tier === null) return false;
   if (allowed.includes(tier)) return true;
-  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
   const entry = state.noteSrs ? state.noteSrs[noteId] : null;
   return cutoffTs > 0 && Boolean(entry && Number(entry.reviewedAt) >= cutoffTs);
 }
@@ -312,7 +312,7 @@ export function saveCardsHubPosState() {
     hubDoneToday: cardsHubState.hubDoneToday || 0,
     sprintStep: cardsHubState.sprintStep || 0,
     sprintStartPos:
-      typeof cardsHubState.sprintStartPos === 'number' && !isNaN(cardsHubState.sprintStartPos)
+      typeof cardsHubState.sprintStartPos === 'number' && !Number.isNaN(cardsHubState.sprintStartPos)
         ? cardsHubState.sprintStartPos
         : 0,
     sprintFinished: !!cardsHubState.sprintFinished,

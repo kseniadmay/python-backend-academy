@@ -465,8 +465,7 @@ const BASH_COMMANDS = new Set([
 function highlightWithRegex(raw, tokRe, mapMatch) {
   let out = '';
   let last = 0;
-  let m;
-  while ((m = tokRe.exec(raw)) !== null) {
+  for (let m = tokRe.exec(raw); m !== null; m = tokRe.exec(raw)) {
     if (m.index > last) out += _escCodeHtml(raw.slice(last, m.index));
     out += mapMatch(m);
     last = tokRe.lastIndex;

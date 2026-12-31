@@ -92,8 +92,7 @@ function extractTopLevelHtmlBlocks(preprocessed) {
   let rootTag = '';
   let blockStart = 0;
   let lastEnd = 0;
-  let m;
-  while ((m = tagRe.exec(preprocessed)) !== null) {
+  for (let m = tagRe.exec(preprocessed); m !== null; m = tagRe.exec(preprocessed)) {
     const fullTag = m[0];
     const tagName = m[1].toLowerCase();
     const isClosing = fullTag.charAt(1) === '/';
@@ -434,8 +433,7 @@ export function resolveTechTheorySteps(item) {
           if (entry.appendHtml && posInRef === idxs.length - 1) {
             html = _insertBeforeJvsGrid(html, entry.appendHtml);
           }
-          const customTitle =
-            entry.titleOverrides && entry.titleOverrides[si] ? entry.titleOverrides[si] : srcStep.title || '';
+          const customTitle = entry.titleOverrides?.[si] ? entry.titleOverrides[si] : srcStep.title || '';
           out.push({
             title: customTitle,
             html: _decorateTechTheoryStepHtml(html),
@@ -491,7 +489,7 @@ export function resolveTechTheoryBeads(item) {
       {
         title: String(item.title || '').trim(),
         html: fallbackSteps
-          .map((s) => (s && s.html ? s.html : ''))
+          .map((s) => (s?.html ? s.html : ''))
           .filter(Boolean)
           .join('\n'),
       },
@@ -593,11 +591,11 @@ export function resolveTechTheoryBeads(item) {
  * @param {string=} fallbackTitle
  */
 export function getTechTheorySectionChunks(secObj, fallbackTitle) {
-  const rawTitle = String((secObj && secObj.title) || fallbackTitle || '')
+  const rawTitle = String(secObj?.title || fallbackTitle || '')
     .replace(/^К-\d+\s*[:·•-]\s*/i, '')
     .replace(/^\d+[.)\s\-·•]+\s*/, '')
     .trim();
-  const rawHtml = String((secObj && secObj.html) || '').trim();
+  const rawHtml = String(secObj?.html || '').trim();
   if (!rawHtml) {
     return { title: rawTitle, chunks: [''] };
   }

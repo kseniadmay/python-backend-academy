@@ -1,7 +1,7 @@
 import { currentRoute } from '../core/app_bus.js';
 import { playSound } from '../core/audio.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { cardsHubState, isSettingsModalOpen, pySkillViewState } from '../core/store.js';
+import { cardsHubState, pySkillViewState, shellUiState } from '../core/store.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
 import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { closeSettingsModal } from '../views/lazy_modals.js';
@@ -10,7 +10,7 @@ import { render } from '../views/router.js';
 import { animateCardFlip } from './card_flip.js';
 
 export function hasOpenModal() {
-  if (isSettingsModalOpen) return true;
+  if (shellUiState.isSettingsModalOpen) return true;
   const sel =
     '.modal.is-open, .modal[style*="display: block"], .search-modal-backdrop.is-open, #settings-modal, #mobile-drawer-modal, #ti-cheat-backdrop, #silkSheet.open, #echelon-triumph-modal-backdrop[style*="flex"], #bug-report-modal, #handover-modal, #path-echelon-modal.is-open, #streak-modal, #zen-problem-sheet.is-open, .ut-start-backdrop, #path-finale-modal-overlay.open, .celebration-modal-overlay, #path-anchored-popover:not([style*="display: none"])';
   return Boolean(document.querySelector(sel));
@@ -49,7 +49,7 @@ function handleEscapeShortcut(e) {
     callLazyCloseIdeNoteModal();
     return true;
   }
-  if (isSettingsModalOpen) {
+  if (shellUiState.isSettingsModalOpen) {
     closeSettingsModal();
     return true;
   }
@@ -372,8 +372,7 @@ export function handleGlobalKeydown(e) {
   }
   if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
     const activeEl = document.activeElement;
-    const interactiveFocus =
-      activeEl?.closest && activeEl.closest('button, a, summary, [role="button"], [role="dialog"]');
+    const interactiveFocus = activeEl?.closest?.('button, a, summary, [role="button"], [role="dialog"]');
     if (!interactiveFocus && !hasOpenModal()) {
       const dominantCta = document.querySelector(
         '.dashboard-container .btn-dominant-cta, .dashboard-container .cocoon-focus-cta'

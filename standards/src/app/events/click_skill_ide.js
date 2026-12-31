@@ -49,7 +49,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
 
     const ed = document.getElementById('py-skill-editor');
 
-    if (ed && ed.value && pySkillViewState.taskId) {
+    if (ed?.value && pySkillViewState.taskId) {
       saveIdeDraft(pySkillViewState.taskId, ed.value);
     }
 
@@ -79,7 +79,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
   if (e.target.closest('[data-py-task-hint]')) {
     const ed = document.getElementById('py-skill-editor');
 
-    if (ed && ed.value) pySkillViewState.codeDraft = ed.value;
+    if (ed?.value) pySkillViewState.codeDraft = ed.value;
 
     pySkillViewState.hintLevel = Math.min(4, pySkillViewState.hintLevel + 1);
 

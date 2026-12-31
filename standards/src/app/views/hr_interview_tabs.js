@@ -265,14 +265,12 @@ function buildHrTermsControlsBarHTML(allCards, weakCards, filter, knownCount, pc
 function renderHrTermsFinishedHTML(topControlsBar, currentStage) {
   const nextStage = currentStage ? HR_SCREENING_PATH.find((st) => st.stepNum === currentStage.stepNum + 1) : null;
   let primaryCta = `<button type="button" class="btn btn-primary dominant-btn u-cta-wide" data-hr-subtab="path">Вернуться на Путь скрининга ➔</button>`;
-  if (currentStage && currentStage.taskIds && currentStage.taskIds.length > 0) {
+  if (currentStage?.taskIds && currentStage.taskIds.length > 0) {
     primaryCta = `<button type="button" class="btn btn-primary dominant-btn u-cta-wide" data-hr-path-open-task="${escapeHtmlStr(currentStage.taskIds[0])}">Перейти к задачам этапа в Zen IDE (${currentStage.taskIds.length}) ➔</button>`;
   } else if (currentStage && currentStage.practiceTab === 'pitch') {
     primaryCta = `<button type="button" class="btn btn-primary dominant-btn u-cta-wide" data-hr-subtab="pitch">Перейти к тренажёру питча (120с) ➔</button>`;
   } else if (currentStage && currentStage.practiceTab === 'offer') {
-    const lbl =
-      ((runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {}).termsOfferCtaLabel ||
-      'Перейти к условиям оффера ➔';
+    const lbl = runtimeCache.privateProfileData?.ui?.termsOfferCtaLabel || 'Перейти к условиям оффера ➔';
     primaryCta = `<button type="button" class="btn btn-primary dominant-btn u-cta-wide" data-hr-subtab="offer">${escapeHtmlStr(lbl)}</button>`;
   } else if (nextStage) {
     primaryCta = `<button type="button" class="btn btn-primary dominant-btn u-cta-wide" data-hr-filter="${escapeHtmlStr(getHrStageFilterKey(nextStage))}">Перейти к карточкам следующего этапа ➔</button>`;
@@ -350,7 +348,8 @@ export function renderHrTermsTabHTML() {
   mockInterviewState.hrTermIndex = curIdx;
   const card = filteredCards[curIdx] || allCards[0];
   const isFlipped = !!mockInterviewState.hrTermFlipped;
-  const showThesesMap = mockInterviewState.hrShowTheses || (mockInterviewState.hrShowTheses = {});
+  if (!mockInterviewState.hrShowTheses) mockInterviewState.hrShowTheses = {};
+  const showThesesMap = mockInterviewState.hrShowTheses;
   const showTheses = !!showThesesMap[card.id];
 
   const cardStatusBadge = knownMap[card.id]
@@ -427,7 +426,7 @@ export function renderHrTermsTabHTML() {
 }
 
 export function renderHrOfferTabHTML() {
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   const lvl = mockInterviewState.hrOfferLvl || ui.defaultOfferLvl || 'junior';
   const salary = getHrOfferSalary();
   const lvlLabels = ui.offerLevelLabels && typeof ui.offerLevelLabels === 'object' ? ui.offerLevelLabels : {};

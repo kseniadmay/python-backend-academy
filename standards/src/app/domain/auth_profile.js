@@ -15,7 +15,7 @@ import { hasRegisteredRenderer, requestRenderNav, runSilentUiRerender } from '..
 import { PRIVATE_PROFILE_SESSION_KEY } from '../core/constants.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { cardsHubState, mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { isDeckAllowedInSrsQueue, saveCardsHubPosState } from './srs.js';
 import { ensureScheduledEventsState } from './tech_interview_lessons.js';
 import { reconcileTechTheoryRevision } from './tech_interview_srs.js';
@@ -70,7 +70,7 @@ function applyPrivateTechInterviewProfile(techProfile) {
     });
   }
   if (techProfile.cards) mergeProfileArrayById(TECH_INTERVIEW_CARDS, techProfile.cards);
-  if (techProfile.theoryRev) reconcileTechTheoryRevision(techInterviewState, techProfile.theoryRev, true);
+  if (techProfile.theoryRev) reconcileTechTheoryRevision(sessionViewState.techInterview, techProfile.theoryRev, true);
 }
 
 /** @param {Record<string, any>} profile */
@@ -143,7 +143,7 @@ function applyPrivateProfile(profile) {
   });
   if (Array.isArray(cardsHubState?.dueQueue) && cardsHubState.dueQueue.length > 0) {
     cardsHubState.dueQueue = cardsHubState.dueQueue.filter(
-      (item) => item && item.deckId && isDeckAllowedInSrsQueue(item.deckId, `${item.deckId}:${item.cardIdx}`)
+      (item) => item?.deckId && isDeckAllowedInSrsQueue(item.deckId, `${item.deckId}:${item.cardIdx}`)
     );
     if (cardsHubState.duePos >= cardsHubState.dueQueue.length) cardsHubState.duePos = 0;
     /** @type {Record<number, boolean>} */
@@ -160,7 +160,7 @@ function applyPrivateProfile(profile) {
 
 function updateAuthButtonsUI() {
   const isHttp = Boolean(globalThis.location) && (location.protocol === 'http:' || location.protocol === 'https:');
-  const isAuth = !!(runtimeCache.authStatus && runtimeCache.authStatus.authenticated);
+  const isAuth = !!runtimeCache.authStatus?.authenticated;
   const label = isAuth ? 'Выйти из сессии' : 'Войти';
   const sec = document.getElementById('settings-auth-section');
   if (sec) sec.style.display = isHttp ? '' : 'none';
@@ -180,7 +180,7 @@ function updateAuthButtonsUI() {
 
 export async function handleAuthToggleAction() {
   if (!globalThis.location || location.protocol === 'file:') return;
-  if (runtimeCache.authStatus && runtimeCache.authStatus.authenticated) {
+  if (runtimeCache.authStatus?.authenticated) {
     try {
       await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
     } catch (_) {
@@ -282,11 +282,11 @@ export async function loadAuthAndPrivateProfile(forceReload) {
             if (nextSig) runtimeCache.appliedPrivateProfileSig = nextSig;
             if (runtimeCache.initialBootRenderedOnce) {
               const _actEl = globalThis.document ? document.activeElement : null;
-              const _actTag = _actEl && _actEl.tagName ? _actEl.tagName.toLowerCase() : '';
+              const _actTag = _actEl?.tagName ? _actEl.tagName.toLowerCase() : '';
               const _inEditor =
                 _actTag === 'textarea' ||
                 _actTag === 'input' ||
-                Boolean(_actEl && _actEl.isContentEditable) ||
+                Boolean(_actEl?.isContentEditable) ||
                 Boolean(
                   Boolean(globalThis.document) &&
                     (document.getElementById('ti-ide-editor') ||

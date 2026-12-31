@@ -2,7 +2,7 @@ import { ADVANCED_QUESTIONS, CORE_QUESTIONS } from '../../data/chunks_bridge.js'
 import { ICONS } from '../core/constants.js';
 import { html, safeAttr, trustedCodeHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { diagState, set_diagState, state } from '../core/store.js';
+import { sessionViewState, state } from '../core/store.js';
 import { applyDiagnosticCalibration, diagCategories } from '../domain/diagnostic.js';
 import { isMastered } from '../domain/echelons.js';
 import { PY_SKILLS_BY_ID } from '../domain/tracks.js';
@@ -51,19 +51,20 @@ export function diagIntroHTML() {
 
 export function viewDiagnostic() {
   ensureExtendedState();
-  if (!diagState && state.diagDraft && typeof state.diagDraft === 'object' && state.diagDraft.stage) {
-    set_diagState({
+  if (!sessionViewState.diag && state.diagDraft && typeof state.diagDraft === 'object' && state.diagDraft.stage) {
+    sessionViewState.diag = {
       stage: state.diagDraft.stage,
       idx: typeof state.diagDraft.idx === 'number' ? state.diagDraft.idx : 0,
       coreAnswers: Array.isArray(state.diagDraft.coreAnswers) ? state.diagDraft.coreAnswers.slice() : [],
       advAnswers: Array.isArray(state.diagDraft.advAnswers) ? state.diagDraft.advAnswers.slice() : [],
       revealed: !!state.diagDraft.revealed,
-    });
+    };
   }
-  if (!diagState) return diagIntroHTML();
-  if (diagState.stage === 'core') return diagQuestionHTML(CORE_QUESTIONS, 'Диагностика');
-  if (diagState.stage === 'offer') return diagOfferHTML();
-  if (diagState.stage === 'advanced') return diagQuestionHTML(ADVANCED_QUESTIONS, 'Диагностика · продвинутый блок');
+  if (!sessionViewState.diag) return diagIntroHTML();
+  if (sessionViewState.diag.stage === 'core') return diagQuestionHTML(CORE_QUESTIONS, 'Диагностика');
+  if (sessionViewState.diag.stage === 'offer') return diagOfferHTML();
+  if (sessionViewState.diag.stage === 'advanced')
+    return diagQuestionHTML(ADVANCED_QUESTIONS, 'Диагностика · продвинутый блок');
   return diagResultsHTML();
 }
 
@@ -72,8 +73,8 @@ export function viewDiagnostic() {
  * @param {string} label
  */
 export function diagQuestionHTML(pool, label) {
-  if (!diagState) return diagIntroHTML();
-  const ds = diagState;
+  if (!sessionViewState.diag) return diagIntroHTML();
+  const ds = sessionViewState.diag;
   const q = pool[ds.idx];
   const pct = Math.round(((ds.idx + 1) / pool.length) * 100);
   const ansArr = ds.stage === 'advanced' ? ds.advAnswers : ds.coreAnswers;

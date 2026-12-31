@@ -142,11 +142,11 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
     const pDoneToday =
       noteProgress && typeof noteProgress.current === 'number'
         ? Math.max(0, noteProgress.current)
-        : (daily && daily.practiceDoneToday) || 0;
+        : daily?.practiceDoneToday || 0;
     const pRemToday =
       noteProgress && typeof noteProgress.remaining === 'number'
         ? Math.max(0, noteProgress.remaining)
-        : (daily && daily.practiceDueRemaining) || 0;
+        : daily?.practiceDueRemaining || 0;
     pracTotal =
       noteProgress && typeof noteProgress.total === 'number' ? Math.max(0, noteProgress.total) : pDoneToday + pRemToday;
     pracStep = pracTotal > 0 ? Math.min(pracTotal, pDoneToday + 1) : 0;
@@ -168,9 +168,8 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
         : 'Очередь практики чиста';
   } else if (isNotes) {
     iconStr = '📖';
-    const notesDoneToday = (daily && daily.notesDoneToday) || 0;
-    const notesDueRemaining =
-      typeof dueNotesCount === 'number' ? dueNotesCount : (daily && daily.notesDueRemaining) || 0;
+    const notesDoneToday = daily?.notesDoneToday || 0;
+    const notesDueRemaining = typeof dueNotesCount === 'number' ? dueNotesCount : daily?.notesDueRemaining || 0;
     const totalNotesToday = notesDoneToday + notesDueRemaining;
     noteTotal = noteProgress ? noteProgress.total || 1 : Math.max(1, totalNotesToday);
     noteStep = noteProgress ? Math.min(noteTotal, (noteProgress.current || 0) + 1) : 1;
@@ -192,8 +191,7 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
     goalTitle = `Конспект ${noteStep} из ${noteTotal} · Сдано за день: ${notesDoneToday} из ${totalNotesToday}`;
   } else {
     const hubDoneToday = typeof cardsHubState.hubDoneToday === 'number' ? Math.max(0, cardsHubState.hubDoneToday) : 0;
-    const cardsDueRemaining =
-      typeof dueCardsCount === 'number' ? dueCardsCount : (daily && daily.cardsDueRemaining) || 0;
+    const cardsDueRemaining = typeof dueCardsCount === 'number' ? dueCardsCount : daily?.cardsDueRemaining || 0;
     const totalToday = hubDoneToday + cardsDueRemaining;
     const sessionRatio = totalToday > 0 ? Math.min(1, Math.max(0, hubDoneToday / totalToday)) : 1;
     currentHeatPct = sessionRatio >= 1 ? 100 : Math.round(baseHeat + (100 - baseHeat) * sessionRatio);
@@ -276,7 +274,7 @@ export function buildThermoProgressTrackHTML(pct, bg, opts = {}) {
 export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProgress) {
   const isNotes = activeTab === 'notes';
   const isPractice = activeTab === 'practice';
-  const isForcedNote = isNotes && Boolean((noteProgress && noteProgress.isForced) || cardsHubState.forcedNoteId);
+  const isForcedNote = isNotes && Boolean(noteProgress?.isForced || cardsHubState.forcedNoteId);
   const daily = getSrsDailyProgressData();
   const m = computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, noteProgress, daily);
   const progressFillWidth = Math.max(8, Math.min(100, m.currentHeatPct));
@@ -320,7 +318,7 @@ export function getSrsDueSprintWindow(total, currentIdx) {
       : cur % SPRINT_SIZE;
 
   let startIdx =
-    cardsHubState && typeof cardsHubState.sprintStartPos === 'number' && !isNaN(cardsHubState.sprintStartPos)
+    cardsHubState && typeof cardsHubState.sprintStartPos === 'number' && !Number.isNaN(cardsHubState.sprintStartPos)
       ? cardsHubState.sprintStartPos
       : cur - sprintStep;
 
@@ -349,8 +347,8 @@ function getSrsContextBeadPreview(i, isPreReloadDone, getRatingOrItems) {
     const item = getRatingOrItems[i];
     if (!item) return '';
     const dObj = item.deckId ? ALL_DECKS_COMBINED[item.deckId] : null;
-    const cObj = dObj && dObj.cards ? dObj.cards[item.cardIdx] : null;
-    if (cObj && cObj.q) {
+    const cObj = dObj?.cards ? dObj.cards[item.cardIdx] : null;
+    if (cObj?.q) {
       return (
         ' · ' +
         String(cObj.q)
@@ -411,11 +409,10 @@ export function buildSrsDeckContextBarHTML(
       isSprintDone =
         isPreReloadDone ||
         Boolean(
-          (curItem && (curItem.reviewed === true || curItem.answered === true)) ||
-            (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[i])
+          (curItem && (curItem.reviewed === true || curItem.answered === true)) || cardsHubState.reviewedDueIndices?.[i]
         );
     } else {
-      isSprintDone = Boolean(cardsHubState.reviewedCardIndices && cardsHubState.reviewedCardIndices[i]);
+      isSprintDone = Boolean(cardsHubState.reviewedCardIndices?.[i]);
     }
     const cls = `dot-jewel ${isSprintDone ? 'done bead-done rating-easy' : 'future bead-future'}${isSprintCurrent ? ' active bead-active-leading' : ''}`;
     const sprintStepDisplay = attrName === 'data-hub-goto-due' ? i - startIdx + 1 : i + 1;

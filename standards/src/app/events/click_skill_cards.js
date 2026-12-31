@@ -28,9 +28,9 @@ export function handleSkillFinishCardsClick(e) {
 
     const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
 
-    const kIds = (sk && sk.kIds) || [];
+    const kIds = sk?.kIds || [];
 
-    const fIds = (sk && sk.fIds) || [];
+    const fIds = sk?.fIds || [];
 
     const curFidx = fIds.indexOf(fid);
 
@@ -115,7 +115,7 @@ export function handleSkillRateCardClick(e) {
 
     let rating = parseInt(rawRate, 10);
 
-    if (isNaN(rating)) {
+    if (Number.isNaN(rating)) {
       if (rawRate === 'hard') rating = 2;
       else if (rawRate === 'good') rating = 3;
       else if (rawRate === 'easy') rating = 4;
@@ -198,7 +198,7 @@ export function handleSkillRateCardClick(e) {
 
     const nextQPos = pySkillViewState.sessionPos;
 
-    const fidCards = (fid && ALL_DECKS_COMBINED[fid] && ALL_DECKS_COMBINED[fid].cards) || [];
+    const fidCards = (fid && ALL_DECKS_COMBINED[fid]?.cards) || [];
 
     const nextCIdx =
       curQueue[nextQPos] !== undefined ? curQueue[nextQPos] : Math.min(nextQPos, Math.max(0, fidCards.length - 1));
@@ -276,7 +276,7 @@ export function handleSkillNextDeckClick(e) {
         render();
         return true;
       } else {
-        const kIds = (sk && sk.kIds) || [];
+        const kIds = sk?.kIds || [];
         const curKidx = kIds.indexOf(ownerKid);
         if (curKidx >= 0 && curKidx + 1 < kIds.length) {
           const nextKid = kIds[curKidx + 1];
@@ -302,7 +302,7 @@ export function handleSkillNextDeckClick(e) {
   if (e.target.closest('[data-boss-hint]')) {
     const ed = document.getElementById('boss-code-editor');
 
-    if (ed && ed.value) bossViewState.codeDraft = ed.value;
+    if (ed?.value) bossViewState.codeDraft = ed.value;
 
     bossViewState.hintLevel = Math.min(4, bossViewState.hintLevel + 1);
 

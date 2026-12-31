@@ -8,7 +8,7 @@ import { savePracticeHubPosState } from './lesson_engine.js';
 /** @param {number} tid */
 export function selectPracticeTask(tid) {
   const ed = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('prac-code-editor'));
-  if (ed && ed.value && practiceHubState.taskId) {
+  if (ed?.value && practiceHubState.taskId) {
     saveIdeDraft(practiceHubState.taskId, ed.value);
   }
   const t = IDE_TASKS_BY_ID[tid] || IDE_TASKS[0];
@@ -24,7 +24,7 @@ export function selectPracticeTask(tid) {
 
 export function syncActiveEditorDrafts() {
   const labEd = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('skill-lab-scratchpad'));
-  if (labEd && typeof labEd.value === 'string' && pySkillViewState && pySkillViewState.sid) {
+  if (labEd && typeof labEd.value === 'string' && pySkillViewState?.sid) {
     if (!pySkillViewState.labDrafts) pySkillViewState.labDrafts = {};
     const activeK = pySkillViewState.kId || 'unknown';
     const stepIdx = pySkillViewState.stepIdx || 0;
@@ -48,7 +48,7 @@ export function syncActiveEditorDrafts() {
     if (boss) saveIdeDraft(boss.id, bossEd.value);
   }
   const hrTaskEd = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('hr-task-editor'));
-  if (hrTaskEd && typeof hrTaskEd.value === 'string' && mockInterviewState && mockInterviewState.hrTaskId) {
+  if (hrTaskEd && typeof hrTaskEd.value === 'string' && mockInterviewState?.hrTaskId) {
     mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
     mockInterviewState.hrTaskDrafts[mockInterviewState.hrTaskId] = hrTaskEd.value;
   }
@@ -70,7 +70,7 @@ export function syncActiveEditorDrafts() {
   const tiEd = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ti-ide-editor'));
   if (tiEd && typeof tiEd.value === 'string') {
     const tiTid = parseInt(tiEd.getAttribute('data-ti-ide-task') || '', 10);
-    if (!isNaN(tiTid)) {
+    if (!Number.isNaN(tiTid)) {
       saveIdeDraft(tiTid, tiEd.value);
     }
   }

@@ -8,6 +8,7 @@ import {
   hydrateAndMergeAllProgressSources,
 } from './core/persistence.js';
 import { installGlobalErrorHandlers } from './core/safe_runtime.js';
+import { hydrateStoreFromStorage } from './core/store.js';
 import { bindSaveStateLifecycleFlush, bindWindowProgressSyncTriggers } from './core/sync.js';
 import { applyInitialThemeAndHotkeys, bindDesktopProgressResetButton } from './core/theme.js';
 import { initStaticUnitEchelonMeta, registerHrMasteryTrack } from './domain/echelons.js';
@@ -38,6 +39,7 @@ import { mountAmbientChromeAndSidebarShell } from './ui/navigation_chrome.js';
 
 globalThis.__ACADEMY_APP_BOOTED__ = true;
 installGlobalErrorHandlers();
+hydrateStoreFromStorage();
 hydrateAndMergeAllProgressSources();
 migrateReadNotesToNoteSrs();
 initTechInterviewState();

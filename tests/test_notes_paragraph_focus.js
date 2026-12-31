@@ -89,7 +89,10 @@ function bootAcademySandbox(){
     innerHeight: 800,
     scrollTo(){},
     matchMedia: () => ({ matches: false, addEventListener(){} }),
-    addEventListener(ev, fn){ (listeners[ev] = listeners[ev] || []).push(fn); },
+    addEventListener(ev, fn) {
+      if (!listeners[ev]) listeners[ev] = [];
+      listeners[ev].push(fn);
+    },
     removeEventListener(){},
     fetch: () => Promise.resolve({ ok: false, status: 404, json: async () => ({}), text: async () => '' }),
     document: {
@@ -102,7 +105,10 @@ function bootAcademySandbox(){
       getElementById(id){ if(!elements[id]) elements[id] = makeEl(id); return elements[id]; },
       querySelector(){ return null; },
       querySelectorAll(){ return []; },
-      addEventListener(ev, fn){ (listeners['doc:' + ev] = listeners['doc:' + ev] || []).push(fn); },
+      addEventListener(ev, fn) {
+        if (!listeners['doc:' + ev]) listeners['doc:' + ev] = [];
+        listeners['doc:' + ev].push(fn);
+      },
       removeEventListener(){}
     }
   };
@@ -287,7 +293,7 @@ assert.strictEqual(pickCardFn(notesJson['К-189'].steps, cardsJson['Ф-206'].car
 let zeroScoreCards = 0;
 let verifiedCards = 0;
 for(const fid of Object.keys(cardsJson)){
-  const deckCards = (cardsJson[fid] && cardsJson[fid].cards) || [];
+  const deckCards = (cardsJson[fid]?.cards) || [];
   for(let ci = 0; ci < deckCards.length; ci++){
     const card = deckCards[ci];
     assert(card.noteId && notesJson[card.noteId], `Карточка ${fid}:${ci} обязана иметь явный валидный noteId`);

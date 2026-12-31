@@ -90,7 +90,7 @@ describe('Волна 1: регрессионные unit-тесты P0-02..P0-06'
     assert.ok(info);
     assert.ok(info.reviewedAt >= state.srsQueueResetAt);
     assert.ok(info.lastSignalAt >= state.srsQueueResetAt);
-    assert.equal(Object.prototype.hasOwnProperty.call(state.noteSrs, kid), false);
+    assert.equal(Object.hasOwn(state.noteSrs, kid), false);
     assert.equal(isNoteAllowedInSrsQueue(kid), false);
 
     const migrated = migrateReadNotesToNoteSrs({ save: false });

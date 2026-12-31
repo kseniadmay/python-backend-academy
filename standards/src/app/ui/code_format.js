@@ -140,15 +140,15 @@ export function formatRichInlineText(rawStr) {
   const richCodeVault = [];
   s = s.replace(
     /<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<span\s+class="math-formula"[^>]*>[\s\S]*?<\/span>/gi,
-    (m) => {
+    (match) => {
       const tok = '\uE000RICHCODE' + richCodeVault.length + '\uE001';
-      if (/^<span\s+class="math-formula"/i.test(m)) {
-        m = m.replace(
-          /<span\s+class="math-formula"[^>]*>([^<]*)<\/span>/gi,
-          (_, inner) => '<span class="math-formula">' + normalizeMathFormulaInner(inner) + '</span>'
-        );
-      }
-      richCodeVault.push(m);
+      const normalized = /^<span\s+class="math-formula"/i.test(match)
+        ? match.replace(
+            /<span\s+class="math-formula"[^>]*>([^<]*)<\/span>/gi,
+            (_, inner) => '<span class="math-formula">' + normalizeMathFormulaInner(inner) + '</span>'
+          )
+        : match;
+      richCodeVault.push(normalized);
       return tok;
     }
   );

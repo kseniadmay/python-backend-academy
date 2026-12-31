@@ -1,7 +1,7 @@
 import { LESSON_ORDER, LESSONS, NODES_BY_ID } from '../../data/chunks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { escapeHtmlStr, html, trustedNoteHtml } from '../core/html.js';
-import { lessonMicroState, lessonState, set_lessonMicroState, state } from '../core/store.js';
+import { lessonMicroState, sessionViewState, state } from '../core/store.js';
 import { getEchelonProgress } from '../domain/echelons.js';
 import { ensureLessonState, lessonStageSequence } from '../domain/lesson_engine.js';
 import { getSkillMP, resolveSkillOrUnit } from '../domain/tracks.js';
@@ -13,8 +13,8 @@ import { buildCodeEditorWithGutterHTML } from '../ui/zen_ide.js';
 import { viewPythonSkill } from './python_skill.js';
 
 export function lessonBackLink() {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   return `<a href="#/topic/${l.nodeId}" class="back-link">${ICONS.chevronLeft} К теме «${NODES_BY_ID[l.nodeId].title}»</a>`;
 }
 
@@ -22,7 +22,7 @@ export function lessonBackLink() {
 export function viewLesson(id) {
   if (LESSONS[id]) {
     ensureLessonState(id);
-    const stage = lessonState ? lessonState.stage : 'theory';
+    const stage = sessionViewState.lesson ? sessionViewState.lesson.stage : 'theory';
     if (stage === 'theory') return trustedNoteHtml(lessonTheoryHTML());
     if (stage === 'check') return trustedNoteHtml(lessonCheckHTML());
     if (stage === 'practice') return trustedNoteHtml(lessonStageHTML('practice'));
@@ -41,15 +41,15 @@ export function viewLesson(id) {
 
 /** @param {string} stage */
 function buildBaseLessonStageHTML(stage) {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   const block = l[stage];
   const isCommand = block.kind === 'command';
-  const code = lessonState[stage + 'Code'];
-  const hintLevel = Number(lessonState[stage + 'HintLevel']) || 0;
-  const status = lessonState[stage + 'Status'];
-  const output = lessonState[stage + 'Output'];
-  const message = lessonState[stage + 'Message'];
+  const code = sessionViewState.lesson[stage + 'Code'];
+  const hintLevel = Number(sessionViewState.lesson[stage + 'HintLevel']) || 0;
+  const status = sessionViewState.lesson[stage + 'Status'];
+  const output = sessionViewState.lesson[stage + 'Output'];
+  const message = sessionViewState.lesson[stage + 'Message'];
   /** @type {Record<string, string>} */
   const labels = {
     practice: 'практика',
@@ -107,10 +107,10 @@ function buildBaseLessonStageHTML(stage) {
 }
 
 function buildBaseLessonDoneHTML() {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   const order = LESSON_ORDER[l.nodeId] || [];
-  const idx = order.indexOf(lessonState.lessonId);
+  const idx = order.indexOf(sessionViewState.lesson.lessonId);
   const nextId = idx >= 0 && idx + 1 < order.length ? order[idx + 1] : null;
   return `
     <div class="container">
@@ -127,12 +127,12 @@ function buildBaseLessonDoneHTML() {
 // Микро-шаговая подача теории урока с пошаговой лентой и встроенным рантаймом Python
 
 export function lessonTheoryHTML() {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
-  if (lessonMicroState.lessonId !== lessonState.lessonId) {
-    const saved = (state.lessonDrafts && state.lessonDrafts[lessonState.lessonId]) || {};
-    set_lessonMicroState({
-      lessonId: lessonState.lessonId,
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
+  if (lessonMicroState.lessonId !== sessionViewState.lesson.lessonId) {
+    const saved = state.lessonDrafts?.[sessionViewState.lesson.lessonId] || {};
+    Object.assign(lessonMicroState, {
+      lessonId: sessionViewState.lesson.lessonId,
       stepIdx: typeof saved.stepIdx === 'number' ? saved.stepIdx : 0,
       chunkIdx: typeof saved.chunkIdx === 'number' ? saved.chunkIdx : 0,
       fullMode: !!saved.fullMode,
@@ -178,7 +178,7 @@ export function lessonTheoryHTML() {
   const isLastStepAndChunk = sIdx + 1 >= steps.length && !hasMoreChunks;
   const e1 = getEchelonProgress(1);
   const remE1 = e1.skills.filter((/** @type {any} */ s) => getSkillMP(s.id) < 100).length;
-  const streakVal = state && state.streak ? state.streak : 1;
+  const streakVal = state?.streak ? state.streak : 1;
   const activeCount = Math.min(6, Math.max(1, streakVal % 6 || 6));
   const finishSprintBanner = isLastStepAndChunk
     ? `
@@ -307,16 +307,16 @@ export function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
 }
 
 export function lessonCheckHTML() {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   const checks = l.checks || [];
-  const idx = lessonState.checkIdx || 0;
+  const idx = sessionViewState.lesson.checkIdx || 0;
   const c = checks[idx] || { q: '', options: [], correct: 0, explain: '' };
   const sel =
-    lessonState.checkAnswers && typeof lessonState.checkAnswers[idx] === 'number'
-      ? lessonState.checkAnswers[idx]
+    sessionViewState.lesson.checkAnswers && typeof sessionViewState.lesson.checkAnswers[idx] === 'number'
+      ? sessionViewState.lesson.checkAnswers[idx]
       : undefined;
-  const revealed = !!lessonState.checkRevealed;
+  const revealed = !!sessionViewState.lesson.checkRevealed;
   const isCorrect = sel === c.correct;
   const pct = Math.min(95, Math.max(45, Math.round(45 + ((idx + 1) / Math.max(1, checks.length)) * 20)));
   const topbar = buildLessonStageTopbarHTML(l, `Мини-проверка ${idx + 1}/${checks.length}`, pct, '🔥 +10°C');
@@ -407,8 +407,8 @@ export function lessonCheckHTML() {
 
 /** @param {string} stage */
 export function lessonStageHTML(stage) {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   const seq = lessonStageSequence(l);
   const seqIdx = Math.max(0, seq.indexOf(stage));
   const pct = Math.min(98, Math.round(70 + ((seqIdx + 1) / Math.max(1, seq.length)) * 25));
@@ -438,10 +438,10 @@ export function lessonStageHTML(stage) {
 }
 
 export function lessonDoneHTML() {
-  if (!lessonState) return '';
-  const l = LESSONS[lessonState.lessonId];
+  if (!sessionViewState.lesson) return '';
+  const l = LESSONS[sessionViewState.lesson.lessonId];
   const topbar = buildLessonStageTopbarHTML(l, 'Завершено', 100, '✨ Готово');
-  const streakVal = state && state.streak ? state.streak : 1;
+  const streakVal = state?.streak ? state.streak : 1;
   const activeCount = Math.min(6, Math.max(1, streakVal % 6 || 6));
   const finishCard = `
     <div class="sprint-finish-card u-mt-16">

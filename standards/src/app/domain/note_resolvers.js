@@ -26,7 +26,7 @@ export function _resolveCardObjectByKey(cardKey) {
   const dId = rawKey.slice(0, cIdx);
   const idx = parseInt(rawKey.slice(cIdx + 1), 10);
   const deck = ALL_DECKS_COMBINED[dId];
-  return deck && Array.isArray(deck.cards) && !isNaN(idx) ? deck.cards[idx] || null : null;
+  return deck && Array.isArray(deck.cards) && !Number.isNaN(idx) ? deck.cards[idx] || null : null;
 }
 
 // Единый детерминированный резолвер параграфа по явному SSOT (noteId + noteStepIndex), без рантайм-эвристики
@@ -107,7 +107,7 @@ function getCardsByNoteIdMap() {
       if (!deck || !Array.isArray(deck.cards)) continue;
       for (let c = 0; c < deck.cards.length; c++) {
         const card = deck.cards[c];
-        if (!card || !card.noteId) continue;
+        if (!card?.noteId) continue;
         let list = next.get(card.noteId);
         if (!list) {
           list = [];
@@ -182,9 +182,8 @@ export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
 /** @param {number | string | null | undefined} taskId @param {string | null | undefined} noteId @param {number} [stepIdx] */
 export function _recordOpenedNoteRef(taskId, noteId, stepIdx) {
   if (!taskId || !noteId) return;
-  const store = /** @type {Record<string, Set<string>>} */ (
-    runtimeCache.ideOpenedNoteRefs || (runtimeCache.ideOpenedNoteRefs = {})
-  );
+  if (!runtimeCache.ideOpenedNoteRefs) runtimeCache.ideOpenedNoteRefs = {};
+  const store = /** @type {Record<string, Set<string>>} */ (runtimeCache.ideOpenedNoteRefs);
   const key = String(taskId);
   if (!store[key]) store[key] = new Set();
   store[key].add(String(noteId) + ':' + (Number.isInteger(stepIdx) ? stepIdx : 0));
@@ -196,7 +195,7 @@ export function _boostPeekedNoteRefsForTask(taskId, clearAfter) {
   if (!store || !taskId) return 0;
   const key = String(taskId);
   const set = store[key];
-  if (!set || !set.size) return 0;
+  if (!set?.size) return 0;
   let total = 0;
   set.forEach((/** @type {string} */ entry) => {
     const idx = entry.lastIndexOf(':');
@@ -292,16 +291,16 @@ export function findLinkedSkillAndDeckForNote(noteId) {
 
 /** @param {Record<string, any> | null | undefined} task @param {string} [fallbackKid] */
 export function getTaskCanonicalNoteId(task, fallbackKid) {
-  if (task && task.noteId && ALL_NOTES_COMBINED[task.noteId]) {
+  if (task?.noteId && ALL_NOTES_COMBINED[task.noteId]) {
     return task.noteId;
   }
   if (fallbackKid && ALL_NOTES_COMBINED[fallbackKid]) {
     return fallbackKid;
   }
   const skillsMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
-  if (task && task.skillId && skillsMap[task.skillId]) {
+  if (task?.skillId && skillsMap[task.skillId]) {
     const sk = skillsMap[task.skillId];
-    const firstK = (sk.notes && sk.notes[0]) || (sk.kIds && sk.kIds[0]);
+    const firstK = sk.notes?.[0] || sk.kIds?.[0];
     if (firstK) return firstK;
   }
   return '';

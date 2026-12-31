@@ -2,7 +2,7 @@ import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { set_dashStage, state } from '../core/store.js';
+import { shellUiState, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
@@ -27,7 +27,7 @@ export function handleBugReportSaveClick(e) {
     const inp = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (
       document.getElementById('bug-report-input')
     );
-    const txt = inp && inp.value ? inp.value.trim() : '';
+    const txt = inp?.value ? inp.value.trim() : '';
 
     if (txt) {
       ensureExtendedState();
@@ -118,7 +118,7 @@ export function handleBugReportsExportClick(e) {
 
   const dsBtn = e.target.closest('[data-dash-stage]');
   if (dsBtn) {
-    set_dashStage(parseInt(dsBtn.getAttribute('data-dash-stage'), 10) || 1);
+    shellUiState.dashStage = parseInt(dsBtn.getAttribute('data-dash-stage'), 10) || 1;
     try {
       playSound('tick');
     } catch (err) {

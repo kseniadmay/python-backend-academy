@@ -13,7 +13,7 @@ import { saveState } from '../core/persistence.js';
 import { ensureIdeTasksLoaded, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState, sanitizeCardKey } from '../core/state_sanitize.js';
-import { mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { renderTiTopInstant } from '../core/sync.js';
 import { addDaysToDateKey, dateIsoKey } from '../core/time_and_streak.js';
 import {
@@ -107,7 +107,7 @@ export function syncTechTheorySrsFromTaskEvent(tiState, taskId, outcome, fallbac
 
 /** @param {any} tiState */
 export function collectTechTurboSrsDue(tiState) {
-  const srsMap = tiState && tiState.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
+  const srsMap = tiState?.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
   const now = Date.now();
   /** @type {any[]} */
   const due = [];
@@ -144,7 +144,7 @@ export function collectTechTurboSrsDue(tiState) {
         return;
       }
       const entry = srsMap[key];
-      if (!entry || !entry.nextDue) return;
+      if (!entry?.nextDue) return;
       if (kind === 'theory' && !hasTechTheoryErrorTrigger(entry)) return;
       totalScheduled += 1;
       const payload = {
@@ -176,7 +176,7 @@ export function collectTechTurboSrsDue(tiState) {
 
 /** @param {any} tiState */
 export function advanceTechSrsStream(tiState) {
-  const ti = tiState || techInterviewState || loadTechInterviewState();
+  const ti = tiState || sessionViewState.techInterview || loadTechInterviewState();
   const info = collectTechTurboSrsDue(ti);
   if (!info.due.length) {
     ti._fromSrsQueue = false;
@@ -216,7 +216,7 @@ export function advanceTechSrsStream(tiState) {
   if (
     nextItem.kind === 'task' &&
     nextItem.taskId !== null &&
-    (!runtimeCache.ideTasksReady || !IDE_TASKS_BY_ID || !IDE_TASKS_BY_ID[nextItem.taskId])
+    (!runtimeCache.ideTasksReady || !IDE_TASKS_BY_ID?.[nextItem.taskId])
   ) {
     ensureIdeTasksLoaded().then(openNext).catch(openNext);
   } else {
@@ -304,7 +304,7 @@ export function mergeTechInterviewStates(baseRaw, incomingRaw) {
   merged.knownCards = Object.assign({}, a.knownCards || {}, b.knownCards || {});
   Object.keys(a.knownCards || {}).forEach((k) => {
     if (a.knownCards[k] === true && !(b.knownCards && b.knownCards[k] === true && bNewer)) {
-      if (!(b.knownCards && Object.prototype.hasOwnProperty.call(b.knownCards, k) && bNewer)) {
+      if (!(b.knownCards && Object.hasOwn(b.knownCards, k) && bNewer)) {
         merged.knownCards[k] = true;
       }
     }
@@ -316,7 +316,7 @@ export function mergeTechInterviewStates(baseRaw, incomingRaw) {
 
 /** @param {string=} nextMode */
 export function resetInterviewToPathRoot(nextMode) {
-  const tiSt = techInterviewState ? techInterviewState : loadTechInterviewState();
+  const tiSt = sessionViewState.techInterview ? sessionViewState.techInterview : loadTechInterviewState();
   if (tiSt) {
     if (nextMode === 'tech' || nextMode === 'hr') {
       tiSt.activeMode = nextMode;
@@ -332,7 +332,7 @@ export function resetInterviewToPathRoot(nextMode) {
 }
 
 export function getTechInterviewStats() {
-  const ti = techInterviewState || loadTechInterviewState();
+  const ti = sessionViewState.techInterview || loadTechInterviewState();
   const knownMap = ti.knownCards || {};
   const readNotesMap = ti.readNotes || {};
   const completedStagesMap = ti.completedStages || {};
@@ -412,7 +412,7 @@ export function getTechInterviewStats() {
 
 /** @param {boolean=} forceReshuffle */
 export function getTechInterviewPoolCards(forceReshuffle) {
-  const ti = techInterviewState || loadTechInterviewState();
+  const ti = sessionViewState.techInterview || loadTechInterviewState();
   const filter = ti.selectedStageId || 'all';
   const knownMap = ti.knownCards || {};
   let baseCards = TECH_INTERVIEW_CARDS;
@@ -493,7 +493,7 @@ export function _getInterviewSyncIndex() {
   const addList = (arr) => {
     if (!Array.isArray(arr)) return;
     arr.forEach((card) => {
-      if (!card || !card.id || !Array.isArray(card.syncCardKeys)) return;
+      if (!card?.id || !Array.isArray(card.syncCardKeys)) return;
       card.syncCardKeys.forEach((/** @type {string} */ rawKey) => {
         const k = _normalizeSyncCardKey(rawKey);
         if (!k) return;
@@ -546,19 +546,19 @@ export function propagateInterviewKnownToPath(card) {
 export function getHrPitchTemplate(isMale) {
   const p = runtimeCache.privateProfileData;
   if (isMale) {
-    return p && p.pitchTemplateMale ? p.pitchTemplateMale : HR_PITCH_TEMPLATE_MALE;
+    return p?.pitchTemplateMale ? p.pitchTemplateMale : HR_PITCH_TEMPLATE_MALE;
   }
-  return p && p.pitchTemplate ? p.pitchTemplate : HR_PITCH_TEMPLATE;
+  return p?.pitchTemplate ? p.pitchTemplate : HR_PITCH_TEMPLATE;
 }
 
 export function getHrOfferSalary() {
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   return mockInterviewState.hrOfferSalary || ui.defaultOfferSalary || 85000;
 }
 
 /** @param {number=} salary */
 export function getHrOfferSalaryPhrase(salary) {
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   const s = (salary !== undefined ? salary : getHrOfferSalary()).toLocaleString('ru-RU');
   if (ui.offerSalaryPhrasePrefix) {
     return `${ui.offerSalaryPhrasePrefix} ${s} ${ui.offerSalaryPhraseSuffix || ''}`.trim();

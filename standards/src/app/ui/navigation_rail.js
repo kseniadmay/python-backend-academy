@@ -21,20 +21,20 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
   const curEchNum =
     selectedEchelonOverride !== undefined
       ? selectedEchelonOverride
-      : (state && state.selectedEchelon) || getDefaultActiveEchelonId();
+      : state?.selectedEchelon || getDefaultActiveEchelonId();
   const curEchId = curEchNum === 'all' ? 'all' : resolveEchelonId(curEchNum);
   const { units: echUnits, chapters: echChapters } = getEchelonUnitsAndChapters(curEchId, ALL_UNITS_COMBINED);
   const curTierNum = curEchId === 'all' ? getDefaultActiveEchelonId() : curEchId;
   if (!echUnits || echUnits.length === 0) {
     return { empty: true, curTierNum };
   }
-  const curChap = (echChapters && echChapters.find((c) => (c.chapterNum || c.num) === activeChapterNum)) ||
-    (echChapters && echChapters[0]) || { num: 1, chapterNum: 1, title: 'Python Core', units: echUnits };
-  const chapUnits = (curChap && curChap.units) || echUnits || [];
+  const curChap = echChapters?.find((c) => (c.chapterNum || c.num) === activeChapterNum) ||
+    echChapters?.[0] || { num: 1, chapterNum: 1, title: 'Python Core', units: echUnits };
+  const chapUnits = curChap?.units || echUnits || [];
 
   /** @type {import('../types.d.ts').UnitObj | null} */
   let activeUnit = null;
-  if (state && state.railFocusedUnitId) {
+  if (state?.railFocusedUnitId) {
     activeUnit =
       chapUnits.find((u) => u.id === state.railFocusedUnitId) ||
       echUnits.find((u) => u.id === state.railFocusedUnitId) ||
@@ -46,21 +46,19 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
 
   const isCompleted = activeUnit ? isUnitCompleted(activeUnit) : false;
   const rawUnitTitle = activeUnit ? cleanUnitTitle(activeUnit.id, activeUnit.title) : 'Базовый синтаксис';
-  const actSk =
-    activeUnit && activeUnit.skills && activeUnit.skills.length
-      ? activeUnit.skills.find((sk) => getSkillMP(sk.id) < 80) || activeUnit.skills[0]
-      : null;
+  const actSk = activeUnit?.skills?.length
+    ? activeUnit.skills.find((sk) => getSkillMP(sk.id) < 80) || activeUnit.skills[0]
+    : null;
   const activeFocusHeadline = (actSk ? actSk.title : rawUnitTitle).replace(/\s*\([^)]*\)\s*$/, '').trim();
-  const activeInsight =
-    actSk && actSk.practiceDesc
-      ? actSk.practiceDesc
-      : activeUnit && activeUnit.desc
-        ? activeUnit.desc
-        : 'Интерактивная практика и ключевые вопросы скрининга';
+  const activeInsight = actSk?.practiceDesc
+    ? actSk.practiceDesc
+    : activeUnit?.desc
+      ? activeUnit.desc
+      : 'Интерактивная практика и ключевые вопросы скрининга';
 
   /** @type {string[]} */
   const conceptTags = [];
-  if (actSk && actSk.title) {
+  if (actSk?.title) {
     const parenMatch = actSk.title.match(/\(([^)]+)\)/);
     if (parenMatch) {
       parenMatch[1].split(',').forEach((item) => {
@@ -225,14 +223,11 @@ export function renderSprintRightRail(_totalCompletedUnits, streakText, activeCh
         </div>
       </aside>`;
   }
-  if (state && state.zenRailCollapsed) return renderRightRailZenBar(ctx);
+  if (state?.zenRailCollapsed) return renderRightRailZenBar(ctx);
 
-  const userStreak = (state && state.streak) || 1;
-  const userXp = (state && state.dailyXp) || (state && state.xp) || 35;
-  const cleanChapTitle = ((ctx.curChap && ctx.curChap.title) || 'Python Core').replace(
-    /^(?:Глава|Гл\.)\s*\d+\s*[:·-]?\s*/i,
-    ''
-  );
+  const userStreak = state?.streak || 1;
+  const userXp = state?.dailyXp || state?.xp || 35;
+  const cleanChapTitle = (ctx.curChap?.title || 'Python Core').replace(/^(?:Глава|Гл\.)\s*\d+\s*[:·-]?\s*/i, '');
   const isLight = isLightThemeActive();
 
   return `
@@ -306,7 +301,7 @@ export function buildSevenDayHeatmapHTML() {
 
     const k = dateIsoKey(d);
 
-    const xp = (state.dailyXpByDate && state.dailyXpByDate[k]) || 0;
+    const xp = state.dailyXpByDate?.[k] || 0;
 
     const isToday = i === currentDayOfWeekIdx;
 

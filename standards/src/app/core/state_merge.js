@@ -222,8 +222,8 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
         : b.lastRoute || '/';
   merged.starDrafts = { ...(a.starDrafts || {}), ...(b.starDrafts || {}) };
   merged.theme = bNewer ? b.theme || a.theme : a.theme || b.theme;
-  if (Object.prototype.hasOwnProperty.call(merged, 'funnelPreset')) delete merged.funnelPreset;
-  if (Object.prototype.hasOwnProperty.call(merged, 'stackBranch')) delete merged.stackBranch;
+  if (Object.hasOwn(merged, 'funnelPreset')) Reflect.deleteProperty(merged, 'funnelPreset');
+  if (Object.hasOwn(merged, 'stackBranch')) Reflect.deleteProperty(merged, 'stackBranch');
   merged.selectedEchelon = bNewer ? b.selectedEchelon || a.selectedEchelon : a.selectedEchelon || b.selectedEchelon;
   merged.unitSortMode = bNewer ? b.unitSortMode || a.unitSortMode : a.unitSortMode || b.unitSortMode;
   merged.pathViewMode = bNewer ? b.pathViewMode || a.pathViewMode : a.pathViewMode || b.pathViewMode;

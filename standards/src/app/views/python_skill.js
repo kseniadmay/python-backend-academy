@@ -153,7 +153,7 @@ function buildPySkillHeaderAndEyebrowHTML(
     .replace(/^[\d.]+\s*[:·•-]?\s*/, '')
     .trim();
   const mSkillParen = rawSkillTitle.match(/^(.*?)\s*\((.*?)\)$/);
-  const cleanSkillTitleVal = mSkillParen && mSkillParen[1].trim() ? mSkillParen[1].trim() : rawSkillTitle;
+  const cleanSkillTitleVal = mSkillParen?.[1].trim() ? mSkillParen[1].trim() : rawSkillTitle;
   const breadcrumbParentTitle =
     pySkillViewState.tab === 'exam' ? cleanUnitTitleVal : cleanSkillTitleVal || cleanUnitTitleVal;
   const cleanItemBreadcrumb = (activeItemTitle.split(/\s*[·•–—]\s*|:\s+/)[0] || activeItemTitle).trim();
@@ -229,8 +229,7 @@ function renderPySkillTheoryTab(
     items: steps,
     currentIdx: stepIdx,
     jumpAttr: 'data-py-jump-step',
-    isDoneAt: (/** @type {number} */ i) =>
-      Boolean(isRead || (state.completedNoteSteps && state.completedNoteSteps[`${activeK}:${i}`])),
+    isDoneAt: (/** @type {number} */ i) => Boolean(isRead || state.completedNoteSteps?.[`${activeK}:${i}`]),
   });
 
   const primaryActionHTML = `
@@ -241,7 +240,7 @@ function renderPySkillTheoryTab(
       </button>
     </div>`;
 
-  const cleanNoteTitle = (noteObj && noteObj.title ? noteObj.title : activeK).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+  const cleanNoteTitle = (noteObj?.title ? noteObj.title : activeK).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
 
   const bodyHTML = `
     <main class="srs-card-stage srs-stage-seamless u-stage-shell">
@@ -270,8 +269,8 @@ function syncPySkillCardSession(sk, activeF, cards) {
   ) {
     return;
   }
-  const saved = (state.readingPositions && state.readingPositions[sk.id]) || {};
-  const savedDeckInfo = (saved.deckPositions && saved.deckPositions[activeF]) || {};
+  const saved = state.readingPositions?.[sk.id] || {};
+  const savedDeckInfo = saved.deckPositions?.[activeF] || {};
   const savedCardPos =
     typeof savedDeckInfo.sessionPos === 'number'
       ? savedDeckInfo.sessionPos
@@ -314,7 +313,7 @@ function syncPySkillCardSession(sk, activeF, cards) {
 
 /** @param {any} sk @param {string} activeF @param {any[]} cards @param {any[]} beadsPlan @param {any[]} tIds */
 function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
-  const ownerKid = findOwnerNoteForDeck(activeF, sk) || pySkillViewState.kId || (sk.kIds && sk.kIds[0]) || null;
+  const ownerKid = findOwnerNoteForDeck(activeF, sk) || pySkillViewState.kId || sk.kIds?.[0] || null;
   const curClusterCards = beadsPlan.find((c) => c.kId === ownerKid);
   const noteDecks = curClusterCards ? curClusterCards.deckIds : getMatchingDecksForNote(ownerKid, sk);
   const curDeckInNoteIdx = noteDecks.indexOf(activeF);
@@ -431,7 +430,7 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
 
 /** @param {any} sk @param {any} activeTid @param {any[]} tIds @param {any[]} beadsPlan @param {Record<string, any>} solvedMap */
 function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
-  const ownerKid = findOwnerNoteForTask(activeTid, sk) || pySkillViewState.kId || (sk.kIds && sk.kIds[0]) || null;
+  const ownerKid = findOwnerNoteForTask(activeTid, sk) || pySkillViewState.kId || sk.kIds?.[0] || null;
   const curClusterCode = beadsPlan.find((c) => c.kId === ownerKid);
   const noteTasks = curClusterCode ? curClusterCode.taskIds : getMatchingTasksForNote(ownerKid, sk);
   const curTaskIdxInNote = noteTasks.findIndex((/** @type {any} */ t) => String(t) === String(activeTid));
@@ -521,7 +520,7 @@ function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
     if (examUnitSum.remainingTasks > 0) examRemParts.push(`задач: ${examUnitSum.remainingTasks}`);
   }
   const examDescText = isExamPassed
-    ? examUnitSum && examUnitSum.fullyCompleted
+    ? examUnitSum?.fullyCompleted
       ? 'Рубежный зачёт и все материалы темы пройдены — освоение 100%.'
       : `Рубежный зачёт сдан (+20%, прогресс темы ${examUnitSum ? examUnitSum.unitPct : 20}%). Для 100% осталось пройти: ${examRemParts.join(', ')}.`
     : 'Проверьте понимание материала на концептуальных вопросах (порог 75%). Зачёт добавляет +20% — 100% открывается после прохождения всех конспектов, карточек, задач и зачёта.';
@@ -544,7 +543,7 @@ export function viewPythonSkill(sid) {
   const effTier = getEffectiveSkillTier(sk.id);
   const solvedMap = getIdeSolvedMap();
   const celebrationBanner = buildSprintFinishCelebrationHTML(pySkillViewState.sprintCelebration);
-  const activeK = pySkillViewState.kId || (sk.kIds && sk.kIds[0]);
+  const activeK = pySkillViewState.kId || sk.kIds?.[0];
   const noteObj = ALL_NOTES_COMBINED[activeK] || {
     id: activeK,
     title: activeK,
@@ -565,7 +564,7 @@ export function viewPythonSkill(sid) {
   const curUnit = ALL_UNITS_COMBINED.find((u) => u.id === sk.unitId) || { skills: [sk], title: sk.title || '' };
   const cleanUnitTitleVal = cleanUnitTitle(curUnit.id, curUnit.title || sk.title || '');
   const fIds = getCleanSkillFids(sk);
-  const activeF = pySkillViewState.fId && fIds.includes(pySkillViewState.fId) ? pySkillViewState.fId : fIds && fIds[0];
+  const activeF = pySkillViewState.fId && fIds.includes(pySkillViewState.fId) ? pySkillViewState.fId : fIds?.[0];
   const tIds = getCleanSkillTids(sk);
   if (pySkillViewState.tab === 'code' && tIds.length === 0) pySkillViewState.tab = 'theory';
   const activeTid = tIds.length
@@ -587,14 +586,12 @@ export function viewPythonSkill(sid) {
 
   let activeItemTitle = '';
   if (pySkillViewState.tab === 'theory') {
-    activeItemTitle = ((noteObj && noteObj.title) || activeK || '').replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+    activeItemTitle = (noteObj?.title || activeK || '').replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   } else if (pySkillViewState.tab === 'cards') {
-    activeItemTitle = ((ALL_DECKS_COMBINED[activeF] || {}).title || activeF || '')
-      .replace(/^Ф-\d+\s*[:·•-]\s*/i, '')
-      .trim();
+    activeItemTitle = (ALL_DECKS_COMBINED[activeF]?.title || activeF || '').replace(/^Ф-\d+\s*[:·•-]\s*/i, '').trim();
   } else if (pySkillViewState.tab === 'code') {
     activeItemTitle =
-      (activeTid !== null ? (IDE_TASKS_BY_ID[Number(activeTid)] || {}).title : '') ||
+      (activeTid !== null ? IDE_TASKS_BY_ID[Number(activeTid)]?.title : '') ||
       'Задание ' + (activeTid !== null ? tIds.indexOf(activeTid) + 1 : 1);
   } else if (pySkillViewState.tab === 'exam') {
     activeItemTitle = 'Рубежный зачёт: ' + cleanUnitTitleVal;

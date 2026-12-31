@@ -14,7 +14,7 @@ export function handleHrNoteStepSwitchClick(e) {
   if (hrNoteStepBtn) {
     const sIdx = parseInt(hrNoteStepBtn.getAttribute('data-hr-note-step-idx'), 10);
     const orderedNotes = getHrNotesOrderedList();
-    if (orderedNotes && orderedNotes[sIdx]) {
+    if (orderedNotes?.[sIdx]) {
       const nextId = orderedNotes[sIdx].id;
       if (nextId !== mockInterviewState.hrNoteId) {
         state.hrNoteChunkPos =
@@ -43,9 +43,7 @@ export function handleHrNoteStepSwitchClick(e) {
 
   if (e.target.closest('[data-hr-prev-note]')) {
     const orderedNotes = getHrNotesOrderedList();
-    const curIdx = orderedNotes.findIndex(
-      (n) => n.id === (mockInterviewState.hrNoteId || (orderedNotes[0] && orderedNotes[0].id))
-    );
+    const curIdx = orderedNotes.findIndex((n) => n.id === (mockInterviewState.hrNoteId || orderedNotes[0]?.id));
     if (curIdx > 0) {
       const prevId = orderedNotes[curIdx - 1].id;
       state.hrNoteChunkPos =
@@ -83,7 +81,7 @@ export function handleHrNoteStepSwitchClick(e) {
         state.hrNoteSectionPos && typeof state.hrNoteSectionPos === 'object' ? state.hrNoteSectionPos : {};
       state.hrNoteChunkPos =
         state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object' ? state.hrNoteChunkPos : {};
-      if (!state.hrReadNotes || !state.hrReadNotes[nextId]) state.hrNoteSectionPos[nextId] = 0;
+      if (!state.hrReadNotes?.[nextId]) state.hrNoteSectionPos[nextId] = 0;
       state.hrNoteChunkPos[nextId] = 0;
       mockInterviewState.hrNoteId = nextId;
       playSound('success');
@@ -110,7 +108,7 @@ export function handleHrNoteStepSwitchClick(e) {
 
   if (e.target.closest('[data-hr-task-next-hint]')) {
     const curTask = HR_PRACTICE_TASKS.find((t) => t.id === mockInterviewState.hrTaskId) || HR_PRACTICE_TASKS[0];
-    const totalHints = curTask.hints && curTask.hints.length ? curTask.hints.length : 1;
+    const totalHints = curTask.hints?.length ? curTask.hints.length : 1;
     mockInterviewState.hrTaskHintLevel = (mockInterviewState.hrTaskHintLevel || 0) + 1;
     if (mockInterviewState.hrTaskHintLevel > totalHints) mockInterviewState.hrTaskHintLevel = totalHints;
     render();
@@ -248,12 +246,12 @@ export function handleHrInlineEventEditorClick(e) {
     const dtEl = document.getElementById('hr-inline-datetime');
     const events = ensureScheduledEventsState();
     const ev = events.find((x) => x.active && !x.completed) || events[0];
-    if (compEl && compEl.value && compEl.value.trim()) ev.company = compEl.value.trim();
-    if (titleEl && titleEl.value && titleEl.value.trim()) ev.title = titleEl.value.trim();
-    if (typeEl && typeEl.value) ev.type = typeEl.value;
-    if (dtEl && dtEl.value) {
+    if (compEl?.value?.trim()) ev.company = compEl.value.trim();
+    if (titleEl?.value?.trim()) ev.title = titleEl.value.trim();
+    if (typeEl?.value) ev.type = typeEl.value;
+    if (dtEl?.value) {
       const parsed = new Date(dtEl.value).getTime();
-      if (!isNaN(parsed)) ev.date = parsed;
+      if (!Number.isNaN(parsed)) ev.date = parsed;
     }
     saveState(state);
     mockInterviewState.showEventEditor = false;

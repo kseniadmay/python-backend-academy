@@ -6,12 +6,11 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import {
   cardsHubState,
-  diagState,
   practiceHubState,
   pySkillViewState,
-  set_isSettingsModalOpen,
+  sessionViewState,
+  shellUiState,
   state,
-  unitTestState,
 } from '../core/store.js';
 import {
   formatEffectiveDateHuman,
@@ -29,28 +28,28 @@ import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
 
 /**
- * @param {string} unitId
- * @param {string} trackKey
+ * @param {string} rawUnitId
+ * @param {string} rawTrackKey
  */
-export function renderQuizModal(unitId, trackKey) {
-  unitId = unitId || '1.1';
+export function renderQuizModal(rawUnitId, rawTrackKey) {
+  const unitId = rawUnitId || '1.1';
 
-  trackKey = trackKey || 'python';
+  const trackKey = rawTrackKey || 'python';
 
   const tr = MASTERY_TRACKS[trackKey] ? MASTERY_TRACKS[trackKey] : { routePrefix: '/python' };
 
   const targetHash = '#' + (tr.routePrefix ? tr.routePrefix.replace(/^#/, '') : 'python') + '/unittest/' + unitId;
 
-  if (unitTestState) {
-    unitTestState.unitId = unitId;
+  if (sessionViewState.unitTest) {
+    sessionViewState.unitTest.unitId = unitId;
 
-    unitTestState.trackKey = trackKey;
+    sessionViewState.unitTest.trackKey = trackKey;
 
-    unitTestState.started = false;
+    sessionViewState.unitTest.started = false;
 
-    unitTestState.idx = 0;
+    sessionViewState.unitTest.idx = 0;
 
-    unitTestState.selected = null;
+    sessionViewState.unitTest.selected = null;
   }
 
   if (location.hash === targetHash) {
@@ -73,8 +72,8 @@ export function getCurrentBugContextString() {
     extra = ` | deck=${cardsHubState.deckId || ''} card=${(cardsHubState.cardIdx || 0) + 1}`;
   } else if (route === '/practice' && practiceHubState) {
     extra = ` | task=${practiceHubState.taskId || ''}`;
-  } else if ((route === '/diagnostic' || route === '/topic/diag') && diagState) {
-    extra = ` | diagStage=${diagState.stage} qIdx=${(diagState.idx || 0) + 1}`;
+  } else if ((route === '/diagnostic' || route === '/topic/diag') && sessionViewState.diag) {
+    extra = ` | diagStage=${sessionViewState.diag.stage} qIdx=${(sessionViewState.diag.idx || 0) + 1}`;
   }
 
   return `#${route}${extra}`;
@@ -223,7 +222,7 @@ function buildSettingsUiAndSrsSectionHTML() {
       <div class="u-flex u-gap-12 u-wrap u-mt-8">
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-theme-toggle">🌓 Тема: ${document.documentElement.getAttribute('data-theme') === 'light' ? 'Пергамент (Светлая)' : 'Обсидиан (Тёмная)'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-sound-toggle">${state.soundEnabled ? '🔊 Звук: Включён' : '🔇 Звук: Выключен'}</button>
-        <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled && window.isAcademySnowEnabled() ? '❄️ Снег: Включён' : '❄️ Снег: Выключен'}</button>
+        <button type="button" class="btn btn-ghost u-flex-grow u-minw-140" id="settings-snow-toggle">${window.isAcademySnowEnabled?.() ? '❄️ Снег: Включён' : '❄️ Снег: Выключен'}</button>
         <button type="button" class="btn btn-ghost u-flex-grow u-minw-170" id="settings-hotkeys-toggle" data-toggle-hotkey-hints title="Отображать подсказки горячих клавиш на карточках">${state.showHotkeyHints ? '⌨️ Подсказки клавиш: Вкл' : '⌨️ Подсказки клавиш: Выкл'}</button>
       </div>
       <p class="meta cfg-hint-muted">Подсказки горячих клавиш (<kbd>Пробел</kbd>, <kbd>Esc</kbd>, <kbd>1</kbd>–<kbd>4</kbd>) на кнопках карточек. Сами клавиши активны всегда.</p>
@@ -305,7 +304,7 @@ function buildSettingsDataAndDangerSectionHTML() {
     { val: 10, label: '10 задач' },
   ];
   const isHttp = Boolean(globalThis.location) && (location.protocol === 'http:' || location.protocol === 'https:');
-  const isAuth = Boolean(runtimeCache.authStatus && runtimeCache.authStatus.authenticated);
+  const isAuth = Boolean(runtimeCache.authStatus?.authenticated);
   return html`
     <div class="settings-section u-mt-20">
       <div class="settings-section-title">🧪 Рубежные тесты</div>
@@ -367,7 +366,7 @@ export function openSettingsModal() {
     logRuntimeWarning('views/settings_and_search', _e);
   }
   ensureExtendedState();
-  set_isSettingsModalOpen(true);
+  shellUiState.isSettingsModalOpen = true;
 
   const existing = document.getElementById('settings-modal');
   if (existing) existing.remove();
@@ -411,14 +410,14 @@ export function openSettingsModal() {
   if (cutoffSlider) {
     cutoffSlider.addEventListener('input', (e) => {
       const h = parseInt(/** @type {HTMLInputElement | null} */ (e.target)?.value || '', 10);
-      if (!isNaN(h)) {
+      if (!Number.isNaN(h)) {
         setDayCutoffHour(h);
         updateCutoffInSettingsModal(h, false);
       }
     });
     cutoffSlider.addEventListener('change', (e) => {
       const h = parseInt(/** @type {HTMLInputElement | null} */ (e.target)?.value || '', 10);
-      if (!isNaN(h)) {
+      if (!Number.isNaN(h)) {
         showTactileToast('✓ Окончание суток: ' + String(h).padStart(2, '0') + ':00');
         playSound('click');
       }
@@ -481,7 +480,7 @@ export function updateCutoffInSettingsModal(h, updateSlider) {
 }
 
 export function closeSettingsModal() {
-  set_isSettingsModalOpen(false);
+  shellUiState.isSettingsModalOpen = false;
 
   const m = document.getElementById('settings-modal');
 

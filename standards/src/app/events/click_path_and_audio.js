@@ -277,7 +277,7 @@ export function handleTheoryAudioControlsClick(e) {
   const setLimBtn = e.target.closest('[data-set-practice-limit]');
   if (setLimBtn) {
     const val = parseInt(setLimBtn.getAttribute('data-set-practice-limit'), 10);
-    setPracticeDailyLimit(isNaN(val) ? 0 : val);
+    setPracticeDailyLimit(Number.isNaN(val) ? 0 : val);
     document.querySelectorAll('#settings-modal [data-set-practice-limit]').forEach((b) => {
       b.classList.toggle(
         'active',
@@ -297,7 +297,7 @@ export function handleTheoryAudioControlsClick(e) {
     if (sep > 0) {
       const stId = raw.slice(0, sep);
       const tIdx = parseInt(raw.slice(sep + 1), 10);
-      if (!isNaN(tIdx)) {
+      if (!Number.isNaN(tIdx)) {
         openTechCheatModal(stId, tIdx, cheatTaskId);
       }
     }
@@ -313,7 +313,8 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
     e.preventDefault();
     e.stopPropagation();
     const tid = tiTimerBtn.getAttribute('data-ti-timer-toggle');
-    const store = runtimeCache.tiTaskTimers || (runtimeCache.tiTaskTimers = {});
+    if (!runtimeCache.tiTaskTimers) runtimeCache.tiTaskTimers = {};
+    const store = runtimeCache.tiTaskTimers;
     const rec = tid ? store[String(tid)] : null;
     if (rec && !rec.solved) {
       rec.paused = !rec.paused;
@@ -330,7 +331,7 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
   const tiNudgeDismiss = e.target.closest('[data-ti-nudge-dismiss]');
   if (tiNudgeDismiss) {
     const tid = tiNudgeDismiss.getAttribute('data-ti-nudge-dismiss');
-    if (tid && runtimeCache.tiTaskTimers && runtimeCache.tiTaskTimers[String(tid)]) {
+    if (tid && runtimeCache.tiTaskTimers?.[String(tid)]) {
       runtimeCache.tiTaskTimers[String(tid)].nudgeDismissed = true;
     }
     const nudgeBox = tiNudgeDismiss.closest('.ti-ide-budget-nudge');
@@ -368,7 +369,8 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
     const nid = boostBtn.getAttribute('data-boost-note-cards');
     const tid = parseInt(boostBtn.getAttribute('data-boost-task-id') || '0', 10) || 0;
     const rawStep = boostBtn.getAttribute('data-boost-note-step');
-    const stepIdx = rawStep !== null && rawStep !== '' && !isNaN(Number(rawStep)) ? parseInt(rawStep, 10) : undefined;
+    const stepIdx =
+      rawStep !== null && rawStep !== '' && !Number.isNaN(Number(rawStep)) ? parseInt(rawStep, 10) : undefined;
     const n = boostNoteCardsIntoSrsQueue(nid, tid, stepIdx);
     boostBtn.textContent = n > 0 ? `✓ Поднято в очередь SRS (${n})` : '✓ Карточки уже в очереди SRS';
     boostBtn.disabled = true;
@@ -389,7 +391,7 @@ export function handleTaskSrsRatingClick(e) {
     const ctx = String(rateTaskBtn.getAttribute('data-rate-ctx') || '');
     const nextTid = rateTaskBtn.getAttribute('data-rate-next-tid') || '';
     const isPracRev = ctx === 'practice_review';
-    if (!isNaN(tid)) {
+    if (!Number.isNaN(tid)) {
       const entry = recordTaskSrsReview(tid, {
         outcome: outcome,
         explicitRating: true,
@@ -448,9 +450,9 @@ export function handleTaskSrsRatingClick(e) {
     const parts = raw.split(':');
     const tid = parseInt(parts[0], 10);
     const outcome = parts[1] || 'good';
-    if (!isNaN(tid)) {
+    if (!Number.isNaN(tid)) {
       const entry = recordTaskSrsReview(tid, { outcome, explicitRating: true });
-      if (practiceReviewState && practiceReviewState.active) {
+      if (practiceReviewState?.active) {
         practiceReviewState.lastSrsResult = entry;
       } else if (pySkillViewState && pySkillViewState.tab === 'code') {
         pySkillViewState.lastSrsResult = entry;

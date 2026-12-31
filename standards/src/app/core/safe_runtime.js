@@ -166,7 +166,7 @@ export function installGlobalErrorHandlers() {
 
   window.addEventListener('error', (event) => {
     const err = event && ('error' in event ? event.error : null);
-    const msg = (event && event.message) || (err && err.message) || 'Ошибка выполнения скрипта';
+    const msg = event?.message || err?.message || 'Ошибка выполнения скрипта';
     logRuntimeWarning('window.onerror', err || msg);
     showRuntimeErrorBanner(String(msg));
   });

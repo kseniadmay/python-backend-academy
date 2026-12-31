@@ -111,8 +111,7 @@ function isAllowedCodePoint(cp) {
 function validateHtmlTree(htmlStr, loc, field, stage, issues, allowUnsafeTags) {
   const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9-]*)(?:\s[^<>]*?)?\/?>/g;
   const stack = [];
-  let m;
-  while ((m = tagRe.exec(htmlStr)) !== null) {
+  for (let m = tagRe.exec(htmlStr); m !== null; m = tagRe.exec(htmlStr)) {
     const full = m[0];
     const tag = m[1].toLowerCase();
     if (!allowUnsafeTags && !ALLOWED_HTML_TAGS.has(tag)) {
@@ -277,9 +276,8 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
   }
 
   // Обрыв скобки внутри <code>
-  let m;
   const reParen = /<code\b[^>]*>([\s\S]*?)<\/code>(\)?)/gi;
-  while ((m = reParen.exec(rendNoPre)) !== null) {
+  for (let m = reParen.exec(rendNoPre); m !== null; m = reParen.exec(rendNoPre)) {
     const inner = decodeBasic(stripTagsInline(m[1]));
     if (!inner.trim()) {
       issues.push({ loc, field, rule: 'empty_inline_code', detail: 'Пустой тег <code>' });
@@ -295,7 +293,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
 
   // Лишний пробел внутри других инлайн-тегов (<strong>, <b>, <em>, <i>, .math-formula)
   const inlineWsRe = /<(strong|b|em|i)\b[^>]*>([\s\S]*?)<\/\1>|<span\b[^>]*class="[^"]*\bmath-formula\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
-  while ((m = inlineWsRe.exec(rendNoPre)) !== null) {
+  for (let m = inlineWsRe.exec(rendNoPre); m !== null; m = inlineWsRe.exec(rendNoPre)) {
     const inner = decodeBasic(stripTagsInline(m[2] !== undefined ? m[2] : m[3]));
     if (inner.trim() && (/^\s|\s$/.test(inner))) {
       issues.push({ loc, field, rule: 'ws_inside_inline_tag', detail: `Лишний пробел внутри инлайн-тега: ${JSON.stringify(inner)}` });
@@ -304,7 +302,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
 
   // Лимит ширины .fc-code-atom <= 28 символов (чтобы nowrap не ломал 390px)
   const atomRe = /<code\b[^>]*class="[^"]*\bfc-code-atom\b[^"]*"[^>]*>([\s\S]*?)<\/code>/gi;
-  while ((m = atomRe.exec(rendNoPre)) !== null) {
+  for (let m = atomRe.exec(rendNoPre); m !== null; m = atomRe.exec(rendNoPre)) {
     const inner = decodeBasic(stripTagsInline(m[1]));
     if (inner.length > 28) {
       issues.push({ loc, field, rule: 'code_atom_exceeds_28', detail: `fc-code-atom длиннее 28 симв. (${inner.length}): ${inner}` });
@@ -313,7 +311,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
 
   // Лимит ширины строк <pre> и .fc-code-capsule <= 46 символов (Mobile-First 390px)
   const preRe = /<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi;
-  while ((m = preRe.exec(rend)) !== null) {
+  for (let m = preRe.exec(rend); m !== null; m = preRe.exec(rend)) {
     const plain = decodeBasic(stripTagsInline(m[1]));
     if (!/html|xml|xss|jinja|markdown|template/i.test(raw) && /<(?:code|span|strong|div|pre)\b/i.test(plain)) {
       issues.push({ loc, field, rule: 'literal_html_tag_in_pre', detail: `Буквальный HTML-тег внутри <pre>: ${plain.slice(0, 70)}` });
@@ -326,7 +324,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
   }
 
   const capRe = /<div class="fc-code-capsule[^"]*">\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/div>/gi;
-  while ((m = capRe.exec(rend)) !== null) {
+  for (let m = capRe.exec(rend); m !== null; m = capRe.exec(rend)) {
     const plain = decodeBasic(stripTagsInline(m[1]));
     for (const ln of plain.split('\n')) {
       if (ln.length > 46) {
@@ -337,7 +335,7 @@ function validateCardField({ loc, field, raw, rend, kind, renderer }) {
 
   // Непустые пункты .fc-answer-item и запрет склейки парного сравнения
   const itemRe = /<div class="fc-answer-item">([\s\S]*?)<\/div>/gi;
-  while ((m = itemRe.exec(rend)) !== null) {
+  for (let m = itemRe.exec(rend); m !== null; m = itemRe.exec(rend)) {
     const plain = decodeBasic(stripTagsBlockAware(m[1])).trim();
     if (!plain || plain.length < 2 || /^[•\-—–.,;:!?]+$/.test(plain)) {
       issues.push({ loc, field, rule: 'empty_answer_item', detail: `Пустой или мусорный .fc-answer-item: ${m[0]}` });
@@ -605,8 +603,8 @@ function main() {
 
   // 2. Все SRS-карточки (q, a + Active Rescue)
   for (const did of htmlDeckIds) {
-    const hc = (allDecks[did] && allDecks[did].cards) || [];
-    const jc = (cardsJson[did] && cardsJson[did].cards) || [];
+    const hc = (allDecks[did]?.cards) || [];
+    const jc = (cardsJson[did]?.cards) || [];
     assert.strictEqual(hc.length, jc.length, `Колода ${did}: расхождение числа карточек между standards.html (${hc.length}) и cards.json (${jc.length})`);
 
     const seenQuestions = new Map();

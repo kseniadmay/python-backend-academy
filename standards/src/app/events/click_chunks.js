@@ -4,7 +4,7 @@ import { ICONS, NOTE_STEP_CHECKS } from '../core/constants.js';
 import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { lessonMicroState, lessonState, pySkillViewState, state } from '../core/store.js';
+import { lessonMicroState, pySkillViewState, sessionViewState, state } from '../core/store.js';
 import {
   getDefaultActiveEchelonId,
   getEchelonProgress,
@@ -34,7 +34,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode Tap-to-Cycle echelon
   const proCycleBtn = e.target.closest('[data-cycle-echelon]');
   if (proCycleBtn) {
-    const curEchId = resolveEchelonId((state && state.selectedEchelon) || getDefaultActiveEchelonId());
+    const curEchId = resolveEchelonId(state?.selectedEchelon || getDefaultActiveEchelonId());
     const availableIds = getOrderedEchelonIds().filter((id) => !getEchelonProgress(id).isInDevelopment);
     const curIdx = availableIds.indexOf(curEchId);
     const nextEchId =
@@ -86,8 +86,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
     const u = ALL_UNITS_COMBINED.find((x) => x.id === uid);
     if (u) {
       const track = getTrackForUnit(uid);
-      const activeSkill =
-        (u.skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || (u.skills && u.skills[0]);
+      const activeSkill = (u.skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       const targetSkillId = activeSkill ? activeSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
@@ -112,7 +111,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
     if (u) {
       const track = getTrackForUnit(uid);
       const uSum = getUnitCompletionSummary(u);
-      if (uSum && uSum.allMaterialsDone && !uSum.isUnitTestPassed) {
+      if (uSum?.allMaterialsDone && !uSum.isUnitTestPassed) {
         location.hash = `#${track.routePrefix}/unittest/${uid}`;
         return true;
       }
@@ -123,8 +122,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
             return !bd.fullyCompleted && !bd.allMaterialsDone;
           }
           return getSkillMP(s.id) < 80;
-        }) ||
-        (u.skills && u.skills[0]);
+        }) || u.skills?.[0];
       const targetSkillId = activeSkill ? activeSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
@@ -168,7 +166,7 @@ function syncSprintXpPill() {
 
 /** @param {any} chunkMoreBtn */
 function handleLessonChunkMore(chunkMoreBtn) {
-  const curLid = lessonMicroState.lessonId || (lessonState ? lessonState.lessonId : 'unknown');
+  const curLid = lessonMicroState.lessonId || (sessionViewState.lesson ? sessionViewState.lesson.lessonId : 'unknown');
   const curSIdx = lessonMicroState.stepIdx || 0;
   const nextCIdx = (lessonMicroState.chunkIdx || 0) + 1;
   const chunkKey = `lesson:${curLid}:${curSIdx}:${nextCIdx}`;
@@ -183,7 +181,7 @@ function handleLessonChunkMore(chunkMoreBtn) {
   const steps = splitHtmlIntoMicroSteps(l.theory, l.title);
   const curStep = steps[curSIdx] || { title: '', html: '' };
   const chunks = splitStepHtmlIntoChunks(curStep.html);
-  if (!feedContainer || !feedContainer.isConnected || nextCIdx >= chunks.length) {
+  if (!feedContainer?.isConnected || nextCIdx >= chunks.length) {
     render();
     return;
   }
@@ -246,7 +244,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
     .replace(/^\d+[.)\s\-·•]+\s*/, '')
     .trim();
   const chunks = getStepChunks(curStep, pureStepTitle);
-  if (!feedContainer || !feedContainer.isConnected || nextCIdx >= chunks.length) {
+  if (!feedContainer?.isConnected || nextCIdx >= chunks.length) {
     render();
     return;
   }
@@ -318,7 +316,8 @@ function handleLessonChunkPrev(chunkPrevBtn) {
         actBtn.textContent = 'Понятно, дальше (+5°C) ➔';
       }
     }
-    const curLid = lessonMicroState.lessonId || (lessonState ? lessonState.lessonId : 'unknown');
+    const curLid =
+      lessonMicroState.lessonId || (sessionViewState.lesson ? sessionViewState.lesson.lessonId : 'unknown');
     const l = LESSONS[curLid] || { theory: '', title: '' };
     const steps = splitHtmlIntoMicroSteps(l.theory, l.title);
     const chunks = splitStepHtmlIntoChunks((steps[lessonMicroState.stepIdx || 0] || { html: '' }).html);

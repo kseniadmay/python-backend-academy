@@ -45,7 +45,7 @@ export function dropIdeDraftTimestamps(removedKeys) {
     const meta = readIdeDraftsMeta();
     let changed = false;
     for (const k of removedKeys) {
-      if (Object.prototype.hasOwnProperty.call(meta, k)) {
+      if (Object.hasOwn(meta, k)) {
         delete meta[k];
         changed = true;
       }

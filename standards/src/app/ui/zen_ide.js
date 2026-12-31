@@ -245,22 +245,22 @@ export function buildTapToFillExerciseHTML(_activeK, skillId) {
 export function buildSprintFinishCelebrationHTML(cel) {
   if (!cel) return '';
 
-  const isAlreadyRead = Boolean(cel.wasAlreadyRead || (state.readNotes && state.readNotes.includes(cel.kid)));
+  const isAlreadyRead = Boolean(cel.wasAlreadyRead || state.readNotes?.includes(cel.kid));
 
   const xpBadge = '';
 
   const noteObj = ALL_NOTES_COMBINED[cel.kid] || {};
 
-  const rawTitle = (noteObj && noteObj.title) || cel.kid || 'Тема';
+  const rawTitle = noteObj?.title || cel.kid || 'Тема';
 
   const cleanTitle = rawTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
 
   let nextKid = null;
 
   try {
-    const sk = pySkillViewState && pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
+    const sk = pySkillViewState?.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
 
-    if (sk && sk.kIds) {
+    if (sk?.kIds) {
       const idx = sk.kIds.indexOf(cel.kid);
 
       if (idx >= 0 && idx + 1 < sk.kIds.length) {
@@ -316,10 +316,10 @@ export function buildSprintFinishCelebrationHTML(cel) {
  * @param {number} stepIdx
  */
 export function getStepDefaultScratchpadCode(activeK, sid, curStep, stepIdx) {
-  if (curStep && curStep.html) {
+  if (curStep?.html) {
     const m = curStep.html.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/i);
 
-    if (m && m[1]) {
+    if (m?.[1]) {
       const raw = m[1]
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
@@ -345,10 +345,9 @@ export function getStepDefaultScratchpadCode(activeK, sid, curStep, stepIdx) {
     }
   }
 
-  const cleanNoteTitle =
-    ALL_NOTES_COMBINED[activeK] && ALL_NOTES_COMBINED[activeK].title
-      ? ALL_NOTES_COMBINED[activeK].title.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim()
-      : '';
+  const cleanNoteTitle = ALL_NOTES_COMBINED[activeK]?.title
+    ? ALL_NOTES_COMBINED[activeK].title.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim()
+    : '';
 
   const topicLabel = cleanNoteTitle ? `«${cleanNoteTitle}»` : 'теории';
 
@@ -402,13 +401,13 @@ export function buildTaskSpecDetails(tObj) {
   const commentMatch = sol.match(
     /#\s*(?:Результат|Вывод|Output|Реверс|Пример|Expected|Ожидание)?\s*[:=-]?\s*([[{"'\d].*)$/m
   );
-  if (printCommentMatch && printCommentMatch[1]) outputVal = printCommentMatch[1].trim();
-  else if (commentMatch && commentMatch[1]) outputVal = commentMatch[1].trim();
+  if (printCommentMatch?.[1]) outputVal = printCommentMatch[1].trim();
+  else if (commentMatch?.[1]) outputVal = commentMatch[1].trim();
 
   const inputAssignMatch = sol.match(
     /(?:original|numbers|nums|items|data|lst|s|text|a|b|val)\s*=\s*([[{"'\d].*?)(?:\n|$)/
   );
-  if (inputAssignMatch && inputAssignMatch[1]) inputVal = inputAssignMatch[1].trim().replace(/#.*$/, '').trim();
+  if (inputAssignMatch?.[1]) inputVal = inputAssignMatch[1].trim().replace(/#.*$/, '').trim();
 
   if (!inputVal && !outputVal) {
     if (/реверс|срез|\[::-1\]/i.test(tObj.title + ' ' + desc)) {
@@ -423,7 +422,7 @@ export function buildTaskSpecDetails(tObj) {
   let ioCard = '';
   let sliceVisual = '';
   if (inputVal || outputVal) {
-    if (/реверс|\[::-1\]|reverse/i.test(tObj.title + ' ' + desc) || (sol && sol.includes('[::-1]'))) {
+    if (/реверс|\[::-1\]|reverse/i.test(tObj.title + ' ' + desc) || sol?.includes('[::-1]')) {
       sliceVisual = buildSliceAnatomyWidgetHTML();
     }
     ioCard =
@@ -443,7 +442,7 @@ export function buildSocraticDiffHTML(rawOutput) {
   const rep =
     (uiSession.ideRunReportsByOutput && rawOutput ? uiSession.ideRunReportsByOutput[String(rawOutput).trim()] : null) ||
     null;
-  if (rep && rep.error) {
+  if (rep?.error) {
     const er = rep.error;
     const passedCases = Array.isArray(rep.cases)
       ? rep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')

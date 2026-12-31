@@ -7,7 +7,7 @@ import { getIdeSolvedMap } from '../core/persistence.js';
 import { IDE_TASKS } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { cardsHubState, state, techInterviewState } from '../core/store.js';
+import { cardsHubState, sessionViewState, state } from '../core/store.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
 import { getNoteSpacedRepetitionStats } from '../domain/note_srs.js';
@@ -58,8 +58,7 @@ function resolveHeroFocusSkillAndEchelon() {
   if (!focusTargetSk) {
     for (let i = 0; i < nonEmpty.length; i++) {
       const cand = nonEmpty[i].skills.find(
-        (/** @type {import('../types.d.ts').SkillObj} */ s) =>
-          (!state.mastered || !state.mastered.includes(s.id)) && getSkillMP(s.id) < 100
+        (/** @type {import('../types.d.ts').SkillObj} */ s) => !state.mastered?.includes(s.id) && getSkillMP(s.id) < 100
       );
       if (cand) {
         focusTargetSk = cand;
@@ -68,8 +67,7 @@ function resolveHeroFocusSkillAndEchelon() {
     }
   }
   if (!focusTargetSk && Array.isArray(ALL_PY_SKILLS)) {
-    focusTargetSk =
-      ALL_PY_SKILLS.find((s) => !state.mastered || !state.mastered.includes(s.id)) || ALL_PY_SKILLS[0] || null;
+    focusTargetSk = ALL_PY_SKILLS.find((s) => !state.mastered?.includes(s.id)) || ALL_PY_SKILLS[0] || null;
   }
   return { focusTargetSk, activeEchProg };
 }
@@ -83,18 +81,15 @@ function resolveHeroFocusSkillAndEchelon() {
  */
 function buildHeroStageStatus(focusTargetSk, activeUnitId, dashSolvedMap, isNewbie, lessonDirectRoute) {
   const focusHasIdeTasks = focusTargetSk ? skillHasIdeTasks(focusTargetSk) : true;
-  const focusKIds = focusTargetSk && focusTargetSk.kIds && focusTargetSk.kIds.length ? focusTargetSk.kIds : [];
+  const focusKIds = focusTargetSk?.kIds?.length ? focusTargetSk.kIds : [];
   const focusFIds = focusTargetSk ? getCleanSkillFids(focusTargetSk) : [];
-  const focusTIds =
-    focusHasIdeTasks && focusTargetSk && focusTargetSk.taskIds && focusTargetSk.taskIds.length
-      ? focusTargetSk.taskIds
-      : [];
+  const focusTIds = focusHasIdeTasks && focusTargetSk?.taskIds?.length ? focusTargetSk.taskIds : [];
 
-  const doneK = focusKIds.filter((k) => state.readNotes && state.readNotes.includes(k)).length;
+  const doneK = focusKIds.filter((k) => state.readNotes?.includes(k)).length;
   const doneF = focusFIds.filter((f) => isDeckCompleted(f)).length;
   const doneT = focusTIds.filter((t) => dashSolvedMap[t] === 'solved' || dashSolvedMap[String(t)] === 'solved').length;
   const isUnitExamPassed = Boolean(
-    (state.passedUnitTests && state.passedUnitTests.includes(activeUnitId)) ||
+    state.passedUnitTests?.includes(activeUnitId) ||
       /** @type {Record<string, any> | undefined} */ (state.unitTests)?.[activeUnitId]
   );
 
@@ -158,7 +153,7 @@ function computeReadinessRank() {
 
 export function getDominantHeroCardData() {
   const rpc = runtimeCache.renderPassCache || null;
-  if (rpc && rpc.heroData) return rpc.heroData;
+  if (rpc?.heroData) return rpc.heroData;
 
   const curRev = runtimeCache.stateRevision || 1;
   const heroSolvedRef = getIdeSolvedMap();
@@ -175,21 +170,17 @@ export function getDominantHeroCardData() {
   ensureExtendedState();
 
   const { focusTargetSk, activeEchProg } = resolveHeroFocusSkillAndEchelon();
-  const cleanSkillTitle =
-    focusTargetSk && focusTargetSk.title
-      ? String(focusTargetSk.title)
-          .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
-          .replace(/^[·•-]\s*/, '')
-          .replace(/\s*\([^)]*\)\s*$/, '')
-          .trim()
-      : 'Базовый синтаксис Python';
+  const cleanSkillTitle = focusTargetSk?.title
+    ? String(focusTargetSk.title)
+        .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
+        .replace(/^[·•-]\s*/, '')
+        .replace(/\s*\([^)]*\)\s*$/, '')
+        .trim()
+    : 'Базовый синтаксис Python';
 
-  const activeUnitId = (focusTargetSk && focusTargetSk.unitId) || '1.1';
-  const activeUnit =
-    ALL_UNITS_COMBINED.find((u) => u.id === activeUnitId) ||
-    (PY_MASTERY && PY_MASTERY.units && PY_MASTERY.units[0]) ||
-    null;
-  const cleanUnitTitleStr = ((activeUnit && activeUnit.title) || 'Базовый синтаксис')
+  const activeUnitId = focusTargetSk?.unitId || '1.1';
+  const activeUnit = ALL_UNITS_COMBINED.find((u) => u.id === activeUnitId) || PY_MASTERY?.units?.[0] || null;
+  const cleanUnitTitleStr = (activeUnit?.title || 'Базовый синтаксис')
     .replace(/^(?:Юнит|Урок|Модуль)\s+[\d.]+\s*[:·•\-–—]?\s*/i, '')
     .replace(/^[·•\-–—]\s*/, '')
     .trim();
@@ -382,7 +373,7 @@ function buildSrsNavSublistHTML(
  */
 function buildMockNavSublistHTML(isMobile, activeRoute, clickAttr) {
   const isMockRouteActive = activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0;
-  const tiState = techInterviewState || loadTechInterviewState();
+  const tiState = sessionViewState.techInterview || loadTechInterviewState();
   const curMode =
     activeRoute === '/mock/tech'
       ? 'tech'
@@ -456,10 +447,7 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
           const activeEv = getActiveScheduledEvent();
           if (activeEv && !activeEv.completed && Number(activeEv.date) > Date.now()) {
             const mockDotTitle =
-              (runtimeCache.privateProfileData &&
-                runtimeCache.privateProfileData.ui &&
-                runtimeCache.privateProfileData.ui.sidebarMockDotTitle) ||
-              'Активна подготовка к собеседованию';
+              runtimeCache.privateProfileData?.ui?.sidebarMockDotTitle || 'Активна подготовка к собеседованию';
             dotHtml = html`<span class="swr-pulse-dot u-ml-auto" title="${mockDotTitle}"></span>`;
           }
         }
@@ -608,7 +596,7 @@ export function renderNav() {
       existingItems.length === mobItems.length &&
       existingItems.length > 0 &&
       Array.prototype.every.call(existingItems, function (el, idx) {
-        return el && el.classList && el.getAttribute?.('data-route') === mobItems[idx].route;
+        return el?.classList && el.getAttribute?.('data-route') === mobItems[idx].route;
       });
     if (canPatchInPlace) {
       mobItems.forEach(function (it, idx) {

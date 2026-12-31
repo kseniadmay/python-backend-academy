@@ -252,7 +252,7 @@ export function resolveSkillOrUnit(idOrSid) {
   const u = Array.isArray(ALL_UNITS_COMBINED)
     ? ALL_UNITS_COMBINED.find((x) => x.id === clean || x.id === raw || x.id === clean.replace(/^u-?/i, ''))
     : null;
-  if (u && u.skills && u.skills.length > 0) {
+  if (u?.skills && u.skills.length > 0) {
     const activeSk = u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills[0];
     return activeSk || u.skills[0];
   }
@@ -260,7 +260,7 @@ export function resolveSkillOrUnit(idOrSid) {
     const uByNum = Array.isArray(ALL_UNITS_COMBINED)
       ? ALL_UNITS_COMBINED.find((x) => x.id === clean + '.1' || x.id === clean)
       : null;
-    if (uByNum && uByNum.skills && uByNum.skills.length > 0) {
+    if (uByNum?.skills && uByNum.skills.length > 0) {
       return uByNum.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || uByNum.skills[0];
     }
   }
@@ -309,23 +309,22 @@ export function getMpBadgeTier(mp) {
 /** @param {string} sid */
 export function getSkillCompletionBreakdown(sid) {
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
-  if (rpc && Object.prototype.hasOwnProperty.call(rpc.skills, sid)) {
+  if (rpc && Object.hasOwn(rpc.skills, sid)) {
     return rpc.skills[sid];
   }
   const curRev = runtimeCache.stateRevision || 1;
   const solvedMap = getIdeSolvedMap();
   const ideLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
-  const bdStore = globalThis.window
-    ? runtimeCache.skillBreakdownMemo ||
-      (runtimeCache.skillBreakdownMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
-    : null;
+  if (globalThis.window && !runtimeCache.skillBreakdownMemo)
+    runtimeCache.skillBreakdownMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) };
+  const bdStore = globalThis.window ? runtimeCache.skillBreakdownMemo : null;
   if (bdStore) {
     if (bdStore.rev !== curRev || bdStore.solvedRef !== solvedMap || bdStore.ideLen !== ideLen) {
       bdStore.rev = curRev;
       bdStore.solvedRef = solvedMap;
       bdStore.ideLen = ideLen;
       bdStore.map = Object.create(null);
-    } else if (Object.prototype.hasOwnProperty.call(bdStore.map, sid)) {
+    } else if (Object.hasOwn(bdStore.map, sid)) {
       const cached = bdStore.map[sid];
       if (rpc) rpc.skills[sid] = cached;
       return cached;
@@ -429,17 +428,16 @@ export function getUnitCompletionSummary(u) {
   const solvedMap = getIdeSolvedMap();
   const ideLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
   const uKey = String(u.id || '') + ':' + u.skills.length;
-  const uStore = globalThis.window
-    ? runtimeCache.unitSummaryMemo ||
-      (runtimeCache.unitSummaryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
-    : null;
+  if (globalThis.window && !runtimeCache.unitSummaryMemo)
+    runtimeCache.unitSummaryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) };
+  const uStore = globalThis.window ? runtimeCache.unitSummaryMemo : null;
   if (uStore) {
     if (uStore.rev !== curRev || uStore.solvedRef !== solvedMap || uStore.ideLen !== ideLen) {
       uStore.rev = curRev;
       uStore.solvedRef = solvedMap;
       uStore.ideLen = ideLen;
       uStore.map = Object.create(null);
-    } else if (Object.prototype.hasOwnProperty.call(uStore.map, uKey)) {
+    } else if (Object.hasOwn(uStore.map, uKey)) {
       return uStore.map[uKey];
     }
   }
@@ -510,7 +508,7 @@ export function getUnitCompletionSummary(u) {
 /** @param {string} sid */
 export function getSkillMP(sid) {
   const computed = getSkillCompletionBreakdown(sid).mp;
-  const stored = state && state.skillMastery ? Number(state.skillMastery[sid]) || 0 : 0;
+  const stored = state?.skillMastery ? Number(state.skillMastery[sid]) || 0 : 0;
   return Math.max(computed, stored);
 }
 
@@ -660,7 +658,7 @@ export function getCleanSkillTids(sk) {
 export function isDeckCompleted(fid) {
   if (!fid || typeof fid !== 'string') return false;
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
-  if (rpc && Object.prototype.hasOwnProperty.call(rpc.decksDone, fid)) return rpc.decksDone[fid];
+  if (rpc && Object.hasOwn(rpc.decksDone, fid)) return rpc.decksDone[fid];
   ensureExtendedState();
   let res = false;
   if (state && Array.isArray(state.reviewedDecks) && state.reviewedDecks.includes(fid)) {

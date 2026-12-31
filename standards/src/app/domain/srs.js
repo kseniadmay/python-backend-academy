@@ -28,7 +28,7 @@ export {
 
 /** @returns {void} */
 export function hydrateCardsHubStateFromStore() {
-  const initPos = state && state.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
+  const initPos = state?.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
   const todayKey = dateIsoKey();
   const isSameDay = initPos.savedDate === todayKey;
   const resetAt = getEffectiveSrsQueueResetAt();
@@ -49,7 +49,7 @@ export function hydrateCardsHubStateFromStore() {
     (Number(initPos.updatedAt) || 0) >= resetAt
   ) {
     const seen = new Set();
-    const srsMap = (state && state.cardSrs) || {};
+    const srsMap = state?.cardSrs || {};
     savedDueQueue = initPos.dueQueue.filter((item) => {
       if (!item || typeof item.deckId !== 'string' || typeof item.cardIdx !== 'number') return false;
       if (!isDeckAllowedInSrsQueue(item.deckId, item.deckId + ':' + item.cardIdx)) return false;
@@ -94,7 +94,7 @@ export function resetSrsQueueKeepHistory(opts) {
   state.stage1Unit11CardsSeeded = true;
   state.stage1Unit11TasksSeeded = true;
   if (state.readingPositions && typeof state.readingPositions === 'object' && state.readingPositions.cards_hub) {
-    delete state.readingPositions.cards_hub;
+    Reflect.deleteProperty(state.readingPositions, 'cards_hub');
   }
   if (cardsHubState) {
     cardsHubState.dueQueue = [];
@@ -134,8 +134,8 @@ export function collectDueCardsQueue() {
   ensureExtendedState();
   const today = dateIsoKey();
   const p = globalThis.window ? runtimeCache.privateProfileData : null;
-  const ui = p && p.ui && typeof p.ui === 'object' ? p.ui : {};
-  const cutoffTs = Number((p && p.srsCutoffTimestamp) || ui.srsCutoffTimestamp) || 0;
+  const ui = p?.ui && typeof p.ui === 'object' ? p.ui : {};
+  const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
   const resetAt = getEffectiveSrsQueueResetAt();
   const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':v4:' + cutoffTs + ':' + resetAt;
   if (runtimeCache.dueCardsQueueMemo && runtimeCache.dueCardsQueueMemo.key === memoKey) {
@@ -149,7 +149,7 @@ export function collectDueCardsQueue() {
   const seen = new Set();
   Object.keys(srsMap).forEach((k) => {
     const item = srsMap[k];
-    if (item && item.dueDate && item.dueDate <= today) {
+    if (item?.dueDate && item.dueDate <= today) {
       if (resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt) return;
       if (item.lastReview === today) return;
       const parts = k.split(':');
@@ -173,7 +173,7 @@ export function collectDueCardsQueue() {
 
         if (resetAt > 0 && (!srsEntry || (Number(srsEntry.reviewedAt) || 0) < resetAt)) return;
 
-        if (srsEntry && srsEntry.dueDate) return;
+        if (srsEntry?.dueDate) return;
 
         if (srsEntry && srsEntry.lastReview === today) return;
 
@@ -244,9 +244,7 @@ export function collectDueNotesQueue() {
   );
 
   const forcedId =
-    cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
-      ? cardsHubState.forcedNoteId
-      : null;
+    cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
 
   if (forcedId) {
     return [
@@ -377,7 +375,7 @@ export function getSpacedRepetitionStats() {
 
   Object.keys(srsMap).forEach((k) => {
     const item = srsMap[k];
-    if (item && item.dueDate) {
+    if (item?.dueDate) {
       if (item.interval >= 21) masteredCardsCount++;
       if (item.dueDate <= today) {
         if (resetAt > 0 && (Number(item.reviewedAt) || 0) < resetAt) return;
@@ -399,7 +397,7 @@ export function getSpacedRepetitionStats() {
     if (r >= 1 && r <= 2) {
       weakCardsCount++;
       const srsEntry = srsMap[k];
-      if (!countedDueKeys.has(k) && (!srsEntry || !srsEntry.dueDate)) {
+      if (!countedDueKeys.has(k) && !srsEntry?.dueDate) {
         if (resetAt > 0 && (!srsEntry || (Number(srsEntry.reviewedAt) || 0) < resetAt)) return;
         if (srsEntry && srsEntry.lastReview === today) return;
         const parts = k.split(':');

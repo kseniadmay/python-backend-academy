@@ -4,6 +4,22 @@ import { addDaysToDateKeyPure, normalizeLegacyDateToVisitStr, parseVisitTimestam
 import { logRuntimeWarning } from './safe_runtime.js';
 
 /** @returns {import('../types.d.ts').AcademyState} */
+export function createDefaultAcademyState() {
+  const defaults = {
+    updatedAt: 0,
+    streak: 0,
+    lastVisit: null,
+    mastered: [],
+    theme: null,
+    completedLessons: [],
+    dashAccordionOpen: false,
+    showHotkeyHints: false,
+    dayCutoffHour: 4,
+  };
+  return ensureExtendedState(defaults, { skipIdeSync: true });
+}
+
+/** @returns {import('../types.d.ts').AcademyState} */
 export function loadState() {
   const defaults = {
     streak: 0,
@@ -250,8 +266,8 @@ export function sanitizeAcademyState(s) {
     }
     sanitizeSrsMapsInState(s);
     sanitizePositionsAndMetaInState(s);
-    if (Object.prototype.hasOwnProperty.call(s, 'funnelPreset')) delete s.funnelPreset;
-    if (Object.prototype.hasOwnProperty.call(s, 'stackBranch')) delete s.stackBranch;
+    if (Object.hasOwn(s, 'funnelPreset')) Reflect.deleteProperty(s, 'funnelPreset');
+    if (Object.hasOwn(s, 'stackBranch')) Reflect.deleteProperty(s, 'stackBranch');
     const echKey = String(s.selectedEchelon ?? '');
     if (LEGACY_ECHELON_MAP[echKey]) s.selectedEchelon = LEGACY_ECHELON_MAP[echKey];
     else if (!s.selectedEchelon || !VALID_ECHELONS.includes(echKey)) s.selectedEchelon = 'start';
@@ -279,7 +295,7 @@ export const _extStateFastMap = globalThis.WeakMap ? new WeakMap() : null;
 
 /** @param {Record<string, any>} s */
 function isExtendedStateCachedValid(s) {
-  if (!_extStateFastMap || !_extStateFastMap.has(s)) return false;
+  if (!_extStateFastMap?.has(s)) return false;
   const m = _extStateFastMap.get(s);
   return (
     Array.isArray(s.readNotes) &&
@@ -292,8 +308,8 @@ function isExtendedStateCachedValid(s) {
     Boolean(s.noteSrs && typeof s.noteSrs === 'object' && s.taskSrs && typeof s.taskSrs === 'object') &&
     typeof s.practiceDailyLimit === 'number' &&
     Boolean(s.readingPositions && s.dailyXpByDate && s.skillMastery && s.completedNoteSteps && s.unlockedChunks) &&
-    !Object.prototype.hasOwnProperty.call(s, 'stackBranch') &&
-    !Object.prototype.hasOwnProperty.call(s, 'funnelPreset') &&
+    !Object.hasOwn(s, 'stackBranch') &&
+    !Object.hasOwn(s, 'funnelPreset') &&
     typeof s.selectedEchelon === 'string' &&
     VALID_ECHELONS.includes(s.selectedEchelon) &&
     m.ctRef === s.completedTasks &&
@@ -311,7 +327,7 @@ function isExtendedStateCachedValid(s) {
  * @param {{ skipIdeSync?: boolean }} [opts]
  */
 function migrateLegacyProgressFields(s, opts) {
-  const skipIdeSync = Boolean(opts && opts.skipIdeSync);
+  const skipIdeSync = Boolean(opts?.skipIdeSync);
   if (!skipIdeSync && s.completedTasks.length > 0) {
     try {
       const curIdeRaw = localStorage.getItem('practice-ide-status');
@@ -462,9 +478,9 @@ export function ensureExtendedState(target, opts) {
   if (typeof s.soundEnabled !== 'boolean') s.soundEnabled = true;
   if (typeof s.utShowExplanations !== 'boolean') s.utShowExplanations = true;
   if (typeof s.utSkipStartModal !== 'boolean') s.utSkipStartModal = false;
-  if (Object.prototype.hasOwnProperty.call(s, 'funnelPreset')) delete s.funnelPreset;
-  if (Object.prototype.hasOwnProperty.call(s, 'stackBranch')) delete s.stackBranch;
-  if (Object.prototype.hasOwnProperty.call(s, 'gistToken')) delete s.gistToken;
+  if (Object.hasOwn(s, 'funnelPreset')) Reflect.deleteProperty(s, 'funnelPreset');
+  if (Object.hasOwn(s, 'stackBranch')) Reflect.deleteProperty(s, 'stackBranch');
+  if (Object.hasOwn(s, 'gistToken')) Reflect.deleteProperty(s, 'gistToken');
   if (!s.unitSortMode || !['priority', 'number'].includes(s.unitSortMode)) s.unitSortMode = 'priority';
   if (!s.pathViewMode || !['game', 'pro'].includes(s.pathViewMode)) s.pathViewMode = 'game';
   const echKey = String(s.selectedEchelon ?? '');

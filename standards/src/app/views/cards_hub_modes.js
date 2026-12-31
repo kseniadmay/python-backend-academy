@@ -96,11 +96,11 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
       </div>`;
   }
 
-  let item = (cardsHubState.dueQueue && cardsHubState.dueQueue[duePos]) || null;
+  let item = cardsHubState.dueQueue?.[duePos] || null;
   if (!item) {
     cardsHubState.dueQueue = collectDueCardsQueue();
     cardsHubState.duePos = 0;
-    item = (cardsHubState.dueQueue && cardsHubState.dueQueue[0]) || null;
+    item = cardsHubState.dueQueue?.[0] || null;
     if (!item) {
       cardsHubState.completed = true;
       return viewCardsHub();

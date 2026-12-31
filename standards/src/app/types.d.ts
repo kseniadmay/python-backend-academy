@@ -757,6 +757,33 @@ export interface LessonMicroState {
   fullMode: boolean;
 }
 
+export interface MatrixFilterState {
+  activeTrack: string;
+  groupBy: string;
+  heatMode: string;
+  currentFilter: string;
+  searchQuery: string;
+}
+
+export interface TrackFilterState {
+  backendPart: string;
+  tier: string;
+  lastTrackKey: string;
+}
+
+export interface ShellUiState {
+  dashStage: number;
+  isSettingsModalOpen: boolean;
+  drawerSavedScrollY: number;
+}
+
+export interface SessionViewState {
+  diag: DiagState | null;
+  lesson: LessonState | null;
+  unitTest: UnitTestState | null;
+  techInterview: TechInterviewState | null;
+}
+
 export interface PyodideRuntime {
   runPythonAsync: (code: string) => Promise<unknown>;
   runPython: (code: string) => unknown;

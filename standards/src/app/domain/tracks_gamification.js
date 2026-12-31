@@ -22,11 +22,11 @@ export function triggerTactileHaptic(ms) {
 /** @param {any} anchorOrEvent @param {number | string} [ratingOrGrade] @param {any} [maybeEvent] @param {number | null} [dynamicDegrees] */
 export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, dynamicDegrees) {
   try {
-    if (!document || !document.body) return;
+    if (!document?.body) return;
     let rate = ratingOrGrade;
     if (typeof rate === 'string') {
       const parsed = parseInt(rate, 10);
-      if (!isNaN(parsed)) rate = parsed;
+      if (!Number.isNaN(parsed)) rate = parsed;
       else if (rate === 'again' || rate === 'reset') rate = 1;
       else if (rate === 'hard') rate = 2;
       else if (rate === 'good' || rate === 'pass') rate = 3;
@@ -87,7 +87,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
     /** @type {{ clientX?: number, clientY?: number } | null} */
     let evt = null;
 
-    if (anchorOrEvent && anchorOrEvent.target && anchorOrEvent.clientX !== undefined) {
+    if (anchorOrEvent?.target && anchorOrEvent.clientX !== undefined) {
       evt = anchorOrEvent;
       anchorEl = anchorOrEvent.target;
     } else if (anchorOrEvent && 'getBoundingClientRect' in anchorOrEvent) {
@@ -119,7 +119,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
 
     document.querySelectorAll('.srs-floating-degree-toast').forEach((el) => {
       try {
-        if (el && el.parentNode) el.parentNode.removeChild(el);
+        if (el?.parentNode) el.parentNode.removeChild(el);
       } catch (_e) {
         logRuntimeWarning('domain/tracks', _e);
       }
@@ -132,7 +132,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
 
     const removeToast = () => {
       try {
-        if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+        if (toast?.parentNode) toast.parentNode.removeChild(toast);
       } catch (_e) {
         logRuntimeWarning('domain/tracks', _e);
       }

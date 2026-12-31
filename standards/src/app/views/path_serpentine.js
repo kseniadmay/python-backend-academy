@@ -138,7 +138,7 @@ export function getSemanticTrailIcon(u, _i, _isChapterLast) {
  * @param {number} activeChapterNum
  */
 export function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
-  if (!chapterBreakpoints || !chapterBreakpoints.length) return '';
+  if (!chapterBreakpoints?.length) return '';
   const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
   const buttonsHTML = chapterBreakpoints
@@ -524,13 +524,13 @@ function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
     </div>`;
 }
 
-/** @param {any} [options] */
-export function viewPathSerpentine(options) {
-  options = options || {};
+/** @param {any} [rawOptions] */
+export function viewPathSerpentine(rawOptions) {
+  const options = rawOptions || {};
   ensureExtendedState();
 
   const curEchelon =
-    options.echelon !== undefined ? options.echelon : (state && state.selectedEchelon) || getDefaultActiveEchelonId();
+    options.echelon !== undefined ? options.echelon : state?.selectedEchelon || getDefaultActiveEchelonId();
   const curEchId = curEchelon === 'all' ? 'all' : resolveEchelonId(curEchelon);
   const { units: allUnits, chapters: chapterBreakpoints } = getEchelonUnitsAndChapters(curEchId, ALL_UNITS_COMBINED);
   const curEchMeta = curEchId === 'all' ? null : getEchelonMeta(curEchId);

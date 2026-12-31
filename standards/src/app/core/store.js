@@ -1,13 +1,16 @@
 import { registerStateGetter } from './app_bus.js';
 import { dateIsoKeyFromDate } from './date_utils.js';
 import { runtimeCache } from './runtime_cache.js';
-import { loadState } from './state_sanitize.js';
+import { _extStateFastMap, createDefaultAcademyState, loadState } from './state_sanitize.js';
 
 /**
  * Фабрика изолированного стора приложения (без DOM/storage side-effects при создании).
- * При каждом setState() инкрементирует stateRevision и сбрасывает зависимые мемо-кэши.
+ * При каждом setState() инкрементирует revision и сбрасывает зависимые мемо-кэши.
  * @param {import('../types.d.ts').AcademyState} initialState
- * @param {{ onChange?: (next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void }} [opts]
+ * @param {{
+ *   inPlaceTarget?: import('../types.d.ts').AcademyState,
+ *   onChange?: (next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void,
+ * }} [opts]
  */
 export function createAppStore(initialState, opts = {}) {
   /** @type {import('../types.d.ts').AcademyState} */
@@ -15,6 +18,7 @@ export function createAppStore(initialState, opts = {}) {
   let revision = 0;
   /** @type {Set<(next: import('../types.d.ts').AcademyState, prev: import('../types.d.ts').AcademyState) => void>} */
   const listeners = new Set();
+  const inPlaceTarget = opts.inPlaceTarget || null;
 
   return {
     getState() {
@@ -25,8 +29,23 @@ export function createAppStore(initialState, opts = {}) {
     },
     /** @param {import('../types.d.ts').AcademyState} nextVal */
     setState(nextVal) {
-      const prev = current;
-      current = nextVal;
+      const prev = inPlaceTarget ? /** @type {import('../types.d.ts').AcademyState} */ ({ ...current }) : current;
+      if (inPlaceTarget && nextVal && nextVal !== inPlaceTarget) {
+        const targetRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (inPlaceTarget));
+        for (const key of Object.keys(targetRec)) {
+          if (!Object.hasOwn(nextVal, key)) {
+            Reflect.deleteProperty(targetRec, key);
+          }
+        }
+        Object.assign(inPlaceTarget, nextVal);
+        _extStateFastMap?.delete(inPlaceTarget);
+        current = inPlaceTarget;
+      } else {
+        current = nextVal;
+        if (inPlaceTarget) {
+          _extStateFastMap?.delete(inPlaceTarget);
+        }
+      }
       revision += 1;
       runtimeCache.dueCardsQueueMemo = null;
       runtimeCache.srsStatsMemo = null;
@@ -51,94 +70,39 @@ export function createAppStore(initialState, opts = {}) {
 }
 
 /** @type {import('../types.d.ts').AcademyState} */
-export let state = loadState();
-export const appStore = createAppStore(state, {
-  onChange(next) {
-    state = next;
-  },
-});
+export const state = createDefaultAcademyState();
+export const appStore = createAppStore(state, { inPlaceTarget: state });
 registerStateGetter(() => appStore.getState());
 
-/**
- * @param {import('../types.d.ts').AcademyState} nextVal
- * @returns {import('../types.d.ts').AcademyState}
- */
-export function set_state(nextVal) {
-  return appStore.setState(nextVal);
-}
+/* ================= SESSION VIEW STORES (DIAG / LESSON / UNIT TEST / TECH INTERVIEW) ================= */
 
-/* ================= DIAGNOSTIC QUIZ ================= */
-
-/** @type {import('../types.d.ts').DiagState | null} */
-export let diagState = null;
-
-/**
- * @param {import('../types.d.ts').DiagState | null} nextVal
- * @returns {import('../types.d.ts').DiagState | null}
- */
-export function set_diagState(nextVal) {
-  diagState = nextVal;
-  return diagState;
-}
-
-/* ================= LESSONS ================= */
-
-/** @type {import('../types.d.ts').LessonState | null} */
-export let lessonState = null;
-
-/**
- * @param {import('../types.d.ts').LessonState | null} nextVal
- * @returns {import('../types.d.ts').LessonState | null}
- */
-export function set_lessonState(nextVal) {
-  lessonState = nextVal;
-  return lessonState;
-}
+/** @type {import('../types.d.ts').SessionViewState} */
+export const sessionViewState = {
+  diag: null,
+  lesson: null,
+  unitTest: null,
+  techInterview: null,
+};
 
 /* ================= CRYSTAL GLASS SKILL MATRIX LOGIC (#/map) ================= */
 
-export let kmActiveTrack = 'python';
+/** @type {import('../types.d.ts').MatrixFilterState} */
+export const matrixFilterState = {
+  activeTrack: 'python',
+  groupBy: 'domains', // 'domains' | 'echelons'
+  heatMode: 'all', // 'all' | 'domains' | 'echelons'
+  currentFilter: 'all', // 'all' | 'inprogress' | 'srs' | 'mastered' | 'ahead'
+  searchQuery: '',
+};
 
-/** @param {string} nextVal */
-export function set_kmActiveTrack(nextVal) {
-  kmActiveTrack = nextVal;
-  return kmActiveTrack;
-}
+/* ================= TRACK FILTERS ================= */
 
-export let kmGroupBy = 'domains';
-
-/** @param {string} nextVal */
-export function set_kmGroupBy(nextVal) {
-  kmGroupBy = nextVal;
-  return kmGroupBy;
-}
-
-// 'domains' | 'echelons'
-export let kmHeatMode = 'all';
-
-/** @param {string} nextVal */
-export function set_kmHeatMode(nextVal) {
-  kmHeatMode = nextVal;
-  return kmHeatMode;
-}
-
-// 'all' | 'domains' | 'echelons'
-export let kmCurrentFilter = 'all';
-
-/** @param {string} nextVal */
-export function set_kmCurrentFilter(nextVal) {
-  kmCurrentFilter = nextVal;
-  return kmCurrentFilter;
-}
-
-// 'all' | 'inprogress' | 'srs' | 'mastered' | 'ahead'
-export let kmSearchQuery = '';
-
-/** @param {string} nextVal */
-export function set_kmSearchQuery(nextVal) {
-  kmSearchQuery = nextVal;
-  return kmSearchQuery;
-}
+/** @type {import('../types.d.ts').TrackFilterState} */
+export const trackFilterState = {
+  backendPart: 'all',
+  tier: 'all',
+  lastTrackKey: '',
+};
 
 // Pomodoro Focus Timer (synced across Dashboard, Topbar, and Sidebar)
 
@@ -148,7 +112,7 @@ export const pomoState = { running: false, secondsLeft: 15 * 60, modeMin: 15, in
 /* ================= PYTHON MASTERY VIEWS (KHAN ACADEMY STYLE) ================= */
 
 /** @type {import('../types.d.ts').PySkillViewState} */
-export let pySkillViewState = {
+export const pySkillViewState = {
   sid: null,
   tab: 'theory', // 'theory' | 'cards' | 'code' | 'exam'
   mobPracticeTab: 'spec', // 'spec' | 'code'
@@ -175,36 +139,6 @@ export let pySkillViewState = {
   labDrafts: {},
 };
 
-/** @param {import('../types.d.ts').PySkillViewState} nextVal */
-export function set_pySkillViewState(nextVal) {
-  pySkillViewState = nextVal;
-  return pySkillViewState;
-}
-
-export let backendPartFilter = 'all';
-
-/** @param {string} nextVal */
-export function set_backendPartFilter(nextVal) {
-  backendPartFilter = nextVal;
-  return backendPartFilter;
-}
-
-export let trackTierFilter = 'all';
-
-/** @param {string} nextVal */
-export function set_trackTierFilter(nextVal) {
-  trackTierFilter = nextVal;
-  return trackTierFilter;
-}
-
-export let lastTrackKeyForTierFilter = '';
-
-/** @param {string} nextVal */
-export function set_lastTrackKeyForTierFilter(nextVal) {
-  lastTrackKeyForTierFilter = nextVal;
-  return lastTrackKeyForTierFilter;
-}
-
 /** @type {import('../types.d.ts').PracticeReviewState} */
 export const practiceReviewState = {
   domain: 'all',
@@ -226,111 +160,55 @@ export const practiceReviewState = {
   lastReviewedTaskId: null,
 };
 
-/* ================= UNIT MASTERY TEST & COURSE CHALLENGE ================= */
-
-/** @type {import('../types.d.ts').UnitTestState | null} */
-export let unitTestState = null;
-
-/**
- * @param {import('../types.d.ts').UnitTestState | null} nextVal
- * @returns {import('../types.d.ts').UnitTestState | null}
- */
-export function set_unitTestState(nextVal) {
-  unitTestState = nextVal;
-  return unitTestState;
-}
-
-const _rawInitCardsPos = state && state.cardsHubPos && typeof state.cardsHubPos === 'object' ? state.cardsHubPos : {};
-const _rawInitPracPos =
-  state && state.practiceHubPos && typeof state.practiceHubPos === 'object' ? state.practiceHubPos : {};
-const _storeCutoff =
-  state && typeof state.dayCutoffHour === 'number' && state.dayCutoffHour >= 0 && state.dayCutoffHour <= 23
-    ? Math.floor(state.dayCutoffHour)
-    : 4;
-const _storeTodayKey = dateIsoKeyFromDate(new Date(Date.now() - _storeCutoff * 3600000));
-const _storeIsSameDay = _rawInitCardsPos.savedDate === _storeTodayKey;
-
 /** @type {import('../types.d.ts').CardsHubState} */
 export const cardsHubState = {
-  hubTab: _rawInitCardsPos.hubTab === 'notes' ? 'notes' : 'cards',
-  echelonFilter: _rawInitCardsPos.echelonFilter || 'all',
-  unitFilter: _rawInitCardsPos.unitFilter || 'all',
-  deckId: typeof _rawInitCardsPos.deckId === 'string' && _rawInitCardsPos.deckId ? _rawInitCardsPos.deckId : 'Ф-001',
-  cardIdx: typeof _rawInitCardsPos.cardIdx === 'number' ? _rawInitCardsPos.cardIdx : 0,
-  flipped: !!_rawInitCardsPos.flipped,
+  hubTab: 'cards',
+  echelonFilter: 'all',
+  unitFilter: 'all',
+  deckId: 'Ф-001',
+  cardIdx: 0,
+  flipped: false,
   rescueCardKey: null,
-  completed: _storeIsSameDay ? !!_rawInitCardsPos.completed : false,
-  dueMode: _rawInitCardsPos.dueMode !== false,
+  completed: false,
+  dueMode: true,
   dueQueue: [],
   duePos: 0,
   reviewedDueIndices: {},
   reviewedCardIndices: {},
-  reviewedNoteSteps:
-    _storeIsSameDay && _rawInitCardsPos.reviewedNoteSteps && typeof _rawInitCardsPos.reviewedNoteSteps === 'object'
-      ? Object.assign({}, _rawInitCardsPos.reviewedNoteSteps)
-      : {},
-  notePos: typeof _rawInitCardsPos.notePos === 'number' ? _rawInitCardsPos.notePos : 0,
-  noteStepIdx: typeof _rawInitCardsPos.noteStepIdx === 'number' ? _rawInitCardsPos.noteStepIdx : 0,
-  noteFullMode: !!_rawInitCardsPos.noteFullMode,
-  forcedNoteId: _rawInitCardsPos.forcedNoteId || null,
-  forcedCardKey: _rawInitCardsPos.forcedCardKey || null,
-  savedDate: _storeTodayKey,
-  hubDoneToday: (function () {
-    const savedHubDone =
-      _storeIsSameDay && typeof _rawInitCardsPos.hubDoneToday === 'number' ? _rawInitCardsPos.hubDoneToday : 0;
-    const repeatedTodayCount = Object.values((state && state.cardSrs) || {}).filter(
-      (it) =>
-        it &&
-        it.lastReview === _storeTodayKey &&
-        it.syncedFrom !== 'interview' &&
-        ((Number(it.reps) || 0) >= 2 || (Number(it.lapses) || 0) >= 1)
-    ).length;
-    return Math.max(savedHubDone, repeatedTodayCount);
-  })(),
-  sprintNum: _storeIsSameDay && typeof _rawInitCardsPos.sprintNum === 'number' ? _rawInitCardsPos.sprintNum : 1,
-  sprintStep:
-    _storeIsSameDay && typeof _rawInitCardsPos.sprintStep === 'number'
-      ? Math.max(0, Math.min(14, _rawInitCardsPos.sprintStep))
-      : 0,
-  sprintStartPos:
-    _storeIsSameDay && !_rawInitCardsPos.sprintFinished && typeof _rawInitCardsPos.sprintStep === 'number'
-      ? -Math.max(0, Math.min(14, _rawInitCardsPos.sprintStep))
-      : 0,
-  sprintFinished: _storeIsSameDay && !!_rawInitCardsPos.sprintFinished,
-  sprintPhase:
-    _storeIsSameDay && typeof _rawInitCardsPos.sprintPhase === 'string' ? _rawInitCardsPos.sprintPhase : null,
+  reviewedNoteSteps: {},
+  notePos: 0,
+  noteStepIdx: 0,
+  noteFullMode: false,
+  forcedNoteId: null,
+  forcedCardKey: null,
+  savedDate: '',
+  hubDoneToday: 0,
+  sprintNum: 1,
+  sprintStep: 0,
+  sprintStartPos: 0,
+  sprintFinished: false,
+  sprintPhase: null,
 };
 
 /** @type {import('../types.d.ts').PracticeHubState} */
 export const practiceHubState = {
-  echelonFilter: _rawInitPracPos.echelonFilter || 'all',
-  tierFilter: _rawInitPracPos.tierFilter || 'all',
-  catFilter: _rawInitPracPos.catFilter || 'all',
-  statusFilter: _rawInitPracPos.statusFilter || 'all',
-  search: _rawInitPracPos.search || '',
-  taskId: typeof _rawInitPracPos.taskId === 'number' ? _rawInitPracPos.taskId : 240,
+  echelonFilter: 'all',
+  tierFilter: 'all',
+  catFilter: 'all',
+  statusFilter: 'all',
+  search: '',
+  taskId: 240,
   codeDraft: '',
-  hintLevel: typeof _rawInitPracPos.hintLevel === 'number' ? _rawInitPracPos.hintLevel : 0,
+  hintLevel: 0,
   runStatus: null,
   runOutput: '',
   mobileFiltersOpen: false,
 };
 
 /** @type {import('../types.d.ts').BossViewState} */
-export let bossViewState = { trackKey: null, codeDraft: '', hintLevel: 0, runStatus: null, runOutput: '' };
-
-/** @param {import('../types.d.ts').BossViewState} nextVal */
-export function set_bossViewState(nextVal) {
-  bossViewState = nextVal;
-  return bossViewState;
-}
+export const bossViewState = { trackKey: null, codeDraft: '', hintLevel: 0, runStatus: null, runOutput: '' };
 
 /* ================= INTERACTIVE MOCK INTERVIEW SIMULATOR (#/mock & #/interview-sim) ================= */
-
-export const _initStarDrafts =
-  state && state.starDrafts && typeof state.starDrafts === 'object' ? state.starDrafts : {};
-
-export const _initStarFirst = _initStarDrafts['star-incident'] || { s: '', t: '', a: '', r: '' };
 
 /** @type {import('../types.d.ts').MockInterviewState} */
 export const mockInterviewState = {
@@ -348,61 +226,115 @@ export const mockInterviewState = {
   runStatus: null,
   runOutput: '',
   starScenarioId: 'star-incident',
-  starS: _initStarFirst.s || '',
-  starT: _initStarFirst.t || '',
-  starA: _initStarFirst.a || '',
-  starR: _initStarFirst.r || '',
-  starDraftsByScenario: Object.assign({}, _initStarDrafts),
+  starS: '',
+  starT: '',
+  starA: '',
+  starR: '',
+  starDraftsByScenario: {},
   starEval: null,
   hrTermIndex: 0,
   hrQIndex: 0,
 };
-
-/** @type {import('../types.d.ts').TechInterviewState | null} */
-export let techInterviewState = null;
-
-/**
- * @param {import('../types.d.ts').TechInterviewState | null} nextVal
- * @returns {import('../types.d.ts').TechInterviewState | null}
- */
-export function set_techInterviewState(nextVal) {
-  techInterviewState = nextVal;
-  return techInterviewState;
-}
 
 export const mapViewState = { mode: 'tree' };
 
 /* ================= ANTI-PROCRASTINATION DASHBOARD, LESSON MICRO-STEPS & HANDOVER ================= */
 
 /** @type {import('../types.d.ts').LessonMicroState} */
-export let lessonMicroState = { lessonId: null, stepIdx: 0, chunkIdx: 0, fullMode: false };
+export const lessonMicroState = { lessonId: null, stepIdx: 0, chunkIdx: 0, fullMode: false };
 
-/** @param {import('../types.d.ts').LessonMicroState} nextVal */
-export function set_lessonMicroState(nextVal) {
-  lessonMicroState = nextVal;
-  return lessonMicroState;
+/** @type {import('../types.d.ts').ShellUiState} */
+export const shellUiState = {
+  dashStage: 1,
+  isSettingsModalOpen: false,
+  drawerSavedScrollY: 0,
+};
+
+/**
+ * Синхронизирует view-сторы (`cardsHubState`, `practiceHubState`, `mockInterviewState`)
+ * из переданного `AcademyState` без побочных эффектов при импорте модуля.
+ * @param {import('../types.d.ts').AcademyState} [targetState]
+ */
+export function syncViewStoresFromState(targetState = state) {
+  const src = targetState && typeof targetState === 'object' ? targetState : state;
+  const rawCardsPos = src.cardsHubPos && typeof src.cardsHubPos === 'object' ? src.cardsHubPos : {};
+  const rawPracPos = src.practiceHubPos && typeof src.practiceHubPos === 'object' ? src.practiceHubPos : {};
+  const cutoff =
+    typeof src.dayCutoffHour === 'number' && src.dayCutoffHour >= 0 && src.dayCutoffHour <= 23
+      ? Math.floor(src.dayCutoffHour)
+      : 4;
+  const todayKey = dateIsoKeyFromDate(new Date(Date.now() - cutoff * 3600000));
+  const isSameDay = rawCardsPos.savedDate === todayKey;
+
+  const savedHubDone = isSameDay && typeof rawCardsPos.hubDoneToday === 'number' ? rawCardsPos.hubDoneToday : 0;
+  const repeatedTodayCount = Object.values(src.cardSrs || {}).filter(
+    (it) =>
+      it &&
+      it.lastReview === todayKey &&
+      it.syncedFrom !== 'interview' &&
+      ((Number(it.reps) || 0) >= 2 || (Number(it.lapses) || 0) >= 1)
+  ).length;
+
+  Object.assign(cardsHubState, {
+    hubTab: rawCardsPos.hubTab === 'notes' ? 'notes' : 'cards',
+    echelonFilter: rawCardsPos.echelonFilter || 'all',
+    unitFilter: rawCardsPos.unitFilter || 'all',
+    deckId: typeof rawCardsPos.deckId === 'string' && rawCardsPos.deckId ? rawCardsPos.deckId : 'Ф-001',
+    cardIdx: typeof rawCardsPos.cardIdx === 'number' ? rawCardsPos.cardIdx : 0,
+    flipped: Boolean(rawCardsPos.flipped),
+    completed: isSameDay ? Boolean(rawCardsPos.completed) : false,
+    dueMode: rawCardsPos.dueMode !== false,
+    reviewedNoteSteps:
+      isSameDay && rawCardsPos.reviewedNoteSteps && typeof rawCardsPos.reviewedNoteSteps === 'object'
+        ? { ...rawCardsPos.reviewedNoteSteps }
+        : {},
+    notePos: typeof rawCardsPos.notePos === 'number' ? rawCardsPos.notePos : 0,
+    noteStepIdx: typeof rawCardsPos.noteStepIdx === 'number' ? rawCardsPos.noteStepIdx : 0,
+    noteFullMode: Boolean(rawCardsPos.noteFullMode),
+    forcedNoteId: rawCardsPos.forcedNoteId || null,
+    forcedCardKey: rawCardsPos.forcedCardKey || null,
+    savedDate: todayKey,
+    hubDoneToday: Math.max(savedHubDone, repeatedTodayCount),
+    sprintNum: isSameDay && typeof rawCardsPos.sprintNum === 'number' ? rawCardsPos.sprintNum : 1,
+    sprintStep:
+      isSameDay && typeof rawCardsPos.sprintStep === 'number' ? Math.max(0, Math.min(14, rawCardsPos.sprintStep)) : 0,
+    sprintStartPos:
+      isSameDay && !rawCardsPos.sprintFinished && typeof rawCardsPos.sprintStep === 'number'
+        ? -Math.max(0, Math.min(14, rawCardsPos.sprintStep))
+        : 0,
+    sprintFinished: isSameDay && Boolean(rawCardsPos.sprintFinished),
+    sprintPhase: isSameDay && typeof rawCardsPos.sprintPhase === 'string' ? rawCardsPos.sprintPhase : null,
+  });
+
+  Object.assign(practiceHubState, {
+    echelonFilter: rawPracPos.echelonFilter || 'all',
+    tierFilter: rawPracPos.tierFilter || 'all',
+    catFilter: rawPracPos.catFilter || 'all',
+    statusFilter: rawPracPos.statusFilter || 'all',
+    search: rawPracPos.search || '',
+    taskId: typeof rawPracPos.taskId === 'number' ? rawPracPos.taskId : 240,
+    hintLevel: typeof rawPracPos.hintLevel === 'number' ? rawPracPos.hintLevel : 0,
+  });
+
+  const starDrafts = src.starDrafts && typeof src.starDrafts === 'object' ? src.starDrafts : {};
+  const starFirst = starDrafts[mockInterviewState.starScenarioId] ||
+    starDrafts['star-incident'] || { s: '', t: '', a: '', r: '' };
+  Object.assign(mockInterviewState, {
+    starS: starFirst.s || '',
+    starT: starFirst.t || '',
+    starA: starFirst.a || '',
+    starR: starFirst.r || '',
+    starDraftsByScenario: { ...starDrafts },
+  });
 }
 
-export let dashStage = 1;
-
-/** @param {number} nextVal */
-export function set_dashStage(nextVal) {
-  dashStage = nextVal;
-  return dashStage;
-}
-
-export let isSettingsModalOpen = false;
-
-/** @param {boolean} nextVal */
-export function set_isSettingsModalOpen(nextVal) {
-  isSettingsModalOpen = nextVal;
-  return isSettingsModalOpen;
-}
-
-export let _drawerSavedScrollY = 0;
-
-/** @param {number} nextVal */
-export function set__drawerSavedScrollY(nextVal) {
-  _drawerSavedScrollY = nextVal;
-  return _drawerSavedScrollY;
+/**
+ * Явная гидратация стора из localStorage при старте приложения.
+ * @returns {import('../types.d.ts').AcademyState}
+ */
+export function hydrateStoreFromStorage() {
+  const loaded = loadState();
+  appStore.setState(loaded);
+  syncViewStoresFromState(state);
+  return state;
 }

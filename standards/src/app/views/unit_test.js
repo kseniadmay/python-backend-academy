@@ -2,7 +2,7 @@ import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { ICONS } from '../core/constants.js';
 import { html, safeAttr, trustedCodeHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { set_unitTestState, state, unitTestState } from '../core/store.js';
+import { sessionViewState, state } from '../core/store.js';
 import {
   ALL_UNIT_TESTS_COMBINED,
   ALL_UNITS_COMBINED,
@@ -22,12 +22,12 @@ import { uiProgressFill } from '../ui/primitives.js';
  * @param {any[]} questions
  */
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
-  const answers = unitTestState ? unitTestState.answers : [];
+  const answers = sessionViewState.unitTest ? sessionViewState.unitTest.answers : [];
   const score = questions.filter((q, i) => answers[i] === q.correct).length;
   const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
   const passed = questions.length > 0 && pct >= 75;
   const wrongCount = questions.length - score;
-  const isDelta = Boolean(unitTestState && unitTestState.isDeltaRetest);
+  const isDelta = Boolean(sessionViewState.unitTest?.isDeltaRetest);
   const finishedUnitObj = !isCourse ? ALL_UNITS_COMBINED.find((x) => x.id === unitId) : null;
   const finishedUnitSum = finishedUnitObj ? getUnitCompletionSummary(finishedUnitObj) : null;
   const remParts = [];
@@ -36,17 +36,16 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
     if (finishedUnitSum.remainingDecks > 0) remParts.push(`колод карточек: ${finishedUnitSum.remainingDecks}`);
     if (finishedUnitSum.remainingTasks > 0) remParts.push(`задач: ${finishedUnitSum.remainingTasks}`);
   }
-  const nextUnfinishedSkill =
-    finishedUnitObj && finishedUnitObj.skills
-      ? finishedUnitObj.skills.find((/** @type {any} */ s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
-      : null;
+  const nextUnfinishedSkill = finishedUnitObj?.skills
+    ? finishedUnitObj.skills.find((/** @type {any} */ s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
+    : null;
   /** @type {import('../core/html.js').TrustedHtml | string} */
   let passedStatusMsg = 'Для зачёта нужно набрать не менее 75%. Пройдите дельта-ретест только по ошибочным вопросам.';
   if (passed) {
     if (isCourse) {
       passedStatusMsg =
         'Зачёт курса засчитан (+20% к каждой теме). Полные 100% открываются после прохождения всех конспектов, карточек и задач.';
-    } else if (finishedUnitSum && finishedUnitSum.fullyCompleted) {
+    } else if (finishedUnitSum?.fullyCompleted) {
       passedStatusMsg = 'Все конспекты, карточки, задачи и рубежный зачёт пройдены — тема освоена на 100%!';
     } else {
       const curPctTxt = finishedUnitSum ? `${finishedUnitSum.unitPct}%` : '20%';
@@ -61,7 +60,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
         <div class="topic-badge">${title}${isDelta ? ' · дельта-ретест' : ''}</div>
       </div>
       <div class="microstep-card">
-        <h1>${passed ? (finishedUnitSum && finishedUnitSum.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось — попробуй ещё раз'}</h1>
+        <h1>${passed ? (finishedUnitSum?.fullyCompleted ? '👑 Тема освоена на 100%!' : '✓ Рубежный зачёт сдан!') : 'Почти получилось — попробуй ещё раз'}</h1>
         <p class="ut-finish-score">Результат: <b>${score} из ${questions.length}</b> (${pct}%). ${passedStatusMsg}</p>
         <div class="ut-finish-actions">
           ${!passed && wrongCount > 0 ? html`<button type="button" class="btn btn-primary" data-ut-delta-retry="${unitId}">Закрыть пробелы (${wrongCount} вопр.)</button>` : passed && nextUnfinishedSkill ? html`<a href="#${tr.routePrefix}/skill/${nextUnfinishedSkill.id}" class="btn btn-primary">Допройти материалы темы</a>` : html`<a href="#${tr.routePrefix}" class="btn btn-primary">Вернуться к маршруту</a>`}
@@ -118,11 +117,11 @@ export function viewPythonUnitTest(unitId, trackKey) {
     questions = ut.questions;
   }
   const stateKey = tr.key + ':' + unitId;
-  if (!unitTestState || unitTestState.stateKey !== stateKey) {
+  if (!sessionViewState.unitTest || sessionViewState.unitTest.stateKey !== stateKey) {
     ensureExtendedState();
-    const savedUt = state.unitTestDrafts && state.unitTestDrafts[stateKey];
+    const savedUt = state.unitTestDrafts?.[stateKey];
     if (savedUt && typeof savedUt === 'object') {
-      set_unitTestState({
+      sessionViewState.unitTest = {
         stateKey,
         unitId,
         trackKey: tr.key,
@@ -130,12 +129,20 @@ export function viewPythonUnitTest(unitId, trackKey) {
         answers: Array.isArray(savedUt.answers) ? savedUt.answers.slice() : [],
         revealed: !!savedUt.revealed,
         finished: !!savedUt.finished,
-      });
+      };
     } else {
-      set_unitTestState({ stateKey, unitId, trackKey: tr.key, idx: 0, answers: [], revealed: false, finished: false });
+      sessionViewState.unitTest = {
+        stateKey,
+        unitId,
+        trackKey: tr.key,
+        idx: 0,
+        answers: [],
+        revealed: false,
+        finished: false,
+      };
     }
   }
-  const ut = unitTestState;
+  const ut = sessionViewState.unitTest;
   if (!ut) return html``;
   const activeQuestions =
     ut.isDeltaRetest && Array.isArray(ut.retryIndices) && ut.retryIndices.length > 0

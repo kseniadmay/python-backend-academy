@@ -61,7 +61,7 @@ export function handleSrsNoteSelectClick(e) {
       }
 
       // Если кликнули внутри урока темы (любого трека #/<track>/skill/...)
-      if (location.hash && location.hash.includes('/skill/') && pySkillViewState !== undefined) {
+      if (location.hash?.includes('/skill/') && pySkillViewState !== undefined) {
         pySkillViewState.tab = 'theory';
 
         pySkillViewState.kId = fnId;
@@ -151,9 +151,7 @@ export function handleSrsNoteChunkMoreClick(e) {
   const srsChunkMoreBtn = e.target.closest('[data-srs-note-chunk-more]');
   if (srsChunkMoreBtn) {
     const forcedId =
-      cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
-        ? cardsHubState.forcedNoteId
-        : null;
+      cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
     const curPos = cardsHubState.notePos || 0;
     const curQ = collectDueNotesQueue();
     const curItem = forcedId ? { noteId: forcedId, noteObj: ALL_NOTES_COMBINED[forcedId] } : curQ[curPos] || {};
@@ -294,7 +292,7 @@ export function handleSrsNoteChunkPrevClick(e) {
       cardsHubState.noteChunkIdx = Number(cardsHubState.noteChunkIdx) - 1;
     } else {
       const forcedId =
-        cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
+        cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
           ? cardsHubState.forcedNoteId
           : null;
       const curPos = cardsHubState.notePos || 0;
@@ -307,7 +305,7 @@ export function handleSrsNoteChunkPrevClick(e) {
         cardsHubState.noteStepIdx = srsCtx.prevStepIdx;
         const steps = srsCtx.steps;
         const prevStep = steps[cardsHubState.noteStepIdx];
-        const prevClean = ((prevStep && prevStep.title) || '')
+        const prevClean = (prevStep?.title || '')
           .replace(/^К-\d+\s*[:·•-]/i, '')
           .replace(/[✦✧★]/g, '')
           .trim();
@@ -338,9 +336,7 @@ export function handleSrsNoteChunkPrevClick(e) {
     const nextIdx = parseInt(srsNoteNextStepBtn.getAttribute('data-srs-note-next-step'), 10) || 0;
 
     const forcedId =
-      cardsHubState && cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId]
-        ? cardsHubState.forcedNoteId
-        : null;
+      cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
     const curNotePos = cardsHubState.notePos || 0;
     const curNoteQ = collectDueNotesQueue();
     const curNoteItem = forcedId
@@ -599,7 +595,7 @@ export function handleHubRescueAndOpenDeckClick(e) {
   const setCutoffBtn = e.target.closest('[data-set-cutoff]');
   if (setCutoffBtn) {
     const h = parseInt(setCutoffBtn.getAttribute('data-set-cutoff'), 10);
-    if (!isNaN(h)) {
+    if (!Number.isNaN(h)) {
       setDayCutoffHour(h);
       updateCutoffInSettingsModal(h, true);
       if (showTactileToast) {

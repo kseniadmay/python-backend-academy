@@ -1,10 +1,36 @@
 (() => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const STORAGE_KEY = 'academy_snow_enabled';
-  const canvas = document.getElementById('academy-snow-canvas');
+  const canvas = /** @type {HTMLCanvasElement | null} */ (document.getElementById('academy-snow-canvas'));
   if (!canvas || typeof canvas.getContext !== 'function') return;
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof requestAnimationFrame !== 'function') return;
+  const snowCanvas = canvas;
+  const snowCtx = ctx;
+
+  /**
+   * @typedef {{
+   *   x: number,
+   *   y: number,
+   *   vx: number,
+   *   vy: number,
+   *   windPushX: number,
+   *   windPushY: number,
+   *   zone: string,
+   *   kind: string,
+   *   tone: string,
+   *   radius: number,
+   *   depth: number,
+   *   baseAlpha: number,
+   *   phase: number,
+   *   swayAmp: number,
+   *   swayFreq: number,
+   *   angle: number,
+   *   spin: number,
+   *   twinklePhase: number,
+   *   twinkleSpeed: number,
+   * }} SnowParticle
+   */
 
   function readStoredEnabled() {
     try {
@@ -15,7 +41,7 @@
       return false;
     }
     try {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         return false;
       }
     } catch (_err) {
@@ -24,6 +50,7 @@
     return true;
   }
 
+  /** @param {boolean} val */
   function writeStoredEnabled(val) {
     try {
       localStorage.setItem(STORAGE_KEY, val ? '1' : '0');
@@ -36,6 +63,7 @@
     return document.documentElement.getAttribute('data-theme') === 'light';
   }
 
+  /** @param {string} rgb @param {number} alpha */
   const rgba = (rgb, alpha) => `rgba(${rgb},${alpha})`;
 
   const PALETTE_RGB = {
@@ -51,6 +79,32 @@
     },
   };
 
+  /**
+   * @type {{
+   *   enabled: boolean,
+   *   light: boolean,
+   *   width: number,
+   *   height: number,
+   *   mobile: boolean,
+   *   dpr: number,
+   *   speed: number,
+   *   opacity: number,
+   *   mouseX: number,
+   *   mouseY: number,
+   *   prevMouseX: number,
+   *   prevMouseY: number,
+   *   mouseVX: number,
+   *   mouseVY: number,
+   *   time: number,
+   *   lastTime: number,
+   *   rafId: number | null,
+   *   clearTimer: ReturnType<typeof setTimeout> | null,
+   *   spritesReady: boolean,
+   *   listenersBound: boolean,
+   *   particles: SnowParticle[],
+   *   sprites: Record<string, Record<string, HTMLCanvasElement | null>>,
+   * }}
+   */
   const state = {
     enabled: readStoredEnabled(),
     light: isLightTheme(),
@@ -76,6 +130,7 @@
     sprites: {},
   };
 
+  /** @param {boolean} light @param {string} tone */
   function getPalette(light, tone) {
     const mode = light ? 'light' : 'dark';
     const key = tone === 'amethyst' || tone === 'ice' ? tone : 'white';
@@ -96,12 +151,13 @@
     };
   }
 
+  /** @param {string} kind @param {string} tone */
   function createSprite(kind, tone) {
     const size = 96;
     const off = document.createElement('canvas');
     off.width = size;
     off.height = size;
-    const c = off.getContext && off.getContext('2d');
+    const c = off.getContext?.('2d');
     if (!c) return null;
     const R = 34;
     const pal = getPalette(state.light, tone);
@@ -240,6 +296,7 @@
     return state.mobile ? 30 : 70;
   }
 
+  /** @param {boolean} randomY @returns {SnowParticle} */
   function createParticle(randomY) {
     const depth = Math.random();
     let x = Math.random() * state.width;
@@ -298,6 +355,7 @@
     };
   }
 
+  /** @param {boolean} forceRebuild */
   function resize(forceRebuild) {
     const nextW = window.innerWidth || 1280;
     const nextH = window.innerHeight || 800;
@@ -311,15 +369,16 @@
     state.height = nextH;
     state.mobile = state.width < 768;
     state.dpr = Math.min(window.devicePixelRatio || 1, state.mobile ? 1.25 : 2);
-    canvas.width = Math.floor(state.width * state.dpr);
-    canvas.height = Math.floor(state.height * state.dpr);
-    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    snowCanvas.width = Math.floor(state.width * state.dpr);
+    snowCanvas.height = Math.floor(state.height * state.dpr);
+    snowCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     if (!state.enabled) return;
     const count = targetCount();
     state.particles = [];
     for (let i = 0; i < count; i++) state.particles.push(createParticle(true));
   }
 
+  /** @param {SnowParticle} p */
   function edgeFade(p) {
     if (p.zone === 'center') return state.mobile ? 0.72 : 0.82;
     if (state.mobile) {
@@ -337,6 +396,7 @@
     return 1;
   }
 
+  /** @param {number} ts */
   function tick(ts) {
     if (!state.enabled || document.hidden) {
       state.rafId = null;
@@ -347,7 +407,7 @@
     state.lastTime = ts;
     const step = Math.min(dt / 16.67, 2.2);
 
-    ctx.clearRect(0, 0, state.width, state.height);
+    snowCtx.clearRect(0, 0, state.width, state.height);
     state.time += 0.006 * step * state.speed;
     const globalWind = Math.sin(state.time * 0.82) * 0.48 + Math.sin(state.time * 1.95) * 0.24;
 
@@ -389,12 +449,12 @@
       const alpha = Math.max(0.02, Math.min(1, p.baseAlpha * state.opacity * edgeFade(p) * shimmer));
       const drawSize = p.radius * 2.55;
 
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(p.x, p.y);
-      if (p.kind !== 'pearl') ctx.rotate(p.angle);
-      ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
-      ctx.restore();
+      snowCtx.save();
+      snowCtx.globalAlpha = alpha;
+      snowCtx.translate(p.x, p.y);
+      if (p.kind !== 'pearl') snowCtx.rotate(p.angle);
+      snowCtx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      snowCtx.restore();
     }
 
     state.mouseVX *= 0.85;
@@ -402,6 +462,7 @@
     state.rafId = requestAnimationFrame(tick);
   }
 
+  /** @param {number} x @param {number} y */
   function updatePointer(x, y) {
     if (state.prevMouseX > -1000) {
       state.mouseVX = Math.max(-25, Math.min(25, x - state.prevMouseX));
@@ -436,7 +497,7 @@
     window.addEventListener(
       'touchmove',
       (e) => {
-        if (state.enabled && e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        if (state.enabled && e.touches?.[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       },
       { passive: true }
     );
@@ -465,14 +526,15 @@
     if (state.clearTimer) clearTimeout(state.clearTimer);
     state.clearTimer = setTimeout(() => {
       state.clearTimer = null;
-      if (!state.enabled) ctx.clearRect(0, 0, state.width, state.height);
+      if (!state.enabled) snowCtx.clearRect(0, 0, state.width, state.height);
     }, 360);
   }
 
+  /** @param {boolean} next */
   function setEnabled(next) {
     state.enabled = Boolean(next);
     writeStoredEnabled(state.enabled);
-    canvas.style.opacity = state.enabled ? '1' : '0';
+    snowCanvas.style.opacity = state.enabled ? '1' : '0';
     if (state.enabled) startLoop();
     else stopLoop();
   }
@@ -483,11 +545,12 @@
     return state.enabled;
   };
 
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let resizeTimer = null;
   window.addEventListener(
     'resize',
     () => {
-      clearTimeout(resizeTimer);
+      if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => resize(false), 150);
     },
     { passive: true }

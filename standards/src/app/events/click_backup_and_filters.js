@@ -7,14 +7,7 @@ import { uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJsonObj } from '../core/state_merge.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import {
-  lessonMicroState,
-  pySkillViewState,
-  set_backendPartFilter,
-  set_state,
-  set_trackTierFilter,
-  state,
-} from '../core/store.js';
+import { appStore, lessonMicroState, pySkillViewState, state, trackFilterState } from '../core/store.js';
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getEchelonProgress, resolveEchelonId } from '../domain/echelons.js';
@@ -53,7 +46,7 @@ export function handleTapChipAndChunkRevealClick(e) {
 
     const isNowCorrect = newVal === correct;
 
-    if (navigator && navigator.vibrate)
+    if (navigator?.vibrate)
       try {
         navigator.vibrate(isNowCorrect ? [15] : [30, 40, 30]);
       } catch (e) {
@@ -128,7 +121,7 @@ export function handleTapChipAndChunkRevealClick(e) {
 export function handleTrackTierAndPartFilterClick(e) {
   const ttfBtn = e.target.closest('[data-track-tier-filter]');
   if (ttfBtn) {
-    set_trackTierFilter(ttfBtn.getAttribute('data-track-tier-filter') || 'all');
+    trackFilterState.tier = ttfBtn.getAttribute('data-track-tier-filter') || 'all';
 
     render();
 
@@ -149,8 +142,7 @@ export function handleTrackTierAndPartFilterClick(e) {
       return true;
     }
 
-    const sk =
-      p.nextSkill || (p.skills && p.skills[0]) || getFirstUnmasteredSkillInEchelon(targetEchId) || ALL_PY_SKILLS[0];
+    const sk = p.nextSkill || p.skills?.[0] || getFirstUnmasteredSkillInEchelon(targetEchId) || ALL_PY_SKILLS[0];
 
     if (sk) {
       const tr = getTrackForSkill(sk.id);
@@ -165,7 +157,7 @@ export function handleTrackTierAndPartFilterClick(e) {
 
   const bpf = e.target.closest('[data-backend-part-filter]');
   if (bpf) {
-    set_backendPartFilter(bpf.getAttribute('data-backend-part-filter') || 'all');
+    trackFilterState.backendPart = bpf.getAttribute('data-backend-part-filter') || 'all';
 
     render();
 
@@ -287,7 +279,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
       } catch (err) {
         if (stEl) {
           stEl.style.color = '#ef4444';
-          stEl.textContent = 'Ошибка формата JSON: ' + String(err && err.message ? err.message : err);
+          stEl.textContent = 'Ошибка формата JSON: ' + String(err?.message ? err.message : err);
         } else {
           alert('Ошибка формата JSON: ' + err);
         }
@@ -404,7 +396,7 @@ export function handlePreResetRestoreClick(e) {
 
       if (snap) {
         if (snap.academyState) {
-          set_state(mergeProgressStates(state, snap.academyState));
+          appStore.setState(mergeProgressStates(state, snap.academyState));
           saveState(state);
         }
 

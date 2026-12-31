@@ -8,7 +8,7 @@ import { IDE_TASKS_BY_ID } from './core/py_runtime.js';
 import { runtimeCache, uiSession } from './core/runtime_cache.js';
 import { mergeProgressStates } from './core/state_merge.js';
 import { sanitizeAcademyState } from './core/state_sanitize.js';
-import { cardsHubState, set_state, state } from './core/store.js';
+import { appStore, cardsHubState, state } from './core/store.js';
 import { dateIsoKey } from './core/time_and_streak.js';
 import {
   ECHELONS_BY_ID,
@@ -79,7 +79,7 @@ export function registerPublicBridgeExtras(extras) {
   if (!extras || typeof extras !== 'object') return;
   Object.assign(_bridgeExtras, extras);
   const win = /** @type {any} */ (globalThis.window);
-  if (win && win.__ACADEMY_API__) {
+  if (win?.__ACADEMY_API__) {
     Object.assign(win.__ACADEMY_API__, extras);
   }
 }
@@ -149,7 +149,7 @@ export function installPublicBridge() {
       configurable: true,
       enumerable: true,
       get: () => state,
-      set: (v) => set_state(v),
+      set: (v) => appStore.setState(v),
     },
     __desktopSidebarNeedsSync: {
       configurable: true,
@@ -198,7 +198,7 @@ export function installPublicBridge() {
     state: {
       configurable: true,
       get: () => state,
-      set: (v) => set_state(v),
+      set: (v) => appStore.setState(v),
     },
   });
 }

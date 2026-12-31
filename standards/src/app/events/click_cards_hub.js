@@ -141,7 +141,7 @@ export function handleCardsHubPrevCardClick(e) {
     const curKey =
       hRescue.getAttribute('data-hub-rescue') ||
       (cardsHubState.dueMode
-        ? cardsHubState.dueQueue && cardsHubState.dueQueue[cardsHubState.duePos]
+        ? cardsHubState.dueQueue?.[cardsHubState.duePos]
           ? cardsHubState.dueQueue[cardsHubState.duePos].deckId +
             ':' +
             cardsHubState.dueQueue[cardsHubState.duePos].cardIdx
@@ -150,7 +150,7 @@ export function handleCardsHubPrevCardClick(e) {
 
     if (curKey) {
       if (cardsHubState.rescueCardKey === curKey) {
-        delete cardsHubState.rescueCardKey;
+        Reflect.deleteProperty(cardsHubState, 'rescueCardKey');
       } else {
         cardsHubState.rescueCardKey = curKey;
       }
@@ -178,7 +178,7 @@ export function handleCardsHubFlipAndTurnBackClick(e) {
     }
     const hubTurnBackBtn = e.target.closest('.fc-flip-back-btn, [data-hub-turn-back]');
     const isTurnBack = !!hubTurnBackBtn;
-    if (hubTurnBackBtn && hubTurnBackBtn?.blur) {
+    if (hubTurnBackBtn?.blur) {
       try {
         hubTurnBackBtn.blur();
       } catch (_e) {
@@ -582,7 +582,7 @@ export function handleCardsHubDeckCycleClick(e) {
       render();
 
       return true;
-    } else if (srsStats && srsStats.dueDecks && srsStats.dueDecks.length > 0) {
+    } else if (srsStats?.dueDecks && srsStats.dueDecks.length > 0) {
       cardsHubState.dueMode = false;
 
       cardsHubState.deckId = srsStats.dueDecks[0];

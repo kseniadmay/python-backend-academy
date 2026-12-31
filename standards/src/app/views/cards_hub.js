@@ -144,7 +144,7 @@ export function viewSrsToday() {
   const daily = getSrsDailyProgressData();
   const nextStream = getNextSrsStream(null);
   const hero = getDominantHeroCardData();
-  const nextLessonHref = hero && hero.lessonDirectRoute ? hero.lessonDirectRoute : '#/path';
+  const nextLessonHref = hero?.lessonDirectRoute ? hero.lessonDirectRoute : '#/path';
   const hasAnySrsHistory = Boolean(
     daily.totalTargetToday > 0 ||
       (state.cardSrs && Object.keys(state.cardSrs).length > 0) ||
@@ -257,7 +257,7 @@ export function buildFlashcardTopBackHTML(
     : '';
   const linkedKid = showTheoryAnchor ? findOwnerNoteForDeckId(cardKey) : null;
   const linkedNote = linkedKid && ALL_NOTES_COMBINED !== undefined ? ALL_NOTES_COMBINED[linkedKid] : null;
-  const rawNoteTitle = linkedNote && linkedNote.title ? linkedNote.title : '';
+  const rawNoteTitle = linkedNote?.title ? linkedNote.title : '';
   const cleanNoteTitle = rawNoteTitle.replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   const theoryBtnHTML = linkedKid
     ? html`
@@ -459,15 +459,14 @@ export function buildCardsHubFilters() {
 export function makeDeckPreviewGetter(deckId, cards) {
   return (/** @type {number} */ i) => {
     const ck = deckId + ':' + i;
-    const r = state.cardRatings && state.cardRatings[ck] ? Number(state.cardRatings[ck]) : 0;
+    const r = state.cardRatings?.[ck] ? Number(state.cardRatings[ck]) : 0;
     const cO = cards[i];
-    const rawQ =
-      cO && cO.q
-        ? cO.q
-            .replace(/<[^>]+>/g, '')
-            .replace(/\s+/g, ' ')
-            .trim()
-        : '';
+    const rawQ = cO?.q
+      ? cO.q
+          .replace(/<[^>]+>/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+      : '';
     return { rating: r, preview: rawQ ? ` · ${rawQ.slice(0, 50)}` : '' };
   };
 }

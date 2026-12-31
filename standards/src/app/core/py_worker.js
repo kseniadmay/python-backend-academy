@@ -222,7 +222,7 @@ function _runSingleOnWarmWorker(script, timeoutMs) {
     };
 
     worker.onmessage = (ev) => {
-      const msg = ev && ev.data ? ev.data : {};
+      const msg = ev?.data ? ev.data : {};
       if (msg.id !== runId) return;
       if (msg.fallback) {
         finish(null, true);

@@ -4,7 +4,7 @@ import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { practiceHubState, practiceReviewState, pySkillViewState, techInterviewState } from '../core/store.js';
+import { practiceHubState, practiceReviewState, pySkillViewState, sessionViewState } from '../core/store.js';
 import { _recordOpenedNoteRef, selectBestNoteStepForTask } from '../domain/note_resolvers.js';
 import { ensureTrackLoaded, resolveTrackIdForNote } from '../domain/track_loader.js';
 import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
@@ -203,8 +203,8 @@ export function openFloatingTheoryModal(opts) {
   const cfg = opts || {};
   closeTechCheatModal();
 
-  const mem =
-    runtimeCache.tiCheatFloatState || (runtimeCache.tiCheatFloatState = { pinned: false, left: null, top: null });
+  if (!runtimeCache.tiCheatFloatState) runtimeCache.tiCheatFloatState = { pinned: false, left: null, top: null };
+  const mem = runtimeCache.tiCheatFloatState;
   const showExcerptFirst = Boolean(cfg.hasMore && cfg.excerptHtml);
 
   const backdrop = document.createElement('div');
@@ -265,7 +265,7 @@ export function openFloatingTheoryModal(opts) {
       );
       if (expanded && cfg.focusStepSelector) {
         const el = panel.querySelector(cfg.focusStepSelector);
-        if (el && el.scrollIntoView) {
+        if (el?.scrollIntoView) {
           try {
             el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (_e) {
@@ -377,9 +377,9 @@ export function openIdeNoteModal(noteId, taskId) {
     }
   }
 
-  const isTechLesson = techInterviewState && techInterviewState.subView === 'lesson';
+  const isTechLesson = sessionViewState.techInterview && sessionViewState.techInterview.subView === 'lesson';
   if (!isTechLesson) {
-    if (practiceReviewState && practiceReviewState.active) practiceReviewState.usedHelp = true;
+    if (practiceReviewState?.active) practiceReviewState.usedHelp = true;
     else if (pySkillViewState && pySkillViewState.tab === 'code') pySkillViewState.usedHelp = true;
     else if (practiceHubState) practiceHubState.usedHelp = true;
   }
@@ -399,7 +399,7 @@ export function openIdeNoteModal(noteId, taskId) {
   const stepPick = selectBestNoteStepForTask(allSteps, tObj, { noteId });
   const focusStepIdx = Math.max(
     0,
-    Math.min(Math.max(0, allSteps.length - 1), tObj && stepPick && stepPick.exact ? stepPick.stepIdx || 0 : 0)
+    Math.min(Math.max(0, allSteps.length - 1), tObj && stepPick?.exact ? stepPick.stepIdx || 0 : 0)
   );
   const focusedStepHtml = allSteps[focusStepIdx]
     ? formatWholeStepHtml(allSteps[focusStepIdx], decorateCodeBlocksWithRunBtn)
@@ -421,8 +421,7 @@ export function openIdeNoteModal(noteId, taskId) {
     tObj && Array.isArray(tObj.noteRefs)
       ? tObj.noteRefs.filter(
           (r) =>
-            r &&
-            r.noteId &&
+            r?.noteId &&
             ALL_NOTES_COMBINED[r.noteId] &&
             Array.isArray(ALL_NOTES_COMBINED[r.noteId].steps) &&
             /** @type {any[]} */ (ALL_NOTES_COMBINED[r.noteId].steps)[r.stepIndex]

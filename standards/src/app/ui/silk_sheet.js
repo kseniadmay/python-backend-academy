@@ -352,7 +352,7 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
     else if (uid === 'hr-exam') renderHrExamSilkChips(chipsEl, isLightTheme);
     else if (uid) {
       const uObj = ALL_UNITS_COMBINED.find((x) => x.id === uid);
-      if (uObj && uObj.skills && uObj.skills.length > 0) syllabusSummary = renderUnitSyllabusSilkChips(chipsEl, uObj);
+      if (uObj?.skills && uObj.skills.length > 0) syllabusSummary = renderUnitSyllabusSilkChips(chipsEl, uObj);
     }
   }
   if (titleEl) titleEl.textContent = title;
@@ -535,8 +535,7 @@ export function handleSilkActionClick() {
         ? { id: d.targetSkillId }
         : (unitObj.skills || []).find(
             (/** @type {import('../types.d.ts').SkillObj} */ sk) => getSkillMP(sk.id) < 100
-          ) ||
-          (unitObj.skills && unitObj.skills[0]);
+          ) || unitObj.skills?.[0];
       const targetSkId = actSk ? actSk.id : '';
       location.hash = targetSkId ? `#${trk.routePrefix}/skill/${targetSkId}` : `#${trk.routePrefix}`;
     }

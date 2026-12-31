@@ -92,9 +92,7 @@ export function handleSkillFinishNoteClick(e) {
     const sid = pySkillViewState.sid;
     const curDeckPos =
       (sid &&
-        state.readingPositions &&
-        state.readingPositions[sid] &&
-        state.readingPositions[sid].deckPositions &&
+        state.readingPositions?.[sid]?.deckPositions &&
         pySkillViewState.fId &&
         state.readingPositions[sid].deckPositions[pySkillViewState.fId]) ||
       null;
@@ -171,12 +169,7 @@ export function handleSkillDeckSelectClick(e) {
     pySkillViewState.sessionLearned = 0;
 
     const sidForDel = pySkillViewState.sid;
-    if (
-      sidForDel &&
-      state.readingPositions &&
-      state.readingPositions[sidForDel] &&
-      state.readingPositions[sidForDel].deckPositions
-    ) {
+    if (sidForDel && state.readingPositions?.[sidForDel]?.deckPositions) {
       delete state.readingPositions[sidForDel].deckPositions[targetFid];
     }
 
@@ -269,7 +262,7 @@ export function handleSkillNextCardClick(e) {
 
       const nextQPos = pySkillViewState.sessionPos;
 
-      const fidCards = (skipFid && ALL_DECKS_COMBINED[skipFid] && ALL_DECKS_COMBINED[skipFid].cards) || [];
+      const fidCards = (skipFid && ALL_DECKS_COMBINED[skipFid]?.cards) || [];
 
       const nextCIdx =
         curQueue[nextQPos] !== undefined ? curQueue[nextQPos] : Math.min(nextQPos, Math.max(0, fidCards.length - 1));
@@ -327,7 +320,7 @@ export function handleSkillFlipCardClick(e) {
     }
     const pyTurnBackBtn = e.target.closest('.fc-flip-back-btn');
     const isPyTurnBack = !!pyTurnBackBtn;
-    if (pyTurnBackBtn && pyTurnBackBtn?.blur) {
+    if (pyTurnBackBtn?.blur) {
       try {
         pyTurnBackBtn.blur();
       } catch (_e) {
@@ -471,13 +464,7 @@ export function handleSkillDeckRestartClick(e) {
     pySkillViewState.cardFlipped = false;
 
     const sidForRestart = pySkillViewState.sid;
-    if (
-      sidForRestart &&
-      state.readingPositions &&
-      state.readingPositions[sidForRestart] &&
-      state.readingPositions[sidForRestart].deckPositions &&
-      pySkillViewState.fId
-    ) {
+    if (sidForRestart && state.readingPositions?.[sidForRestart]?.deckPositions && pySkillViewState.fId) {
       delete state.readingPositions[sidForRestart].deckPositions[pySkillViewState.fId];
     }
 

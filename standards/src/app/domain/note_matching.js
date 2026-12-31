@@ -114,7 +114,7 @@ export function getMatchingTasksForNote(kId, sk) {
       const next = new Map();
       for (let i = 0; i < IDE_TASKS.length; i++) {
         const t = IDE_TASKS[i];
-        if (!t || !t.noteId) continue;
+        if (!t?.noteId) continue;
         const list = next.get(t.noteId);
         if (list) list.push(t.id);
         else next.set(t.noteId, [t.id]);
@@ -137,7 +137,7 @@ export function getMatchingTasksForNote(kId, sk) {
 
 /** @param {string | number | null | undefined} tid @param {Record<string, any> | null | undefined} sk */
 export function findOwnerNoteForTask(tid, sk) {
-  if (!sk || !sk.kIds) return null;
+  if (!sk?.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
     const hit = plan.find((/** @type {any} */ c) =>
@@ -163,8 +163,7 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
 
   // 1. Если колода открыта в контексте навыка pySkillViewState (внутри урока #/skill/...)
   if (
-    pySkillViewState &&
-    pySkillViewState.kId &&
+    pySkillViewState?.kId &&
     typeof pySkillViewState.sid !== 'undefined' &&
     globalThis.location?.hash &&
     location.hash.includes('/skill/')
@@ -176,7 +175,7 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
     if (curSk && Array.isArray(curSk.fIds) && (curSk.fIds.includes(rawId) || curSk.fIds.includes(baseId))) {
       if (hasCardIdx && ALL_NOTES_COMBINED !== undefined) {
         const cObjSkill = _resolveCardObjectByKey(keyStr);
-        if (cObjSkill && cObjSkill.noteId && ALL_NOTES_COMBINED[cObjSkill.noteId]) {
+        if (cObjSkill?.noteId && ALL_NOTES_COMBINED[cObjSkill.noteId]) {
           return cObjSkill.noteId;
         }
       }
@@ -267,7 +266,7 @@ export function buildNoteRemediationContext(noteId, noteObj) {
   let deckSize = 0;
   try {
     const linked = findLinkedSkillAndDeckForNote(noteId);
-    if (linked && linked.deckId && ALL_DECKS_COMBINED[linked.deckId]) {
+    if (linked?.deckId && ALL_DECKS_COMBINED[linked.deckId]) {
       deckSize = (ALL_DECKS_COMBINED[linked.deckId].cards || []).length;
     }
   } catch (_e) {
@@ -390,7 +389,7 @@ export function buildNoteRemediationContext(noteId, noteObj) {
 
 /** @param {string | null | undefined} fid @param {Record<string, any> | null | undefined} sk */
 export function findOwnerNoteForDeck(fid, sk) {
-  if (!fid || !sk || !sk.kIds) return null;
+  if (!fid || !sk?.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
     const hit = plan.find((/** @type {any} */ c) => c.deckIds.includes(fid));
@@ -417,7 +416,7 @@ export function getNoteCompletionCta(activeK, sk) {
   if (noteTasks.length > 0) {
     return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'Перейти к практике' };
   }
-  const kList = (sk && sk.kIds) || [];
+  const kList = sk?.kIds || [];
   const curKidx = kList.indexOf(kKey);
   if (curKidx >= 0 && curKidx + 1 < kList.length) {
     return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'К следующему конспекту' };

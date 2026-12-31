@@ -39,7 +39,7 @@ for (const tf of taskFiles) {
     taskSteps.add(`${nid}:${t.noteStepIndex}`);
 
     // 2b. Optional noteRefs integrity
-    if (Object.prototype.hasOwnProperty.call(t, 'noteRefs') && t.noteRefs !== undefined) {
+    if (Object.hasOwn(t, 'noteRefs') && t.noteRefs !== undefined) {
       assert(Array.isArray(t.noteRefs), `Задача #${t.id} (${tf}): noteRefs должен быть массивом`);
       const seenRefs = new Set([`${nid}:${t.noteStepIndex}`]);
       for (let ri = 0; ri < t.noteRefs.length; ri++) {

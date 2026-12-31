@@ -23,7 +23,7 @@ export function _decodeCodeHtmlEntities(str) {
  * @param {{ inline?: boolean }=} opts
  */
 export function formatTaskRichHTML(rawStr, opts) {
-  const inlineOnly = !!(opts && opts.inline);
+  const inlineOnly = !!opts?.inline;
   let s = String(rawStr || '').replace(/\r\n/g, '\n');
   if (!s) return '';
   const hasHtml = /<(?:p|ul|ol|li|code|pre|strong|b|em|i|br|div|span|h[1-6]|table|tr|td|th)\b/i.test(s);

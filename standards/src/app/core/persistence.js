@@ -32,7 +32,7 @@ import {
   safeParseJsonObj,
 } from './state_merge.js';
 import { ensureExtendedState, sanitizeAcademyState } from './state_sanitize.js';
-import { set_state, state } from './store.js';
+import { appStore, state, syncViewStoresFromState } from './store.js';
 
 /** @param {string} key @param {string} val */
 function _safeSetItem(key, val) {
@@ -134,7 +134,7 @@ export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, tec
     const curTech = techState || getTechInterviewStateSnapshot() || prevWn.techInterviewState || null;
     let resolvedIdeStatus = ideStatusMap;
     if (!resolvedIdeStatus) {
-      if (_ideSolvedCache && _ideSolvedCache.out) {
+      if (_ideSolvedCache?.out) {
         resolvedIdeStatus = _ideSolvedCache.out;
       } else {
         resolvedIdeStatus = {};
@@ -224,7 +224,7 @@ export function restoreFromIndexedDBIfNeeded() {
             let changed = false;
             if (snap.academyState && typeof snap.academyState === 'object') {
               const beforeSig = canonicalProgressSignature(state);
-              set_state(
+              appStore.setState(
                 replaceAll
                   ? ensureExtendedState(sanitizeAcademyState({ ...snap.academyState }))
                   : mergeProgressStates(state, snap.academyState)
@@ -255,6 +255,7 @@ export function restoreFromIndexedDBIfNeeded() {
               changed = true;
             }
             if (changed) {
+              syncViewStoresFromState(state);
               localSaveState(state);
               emitApplyProgressSyncUiUpdate();
             }
@@ -288,12 +289,13 @@ export function hydrateAndMergeAllProgressSources() {
     }
   });
   const wnSnap = readWindowNameBackup();
-  if (wnSnap && wnSnap.academyState) {
+  if (wnSnap?.academyState) {
     combined = mergeProgressStates(combined, wnSnap.academyState);
   }
-  set_state(Object.assign(state, combined));
+  appStore.setState(combined);
   ensureExtendedState();
   sanitizeAcademyState(state);
+  syncViewStoresFromState(state);
   // Also merge IDE status keys + window.name ideStatus + legacy state.completedTasks
   let combinedIde = {};
   IDE_STATUS_KEYS.forEach((k) => {
@@ -304,7 +306,7 @@ export function hydrateAndMergeAllProgressSources() {
       logRuntimeWarning('core/persistence', e);
     }
   });
-  if (wnSnap && wnSnap.ideStatus) {
+  if (wnSnap?.ideStatus) {
     combinedIde = mergeIdeStatusMaps(combinedIde, wnSnap.ideStatus);
   }
   if (Array.isArray(state.completedTasks) && state.completedTasks.length > 0) {
@@ -323,7 +325,7 @@ export function hydrateAndMergeAllProgressSources() {
     }
   }
   // Also merge IDE drafts and techInterviewState from window.name if present
-  if (wnSnap && wnSnap.ideDrafts && typeof wnSnap.ideDrafts === 'object') {
+  if (wnSnap?.ideDrafts && typeof wnSnap.ideDrafts === 'object') {
     try {
       const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
       const mergedDr = mergeIdeDraftMaps(curDr, wnSnap.ideDrafts);
@@ -334,7 +336,7 @@ export function hydrateAndMergeAllProgressSources() {
       logRuntimeWarning('core/persistence', e);
     }
   }
-  if (wnSnap && wnSnap.techInterviewState && typeof wnSnap.techInterviewState === 'object') {
+  if (wnSnap?.techInterviewState && typeof wnSnap.techInterviewState === 'object') {
     try {
       mergeIncomingTechInterviewState(wnSnap.techInterviewState);
     } catch (e) {
@@ -448,7 +450,7 @@ export function getIdeSolvedMap() {
       if (parsed) merged = mergeIdeStatusMaps(merged, parsed);
     });
     const wnSnap = readWindowNameBackup();
-    if (wnSnap && wnSnap.ideStatus) merged = mergeIdeStatusMaps(merged, wnSnap.ideStatus);
+    if (wnSnap?.ideStatus) merged = mergeIdeStatusMaps(merged, wnSnap.ideStatus);
     if (state && Array.isArray(state.completedTasks)) {
       state.completedTasks.forEach((tid) => {
         if (tid !== null && tid !== undefined) merged[tid] = 'mastered';
@@ -622,7 +624,7 @@ export function setIdeTaskSolved(taskId, codeStr) {
 export function bindCrossTabProgressSync() {
   // Cross-tab live synchronization via storage event
   window.addEventListener('storage', function (e) {
-    if (!e || !e.key) return;
+    if (!e?.key) return;
     const rawVal = typeof e.newValue === 'string' ? e.newValue : localStorage.getItem(e.key);
     if (!rawVal) return;
     try {
@@ -630,34 +632,29 @@ export function bindCrossTabProgressSync() {
         const inc = safeParseJsonObj(rawVal);
         if (inc) {
           const candidate = inc.academyState && typeof inc.academyState === 'object' ? inc.academyState : inc;
-          const prevRoute = state && state.lastRoute;
+          const prevRoute = state?.lastRoute;
           const beforeSig = canonicalProgressSignature(state);
-          set_state(mergeProgressStates(state, candidate));
+          appStore.setState(mergeProgressStates(state, candidate));
           if (prevRoute) state.lastRoute = prevRoute;
           writeWindowNameBackup(state);
           const afterSig = canonicalProgressSignature(state);
-          const activeTag =
-            document.activeElement && document.activeElement.tagName
-              ? document.activeElement.tagName.toLowerCase()
-              : '';
+          const activeTag = document.activeElement?.tagName ? document.activeElement.tagName.toLowerCase() : '';
           if (beforeSig !== afterSig && activeTag !== 'textarea' && activeTag !== 'input') {
+            syncViewStoresFromState(state);
             emitApplyProgressSyncUiUpdate();
           }
         }
       } else if (IDE_STATUS_KEYS.includes(e.key)) {
         const incIde = safeParseJsonObj(rawVal);
         if (incIde) {
-          const prevIde = (_ideSolvedCache && _ideSolvedCache.out) || {};
+          const prevIde = _ideSolvedCache?.out || {};
           const mergedIde = mergeIdeStatusMaps(prevIde, incIde);
           _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: mergedIde };
           writeWindowNameBackup(state, mergedIde);
           const ideChanged = canonicalProgressSignature
             ? canonicalProgressSignature(prevIde) !== canonicalProgressSignature(mergedIde)
             : JSON.stringify(prevIde) !== JSON.stringify(mergedIde);
-          const activeTag =
-            document.activeElement && document.activeElement.tagName
-              ? document.activeElement.tagName.toLowerCase()
-              : '';
+          const activeTag = document.activeElement?.tagName ? document.activeElement.tagName.toLowerCase() : '';
           if (ideChanged && activeTag !== 'textarea' && activeTag !== 'input') {
             emitApplyProgressSyncUiUpdate();
           }

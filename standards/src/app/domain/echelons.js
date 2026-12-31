@@ -248,7 +248,7 @@ export function getEchelonUnits(idOrNum, sourceUnits) {
   const byId = {};
   if (Array.isArray(sourceUnits)) {
     sourceUnits.forEach((u) => {
-      if (u && u.id) byId[u.id] = u;
+      if (u?.id) byId[u.id] = u;
     });
   } else {
     Object.assign(byId, UNITS_BY_ID);
@@ -278,32 +278,32 @@ export function getEchelonUnits(idOrNum, sourceUnits) {
 export function getEchelonProgress(idOrNum) {
   const rpc = globalThis.window ? runtimeCache.renderPassCache : null;
   const cacheKey = String(idOrNum);
-  if (rpc && Object.prototype.hasOwnProperty.call(rpc.echelons, cacheKey)) {
+  if (rpc && Object.hasOwn(rpc.echelons, cacheKey)) {
     return rpc.echelons[cacheKey];
   }
   const curRev = runtimeCache.stateRevision || 1;
   const echSolvedRef = getIdeSolvedMap();
   const echIdeLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
-  const echMemoStore = globalThis.window
-    ? runtimeCache.echProgMemo ||
-      (runtimeCache.echProgMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
-    : null;
+  if (globalThis.window && !runtimeCache.echProgMemo) {
+    runtimeCache.echProgMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) };
+  }
+  const echMemoStore = globalThis.window ? runtimeCache.echProgMemo : null;
   if (echMemoStore) {
     if (echMemoStore.rev !== curRev || echMemoStore.solvedRef !== echSolvedRef || echMemoStore.ideLen !== echIdeLen) {
       echMemoStore.rev = curRev;
       echMemoStore.solvedRef = echSolvedRef;
       echMemoStore.ideLen = echIdeLen;
       echMemoStore.map = Object.create(null);
-    } else if (Object.prototype.hasOwnProperty.call(echMemoStore.map, cacheKey)) {
+    } else if (Object.hasOwn(echMemoStore.map, cacheKey)) {
       return echMemoStore.map[cacheKey];
     }
   }
   const echId = resolveEchelonId(idOrNum);
-  if (echMemoStore && Object.prototype.hasOwnProperty.call(echMemoStore.map, echId)) {
+  if (echMemoStore && Object.hasOwn(echMemoStore.map, echId)) {
     echMemoStore.map[cacheKey] = echMemoStore.map[echId];
     return echMemoStore.map[echId];
   }
-  if (rpc && Object.prototype.hasOwnProperty.call(rpc.echelons, echId)) {
+  if (rpc && Object.hasOwn(rpc.echelons, echId)) {
     rpc.echelons[cacheKey] = rpc.echelons[echId];
     return rpc.echelons[echId];
   }
@@ -450,7 +450,7 @@ export function getEchelonUnitsAndChapters(echelonTier, allUnits) {
 
 /** @param {import('../types.d.ts').UnitObj | null | undefined} u */
 export function isUnitCompleted(u) {
-  if (!u || !u.skills || u.skills.length === 0) return false;
+  if (!u?.skills || u.skills.length === 0) return false;
 
   if (getUnitCompletionSummary) {
     return getUnitCompletionSummary(u).fullyCompleted;
@@ -576,7 +576,7 @@ export function getOrderedEchelons() {
 export function getDefaultActiveEchelonId() {
   for (let i = 0; i < ECHELON_ORDER.length; i++) {
     const ech = ECHELONS_BY_ID[ECHELON_ORDER[i]];
-    if (ech && ech.units.some((uid) => Boolean(UNITS_BY_ID[uid]))) {
+    if (ech?.units.some((uid) => Boolean(UNITS_BY_ID[uid]))) {
       return ech.id;
     }
   }

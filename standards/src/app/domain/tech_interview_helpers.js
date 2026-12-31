@@ -170,7 +170,7 @@ export function buildTechTheoryErrorReasonText(entry) {
 
 /** @param {any} st */
 export function getHrStageCardCats(st) {
-  return st && Array.isArray(st.cardCats) && st.cardCats.length ? st.cardCats : st && st.cardCat ? [st.cardCat] : [];
+  return st && Array.isArray(st.cardCats) && st.cardCats.length ? st.cardCats : st?.cardCat ? [st.cardCat] : [];
 }
 
 /** @param {any} st */
@@ -217,7 +217,7 @@ export function getTechStageTasks(stageId) {
   const ids = /** @type {Record<string, number[]>} */ (TECH_STAGE_TASK_IDS)[stageId] || [];
   const titles = /** @type {Record<string, string>} */ (TECH_STAGE_TASK_TITLES);
   return ids.map((id, idx) => {
-    if (IDE_TASKS_BY_ID && IDE_TASKS_BY_ID[id]) {
+    if (IDE_TASKS_BY_ID?.[id]) {
       return IDE_TASKS_BY_ID[id];
     }
     const fallbackTitle = titles[id] ? titles[id] : `Задача ${idx + 1}`;
@@ -237,7 +237,7 @@ export function getTechLessonSteps(stage) {
   /** @type {Record<string, any>} */
   const cardsById = {};
   stCards.forEach((c) => {
-    if (c && c.id) cardsById[c.id] = c;
+    if (c?.id) cardsById[c.id] = c;
   });
   /** @type {Record<number, any>} */
   const tasksById = {};
@@ -306,7 +306,7 @@ export function getTechLessonSteps(stage) {
   /** @type {any[]} */
   const extraCards = [];
   stCards.forEach((card) => {
-    if (card && card.id && !usedCards.has(card.id)) {
+    if (card?.id && !usedCards.has(card.id)) {
       usedCards.add(card.id);
       extraCards.push(card);
     }
@@ -324,7 +324,7 @@ export function getTechLessonSteps(stage) {
     });
   });
   stTasks.forEach((/** @type {any} */ task) => {
-    const tid = Number(task && task.id);
+    const tid = Number(task?.id);
     if (task && !Number.isNaN(tid) && !usedTasks.has(tid)) {
       usedTasks.add(tid);
       steps.push({

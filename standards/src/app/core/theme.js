@@ -18,7 +18,7 @@ import { runtimeCache } from './runtime_cache.js';
 import { logRuntimeWarning } from './safe_runtime.js';
 import { safeParseJsonObj } from './state_merge.js';
 import { ensureExtendedState } from './state_sanitize.js';
-import { set_state, state } from './store.js';
+import { appStore, state, syncViewStoresFromState } from './store.js';
 import { bumpStreak } from './time_and_streak.js';
 
 /* ================= THEME ================= */
@@ -26,7 +26,7 @@ import { bumpStreak } from './time_and_streak.js';
 export function effectiveDark() {
   if (document.documentElement.getAttribute('data-theme') === 'dark') return true;
   if (document.documentElement.getAttribute('data-theme') === 'light') return false;
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 }
 
 export function applyThemeIcon() {
@@ -176,7 +176,7 @@ export function bindDesktopProgressResetButton() {
       } catch (e) {
         logRuntimeWarning('core/theme', e);
       }
-      set_state(
+      appStore.setState(
         ensureExtendedState({
           streak: 0,
           lastVisit: null,
@@ -186,6 +186,7 @@ export function bindDesktopProgressResetButton() {
           resetEpoch: nextResetEpoch,
         })
       );
+      syncViewStoresFromState(state);
       bumpStreak();
       flushSaveState(true);
       runtimeCache.isResettingProgress = false;

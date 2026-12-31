@@ -4,17 +4,7 @@ import { getIdeDraft, saveState } from '../core/persistence.js';
 import { getFastPythonRunner, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import {
-  lessonMicroState,
-  lessonState,
-  practiceHubState,
-  pySkillViewState,
-  set_lessonMicroState,
-  set_lessonState,
-  set_pySkillViewState,
-  state,
-  unitTestState,
-} from '../core/store.js';
+import { lessonMicroState, practiceHubState, pySkillViewState, sessionViewState, state } from '../core/store.js';
 import { ALL_PY_SKILLS, PY_SKILLS_BY_ID, resolveSkillOrUnit, skillHasIdeTasks } from './tracks.js';
 import { awardXp } from './tracks_gamification.js';
 
@@ -29,9 +19,10 @@ export function lessonStageSequence(l) {
 
 /** @param {string} id */
 function initBaseLessonState(id) {
-  if (!lessonState || lessonState.lessonId !== id) {
+  if (!sessionViewState.lesson || sessionViewState.lesson.lessonId !== id) {
     const l = /** @type {Record<string, any>} */ (LESSONS)[id];
-    const nextState = set_lessonState({
+    /** @type {import('../types.d.ts').LessonState} */
+    const nextState = {
       lessonId: id,
       stage: 'theory',
       checkIdx: 0,
@@ -47,7 +38,8 @@ function initBaseLessonState(id) {
       taskStatus: null,
       taskOutput: '',
       taskMessage: '',
-    });
+    };
+    sessionViewState.lesson = nextState;
     if (nextState && l.practice2) {
       nextState.practice2Code = l.practice2.starter || '';
       nextState.practice2HintLevel = 0;
@@ -80,11 +72,11 @@ export function markLessonComplete(id) {
 
 /** @param {string} stage */
 function evaluateCommandStage(stage) {
-  if (!lessonState) return;
+  if (!sessionViewState.lesson) return;
   const ta = document.getElementById('lesson-code');
   const raw = ta && typeof ta.value === 'string' ? ta.value : '';
-  lessonState[stage + 'Code'] = raw;
-  const block = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId][stage];
+  sessionViewState.lesson[stage + 'Code'] = raw;
+  const block = /** @type {Record<string, any>} */ (LESSONS)[sessionViewState.lesson.lessonId][stage];
   const lines = raw
     .split('\n')
     .map(function (s) {
@@ -107,22 +99,22 @@ function evaluateCommandStage(stage) {
   } else {
     message = 'Ожидалось строк: ' + expected.length + ', введено: ' + lines.length + '.';
   }
-  lessonState[stage + 'Status'] = passed ? 'pass' : 'fail';
-  lessonState[stage + 'Message'] = message;
-  if (passed && stage === 'task') markLessonComplete(lessonState.lessonId);
+  sessionViewState.lesson[stage + 'Status'] = passed ? 'pass' : 'fail';
+  sessionViewState.lesson[stage + 'Message'] = message;
+  if (passed && stage === 'task') markLessonComplete(sessionViewState.lesson.lessonId);
   requestRender();
 }
 
 export function saveReadingPosition() {
   ensureExtendedState();
-  if (!pySkillViewState || !pySkillViewState.sid) return;
+  if (!pySkillViewState?.sid) return;
   const curPos =
     typeof pySkillViewState.sessionPos === 'number'
       ? pySkillViewState.sessionPos
       : typeof pySkillViewState.cardIdx === 'number'
         ? pySkillViewState.cardIdx
         : 0;
-  const prevSaved = (state.readingPositions && state.readingPositions[pySkillViewState.sid]) || {};
+  const prevSaved = state.readingPositions?.[pySkillViewState.sid] || {};
   const prevDeckPositions = prevSaved.deckPositions || {};
   const updatedDeckPositions = Object.assign({}, prevDeckPositions);
   if (pySkillViewState.fId) {
@@ -160,17 +152,17 @@ export function ensurePySkillState(sid) {
   const resolved = sid ? resolveSkillOrUnit(sid) : null;
   const sk = resolved || (sid ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] : null) || ALL_PY_SKILLS[0];
   if (pySkillViewState.sid !== sk.id) {
-    const saved = (state.readingPositions && state.readingPositions[sk.id]) || {};
+    const saved = state.readingPositions?.[sk.id] || {};
     const firstK = saved.kId && sk.kIds.includes(saved.kId) ? saved.kId : sk.kIds[0] || null;
     const firstF = saved.fId && sk.fIds.includes(saved.fId) ? saved.fId : sk.fIds[0] || null;
     const firstT = skillHasIdeTasks(sk)
-      ? saved.taskId && sk.taskIds && sk.taskIds.includes(saved.taskId)
+      ? saved.taskId && sk.taskIds?.includes(saved.taskId)
         ? saved.taskId
-        : (sk.taskIds && sk.taskIds[0]) || 240
+        : sk.taskIds?.[0] || 240
       : null;
     const tObj = IDE_TASKS_BY_ID[firstT];
-    const oldDrafts = pySkillViewState && pySkillViewState.labDrafts ? pySkillViewState.labDrafts : {};
-    const savedDeckInfo = (saved.deckPositions && saved.deckPositions[firstF]) || {};
+    const oldDrafts = pySkillViewState?.labDrafts ? pySkillViewState.labDrafts : {};
+    const savedDeckInfo = saved.deckPositions?.[firstF] || {};
     const savedCardPos =
       typeof savedDeckInfo.sessionPos === 'number'
         ? savedDeckInfo.sessionPos
@@ -180,7 +172,7 @@ export function ensurePySkillState(sid) {
             ? saved.cardIdx
             : 0;
     const savedDone = typeof savedDeckInfo.sessionDone === 'boolean' ? savedDeckInfo.sessionDone : !!saved.sessionDone;
-    set_pySkillViewState({
+    Object.assign(pySkillViewState, {
       sid: sk.id,
       tab: saved.tab && ['theory', 'cards', 'code', 'exam'].includes(saved.tab) ? saved.tab : 'theory',
       mobPracticeTab: typeof saved.mobPracticeTab === 'string' ? saved.mobPracticeTab : 'spec',
@@ -218,15 +210,15 @@ export function ensurePySkillState(sid) {
 
 export function saveUnitTestDraftState() {
   ensureExtendedState();
-  if (!unitTestState || !unitTestState.stateKey) return;
-  state.unitTestDrafts[unitTestState.stateKey] = {
-    stateKey: unitTestState.stateKey,
-    unitId: unitTestState.unitId,
-    trackKey: unitTestState.trackKey,
-    idx: unitTestState.idx || 0,
-    answers: Array.isArray(unitTestState.answers) ? unitTestState.answers.slice() : [],
-    revealed: !!unitTestState.revealed,
-    finished: !!unitTestState.finished,
+  if (!sessionViewState.unitTest?.stateKey) return;
+  state.unitTestDrafts[sessionViewState.unitTest.stateKey] = {
+    stateKey: sessionViewState.unitTest.stateKey,
+    unitId: sessionViewState.unitTest.unitId,
+    trackKey: sessionViewState.unitTest.trackKey,
+    idx: sessionViewState.unitTest.idx || 0,
+    answers: Array.isArray(sessionViewState.unitTest.answers) ? sessionViewState.unitTest.answers.slice() : [],
+    revealed: !!sessionViewState.unitTest.revealed,
+    finished: !!sessionViewState.unitTest.finished,
     updatedAt: Date.now(),
   };
   saveState(state);
@@ -249,38 +241,40 @@ export function savePracticeHubPosState() {
 
 export function saveLessonDraftState() {
   ensureExtendedState();
-  if (!lessonState || !lessonState.lessonId) return;
-  const lid = lessonState.lessonId;
+  if (!sessionViewState.lesson?.lessonId) return;
+  const lid = sessionViewState.lesson.lessonId;
   const ta = document.getElementById('lesson-code');
   if (
     ta &&
     typeof ta.value === 'string' &&
-    lessonState.stage &&
-    ['practice', 'task', 'practice2', 'task2', 'debug'].includes(lessonState.stage)
+    sessionViewState.lesson.stage &&
+    ['practice', 'task', 'practice2', 'task2', 'debug'].includes(sessionViewState.lesson.stage)
   ) {
-    lessonState[lessonState.stage + 'Code'] = ta.value;
+    sessionViewState.lesson[sessionViewState.lesson.stage + 'Code'] = ta.value;
   }
-  const prev = (state.lessonDrafts && state.lessonDrafts[lid]) || {};
+  const prev = state.lessonDrafts?.[lid] || {};
   state.lessonDrafts[lid] = Object.assign({}, prev, {
-    stage: lessonState.stage || 'theory',
-    checkIdx: lessonState.checkIdx || 0,
-    checkAnswers: Array.isArray(lessonState.checkAnswers) ? lessonState.checkAnswers.slice() : [],
-    checkRevealed: !!lessonState.checkRevealed,
-    practiceCode: lessonState.practiceCode,
-    practiceHintLevel: lessonState.practiceHintLevel || 0,
-    practiceStatus: lessonState.practiceStatus || null,
-    taskCode: lessonState.taskCode,
-    taskHintLevel: lessonState.taskHintLevel || 0,
-    taskStatus: lessonState.taskStatus || null,
-    practice2Code: lessonState.practice2Code,
-    practice2HintLevel: lessonState.practice2HintLevel || 0,
-    practice2Status: lessonState.practice2Status || null,
-    task2Code: lessonState.task2Code,
-    task2HintLevel: lessonState.task2HintLevel || 0,
-    task2Status: lessonState.task2Status || null,
-    debugCode: lessonState.debugCode,
-    debugHintLevel: lessonState.debugHintLevel || 0,
-    debugStatus: lessonState.debugStatus || null,
+    stage: sessionViewState.lesson.stage || 'theory',
+    checkIdx: sessionViewState.lesson.checkIdx || 0,
+    checkAnswers: Array.isArray(sessionViewState.lesson.checkAnswers)
+      ? sessionViewState.lesson.checkAnswers.slice()
+      : [],
+    checkRevealed: !!sessionViewState.lesson.checkRevealed,
+    practiceCode: sessionViewState.lesson.practiceCode,
+    practiceHintLevel: sessionViewState.lesson.practiceHintLevel || 0,
+    practiceStatus: sessionViewState.lesson.practiceStatus || null,
+    taskCode: sessionViewState.lesson.taskCode,
+    taskHintLevel: sessionViewState.lesson.taskHintLevel || 0,
+    taskStatus: sessionViewState.lesson.taskStatus || null,
+    practice2Code: sessionViewState.lesson.practice2Code,
+    practice2HintLevel: sessionViewState.lesson.practice2HintLevel || 0,
+    practice2Status: sessionViewState.lesson.practice2Status || null,
+    task2Code: sessionViewState.lesson.task2Code,
+    task2HintLevel: sessionViewState.lesson.task2HintLevel || 0,
+    task2Status: sessionViewState.lesson.task2Status || null,
+    debugCode: sessionViewState.lesson.debugCode,
+    debugHintLevel: sessionViewState.lesson.debugHintLevel || 0,
+    debugStatus: sessionViewState.lesson.debugStatus || null,
     stepIdx: lessonMicroState && lessonMicroState.lessonId === lid ? lessonMicroState.stepIdx || 0 : prev.stepIdx || 0,
     chunkIdx:
       lessonMicroState && lessonMicroState.lessonId === lid ? lessonMicroState.chunkIdx || 0 : prev.chunkIdx || 0,
@@ -292,12 +286,12 @@ export function saveLessonDraftState() {
 
 /** @param {string} id */
 export function ensureLessonState(id) {
-  const wasDifferent = !lessonState || lessonState.lessonId !== id;
+  const wasDifferent = !sessionViewState.lesson || sessionViewState.lesson.lessonId !== id;
   initBaseLessonState(id);
-  const ls = lessonState;
+  const ls = sessionViewState.lesson;
   if (wasDifferent && ls && ls.lessonId === id) {
     ensureExtendedState();
-    const saved = state.lessonDrafts && state.lessonDrafts[id];
+    const saved = state.lessonDrafts?.[id];
     if (saved && typeof saved === 'object') {
       if (
         saved.stage &&
@@ -319,33 +313,35 @@ export function ensureLessonState(id) {
           ls[st + 'Status'] = 'pass';
         }
       });
-      set_lessonMicroState({
+      Object.assign(lessonMicroState, {
         lessonId: id,
         stepIdx: typeof saved.stepIdx === 'number' ? saved.stepIdx : 0,
         chunkIdx: typeof saved.chunkIdx === 'number' ? saved.chunkIdx : 0,
         fullMode: !!saved.fullMode,
       });
     } else {
-      set_lessonMicroState({ lessonId: id, stepIdx: 0, chunkIdx: 0, fullMode: false });
+      Object.assign(lessonMicroState, { lessonId: id, stepIdx: 0, chunkIdx: 0, fullMode: false });
     }
   }
 }
 
 /** @param {number} i */
 export function answerLessonCheck(i) {
-  if (!lessonState || lessonState.checkRevealed) return;
-  const l = lessonState ? /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId] : null;
-  const checks = l && l.checks ? l.checks : [];
-  const c = checks[lessonState ? lessonState.checkIdx || 0 : 0];
+  if (!sessionViewState.lesson || sessionViewState.lesson.checkRevealed) return;
+  const l = sessionViewState.lesson
+    ? /** @type {Record<string, any>} */ (LESSONS)[sessionViewState.lesson.lessonId]
+    : null;
+  const checks = l?.checks ? l.checks : [];
+  const c = checks[sessionViewState.lesson ? sessionViewState.lesson.checkIdx || 0 : 0];
   const isCorrect = c ? i === c.correct : false;
-  if (navigator && navigator.vibrate)
+  if (navigator?.vibrate)
     try {
       navigator.vibrate(isCorrect ? [15] : [30, 40, 30]);
     } catch (e) {
       logRuntimeWarning('domain/lesson_engine', e);
     }
-  lessonState.checkAnswers[lessonState.checkIdx] = i;
-  lessonState.checkRevealed = true;
+  sessionViewState.lesson.checkAnswers[sessionViewState.lesson.checkIdx] = i;
+  sessionViewState.lesson.checkRevealed = true;
   requestRender();
   if (isCorrect) {
     awardXp(15);
@@ -360,11 +356,14 @@ registerBeforeSaveHook(savePracticeHubPosState);
 
 /** @param {string} stage */
 export function lessonHint(stage) {
-  if (lessonState) {
+  if (sessionViewState.lesson) {
     const ta = document.getElementById('lesson-code');
-    if (ta) lessonState[stage + 'Code'] = ta.value;
-    const max = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId][stage].hints.length - 1;
-    lessonState[stage + 'HintLevel'] = Math.min(max, (Number(lessonState[stage + 'HintLevel']) || 0) + 1);
+    if (ta) sessionViewState.lesson[stage + 'Code'] = ta.value;
+    const max = /** @type {Record<string, any>} */ (LESSONS)[sessionViewState.lesson.lessonId][stage].hints.length - 1;
+    sessionViewState.lesson[stage + 'HintLevel'] = Math.min(
+      max,
+      (Number(sessionViewState.lesson[stage + 'HintLevel']) || 0) + 1
+    );
     requestRender();
   }
   saveLessonDraftState();
@@ -377,15 +376,15 @@ registerBeforeSaveHook(savePracticeHubPosState);
 
 /** @param {string} next */
 export function advanceLessonStage(next) {
-  if (lessonState && lessonState.stage === 'theory' && next === 'check') {
+  if (sessionViewState.lesson && sessionViewState.lesson.stage === 'theory' && next === 'check') {
     awardXp(10);
   }
-  if (lessonState) {
+  if (sessionViewState.lesson) {
     if (next === 'next-check') {
-      lessonState.checkIdx++;
-      lessonState.checkRevealed = false;
+      sessionViewState.lesson.checkIdx++;
+      sessionViewState.lesson.checkRevealed = false;
     } else {
-      lessonState.stage = next;
+      sessionViewState.lesson.stage = next;
     }
     requestRender();
   }
@@ -401,21 +400,20 @@ registerBeforeSaveHook(savePracticeHubPosState);
 
 /** @param {string} stage */
 export async function verifyLessonStage(stage) {
-  if (!lessonState) return;
+  if (!sessionViewState.lesson) return;
   const ta = document.getElementById('lesson-code');
-  const code = ta ? ta.value : lessonState[stage + 'Code'];
-  lessonState[stage + 'Status'] = 'running';
-  lessonState[stage + 'Output'] = '';
+  const code = ta ? ta.value : sessionViewState.lesson[stage + 'Code'];
+  sessionViewState.lesson[stage + 'Status'] = 'running';
+  sessionViewState.lesson[stage + 'Output'] = '';
   saveLessonDraftState();
   requestRender();
-  const l = /** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId];
+  const l = /** @type {Record<string, any>} */ (LESSONS)[sessionViewState.lesson.lessonId];
   const block = l[stage];
   let output = '',
     passed = false,
     message = '';
   try {
-    const usePyodideSqlite =
-      /\bsqlite3\b/.test(String(code || '')) || /\bsqlite3\b/.test(String((block && block.test) || ''));
+    const usePyodideSqlite = /\bsqlite3\b/.test(String(code || '')) || /\bsqlite3\b/.test(String(block?.test || ''));
     const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
     runner.setStdout({
       batched: function (s) {
@@ -435,14 +433,14 @@ export async function verifyLessonStage(stage) {
     passed = false;
     message = String(err);
   }
-  lessonState[stage + 'Status'] = passed ? 'pass' : 'fail';
-  lessonState[stage + 'Output'] = output.trim();
-  lessonState[stage + 'Message'] = message;
+  sessionViewState.lesson[stage + 'Status'] = passed ? 'pass' : 'fail';
+  sessionViewState.lesson[stage + 'Output'] = output.trim();
+  sessionViewState.lesson[stage + 'Message'] = message;
   const seq = lessonStageSequence(l);
   if (passed) {
     awardXp(20);
     if (stage === 'task' || stage === seq[seq.length - 1]) {
-      markLessonComplete(lessonState.lessonId);
+      markLessonComplete(sessionViewState.lesson.lessonId);
     }
   }
   saveLessonDraftState();
@@ -452,11 +450,11 @@ export async function verifyLessonStage(stage) {
 /** @param {string} stage */
 export function verifyCommandStage(stage) {
   evaluateCommandStage(stage);
-  if (lessonState && lessonState[stage + 'Status'] === 'pass') {
+  if (sessionViewState.lesson && sessionViewState.lesson[stage + 'Status'] === 'pass') {
     awardXp(15);
-    const seq = lessonStageSequence(/** @type {Record<string, any>} */ (LESSONS)[lessonState.lessonId]);
+    const seq = lessonStageSequence(/** @type {Record<string, any>} */ (LESSONS)[sessionViewState.lesson.lessonId]);
     if (stage === 'task' || stage === seq[seq.length - 1]) {
-      markLessonComplete(lessonState.lessonId);
+      markLessonComplete(sessionViewState.lesson.lessonId);
     }
   }
   saveLessonDraftState();

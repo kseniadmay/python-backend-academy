@@ -3,7 +3,7 @@ import { PY_MASTERY } from '../../data/tracks_bridge.js';
 import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { isSettingsModalOpen, mockInterviewState, set_unitTestState, state, unitTestState } from '../core/store.js';
+import { mockInterviewState, sessionViewState, shellUiState, state } from '../core/store.js';
 import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import { saveUnitTestDraftState } from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
@@ -93,7 +93,7 @@ export function handleMockTabAndTimerClick(e) {
   if (e.target.closest('[data-mock-hint]')) {
     const ed = document.getElementById('mock-code-editor');
 
-    if (ed && ed.value) mockInterviewState.codeDraft = ed.value;
+    if (ed?.value) mockInterviewState.codeDraft = ed.value;
 
     mockInterviewState.hintLevel = Math.min(4, mockInterviewState.hintLevel + 1);
 
@@ -334,13 +334,13 @@ export function handleStarFillDemoClick(e) {
 
     const rEl = document.getElementById('star-r-input');
 
-    if (sEl && sEl.value) mockInterviewState.starS = sEl.value;
+    if (sEl?.value) mockInterviewState.starS = sEl.value;
 
-    if (tEl && tEl.value) mockInterviewState.starT = tEl.value;
+    if (tEl?.value) mockInterviewState.starT = tEl.value;
 
-    if (aEl && aEl.value) mockInterviewState.starA = aEl.value;
+    if (aEl?.value) mockInterviewState.starA = aEl.value;
 
-    if (rEl && rEl.value) mockInterviewState.starR = rEl.value;
+    if (rEl?.value) mockInterviewState.starR = rEl.value;
 
     if (mockInterviewState.starScenarioId) {
       const curStar = {
@@ -383,8 +383,8 @@ export function handleStarFillDemoClick(e) {
 export function handleUnitTestStartAndExplainClick(e) {
   // Unit Test start modal actions («Готовы начать тест?»)
 
-  if (e.target.closest('[data-ut-start]') && unitTestState) {
-    unitTestState.started = true;
+  if (e.target.closest('[data-ut-start]') && sessionViewState.unitTest) {
+    sessionViewState.unitTest.started = true;
 
     render();
 
@@ -398,7 +398,7 @@ export function handleUnitTestStartAndExplainClick(e) {
 
     saveState(state);
 
-    if (unitTestState) unitTestState.started = true;
+    if (sessionViewState.unitTest) sessionViewState.unitTest.started = true;
 
     render();
 
@@ -412,7 +412,7 @@ export function handleUnitTestStartAndExplainClick(e) {
 
     saveState(state);
 
-    if (isSettingsModalOpen) openSettingsModal();
+    if (shellUiState.isSettingsModalOpen) openSettingsModal();
 
     render();
 
@@ -426,7 +426,7 @@ export function handleUnitTestStartAndExplainClick(e) {
 
     saveState(state);
 
-    if (isSettingsModalOpen) openSettingsModal();
+    if (shellUiState.isSettingsModalOpen) openSettingsModal();
 
     render();
 
@@ -436,18 +436,22 @@ export function handleUnitTestStartAndExplainClick(e) {
   // Unit Test actions (двухфазный выбор: подумать -> подтвердить)
 
   const utAns = e.target.closest('[data-ut-ans]');
-  if (utAns && unitTestState && !unitTestState.revealed) {
-    unitTestState.pending = parseInt(utAns.getAttribute('data-ut-ans'), 10);
+  if (utAns && sessionViewState.unitTest && !sessionViewState.unitTest.revealed) {
+    sessionViewState.unitTest.pending = parseInt(utAns.getAttribute('data-ut-ans'), 10);
 
     render();
 
     return true;
   }
 
-  if (e.target.closest('[data-ut-confirm]') && unitTestState && typeof unitTestState.pending === 'number') {
-    unitTestState.answers[unitTestState.idx] = unitTestState.pending;
+  if (
+    e.target.closest('[data-ut-confirm]') &&
+    sessionViewState.unitTest &&
+    typeof sessionViewState.unitTest.pending === 'number'
+  ) {
+    sessionViewState.unitTest.answers[sessionViewState.unitTest.idx] = sessionViewState.unitTest.pending;
 
-    unitTestState.revealed = true;
+    sessionViewState.unitTest.revealed = true;
 
     saveUnitTestDraftState();
 
@@ -460,87 +464,65 @@ export function handleUnitTestStartAndExplainClick(e) {
 
 /** @param {any} e */
 export function handleUnitTestNavButtonsClick(e) {
-  if (e.target.closest('[data-ut-prev]') && unitTestState && unitTestState.idx > 0) {
-    unitTestState.idx--;
-
-    unitTestState.pending = null;
-
-    unitTestState.revealed = unitTestState.answers[unitTestState.idx] !== undefined;
-
+  const curUt = sessionViewState.unitTest;
+  if (e.target.closest('[data-ut-prev]') && curUt && curUt.idx > 0) {
+    curUt.idx--;
+    curUt.pending = null;
+    curUt.revealed = curUt.answers[curUt.idx] !== undefined;
     saveUnitTestDraftState();
-
     render();
-
     return true;
   }
 
-  if (e.target.closest('[data-ut-next]') && unitTestState) {
-    const tr = getTrackForUnit(unitTestState.unitId, unitTestState.trackKey);
-
-    const isCourse = unitTestState.unitId === 'course';
-
+  if (e.target.closest('[data-ut-next]') && curUt) {
+    const tr = getTrackForUnit(curUt.unitId, curUt.trackKey);
+    const isCourse = curUt.unitId === 'course';
     /** @type {any[]} */
     let baseQuestions = [];
-
     if (isCourse) {
       Object.values(tr.data.unitTests).forEach((ut) => {
         baseQuestions = baseQuestions.concat(ut.questions.slice(0, 2));
       });
     } else {
       baseQuestions = (
-        ALL_UNIT_TESTS_COMBINED[unitTestState.unitId] ||
-        tr.data.unitTests[unitTestState.unitId] ||
+        ALL_UNIT_TESTS_COMBINED[curUt.unitId] ||
+        tr.data.unitTests[curUt.unitId] ||
         PY_MASTERY.unitTests['1.1']
       ).questions;
     }
-
     const questions =
-      unitTestState.isDeltaRetest && Array.isArray(unitTestState.retryIndices) && unitTestState.retryIndices.length > 0
-        ? unitTestState.retryIndices.map((idx) => baseQuestions[idx]).filter(Boolean)
+      curUt.isDeltaRetest && Array.isArray(curUt.retryIndices) && curUt.retryIndices.length > 0
+        ? curUt.retryIndices.map((idx) => baseQuestions[idx]).filter(Boolean)
         : baseQuestions;
     const qLen = questions.length;
-
-    if (unitTestState.idx + 1 < qLen) {
-      unitTestState.idx++;
-
-      unitTestState.pending = null;
-
-      unitTestState.revealed = false;
-
+    if (curUt.idx + 1 < qLen) {
+      curUt.idx++;
+      curUt.pending = null;
+      curUt.revealed = false;
       saveUnitTestDraftState();
     } else {
-      unitTestState.pending = null;
-
-      unitTestState.finished = true;
-
-      const utAnswers = unitTestState.answers;
-      const score = questions.filter((q, i) => utAnswers[i] === q.correct).length;
-
+      curUt.pending = null;
+      curUt.finished = true;
+      const score = questions.filter((q, i) => curUt.answers[i] === q.correct).length;
       if (qLen > 0 && score / qLen >= 0.75) {
         awardXp(50);
-
         if (isCourse) {
           tr.data.units.forEach((/** @type {any} */ u) => {
             if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
           });
-        } else {
-          if (!state.passedUnitTests.includes(unitTestState.unitId)) state.passedUnitTests.push(unitTestState.unitId);
+        } else if (!state.passedUnitTests.includes(curUt.unitId)) {
+          state.passedUnitTests.push(curUt.unitId);
         }
-
         saveState(state);
       }
-
       saveUnitTestDraftState();
     }
-
     render();
-
     return true;
   }
 
   const utDelta = e.target.closest('[data-ut-delta-retry]');
-  if (utDelta && unitTestState) {
-    const curUt = unitTestState;
+  if (utDelta && curUt) {
     const uid = utDelta.getAttribute('data-ut-delta-retry');
     const tr = getTrackForUnit(uid, curUt.trackKey);
     const isCourse = uid === 'course';
@@ -562,7 +544,7 @@ export function handleUnitTestNavButtonsClick(e) {
       if (q && curUt.answers[pos] !== q.correct) nextRetryIndices.push(origIdx);
     });
     const tKey = curUt.trackKey || 'python';
-    set_unitTestState({
+    sessionViewState.unitTest = {
       stateKey: tKey + ':' + uid,
       unitId: uid,
       trackKey: tKey,
@@ -574,7 +556,7 @@ export function handleUnitTestNavButtonsClick(e) {
       finished: false,
       isDeltaRetest: nextRetryIndices.length > 0,
       retryIndices: nextRetryIndices,
-    });
+    };
     saveUnitTestDraftState();
     render();
     return true;
@@ -583,10 +565,8 @@ export function handleUnitTestNavButtonsClick(e) {
   const utRest = e.target.closest('[data-ut-restart]');
   if (utRest) {
     const uid = utRest.getAttribute('data-ut-restart');
-
-    const tKey = (unitTestState && unitTestState.trackKey) || 'python';
-
-    set_unitTestState({
+    const tKey = curUt?.trackKey || 'python';
+    sessionViewState.unitTest = {
       stateKey: tKey + ':' + uid,
       unitId: uid,
       trackKey: tKey,
@@ -598,12 +578,9 @@ export function handleUnitTestNavButtonsClick(e) {
       finished: false,
       isDeltaRetest: false,
       retryIndices: [],
-    });
-
+    };
     saveUnitTestDraftState();
-
     render();
-
     return true;
   }
   return false;

@@ -88,7 +88,7 @@ export function patchSrsActiveCardInPlace(isDueStream) {
     const q = cardsHubState.dueQueue || [];
     const duePos = Math.min(cardsHubState.duePos || 0, Math.max(0, q.length - 1));
     const item = q[duePos];
-    if (!item || !item.deckId) return false;
+    if (!item?.deckId) return false;
     const dObj = ALL_DECKS_COMBINED[item.deckId] || { cards: [] };
     curCard = (dObj.cards || [])[item.cardIdx];
     if (!curCard) return false;
@@ -152,12 +152,9 @@ export function patchSrsActiveCardInPlace(isDueStream) {
         const it = !isPreReloadDone ? qArr[i] : null;
         isDone =
           isPreReloadDone ||
-          Boolean(
-            (it && (it.reviewed === true || it.answered === true)) ||
-              (cardsHubState.reviewedDueIndices && cardsHubState.reviewedDueIndices[i])
-          );
+          Boolean((it && (it.reviewed === true || it.answered === true)) || cardsHubState.reviewedDueIndices?.[i]);
       } else {
-        isDone = Boolean(cardsHubState.reviewedCardIndices && cardsHubState.reviewedCardIndices[i]);
+        isDone = Boolean(cardsHubState.reviewedCardIndices?.[i]);
       }
       cls += isDone ? ' done bead-done rating-easy' : ' future bead-future';
       if (isCur) cls += ' active bead-active-leading';
@@ -243,7 +240,7 @@ export function patchPySkillTheoryStepInPlace() {
   if (!ctaBtn) return false;
 
   const sk = ensurePySkillState(pySkillViewState.sid);
-  const activeK = pySkillViewState.kId || (sk.kIds && sk.kIds[0]);
+  const activeK = pySkillViewState.kId || sk.kIds?.[0];
   if (!activeK) return false;
   const noteObj = ALL_NOTES_COMBINED[activeK]
     ? ALL_NOTES_COMBINED[activeK]
@@ -254,7 +251,7 @@ export function patchPySkillTheoryStepInPlace() {
 
   const cleanStepTitle = (curStep.title || 'Шаг ' + (stepIdx + 1)).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
   const pureStepTitle = cleanStepTitle.replace(/^\d+[.)\s\-·•]+\s*/, '').trim();
-  const cleanNoteTitle = (noteObj && noteObj.title ? noteObj.title : activeK).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
+  const cleanNoteTitle = (noteObj?.title ? noteObj.title : activeK).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
 
   const chunks = getStepChunks(curStep, pureStepTitle);
   const totalChunks = chunks.length;
@@ -352,7 +349,7 @@ export function patchPySkillTheoryStepInPlace() {
 export function followNoteChunkScroll(el) {
   if (!el || !globalThis.window || typeof window.scrollBy !== 'function') return;
   const runScroll = () => {
-    if (!el || !el.isConnected) return;
+    if (!el?.isConnected) return;
     const rect = el.getBoundingClientRect();
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     const topPad = window.innerWidth <= 640 ? 72 : 84;
@@ -473,7 +470,7 @@ export function advancePySkillFromTask(explicitTid) {
   const sk = ensurePySkillState(pySkillViewState.sid);
   const kIds = sk.kIds || [];
 
-  if (!isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId) {
+  if (!Number.isNaN(tid) && IDE_TASKS_BY_ID[tid] && tid !== pySkillViewState.taskId) {
     const nextTObj = IDE_TASKS_BY_ID[tid];
     pySkillViewState.tab = 'code';
     pySkillViewState.taskId = tid;

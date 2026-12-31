@@ -83,7 +83,7 @@ export const SoundFx = {
   _ctx: null,
   /** @returns {AudioContext | null} */
   _getCtx: function () {
-    if (!state || !state.soundEnabled) return null;
+    if (!state?.soundEnabled) return null;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
@@ -330,7 +330,7 @@ export const SoundFx = {
  * @param {number | string} [opt]
  */
 export function playSound(kind, opt) {
-  if (!state || !state.soundEnabled) return;
+  if (!state?.soundEnabled) return;
   if (kind === 'timerComplete' || kind === 'timer') SoundFx.playTimerComplete();
   else if (kind === 'xp') SoundFx.playXp();
   else if (kind === 'mastery' || kind === 'success' || kind === 'complete') SoundFx.playSuccess();

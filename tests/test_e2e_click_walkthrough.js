@@ -497,8 +497,8 @@ async function runProfileClickSuite(browser, baseUrl, profile) {
   await page.waitForTimeout(400);
   const migrated = await page.evaluate(() => ({
     selectedEchelon: state.selectedEchelon,
-    hasFunnel: Object.prototype.hasOwnProperty.call(state, 'funnelPreset'),
-    hasStack: Object.prototype.hasOwnProperty.call(state, 'stackBranch'),
+    hasFunnel: Object.hasOwn(state, 'funnelPreset'),
+    hasStack: Object.hasOwn(state, 'stackBranch'),
     xp: state.xp,
   }));
   assert.strictEqual(migrated.selectedEchelon, 'junior', `[${profile}] Миграция backend -> junior не сработала`);

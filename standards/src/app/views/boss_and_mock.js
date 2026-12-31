@@ -5,7 +5,7 @@ import { escapeHtmlStr, html, safeAttr, trustedCodeHtml } from '../core/html.js'
 import { getIdeDraft } from '../core/persistence.js';
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { bossViewState, mockInterviewState, set_bossViewState, state, techInterviewState } from '../core/store.js';
+import { bossViewState, mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { loadAuthAndPrivateProfile } from '../domain/auth_profile.js';
 import { getEchelonMeta, getEchelonProgress, getOrderedEchelons, resolveEchelonId } from '../domain/echelons.js';
 import { getHrOverallSprintStats } from '../domain/tech_interview_lessons.js';
@@ -32,7 +32,7 @@ export function viewModuleBoss(trackKey) {
   const boss = MODULE_BOSS_TASKS[tr.key] || MODULE_BOSS_TASKS.python;
 
   if (bossViewState.trackKey !== tr.key) {
-    set_bossViewState({
+    Object.assign(bossViewState, {
       trackKey: tr.key,
 
       codeDraft: getIdeDraft(boss.id, boss.initialCode),
@@ -274,8 +274,7 @@ function renderMockLiveCodingHTML() {
 
 export function viewMockInterview() {
   if (
-    !runtimeCache.authStatus ||
-    !runtimeCache.authStatus.checked ||
+    !runtimeCache.authStatus?.checked ||
     (runtimeCache.authStatus.authenticated && !runtimeCache.privateProfileData)
   ) {
     loadAuthAndPrivateProfile();
@@ -287,7 +286,7 @@ export function viewMockInterview() {
     mockInterviewState.hrRehearsalSubTab = 'questions';
     mockInterviewState.tab = 'star';
   }
-  const tiActive = Boolean(techInterviewState && techInterviewState.activeMode === 'tech');
+  const tiActive = Boolean(sessionViewState.techInterview && sessionViewState.techInterview.activeMode === 'tech');
   const curTab = mockInterviewState.tab || 'hr';
   const curHrSub = mockInterviewState.hrSubTab || 'path';
   const isWideMock =
@@ -295,8 +294,10 @@ export function viewMockInterview() {
     curTab === 'star' ||
     (curTab === 'hr' && !tiActive && ['notes', 'tasks', 'rehearsal'].includes(curHrSub));
   const tiSubView =
-    tiActive && techInterviewState && ['lesson', 'cards', 'tasks', 'srs'].includes(techInterviewState.subView)
-      ? techInterviewState.subView
+    tiActive &&
+    sessionViewState.techInterview &&
+    ['lesson', 'cards', 'tasks', 'srs'].includes(sessionViewState.techInterview.subView)
+      ? sessionViewState.techInterview.subView
       : 'path';
   const isCanvasRouteMock =
     curTab === 'live' ||

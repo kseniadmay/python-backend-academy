@@ -5,7 +5,7 @@ import { playSound } from '../core/audio.js';
 import { saveState } from '../core/persistence.js';
 import { runtimeCache, uiSession } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { isSettingsModalOpen, practiceReviewState, state } from '../core/store.js';
+import { practiceReviewState, shellUiState, state } from '../core/store.js';
 import { applyThemeIcon, toggleTheme, ttmEl } from '../core/theme.js';
 import { bumpStreak } from '../core/time_and_streak.js';
 import { toggleMastered } from '../domain/echelons.js';
@@ -20,7 +20,7 @@ import { initFlashcardTouchGestures, initMobileDrawerSwipeGestures } from './tou
 export function bindLanguageToggleClicks() {
   document.addEventListener('click', (e) => {
     const tgt = e.target;
-    const btn = tgt && tgt.closest ? tgt.closest('.ru-en-btn') : null;
+    const btn = tgt?.closest ? tgt.closest('.ru-en-btn') : null;
     if (!btn) return;
     const lang = btn.getAttribute('data-lang');
     document.querySelectorAll('.ru-en-btn').forEach((b) => {
@@ -76,7 +76,7 @@ export function bindCoreClickAndThemeControls() {
   window.addEventListener('hashchange', () => {
     try {
       closeMobileDrawer(true);
-      if (isSettingsModalOpen) closeSettingsModal();
+      if (shellUiState.isSettingsModalOpen) closeSettingsModal();
     } catch (err) {
       logRuntimeWarning('events/boot', err);
     }

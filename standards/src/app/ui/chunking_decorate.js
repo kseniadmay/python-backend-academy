@@ -25,8 +25,7 @@ export function _splitHighlightedIntoBalancedLines(highlightedHtml) {
   return rawLines.map((line) => {
     const prefix = openStack.join('');
     const tagRe = /<span\b[^>]*>|<\/span>/gi;
-    let m;
-    while ((m = tagRe.exec(line)) !== null) {
+    for (let m = tagRe.exec(line); m !== null; m = tagRe.exec(line)) {
       if (m[0].charAt(1) === '/') {
         if (openStack.length > 0) openStack.pop();
       } else {
@@ -181,8 +180,7 @@ function decorateArchDiagramCards(htmlStr) {
       /** @type {number | null} */
       let prevY = null;
       const textRe = /<text\b([^>]*)>([\s\S]*?)<\/text>/gi;
-      let tm;
-      while ((tm = textRe.exec(svgHtml)) !== null) {
+      for (let tm = textRe.exec(svgHtml); tm !== null; tm = textRe.exec(svgHtml)) {
         const attrs = tm[1];
         const rawInner = tm[2];
         if (/СХЕМА АРХИТЕКТУРЫ/i.test(rawInner)) continue;

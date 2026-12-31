@@ -101,7 +101,7 @@ export function initDashboardTrackFilterDefault() {
 export function bindDashboardAccordionAndModals() {
   document.addEventListener('click', (e) => {
     const tgt = e.target;
-    if (!tgt || !tgt.closest) return;
+    if (!tgt?.closest) return;
     if (tgt.closest('[data-open-mobile-drawer]')) {
       openMobileDrawer();
       return;

@@ -125,27 +125,27 @@ export function resolveRequiredViewBundlesForRoute(route) {
 
 export function renderLazyEventsModalHTML() {
   const mod = _loadedBundles.interview;
-  return mod && mod.renderEventsModalHTML ? mod.renderEventsModalHTML() : '';
+  return mod?.renderEventsModalHTML ? mod.renderEventsModalHTML() : '';
 }
 
 /** @param {string} theoryKey */
 export function renderLazyTechTheoryReviewDockHTML(theoryKey) {
   const mod = _loadedBundles.interview;
-  return mod && mod.buildTechTheoryReviewDockHTML ? mod.buildTechTheoryReviewDockHTML(theoryKey) : '';
+  return mod?.buildTechTheoryReviewDockHTML ? mod.buildTechTheoryReviewDockHTML(theoryKey) : '';
 }
 
 /** @param {any} salary */
 export function renderLazyHrOfferTaxBreakdownHTML(salary) {
   const mod = _loadedBundles.interview;
-  return mod && mod.buildHrOfferTaxBreakdownHTML ? mod.buildHrOfferTaxBreakdownHTML(salary) : '';
+  return mod?.buildHrOfferTaxBreakdownHTML ? mod.buildHrOfferTaxBreakdownHTML(salary) : '';
 }
 
 export function runLazySandbox() {
   const mod = _loadedBundles.secondary;
-  if (mod && mod.runSandbox) return mod.runSandbox();
+  if (mod?.runSandbox) return mod.runSandbox();
   return ensureViewBundleLoaded('secondary').then(() => {
     const loaded = _loadedBundles.secondary;
-    if (loaded && loaded.runSandbox) return loaded.runSandbox();
+    if (loaded?.runSandbox) return loaded.runSandbox();
     return undefined;
   });
 }
@@ -153,7 +153,7 @@ export function runLazySandbox() {
 /** @param {any[]} args */
 export function renderLazyProPath(...args) {
   const mod = _loadedBundles.secondary;
-  if (mod && mod.viewProPath) return mod.viewProPath(...args);
+  if (mod?.viewProPath) return mod.viewProPath(...args);
   ensureViewBundleLoaded('secondary').then((ok) => {
     if (ok) requestRender();
   });
@@ -163,7 +163,7 @@ export function renderLazyProPath(...args) {
 /** @param {any[]} args */
 export function renderLazyPathSerpentine(...args) {
   const mod = _loadedBundles.learning;
-  if (mod && mod.viewPathSerpentine) return mod.viewPathSerpentine(...args);
+  if (mod?.viewPathSerpentine) return mod.viewPathSerpentine(...args);
   ensureViewBundleLoaded('learning').then((ok) => {
     if (ok) requestRender();
   });
@@ -173,7 +173,7 @@ export function renderLazyPathSerpentine(...args) {
 /** @param {any[]} args */
 export function renderLazyPythonSkill(...args) {
   const mod = _loadedBundles.learning;
-  if (mod && mod.viewPythonSkill) return mod.viewPythonSkill(...args);
+  if (mod?.viewPythonSkill) return mod.viewPythonSkill(...args);
   ensureViewBundleLoaded('learning').then((ok) => {
     if (ok) requestRender();
   });
@@ -182,17 +182,17 @@ export function renderLazyPythonSkill(...args) {
 
 export function callLazyCheckHorizonBeacon() {
   const mod = _loadedBundles.learning;
-  if (mod && mod.checkHorizonBeacon) mod.checkHorizonBeacon();
+  if (mod?.checkHorizonBeacon) mod.checkHorizonBeacon();
 }
 
 export function callLazyCloseSilkSheet() {
   const mod = _loadedBundles.learning;
-  if (mod && mod.closeSilkSheet) mod.closeSilkSheet();
+  if (mod?.closeSilkSheet) mod.closeSilkSheet();
 }
 
 export function callLazyCloseIdeNoteModal() {
   const mod = _loadedBundles.learning || _loadedBundles.secondary || _loadedBundles.interview;
-  if (mod && mod.closeIdeNoteModal) {
+  if (mod?.closeIdeNoteModal) {
     mod.closeIdeNoteModal();
     return;
   }
@@ -206,23 +206,23 @@ export function callLazyCloseIdeNoteModal() {
  */
 export function callLazyMatrixAction(actionName, ...args) {
   const mod = _loadedBundles.secondary;
-  if (mod && mod[actionName]) return mod[actionName](...args);
+  if (mod?.[actionName]) return mod[actionName](...args);
   return undefined;
 }
 
 export function callLazyGetMockCandidateTasks() {
   const mod = _loadedBundles.interview;
-  return mod && mod.getMockCandidateTasks ? mod.getMockCandidateTasks() : [];
+  return mod?.getMockCandidateTasks ? mod.getMockCandidateTasks() : [];
 }
 
 /** @param {boolean} [onlyDue] */
 export function callLazyGetTechInterviewPoolCards(onlyDue) {
   const mod = _loadedBundles.interview;
-  return mod && mod.getTechInterviewPoolCards ? mod.getTechInterviewPoolCards(onlyDue) : [];
+  return mod?.getTechInterviewPoolCards ? mod.getTechInterviewPoolCards(onlyDue) : [];
 }
 
 /** @param {any} salary */
 export function callLazyGetHrOfferSalaryPhrase(salary) {
   const mod = _loadedBundles.interview;
-  return mod && mod.getHrOfferSalaryPhrase ? mod.getHrOfferSalaryPhrase(salary) : '';
+  return mod?.getHrOfferSalaryPhrase ? mod.getHrOfferSalaryPhrase(salary) : '';
 }

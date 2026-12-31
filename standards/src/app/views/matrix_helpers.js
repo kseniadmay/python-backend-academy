@@ -3,19 +3,7 @@ import { requestRender } from '../core/app_bus.js';
 import { MATRIX_DOMAIN_META } from '../core/constants.js';
 import { html, joinHtml, renderHtml } from '../core/html.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import {
-  kmActiveTrack,
-  kmCurrentFilter,
-  kmGroupBy,
-  kmHeatMode,
-  kmSearchQuery,
-  set_kmActiveTrack,
-  set_kmCurrentFilter,
-  set_kmGroupBy,
-  set_kmHeatMode,
-  set_kmSearchQuery,
-  state,
-} from '../core/store.js';
+import { matrixFilterState, state } from '../core/store.js';
 import { ECHELONS_BY_ID, getEchelonProgress, getOrderedEchelons, nodeState } from '../domain/echelons.js';
 import { getNoteSrsInfo } from '../domain/note_srs.js';
 import { getSkillMP, getTrackForSkill, MASTERY_TRACKS, PY_SKILLS_BY_ID, resolveSkillOrUnit } from '../domain/tracks.js';
@@ -77,7 +65,7 @@ export function isSkillSrsDue(s, todayKey) {
   if (kIds.length > 0) {
     for (let i = 0; i < kIds.length; i++) {
       const info = getNoteSrsInfo(kIds[i]);
-      if (info && info.isDue) return true;
+      if (info?.isDue) return true;
     }
   }
   return false;
@@ -117,17 +105,17 @@ export function getMatrixDomainTitle(trackKey) {
 /** @param {any} s */
 export function getMatrixSkillHref(s) {
   const trk = getTrackForSkill(s.id);
-  const routePfx = s.routePrefix || (trk && trk.routePrefix) || '/python';
+  const routePfx = s.routePrefix || trk?.routePrefix || '/python';
   return '#' + routePfx + '/skill/' + s.id;
 }
 
 export function getMatrixGroups() {
   const today = getMatrixTodayKey();
-  if (kmGroupBy === 'echelons') {
+  if (matrixFilterState.groupBy === 'echelons') {
     const ordered = getOrderedEchelons();
     return ordered.map((e) => {
       const ep = getEchelonProgress(e.id);
-      const list = (ep && ep.skills) || [];
+      const list = ep?.skills || [];
       const mastered = list.filter((/** @type {any} */ s) => getSkillMP(s.id) >= 100).length;
       const srsCount = list.filter((/** @type {any} */ s) => isSkillSrsDue(s, today)).length;
       const pct =
@@ -217,10 +205,10 @@ export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayK
 /** @param {any[]} groups */
 export function getMatrixFilteredSkills(groups) {
   const todayKey = getMatrixTodayKey();
-  const q = kmSearchQuery.trim().toLowerCase();
+  const q = matrixFilterState.searchQuery.trim().toLowerCase();
   const isGlobalSearch = q.length > 0;
   const allSkills = getAllTrackSkills();
-  const activeGroup = groups.find((g) => String(g.key) === String(kmActiveTrack)) || groups[0];
+  const activeGroup = groups.find((g) => String(g.key) === String(matrixFilterState.activeTrack)) || groups[0];
   const basePool = isGlobalSearch ? allSkills : activeGroup ? activeGroup.skills : allSkills;
 
   const searchPool = isGlobalSearch
@@ -239,8 +227,8 @@ export function getMatrixFilteredSkills(groups) {
   });
 
   const filtered = searchPool.filter((/** @type {any} */ s) => {
-    if (kmCurrentFilter === 'all') return true;
-    return getMatrixSkillStatus(s, todayKey) === kmCurrentFilter;
+    if (matrixFilterState.currentFilter === 'all') return true;
+    return getMatrixSkillStatus(s, todayKey) === matrixFilterState.currentFilter;
   });
 
   return { activeGroup, isGlobalSearch, counts, filtered, todayKey };
@@ -269,7 +257,7 @@ export function updateMatrixSkillsSectionDOM() {
   if (tabsEl) {
     tabsEl.querySelectorAll('[data-mx-filter]').forEach((btn) => {
       const fid = btn.getAttribute('data-mx-filter');
-      btn.setAttribute('aria-selected', String(fid === kmCurrentFilter));
+      btn.setAttribute('aria-selected', String(fid === matrixFilterState.currentFilter));
       const cntEl = btn.querySelector('.mx-tab__cnt');
       if (cntEl && res.counts[/** @type {keyof typeof res.counts} */ (fid)] !== undefined)
         cntEl.textContent = String(res.counts[/** @type {keyof typeof res.counts} */ (fid)]);
@@ -296,7 +284,7 @@ export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey)
     return html`<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${cleanTitle} · ${mp}%" aria-label="${cleanTitle} (${mp}%)" data-ui-heat-title="${cleanTitle}" data-ui-heat-dom="${domTitle}" data-ui-heat-pct="${mp}"></a>`;
   };
 
-  const list = kmHeatMode === 'all' ? allSkills : activeGroupSkills || allSkills;
+  const list = matrixFilterState.heatMode === 'all' ? allSkills : activeGroupSkills || allSkills;
   return html`<div class="mx-heat-grid" role="list" aria-label="Тепловая карта навыков">${list.map(renderTile)}</div>`;
 }
 
@@ -316,22 +304,22 @@ export function previewMatrixHeatTile(title, domTitle, mp) {
 
 /** @param {string} mode */
 export function setMatrixHeatMode(mode) {
-  set_kmHeatMode(mode === 'domains' || mode === 'echelons' ? mode : 'all');
-  set_kmGroupBy(kmHeatMode === 'echelons' ? 'echelons' : 'domains');
+  matrixFilterState.heatMode = mode === 'domains' || mode === 'echelons' ? mode : 'all';
+  matrixFilterState.groupBy = matrixFilterState.heatMode === 'echelons' ? 'echelons' : 'domains';
   requestRender();
 }
 
 /** @param {string} trackKey */
 export function selectKhanTrack(trackKey) {
-  set_kmActiveTrack(trackKey || 'python');
-  if (kmGroupBy === 'echelons' && ECHELONS_BY_ID[String(trackKey)]) {
-    set_kmGroupBy('echelons');
+  matrixFilterState.activeTrack = trackKey || 'python';
+  if (matrixFilterState.groupBy === 'echelons' && ECHELONS_BY_ID[String(trackKey)]) {
+    matrixFilterState.groupBy = 'echelons';
   } else if (MASTERY_TRACKS[String(trackKey)]) {
-    set_kmGroupBy('domains');
+    matrixFilterState.groupBy = 'domains';
   } else if (ECHELONS_BY_ID[String(trackKey)]) {
-    set_kmGroupBy('echelons');
+    matrixFilterState.groupBy = 'echelons';
   }
-  set_kmSearchQuery('');
+  matrixFilterState.searchQuery = '';
   if (
     location.hash.startsWith('#/map') ||
     location.hash.startsWith('#/matrix') ||
@@ -343,33 +331,33 @@ export function selectKhanTrack(trackKey) {
 
 /** @param {string} mode */
 export function setMatrixGroupBy(mode) {
-  set_kmGroupBy(mode === 'echelons' ? 'echelons' : 'domains');
+  matrixFilterState.groupBy = mode === 'echelons' ? 'echelons' : 'domains';
   requestRender();
 }
 
 /** @param {string} flt */
 export function setMatrixFilter(flt) {
-  set_kmCurrentFilter(flt || 'all');
+  matrixFilterState.currentFilter = flt || 'all';
   updateMatrixSkillsSectionDOM();
 }
 
 /** @param {string} q */
 export function searchMatrixSkills(q) {
-  set_kmSearchQuery(String(q || ''));
+  matrixFilterState.searchQuery = String(q || '');
   updateMatrixSkillsSectionDOM();
 }
 
 export function focusMatrixSrs() {
-  set_kmCurrentFilter('srs');
-  set_kmSearchQuery('');
+  matrixFilterState.currentFilter = 'srs';
+  matrixFilterState.searchQuery = '';
   const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('mx-search-input'));
   if (inp) inp.value = '';
   const groups = getMatrixGroups();
-  const active = groups.find((g) => String(g.key) === String(kmActiveTrack));
-  if (!active || !active.srsCount) {
+  const active = groups.find((g) => String(g.key) === String(matrixFilterState.activeTrack));
+  if (!active?.srsCount) {
     const withSrs = groups.find((g) => g.srsCount > 0);
     if (withSrs) {
-      set_kmActiveTrack(withSrs.key);
+      matrixFilterState.activeTrack = withSrs.key;
       requestRender();
       setTimeout(() => {
         document.getElementById('mx-skills-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });

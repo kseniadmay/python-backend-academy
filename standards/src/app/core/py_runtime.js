@@ -225,7 +225,7 @@ export function ensureIdeTasksLoaded() {
     .then(function (/** @type {{ base: string, manifest: any }} */ payload) {
       const base = payload.base;
       const manifest = payload.manifest;
-      const chunks = Array.isArray(manifest && manifest.chunks) ? manifest.chunks : [];
+      const chunks = Array.isArray(manifest?.chunks) ? manifest.chunks : [];
       return Promise.all(
         chunks.map(function (/** @type {{ file: string }} */ ch) {
           return fetch(base + ch.file, { cache: 'no-cache' }).then(function (r) {
@@ -297,12 +297,12 @@ function ensureBrythonInit() {
 /** @param {{ forcePyodide?: boolean }} [opts] */
 export async function getFastPythonRunner(opts) {
   await ensurePyRuntimeChunkLoaded();
-  const forcePyodide = !!(opts && opts.forcePyodide);
+  const forcePyodide = !!opts?.forcePyodide;
   if (!forcePyodide) {
     await ensureBrythonLoaded();
   }
 
-  if (!forcePyodide && ensureBrythonInit() && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource) {
+  if (!forcePyodide && ensureBrythonInit() && window.__BRYTHON__?.runPythonSource) {
     const brythonRt = window.__BRYTHON__;
     /** @type {((s: string) => void) | null} */
     let stdoutFn = null;
@@ -315,20 +315,21 @@ export async function getFastPythonRunner(opts) {
     return {
       /** @param {{ batched?: ((s: string) => void) | null }} [o] */
       setStdout: function (o) {
-        stdoutFn = (o && o.batched) || null;
+        stdoutFn = o?.batched || null;
       },
 
       /** @param {{ batched?: ((s: string) => void) | null }} [o] */
       setStderr: function (o) {
-        stderrFn = (o && o.batched) || null;
+        stderrFn = o?.batched || null;
       },
 
       /** @param {string} src */
       runPython: function (src) {
-        window.pba_stdout_cb = function (/** @type {any} */ s) {
+        window.pba_stdout_cb = function (/** @type {any} */ raw) {
+          let s = raw;
           if (typeof s !== 'string') {
             try {
-              s = s && s?.$js ? String(s.$js()) : String(s);
+              s = s?.$js ? String(s.$js()) : String(s);
             } catch (_e) {
               s = String(s);
             }
@@ -337,10 +338,11 @@ export async function getFastPythonRunner(opts) {
           if (stdoutFn) stdoutFn(String(s));
         };
 
-        window.pba_stderr_cb = function (/** @type {any} */ s) {
+        window.pba_stderr_cb = function (/** @type {any} */ raw) {
+          let s = raw;
           if (typeof s !== 'string') {
             try {
-              s = s && s?.$js ? String(s.$js()) : String(s);
+              s = s?.$js ? String(s.$js()) : String(s);
             } catch (_e) {
               s = String(s);
             }
@@ -446,7 +448,7 @@ export function restoreSnippetOutputs() {
         if (!outEl) {
           outEl = wrap.nextElementSibling;
 
-          if (!outEl || !outEl.classList.contains('inline-code-out')) {
+          if (!outEl?.classList.contains('inline-code-out')) {
             outEl = document.createElement('pre');
 
             outEl.className = 'inline-code-out';
@@ -508,7 +510,7 @@ export function copySnippetCode(btnEl) {
     }, 1600);
   }
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+  if (navigator.clipboard?.writeText) {
     navigator.clipboard
       .writeText(rawText)
       .then(markCopied)
@@ -534,23 +536,23 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
 
   const userCode = String(codeStr || '');
 
-  const testCode = String((taskObj && taskObj.tests) || '');
+  const testCode = String(taskObj?.tests || '');
 
   const usePyodideSqlite = /\bsqlite3\b/.test(userCode) || /\bsqlite3\b/.test(testCode);
 
   try {
     const uJsonLit = JSON.stringify(JSON.stringify(String(codeStr || '')));
-    const tJsonLit = JSON.stringify(JSON.stringify(String((taskObj && taskObj.tests) || '')));
+    const tJsonLit = JSON.stringify(JSON.stringify(String(taskObj?.tests || '')));
     const fullTestScript = buildIdeVerificationScript(uJsonLit, tJsonLit);
     let msg = '';
     let repRaw = '';
 
     // Настоящий Execution Watchdog 2000ms через изолированный Web Worker (для Brython)
     const workerRes = !usePyodideSqlite ? await runPythonInWorkerWatchdog(fullTestScript, EXECUTION_WATCHDOG_MS) : null;
-    if (workerRes && workerRes.timedOut) {
+    if (workerRes?.timedOut) {
       return { passed: false, output: String(workerRes.error || 'Timeout 2000ms'), report: null };
     }
-    if (workerRes && workerRes.ok) {
+    if (workerRes?.ok) {
       buf = String(workerRes.stdout || '');
       passed = !!workerRes.res;
       msg = String(workerRes.msg || '');
@@ -559,7 +561,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
       throw new Error(workerRes.error);
     } else {
       const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
-      const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__ && window.__BRYTHON__.runPythonSource);
+      const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__?.runPythonSource);
       const appendOut = isPyodide
         ? function (/** @type {any} */ s) {
             buf += (s != null ? String(s) : '') + '\n';
@@ -594,7 +596,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
 
     if (!passed) {
       const linesOut = [];
-      if (reportObj && reportObj.error) {
+      if (reportObj?.error) {
         const er = reportObj.error;
         if (er.phase === 'assert') {
           if (er.diagnosis) linesOut.push(er.diagnosis);

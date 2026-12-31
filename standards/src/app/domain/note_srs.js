@@ -170,7 +170,7 @@ export function registerNoteInitialRead(noteId) {
   } else {
     let mutated = false;
     if (state.noteSrs[noteId].skipNotesReview) {
-      delete state.noteSrs[noteId].skipNotesReview;
+      Reflect.deleteProperty(state.noteSrs[noteId], 'skipNotesReview');
       state.noteSrs[noteId].lastReview = today;
       state.noteSrs[noteId].dueDate = addDaysToDateKey(today, NOTE_SRS_SCHEDULE[0]);
       state.noteSrs[noteId].reviewedAt = nowTs;
@@ -208,7 +208,7 @@ export function migrateReadNotesToNoteSrs(opts) {
   for (let i = 0; i < state.readNotes.length; i++) {
     const noteId = state.readNotes[i];
     if (!noteId || state.noteSrs[noteId]) continue;
-    const noteObj = ALL_NOTES_COMBINED && ALL_NOTES_COMBINED[noteId];
+    const noteObj = ALL_NOTES_COMBINED?.[noteId];
     const stepsLen = noteObj && Array.isArray(noteObj.steps) ? noteObj.steps.length : 0;
     state.noteSrs[noteId] = {
       step: 0,
@@ -226,7 +226,7 @@ export function migrateReadNotesToNoteSrs(opts) {
   if (migrated > 0) {
     runtimeCache.noteSrsStatsMemo = null;
     runtimeCache.thermoCooldownMemo = null;
-    if (!opts || opts.save !== false) {
+    if (opts?.save !== false) {
       saveState(state);
     }
   }
@@ -289,7 +289,7 @@ export function applyNoteReview(noteId, modeOrSuccess, anchorEl) {
   if (!state.noteSrs) state.noteSrs = {};
   const today = dateIsoKey();
   const prevEntry = state.noteSrs[noteId] || {};
-  const noteObjForRem = ALL_NOTES_COMBINED && ALL_NOTES_COMBINED[noteId] ? ALL_NOTES_COMBINED[noteId] : null;
+  const noteObjForRem = ALL_NOTES_COMBINED?.[noteId] ? ALL_NOTES_COMBINED[noteId] : null;
   const remBeforeReview = noteObjForRem ? buildNoteRemediationContext(noteId, noteObjForRem) : { focusSteps: [] };
   const preservedFocusSteps =
     Array.isArray(remBeforeReview.focusSteps) && remBeforeReview.focusSteps.length > 0

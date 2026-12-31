@@ -36,7 +36,7 @@ import {
   mergeProgressStates,
   safeParseJsonObj,
 } from './state_merge.js';
-import { set_state, state } from './store.js';
+import { appStore, state, syncViewStoresFromState } from './store.js';
 
 export { canonicalProgressSignature, runSilentUiRerender };
 
@@ -175,9 +175,8 @@ export function renderTiTopInstant() {
 export function applyProgressSyncUiUpdate() {
   const h = location.hash || '';
   const activeEl = globalThis.document ? document.activeElement : null;
-  const activeTag = activeEl && activeEl.tagName ? activeEl.tagName.toLowerCase() : '';
-  const isTypingInEditor =
-    activeTag === 'textarea' || activeTag === 'input' || Boolean(activeEl && activeEl.isContentEditable);
+  const activeTag = activeEl?.tagName ? activeEl.tagName.toLowerCase() : '';
+  const isTypingInEditor = activeTag === 'textarea' || activeTag === 'input' || Boolean(activeEl?.isContentEditable);
   const isActiveStudyScreen = Boolean(
     isTypingInEditor ||
       h.includes('/skill/') ||
@@ -217,8 +216,11 @@ function progressSyncMergeBundle(bundle) {
   if (bundle.academyState && typeof bundle.academyState === 'object') {
     const beforeSig = canonicalProgressSignature(state);
 
-    set_state(mergeProgressStates(state, bundle.academyState));
-    if (replaceAll || beforeSig !== canonicalProgressSignature(state)) changed = true;
+    appStore.setState(mergeProgressStates(state, bundle.academyState));
+    if (replaceAll || beforeSig !== canonicalProgressSignature(state)) {
+      syncViewStoresFromState(state);
+      changed = true;
+    }
   }
 
   if (bundle.ideStatus && typeof bundle.ideStatus === 'object') {

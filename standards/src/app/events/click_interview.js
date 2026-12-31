@@ -3,7 +3,7 @@ import { playSound } from '../core/audio.js';
 import { html, renderHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
-import { mockInterviewState, state, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState, state } from '../core/store.js';
 import { patchTiCardFlipInPlace, rerenderTiPreservingScroll } from '../core/sync.js';
 import { handleAuthToggleAction } from '../domain/auth_profile.js';
 import { getTechLessonSteps, getTechStageCards } from '../domain/tech_interview_helpers.js';
@@ -29,34 +29,34 @@ import { renderLazyEventsModalHTML as renderEventsModalHTML } from '../views/laz
 import { render } from '../views/router.js';
 /** @param {any} e */
 export function handleTechInterviewLessonRateClick(e) {
-  if (!techInterviewState) return false;
+  if (!sessionViewState.techInterview) return false;
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
   if (tiLessonRateBtn) {
     const rate = tiLessonRateBtn.getAttribute('data-ti-lesson-rate');
     const cardId = tiLessonRateBtn.getAttribute('data-card-id');
-    const tiStageId = techInterviewState.lessonStageId;
+    const tiStageId = sessionViewState.techInterview.lessonStageId;
     const stObj = TECH_INTERVIEW_STAGES.find((s) => s.id === tiStageId) || TECH_INTERVIEW_STAGES[0];
     const steps = getTechLessonSteps(stObj);
-    const curIdx = Math.max(0, Math.min(steps.length - 1, Number(techInterviewState.lessonStepIdx) || 0));
+    const curIdx = Math.max(0, Math.min(steps.length - 1, Number(sessionViewState.techInterview.lessonStepIdx) || 0));
     const curStep = steps[curIdx] || null;
     if (cardId) {
       const isKnow = rate === 'know';
-      techInterviewState.knownCards = techInterviewState.knownCards || {};
-      techInterviewState.knownCards[cardId] = isKnow;
-      recordTechTurboSrs(techInterviewState, `card:${cardId}`, isKnow ? 'good' : 'again', 'card');
+      sessionViewState.techInterview.knownCards = sessionViewState.techInterview.knownCards || {};
+      sessionViewState.techInterview.knownCards[cardId] = isKnow;
+      recordTechTurboSrs(sessionViewState.techInterview, `card:${cardId}`, isKnow ? 'good' : 'again', 'card');
       syncTechTheorySrsFromCardRating(
-        techInterviewState,
+        sessionViewState.techInterview,
         cardId,
         isKnow ? 'good' : 'again',
-        (curStep && curStep.stageId) || (stObj && stObj.id) || '',
+        curStep?.stageId || stObj?.id || '',
         curStep && typeof curStep.theoryIdx === 'number' ? curStep.theoryIdx : -1
       );
     }
     const nextIdx = Math.min(steps.length - 1, curIdx + 1);
-    syncTechLessonProgressOnAdvance(techInterviewState, stObj, steps, curIdx, nextIdx);
-    techInterviewState.lessonStepIdx = nextIdx;
-    techInterviewState.cardFlipped = false;
-    saveTechInterviewState(techInterviewState);
+    syncTechLessonProgressOnAdvance(sessionViewState.techInterview, stObj, steps, curIdx, nextIdx);
+    sessionViewState.techInterview.lessonStepIdx = nextIdx;
+    sessionViewState.techInterview.cardFlipped = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound(rate === 'know' ? 'success' : 'tick');
     render();
     return true;
@@ -65,9 +65,9 @@ export function handleTechInterviewLessonRateClick(e) {
   const tiOpenNoteBtn = e.target.closest('[data-ti-open-note]');
   if (tiOpenNoteBtn) {
     const stId = tiOpenNoteBtn.getAttribute('data-ti-open-note');
-    techInterviewState.subView = 'notes';
-    if (stId) techInterviewState.noteStageId = stId;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.subView = 'notes';
+    if (stId) sessionViewState.techInterview.noteStageId = stId;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('tick');
     render();
     return true;
@@ -76,10 +76,10 @@ export function handleTechInterviewLessonRateClick(e) {
   const tiNoteStepBtn = e.target.closest('[data-ti-note-step-idx]');
   if (tiNoteStepBtn) {
     const idx = parseInt(tiNoteStepBtn.getAttribute('data-ti-note-step-idx'), 10);
-    if (!isNaN(idx) && TECH_INTERVIEW_STAGES[idx]) {
-      techInterviewState.subView = 'notes';
-      techInterviewState.noteStageId = TECH_INTERVIEW_STAGES[idx].id;
-      saveTechInterviewState(techInterviewState);
+    if (!Number.isNaN(idx) && TECH_INTERVIEW_STAGES[idx]) {
+      sessionViewState.techInterview.subView = 'notes';
+      sessionViewState.techInterview.noteStageId = TECH_INTERVIEW_STAGES[idx].id;
+      saveTechInterviewState(sessionViewState.techInterview);
       playSound('tick');
       render();
     }
@@ -87,11 +87,11 @@ export function handleTechInterviewLessonRateClick(e) {
   }
 
   if (e.target.closest('[data-ti-prev-note]')) {
-    const tiNoteStageId = techInterviewState.noteStageId;
+    const tiNoteStageId = sessionViewState.techInterview.noteStageId;
     const curIdx = TECH_INTERVIEW_STAGES.findIndex((st) => st.id === tiNoteStageId);
     if (curIdx > 0) {
-      techInterviewState.noteStageId = TECH_INTERVIEW_STAGES[curIdx - 1].id;
-      saveTechInterviewState(techInterviewState);
+      sessionViewState.techInterview.noteStageId = TECH_INTERVIEW_STAGES[curIdx - 1].id;
+      saveTechInterviewState(sessionViewState.techInterview);
       playSound('tick');
       render();
     }
@@ -101,10 +101,10 @@ export function handleTechInterviewLessonRateClick(e) {
   const tiToggleNoteDoneBtn = e.target.closest('[data-ti-toggle-note-done]');
   if (tiToggleNoteDoneBtn) {
     const stId = tiToggleNoteDoneBtn.getAttribute('data-ti-toggle-note-done');
-    techInterviewState.readNotes = techInterviewState.readNotes || {};
-    techInterviewState.readNotes[stId] = !techInterviewState.readNotes[stId];
-    saveTechInterviewState(techInterviewState);
-    playSound(techInterviewState.readNotes[stId] ? 'success' : 'tick');
+    sessionViewState.techInterview.readNotes = sessionViewState.techInterview.readNotes || {};
+    sessionViewState.techInterview.readNotes[stId] = !sessionViewState.techInterview.readNotes[stId];
+    saveTechInterviewState(sessionViewState.techInterview);
+    playSound(sessionViewState.techInterview.readNotes[stId] ? 'success' : 'tick');
     render();
     return true;
   }
@@ -112,10 +112,10 @@ export function handleTechInterviewLessonRateClick(e) {
   const tiToggleDoneBtn = e.target.closest('[data-ti-toggle-stage-done]');
   if (tiToggleDoneBtn) {
     const stId = tiToggleDoneBtn.getAttribute('data-ti-toggle-stage-done');
-    techInterviewState.completedStages = techInterviewState.completedStages || {};
-    techInterviewState.completedStages[stId] = !techInterviewState.completedStages[stId];
-    saveTechInterviewState(techInterviewState);
-    playSound(techInterviewState.completedStages[stId] ? 'success' : 'tick');
+    sessionViewState.techInterview.completedStages = sessionViewState.techInterview.completedStages || {};
+    sessionViewState.techInterview.completedStages[stId] = !sessionViewState.techInterview.completedStages[stId];
+    saveTechInterviewState(sessionViewState.techInterview);
+    playSound(sessionViewState.techInterview.completedStages[stId] ? 'success' : 'tick');
     rerenderTiPreservingScroll();
     return true;
   }
@@ -124,45 +124,45 @@ export function handleTechInterviewLessonRateClick(e) {
 
 /** @param {any} e */
 export function handleTechInterviewStageFiltersClick(e) {
-  if (!techInterviewState) return false;
+  if (!sessionViewState.techInterview) return false;
   const tiOpenStageCardsBtn = e.target.closest('[data-ti-open-stage-cards]');
   if (tiOpenStageCardsBtn) {
     const stId = tiOpenStageCardsBtn.getAttribute('data-ti-open-stage-cards') || 'all';
     const rawCardIdx = tiOpenStageCardsBtn.getAttribute('data-ti-card-idx');
-    const hasCardIdx = rawCardIdx !== null && rawCardIdx !== '' && !isNaN(Number(rawCardIdx));
-    techInterviewState.subView = 'cards';
-    techInterviewState.selectedStageId = stId;
+    const hasCardIdx = rawCardIdx !== null && rawCardIdx !== '' && !Number.isNaN(Number(rawCardIdx));
+    sessionViewState.techInterview.subView = 'cards';
+    sessionViewState.techInterview.selectedStageId = stId;
     if (hasCardIdx && stId !== 'all') {
       const stageCards = getTechStageCards(stId);
       const targetIdx = Math.max(0, Math.min(stageCards.length - 1, Number(rawCardIdx)));
-      techInterviewState.cardOrder = stageCards.map((c) => c.id);
-      techInterviewState.cardIndex = targetIdx;
+      sessionViewState.techInterview.cardOrder = stageCards.map((c) => c.id);
+      sessionViewState.techInterview.cardIndex = targetIdx;
     } else {
-      techInterviewState.cardOrder = null;
-      techInterviewState.cardIndex = 0;
+      sessionViewState.techInterview.cardOrder = null;
+      sessionViewState.techInterview.cardIndex = 0;
     }
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('tick');
     render();
     return true;
   }
 
   if (e.target.closest('[data-ti-toggle-hide-path]')) {
-    techInterviewState.hidePathKnown = !techInterviewState.hidePathKnown;
-    techInterviewState.cardOrder = null;
-    techInterviewState.cardIndex = 0;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.hidePathKnown = !sessionViewState.techInterview.hidePathKnown;
+    sessionViewState.techInterview.cardOrder = null;
+    sessionViewState.techInterview.cardIndex = 0;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('tick');
     rerenderTiPreservingScroll();
     return true;
   }
 
   if (e.target.closest('[data-ti-toggle-filters]')) {
-    techInterviewState._filtersOpen = !techInterviewState._filtersOpen;
+    sessionViewState.techInterview._filtersOpen = !sessionViewState.techInterview._filtersOpen;
     playSound('tick');
     rerenderTiPreservingScroll();
     return true;
@@ -173,18 +173,18 @@ export function handleTechInterviewStageFiltersClick(e) {
     const prevScrollEl = document.querySelector('.ti-filter-scroll');
     const savedScrollLeft = prevScrollEl ? prevScrollEl.scrollLeft : 0;
     const targetStageId = tiFilterBtn.getAttribute('data-ti-filter') || 'all';
-    techInterviewState.selectedStageId = targetStageId;
-    techInterviewState.cardOrder = null;
-    techInterviewState.cardIndex = 0;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.selectedStageId = targetStageId;
+    sessionViewState.techInterview.cardOrder = null;
+    sessionViewState.techInterview.cardIndex = 0;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     const nextScrollEl = document.querySelector('.ti-filter-scroll');
     if (nextScrollEl) {
       nextScrollEl.scrollLeft = savedScrollLeft;
       const activeChip = nextScrollEl.querySelector(`[data-ti-filter="${targetStageId}"]`);
-      if (activeChip && activeChip?.scrollIntoView) {
+      if (activeChip?.scrollIntoView) {
         try {
           activeChip.scrollIntoView({ inline: 'nearest', block: 'nearest' });
         } catch (_e) {
@@ -196,30 +196,30 @@ export function handleTechInterviewStageFiltersClick(e) {
   }
 
   if (e.target.closest('[data-ti-flip]')) {
-    techInterviewState.cardFlipped = !techInterviewState.cardFlipped;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.cardFlipped = !sessionViewState.techInterview.cardFlipped;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('flip');
-    if (!patchTiCardFlipInPlace(techInterviewState.cardFlipped)) {
+    if (!patchTiCardFlipInPlace(sessionViewState.techInterview.cardFlipped)) {
       rerenderTiPreservingScroll();
     }
     return true;
   }
 
   if (e.target.closest('[data-ti-prev]')) {
-    if (techInterviewState.cardIndex > 0) techInterviewState.cardIndex--;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    if (sessionViewState.techInterview.cardIndex > 0) sessionViewState.techInterview.cardIndex--;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     return true;
   }
 
   if (e.target.closest('[data-ti-next]')) {
     const pool = getTechInterviewPoolCards(false);
-    if (techInterviewState.cardIndex < pool.length - 1) techInterviewState.cardIndex++;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    if (sessionViewState.techInterview.cardIndex < pool.length - 1) sessionViewState.techInterview.cardIndex++;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     return true;
   }
@@ -228,13 +228,13 @@ export function handleTechInterviewStageFiltersClick(e) {
 
 /** @param {any} e */
 export function handleTechInterviewCardDeckControlsClick(e) {
-  if (!techInterviewState) return false;
+  if (!sessionViewState.techInterview) return false;
   const tiGotoCardBtn = e.target.closest('[data-ti-goto-card]');
   if (tiGotoCardBtn) {
-    techInterviewState.cardIndex = parseInt(tiGotoCardBtn.getAttribute('data-ti-goto-card'), 10) || 0;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.cardIndex = parseInt(tiGotoCardBtn.getAttribute('data-ti-goto-card'), 10) || 0;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('tick');
     render();
     return true;
@@ -242,10 +242,10 @@ export function handleTechInterviewCardDeckControlsClick(e) {
 
   if (e.target.closest('[data-ti-restart-cards]') || e.target.closest('[data-ti-shuffle-cards]')) {
     getTechInterviewPoolCards(true);
-    techInterviewState.cardIndex = 0;
-    techInterviewState.cardFlipped = false;
-    techInterviewState.sprintFinished = false;
-    saveTechInterviewState(techInterviewState);
+    sessionViewState.techInterview.cardIndex = 0;
+    sessionViewState.techInterview.cardFlipped = false;
+    sessionViewState.techInterview.sprintFinished = false;
+    saveTechInterviewState(sessionViewState.techInterview);
     playSound('tick');
     render();
     return true;
@@ -256,14 +256,18 @@ export function handleTechInterviewCardDeckControlsClick(e) {
     const cardId = tiRateBtn.getAttribute('data-card-id');
     const rateKind = tiRateBtn.getAttribute('data-ti-rate');
     const isKnown = rateKind === 'know';
-    techInterviewState.knownCards = techInterviewState.knownCards || {};
-    techInterviewState.cardRatings = techInterviewState.cardRatings || {};
-    techInterviewState.knownCards[cardId] = isKnown;
-    techInterviewState.cardRatings[cardId] = isKnown ? 3 : 1;
+    sessionViewState.techInterview.knownCards = sessionViewState.techInterview.knownCards || {};
+    sessionViewState.techInterview.cardRatings = sessionViewState.techInterview.cardRatings || {};
+    sessionViewState.techInterview.knownCards[cardId] = isKnown;
+    sessionViewState.techInterview.cardRatings[cardId] = isKnown ? 3 : 1;
     if (cardId) {
-      recordTechTurboSrs(techInterviewState, `card:${cardId}`, isKnown ? 'good' : 'again', 'card');
-      const syncRes = syncTechTheorySrsFromCardRating(techInterviewState, cardId, isKnown ? 'good' : 'again');
-      if (syncRes && syncRes.newlyTriggered) {
+      recordTechTurboSrs(sessionViewState.techInterview, `card:${cardId}`, isKnown ? 'good' : 'again', 'card');
+      const syncRes = syncTechTheorySrsFromCardRating(
+        sessionViewState.techInterview,
+        cardId,
+        isKnown ? 'good' : 'again'
+      );
+      if (syncRes?.newlyTriggered) {
         showToast('Конспект по этой теме добавлен в SRS на разбор ошибок', 'info');
       }
     }
@@ -273,14 +277,14 @@ export function handleTechInterviewCardDeckControlsClick(e) {
     }
     playSound('rate', isKnown ? 3 : 1);
     const pool = getTechInterviewPoolCards(false);
-    if (techInterviewState.cardIndex >= pool.length - 1) {
-      techInterviewState.sprintFinished = true;
+    if (sessionViewState.techInterview.cardIndex >= pool.length - 1) {
+      sessionViewState.techInterview.sprintFinished = true;
       playSound('success');
     } else {
-      techInterviewState.cardIndex++;
-      techInterviewState.cardFlipped = false;
+      sessionViewState.techInterview.cardIndex++;
+      sessionViewState.techInterview.cardFlipped = false;
     }
-    saveTechInterviewState(techInterviewState);
+    saveTechInterviewState(sessionViewState.techInterview);
     render();
     return true;
   }
@@ -348,12 +352,12 @@ export function handleHrEventCrudAndLevelClick(e) {
     const compEl = document.getElementById('new-ev-company');
     const titleEl = document.getElementById('new-ev-title');
     const presetEl = document.getElementById('new-ev-time-preset');
-    const hours = parseInt((presetEl && presetEl.value) || '48', 10) || 48;
+    const hours = parseInt(presetEl?.value || '48', 10) || 48;
     const newEv = {
       id: 'ev-' + Date.now(),
-      title: titleEl && titleEl.value ? titleEl.value.trim() : 'HR-скрининг',
-      company: compEl && compEl.value ? compEl.value.trim() : 'IT-компания',
-      type: typeEl && typeEl.value ? typeEl.value : 'hr',
+      title: titleEl?.value ? titleEl.value.trim() : 'HR-скрининг',
+      company: compEl?.value ? compEl.value.trim() : 'IT-компания',
+      type: typeEl?.value ? typeEl.value : 'hr',
       date: Date.now() + hours * 3600 * 1000,
       active: true,
       completed: false,

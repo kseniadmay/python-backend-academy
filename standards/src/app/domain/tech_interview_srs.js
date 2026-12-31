@@ -12,7 +12,7 @@ import { saveState } from '../core/persistence.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState, sanitizeAcademyKey } from '../core/state_sanitize.js';
-import { set_techInterviewState, state, techInterviewState } from '../core/store.js';
+import { sessionViewState, state } from '../core/store.js';
 import { addDaysToDateKey, dateIsoKey } from '../core/time_and_streak.js';
 import { _boostPeekedNoteRefsForTask, _clearOpenedNoteRefsForTask } from './note_resolvers.js';
 import { resolveTechTheoryTarget } from './tech_interview_helpers.js';
@@ -109,7 +109,7 @@ export function propagateTechNoteReadToAcademy(tiState, stObj, theoryIdx, item) 
   let stateMutated = syncRes.stateMutated;
 
   const theoryKey = `${stObj.id}:theory:${theoryIdx}`;
-  const alreadyRewarded = Boolean(tiState && tiState.xpAwardedTheory && tiState.xpAwardedTheory[theoryKey]);
+  const alreadyRewarded = Boolean(tiState?.xpAwardedTheory?.[theoryKey]);
   if (!alreadyRewarded) {
     if (tiState) tiState.xpAwardedTheory[theoryKey] = true;
     if (awardXp) {
@@ -129,7 +129,7 @@ export function propagateTechNoteReadToAcademy(tiState, stObj, theoryIdx, item) 
 
 /** @param {any} noteObj */
 export function propagateHrNoteReadToAcademy(noteObj) {
-  if (!noteObj || !noteObj.id) return false;
+  if (!noteObj?.id) return false;
   if (state === undefined || !state) return false;
   ensureExtendedState();
   state.hrReadNotes = state.hrReadNotes && typeof state.hrReadNotes === 'object' ? state.hrReadNotes : {};
@@ -167,14 +167,14 @@ export function getHrNotesOrderedList() {
   if (HR_NOTES === undefined || !Array.isArray(HR_NOTES)) return [];
   const byId = new Map();
   HR_NOTES.forEach((n) => {
-    if (n && n.id) byId.set(n.id, n);
+    if (n?.id) byId.set(n.id, n);
   });
   /** @type {any[]} */
   const ordered = [];
   const seen = new Set();
   if (Array.isArray(HR_SCREENING_PATH)) {
     HR_SCREENING_PATH.forEach((st) => {
-      (Array.isArray(st && st.noteIds) ? st.noteIds : []).forEach((/** @type {string} */ nid) => {
+      (Array.isArray(st?.noteIds) ? st.noteIds : []).forEach((/** @type {string} */ nid) => {
         if (byId.has(nid) && !seen.has(nid)) {
           ordered.push(byId.get(nid));
           seen.add(nid);
@@ -183,7 +183,7 @@ export function getHrNotesOrderedList() {
     });
   }
   HR_NOTES.forEach((n) => {
-    if (n && n.id && !seen.has(n.id)) {
+    if (n?.id && !seen.has(n.id)) {
       ordered.push(n);
       seen.add(n.id);
     }
@@ -242,7 +242,7 @@ export function sanitizeTechInterviewState(raw) {
     const validTasksFilters = ['all', 'todo', 'done'].concat(TECH_INTERVIEW_STAGES.map((st) => st.id));
     if (!validTasksFilters.includes(s.tasksFilter)) s.tasksFilter = 'all';
     s.activeTaskId =
-      s.activeTaskId !== null && s.activeTaskId !== undefined && !isNaN(parseInt(s.activeTaskId, 10))
+      s.activeTaskId !== null && s.activeTaskId !== undefined && !Number.isNaN(parseInt(s.activeTaskId, 10))
         ? parseInt(s.activeTaskId, 10)
         : null;
     const stageOnlyIds = TECH_INTERVIEW_STAGES.map((st) => st.id);
@@ -252,7 +252,7 @@ export function sanitizeTechInterviewState(raw) {
     if (typeof s.selectedStageId !== 'string' || !s.selectedStageId.trim()) s.selectedStageId = 'all';
     if (typeof s.tasksFilter !== 'string' || !s.tasksFilter.trim()) s.tasksFilter = 'all';
     s.activeTaskId =
-      s.activeTaskId !== null && s.activeTaskId !== undefined && !isNaN(parseInt(s.activeTaskId, 10))
+      s.activeTaskId !== null && s.activeTaskId !== undefined && !Number.isNaN(parseInt(s.activeTaskId, 10))
         ? parseInt(s.activeTaskId, 10)
         : null;
     if (typeof s.noteStageId !== 'string' || !s.noteStageId.trim()) s.noteStageId = 'project_defense';
@@ -261,7 +261,7 @@ export function sanitizeTechInterviewState(raw) {
   s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
   s.lessonSectionIdx = Math.max(0, parseInt(s.lessonSectionIdx, 10) || 0);
   s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
-  const rawHasRev = hasRaw && Object.prototype.hasOwnProperty.call(raw, 'theoryRev');
+  const rawHasRev = hasRaw && Object.hasOwn(raw, 'theoryRev');
   s.theoryRev = rawHasRev ? Math.max(0, parseInt(raw.theoryRev, 10) || 0) : hasRaw ? 0 : TECH_INTERVIEW_THEORY_REV;
   s.readNotes =
     s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes) ? Object.assign({}, s.readNotes) : {};
@@ -365,9 +365,9 @@ export function loadTechInterviewState() {
  * @param {boolean=} skipSync
  */
 export function saveTechInterviewState(nextState, skipSync) {
-  const target = sanitizeTechInterviewState(nextState || techInterviewState);
+  const target = sanitizeTechInterviewState(nextState || sessionViewState.techInterview);
   target.updatedAt = Date.now();
-  set_techInterviewState(target);
+  sessionViewState.techInterview = target;
   try {
     localStorage.setItem(TECH_INTERVIEW_STORE_KEY, JSON.stringify(target));
   } catch (_e) {
@@ -622,9 +622,9 @@ function _mergeOrReplaceTechInterviewIncoming(incoming, opts) {
   if (!incoming || typeof incoming !== 'object') return false;
   const cur = loadTechInterviewState();
   const prevSig = JSON.stringify(Object.assign({}, cur, { updatedAt: 0 }));
-  const next = opts && opts.replace ? sanitizeTechInterviewState(incoming) : _mergeTechInterviewBase(cur, incoming);
+  const next = opts?.replace ? sanitizeTechInterviewState(incoming) : _mergeTechInterviewBase(cur, incoming);
   const nextSig = JSON.stringify(Object.assign({}, next, { updatedAt: 0 }));
-  if (!(opts && opts.replace) && prevSig === nextSig) return false;
+  if (!opts?.replace && prevSig === nextSig) return false;
   saveTechInterviewState(next, true);
   return true;
 }
@@ -682,11 +682,12 @@ function _resetTechInterviewStore() {
   } catch (_e) {
     logRuntimeWarning('domain/tech_interview_srs', _e);
   }
-  set_techInterviewState(getDefaultTechInterviewState());
+  sessionViewState.techInterview = getDefaultTechInterviewState();
 }
 
 export function initTechInterviewState() {
-  return set_techInterviewState(loadTechInterviewState());
+  sessionViewState.techInterview = loadTechInterviewState();
+  return sessionViewState.techInterview;
 }
 
 registerTechInterviewStateHooks({

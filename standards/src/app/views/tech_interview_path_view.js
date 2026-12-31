@@ -2,7 +2,7 @@ import { TECH_INTERVIEW_STAGES, TECH_STAGE_TASK_IDS } from '../../data/chunks_br
 import { ICONS, ROUTE_ICONS } from '../core/constants.js';
 import { escapeHtmlStr } from '../core/html.js';
 import { runtimeCache } from '../core/runtime_cache.js';
-import { mockInterviewState, techInterviewState } from '../core/store.js';
+import { mockInterviewState, sessionViewState } from '../core/store.js';
 import {
   formatDatetimeLocal,
   getTechLessonSteps,
@@ -21,7 +21,7 @@ export function renderScreeningBannerHTML() {
   const ev = getActiveScheduledEvent();
   if (!ev) return '';
 
-  const ui = (runtimeCache.privateProfileData && runtimeCache.privateProfileData.ui) || {};
+  const ui = runtimeCache.privateProfileData?.ui || {};
   const badgeTitle = ui.screeningBadgeTitle || 'ТРЕНАЖЁР СКРИНИНГА';
   const bannerDesc =
     ui.screeningBannerDesc || 'Экспресс-подготовка: Питч 120с · 74 карточки · Кейсы STAR · Условия оффера';
@@ -52,10 +52,10 @@ export function renderScreeningBannerHTML() {
 
 /**
  * @param {number} index1Based
- * @param {any} [opts]
+ * @param {any} [rawOpts]
  */
-export function buildRouteStepIconHTML(index1Based, opts) {
-  opts = opts || {};
+export function buildRouteStepIconHTML(index1Based, rawOpts) {
+  const opts = rawOpts || {};
   const numStr = String(index1Based);
   if (opts.isDone) {
     return `<div class="pro-icon-done" aria-label="${escapeHtmlStr(opts.doneLabel || 'Пройдено')}">${ICONS.checkSm}</div>`;
@@ -120,19 +120,18 @@ export function buildSpectralProgressBarHTML(pct, ariaLabel) {
 
 export function buildRouteEventLinkHTML() {
   const ev = getActiveScheduledEvent();
-  const companyRaw =
-    ev && ev.company
-      ? String(ev.company)
-          .replace(/\s*\([^)]*\)/, '')
-          .trim()
-      : '';
+  const companyRaw = ev?.company
+    ? String(ev.company)
+        .replace(/\s*\([^)]*\)/, '')
+        .trim()
+    : '';
   const hasRealCompany = Boolean(companyRaw && companyRaw !== 'Целевая компания');
-  const evDateNum = ev && ev.date ? Number(ev.date) : 0;
-  const isEvEditing = Boolean(mockInterviewState && mockInterviewState.showEventEditor);
+  const evDateNum = ev?.date ? Number(ev.date) : 0;
+  const isEvEditing = Boolean(mockInterviewState?.showEventEditor);
 
   let evDateText = '';
   let evLeftText = '';
-  if (evDateNum && !isNaN(evDateNum)) {
+  if (evDateNum && !Number.isNaN(evDateNum)) {
     const monthsRu = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     const dObj = new Date(evDateNum);
     /** @param {number} n */
@@ -181,7 +180,7 @@ export function buildMockSlimHeaderHTML(overallPct, metaStat, isCanvasRoute) {
   const thermo = getThermodynamicProgressStyle(pctNum);
   const fillW = pctNum > 0 ? Math.max(4, pctNum) : 0;
   const curTab = mockInterviewState.tab || 'hr';
-  const tiActive = techInterviewState && techInterviewState.activeMode === 'tech';
+  const tiActive = sessionViewState.techInterview && sessionViewState.techInterview.activeMode === 'tech';
   const pctDisplay = metaStat ? escapeHtmlStr(String(metaStat)) : `${pctNum}%`;
 
   if (isCanvasRoute) {
@@ -431,8 +430,8 @@ export function buildRouteChaptersHTML(chapters) {
 
 /** @param {any} cfg */
 export function buildMockProPathHTML(cfg) {
-  const chaptersHTML = buildRouteChaptersHTML(cfg && cfg.chapters);
-  const footer = cfg && cfg.footer ? cfg.footer : null;
+  const chaptersHTML = buildRouteChaptersHTML(cfg?.chapters);
+  const footer = cfg?.footer ? cfg.footer : null;
 
   const footerHTML = footer
     ? `
@@ -460,8 +459,8 @@ export function buildMockProPathHTML(cfg) {
 
 /** @param {any} st */
 export function splitTechStageHeading(st) {
-  const rawTitle = String((st && st.title) || '').trim();
-  const explicitSub = st && st.subtitle ? String(st.subtitle).trim() : '';
+  const rawTitle = String(st?.title || '').trim();
+  const explicitSub = st?.subtitle ? String(st.subtitle).trim() : '';
   const parenMatch = rawTitle.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   if (parenMatch) {
     const subParts = parenMatch[2]
@@ -532,13 +531,13 @@ function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNo
   const theoryCount = Math.max(1, topicGroups.length);
   const theoryDoneCount = isNoteDone
     ? theoryCount
-    : topicGroups.filter((g) => Boolean(ti.readSteps && ti.readSteps[`${st.id}:theory:${g.theoryIdx}`])).length;
+    : topicGroups.filter((g) => Boolean(ti.readSteps?.[`${st.id}:theory:${g.theoryIdx}`])).length;
   const totalItems = theoryCount + stCards.length + ideTotal;
   const doneItems = theoryDoneCount + stCardsDone + ideDone;
 
   let topicActiveMarked = false;
   const rows = topicGroups.map((grp) => {
-    const isTheoryDone = isNoteDone || Boolean(ti.readSteps && ti.readSteps[`${st.id}:theory:${grp.theoryIdx}`]);
+    const isTheoryDone = isNoteDone || Boolean(ti.readSteps?.[`${st.id}:theory:${grp.theoryIdx}`]);
     const cardsTotal = grp.cardSteps.length;
     const cardsDone = grp.cardSteps.filter((x) => knownMap[x.step.card.id] === true).length;
     const isCardsDone = cardsTotal === 0 || cardsDone === cardsTotal;
@@ -642,7 +641,7 @@ function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNo
 }
 
 export function renderTechInterviewPathHTML() {
-  const ti = techInterviewState || loadTechInterviewState();
+  const ti = sessionViewState.techInterview || loadTechInterviewState();
   const knownMap = ti.knownCards || {};
   const readNotesMap = ti.readNotes || {};
   const completedMap = ti.completedStages || {};

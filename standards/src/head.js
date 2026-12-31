@@ -1,7 +1,7 @@
 (() => {
   try {
     const root = document.documentElement;
-    let theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    let theme = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     const raw = localStorage.getItem('academy_state_v1');
     if (raw) {
       const st = JSON.parse(raw);

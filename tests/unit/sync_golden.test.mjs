@@ -44,7 +44,7 @@ describe('sync_golden_cases.json — паритет mergeProgressStates (JS)', (
         if (mapKey in exp) assert.deepEqual(merged[mapKey], exp[mapKey]);
       }
       for (const deadKey of exp.removedKeys || []) {
-        assert.equal(Object.prototype.hasOwnProperty.call(merged, deadKey), false);
+        assert.equal(Object.hasOwn(merged, deadKey), false);
       }
       if ('readNotes' in exp) assert.deepEqual(merged.readNotes, exp.readNotes);
       if ('reviewedDecks' in exp) assert.deepEqual(merged.reviewedDecks, exp.reviewedDecks);

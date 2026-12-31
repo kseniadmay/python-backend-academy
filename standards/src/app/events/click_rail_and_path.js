@@ -1,7 +1,7 @@
 import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { isSettingsModalOpen, pySkillViewState, state } from '../core/store.js';
+import { pySkillViewState, shellUiState, state } from '../core/store.js';
 import { applyHotkeyHintsVisibility, toggleTheme } from '../core/theme.js';
 import { getEchelonMeta, resolveEchelonId } from '../domain/echelons.js';
 import { ALL_UNITS_COMBINED, getSkillMP, getTrackForUnit } from '../domain/tracks.js';
@@ -221,8 +221,7 @@ export function handleRailGotoTabClick(e) {
         const trk = getTrackForUnit(uid);
 
         const actSk =
-          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) ||
-          (unitObj.skills && unitObj.skills[0]);
+          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
 
         const targetSkId = actSk ? actSk.id : '';
 
@@ -299,8 +298,7 @@ export function handleRailUnitLaunchClick(e) {
         const trk = getTrackForUnit(uid);
 
         const actSk =
-          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) ||
-          (unitObj.skills && unitObj.skills[0]);
+          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
 
         const targetSkId = actSk ? actSk.id : '';
 
@@ -388,7 +386,7 @@ function ensureRailHoverSyncBound() {
   // Right Rail: Sync hover between rail CTA and active node on path (Zero Attention Conflict)
   document.addEventListener('mouseover', function (ev) {
     const tgt = ev.target;
-    const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
+    const card = tgt?.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
       if (uid) {
@@ -399,7 +397,7 @@ function ensureRailHoverSyncBound() {
   });
   document.addEventListener('mouseout', function (ev) {
     const tgt = ev.target;
-    const card = tgt && tgt.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
+    const card = tgt?.closest ? tgt.closest('[data-rail-focus-card], [data-rail-start-active]') : null;
     if (card) {
       const uid = card.getAttribute('data-rail-focus-card') || card.getAttribute('data-rail-start-active');
       if (uid) {
@@ -426,7 +424,8 @@ export function handleRailFocusAndPathModeClick(e) {
       }
       saveState(state);
 
-      const fromSettings = isSettingsModalOpen || !!e.target.closest('#settings-modal, .settings-modal-card');
+      const fromSettings =
+        shellUiState.isSettingsModalOpen || !!e.target.closest('#settings-modal, .settings-modal-card');
 
       if (fromSettings) {
         closeSettingsModal();
@@ -462,7 +461,7 @@ export function handleRailFocusAndPathModeClick(e) {
 
       render();
 
-      if (isSettingsModalOpen) openSettingsModal();
+      if (shellUiState.isSettingsModalOpen) openSettingsModal();
 
       showTactileToast(nodeStyle === 'paw' ? '🐾 Стиль карты: лапки' : '◉ Стиль карты: кнопки');
     }

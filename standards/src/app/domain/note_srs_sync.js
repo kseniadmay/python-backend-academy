@@ -22,12 +22,12 @@ import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from './tracks.js';
 
 /** @param {Record<string, any> | null | undefined} curItem @param {Record<string, any> | null | undefined} curNote @param {boolean} isFullMode @param {string | null | undefined} forcedId */
 export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, forcedId) {
-  const noteObj = curNote || (curItem && curItem.noteObj) || {};
+  const noteObj = curNote || curItem?.noteObj || {};
   const steps =
     noteObj.steps && noteObj.steps.length > 0
       ? noteObj.steps
-      : [{ title: (curItem && curItem.title) || 'Конспект теории', html: '<p>Конспект готов к повторению.</p>' }];
-  const noteId = (curItem && curItem.noteId) || forcedId || '';
+      : [{ title: curItem?.title || 'Конспект теории', html: '<p>Конспект готов к повторению.</p>' }];
+  const noteId = curItem?.noteId || forcedId || '';
 
   let remCtx = {
     /** @type {number[]} */
@@ -40,7 +40,7 @@ export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, force
     partialCardsCount: 0,
   };
 
-  const forcedCardKey = forcedId && cardsHubState && cardsHubState.forcedCardKey ? cardsHubState.forcedCardKey : null;
+  const forcedCardKey = forcedId && cardsHubState?.forcedCardKey ? cardsHubState.forcedCardKey : null;
   if (forcedId && forcedCardKey && steps.length > 1) {
     const card = _resolveCardObjectByKey(forcedCardKey);
     if (card) {
@@ -67,7 +67,7 @@ export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, force
     ? remCtx.focusSteps.slice()
     : steps.map((/** @type {unknown} */ _, /** @type {number} */ idx) => idx);
 
-  let rawSIdx = Math.min(Math.max(0, Number((cardsHubState && cardsHubState.noteStepIdx) || 0)), steps.length - 1);
+  let rawSIdx = Math.min(Math.max(0, Number(cardsHubState?.noteStepIdx || 0)), steps.length - 1);
   if (isFocusedNoteMode && activeStepIndices.indexOf(rawSIdx) === -1) {
     rawSIdx = activeStepIndices[0];
   }
@@ -122,7 +122,7 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
       const fallbackDue = addDaysToDateKey(today, Math.max(1, Number(entry.interval) || NOTE_SRS_SCHEDULE[0]));
       const prevDue = typeof entry.prevDueDate === 'string' ? entry.prevDueDate : '';
       entry.dueDate = prevDue && prevDue > today ? prevDue : fallbackDue;
-      delete entry.prevDueDate;
+      Reflect.deleteProperty(entry, 'prevDueDate');
     } else if (buildNoteRemediationContext) {
       const remAfterHeal = buildNoteRemediationContext(noteId, ALL_NOTES_COMBINED[noteId]);
       entry.focusSteps = Array.isArray(remAfterHeal.focusSteps) ? remAfterHeal.focusSteps.slice() : [];
@@ -211,13 +211,13 @@ export function syncNoteSrsFromTaskFailure(taskId, opts) {
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
-  const skId = String(o.skillId || (tObj && tObj.skillId) || '').trim();
+  const skId = String(o.skillId || tObj?.skillId || '').trim();
   const sk =
     skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
       ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
       : null;
   let noteId = '';
-  if (tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
+  if (tObj?.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;
   }
   if (!noteId && sk) {
@@ -294,13 +294,13 @@ export function healNoteSrsFromTaskSuccess(taskId, opts) {
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
-  const skId = String(o.skillId || (tObj && tObj.skillId) || '').trim();
+  const skId = String(o.skillId || tObj?.skillId || '').trim();
   const sk =
     skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
       ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
       : null;
   let noteId = '';
-  if (tObj && tObj.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
+  if (tObj?.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;
   }
   if (!noteId && sk) {
@@ -333,7 +333,7 @@ export function healNoteSrsFromTaskSuccess(taskId, opts) {
     const fallbackDue = addDaysToDateKey(today, Math.max(1, Number(entry.interval) || NOTE_SRS_SCHEDULE[0]));
     const prevDue = typeof entry.prevDueDate === 'string' ? entry.prevDueDate : '';
     entry.dueDate = prevDue && prevDue > today ? prevDue : fallbackDue;
-    delete entry.prevDueDate;
+    Reflect.deleteProperty(entry, 'prevDueDate');
   } else if (ALL_NOTES_COMBINED[noteId]) {
     const remAfterTaskHeal = buildNoteRemediationContext(noteId, ALL_NOTES_COMBINED[noteId]);
     entry.focusSteps = Array.isArray(remAfterTaskHeal.focusSteps) ? remAfterTaskHeal.focusSteps.slice() : [];
