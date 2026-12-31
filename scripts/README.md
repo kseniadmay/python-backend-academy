@@ -12,7 +12,7 @@
 | [`export_canonical_content.py`](export_canonical_content.py) | Экспорт канонического контента в структурированные файлы `data/content/`. |
 | [`sync_etalons.py`](sync_etalons.py) | Побайтовая синхронизация `standards/standards.html` и `academy.html`. |
 | [`sync_content.py`](sync_content.py) | Точечная синхронизация отдельных материалов. |
-| [`install_hooks.py`](install_hooks.py) | Установка локальных Git pre-commit хуков. |
+| [`install_hooks.py`](install_hooks.py) | Установка локальных Git pre-commit и pre-push хуков. |
 
 ## 2. Валидаторы, аудиты и тесты
 
@@ -29,7 +29,6 @@
 | [`test_all_401_tasks.py`](test_all_401_tasks.py) | Прогон Python-тестов задач Zen IDE. |
 | [`run_all_js_tests.js`](run_all_js_tests.js) | Пакетный запуск JS-тестов. |
 | [`visual_test.js`](visual_test.js) | Визуальное сравнение скриншотов с эталонами `visual_baselines/`. |
-| [`take_quantized_screenshots.js`](take_quantized_screenshots.js) | Снятие скриншотов через Headless Chrome CDP. |
 
 ## 3. Эксплуатация
 

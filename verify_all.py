@@ -7,7 +7,7 @@ verify_all.py
 платформы Python Backend Academy (без UI/DOM и браузерных тестов).
 
 Этапы:
-[1/3] Проверка архива RemNote Platinum 525 файлов и карточек (verify_platinum.py)
+[1/3] Проверка архива RemNote Platinum (конспекты, карточки, задачи) (verify_platinum.py)
 [2/3] Проверка идентичности эталона и синтаксиса JS/архива (verify_academy.py)
 [3/3] Запуск 401 задачи IDE и 459 сниппетов конспектов (test_all_401_tasks.py)
 

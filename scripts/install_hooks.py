@@ -70,6 +70,61 @@ exit /b 1
 """
 
 
+PRE_PUSH_SHELL = """#!/bin/sh
+# Git pre-push hook: контрольная проверка перед отправкой изменений
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT" || exit 1
+
+if command -v npm >/dev/null 2>&1; then
+  npm run typecheck || exit 1
+  npm run lint || exit 1
+  npm run test:unit || exit 1
+fi
+
+PYTHON_BIN=""
+if command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v py >/dev/null 2>&1; then
+  PYTHON_BIN="py"
+fi
+
+if [ -n "$PYTHON_BIN" ]; then
+  "$PYTHON_BIN" scripts/visual_precommit_check.py || exit 1
+  "$PYTHON_BIN" -m ruff check backend/ scripts/ || exit 1
+fi
+
+echo "✓ [Pre-Push] Все быстрые гейты пройдены."
+exit 0
+"""
+
+PRE_PUSH_BAT = """@echo off
+rem Git pre-push hook for Windows cmd
+call npm run typecheck || exit /b 1
+call npm run lint || exit /b 1
+call npm run test:unit || exit /b 1
+where py >nul 2>&1 && (
+  py -3 "%~dp0..\\..\\scripts\\visual_precommit_check.py" || exit /b 1
+  py -3 -m ruff check backend/ scripts/ || exit /b 1
+  exit /b 0
+)
+where python >nul 2>&1 && (
+  python "%~dp0..\\..\\scripts\\visual_precommit_check.py" || exit /b 1
+  python -m ruff check backend/ scripts/ || exit /b 1
+  exit /b 0
+)
+where python3 >nul 2>&1 && (
+  python3 "%~dp0..\\..\\scripts\\visual_precommit_check.py" || exit /b 1
+  python3 -m ruff check backend/ scripts/ || exit /b 1
+  exit /b 0
+)
+echo [HOOK ERROR] Python не найден в PATH.
+exit /b 1
+"""
+
+
 def install() -> bool:
     if not os.path.isdir(_HOOKS_DIR):
         print(f'Каталог хуков не найден: {_HOOKS_DIR}')
@@ -91,8 +146,22 @@ def install() -> bool:
     with open(bat_hook_path, 'w', encoding='utf-8', newline='\r\n') as f:
         f.write(PRE_COMMIT_BAT)
 
+    # 3. Shell pre-push hook (Git Bash / Linux / macOS)
+    push_hook_path = os.path.join(_HOOKS_DIR, 'pre-push')
+    with open(push_hook_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(PRE_PUSH_SHELL)
+    with contextlib.suppress(Exception):
+        os.chmod(push_hook_path, 0o755)
+
+    # 4. Windows batch pre-push hook (cmd / GUI tools)
+    push_bat_path = os.path.join(_HOOKS_DIR, 'pre-push.bat')
+    with open(push_bat_path, 'w', encoding='utf-8', newline='\r\n') as f:
+        f.write(PRE_PUSH_BAT)
+
     print(f'✓ Git pre-commit hook успешно установлен в {hook_path}')
     print(f'✓ Git pre-commit.bat успешно установлен в {bat_hook_path}')
+    print(f'✓ Git pre-push hook успешно установлен в {push_hook_path}')
+    print(f'✓ Git pre-push.bat успешно установлен в {push_bat_path}')
     print(f'✓ Используется единый скрипт проверки: {_QUICK_CHECK_PATH}')
     return True
 

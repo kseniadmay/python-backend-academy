@@ -21,6 +21,10 @@ export function lessonStageSequence(l) {
 function initBaseLessonState(id) {
   if (!sessionViewState.lesson || sessionViewState.lesson.lessonId !== id) {
     const l = /** @type {Record<string, any>} */ (LESSONS)[id];
+    if (!l) {
+      sessionViewState.lesson = null;
+      return;
+    }
     /** @type {import('../types.d.ts').LessonState} */
     const nextState = {
       lessonId: id,

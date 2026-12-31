@@ -11,9 +11,9 @@ WORKDIR /build
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY backend/requirements.txt ./backend/requirements.txt
+COPY backend/requirements.lock ./backend/requirements.lock
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --upgrade pip && pip install -r backend/requirements.txt
+    pip install --upgrade pip && pip install --require-hashes --no-deps -r backend/requirements.lock
 
 
 FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS runtime

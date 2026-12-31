@@ -100,8 +100,9 @@ function startStaticServer() {
         return;
       }
       const rel = cleanUrl === '/' ? 'academy.html' : cleanUrl.replace(/^\/+/, '');
-      const fullPath = path.join(ROOT, decodeURIComponent(rel));
-      if (!fullPath.startsWith(ROOT) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+      const fullPath = path.resolve(ROOT, decodeURIComponent(rel));
+      const relCheck = path.relative(ROOT, fullPath);
+      if (!relCheck || relCheck.startsWith('..') || path.isAbsolute(relCheck) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
         res.writeHead(404);
         res.end('Not Found');
         return;
