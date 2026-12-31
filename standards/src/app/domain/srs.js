@@ -432,8 +432,12 @@ export function getSpacedRepetitionStats() {
   });
 
   const dueDecks = Array.from(new Set([...dueTodayDecks, ...weakDecks])).filter((did) => isDeckAllowedInSrsQueue(did));
+  const dueDecksSet = new Set(dueDecks);
   reviewed.forEach((did) => {
-    if (dueDecks.length < 4 && isDeckAllowedInSrsQueue(did) && !dueDecks.includes(did)) dueDecks.push(did);
+    if (dueDecks.length < 4 && isDeckAllowedInSrsQueue(did) && !dueDecksSet.has(did)) {
+      dueDecks.push(did);
+      dueDecksSet.add(did);
+    }
   });
   if (dueDecks.length === 0 && Object.keys(ALL_DECKS_COMBINED).length > 0) {
     dueDecks.push('Ф-001');

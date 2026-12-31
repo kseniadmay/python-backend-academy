@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -10,7 +11,7 @@ _CASES = json.loads(_FIXTURE_PATH.read_text(encoding='utf-8'))['cases']
 
 
 @pytest.mark.parametrize('tc', _CASES, ids=[c['name'] for c in _CASES])
-def test_sync_golden_case(tc: dict) -> None:
+def test_sync_golden_case(tc: dict[str, Any]) -> None:
     merged = merge_academy_states(tc['base'], tc['incoming'])
     exp = tc['expected']
     if exp.get('noReplacementChar'):

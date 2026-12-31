@@ -25,7 +25,7 @@ class TokenBucketRateLimiter:
             return
         cutoff = now - self._stale_ttl
         while scope_map:
-            oldest_key, (_tokens, last_ts) = next(iter(scope_map.items()))
+            _oldest_key, (_tokens, last_ts) = next(iter(scope_map.items()))
             if last_ts < cutoff or len(scope_map) >= self._max_entries:
                 scope_map.popitem(last=False)
             else:

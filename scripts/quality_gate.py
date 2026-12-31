@@ -905,7 +905,7 @@ def save_ledger(ledger: dict[str, Any]) -> None:
     LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
     ledger['_meta'] = {
         'rubric_version': RUBRIC_VERSION,
-        'updated_at': dt.datetime.now().isoformat(timespec='seconds'),
+        'updated_at': dt.datetime.now(dt.UTC).isoformat(timespec='seconds'),
         'skills_count': len(ledger.get('skills', {})),
     }
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -917,7 +917,7 @@ def write_markdown_report(entries: list[dict[str, Any]]) -> None:
     lines: list[str] = [
         '# Паспорт качества учебных материалов (Content Quality Gate)',
         '',
-        f'Обновлено: `{dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}` | Версия рубрики: `{RUBRIC_VERSION}`',
+        f'Обновлено: `{dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M:%S")}` | Версия рубрики: `{RUBRIC_VERSION}`',
         '',
         '| Навык | Эшелон | Статус | L1 (RF/W) | L2 (Err/W) | L3 (N/CL/C/P/T) | Критич. |',
         '| :--- | :---: | :--- | :---: | :---: | :---: | :---: |',
@@ -1077,7 +1077,7 @@ def _export_l3_queue(
             'title': bundle['title'],
             'content_hash': bundle_hash,
             'rubric_version': RUBRIC_VERSION,
-            'updated_at': dt.datetime.now().isoformat(timespec='seconds'),
+            'updated_at': dt.datetime.now(dt.UTC).isoformat(timespec='seconds'),
             'verdict': verdict,
             'l1': l1_res,
             'l2': l2_res,
@@ -1136,7 +1136,7 @@ def _import_l3_results(
                 'title': bundle['title'],
                 'content_hash': compute_bundle_hash(bundle),
                 'rubric_version': RUBRIC_VERSION,
-                'updated_at': dt.datetime.now().isoformat(timespec='seconds'),
+                'updated_at': dt.datetime.now(dt.UTC).isoformat(timespec='seconds'),
                 'verdict': 'L1_L2_PASS_NO_LLM',
                 'l1': l1_res,
                 'l2': l2_res,
@@ -1153,7 +1153,7 @@ def _import_l3_results(
                 'summary': clean_eval['summary'],
                 'usage': None,
             }
-            entry['updated_at'] = dt.datetime.now().isoformat(timespec='seconds')
+            entry['updated_at'] = dt.datetime.now(dt.UTC).isoformat(timespec='seconds')
 
         entry['verdict'] = compute_verdict(entry['l1'], entry.get('l2'), entry.get('l3'))
         ledger_skills[sid] = entry
@@ -1312,7 +1312,7 @@ def main() -> int:
             'title': bundle['title'],
             'content_hash': bundle_hash,
             'rubric_version': RUBRIC_VERSION,
-            'updated_at': dt.datetime.now().isoformat(timespec='seconds'),
+            'updated_at': dt.datetime.now(dt.UTC).isoformat(timespec='seconds'),
             'verdict': verdict,
             'l1': l1_res,
             'l2': l2_res,

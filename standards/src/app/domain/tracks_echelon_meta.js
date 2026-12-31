@@ -269,6 +269,47 @@ export function startTwoMinuteMicroStep(preferredTrackKey, prefKid) {
   if (firstSk) goToSkillSprint(firstSk);
 }
 
+/** @type {{ rev: number, today: string, ref: any, map: Map<string, { total: number, fresh: number }> }} */
+let _cardSrsFreshnessCache = { rev: -1, today: '', ref: null, map: new Map() };
+
+/**
+ * Однопроходный O(1)-индекс свежести карточек по `deckId` для `getSkillFreshnessStatus`.
+ * @param {string} today
+ * @returns {Map<string, { total: number, fresh: number }>}
+ */
+function getDeckCardFreshnessIndex(today) {
+  const srsMap = state.cardSrs;
+  if (!srsMap || typeof srsMap !== 'object') return new Map();
+  const rev = runtimeCache.stateRevision || 0;
+  if (
+    _cardSrsFreshnessCache.ref !== srsMap ||
+    _cardSrsFreshnessCache.rev !== rev ||
+    _cardSrsFreshnessCache.today !== today
+  ) {
+    /** @type {Map<string, { total: number, fresh: number }>} */
+    const next = new Map();
+    const cardKeys = Object.keys(srsMap);
+    for (let i = 0; i < cardKeys.length; i++) {
+      const ck = cardKeys[i];
+      const sepIdx = ck.indexOf(':');
+      if (sepIdx <= 0) continue;
+      const deckId = ck.slice(0, sepIdx);
+      let bucket = next.get(deckId);
+      if (!bucket) {
+        bucket = { total: 0, fresh: 0 };
+        next.set(deckId, bucket);
+      }
+      bucket.total++;
+      const ce = srsMap[ck];
+      if (ce && Number(ce.lastGrade) !== 1 && (!ce.dueDate || String(ce.dueDate) > today)) {
+        bucket.fresh++;
+      }
+    }
+    _cardSrsFreshnessCache = { rev, today, ref: srsMap, map: next };
+  }
+  return _cardSrsFreshnessCache.map;
+}
+
 /** @param {string} skillId */
 export function getSkillFreshnessStatus(skillId) {
   ensureExtendedState();
@@ -296,19 +337,12 @@ export function getSkillFreshnessStatus(skillId) {
   let totalTheory = 0;
   let freshTheory = 0;
   if (fIds.length > 0 && state.cardSrs) {
-    const fIdSet = new Set(fIds);
-    const cardKeys = Object.keys(state.cardSrs);
-    for (let i = 0; i < cardKeys.length; i++) {
-      const ck = cardKeys[i];
-      const sepIdx = ck.indexOf(':');
-      if (sepIdx <= 0) continue;
-      const deckId = ck.slice(0, sepIdx);
-      if (!fIdSet.has(deckId)) continue;
-      totalTheory++;
-      const ce = state.cardSrs[ck];
-      if (ce && Number(ce.lastGrade) !== 1 && (!ce.dueDate || String(ce.dueDate) > today)) {
-        freshTheory++;
-      }
+    const idx = getDeckCardFreshnessIndex(today);
+    for (let i = 0; i < fIds.length; i++) {
+      const bucket = idx.get(fIds[i]);
+      if (!bucket) continue;
+      totalTheory += bucket.total;
+      freshTheory += bucket.fresh;
     }
   }
   if (totalTheory === 0 && kIds.length > 0) {

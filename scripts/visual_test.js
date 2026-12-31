@@ -24,7 +24,6 @@
  * Браузер: системный Chrome/Edge — скачивание Chromium не требуется.
  */
 
-'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -46,7 +45,11 @@ const ONLY = ONLY_IDX >= 0 ? process.argv[ONLY_IDX + 1] : null;
 
 // ---------------------------------------------------------------- зависимости
 function resolveDep(name) {
-  try { return require(name); } catch (e) { /* дальше по списку */ }
+  try {
+    return require(name);
+  } catch (_e) {
+    /* дальше по списку */
+  }
   const candidates = [
     path.join(DEPS_DIR, 'node_modules', name),
     path.join(os.homedir(), '.pba-visual-deps', 'node_modules', name),
@@ -59,9 +62,9 @@ function resolveDep(name) {
 }
 
 function ensureDeps() {
-  let pw = resolveDep('playwright-core');
-  let pm = resolveDep('pixelmatch');
-  let pngjs = resolveDep('pngjs');
+  const pw = resolveDep('playwright-core');
+  const pm = resolveDep('pixelmatch');
+  const pngjs = resolveDep('pngjs');
   if (pw && pm && pngjs) return { pw, pm, pngjs };
   console.log('[visual] Установка зависимостей в ' + DEPS_DIR + ' (один раз)...');
   fs.mkdirSync(DEPS_DIR, { recursive: true });
@@ -127,7 +130,7 @@ const MIME = {
 function serve() {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
-      let u = decodeURIComponent(req.url.split('?')[0]);
+      const u = decodeURIComponent(req.url.split('?')[0]);
       if (u === '/api/sync' || u === '/api/v1/sync') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, revision: 0 }));
@@ -316,7 +319,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
             body: cached.body
           });
         } catch (_e) {
-          await route.abort().catch(() => {});
+          await route.abort().catch(() => undefined);
         }
       });
 
@@ -364,14 +367,14 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
         } catch (e) {
           results.push({ shot: label, status: 'FAIL', reason: 'навигация не удалась: ' + e.message });
           failures++; console.log(`[FAIL] ${label} :: навигация не удалась: ${e.message}\n${e.stack}`);
-          await page.close().catch(() => {});
+          await page.close().catch(() => undefined);
           continue;
         }
         await page.waitForFunction(
           () => !document.documentElement.classList.contains('is-booting'),
           { timeout: 15000 }
-        ).catch(() => {});
-        await page.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => {});
+        ).catch(() => undefined);
+        await page.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => undefined);
         await page.addStyleTag({
           content: `
             *, *::before, *::after {
@@ -385,7 +388,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
               display: none !important;
             }
           `
-        }).catch(() => {});
+        }).catch(() => undefined);
 
         // Тема (dark/light) уже задана детерминированно до загрузки страницы через initScript (head.js)
 
@@ -395,7 +398,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
           await page.evaluate(() => {
             const node = document.querySelector('.hex-btn') || document.querySelector('[data-direct-unit]') || document.querySelector('.hex-node');
             if (node) node.click();
-          }).catch(() => {});
+          }).catch(() => undefined);
           await page.waitForTimeout(600);
         }
 
@@ -405,7 +408,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
             if (exitDueBtn) {
               exitDueBtn.click();
             }
-          }).catch(() => {});
+          }).catch(() => undefined);
           await page.waitForTimeout(300);
           await page.evaluate(() => {
             const flipBtn = document.querySelector('[data-action="flip-card"]') ||
@@ -418,7 +421,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
               window.cardsHubState.flipped = true;
               if (typeof render === 'function') render();
             }
-          }).catch(() => {});
+          }).catch(() => undefined);
           await page.waitForTimeout(800);
         }
         await page.waitForTimeout(RENDER_SETTLE_MS);
@@ -435,7 +438,12 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
           function parseRgba(c) {
             const m = (c || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
             if (!m) return null;
-            return { r: parseInt(m[1]), g: parseInt(m[2]), b: parseInt(m[3]), a: m[4] !== undefined ? parseFloat(m[4]) : 1 };
+            return {
+              r: parseInt(m[1], 10),
+              g: parseInt(m[2], 10),
+              b: parseInt(m[3], 10),
+              a: m[4] !== undefined ? parseFloat(m[4]) : 1,
+            };
           }
           function getEffectiveBg(el) {
             let cur = el;
@@ -467,7 +475,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
           return {
             hOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             htmlLen: document.body ? document.body.innerHTML.length : 0,
-            textLen: document.body ? (document.body.innerText || '').length : 0,
+            textLen: document.body ? (document.body.textContent || '').length : 0,
             wcagMinRatio: Number(minRatio.toFixed(2))
           };
         }).catch(() => ({ hOverflow: -1, htmlLen: 0, textLen: 0, wcagMinRatio: 21 }));
@@ -509,7 +517,7 @@ function diffShots(pm, pngjs, currentPath, baselinePath, diffPath) {
           jsErrors: pageErrors.slice(), consoleErrors: consoleErrors.slice(), failedRequests: failedRequests.slice()
         });
         console.log(`[${status}] ${label}${diffPct !== null ? ' diff=' + diffPct + '%' : ''}${issues.length ? ' :: ' + issues.join('; ') : ''}`);
-        await page.close().catch(() => {});
+        await page.close().catch(() => undefined);
       }
       await ctx.close();
     }

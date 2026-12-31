@@ -215,6 +215,22 @@ export function syncStage1LessonsToSrs() {
   }
 }
 
+/** @type {{ len: number, ref: any, set: Set<string> }} */
+let _hrNoteIdSetCache = { len: -1, ref: null, set: new Set() };
+
+/** @param {string} noteId */
+function isHrNoteId(noteId) {
+  const arr = Array.isArray(HR_NOTES) ? HR_NOTES : [];
+  if (_hrNoteIdSetCache.ref !== arr || _hrNoteIdSetCache.len !== arr.length) {
+    const next = new Set();
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].id) next.add(String(arr[i].id));
+    }
+    _hrNoteIdSetCache = { len: arr.length, ref: arr, set: next };
+  }
+  return _hrNoteIdSetCache.set.has(noteId);
+}
+
 /** @param {string | null | undefined} noteId */
 export function isNoteAllowedInSrsQueue(noteId) {
   if (!noteId) return false;
@@ -239,10 +255,7 @@ export function isNoteAllowedInSrsQueue(noteId) {
   let tier = runtimeCache.noteTierCache[noteId];
   if (typeof tier === 'undefined') {
     tier = null;
-    if (
-      String(noteId || '').startsWith('hr-') ||
-      (Array.isArray(HR_NOTES) && HR_NOTES.some((note) => note && note.id === noteId))
-    ) {
+    if (String(noteId || '').startsWith('hr-') || isHrNoteId(String(noteId))) {
       tier = 1;
     } else {
       const skills = new Map();

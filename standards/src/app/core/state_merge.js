@@ -173,6 +173,9 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
     merged.lastVisit =
       tsA > 0 && tsB > 0 ? (tsA >= tsB ? a.lastVisit : b.lastVisit) : bNewer ? b.lastVisit : a.lastVisit;
   } else merged.lastVisit = b.lastVisit || a.lastVisit || null;
+  const mergedRec = /** @type {Record<string, any>} */ (merged);
+  const aRec = /** @type {Record<string, any>} */ (a);
+  const bRec = /** @type {Record<string, any>} */ (b);
   [
     'mastered',
     'completedLessons',
@@ -183,9 +186,9 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
     'passedBosses',
     'diagnosticGaps',
   ].forEach((k) => {
-    merged[k] = uniqueArrayUnion(
-      /** @type {any[] | null | undefined} */ (a[k]),
-      /** @type {any[] | null | undefined} */ (b[k])
+    mergedRec[k] = uniqueArrayUnion(
+      /** @type {any[] | null | undefined} */ (aRec[k]),
+      /** @type {any[] | null | undefined} */ (bRec[k])
     );
   });
   merged.skillMastery = {};

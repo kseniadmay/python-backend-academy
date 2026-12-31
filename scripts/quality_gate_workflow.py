@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory() as tmp_dir:
 
     phase('Импорт L3 и сборка паспорта')
     results_file.write_text(json.dumps({'results': evaluations}, ensure_ascii=False, indent=2), encoding='utf-8')
-    import_cmd = list(base_cmd) + ['--import-l3-results', str(results_file)]
+    import_cmd = [*base_cmd, '--import-l3-results', str(results_file)]
     imp_proc = subprocess.run(import_cmd, capture_output=True, text=True, encoding='utf-8')
     if imp_proc.stdout:
         print(imp_proc.stdout)

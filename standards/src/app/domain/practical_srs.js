@@ -402,7 +402,9 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
 export function getPracticeSrsStats(domainFilter) {
   const dom = domainFilter || 'all';
   const allDue = collectDuePracticeTasksQueue(dom, true);
-  const limitedDue = collectDuePracticeTasksQueue(dom, false);
+  const limit = getPracticeDailyLimit();
+  const reviewedToday = getPracticeReviewedTodayCount();
+  const availableToday = limit > 0 ? Math.min(allDue.length, Math.max(0, limit - reviewedToday)) : allDue.length;
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   let neededHelpCount = 0;
@@ -429,11 +431,11 @@ export function getPracticeSrsStats(domainFilter) {
   });
   return {
     totalDue: allDue.length,
-    availableToday: limitedDue.length,
+    availableToday: availableToday,
     neededHelpCount: neededHelpCount,
     scheduledCount: scheduledCount,
     nextDueDate: nextDueDate,
-    reviewedToday: getPracticeReviewedTodayCount(),
-    dailyLimit: getPracticeDailyLimit(),
+    reviewedToday: reviewedToday,
+    dailyLimit: limit,
   };
 }

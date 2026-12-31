@@ -297,7 +297,8 @@ export function getHrTermPoolCards(forceReshuffle) {
   if (filter === 'weak') {
     baseCards = weakCards;
   } else if (activeCats.length > 0) {
-    baseCards = allCards.filter((c) => activeCats.includes(c.cat));
+    const activeCatSet = new Set(activeCats);
+    baseCards = allCards.filter((c) => activeCatSet.has(c.cat));
   }
   const hidePath = !!mockInterviewState.hrHidePathKnown;
   if (hidePath) {
@@ -305,13 +306,15 @@ export function getHrTermPoolCards(forceReshuffle) {
   }
   const baseIds = baseCards.map((c) => c.id);
   const prevOrder = Array.isArray(mockInterviewState.hrTermOrder) ? mockInterviewState.hrTermOrder : null;
+  const prevOrderSet = prevOrder ? new Set(prevOrder) : null;
   const needRebuild =
     forceReshuffle ||
     mockInterviewState.hrTermOrderFilter !== filter ||
     !!mockInterviewState.hrTermHidePathOrder !== hidePath ||
     !prevOrder ||
+    !prevOrderSet ||
     prevOrder.length !== baseIds.length ||
-    baseIds.some((id) => !prevOrder.includes(id));
+    baseIds.some((id) => !prevOrderSet.has(id));
   if (needRebuild) {
     const shuffled = baseIds.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {

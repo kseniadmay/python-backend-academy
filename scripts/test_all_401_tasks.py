@@ -114,9 +114,9 @@ def run_tasks_with_prelude(tasks: list[dict[str, Any]], prelude: str) -> tuple[i
         ns = mod.__dict__
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                exec(prelude, ns)  # noqa: S102
-                exec(str(task["solution"]), ns)  # noqa: S102
-                exec(str(task["tests"]), ns)  # noqa: S102
+                exec(prelude, ns)
+                exec(str(task["solution"]), ns)
+                exec(str(task["tests"]), ns)
             passed += 1
         except Exception as exc:
             failures.append(f"Task #{tid} ({task.get('topic', '')}): {type(exc).__name__}: {exc}")

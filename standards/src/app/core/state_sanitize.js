@@ -442,6 +442,7 @@ export function ensureExtendedState(target, opts) {
   if (!s.cardSrs || typeof s.cardSrs !== 'object') s.cardSrs = {};
   if (!s.noteSrs || typeof s.noteSrs !== 'object') s.noteSrs = {};
   migrateLegacyProgressFields(s, opts);
+  const sRec = /** @type {Record<string, any>} */ (s);
   [
     'lessonDrafts',
     'readingPositions',
@@ -451,10 +452,10 @@ export function ensureExtendedState(target, opts) {
     'completedNoteSteps',
     'unlockedChunks',
   ].forEach((k) => {
-    if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (!sRec[k] || typeof sRec[k] !== 'object') sRec[k] = {};
   });
   ['diagDraft', 'cardsHubPos', 'practiceHubPos'].forEach((k) => {
-    if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = null;
+    if (!sRec[k] || typeof sRec[k] !== 'object' || Array.isArray(sRec[k])) sRec[k] = null;
   });
   if (typeof s.sandboxDraft !== 'string') s.sandboxDraft = '';
   if (typeof s.lastRoute !== 'string') s.lastRoute = '/';

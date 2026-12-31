@@ -82,6 +82,45 @@ export function selectBestNoteStepForCard(steps, cardObj, opts) {
   return _resolveExactNoteStepIndex(steps, cardObj, opts);
 }
 
+/** @type {{ sig: string, map: Map<string, Array<{ ck: string, stepIdx: number }>> }} */
+let _cardsByNoteIdCache = { sig: '', map: new Map() };
+
+/**
+ * Однопроходный индекс `noteId -> [{ ck, stepIdx }]` поверх `ALL_DECKS_COMBINED`.
+ * @returns {Map<string, Array<{ ck: string, stepIdx: number }>>}
+ */
+function getCardsByNoteIdMap() {
+  if (!ALL_DECKS_COMBINED) return new Map();
+  const deckIds = Object.keys(ALL_DECKS_COMBINED);
+  let totalCards = 0;
+  for (let i = 0; i < deckIds.length; i++) {
+    const deck = ALL_DECKS_COMBINED[deckIds[i]];
+    if (deck && Array.isArray(deck.cards)) totalCards += deck.cards.length;
+  }
+  const sig = `${deckIds.length}:${totalCards}`;
+  if (_cardsByNoteIdCache.sig !== sig) {
+    /** @type {Map<string, Array<{ ck: string, stepIdx: number }>>} */
+    const next = new Map();
+    for (let i = 0; i < deckIds.length; i++) {
+      const fid = deckIds[i];
+      const deck = ALL_DECKS_COMBINED[fid];
+      if (!deck || !Array.isArray(deck.cards)) continue;
+      for (let c = 0; c < deck.cards.length; c++) {
+        const card = deck.cards[c];
+        if (!card || !card.noteId) continue;
+        let list = next.get(card.noteId);
+        if (!list) {
+          list = [];
+          next.set(card.noteId, list);
+        }
+        list.push({ ck: fid + ':' + c, stepIdx: Number(card.noteStepIndex) });
+      }
+    }
+    _cardsByNoteIdCache = { sig, map: next };
+  }
+  return _cardsByNoteIdCache.map;
+}
+
 /** @param {string | null | undefined} noteId @param {number | string | null | undefined} [taskId] @param {number | null | undefined} [overrideStepIdx] */
 export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
   ensureExtendedState();
@@ -102,20 +141,13 @@ export function boostNoteCardsIntoSrsQueue(noteId, taskId, overrideStepIdx) {
   const exactStepKeys = [];
   const sameNoteKeys = [];
   if (targetNoteId && ALL_DECKS_COMBINED) {
-    const deckIds = Object.keys(ALL_DECKS_COMBINED);
-    for (let i = 0; i < deckIds.length; i++) {
-      const fid = deckIds[i];
-      const deck = ALL_DECKS_COMBINED[fid];
-      if (!deck || !Array.isArray(deck.cards)) continue;
-      for (let c = 0; c < deck.cards.length; c++) {
-        const card = deck.cards[c];
-        if (!card || card.noteId !== targetNoteId) continue;
-        const ck = fid + ':' + c;
-        if (targetStepIdx >= 0 && card.noteStepIndex === targetStepIdx) {
-          exactStepKeys.push(ck);
-        } else {
-          sameNoteKeys.push(ck);
-        }
+    const entries = getCardsByNoteIdMap().get(targetNoteId) || [];
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (targetStepIdx >= 0 && entry.stepIdx === targetStepIdx) {
+        exactStepKeys.push(entry.ck);
+      } else {
+        sameNoteKeys.push(entry.ck);
       }
     }
   }

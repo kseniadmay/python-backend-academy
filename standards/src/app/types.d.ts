@@ -23,7 +23,7 @@ export interface CardSrsEntry {
   boostedAt?: number;
   boostReason?: string;
   firstStudiedAt?: number;
-  [key: string]: unknown;
+  lastGrade?: number;
 }
 
 export interface NoteSrsEntry {
@@ -47,7 +47,13 @@ export interface NoteSrsEntry {
   reviewedAt?: number;
   lastSignalAt?: number;
   errorTriggered?: boolean;
-  [key: string]: unknown;
+  failedTasks?: Array<number | string>;
+  failedCards?: string[];
+  partialCards?: string[];
+  prevDueDate?: string | null;
+  pressure?: number;
+  lastXpDate?: string | null;
+  due?: string;
 }
 
 export interface TaskSrsEntry {
@@ -73,7 +79,6 @@ export interface TaskSrsEntry {
   solvedCount?: number;
   failedCount?: number;
   lastStatus?: string;
-  [key: string]: unknown;
 }
 
 export interface DueQueueItem {
@@ -89,7 +94,7 @@ export interface DueQueueItem {
   dueDate?: string | null;
   rating?: number;
   priority?: number;
-  [key: string]: unknown;
+  _requeueCount?: number;
 }
 
 export interface CardsHubPos {
@@ -164,7 +169,7 @@ export interface BugReportItem {
   context?: string;
   route?: string;
   text: string;
-  [key: string]: unknown;
+  createdAt?: string;
 }
 
 export interface StarDraftEntry {
@@ -250,12 +255,21 @@ export interface AcademyState {
   hrScheduledEvents?: Array<Record<string, any>>;
   scheduledEvents?: Array<Record<string, any>>;
   /** Устаревшие поля миграций */
+  resetEpoch?: number;
+  restoreEpoch?: number;
+  audioBarOpen?: boolean;
+  srsSprintFinishMode?: string;
+  railFocusedUnitId?: string | null;
+  solvedIdeTasks?: Record<string, unknown> | Array<number | string>;
+  solvedTasks?: Record<string, unknown> | Array<number | string>;
+  unitTests?: Record<string, unknown>;
+  ideSolved?: Record<string, unknown>;
+  gistToken?: string;
   activityLog?: Record<string, number>;
   cards?: Record<string, unknown>;
   diag?: { completed?: boolean; score?: number; total?: number; gaps?: string[] } | null;
   funnelPreset?: unknown;
   stackBranch?: unknown;
-  [key: string]: unknown;
 }
 
 export interface NoteStepObj {
@@ -628,7 +642,7 @@ export interface PracticeReviewState {
   mobileTab: string;
   failedAttempts: number;
   usedHelp: boolean;
-  lastSrsResult: Record<string, unknown> | null;
+  lastSrsResult: TaskSrsEntry | Record<string, unknown> | null;
   lastReviewedTaskId: number | null;
   [key: string]: unknown;
 }
