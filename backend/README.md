@@ -30,6 +30,7 @@ backend/
 ├── tests/                         # Тесты БД, миграций, конкурентности, безопасности, API и observability
 ├── requirements.txt
 ├── requirements-dev.txt
+├── requirements.lock
 └── run.py
 ```
 
@@ -52,7 +53,7 @@ python -m backend.run
 
 # Линтер, типы и тесты бэкенда:
 python -m ruff check backend/ scripts/
-python -m mypy backend/app/
+python -m mypy --strict backend/app/ backend/run.py backend/tests/
 python -m pytest backend/tests -v
 ```
 

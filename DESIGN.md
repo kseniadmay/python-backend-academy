@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Единственный источник истины по стилю и визуалу (Single Source of Truth)**:
 > Данный документ определяет канон визуальной системы, цветовых токенов, типографики, геометрии бусин, анимаций, звукового отклика и спецификаций экранов платформы **Python Backend Academy** (`standards/standards.html` ≡ `academy.html` и автономного тренажёра `practice_ide.html`).
-> Оперативные правила сборки, маршрутизации, контента и тестирования вынесены в [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) и [`AGENTS.md`](AGENTS.md).
+> Оперативные правила сборки, архитектуры и тестирования описаны в [`README.md`](README.md) и [`backend/README.md`](backend/README.md).
 
 ---
 

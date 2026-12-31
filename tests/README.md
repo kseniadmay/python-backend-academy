@@ -7,7 +7,7 @@
 | Файл / Каталог | Описание |
 |---|---|
 | [`test_helpers.js`](test_helpers.js) | Общий DRY-контекст тестов: загрузка бандлов SPA, проверка `Invariant 0`, парсинг треков. |
-| [`unit/`](unit/) | Модульные тесты ES-модулей (`run_unit_tests.mjs`, `html.test.mjs`, `note_srs.test.mjs`, `srs.test.mjs`, `state_merge.test.mjs`, `state_sanitize.test.mjs`, `track_loader.test.mjs`). |
+| [`unit/`](unit/) | 17 тест-файлов `*.test.mjs` (80 модульных тестов ES-модулей ядра SPA, запускаются через `run_unit_tests.mjs`). |
 | [`test_dry_architecture.js`](test_dry_architecture.js) | Проверка DRY-инвариантов архитектуры и SSOT. |
 | [`test_descriptor_suite.js`](test_descriptor_suite.js) | Проверка архитектурных инвариантов и контрактов платформы. |
 | [`test_dom_init_smoke.js`](test_dom_init_smoke.js) | Smoke-инициализация DOM и маршрутов SPA. |
@@ -21,6 +21,7 @@
 | [`test_srs_zero_jitter_invariants.js`](test_srs_zero_jitter_invariants.js) | Проверка инвариантов Zero-Jitter в SRS и анимациях. |
 | [`test_e2e_click_walkthrough.js`](test_e2e_click_walkthrough.js) | Сквозной E2E-обход (Desktop + Mobile) через Headless Chrome (`--full` для всех уроков). |
 | [`test_a11y_and_cwv.js`](test_a11y_and_cwv.js) | Проверка доступности (a11y) и Core Web Vitals (`CLS`, `LCP`). |
+| [`test_esm_and_sw_offline.js`](test_esm_and_sw_offline.js) | Playwright smoke-тест реальных ESM-чанков и холодного офлайн-старта Service Worker. |
 | [`fixtures/`](fixtures/) | Фикстуры профилей пользователя и DDL-схема тестовой БД. |
 
 ## Запуск
@@ -37,7 +38,8 @@ node tests/test_mobile_perf_guard.js
 node tests/test_cards_char_layout_guard.js
 python verify_all.py --quick
 
-# Доступность / CWV и E2E (Headless Chrome)
+# Доступность / CWV, офлайн-старт SW и E2E (Headless Chrome)
 npm run test:a11y
+npm run test:offline
 node tests/test_e2e_click_walkthrough.js
 ```

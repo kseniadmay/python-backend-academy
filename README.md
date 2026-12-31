@@ -50,9 +50,9 @@
 
 | Контент | Интерактив | Сборка и производительность | Качество кода |
 | :--- | :--- | :--- | :--- |
-| **246** конспектов в Markdown | **1 069** практических задач в браузере | **1.46 МБ** App Shell · `257 КБ` gzip | `ruff` · `mypy` · `Biome` · `tsc` = **0** |
-| **6 276** карточек FSRS/SRS | **295** колод + повторение конспектов | **116** ES-модулей со строгим DAG | **27** pytest бэкенда + **27** JS unit-тестов |
-| **8** модулей · **49** тем · **134** навыка | **4** эшелона от старта до Middle | `CLS = 0` · `LCP < 1200 мс` · PWA | Playwright a11y/CWV + E2E (**434** экрана) |
+| **246** конспектов в Markdown | **1 069** практических задач в браузере | **1.50 МБ** App Shell · `258 КБ` gzip | `ruff` · `mypy --strict` · `Biome` · `tsc` = **0** |
+| **6 276** карточек FSRS/SRS | **295** колод + повторение конспектов | **128** ES-модулей · старт JS `122 КБ` gzip | **66** pytest бэкенда + **80** JS unit-тестов |
+| **8** модулей · **49** тем · **134** навыка | **4** эшелона от старта до Middle | `CLS = 0` · `LCP < 1200 мс` · PWA | Playwright ESM/SW + a11y/CWV + E2E (**434** экрана) |
 
 ---
 
@@ -106,13 +106,13 @@ flowchart TB
     subgraph SRC["Источники"]
         KB["knowledge_base/<br/>542 Markdown"]
         TASKS["data/content/<br/>1 069 задач"]
-        SSOT["standards/src/<br/>116 ES + 10 CSS"]
+        SSOT["standards/src/<br/>128 ES + 10 CSS"]
     end
 
     BUILD["scripts/build.py · esbuild --splitting --minify"]
 
     subgraph CLIENT["Браузер · SPA + PWA"]
-        SHELL["academy.html · 1.46 МБ + sw.js"]
+        SHELL["academy.html · 1.50 МБ + sw.js"]
         CHUNKS["Ленивые JS/JSON-чанки"]
         PY["Brython 3.13 + Pyodide WASM"]
         SHELL <--> CHUNKS
@@ -149,7 +149,7 @@ flowchart TB
 
 **Ключевые решения:**
 
-- **Модульный SSOT и строгий DAG** – фронтенд разделён на 116 ES-модулей (`core -> domain -> ui -> views -> events -> root`) и 10 CSS-слоёв в `standards/src/` с побайтовой синхронизацией `standards/standards.html == academy.html`.
+- **Модульный SSOT и строгий DAG** – фронтенд разделён на 128 ES-модулей (`core -> domain -> ui -> views -> events -> root`) и 10 CSS-слоёв в `standards/src/` с побайтовой синхронизацией `standards/standards.html == academy.html`.
 - **Чистый асинхронный BFF без заглушек** – сервер отвечает только за авторизацию, транзакционную синхронизацию прогресса, журнал ревизий, очередь замечаний и безопасную раздачу статики (`api -> services -> repositories -> db`).
 - **Безопасное исполнение кода** – задачи запускаются локально в браузере через Brython + Pyodide WASM; серверного `exec()`-раннера в приложении нет.
 - **ACID-синк с откатом ревизий** – SQLite работает в режиме `WAL` + `BEGIN IMMEDIATE` с авто-ротацией ревизий (SHA-256) и прозрачной поддержкой `postgresql+asyncpg://` через `DATABASE_URL`.
@@ -160,13 +160,13 @@ flowchart TB
 
 | Слой | Технологии и стандарты |
 | :--- | :--- |
-| **Backend** | Python 3.12, FastAPI 0.115+, Uvicorn, Pydantic v2 / `pydantic-settings`, SQLAlchemy 2.0 (`AsyncSession`), Alembic, `aiosqlite` (WAL + `BEGIN IMMEDIATE`, поддержка PostgreSQL) |
+| **Backend** | Python 3.12, FastAPI 0.115+, Uvicorn, Pydantic v2 / `pydantic-settings`, SQLAlchemy 2.0 (`AsyncSession`), Alembic, `aiosqlite` (WAL + `BEGIN IMMEDIATE`, поддержка PostgreSQL), детерминированный `requirements.lock` с SHA-256 (`--require-hashes`) |
 | **Безопасность BFF** | Только `scrypt`-хэш пароля, HMAC-SHA256 HttpOnly-cookie (`SITE_LOCK`), fail-fast валидация prod-конфига, CSRF (`Origin`/`Referer`/`Sec-Fetch-Site`), потоковый лимит тела `413`, token-bucket rate limiter, `CSP`/`HSTS`/`no-store`, allowlist-статика с RFC 9110 `ETag`/`304` |
 | **Наблюдаемость** | Единые JSON-ошибки без стектрейсов, структурированные JSON-логи с `ContextVar(request_id)` и `duration_ms`, пробы `/healthz` и `/readyz` (БД + `alembic_version` + `manifest.json` + `academy.html`) |
-| **Frontend** | Vanilla JS (116 ES-модулей, `<= 700 LOC`), 10 CSS-слоёв без raw hex/rgba и статических inline `style`, `esbuild --splitting --minify`, PWA + Service Worker (`sw.js`) |
-| **Браузерный Python** | Brython 3.13.0 (`< 50 мс`) + Pyodide 0.26.4 (WebAssembly fallback для CPython/SQLite) |
-| **Инфраструктура** | Multi-stage [Dockerfile](Dockerfile) (`python:3.12-slim`, non-root `appuser`, `read_only: true`, `no-new-privileges`, `HEALTHCHECK`), [docker-compose.yml](docker-compose.yml), GitHub Actions CI/CD с горячим бэкапом SQLite |
-| **Контроль качества** | `ruff` (включая `S`), `mypy` (Python 3.12), `pytest` + `pytest-asyncio`, `tsc --checkJs` (`strictNullChecks`), `Biome`, `node --test`, Playwright (a11y/CWV + E2E) |
+| **Frontend** | Vanilla JS (128 ES-модулей, `<= 700 LOC`, старт JS `369.5 КБ` / `122.3 КБ` gzip), 10 CSS-слоёв без raw hex/rgba и статических inline `style`, `esbuild --splitting --minify`, PWA + Service Worker (`sw.js`) + PNG-иконки (`192`/`512` и `maskable`) |
+| **Браузерный Python** | Ленивый Brython 3.13.0 с SRI (`< 50 мс`) + Pyodide 0.26.4 (WebAssembly fallback для CPython/SQLite) |
+| **Инфраструктура** | Multi-stage [Dockerfile](Dockerfile) (`python:3.12-slim`, non-root `appuser`, `read_only: true`, `no-new-privileges`, `HEALTHCHECK`), [docker-compose.yml](docker-compose.yml) (`pids_limit`, `stop_grace_period`), GitHub Actions CI/CD с `pip-audit`, `Trivy` и горячим бэкапом SQLite |
+| **Контроль качества** | `ruff` (`S`, `DTZ`, `RUF`), `mypy --strict` (Python 3.12, включая `backend/tests/`), `pytest` + `pytest-asyncio`, `tsc --checkJs` (`strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`), `Biome`, `node --test`, Playwright (ESM/SW офлайн-старт + a11y/CWV + E2E) |
 
 ---
 
@@ -251,19 +251,20 @@ python scripts/build.py
 python scripts/build.py --dev          # без минификации
 python scripts/build.py --standalone   # один автономный HTML-файл
 
-# Бэкенд: линт (включая security-правила S), типы (Python 3.12) и 27 pytest-тестов
+# Бэкенд: линт (включая S, DTZ, RUF), строгие типы (Python 3.12) и 66 pytest-тестов
 python -m ruff check backend/ scripts/
-python -m mypy backend/app/
+python -m mypy --strict backend/app/ backend/run.py backend/tests/
 npm run test:backend
 
-# Фронтенд: strictNullChecks, Biome, 27 unit-тестов и статические гейты CSS/JS
+# Фронтенд: strictNullChecks/noImplicitAny/strictFunctionTypes, Biome, 80 unit-тестов и статические гейты CSS/JS
 npm run typecheck
 npm run lint
 npm run test:unit
 python scripts/visual_precommit_check.py
 
-# Сквозная верификация, a11y/CWV, E2E и аудит учебного контента
+# Сквозная верификация, ESM/SW офлайн-старт, a11y/CWV, E2E и аудит учебного контента
 python verify_all.py --quick
+npm run test:offline
 npm run test:a11y
 npm run test:e2e:full
 python scripts/audit_content_acceptance.py --tier all --strict
@@ -289,10 +290,10 @@ python-backend-academy/
 │   │   ├── services/         # SyncService, sync_merge, FeedbackService
 │   │   ├── templates/        # login.html
 │   │   └── main.py           # Фабрика create_app() и lifespan
-│   ├── tests/                # 27 pytest-тестов (БД, миграции, конкурентность, безопасность, API)
-│   └── alembic.ini / README.md / requirements.txt / requirements-dev.txt / run.py
+│   ├── tests/                # 66 pytest-тестов (БД, миграции, конкурентность, безопасность, API)
+│   └── alembic.ini / README.md / requirements.txt / requirements-dev.txt / requirements.lock / run.py
 ├── standards/                # Канонический эталон (standards.html) и модульный SSOT
-│   └── src/                  # app/ (116 ES-модулей + types.d.ts), styles/ (10 слоёв), data/, template
+│   └── src/                  # app/ (128 ES-модулей + types.d.ts), styles/ (10 слоёв), data/, template
 ├── data/content/             # Контент курса и ленивые чанки (tracks/, chunks/, tasks/)
 ├── knowledge_base/           # 542 Markdown-файла (246 конспектов, 295 колод, 6 276 карточек)
 ├── docs/assets/readme/       # Парные Dark/Light витринные скриншоты для README
@@ -303,8 +304,8 @@ python-backend-academy/
 ├── docker-compose.yml        # Базовая Docker Compose конфигурация (read_only, лимиты, ротация логов)
 ├── docker-compose.vps.yml    # Продакшен-override для reverse proxy на VPS
 ├── academy.html              # Тонкий App Shell SPA (побайтово равен standards/standards.html)
-├── sw.js / manifest.json     # Service Worker и метаданные PWA
-├── pyproject.toml            # Конфигурация ruff (с правилами S), mypy (Python 3.12) и pytest
+├── sw.js / manifest.json     # Service Worker, метаданные и PNG-иконки PWA (192/512 + maskable)
+├── pyproject.toml            # Конфигурация ruff (S, DTZ, RUF), mypy --strict (Python 3.12) и pytest
 ├── jsconfig.json / biome.json / package.json
 ├── .env.example              # Шаблон переменных окружения
 ├── DESIGN.md                 # Единый канон стиля, дизайна и визуала (SSOT)

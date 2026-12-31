@@ -1,7 +1,6 @@
 # Спецификация движка шаблонов и системный промпт генератора (Academy Template Engine)
 
-> **Статус:** Утвержденная архитектурная спецификация  
-> **Связанный документ:** [`DESCRIPTOR_DECISIONS.md`](file:///Users/fury/OneDrive/Python_Backend_Academy/docs/DESCRIPTOR_DECISIONS.md) (Решение 23)
+> **Статус:** Утверждённая архитектурная спецификация
 
 ---
 
