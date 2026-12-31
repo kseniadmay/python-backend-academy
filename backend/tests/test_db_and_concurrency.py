@@ -10,8 +10,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import event
+from sqlalchemy.exc import OperationalError
 
 from backend.app.core.config import settings
+from backend.app.db.session import DatabaseManager
 from backend.app.main import create_app
 from backend.app.repositories.sync_repo import SyncRepository
 from backend.app.schemas.progress import SyncPushRequest
@@ -256,3 +258,103 @@ async def test_sync_service_uses_get_state_for_update_and_detects_postgres_bind(
             restored = await service.restore_revision(rev_id, actor='admin')
             assert restored is not None
             assert spy_lock.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_sync_push_returns_device_and_skips_upsert_on_duplicate_payload(tmp_path: Path) -> None:
+    """Дубликат payload не вызывает upsert_state/add_revision и сохраняет прежние updatedAt и device."""
+    db_file = tmp_path / 'dup_payload.sqlite3'
+    db_url = f'sqlite+aiosqlite:///{db_file.as_posix()}'
+    app = create_app(database_url=db_url, run_migrations_on_startup=True)
+
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url='http://testserver') as ac:
+            bundle = {
+                'academyState': {'xp': 321, 'readNotes': ['К-001']},
+                'ideStatus': {'1': 'passed'},
+                'ideDrafts': {},
+            }
+            r1 = await ac.post(
+                '/api/v1/sync',
+                json={'bundle': bundle, 'baseUpdatedAt': 0, 'device': 'pc-main', 'clientId': 'client-1'},
+            )
+            assert r1.status_code == 200
+            d1 = r1.json()
+            assert d1['device'] == 'pc-main'
+            ts1 = d1['updatedAt']
+
+            r2 = await ac.post(
+                '/api/v1/sync',
+                json={'bundle': bundle, 'baseUpdatedAt': ts1, 'device': 'phone-second', 'clientId': 'client-1'},
+            )
+            assert r2.status_code == 200
+            d2 = r2.json()
+            assert d2['updatedAt'] == ts1
+            assert d2['device'] == 'pc-main'
+
+        async with app.state.db_manager.session_factory() as session:
+            service = SyncService(session)
+            with (
+                patch.object(service._repo, 'upsert_state', new=AsyncMock()) as spy_upsert,
+                patch.object(service._repo, 'add_revision', new=AsyncMock()) as spy_rev,
+            ):
+                payload = SyncPushRequest.model_validate(
+                    {'bundle': bundle, 'baseUpdatedAt': ts1, 'device': 'phone-third', 'clientId': 'client-1'}
+                )
+                resp, status_code = await service.process_push(payload)
+                assert status_code == 200
+                assert resp.updatedAt == ts1
+                assert resp.device == 'pc-main'
+                spy_upsert.assert_not_awaited()
+                spy_rev.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_db_dispose_selects_wal_checkpoint_mode_by_workers(tmp_path: Path) -> None:
+    """При UVICORN_WORKERS > 1 вызывается PASSIVE checkpoint, при 1 – TRUNCATE."""
+    for workers, expected_sql in ((2, 'PRAGMA wal_checkpoint(PASSIVE)'), (1, 'PRAGMA wal_checkpoint(TRUNCATE)')):
+        db_file = tmp_path / f'wal_mode_{workers}.sqlite3'
+        manager = DatabaseManager(f'sqlite+aiosqlite:///{db_file.as_posix()}')
+        await manager.create_all_tables()
+        captured_sql: list[str] = []
+
+        @event.listens_for(manager.engine.sync_engine, 'before_cursor_execute')
+        def _capture(
+            _conn: Any,
+            _cursor: Any,
+            statement: str,
+            _params: Any,
+            _ctx: Any,
+            _many: bool,
+            _captured: list[str] = captured_sql,
+        ) -> None:
+            if 'wal_checkpoint' in statement:
+                _captured.append(statement)
+
+        with patch.object(settings, 'UVICORN_WORKERS', workers):
+            await manager.dispose()
+        assert expected_sql in captured_sql
+
+
+@pytest.mark.asyncio
+async def test_db_check_health_handles_missing_alembic_and_sqlalchemy_error() -> None:
+    """check_health возвращает metadata/alembic_missing без alembic_version и db_error при SQLAlchemyError."""
+    manager = DatabaseManager('sqlite+aiosqlite:///:memory:')
+    try:
+        res_ok = await manager.check_health()
+        assert res_ok['ok'] is True
+        assert res_ok['revision'] == 'metadata'
+
+        res_missing = await manager.check_health(expected_alembic_head='0001')
+        assert res_missing['ok'] is False
+        assert res_missing['error'] == 'alembic_missing'
+
+        fake_engine = MagicMock()
+        fake_engine.connect.side_effect = OperationalError('SELECT 1', {}, Exception('boom'))
+        with patch.object(manager, 'engine', fake_engine):
+            res_err = await manager.check_health()
+        assert res_err['ok'] is False
+        assert res_err['error'] == 'db_error: OperationalError'
+    finally:
+        await manager.dispose()

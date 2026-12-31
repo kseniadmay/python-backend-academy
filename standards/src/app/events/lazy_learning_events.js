@@ -1,0 +1,80 @@
+import { handleTapChipAndChunkRevealClick, handleTrackTierAndPartFilterClick } from './click_backup_and_filters.js';
+import {
+  handleEchelonCycleAndProJumpClick,
+  handleHeatmapAndSkillOpenClick,
+  handleLessonMicroStepControlClick,
+  handleSkillNextStepAndCardJumpClick,
+  handleSkillTabAndNoteSelectClick,
+  handleTheoryChunkMoreClick,
+  handleTheoryChunkPrevClick,
+} from './click_chunks.js';
+import { handleCodeCopyAndComboClick } from './click_nav_and_diag.js';
+import {
+  handlePathChapterAndNodeClick,
+  handlePathJumpBeaconClick,
+  handleTaskSrsRatingClick,
+  handleTheoryAudioControlsClick,
+} from './click_path_and_audio.js';
+import { handleLabCodeResetClick, handleLabScratchpadRunClick } from './click_practice.js';
+import {
+  handleEchelonModalSelectionClick,
+  handleRailFocusAndPathModeClick,
+  handleRailGotoTabClick,
+  handleRailUnitLaunchClick,
+} from './click_rail_and_path.js';
+import {
+  handleEditorTokenInsertClick,
+  handleSkillCardLoopToggleClick,
+  handleSkillDeckRestartClick,
+  handleSkillDeckSelectClick,
+  handleSkillExamAndProblemSheetClick,
+  handleSkillFinishCardsClick,
+  handleSkillFinishNoteClick,
+  handleSkillFlipCardClick,
+  handleSkillNextCardClick,
+  handleSkillNextDeckClick,
+  handleSkillPracticeTaskSelectClick,
+  handleSkillRateCardClick,
+  handleSkillRunAndResetTaskClick,
+  handleZenDrawerAndPracticeOpenClick,
+} from './click_skill.js';
+import { handleDirectUnitOpenClick, handleGateTrackSelectClick } from './click_srs_and_misc.js';
+
+export const LEARNING_LAZY_CLICK_HANDLERS = [
+  handleCodeCopyAndComboClick,
+  handleEchelonModalSelectionClick,
+  handleRailGotoTabClick,
+  handleRailUnitLaunchClick,
+  handleRailFocusAndPathModeClick,
+  handleEchelonCycleAndProJumpClick,
+  handleTheoryChunkMoreClick,
+  handleTheoryChunkPrevClick,
+  handleTapChipAndChunkRevealClick,
+  handleTrackTierAndPartFilterClick,
+  handleLessonMicroStepControlClick,
+  handleHeatmapAndSkillOpenClick,
+  handleSkillTabAndNoteSelectClick,
+  handleSkillNextStepAndCardJumpClick,
+  handleSkillFinishNoteClick,
+  handleSkillDeckSelectClick,
+  handleSkillNextCardClick,
+  handleSkillFlipCardClick,
+  handleSkillCardLoopToggleClick,
+  handleSkillDeckRestartClick,
+  handleSkillFinishCardsClick,
+  handleSkillRateCardClick,
+  handleSkillPracticeTaskSelectClick,
+  handleSkillRunAndResetTaskClick,
+  handleZenDrawerAndPracticeOpenClick,
+  handleSkillExamAndProblemSheetClick,
+  handleEditorTokenInsertClick,
+  handleSkillNextDeckClick,
+  handleLabScratchpadRunClick,
+  handleLabCodeResetClick,
+  handleGateTrackSelectClick,
+  handleDirectUnitOpenClick,
+  handlePathChapterAndNodeClick,
+  handlePathJumpBeaconClick,
+  handleTheoryAudioControlsClick,
+  handleTaskSrsRatingClick,
+];

@@ -26,107 +26,11 @@ import { renderNav } from '../ui/navigation.js';
 import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
 import { buildFlashcardTopBackHTML } from '../views/cards_hub.js';
 import { render } from '../views/router.js';
+import { animateCardFlip, clearCardFlipTimer, resetCardFlipInstant, transitionSrsActionDock } from './card_flip.js';
+
 // Точечный патчинг DOM на месте (Zero-Jitter & Mobile INP Guard)
 
-/** @param {boolean} willBeFlipped */
-export function transitionSrsActionDock(willBeFlipped) {
-  const showBtn =
-    document.getElementById('btn-show-answer') || document.querySelector('[data-py-flip-card].btn-cta-dominant');
-  const ratingPanel = document.getElementById('srs-rating-panel') || document.querySelector('.card-rating-grid');
-  if (!showBtn && !ratingPanel) return;
-
-  if (willBeFlipped) {
-    if (showBtn) {
-      showBtn.style.setProperty('display', 'none', 'important');
-      showBtn.style.removeProperty('opacity');
-      showBtn.style.removeProperty('transform');
-      showBtn.style.removeProperty('transition');
-      showBtn.style.removeProperty('pointer-events');
-    }
-    if (ratingPanel) {
-      ratingPanel.style.setProperty('display', 'grid', 'important');
-      ratingPanel.style.removeProperty('opacity');
-      ratingPanel.style.removeProperty('transform');
-      ratingPanel.style.removeProperty('animation');
-    }
-  } else {
-    if (ratingPanel) {
-      ratingPanel.style.setProperty('display', 'none', 'important');
-      ratingPanel.style.removeProperty('opacity');
-      ratingPanel.style.removeProperty('transform');
-      ratingPanel.style.removeProperty('transition');
-      ratingPanel.style.removeProperty('pointer-events');
-    }
-    if (showBtn) {
-      showBtn.style.setProperty('display', 'flex', 'important');
-      showBtn.style.removeProperty('opacity');
-      showBtn.style.removeProperty('transform');
-      showBtn.style.removeProperty('animation');
-    }
-  }
-}
-
-/** @param {any} cardEl */
-export function clearCardFlipTimer(cardEl) {
-  if (cardEl && cardEl._flipTimer) {
-    clearTimeout(cardEl._flipTimer);
-    cardEl._flipTimer = null;
-  }
-}
-
-/** @param {any} cardEl */
-export function resetCardFlipInstant(cardEl) {
-  clearCardFlipTimer(cardEl);
-  cardEl._isAnimatingFlip = false;
-  cardEl.classList.add('srs-instant-reset');
-  cardEl.style.setProperty('transition', 'none', 'important');
-  cardEl.style.height = '';
-  cardEl.classList.remove('is-flipped', 'fc-card--flipped');
-  cardEl.setAttribute('data-flipped', 'false');
-  transitionSrsActionDock(false);
-}
-
-/**
- * @param {any} cardEl
- * @param {boolean} willBeFlipped
- * @param {(() => void)} [onComplete]
- */
-export function animateCardFlip(cardEl, willBeFlipped, onComplete) {
-  if (!cardEl) {
-    if (onComplete) onComplete();
-    return;
-  }
-  const frontFace = cardEl.querySelector('.card-front, .fc-card-front');
-  const backFace = cardEl.querySelector('.card-back, .fc-card-back');
-  if (!frontFace || !backFace) {
-    if (onComplete) onComplete();
-    return;
-  }
-
-  clearCardFlipTimer(cardEl);
-  cardEl._isAnimatingFlip = true;
-
-  // Плавный кросс-фейд кнопок в доке
-  transitionSrsActionDock(willBeFlipped);
-
-  if (willBeFlipped) {
-    cardEl.classList.add('is-flipped', 'fc-card--flipped');
-    cardEl.setAttribute('data-flipped', 'true');
-  } else {
-    cardEl.classList.remove('is-flipped', 'fc-card--flipped');
-    cardEl.setAttribute('data-flipped', 'false');
-  }
-
-  cardEl.style.setProperty('transition', 'transform 150ms cubic-bezier(0.2, 0.85, 0.35, 1)', 'important');
-
-  cardEl._flipTimer = setTimeout(function () {
-    cardEl._flipTimer = null;
-    cardEl.style.height = '';
-    cardEl.style.removeProperty('transition');
-    cardEl._isAnimatingFlip = false;
-    if (onComplete) onComplete();
-  }, 155);
-}
+export { animateCardFlip, clearCardFlipTimer, resetCardFlipInstant, transitionSrsActionDock };
 
 function patchSrsHeaderProgressInPlace() {
   const daily = getSrsDailyProgressData();

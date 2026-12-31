@@ -8,6 +8,7 @@ import { runtimeCache } from '../core/runtime_cache.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { cardsHubState, mockInterviewState, pomoState, state, techInterviewState } from '../core/store.js';
+import { selectPracticeTask } from '../domain/editor_drafts.js';
 import { collectDueCardsQueue } from '../domain/srs.js';
 import { loadTechInterviewState, saveTechInterviewState } from '../domain/tech_interview_srs.js';
 import {
@@ -21,8 +22,6 @@ import {
 import { getTrackForSkill, resolveSkillOrUnit } from '../domain/tracks.js';
 import { pluralizeRu } from '../domain/tracks_utils.js';
 import { renderNav } from '../ui/navigation.js';
-import { viewSrsToday } from './cards_hub.js';
-import { selectPracticeTask, viewCardsHub } from './cards_hub_modes.js';
 import { viewDashboard } from './dashboard.js';
 import {
   ensureViewBundlesLoaded,
@@ -128,14 +127,15 @@ function renderCardsOrNotesRoute(route, root) {
   if (cardsHubState.hubTab !== 'notes' && cardsHubState.dueMode !== false) {
     cardsHubState.dueMode = true;
   }
+  const srsMod = getLoadedViewBundle('srs');
   try {
-    renderHtml(root, viewCardsHub());
+    renderHtml(root, srsMod ? srsMod.viewCardsHub() : '');
   } catch (renderCardsErr) {
     console.error('viewCardsHub render error:', renderCardsErr);
     cardsHubState.dueMode = true;
     cardsHubState.dueQueue = collectDueCardsQueue();
     try {
-      renderHtml(root, viewCardsHub());
+      renderHtml(root, srsMod ? srsMod.viewCardsHub() : '');
     } catch (_secondErr) {
       renderHtml(
         root,
@@ -315,7 +315,8 @@ function dispatchRouteView(route, root) {
     return renderMockRoute(route, root);
   }
   if (route === '/srs' || route.indexOf('/srs?') === 0 || route === '/interval') {
-    renderHtml(root, viewSrsToday());
+    const srsMod = getLoadedViewBundle('srs');
+    renderHtml(root, srsMod ? srsMod.viewSrsToday() : '');
     return '/srs';
   }
   if (route === '/practice-review' || route.indexOf('/practice-review?') === 0) {

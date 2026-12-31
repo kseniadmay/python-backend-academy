@@ -62,40 +62,28 @@ import {
   resolveSkillOrUnit,
   skillHasIdeTasks,
 } from './domain/tracks.js';
-import {
-  patchPySkillCardInPlace,
-  patchPySkillTheoryStepInPlace,
-  patchSrsActiveCardInPlace,
-} from './events/in_place_patches.js';
-import { buildFcProgressHeaderHTML } from './ui/beads_and_srs_ui.js';
-import { buildActiveRescueScaffoldHTML } from './ui/card_answer_format.js';
-import {
-  decorateCodeBlocksWithRunBtn,
-  extractConsoleOutputs,
-  getStepChunks,
-  normalizeCodeSnippets,
-  renderConsoleOutputHtml,
-  splitLongCodeSnippets,
-  splitLongParagraphs,
-  splitStepHtmlIntoChunks,
-} from './ui/chunking.js';
-import { highlightPythonTokens, highlightSyntax } from './ui/code_format.js';
 import { getDominantHeroCardData } from './ui/navigation.js';
-import {
-  checkHorizonBeacon,
-  closeSilkSheet,
-  handleSilkActionClick,
-  openChapterSheet,
-  openSilkSheet,
-} from './ui/silk_sheet.js';
 import { closeQuickSearchModal, openQuickSearchModal, openSettingsModal } from './views/lazy_modals.js';
 import {
   renderLazyPathSerpentine as viewPathSerpentine,
   renderLazyProPath as viewProPath,
   renderLazyPythonSkill as viewPythonSkill,
 } from './views/lazy_views.js';
-import { viewNotesSrsHub } from './views/notes_srs_hub.js';
 import { render } from './views/router.js';
+
+/** @type {Record<string, any>} */
+const _bridgeExtras = Object.create(null);
+
+/** @param {Record<string, any>} extras */
+export function registerPublicBridgeExtras(extras) {
+  if (!extras || typeof extras !== 'object') return;
+  Object.assign(_bridgeExtras, extras);
+  const win = /** @type {any} */ (globalThis.window);
+  if (win && win.__ACADEMY_API__) {
+    Object.assign(win.__ACADEMY_API__, extras);
+  }
+}
+
 export function installPublicBridge() {
   if (!globalThis.window) return;
   const api = {
@@ -132,24 +120,11 @@ export function installPublicBridge() {
     findOwnerNoteForDeckId,
     boostNoteCardsIntoSrsQueue,
     _resolveCardObjectByKey,
-    buildActiveRescueScaffoldHTML,
     selectBestNoteStepForCard,
     syncNoteSrsFromCardRating,
     syncNoteSrsFromTaskFailure,
     healNoteSrsFromTaskSuccess,
     resolveSrsNoteSessionContext,
-    viewNotesSrsHub,
-    highlightPythonTokens,
-    highlightSyntax,
-    normalizeCodeSnippets,
-    extractConsoleOutputs,
-    renderConsoleOutputHtml,
-    splitLongParagraphs,
-    splitLongCodeSnippets,
-    decorateCodeBlocksWithRunBtn,
-    splitStepHtmlIntoChunks,
-    getStepChunks,
-    buildFcProgressHeaderHTML,
     viewPathSerpentine,
     viewProPath,
     viewPythonSkill,
@@ -166,14 +141,7 @@ export function installPublicBridge() {
     isChunkLoaded,
     render,
     renderApp: render,
-    patchPySkillTheoryStepInPlace,
-    patchPySkillCardInPlace,
-    patchSrsActiveCardInPlace,
-    openSilkSheet,
-    openChapterSheet,
-    closeSilkSheet,
-    handleSilkActionClick,
-    checkHorizonBeacon,
+    ..._bridgeExtras,
   };
 
   Object.defineProperties(api, {

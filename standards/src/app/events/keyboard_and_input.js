@@ -24,11 +24,11 @@ import {
 import { runSilentUiRerender } from '../core/sync.js';
 import { isLightThemeActive, toggleTheme } from '../core/theme.js';
 import { hydrateCachedPrivateProfileSync, loadAuthAndPrivateProfile } from '../domain/auth_profile.js';
+import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import { saveLessonDraftState, savePracticeHubPosState } from '../domain/lesson_engine.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
 import { resetCardsHubDeckRescueState } from '../domain/srs_thermo.js';
 import { saveTechInterviewState } from '../domain/tech_interview_srs.js';
-import { getHrOfferSalaryPhrase, getTechInterviewPoolCards } from '../domain/tech_interview_sync.js';
 import {
   ensureTracksLoaded,
   isTrackLoaded,
@@ -38,8 +38,6 @@ import {
 import { closeFinaleModal, openFinaleDiplomaModal, openFinalePortalModal } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { closeMobileDrawer } from '../ui/navigation_chrome.js';
-import { checkHorizonBeacon, closeSilkSheet } from '../ui/silk_sheet.js';
-import { getMockCandidateTasks, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { closeEchelonTriumphModal, setDashTrackFilter } from '../views/dashboard.js';
 import {
   closeQuickSearchModal,
@@ -47,8 +45,18 @@ import {
   importAndMergeBackupJsonString,
   openQuickSearchModal,
 } from '../views/lazy_modals.js';
-import { renderLazyHrOfferTaxBreakdownHTML as buildHrOfferTaxBreakdownHTML } from '../views/lazy_views.js';
-import { focusMatrixSrs, searchMatrixSkills, setMatrixHeatMode } from '../views/matrix_helpers.js';
+import {
+  renderLazyHrOfferTaxBreakdownHTML as buildHrOfferTaxBreakdownHTML,
+  callLazyCheckHorizonBeacon,
+  callLazyCloseSilkSheet,
+  callLazyGetHrOfferSalaryPhrase,
+  callLazyGetMockCandidateTasks,
+  callLazyGetTechInterviewPoolCards,
+  callLazyMatrixAction,
+  ensureViewBundlesLoaded,
+  isViewBundleLoaded,
+  resolveRequiredViewBundlesForRoute,
+} from '../views/lazy_views.js';
 import { render } from '../views/router.js';
 import { handleGlobalKeydown, hasOpenModal } from './keyboard_shortcuts.js';
 
@@ -72,7 +80,7 @@ function handleTechCardsKeydown(e) {
   }
   if (e.key === 'ArrowRight') {
     e.preventDefault();
-    const pool = getTechInterviewPoolCards(false);
+    const pool = callLazyGetTechInterviewPoolCards(false);
     if (techInterviewState.cardIndex < pool.length - 1) {
       techInterviewState.cardIndex++;
       techInterviewState.cardFlipped = false;
@@ -283,7 +291,7 @@ function handleDocumentChange(e) {
     if (id === 'mock-echelon-select') {
       syncActiveEditorDrafts();
       mockInterviewState.echelonFilter = e.target.value;
-      const pool = getMockCandidateTasks();
+      const pool = callLazyGetMockCandidateTasks();
       if (pool.length > 0) applyMockTaskSelection(pool[0], ed);
     } else {
       if (ed?.value && mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, ed.value);
@@ -338,7 +346,7 @@ function handleDocumentInput(e) {
     mockInterviewState._hrSalaryTouched = true;
     mockInterviewState.hrOfferSalary = sal;
     const phraseEl = document.getElementById('hr-salary-phrase-text');
-    if (phraseEl) phraseEl.textContent = getHrOfferSalaryPhrase(sal);
+    if (phraseEl) phraseEl.textContent = callLazyGetHrOfferSalaryPhrase(sal);
     const taxBox = document.getElementById('hr-tax-breakdown-box');
     if (taxBox) renderHtml(taxBox, buildHrOfferTaxBreakdownHTML(sal));
     return;
@@ -467,9 +475,12 @@ function runUnifiedInitialBoot() {
   const bootRoute = currentRoute();
   const missingBootTracks =
     'fetch' in globalThis ? resolveRequiredTracksForRoute(bootRoute).filter((tid) => !isTrackLoaded(tid)) : [];
+  const missingBootBundles = resolveRequiredViewBundlesForRoute(bootRoute).filter((bid) => !isViewBundleLoaded(bid));
   const tracksPromise = missingBootTracks.length > 0 ? ensureTracksLoaded(missingBootTracks) : Promise.resolve(true);
+  const bundlesPromise =
+    missingBootBundles.length > 0 ? ensureViewBundlesLoaded(missingBootBundles) : Promise.resolve(true);
 
-  if (!runtimeCache.ideTasksReady || missingBootTracks.length > 0) {
+  if (!runtimeCache.ideTasksReady || missingBootTracks.length > 0 || missingBootBundles.length > 0) {
     const tasksPromise = runtimeCache.ideTasksReady ? Promise.resolve() : ensureIdeTasksLoaded();
     const _bootH = location.hash || '';
     const _needsTasksForBoot =
@@ -478,13 +489,16 @@ function runUnifiedInitialBoot() {
       _bootH.indexOf('/practice') !== -1 ||
       _bootH.indexOf('/skill/') !== -1 ||
       _bootH.indexOf('/lesson/') !== -1;
-    if (!_needsTasksForBoot && missingBootTracks.length === 0) {
+    if (!_needsTasksForBoot && missingBootTracks.length === 0 && missingBootBundles.length === 0) {
       doFirstRender();
     } else {
       const bootWaitTimeout = new Promise((resolve) =>
-        setTimeout(resolve, missingBootTracks.length > 0 ? 1800 : _needsTasksForBoot ? 1100 : 450)
+        setTimeout(
+          resolve,
+          missingBootTracks.length > 0 || missingBootBundles.length > 0 ? 1800 : _needsTasksForBoot ? 1100 : 450
+        )
       );
-      const bootReadyPromise = Promise.all([tasksPromise, tracksPromise]);
+      const bootReadyPromise = Promise.all([tasksPromise, tracksPromise, bundlesPromise]);
       Promise.race([bootReadyPromise, bootWaitTimeout]).then(doFirstRender, doFirstRender);
     }
     tasksPromise
@@ -527,8 +541,8 @@ function bindUiDelegation() {
     else if (act === 'toggle-theme') toggleTheme();
     else if (act === 'reload-page') location.reload();
     else if (act === 'goto-mock') location.hash = '#/mock';
-    else if (act === 'focus-matrix-srs') focusMatrixSrs();
-    else if (act === 'set-matrix-heat') setMatrixHeatMode(arg);
+    else if (act === 'focus-matrix-srs') callLazyMatrixAction('focusMatrixSrs');
+    else if (act === 'set-matrix-heat') callLazyMatrixAction('setMatrixHeatMode', arg);
     else if (act === 'set-dash-track-filter') setDashTrackFilter(arg);
     else if (act === 'close-echelon-triumph') closeEchelonTriumphModal();
     else if (act === 'open-finale-diploma') openFinaleDiplomaModal();
@@ -537,7 +551,7 @@ function bindUiDelegation() {
   document.addEventListener('input', (e) => {
     const el = e.target?.closest ? e.target.closest('[data-ui-input]') : null;
     if (el?.getAttribute('data-ui-input') === 'search-matrix-skills') {
-      searchMatrixSkills(el.value || '');
+      callLazyMatrixAction('searchMatrixSkills', el.value || '');
     }
   });
 }
@@ -586,9 +600,9 @@ export function bindGlobalKeyboardAndInputEvents() {
   });
   if (!runtimeCache.zenBeaconBound) {
     runtimeCache.zenBeaconBound = true;
-    window.addEventListener('scroll', () => checkHorizonBeacon(), { passive: true });
+    window.addEventListener('scroll', () => callLazyCheckHorizonBeacon(), { passive: true });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeSilkSheet();
+      if (e.key === 'Escape') callLazyCloseSilkSheet();
     });
   }
   runUnifiedInitialBoot();

@@ -32,6 +32,7 @@ logger = logging.getLogger('builder')
 MAX_THIN_SHELL_BYTES = int(1.50 * 1024 * 1024)  # 1.50 МБ
 MAX_APP_BUNDLE_BYTES = 800 * 1024  # 800 КБ
 MAX_APP_BUNDLE_GZIP_BYTES = 200 * 1024  # 200 КБ gzip
+WARN_APP_BUNDLE_GZIP_BYTES = int(MAX_APP_BUNDLE_GZIP_BYTES * 0.85)  # предупреждение при запасе < 15%
 
 
 def step_validate_schemas() -> bool:
@@ -74,7 +75,7 @@ def step_validate_schemas() -> bool:
     return True
 
 
-def step_sync_etalons(standalone: bool = False, dev: bool = False) -> bool:
+def step_sync_etalons(standalone: bool = False, dev: bool = False, allow_prebuilt: bool = False) -> bool:
     """[2/3] Сборка standards/standards.html, экспорт треков и синхронизация academy.html"""
     mode_label = (
         'STANDALONE (автономный HTML)'
@@ -83,7 +84,9 @@ def step_sync_etalons(standalone: bool = False, dev: bool = False) -> bool:
     )
     logger.info('[2/3] Сборка SPA из standards/src/ [%s]...', mode_label)
     try:
-        assembled_ok, assembled_sha, _ = assemble_standards_html(_ROOT, standalone=standalone, dev=dev)
+        assembled_ok, assembled_sha, _ = assemble_standards_html(
+            _ROOT, standalone=standalone, dev=dev, allow_prebuilt=allow_prebuilt
+        )
         if assembled_ok:
             logger.info('  ✓ Собран standards/standards.html из standards/src/ (SHA-256: %s)', assembled_sha)
         is_identical, digest, _ = sync_canonical_etalons(_ROOT)
@@ -128,6 +131,11 @@ def step_preflight_checks(standalone: bool = False, dev: bool = False) -> bool:
             MAX_THIN_SHELL_BYTES,
         )
         return False
+
+    if standalone:
+        logger.info('  ✓ Режим standalone: боевые data/content/tracks/*, chunks/* и sw.js не изменялись.')
+        logger.info('  ✓ Все инварианты автономной сборки соблюдены.')
+        return True
 
     tracks_dir = _ROOT / 'data' / 'content' / 'tracks'
     chunks_dir = _ROOT / 'data' / 'content' / 'chunks'
@@ -175,6 +183,14 @@ def step_preflight_checks(standalone: bool = False, dev: bool = False) -> bool:
                 MAX_APP_BUNDLE_GZIP_BYTES / 1024,
             )
             return False
+        if startup_gzip_bytes > WARN_APP_BUNDLE_GZIP_BYTES:
+            headroom_pct = (MAX_APP_BUNDLE_GZIP_BYTES - startup_gzip_bytes) * 100.0 / MAX_APP_BUNDLE_GZIP_BYTES
+            logger.warning(
+                '  ⚠ Низкий запас gzip-бюджета стартового JS: %.1f КБ / %.1f КБ (запас %.1f%% < 15%%)',
+                startup_gzip_bytes / 1024,
+                MAX_APP_BUNDLE_GZIP_BYTES / 1024,
+                headroom_pct,
+            )
 
     for track_id, _, _ in TRACK_EXPORTS:
         tf = tracks_dir / f'{track_id}.json'
@@ -203,7 +219,7 @@ def step_preflight_checks(standalone: bool = False, dev: bool = False) -> bool:
     return True
 
 
-def run_build(standalone: bool = False, dev: bool = False) -> bool:
+def run_build(standalone: bool = False, dev: bool = False, allow_prebuilt: bool = False) -> bool:
     start_time = time.time()
     logger.info('========================================================')
     logger.info('   🐍 Python Backend Academy — Мастер-пайплайн сборки   ')
@@ -211,7 +227,7 @@ def run_build(standalone: bool = False, dev: bool = False) -> bool:
 
     steps = [
         step_validate_schemas,
-        lambda: step_sync_etalons(standalone=standalone, dev=dev),
+        lambda: step_sync_etalons(standalone=standalone, dev=dev, allow_prebuilt=allow_prebuilt),
         lambda: step_preflight_checks(standalone=standalone, dev=dev),
     ]
 
@@ -239,6 +255,11 @@ if __name__ == '__main__':
         action='store_true',
         help='Собрать без минификации с inline source maps для локальной отладки',
     )
+    parser.add_argument(
+        '--allow-prebuilt',
+        action='store_true',
+        help='Разрешить использование готового standards/standards.html при отсутствии esbuild',
+    )
     cli_args = parser.parse_args()
-    success = run_build(standalone=cli_args.standalone, dev=cli_args.dev)
+    success = run_build(standalone=cli_args.standalone, dev=cli_args.dev, allow_prebuilt=cli_args.allow_prebuilt)
     sys.exit(0 if success else 1)

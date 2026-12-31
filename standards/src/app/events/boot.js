@@ -8,22 +8,7 @@ import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { practiceReviewState, state } from '../core/store.js';
 import { applyThemeIcon, toggleTheme, ttmEl } from '../core/theme.js';
 import { bumpStreak } from '../core/time_and_streak.js';
-import {
-  goAdvancedDiag,
-  nextDiagQuestion,
-  restartDiag,
-  selectDiagAnswer,
-  skipAdvancedDiag,
-  startDiag,
-} from '../domain/diagnostic.js';
 import { toggleMastered } from '../domain/echelons.js';
-import {
-  advanceLessonStage,
-  answerLessonCheck,
-  lessonHint,
-  verifyCommandStage,
-  verifyLessonStage,
-} from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import { syncDynamicEchelonLabels } from '../domain/tracks_echelon_meta.js';
 import { showTactileToast } from '../ui/effects.js';
@@ -76,62 +61,6 @@ function handleCoreClickEvents(e) {
   if (um) {
     toggleMastered(um.getAttribute('data-unmaster'), false);
     render();
-    return;
-  }
-  if (e.target.closest('[data-diag-start]')) {
-    startDiag();
-    return;
-  }
-  const da = e.target.closest('[data-diag-answer]');
-  if (da) {
-    selectDiagAnswer(parseInt(da.getAttribute('data-diag-answer'), 10));
-    return;
-  }
-  if (e.target.closest('[data-diag-next]')) {
-    nextDiagQuestion();
-    return;
-  }
-  if (e.target.closest('[data-diag-goadv]')) {
-    goAdvancedDiag();
-    return;
-  }
-  if (e.target.closest('[data-diag-skipadv]')) {
-    skipAdvancedDiag();
-    return;
-  }
-  if (e.target.closest('[data-diag-restart]')) {
-    restartDiag();
-    return;
-  }
-  const dm = e.target.closest('[data-diag-mark]');
-  if (dm) {
-    toggleMastered(dm.getAttribute('data-diag-mark'), true);
-    render();
-    return;
-  }
-  const ln = e.target.closest('[data-lesson-next]');
-  if (ln) {
-    advanceLessonStage(ln.getAttribute('data-lesson-next'));
-    return;
-  }
-  const lc = e.target.closest('[data-lesson-check]');
-  if (lc) {
-    answerLessonCheck(parseInt(lc.getAttribute('data-lesson-check'), 10));
-    return;
-  }
-  const lh = e.target.closest('[data-lesson-hint]');
-  if (lh) {
-    lessonHint(lh.getAttribute('data-lesson-hint'));
-    return;
-  }
-  const lv = e.target.closest('[data-lesson-verify]');
-  if (lv) {
-    verifyLessonStage(lv.getAttribute('data-lesson-verify'));
-    return;
-  }
-  const lvc = e.target.closest('[data-lesson-verify-cmd]');
-  if (lvc) {
-    verifyCommandStage(lvc.getAttribute('data-lesson-verify-cmd'));
     return;
   }
   if (e.target.id === 'run-btn') {

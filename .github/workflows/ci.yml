@@ -28,15 +28,15 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python 3.12 (matches Docker production runtime)
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
 
@@ -59,10 +59,31 @@ jobs:
           python scripts/build.py
           git diff --exit-code -- academy.html standards/standards.html sw.js data/content/tracks/ data/content/chunks/
 
-      - name: Build production Docker image (smoke check)
+      - name: Build production Docker image (HTTP /readyz smoke check)
         run: |
+          set -euo pipefail
           docker build -t python-backend-academy:ci-smoke .
-          docker run --rm --read-only --tmpfs /tmp --entrypoint python python-backend-academy:ci-smoke -c "import backend.app.main; print('docker smoke ok')"
+          trap 'docker rm -f pba-ci-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name pba-ci-smoke \
+            --read-only \
+            --tmpfs /tmp:rw,size=32m \
+            --tmpfs /app/data/db:rw,uid=1000,gid=1000,size=16m \
+            -e APP_ENV=production \
+            -e SYNC_TOKEN=ci-smoke-token-0123456789abcdef0123456789abcdef \
+            -p 127.0.0.1:18080:8080 \
+            python-backend-academy:ci-smoke
+          for attempt in $(seq 1 25); do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:18080/readyz >/dev/null; then
+              curl --fail --silent --max-time 3 http://127.0.0.1:18080/healthz >/dev/null
+              curl --fail --silent --max-time 3 http://127.0.0.1:18080/academy.html >/dev/null
+              echo "Docker HTTP /readyz smoke OK"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Docker container failed /readyz smoke check" >&2
+          docker logs pba-ci-smoke || true
+          exit 1
 
       - name: Run Verification Pipeline (RemNote + Syntax & Canonical Benchmark)
         run: python verify_all.py --quick

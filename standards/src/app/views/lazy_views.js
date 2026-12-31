@@ -17,6 +17,7 @@ const BUNDLE_LOADERS = {
   interview: () => import('./lazy_interview_suite.js'),
   secondary: () => import('./lazy_secondary_views.js'),
   learning: () => import('./lazy_learning_views.js'),
+  srs: () => import('./lazy_srs_views.js'),
 };
 
 /** @param {Record<string, any>} bundlesMap */
@@ -95,6 +96,17 @@ export function resolveRequiredViewBundlesForRoute(route) {
   ) {
     out.push('secondary');
   }
+  if (
+    r === '/srs' ||
+    r.indexOf('/srs?') === 0 ||
+    r === '/interval' ||
+    r === '/cards' ||
+    r.indexOf('/cards?') === 0 ||
+    r === '/notes-review' ||
+    r.indexOf('/notes-review?') === 0
+  ) {
+    out.push('srs');
+  }
   if (r === '/path') {
     out.push(state.pathViewMode === 'pro' ? 'secondary' : 'learning');
   }
@@ -166,4 +178,51 @@ export function renderLazyPythonSkill(...args) {
     if (ok) requestRender();
   });
   return '';
+}
+
+export function callLazyCheckHorizonBeacon() {
+  const mod = _loadedBundles.learning;
+  if (mod && mod.checkHorizonBeacon) mod.checkHorizonBeacon();
+}
+
+export function callLazyCloseSilkSheet() {
+  const mod = _loadedBundles.learning;
+  if (mod && mod.closeSilkSheet) mod.closeSilkSheet();
+}
+
+export function callLazyCloseIdeNoteModal() {
+  const mod = _loadedBundles.learning || _loadedBundles.secondary || _loadedBundles.interview;
+  if (mod && mod.closeIdeNoteModal) {
+    mod.closeIdeNoteModal();
+    return;
+  }
+  document.getElementById('ti-cheat-backdrop')?.remove();
+  document.getElementById('ide-note-modal')?.remove();
+}
+
+/**
+ * @param {string} actionName
+ * @param {any[]} args
+ */
+export function callLazyMatrixAction(actionName, ...args) {
+  const mod = _loadedBundles.secondary;
+  if (mod && mod[actionName]) return mod[actionName](...args);
+  return undefined;
+}
+
+export function callLazyGetMockCandidateTasks() {
+  const mod = _loadedBundles.interview;
+  return mod && mod.getMockCandidateTasks ? mod.getMockCandidateTasks() : [];
+}
+
+/** @param {boolean} [onlyDue] */
+export function callLazyGetTechInterviewPoolCards(onlyDue) {
+  const mod = _loadedBundles.interview;
+  return mod && mod.getTechInterviewPoolCards ? mod.getTechInterviewPoolCards(onlyDue) : [];
+}
+
+/** @param {any} salary */
+export function callLazyGetHrOfferSalaryPhrase(salary) {
+  const mod = _loadedBundles.interview;
+  return mod && mod.getHrOfferSalaryPhrase ? mod.getHrOfferSalaryPhrase(salary) : '';
 }

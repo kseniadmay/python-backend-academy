@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academy-pwa-v260-266d4e1564';
+const CACHE_NAME = 'academy-pwa-v260-86103046ba';
 const ASSETS_TO_CACHE = [
   'academy.html',
   'manifest.json',
@@ -10,14 +10,15 @@ const ASSETS_TO_CACHE = [
   // @TRACKS_ASSETS_START
   'data/content/tracks/manifest.json',
   'data/content/tracks/app.bundle.js',
-  'data/content/tracks/chunk-chunk-43PHLRFH.js',
-  'data/content/tracks/chunk-chunk-CEZ2TQ42.js',
-  'data/content/tracks/chunk-chunk-E6CTPLVM.js',
-  'data/content/tracks/chunk-chunk-GRI7GYFI.js',
-  'data/content/tracks/chunk-chunk-L6JY6CND.js',
-  'data/content/tracks/chunk-chunk-OYT7U2YE.js',
-  'data/content/tracks/chunk-chunk-PVWWG63R.js',
-  'data/content/tracks/chunk-chunk-QDCVEXIR.js'
+  'data/content/tracks/chunk-chunk-7HDADVJL.js',
+  'data/content/tracks/chunk-chunk-BHZEFMSG.js',
+  'data/content/tracks/chunk-chunk-IT6U6ZUO.js',
+  'data/content/tracks/chunk-chunk-K7WBJ36O.js',
+  'data/content/tracks/chunk-chunk-NHPFTHIF.js',
+  'data/content/tracks/chunk-chunk-R4YY4WOL.js',
+  'data/content/tracks/chunk-chunk-TTDRTUNX.js',
+  'data/content/tracks/chunk-chunk-WXUI6J4B.js',
+  'data/content/tracks/chunk-chunk-XZ7CZ4JZ.js'
   // @TRACKS_ASSETS_END
 ];
 

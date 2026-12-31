@@ -3,10 +3,10 @@ import { playSound } from '../core/audio.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { cardsHubState, isSettingsModalOpen, pySkillViewState } from '../core/store.js';
 import { saveCardsHubPosState } from '../domain/srs.js';
-import { closeIdeNoteModal } from '../ui/zen_ide.js';
 import { closeSettingsModal } from '../views/lazy_modals.js';
+import { callLazyCloseIdeNoteModal } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
-import { animateCardFlip } from './in_place_patches.js';
+import { animateCardFlip } from './card_flip.js';
 
 export function hasOpenModal() {
   if (isSettingsModalOpen) return true;
@@ -45,7 +45,7 @@ function handleEscapeShortcut(e) {
     return true;
   }
   if (document.getElementById('ti-cheat-backdrop') || document.getElementById('ide-note-modal')) {
-    closeIdeNoteModal();
+    callLazyCloseIdeNoteModal();
     return true;
   }
   if (isSettingsModalOpen) {

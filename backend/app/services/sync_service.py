@@ -177,6 +177,25 @@ class SyncService:
 
         bundle_json, payload_sha = _serialize_bundle(next_bundle)
         is_duplicate_payload = stored is not None and stored.payload_sha256 == payload_sha
+        if is_duplicate_payload and stored is not None:
+            effective_updated_at = int(stored.updated_at_ms or 0)
+            effective_device = stored.device or device
+            await self._session.rollback()
+            logger.debug(
+                'Дубликат payload пропущен без записи в БД (device=%s, updatedAt=%s)',
+                _safe_log_str(effective_device),
+                effective_updated_at,
+            )
+            return (
+                SyncPushResponse(
+                    ok=True,
+                    updatedAt=effective_updated_at,
+                    device=effective_device,
+                    bundle=ProgressBundle.model_validate(next_bundle),
+                ),
+                200,
+            )
+
         await self._repo.upsert_state(
             updated_at_ms=now_ms,
             device=device,
@@ -184,17 +203,16 @@ class SyncService:
             payload_sha256=payload_sha,
             bundle_json=bundle_json,
         )
-        if not is_duplicate_payload:
-            await self._repo.add_revision(
-                created_at_ms=now_ms,
-                device=device,
-                client_id=client_id,
-                base_updated_at_ms=base_updated_at,
-                status='applied',
-                payload_sha256=payload_sha,
-                bundle_json=bundle_json,
-            )
-            await self._repo.prune_revisions(settings.SYNC_MAX_REVISIONS)
+        await self._repo.add_revision(
+            created_at_ms=now_ms,
+            device=device,
+            client_id=client_id,
+            base_updated_at_ms=base_updated_at,
+            status='applied',
+            payload_sha256=payload_sha,
+            bundle_json=bundle_json,
+        )
+        await self._repo.prune_revisions(settings.SYNC_MAX_REVISIONS)
         await self._session.commit()
 
         logger.info('Прогресс сохранён в БД (device=%s, updatedAt=%s)', _safe_log_str(device), now_ms)
@@ -202,6 +220,7 @@ class SyncService:
             SyncPushResponse(
                 ok=True,
                 updatedAt=now_ms,
+                device=device,
                 bundle=ProgressBundle.model_validate(next_bundle),
             ),
             200,

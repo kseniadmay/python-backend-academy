@@ -187,6 +187,11 @@ export function uiProgressFill(className, percent) {
   return html`<div class="${className}" style="width:${pct}%"></div>`;
 }
 
+/** @param {number} pct */
+export function renderDashProgressBarHTML(pct) {
+  return html`<div class="dash-progress">${uiProgressFill(`dash-progress__fill${pct <= 0 ? ' is-zero' : ''}`, pct)}</div>`;
+}
+
 /**
  * 9. Прогресс-бар (динамическая ширина передаётся через % для визуальной точности).
  * @param {{

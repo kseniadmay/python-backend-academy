@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import event, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import StaticPool
 
+from backend.app.core.config import settings
 from backend.app.db.base import Base
 
 logger = logging.getLogger('academy.db')
@@ -116,7 +118,7 @@ class DatabaseManager:
                     row = rev_res.first()
                     if row:
                         alembic_rev = str(row[0])
-                except Exception:
+                except SQLAlchemyError:
                     alembic_rev = None
 
                 if expected_alembic_head and alembic_rev != expected_alembic_head:
@@ -134,7 +136,7 @@ class DatabaseManager:
                     'mode': 'memory' if _is_sqlite_memory_url(self.database_url) else 'persistent',
                     'revision': alembic_rev or 'metadata',
                 }
-        except Exception as exc:
+        except (SQLAlchemyError, OSError) as exc:
             logger.warning('Проверка готовности БД завершилась ошибкой: %s', exc)
             return {'ok': False, 'dialect': dialect, 'error': f'db_error: {type(exc).__name__}'}
 
@@ -143,7 +145,12 @@ class DatabaseManager:
             try:
                 async with self.engine.connect() as conn:
                     conn = await conn.execution_options(isolation_level='AUTOCOMMIT')
-                    await conn.execute(text('PRAGMA wal_checkpoint(TRUNCATE)'))
-            except Exception as exc:
+                    checkpoint_sql = (
+                        'PRAGMA wal_checkpoint(PASSIVE)'
+                        if settings.UVICORN_WORKERS > 1
+                        else 'PRAGMA wal_checkpoint(TRUNCATE)'
+                    )
+                    await conn.execute(text(checkpoint_sql))
+            except (SQLAlchemyError, OSError) as exc:
                 logger.debug('Не удалось выполнить WAL checkpoint при завершении: %s', exc)
         await self.engine.dispose()

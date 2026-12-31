@@ -1,0 +1,1 @@
+import{r as t}from"./chunk-chunk-NHPFTHIF.js";function s(e,a){let i=Math.max(0,Math.min(100,Number(a)||0));return t`<div class="${e}" style="width:${i}%"></div>`}function c(e){return t`<div class="dash-progress">${s(`dash-progress__fill${e<=0?" is-zero":""}`,e)}</div>`}export{s as a,c as b};

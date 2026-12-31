@@ -5,13 +5,13 @@ import { saveState } from '../core/persistence.js';
 import { getFastPythonRunner } from '../core/py_runtime.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { mockInterviewState, pySkillViewState, state } from '../core/store.js';
+import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import { getHrNoteFinalActionMeta } from '../domain/tech_interview_lessons.js';
 import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/tech_interview_srs.js';
 import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
 import { awardXp } from '../domain/tracks_gamification.js';
 import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunking.js';
 import { getStepDefaultScratchpadCode } from '../ui/zen_ide.js';
-import { syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 /** @param {any} e */

@@ -3,10 +3,8 @@ import { playSound } from '../core/audio.js';
 import { ICONS, NOTE_STEP_CHECKS } from '../core/constants.js';
 import { html, renderHtml, trustedNoteHtml } from '../core/html.js';
 import { saveState } from '../core/persistence.js';
-import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
-import { lessonMicroState, lessonState, pySkillViewState, set_dashStage, state } from '../core/store.js';
-import { dateIsoKey } from '../core/time_and_streak.js';
+import { lessonMicroState, lessonState, pySkillViewState, state } from '../core/store.js';
 import {
   getDefaultActiveEchelonId,
   getEchelonProgress,
@@ -27,7 +25,7 @@ import {
 import { awardXp, todayXp } from '../domain/tracks_gamification.js';
 import { buildSrsNoteChunkBeadsHTML } from '../ui/beads_and_srs_ui.js';
 import { getStepChunks, splitHtmlIntoMicroSteps, splitStepHtmlIntoChunks } from '../ui/chunking.js';
-import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
+import { openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
 /** @param {any} e */
@@ -133,159 +131,6 @@ export function handleEchelonCycleAndProJumpClick(e) {
 
   if (e.target.closest('[data-open-bug-modal]')) {
     openBugReportModal();
-    return true;
-  }
-  return false;
-}
-
-/** @param {any} e */
-export function handleBugModalCloseClick(e) {
-  if (e.target.closest('[data-close-bug-modal]') || e.target.id === 'bug-report-modal') {
-    const bm = document.getElementById('bug-report-modal');
-
-    if (bm) bm.remove();
-
-    return true;
-  }
-  return false;
-}
-
-/** @param {any} e */
-export function handleBugReportSaveClick(e) {
-  if (e.target.closest('[data-save-bug-report]')) {
-    const inp = document.getElementById('bug-report-input');
-
-    const txt = inp && inp.value ? inp.value.trim() : '';
-
-    if (txt) {
-      ensureExtendedState();
-
-      if (!Array.isArray(state.bugReports)) state.bugReports = [];
-
-      const reportItem = {
-        context: getCurrentBugContextString(),
-
-        text: txt,
-
-        createdAt: new Date().toLocaleString('ru-RU'),
-
-        timestamp: new Date().toISOString(),
-      };
-
-      state.bugReports.push(reportItem);
-
-      saveState(state);
-
-      // Submit immediately to local server API queue if reachable
-
-      try {
-        fetch('/api/v1/feedback', {
-          method: 'POST',
-
-          headers: { 'Content-Type': 'application/json' },
-
-          body: JSON.stringify(reportItem),
-        }).catch(function (err) {
-          console.warn('[BugReport] Local server offline, saved in localStorage:', err);
-        });
-      } catch (err) {
-        logRuntimeWarning('events/click_main', err);
-      }
-
-      // Submit to GitHub Gist if credentials present
-
-      try {
-        const gistToken = localStorage.getItem('academy_gist_token');
-
-        const gistId = localStorage.getItem('academy_gist_id');
-
-        if (gistToken && gistId) {
-          fetch(`https://api.github.com/gists/${gistId}`, {
-            method: 'PATCH',
-
-            headers: {
-              Authorization: `Bearer ${gistToken}`,
-
-              'Content-Type': 'application/json',
-
-              Accept: 'application/vnd.github+json',
-            },
-
-            body: JSON.stringify({
-              files: {
-                'user_feedback_queue.json': {
-                  content: JSON.stringify(state.bugReports, null, 2),
-                },
-              },
-            }),
-          }).catch((err) => logRuntimeWarning('events/click_chunks', err));
-        }
-      } catch (err) {
-        logRuntimeWarning('events/click_main', err);
-      }
-
-      openBugReportModal();
-    }
-
-    return true;
-  }
-  return false;
-}
-
-/** @param {any} e */
-export function handleBugReportsExportClick(e) {
-  if (e.target.closest('[data-copy-bug-reports]')) {
-    const box = document.getElementById('bug-reports-export-box');
-
-    if (box && navigator.clipboard) {
-      navigator.clipboard.writeText(box.value || '');
-    }
-
-    e.target.closest('[data-copy-bug-reports]').textContent = '✓ Скопировано!';
-
-    return true;
-  }
-
-  if (e.target.closest('[data-download-bug-reports]')) {
-    try {
-      const blob = new Blob([JSON.stringify(state.bugReports || [], null, 2)], { type: 'application/json' });
-
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement('a');
-
-      a.href = url;
-
-      a.download = 'academy_bug_reports_' + dateIsoKey(new Date()) + '.json';
-
-      document.body.appendChild(a);
-
-      a.click();
-
-      a.remove();
-
-      setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
-    } catch (err) {
-      logRuntimeWarning('events/click_main', err);
-    }
-
-    return true;
-  }
-
-  const dsBtn = e.target.closest('[data-dash-stage]');
-  if (dsBtn) {
-    set_dashStage(parseInt(dsBtn.getAttribute('data-dash-stage'), 10) || 1);
-
-    try {
-      playSound('tick');
-    } catch (e) {
-      logRuntimeWarning('events/click_main', e);
-    }
-
-    render();
-
     return true;
   }
   return false;

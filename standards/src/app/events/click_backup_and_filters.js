@@ -18,6 +18,7 @@ import {
 import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 import { getEchelonProgress, resolveEchelonId } from '../domain/echelons.js';
+import { selectPracticeTask, syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import {
   saveLessonDraftState,
   savePracticeHubPosState,
@@ -29,7 +30,6 @@ import { ALL_PY_SKILLS, getTrackForSkill } from '../domain/tracks.js';
 import { getFirstUnmasteredSkillInEchelon, startTwoMinuteMicroStep } from '../domain/tracks_echelon_meta.js';
 import { awardXp } from '../domain/tracks_gamification.js';
 import { showTactileToast, showToast } from '../ui/effects.js';
-import { selectPracticeTask, syncActiveEditorDrafts } from '../views/cards_hub_modes.js';
 import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 /** @param {any} e */

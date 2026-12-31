@@ -2,202 +2,77 @@ import { registerRouteBundleLoadedHook } from '../core/app_bus.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import {
   handleBackupDownloadClick,
-  handleBugModalCloseClick,
-  handleBugReportSaveClick,
-  handleBugReportsExportClick,
-  handleEchelonCycleAndProJumpClick,
-  handleHeatmapAndSkillOpenClick,
-  handleLessonMicroStepControlClick,
   handleLockedNoticeAndHandoverClick,
   handlePreResetRestoreClick,
-  handleSkillNextStepAndCardJumpClick,
-  handleSkillTabAndNoteSelectClick,
-  handleTapChipAndChunkRevealClick,
-  handleTheoryChunkMoreClick,
-  handleTheoryChunkPrevClick,
-  handleTrackTierAndPartFilterClick,
-} from './click_chunks.js';
-import {
-  handleCardsHubCardJumpClick,
-  handleCardsHubDeckCycleClick,
-  handleCardsHubFlipAndTurnBackClick,
-  handleCardsHubPrevCardClick,
-  handleCardsHubRateCardClick,
-  handleHrEventCrudAndLevelClick,
-  handleMockDrawerAndResetClick,
-  handleMockTabAndTimerClick,
-  handleStarFillDemoClick,
-  handleStarScenarioSelectClick,
-  handleTechInterviewCardDeckControlsClick,
-  handleTechInterviewLessonRateClick,
-  handleTechInterviewStageFiltersClick,
-  handleUnitTestNavButtonsClick,
-  handleUnitTestStartAndExplainClick,
-} from './click_interview.js';
-import {
-  handleCodeCopyAndComboClick,
-  handleEchelonModalSelectionClick,
-  handleHubRescueAndOpenDeckClick,
-  handleNavLinkClick,
-  handleRailFocusAndPathModeClick,
-  handleRailGotoTabClick,
-  handleRailUnitLaunchClick,
-  handleSettingsQuickTogglesClick,
-  handleSrsExitForceNoteClick,
-  handleSrsNoteChunkMoreClick,
-  handleSrsNoteChunkPrevClick,
-  handleSrsNoteReviewRatingClick,
-  handleSrsNoteSelectClick,
-  handleSrsRestartActionClick,
-  handleSrsToggleFinishClick,
-} from './click_nav_and_diag.js';
-import {
-  handleHrNoteCompletionAndChunkClick,
-  handleHrPathNoteNavigationClick,
-  handleLabCodeResetClick,
-  handleLabScratchpadRunClick,
-} from './click_practice.js';
-import {
-  handleEditorTokenInsertClick,
-  handleModuleBossRunAndResetClick,
-  handleSkillCardLoopToggleClick,
-  handleSkillDeckRestartClick,
-  handleSkillDeckSelectClick,
-  handleSkillExamAndProblemSheetClick,
-  handleSkillFinishCardsClick,
-  handleSkillFinishNoteClick,
-  handleSkillFlipCardClick,
-  handleSkillNextCardClick,
-  handleSkillNextDeckClick,
-  handleSkillPracticeTaskSelectClick,
-  handleSkillRateCardClick,
-  handleSkillRunAndResetTaskClick,
-  handleZenDrawerAndPracticeOpenClick,
-} from './click_skill.js';
-import {
-  handleDirectUnitOpenClick,
-  handleGateTrackSelectClick,
-  handlePathChapterAndNodeClick,
-  handlePathJumpBeaconClick,
-  handlePracticeHintAndResetClick,
-  handlePracticeMobileTabAndExplainClick,
-  handlePracticeReviewRunAndNextClick,
-  handlePracticeSearchToggleClick,
-  handlePracticeStepSelectClick,
-  handleTaskSrsRatingClick,
-  handleTechInterviewTimerAndNudgeClick,
-  handleTheoryAudioControlsClick,
-} from './click_srs_and_misc.js';
+} from './click_backup_and_filters.js';
+import { handleBugModalCloseClick, handleBugReportSaveClick, handleBugReportsExportClick } from './click_bug_modal.js';
+import { handleGlobalNavLinkClick, handleGlobalSettingsAndAuthClick } from './click_global_shell.js';
 
 const CLICK_HANDLERS = [
-  handleNavLinkClick,
-  handleSrsRestartActionClick,
-  handleCodeCopyAndComboClick,
-  handleSrsToggleFinishClick,
-  handleSrsNoteSelectClick,
-  handleSrsExitForceNoteClick,
-  handleSrsNoteChunkMoreClick,
-  handleSrsNoteChunkPrevClick,
-  handleSrsNoteReviewRatingClick,
-  handleHubRescueAndOpenDeckClick,
-  handleSettingsQuickTogglesClick,
-  handleEchelonModalSelectionClick,
-  handleRailGotoTabClick,
-  handleRailUnitLaunchClick,
-  handleRailFocusAndPathModeClick,
-  handleEchelonCycleAndProJumpClick,
+  handleGlobalNavLinkClick,
+  handleGlobalSettingsAndAuthClick,
   handleBugModalCloseClick,
   handleBugReportSaveClick,
   handleBugReportsExportClick,
-  handleTheoryChunkMoreClick,
-  handleTheoryChunkPrevClick,
-  handleTapChipAndChunkRevealClick,
-  handleTrackTierAndPartFilterClick,
   handleLockedNoticeAndHandoverClick,
   handleBackupDownloadClick,
   handlePreResetRestoreClick,
-  handleLessonMicroStepControlClick,
-  handleHeatmapAndSkillOpenClick,
-  handleSkillTabAndNoteSelectClick,
-  handleSkillNextStepAndCardJumpClick,
-  handleSkillFinishNoteClick,
-  handleSkillDeckSelectClick,
-  handleSkillNextCardClick,
-  handleSkillFlipCardClick,
-  handleSkillCardLoopToggleClick,
-  handleSkillDeckRestartClick,
-  handleSkillFinishCardsClick,
-  handleSkillRateCardClick,
-  handleSkillPracticeTaskSelectClick,
-  handleSkillRunAndResetTaskClick,
-  handleZenDrawerAndPracticeOpenClick,
-  handleSkillExamAndProblemSheetClick,
-  handleSkillNextDeckClick,
-  handleModuleBossRunAndResetClick,
-  handleEditorTokenInsertClick,
-  handleLabScratchpadRunClick,
-  handleLabCodeResetClick,
-  handleHrPathNoteNavigationClick,
-  handleHrNoteCompletionAndChunkClick,
-  handleTechInterviewLessonRateClick,
-  handleTechInterviewStageFiltersClick,
-  handleTechInterviewCardDeckControlsClick,
-  handleHrEventCrudAndLevelClick,
-  handleMockTabAndTimerClick,
-  handleMockDrawerAndResetClick,
-  handleStarScenarioSelectClick,
-  handleStarFillDemoClick,
-  handleUnitTestStartAndExplainClick,
-  handleUnitTestNavButtonsClick,
-  handleCardsHubCardJumpClick,
-  handleCardsHubPrevCardClick,
-  handleCardsHubFlipAndTurnBackClick,
-  handleCardsHubRateCardClick,
-  handleCardsHubDeckCycleClick,
-  handlePracticeHintAndResetClick,
-  handlePracticeSearchToggleClick,
-  handlePracticeStepSelectClick,
-  handlePracticeMobileTabAndExplainClick,
-  handleGateTrackSelectClick,
-  handleDirectUnitOpenClick,
-  handlePathChapterAndNodeClick,
-  handlePathJumpBeaconClick,
-  handleTheoryAudioControlsClick,
-  handleTechInterviewTimerAndNudgeClick,
-  handleTaskSrsRatingClick,
-  handlePracticeReviewRunAndNextClick,
 ];
 
-/** @type {Array<(e: MouseEvent) => boolean> | null} */
-let _lazyInterviewHandlers = null;
-/** @type {Promise<Array<(e: MouseEvent) => boolean>> | null} */
-let _lazyInterviewHandlersPromise = null;
+/** @type {Record<string, () => Promise<Array<(e: MouseEvent) => boolean>>>} */
+const ROUTE_EVENT_LOADERS = {
+  interview: () => import('./lazy_interview_events.js').then((mod) => mod.INTERVIEW_LAZY_CLICK_HANDLERS || []),
+  learning: () => import('./lazy_learning_events.js').then((mod) => mod.LEARNING_LAZY_CLICK_HANDLERS || []),
+  srs: () => import('./lazy_srs_events.js').then((mod) => mod.SRS_LAZY_CLICK_HANDLERS || []),
+  secondary: () => import('./lazy_secondary_events.js').then((mod) => mod.SECONDARY_LAZY_CLICK_HANDLERS || []),
+};
+
+const ROUTE_EVENT_ORDER = ['learning', 'srs', 'secondary', 'interview'];
+
+/** @type {Record<string, Array<(e: MouseEvent) => boolean>>} */
+const _lazyHandlersByBundle = Object.create(null);
+/** @type {Record<string, Promise<Array<(e: MouseEvent) => boolean>> | undefined>} */
+const _lazyHandlersPromises = Object.create(null);
+
+/** @param {Record<string, Array<(e: any) => boolean>>} handlersMap */
+export function preloadLazyRouteClickHandlersSync(handlersMap) {
+  if (!handlersMap || typeof handlersMap !== 'object') return;
+  Object.keys(handlersMap).forEach((bundleId) => {
+    if (Array.isArray(handlersMap[bundleId])) {
+      _lazyHandlersByBundle[bundleId] = handlersMap[bundleId];
+    }
+  });
+}
 
 /** @param {Array<(e: any) => boolean>} handlers */
 export function preloadLazyInterviewClickHandlersSync(handlers) {
-  if (Array.isArray(handlers)) _lazyInterviewHandlers = handlers;
+  if (Array.isArray(handlers)) _lazyHandlersByBundle.interview = handlers;
 }
 
-function ensureLazyInterviewClickHandlers() {
-  if (_lazyInterviewHandlers) return Promise.resolve(_lazyInterviewHandlers);
-  if (_lazyInterviewHandlersPromise) return _lazyInterviewHandlersPromise;
-  _lazyInterviewHandlersPromise = import('./lazy_interview_events.js')
-    .then((mod) => {
-      _lazyInterviewHandlers = mod.INTERVIEW_LAZY_CLICK_HANDLERS || [];
-      return _lazyInterviewHandlers;
+/** @param {string} bundleId */
+function ensureLazyRouteClickHandlers(bundleId) {
+  const loader = ROUTE_EVENT_LOADERS[bundleId];
+  if (!loader) return Promise.resolve([]);
+  if (_lazyHandlersByBundle[bundleId]) return Promise.resolve(_lazyHandlersByBundle[bundleId]);
+  if (_lazyHandlersPromises[bundleId]) return _lazyHandlersPromises[bundleId];
+  const promise = loader()
+    .then((handlers) => {
+      _lazyHandlersByBundle[bundleId] = handlers;
+      return handlers;
     })
     .catch((err) => {
-      logRuntimeWarning('events/click_main:lazyInterview', err);
+      logRuntimeWarning(`events/click_main:lazy:${bundleId}`, err);
       return [];
     })
     .finally(() => {
-      _lazyInterviewHandlersPromise = null;
+      delete _lazyHandlersPromises[bundleId];
     });
-  return _lazyInterviewHandlersPromise;
+  _lazyHandlersPromises[bundleId] = promise;
+  return promise;
 }
 
 registerRouteBundleLoadedHook((bundleId) => {
-  if (bundleId === 'interview') return ensureLazyInterviewClickHandlers();
+  if (ROUTE_EVENT_LOADERS[bundleId]) return ensureLazyRouteClickHandlers(bundleId);
   return undefined;
 });
 
@@ -207,9 +82,17 @@ export function bindMainDelegatedClickDispatcher() {
     for (let i = 0; i < CLICK_HANDLERS.length; i++) {
       if (CLICK_HANDLERS[i](e)) return;
     }
-    if (_lazyInterviewHandlers) {
-      for (let i = 0; i < _lazyInterviewHandlers.length; i++) {
-        if (_lazyInterviewHandlers[i](e)) return;
+    /** @type {Set<(e: MouseEvent) => boolean> | null} */
+    let seen = null;
+    for (let bi = 0; bi < ROUTE_EVENT_ORDER.length; bi++) {
+      const handlers = _lazyHandlersByBundle[ROUTE_EVENT_ORDER[bi]];
+      if (!handlers) continue;
+      for (let i = 0; i < handlers.length; i++) {
+        const fn = handlers[i];
+        if (!seen) seen = new Set();
+        if (seen.has(fn)) continue;
+        seen.add(fn);
+        if (fn(e)) return;
       }
     }
   });

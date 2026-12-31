@@ -4,6 +4,7 @@ import { getIdeDraft, saveIdeDraft, saveState, setIdeTaskSolved } from '../core/
 import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { isSettingsModalOpen, mockInterviewState, set_unitTestState, state, unitTestState } from '../core/store.js';
+import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import { saveUnitTestDraftState } from '../domain/lesson_engine.js';
 import { recordTaskSrsReview } from '../domain/practical_srs.js';
 import { getHrPitchTemplate } from '../domain/tech_interview_sync.js';
@@ -15,7 +16,6 @@ import {
   getMockCandidateTasks,
   resetMockTimer,
   resetStarPitchTimer,
-  syncActiveEditorDrafts,
   toggleMockTimer,
   toggleStarPitchTimer,
 } from '../views/cards_hub_modes.js';

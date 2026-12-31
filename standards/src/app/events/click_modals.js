@@ -7,7 +7,7 @@ import { closeFinaleModal, handleFinaleClusterClick, openFinaleLockedModal } fro
 import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation_chrome.js';
 import { closeEchelonTriumphModal } from '../views/dashboard.js';
 import { closeSettingsModal, openQuickSearchModal, openStreakModal } from '../views/lazy_modals.js';
-import { previewMatrixHeatTile, selectKhanTrack, setMatrixFilter } from '../views/matrix_helpers.js';
+import { callLazyMatrixAction } from '../views/lazy_views.js';
 export function appendExtendedDiagnosticQuestions() {
   if (CORE_QUESTIONS.length === 23) {
     CORE_QUESTIONS.push(
@@ -136,12 +136,12 @@ export function bindModalBackdropCloseHandlers() {
     }
     const tr = raw.closest('[data-ui-track]');
     if (tr) {
-      selectKhanTrack(tr.getAttribute('data-ui-track') || '');
+      callLazyMatrixAction('selectKhanTrack', tr.getAttribute('data-ui-track') || '');
       return;
     }
     const mf = raw.closest('[data-ui-mx-filter]');
     if (mf) {
-      setMatrixFilter(mf.getAttribute('data-ui-mx-filter') || 'all');
+      callLazyMatrixAction('setMatrixFilter', mf.getAttribute('data-ui-mx-filter') || 'all');
       return;
     }
     const fc = raw.closest('[data-ui-finale-cluster]');
@@ -160,7 +160,8 @@ export function bindModalBackdropCloseHandlers() {
   const handleHeatPreview = (e) => {
     const t = e.target?.closest ? e.target.closest('[data-ui-heat-title]') : null;
     if (!t) return;
-    previewMatrixHeatTile(
+    callLazyMatrixAction(
+      'previewMatrixHeatTile',
       t.getAttribute('data-ui-heat-title') || '',
       t.getAttribute('data-ui-heat-dom') || '',
       Number(t.getAttribute('data-ui-heat-pct') || 0)

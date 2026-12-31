@@ -12,7 +12,43 @@ import { buildIdeVerificationScript } from '../standards/src/data/ide_verifier_p
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const outDir = path.join(rootDir, 'data', 'content', 'chunks');
+
+function resolveOutDirArg(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--out-dir' && argv[i + 1]) {
+      return path.resolve(argv[i + 1]);
+    }
+    if (argv[i].startsWith('--out-dir=')) {
+      return path.resolve(argv[i].slice('--out-dir='.length));
+    }
+  }
+  return path.join(rootDir, 'data', 'content', 'chunks');
+}
+
+function writeFileAtomicIfChanged(target, rawBytes) {
+  if (fs.existsSync(target)) {
+    const prev = fs.readFileSync(target);
+    if (prev.equals(rawBytes)) return false;
+  }
+  const tmpTarget = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.${process.pid}.tmp`
+  );
+  try {
+    fs.writeFileSync(tmpTarget, rawBytes);
+    fs.renameSync(tmpTarget, target);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpTarget)) fs.unlinkSync(tmpTarget);
+    } catch (_cleanupErr) {
+      // ignore cleanup error
+    }
+    throw err;
+  }
+  return true;
+}
+
+const outDir = resolveOutDirArg(process.argv.slice(2));
 fs.mkdirSync(outDir, { recursive: true });
 
 const U_MARKER = '__PBA_IDE_USER_JSON_MARKER__';
@@ -62,19 +98,22 @@ const chunks = {
   },
 };
 
+const expectedFiles = new Set();
 const chunksMeta = {};
 for (const [chunkId, payload] of Object.entries(chunks)) {
   const file = `${chunkId}.json`;
+  expectedFiles.add(file);
   const target = path.join(outDir, file);
   const rawBytes = Buffer.from(JSON.stringify(payload), 'utf-8');
-  let changed = true;
-  if (fs.existsSync(target)) {
-    const prev = fs.readFileSync(target);
-    if (prev.equals(rawBytes)) changed = false;
-  }
-  if (changed) fs.writeFileSync(target, rawBytes);
+  writeFileAtomicIfChanged(target, rawBytes);
   const sha256 = crypto.createHash('sha256').update(rawBytes).digest('hex').slice(0, 10);
   chunksMeta[chunkId] = { file, sha256, bytes: rawBytes.length };
+}
+
+for (const entry of fs.readdirSync(outDir)) {
+  if (entry.endsWith('.json') && !expectedFiles.has(entry)) {
+    fs.unlinkSync(path.join(outDir, entry));
+  }
 }
 
 const curriculumMeta = {

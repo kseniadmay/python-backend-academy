@@ -1,6 +1,6 @@
 import { requestRender } from '../core/app_bus.js';
 import { getIdeSolvedMap } from '../core/persistence.js';
-import { IDE_TASKS_BY_ID } from '../core/py_runtime.js';
+import { IDE_TASKS, IDE_TASKS_BY_ID } from '../core/py_runtime.js';
 import { runtimeCache } from '../core/runtime_cache.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { pySkillViewState, state } from '../core/store.js';
@@ -8,7 +8,9 @@ import { dateIsoKey } from '../core/time_and_streak.js';
 import {
   buildDynamicEchelonMeta,
   ECHELON_ORDER,
+  ECHELONS_BY_ID,
   getEchelonDisplayNum,
+  getEchelonProgress,
   getEchelonUnits,
   getOrderedEchelonIds,
   INTERVIEW_ECHELONS,
@@ -376,4 +378,90 @@ export function getSkillFreshnessStatus(skillId) {
     label = 'Освежить теорию';
   }
   return { skillId, pct, theoryScore, practiceScore, foundationOk, status, label };
+}
+
+export function getAllTrackSkills() {
+  /** @type {any[]} */
+  const res = [];
+  const seen = new Set();
+  Object.values(MASTERY_TRACKS).forEach((tr) => {
+    (tr.skills || []).forEach((s) => {
+      if (!seen.has(s.id)) {
+        seen.add(s.id);
+        res.push(s);
+      }
+    });
+  });
+  return res;
+}
+
+/** @param {string | number} targetKey */
+export function getKhanTrackSkills(targetKey) {
+  if (targetKey === 'all') {
+    if (getEchelonUnits) {
+      /** @type {any[]} */
+      const out = [];
+      getEchelonUnits('all').forEach((u) => {
+        (u.skills || []).forEach((s) => {
+          out.push(s);
+        });
+      });
+      if (out.length > 0) return out;
+    }
+    return getAllTrackSkills();
+  }
+  if (ECHELONS_BY_ID[String(targetKey)]) {
+    const ech = getEchelonProgress(String(targetKey));
+    return (ech && ech.skills) || [];
+  }
+  const tierMatch = String(targetKey).match(/^(?:tier)?([1-4])$/);
+  if (tierMatch) {
+    const ech = getEchelonProgress(Number(tierMatch[1]));
+    return (ech && ech.skills) || [];
+  }
+  const tr = MASTERY_TRACKS[String(targetKey)] || MASTERY_TRACKS.python;
+  return (tr && tr.skills) || [];
+}
+
+/** @param {string} [targetKey] */
+export function calculateKhanMastery(targetKey = 'all') {
+  const curRev = runtimeCache.stateRevision || 1;
+  const solvedRef = getIdeSolvedMap();
+  const ideLen = Array.isArray(IDE_TASKS) ? IDE_TASKS.length : 0;
+  const kmStore = globalThis.window
+    ? runtimeCache.khanMasteryMemo ||
+      (runtimeCache.khanMasteryMemo = { rev: -1, solvedRef: null, ideLen: -1, map: Object.create(null) })
+    : null;
+  if (kmStore) {
+    if (kmStore.rev !== curRev || kmStore.solvedRef !== solvedRef || kmStore.ideLen !== ideLen) {
+      kmStore.rev = curRev;
+      kmStore.solvedRef = solvedRef;
+      kmStore.ideLen = ideLen;
+      kmStore.map = Object.create(null);
+    } else if (Object.prototype.hasOwnProperty.call(kmStore.map, targetKey)) {
+      return kmStore.map[targetKey];
+    }
+  }
+  const skills = getKhanTrackSkills(targetKey);
+  const total = skills.length || 1;
+  let m = 0;
+  let p = 0;
+  let f = 0;
+  let pr = 0;
+  let n = 0;
+  let sumMp = 0;
+  skills.forEach((/** @type {any} */ s) => {
+    const mp = getSkillMP(s.id);
+    sumMp += mp;
+    if (mp >= 100) m++;
+    else if (mp >= 80) p++;
+    else if (mp >= 50) f++;
+    else if (mp > 0) pr++;
+    else n++;
+  });
+  const maxMp = total * 100;
+  const pct = Math.round((sumMp / maxMp) * 100);
+  const res = { targetKey, total, m, p, f, pr, n, sumMp, maxMp, pct, skills };
+  if (kmStore) kmStore.map[targetKey] = res;
+  return res;
 }

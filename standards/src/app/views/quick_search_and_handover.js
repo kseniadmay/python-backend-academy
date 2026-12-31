@@ -13,6 +13,7 @@ import { mergeIdeDraftMaps, mergeIdeStatusMaps, mergeProgressStates, safeParseJs
 import { sanitizeAcademyState } from '../core/state_sanitize.js';
 import { dashStage, set_state, set_techInterviewState, state, techInterviewState } from '../core/store.js';
 import { getEchelonProgress, getOrderedEchelons } from '../domain/echelons.js';
+import { syncActiveEditorDrafts } from '../domain/editor_drafts.js';
 import {
   saveLessonDraftState,
   savePracticeHubPosState,
@@ -48,7 +49,6 @@ import {
   totalWebMP,
 } from '../domain/tracks.js';
 import { cleanUnitTitle } from '../domain/tracks_utils.js';
-import { syncActiveEditorDrafts } from './cards_hub_modes.js';
 
 /** @param {string} q */
 function collectQuickSearchMatches(q) {
