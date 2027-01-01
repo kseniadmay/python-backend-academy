@@ -245,7 +245,7 @@ function handleBackupFileChange(file, isSettings) {
       if (fb) {
         if (isSettings) fb.style.opacity = '1';
         fb.style.color = isSettings ? '#f87171' : '#ef4444';
-        const msg = err?.message ? err.message : String(err);
+        const msg = err instanceof Error ? err.message : String(err);
         fb.textContent = isSettings ? `✕ Ошибка импорта: ${msg}` : `Ошибка чтения .json файла: ${msg}`;
       }
     }

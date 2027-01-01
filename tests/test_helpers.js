@@ -43,6 +43,7 @@ let _pyMasteryCache = null;
 let _tracksBundleCache = null;
 let _lazyChunksCache = null;
 let _readableAppSrcCache = null;
+let _readableStylesCache = null;
 let _cardsBundleCache = null;
 
 function loadLazyChunksFromDisk() {
@@ -103,10 +104,28 @@ function getAppBundleSource(htmlText) {
   return srcHtml;
 }
 
+function getReadableStylesSource() {
+  if (_readableStylesCache !== null) return _readableStylesCache;
+  const stylesDir = path.join(rootDir, 'standards', 'src', 'styles');
+  if (!fs.existsSync(stylesDir)) {
+    _readableStylesCache = '';
+    return _readableStylesCache;
+  }
+  const files = fs.readdirSync(stylesDir).filter((f) => f.endsWith('.css')).sort();
+  _readableStylesCache = files
+    .map((f) => fs.readFileSync(path.join(stylesDir, f), 'utf-8').replace(/\r\n/g, '\n'))
+    .join('\n');
+  return _readableStylesCache;
+}
+
 function getCombinedHtmlAndJs(htmlText) {
   const srcHtml = typeof htmlText === 'string' ? htmlText : getTestContext().academyHtml;
+  const stylesCss = getReadableStylesSource();
+  const baseHtml = stylesCss
+    ? srcHtml.replace(/<style\b[^>]*>[\s\S]*?<\/style>/i, () => `<style>\n${stylesCss}\n</style>`)
+    : srcHtml;
   const appJs = getAppBundleSource(srcHtml);
-  return appJs === srcHtml ? srcHtml : srcHtml + '\n' + appJs;
+  return appJs === srcHtml ? baseHtml : baseHtml + '\n' + appJs;
 }
 
 function loadTracksFromManifest(htmlFallback) {

@@ -235,7 +235,7 @@ export function ensureIdeTasksLoaded() {
         })
       );
     })
-    .then(function (/** @type {any[]} */ chunkArrays) {
+    .then(function (/** @type {unknown[]} */ chunkArrays) {
       const merged = [];
       for (let i = 0; i < chunkArrays.length; i++) {
         const arr = chunkArrays[i];
@@ -325,11 +325,12 @@ export async function getFastPythonRunner(opts) {
 
       /** @param {string} src */
       runPython: function (src) {
-        window.pba_stdout_cb = function (/** @type {any} */ raw) {
+        window.pba_stdout_cb = function (/** @type {unknown} */ raw) {
           let s = raw;
           if (typeof s !== 'string') {
             try {
-              s = s?.$js ? String(s.$js()) : String(s);
+              const obj = /** @type {{ $js?: () => unknown } | null} */ (s && typeof s === 'object' ? s : null);
+              s = obj && typeof obj.$js === 'function' ? String(obj.$js()) : String(s);
             } catch (_e) {
               s = String(s);
             }
@@ -338,11 +339,12 @@ export async function getFastPythonRunner(opts) {
           if (stdoutFn) stdoutFn(String(s));
         };
 
-        window.pba_stderr_cb = function (/** @type {any} */ raw) {
+        window.pba_stderr_cb = function (/** @type {unknown} */ raw) {
           let s = raw;
           if (typeof s !== 'string') {
             try {
-              s = s?.$js ? String(s.$js()) : String(s);
+              const obj = /** @type {{ $js?: () => unknown } | null} */ (s && typeof s === 'object' ? s : null);
+              s = obj && typeof obj.$js === 'function' ? String(obj.$js()) : String(s);
             } catch (_e) {
               s = String(s);
             }
@@ -360,7 +362,7 @@ export async function getFastPythonRunner(opts) {
           `\ntry:\n    _bw.pba_result_bridge.res = bool(__result__)\n    _bw.pba_result_bridge.msg = str(__message__)\n    _bw.pba_result_bridge.rep = str(__report_json__) if '__report_json__' in globals() else ''\nexcept Exception:\n    pass\n`;
 
         const modName = '__main_' + Math.random().toString(36).slice(2);
-        /** @type {Record<string, any>} */
+        /** @type {Record<string, unknown>} */
         let bridge = {};
         try {
           brythonRt.runPythonSource?.(wrapped, modName);

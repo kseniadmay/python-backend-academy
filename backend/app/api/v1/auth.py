@@ -1,7 +1,9 @@
+import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from backend.app.api.deps import SessionDep
 from backend.app.core.config import read_json_file, settings
 from backend.app.core.security import (
     clear_session_cookie,
@@ -10,6 +12,7 @@ from backend.app.core.security import (
     set_session_cookie,
     verify_admin_credentials_async,
 )
+from backend.app.repositories.session_repository import SessionRepository
 from backend.app.schemas.auth import (
     AuthLoginResponse,
     AuthLogoutResponse,
@@ -35,9 +38,13 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
 
 
 @auth_router.post('/logout', response_model=AuthLogoutResponse)
-async def logout(request: Request, response: Response) -> AuthLogoutResponse:
+async def logout(request: Request, response: Response, session: SessionDep) -> AuthLogoutResponse:
     response.headers['Cache-Control'] = 'no-store'
-    clear_session_cookie(response, request)
+    revoked = clear_session_cookie(response, request)
+    if revoked is not None:
+        jti, exp = revoked
+        await SessionRepository(session).add_revoked(jti, exp, int(time.time()))
+        await session.commit()
     return AuthLogoutResponse(authenticated=False)
 
 

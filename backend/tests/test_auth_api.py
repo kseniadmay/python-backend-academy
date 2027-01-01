@@ -6,7 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.core.config import Settings, settings
-from backend.app.core.security import hash_password, verify_password_hash
+from backend.app.core.security import clear_revoked_jtis, hash_password, verify_password_hash
+from backend.app.main import create_app
 from backend.tests.conftest import TEST_ADMIN_HASH, TEST_ADMIN_PASSWORD, TEST_ADMIN_USER
 
 
@@ -146,3 +147,43 @@ def test_write_endpoints_require_auth_when_sync_token_configured(client: TestCli
         assert ok_fb.status_code == 200
         ok_sync = client.get('/api/v1/sync', headers={'Authorization': 'Bearer super-secret-sync-token'})
         assert ok_sync.status_code == 200
+
+
+def test_logout_revocation_persists_across_app_restart(tmp_path: Path) -> None:
+    db_file = tmp_path / 'auth_restart.sqlite3'
+    db_url = f'sqlite+aiosqlite:///{db_file.as_posix()}'
+
+    with (
+        patch.object(settings, 'SITE_LOCK_ENABLED', True),
+        patch.object(settings, 'ADMIN_USERNAME', TEST_ADMIN_USER),
+        patch.object(settings, 'ADMIN_PASSWORD_HASH', TEST_ADMIN_HASH),
+        patch.object(settings, 'SESSION_SECRET', 'restart-test-secret-0123456789abcdef'),
+    ):
+        app1 = create_app(database_url=db_url, run_migrations_on_startup=True)
+        with TestClient(app1) as c1:
+            login_res = c1.post(
+                '/api/v1/auth/login',
+                json={'username': TEST_ADMIN_USER, 'password': TEST_ADMIN_PASSWORD},
+            )
+            assert login_res.status_code == 200
+            cookie_val = login_res.cookies.get('pba_session')
+            assert cookie_val
+            c1.cookies.set('pba_session', cookie_val)
+
+            assert c1.get('/api/v1/auth/me').json()['authenticated'] is True
+
+            logout_res = c1.post(
+                '/api/v1/auth/logout',
+                headers={'Origin': 'http://testserver', 'Sec-Fetch-Site': 'same-origin'},
+            )
+            assert logout_res.status_code == 200
+            assert c1.get('/api/v1/auth/me').json()['authenticated'] is False
+
+        # Имитация перезапуска контейнера: сброс in-memory кэша и новый экземпляр приложения
+        clear_revoked_jtis()
+        app2 = create_app(database_url=db_url, run_migrations_on_startup=True)
+        with TestClient(app2) as c2:
+            c2.cookies.set('pba_session', cookie_val)
+            me_after_restart = c2.get('/api/v1/auth/me')
+            assert me_after_restart.status_code == 200
+            assert me_after_restart.json()['authenticated'] is False

@@ -1,4 +1,5 @@
 import logging
+import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -14,10 +15,12 @@ from backend.app.core.errors import register_exception_handlers
 from backend.app.core.logging_config import configure_logging
 from backend.app.core.middleware import NO_STORE_HEADERS, AcademySecurityMiddleware
 from backend.app.core.network import get_local_ip
+from backend.app.core.security import load_revoked_jtis
 from backend.app.core.static_serving import render_login_page_html, resolve_and_serve_static
 from backend.app.db.legacy_import import import_legacy_json_if_needed
 from backend.app.db.migrations import upgrade_database_to_head
 from backend.app.db.session import DatabaseManager
+from backend.app.repositories.session_repository import SessionRepository
 
 configure_logging(log_format=settings.LOG_FORMAT, log_level=settings.LOG_LEVEL)
 logger = logging.getLogger('academy')
@@ -51,6 +54,11 @@ def create_app(
                 imported = await import_legacy_json_if_needed(session, settings.DATA_DIR)
                 if imported['sync'] or imported['feedback']:
                     logger.info('Выполнен одноразовый перенос legacy JSON в БД: %s', imported)
+                now_ts = int(time.time())
+                session_repo = SessionRepository(session)
+                await session_repo.purge_expired(now_ts)
+                await session.commit()
+                load_revoked_jtis(await session_repo.list_active_revoked(now_ts))
 
             port = settings.PORT
             logger.info('Python Backend Academy – FastAPI Core запущен (env=%s)', settings.APP_ENV)

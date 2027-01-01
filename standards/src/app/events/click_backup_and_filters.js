@@ -279,7 +279,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
       } catch (err) {
         if (stEl) {
           stEl.style.color = '#ef4444';
-          stEl.textContent = 'Ошибка формата JSON: ' + String(err?.message ? err.message : err);
+          stEl.textContent = 'Ошибка формата JSON: ' + (err instanceof Error ? err.message : String(err));
         } else {
           alert('Ошибка формата JSON: ' + err);
         }

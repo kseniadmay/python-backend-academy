@@ -134,7 +134,7 @@ export function renderLazyTechTheoryReviewDockHTML(theoryKey) {
   return mod?.buildTechTheoryReviewDockHTML ? mod.buildTechTheoryReviewDockHTML(theoryKey) : '';
 }
 
-/** @param {any} salary */
+/** @param {string | number | null | undefined} salary */
 export function renderLazyHrOfferTaxBreakdownHTML(salary) {
   const mod = _loadedBundles.interview;
   return mod?.buildHrOfferTaxBreakdownHTML ? mod.buildHrOfferTaxBreakdownHTML(salary) : '';
@@ -150,7 +150,7 @@ export function runLazySandbox() {
   });
 }
 
-/** @param {any[]} args */
+/** @param {unknown[]} args */
 export function renderLazyProPath(...args) {
   const mod = _loadedBundles.secondary;
   if (mod?.viewProPath) return mod.viewProPath(...args);
@@ -160,7 +160,7 @@ export function renderLazyProPath(...args) {
   return '';
 }
 
-/** @param {any[]} args */
+/** @param {unknown[]} args */
 export function renderLazyPathSerpentine(...args) {
   const mod = _loadedBundles.learning;
   if (mod?.viewPathSerpentine) return mod.viewPathSerpentine(...args);
@@ -170,7 +170,7 @@ export function renderLazyPathSerpentine(...args) {
   return '';
 }
 
-/** @param {any[]} args */
+/** @param {unknown[]} args */
 export function renderLazyPythonSkill(...args) {
   const mod = _loadedBundles.learning;
   if (mod?.viewPythonSkill) return mod.viewPythonSkill(...args);
@@ -202,7 +202,7 @@ export function callLazyCloseIdeNoteModal() {
 
 /**
  * @param {string} actionName
- * @param {any[]} args
+ * @param {unknown[]} args
  */
 export function callLazyMatrixAction(actionName, ...args) {
   const mod = _loadedBundles.secondary;
@@ -221,7 +221,7 @@ export function callLazyGetTechInterviewPoolCards(onlyDue) {
   return mod?.getTechInterviewPoolCards ? mod.getTechInterviewPoolCards(onlyDue) : [];
 }
 
-/** @param {any} salary */
+/** @param {string | number | null | undefined} salary */
 export function callLazyGetHrOfferSalaryPhrase(salary) {
   const mod = _loadedBundles.interview;
   return mod?.getHrOfferSalaryPhrase ? mod.getHrOfferSalaryPhrase(salary) : '';

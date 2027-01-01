@@ -166,26 +166,58 @@ def create_session_token(username: str, ttl_days: int | None = None) -> str:
     return f'{payload_b64}.{sig_b64}'
 
 
-def revoke_session_token(token: str | None) -> None:
-    """Добавляет jti токена в in-memory список отозванных сессий."""
+def extract_session_jti_and_exp(token: str | None) -> tuple[str, int] | None:
+    """Проверяет подпись HMAC-SHA256 токена и возвращает (jti, exp) для ещё не истёкшей сессии."""
     if not token or len(token) > _MAX_SESSION_TOKEN_LEN or '.' not in token:
-        return
+        return None
     parts = token.split('.')
     if len(parts) != 2:
-        return
+        return None
+    payload_b64, sig_b64 = parts
     try:
-        payload = json.loads(_b64url_decode(parts[0]).decode('utf-8'))
+        expected_sig = _sign_payload(payload_b64)
+        sig_bytes = sig_b64.encode('ascii')
+        expected_bytes = expected_sig.encode('ascii')
+    except UnicodeEncodeError:
+        return None
+    if not hmac.compare_digest(sig_bytes, expected_bytes):
+        return None
+    try:
+        payload = json.loads(_b64url_decode(payload_b64).decode('utf-8'))
     except Exception:
-        return
+        return None
     if not isinstance(payload, dict):
-        return
+        return None
     jti = payload.get('jti')
     exp = payload.get('exp')
-    if isinstance(jti, str) and jti and isinstance(exp, int) and not isinstance(exp, bool):
-        now = time.time()
-        _prune_revoked_jtis(now)
-        if exp > now:
+    if isinstance(jti, str) and jti and isinstance(exp, int) and not isinstance(exp, bool) and exp > time.time():
+        return (jti, exp)
+    return None
+
+
+def load_revoked_jtis(entries: dict[str, float]) -> None:
+    """Заменяет in-memory кэш отозванных jti актуальными записями из БД."""
+    now = time.time()
+    _REVOKED_JTIS.clear()
+    for jti, exp in entries.items():
+        if jti and exp > now:
             _REVOKED_JTIS[jti] = float(exp)
+
+
+def clear_revoked_jtis() -> None:
+    """Очищает in-memory кэш отозванных jti (используется в тестах рестарта)."""
+    _REVOKED_JTIS.clear()
+
+
+def revoke_session_token(token: str | None) -> tuple[str, int] | None:
+    """Добавляет валидно подписанный jti токена в in-memory список отозванных сессий."""
+    extracted = extract_session_jti_and_exp(token)
+    if extracted is None:
+        return None
+    jti, exp = extracted
+    _prune_revoked_jtis(time.time())
+    _REVOKED_JTIS[jti] = float(exp)
+    return extracted
 
 
 def verify_session_token(token: str | None) -> str | None:
@@ -333,9 +365,9 @@ def set_session_cookie(response: Response, request: Request, username: str) -> N
     )
 
 
-def clear_session_cookie(response: Response, request: Request) -> None:
+def clear_session_cookie(response: Response, request: Request) -> tuple[str, int] | None:
     token = _get_session_cookie_value(request)
-    revoke_session_token(token)
+    revoked = revoke_session_token(token)
     secure = is_https_request(request)
     for cname in (SESSION_COOKIE_NAME, SECURE_SESSION_COOKIE_NAME):
         if cname == SECURE_SESSION_COOKIE_NAME and not secure:
@@ -347,6 +379,7 @@ def clear_session_cookie(response: Response, request: Request) -> None:
             secure=secure,
             path='/',
         )
+    return revoked
 
 
 def get_authenticated_admin(request: Request) -> str | None:

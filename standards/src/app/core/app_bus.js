@@ -18,7 +18,7 @@ let _awardXpHandler = null;
  * @type {{
  *   showToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
  *   showTactileToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
- *   triggerSparksBurst: ((x: any, y?: any, count?: number) => unknown) | null,
+ *   triggerSparksBurst: ((x: unknown, y?: unknown, count?: number) => unknown) | null,
  * }}
  */
 const _toastHandlers = {
@@ -28,7 +28,7 @@ const _toastHandlers = {
 };
 /** @type {(() => import('../types.d.ts').TechInterviewState | null) | null} */
 let _techInterviewStateGetter = null;
-/** @type {((incoming: Record<string, any> | null | undefined, opts?: { replace?: boolean }) => boolean) | null} */
+/** @type {((incoming: Record<string, unknown> | null | undefined, opts?: { replace?: boolean }) => boolean) | null} */
 let _techInterviewStateMerger = null;
 /** @type {(() => void) | null} */
 let _techInterviewStateResetter = null;
@@ -155,7 +155,7 @@ export function emitAwardXp(amount, opts) {
  * @param {{
  *   showToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
  *   showTactileToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
- *   triggerSparksBurst?: ((x: any, y?: any, count?: number) => unknown) | null,
+ *   triggerSparksBurst?: ((x: unknown, y?: unknown, count?: number) => unknown) | null,
  * }} handlers
  */
 export function registerToastHandlers(handlers) {
@@ -186,8 +186,8 @@ export function notifyTactileToast(msg, type, action) {
 }
 
 /**
- * @param {any} x
- * @param {any} [y]
+ * @param {unknown} x
+ * @param {unknown} [y]
  * @param {number} [count]
  */
 export function emitSparksBurst(x, y, count) {
@@ -215,7 +215,7 @@ export function runBeforeSaveHooks() {
 /**
  * @param {{
  *   getSnapshot?: (() => import('../types.d.ts').TechInterviewState | null) | null,
- *   mergeIncoming?: ((incoming: Record<string, any> | null | undefined, opts?: { replace?: boolean }) => boolean) | null,
+ *   mergeIncoming?: ((incoming: Record<string, unknown> | null | undefined, opts?: { replace?: boolean }) => boolean) | null,
  *   reset?: (() => void) | null,
  * }} hooks
  */
@@ -231,7 +231,7 @@ export function getTechInterviewStateSnapshot() {
 }
 
 /**
- * @param {Record<string, any> | null | undefined} incoming
+ * @param {Record<string, unknown> | null | undefined} incoming
  * @param {{ replace?: boolean }} [opts]
  */
 export function mergeIncomingTechInterviewState(incoming, opts) {

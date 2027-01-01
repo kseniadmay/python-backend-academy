@@ -49,6 +49,20 @@ class SyncRevision(Base):
     )
 
 
+class RevokedSession(Base):
+    """Отозванные сессии (jti) для сохранения logout после рестарта процесса."""
+
+    __tablename__ = 'revoked_sessions'
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utc_now,
+    )
+
+
 class FeedbackReport(Base):
     """Очередь замечаний и сообщений об ошибках из интерфейса."""
 

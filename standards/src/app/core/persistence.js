@@ -126,7 +126,7 @@ export function resetPersistenceCaches() {
 
 export { clearIndexedDBProgressAsync };
 
-/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, any> | null | undefined} [techState] */
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, unknown> | null | undefined} [techState] */
 export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, techState) {
   try {
     const prevWn = readWindowNameBackup() || {};
@@ -165,7 +165,7 @@ export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, tec
   }
 }
 
-/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, any> | null | undefined} [techState] */
+/** @param {import('../types.d.ts').AcademyState | null | undefined} [academySt] @param {Record<string, string> | null | undefined} [ideStatusMap] @param {Record<string, string> | null | undefined} [ideDraftsMap] @param {import('../types.d.ts').TechInterviewState | Record<string, unknown> | null | undefined} [techState] */
 export function syncToIndexedDBAsync(academySt, ideStatusMap, ideDraftsMap, techState) {
   try {
     const req = openAcademyProgressDB();

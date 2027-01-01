@@ -14,7 +14,7 @@ from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
 from backend.app.core.config import settings
-from backend.app.db.migrations import build_alembic_config
+from backend.app.db.migrations import build_alembic_config, get_expected_alembic_head
 from backend.app.db.session import DatabaseManager
 from backend.app.main import create_app
 from backend.app.repositories.sync_repo import SyncRepository
@@ -376,4 +376,4 @@ def test_cli_alembic_upgrade_head_commits_version_for_readyz(tmp_path: Path) -> 
         payload = res.json()
         assert payload['ok'] is True
         assert payload['checks']['database']['ok'] is True
-        assert payload['checks']['database']['revision'] == '0001_initial_schema'
+        assert payload['checks']['database']['revision'] == get_expected_alembic_head()

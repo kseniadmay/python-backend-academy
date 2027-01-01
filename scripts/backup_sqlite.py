@@ -7,12 +7,16 @@
 from __future__ import annotations
 
 import argparse
-import sqlite3
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from backend.app.cli.backup_sqlite import backup_sqlite  # noqa: E402
+
 DEFAULT_DB = ROOT_DIR / 'data' / 'db' / 'academy.sqlite3'
 DEFAULT_OUT_DIR = ROOT_DIR / 'data' / 'db' / 'backups'
 
@@ -24,16 +28,7 @@ def backup_sqlite_db(db_path: Path, out_dir: Path, keep: int = 14) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')
     target_path = out_dir / f'{db_path.stem}_{stamp}.sqlite3'
-
-    src = sqlite3.connect(str(db_path), timeout=30.0)
-    try:
-        dst = sqlite3.connect(str(target_path), timeout=30.0)
-        try:
-            src.backup(dst)
-        finally:
-            dst.close()
-    finally:
-        src.close()
+    backup_sqlite(db_path, target_path)
 
     if keep > 0:
         existing = sorted(

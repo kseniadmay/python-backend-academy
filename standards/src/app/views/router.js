@@ -74,7 +74,7 @@ const TRACK_ROUTE_PREFIXES = {
 
 /**
  * @param {string} route
- * @param {any} root
+ * @param {HTMLElement | null} root
  */
 function renderTrackRoute(route, root) {
   const m = route.match(/^\/([a-z]+)(?:\/(boss|skill|unittest)(?:\/(.+))?)?$/);
@@ -114,7 +114,7 @@ function renderTrackRoute(route, root) {
 
 /**
  * @param {string} route
- * @param {any} root
+ * @param {HTMLElement | null} root
  */
 function renderCardsOrNotesRoute(route, root) {
   const matchTab = route.match(/[?&]tab=(notes|cards)/);
@@ -143,7 +143,7 @@ function renderCardsOrNotesRoute(route, root) {
         html`<div class="container cards-hub-container router-err-box">
           <h2 class="router-err-title">Очередь повторений обновляется</h2>
           <p class="router-err-sub">Сессия памяти была перезапущена для синхронизации с базой знаний.</p>
-          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass router-err-cta">Обновить экран ➔</a>
+          <a href="#/cards" data-ui-click="reload-page" class="btn-cta-dominant btn-glass-emerald btn-style-glass router-err-cta">Обновить экран</a>
         </div>`
       );
     }
@@ -159,7 +159,7 @@ function isMockRoutePath(route) {
 
 /**
  * @param {string} route
- * @param {any} root
+ * @param {HTMLElement | null} root
  */
 function renderMockRoute(route, root) {
   const tiSt = sessionViewState.techInterview || loadTechInterviewState();
@@ -286,7 +286,7 @@ function syncPathPostRender() {
 
 /**
  * @param {string} idOrUid
- * @param {any} root
+ * @param {HTMLElement | null} root
  */
 function renderResolvedSkillOrFallback(idOrUid, root) {
   const resolved = resolveSkillOrUnit(idOrUid);
@@ -302,7 +302,7 @@ function renderResolvedSkillOrFallback(idOrUid, root) {
 
 /**
  * @param {string} route
- * @param {any} root
+ * @param {HTMLElement | null} root
  */
 function dispatchRouteView(route, root) {
   if (route === '/' || route === '/dashboard') {
@@ -536,7 +536,7 @@ export function render(renderOpts) {
       route === '/mock/tech' ||
       route.startsWith('/mock/tech?');
     if (!isTechIntRoute && runtimeCache.tiTaskTimerInterval) {
-      clearInterval(/** @type {any} */ (runtimeCache.tiTaskTimerInterval));
+      clearInterval(/** @type {ReturnType<typeof setInterval>} */ (runtimeCache.tiTaskTimerInterval));
       runtimeCache.tiTaskTimerInterval = null;
     }
 

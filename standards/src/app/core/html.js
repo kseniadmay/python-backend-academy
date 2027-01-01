@@ -66,7 +66,7 @@ export class TrustedHtml {
     return this.raw.match(rx);
   }
 
-  /** @param {string | RegExp} search @param {string | ((substring: string, ...args: any[]) => string)} repl */
+  /** @param {string | RegExp} search @param {string | ((substring: string, ...args: unknown[]) => string)} repl */
   replace(search, repl) {
     if (typeof repl === 'string') return this.raw.replace(search, repl);
     return this.raw.replace(search, repl);

@@ -10,6 +10,7 @@ from backend.app.core.config import settings
 from backend.app.core.logging_config import JsonLogFormatter, RequestIdFilter, request_id_var
 from backend.app.core.rate_limit import TokenBucketRateLimiter
 from backend.app.core.security import verify_session_token
+from backend.app.db.migrations import get_expected_alembic_head
 from backend.app.main import create_app
 from backend.tests.conftest import TEST_ADMIN_HASH, TEST_ADMIN_PASSWORD, TEST_ADMIN_USER
 
@@ -165,7 +166,7 @@ def test_readyz_healthy_and_degraded_states(client: TestClient, tmp_path: Path) 
     body = ok_res.json()
     assert body['ok'] is True
     assert body['checks']['database']['ok'] is True
-    assert body['checks']['database']['revision'] == '0001_initial_schema'
+    assert body['checks']['database']['revision'] == get_expected_alembic_head()
     assert body['checks']['manifest']['ok'] is True
     assert body['checks']['spa']['ok'] is True
     assert 'no-store' in ok_res.headers.get('cache-control', '')

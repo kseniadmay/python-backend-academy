@@ -449,6 +449,58 @@ def _find_esbuild(base: Path) -> str | None:
     return shutil.which("esbuild")
 
 
+def _minify_css_esbuild(base: Path, raw_css: str, dev: bool = False) -> str:
+    if dev:
+        return raw_css
+    esbuild_bin = _find_esbuild(base)
+    if not esbuild_bin:
+        return raw_css
+    cmd = [
+        esbuild_bin,
+        '--loader=css',
+        '--minify-whitespace',
+        '--charset=utf8',
+    ]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(base),
+        input=raw_css,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f'Ошибка минификации CSS через esbuild:\n{proc.stderr}')
+    return proc.stdout
+
+
+def _minify_inline_js_esbuild(base: Path, raw_js: str, dev: bool = False) -> str:
+    if dev:
+        return raw_js
+    esbuild_bin = _find_esbuild(base)
+    if not esbuild_bin:
+        return raw_js
+    cmd = [
+        esbuild_bin,
+        '--loader=js',
+        '--minify',
+        '--target=es2020',
+        '--charset=utf8',
+        '--legal-comments=none',
+    ]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(base),
+        input=raw_js,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f'Ошибка минификации inline JS через esbuild:\n{proc.stderr}')
+    return proc.stdout
+
+
 def _bundle_app_esbuild(base: Path, entry: Path, dev: bool = False) -> str:
     esbuild_bin = _find_esbuild(base)
     if not esbuild_bin:
@@ -627,15 +679,21 @@ def assemble(
     else:
         styles_css = _read_utf8_raw(src_dir / "styles.css")
 
+    styles_css = _minify_css_esbuild(base, styles_css, dev=dev)
+    head_js = _minify_inline_js_esbuild(base, _read_utf8_raw(src_dir / 'head.js'), dev=dev)
+    tail_js = _minify_inline_js_esbuild(base, _read_utf8_raw(src_dir / 'tail.js'), dev=dev)
+
     # Экранируем закрывающий тег </script внутри встроенного JS (критично для --standalone)
     safe_app_js = re.sub(r"</(script)", r"<\/\1", app_js, flags=re.IGNORECASE)
+    safe_head_js = re.sub(r'</(script)', r'<\/\1', head_js, flags=re.IGNORECASE)
+    safe_tail_js = re.sub(r'</(script)', r'<\/\1', tail_js, flags=re.IGNORECASE)
 
     html = _read_utf8_raw(tpl_path)
     replacements = [
-        ("/* @INJECT:HEAD_JS */", _read_utf8_raw(src_dir / "head.js")),
+        ("/* @INJECT:HEAD_JS */", safe_head_js),
         ("/* @INJECT:STYLES */", styles_css),
         ("/* @INJECT:APP_JS */", safe_app_js),
-        ("/* @INJECT:TAIL_JS */", _read_utf8_raw(src_dir / "tail.js")),
+        ("/* @INJECT:TAIL_JS */", safe_tail_js),
     ]
     for marker, content in replacements:
         count = html.count(marker)

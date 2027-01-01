@@ -424,7 +424,14 @@ async function runProgressSync() {
       }
     }
   } catch (e) {
-    if (e && e.status === 401 && !progressSyncPromptOpen && !progressSyncAuthPrompted) {
+    if (
+      e &&
+      typeof e === 'object' &&
+      'status' in e &&
+      e.status === 401 &&
+      !progressSyncPromptOpen &&
+      !progressSyncAuthPrompted
+    ) {
       progressSyncPromptOpen = true;
       progressSyncAuthPrompted = true;
       try {

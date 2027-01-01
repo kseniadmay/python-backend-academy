@@ -269,6 +269,7 @@ def run_checks() -> int:
 
     # 2. Проверка модульных CSS-файлов в standards/src/styles/
     css_files = sorted((_ROOT / "standards" / "src" / "styles").glob("*.css"))
+    src_clean_parts = []
     for cf in css_files:
         raw = cf.read_text(encoding="utf-8")
         clean, unclosed_cmt = strip_css_comments(raw)
@@ -279,14 +280,15 @@ def run_checks() -> int:
             errors.append(
                 f"Сбой баланса CSS в {cf.relative_to(_ROOT)}: unclosed={{}}:{rem}, extra_close:{extra}, unclosed_str:{unclosed_str}"
             )
+        src_clean_parts.append(clean)
 
-    # 3. Обязательные токены визуального движка
+    # 3. Обязательные токены визуального движка (проверяем собранный standards.html)
     for label, pattern in REQUIRED_TOKENS:
         if not re.search(pattern, combined_clean_css, re.I):
             errors.append(f"Отсутствует обязательный токен визуального движка: {label}")
 
-    # 4. Метрики, ratchet-потолки и парность матрицы #/map
-    metrics = analyze_css_metrics(combined_clean_css)
+    # 4. Метрики, ratchet-потолки и парность матрицы #/map (читаемые исходники CSS)
+    metrics = analyze_css_metrics("\n".join(src_clean_parts) if src_clean_parts else combined_clean_css)
     imp_cnt = sum(len(re.findall(r"!important", strip_css_comments(f.read_text(encoding="utf-8"))[0])) for f in (_ROOT / "standards" / "src" / "styles").glob("*.css"))
     if imp_cnt > MAX_IMPORTANT:
         errors.append(f"Рост !important: {imp_cnt} > {MAX_IMPORTANT}")
@@ -644,8 +646,12 @@ def _check_js_logic_ratchet():
             elif _depth == 0:
                 _buf.append(_ch)
 
+    _pat_any = _re.compile(r"\{any\b|any\[\]|Record<string,\s*any>")
+    _explicit_any = 0
     for _p in sorted(_app.rglob("*.js")):
-        _u_d_classes += len(_pat_ud.findall(_p.read_text("utf-8")))
+        _js_text = _p.read_text("utf-8")
+        _u_d_classes += len(_pat_ud.findall(_js_text))
+        _explicit_any += len(_pat_any.findall(_js_text))
 
     _cross_file_sels = sum(1 for _fs in _sel_files.values() if len(_fs) > 1)
 
@@ -744,6 +750,7 @@ def _check_js_logic_ratchet():
     _require(_v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)")
     _require(_machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)")
     _require(_ts_suppress == 0, f"JS TS ratchet: @ts-ignore/@ts-expect-error/@ts-nocheck = {_ts_suppress} (max 0)")
+    _require(_explicit_any <= 705, f"JS TS ratchet: explicit any = {_explicit_any} (max 705)")
     _require(_layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)")
     _require(_dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)")
     _require(_broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)")
@@ -757,7 +764,7 @@ def _check_js_logic_ratchet():
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
         f"dag_cycles={_dag_cycles}/0, layer_violations={_layer_violations}/0, "
         f"max_fn_loc={_max_fn_loc}/150, max_file_loc={_max_file_loc}/700, "
-        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, "
+        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, explicit_any={_explicit_any}/705, "
         f"win={_window_assigns}/15, var={_var_decls}/0, "
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
         f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, static_style={_static_style}/0, "

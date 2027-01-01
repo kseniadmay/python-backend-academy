@@ -13,8 +13,8 @@ def backup_sqlite(src_path: Path, dst_path: Path) -> None:
     tmp_path = dst_path.with_suffix(dst_path.suffix + '.tmp')
     if tmp_path.exists():
         tmp_path.unlink()
-    src_conn = sqlite3.connect(str(src_path))
-    dst_conn = sqlite3.connect(str(tmp_path))
+    src_conn = sqlite3.connect(str(src_path), timeout=30.0)
+    dst_conn = sqlite3.connect(str(tmp_path), timeout=30.0)
     try:
         with dst_conn:
             src_conn.backup(dst_conn)

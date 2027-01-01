@@ -307,6 +307,7 @@ async function run() {
         const pageErrors = [];
         const consoleErrors = [];
         const failedRequests = [];
+        let isClosing = false;
 
         page.on('pageerror', (e) => pageErrors.push(String((e?.message) || e)));
         page.on('console', (msg) => {
@@ -321,8 +322,10 @@ async function run() {
           }
         });
         page.on('requestfailed', (req) => {
+          const errText = req.failure()?.errorText || 'failed';
+          if (isClosing && errText === 'net::ERR_ABORTED') return;
           if (req.url().startsWith(origin)) {
-            failedRequests.push(`${req.url()} :: ${req.failure()?.errorText || 'failed'}`);
+            failedRequests.push(`${req.url()} :: ${errText}`);
           }
         });
 
@@ -335,6 +338,7 @@ async function run() {
           { timeout: 15000 }
         );
         await page.waitForTimeout(300);
+        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
 
         const vitals = await page.evaluate(() => window.__PBA_VITALS__ || { cls: 0, lcp: 0, shifts: [] });
         const cls = Number((vitals.cls || 0).toFixed(4));
@@ -409,6 +413,7 @@ async function run() {
           console.log(`  ✓ [${vp.name}] ${rt.name.padEnd(15)} CLS=${cls} | LCP=${lcp}ms | controls=${a11y.checked}`);
         }
 
+        isClosing = true;
         await page.close();
       }
       await ctx.close();
