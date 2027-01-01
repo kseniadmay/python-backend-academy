@@ -94,6 +94,8 @@ jobs:
             sleep 1
           done
           echo "Docker container failed /readyz smoke check" >&2
+          curl --silent --max-time 3 http://127.0.0.1:18080/readyz || true
+          echo ""
           docker logs pba-ci-smoke || true
           exit 1
 

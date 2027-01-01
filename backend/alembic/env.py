@@ -1,8 +1,9 @@
 import asyncio
 from logging.config import fileConfig
+from typing import Any
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import event, pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
@@ -39,11 +40,6 @@ def run_migrations_offline() -> None:
 
 
 def _do_run_migrations(connection: Connection) -> None:
-    if connection.dialect.name == 'sqlite':
-        connection.exec_driver_sql('PRAGMA foreign_keys = ON;')
-        connection.exec_driver_sql('PRAGMA busy_timeout = 15000;')
-        if ':memory:' not in _get_url():
-            connection.exec_driver_sql('PRAGMA journal_mode = WAL;')
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -62,8 +58,23 @@ async def _run_async_migrations() -> None:
         prefix='sqlalchemy.',
         poolclass=pool.NullPool,
     )
+    if url.startswith('sqlite'):
+        is_memory = ':memory:' in url
+
+        @event.listens_for(connectable.sync_engine, 'connect')
+        def _on_sqlite_connect(dbapi_connection: Any, _connection_record: Any) -> None:
+            cursor = dbapi_connection.cursor()
+            try:
+                cursor.execute('PRAGMA foreign_keys = ON;')
+                cursor.execute('PRAGMA busy_timeout = 15000;')
+                if not is_memory:
+                    cursor.execute('PRAGMA journal_mode = WAL;')
+            finally:
+                cursor.close()
+
     async with connectable.connect() as connection:
         await connection.run_sync(_do_run_migrations)
+        await connection.commit()
     await connectable.dispose()
 
 

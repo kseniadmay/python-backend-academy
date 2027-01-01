@@ -8,11 +8,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
+from alembic import command
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
 from backend.app.core.config import settings
+from backend.app.db.migrations import build_alembic_config
 from backend.app.db.session import DatabaseManager
 from backend.app.main import create_app
 from backend.app.repositories.sync_repo import SyncRepository
@@ -358,3 +360,20 @@ async def test_db_check_health_handles_missing_alembic_and_sqlalchemy_error() ->
         assert res_err['error'] == 'db_error: OperationalError'
     finally:
         await manager.dispose()
+
+
+def test_cli_alembic_upgrade_head_commits_version_for_readyz(tmp_path: Path) -> None:
+    """CLI alembic upgrade head должен коммитить alembic_version, чтобы /readyz отдавал 200 (как в docker-entrypoint.sh)."""
+    db_file = tmp_path / 'cli_entrypoint.sqlite3'
+    db_url = f'sqlite+aiosqlite:///{db_file.as_posix()}'
+
+    command.upgrade(build_alembic_config(db_url), 'head')
+
+    app = create_app(database_url=db_url, run_migrations_on_startup=False)
+    with TestClient(app) as tc:
+        res = tc.get('/readyz')
+        assert res.status_code == 200, res.text
+        payload = res.json()
+        assert payload['ok'] is True
+        assert payload['checks']['database']['ok'] is True
+        assert payload['checks']['database']['revision'] == '0001_initial_schema'
