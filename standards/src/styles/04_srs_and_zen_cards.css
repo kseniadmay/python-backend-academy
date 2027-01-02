@@ -292,25 +292,6 @@ html[data-theme="light"] .fc-card--Answer {
     border: 1px solid rgba(var(--rgb-amber-500), 0.40);
     color: var(--pal-amber-400);
   }
-  .fc-code-multiline {
-    font-family: var(--font-m, 'JetBrains Mono', monospace);
-    font-size: 0.90rem;
-    line-height: 1.6;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .fc-code-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .fc-code-arrow { color: var(--pal-slate-500); }
-  .fc-code-true { color: var(--pal-emerald-500); font-weight: 700; }
-  .fc-code-false { color: var(--pal-x-f43f5e); font-weight: 700; }
-  .fc-code-note { color: var(--pal-slate-500); font-size: 0.82rem; }
 
   .fc-code-capsule::before { display: none; }
 
@@ -350,11 +331,9 @@ html[data-theme="light"] .fc-card--Answer {
     box-shadow: none;
   }
 
-
   .fc-card-back .fc-top-row .srs-card-status-badge {
     display: none;
   }
-
 
   .srs-rating-grid,
   .card-rating-grid {
@@ -397,10 +376,6 @@ html[data-theme="light"] .fc-card--Answer {
   border: 1px solid rgba(var(--rgb-amber-500), 0.40);
   color: var(--pal-amber-400);
 }
-.fc-code-arrow { color: var(--pal-slate-500); }
-.fc-code-true { color: var(--pal-emerald-500); font-weight: 700; }
-.fc-code-false { color: var(--pal-x-f43f5e); font-weight: 700; }
-.fc-code-note { color: var(--pal-slate-500); font-size: 0.82rem; }
 
 /* Интервальное повторение (#/cards): счётчик карт скрыт по запросу пользователя */
 .cards-hub-container .fc-card-counter-badge {
@@ -574,8 +549,6 @@ html[data-theme="light"] .code-box-v3 code {
 
   }
 
-
-
   html:not([data-theme="dark"]) .fc-progress-header .dot-jewel, [data-theme="light"] .fc-progress-header .dot-jewel {
 
     background: rgba(var(--rgb-ink), 0.06);
@@ -650,6 +623,12 @@ html[data-theme="light"] .code-box-v3 code {
 
   }
 
+  .sidebar .link-quiet.u-hidden,
+  .sidebar-foot .link-quiet.u-hidden,
+  #reset-btn-d.u-hidden {
+    display: none;
+  }
+
   .sidebar .link-quiet:hover,
 
   .sidebar-footer .link-quiet:hover,
@@ -674,8 +653,6 @@ html[data-theme="light"] .code-box-v3 code {
     background: rgba(var(--rgb-ink), 0.05);
 
   }
-
-
 
   /* ==========================================================================
 
@@ -719,8 +696,6 @@ html[data-theme="light"] .code-box-v3 code {
 
   }
 
-
-
   .fc-progress-header .dot-jewel:hover {
 
     transform: scale(1.4);
@@ -732,8 +707,6 @@ html[data-theme="light"] .code-box-v3 code {
   /* Бусины прогресса ожерелья канонически управляются SSOT-системой (Квантовый маяк + Каскадное сияние) */
 
   /* 3. True Flip (180°) физический контейнер карточки и канонический переворот грани */
-
-
 
   .cards-hub-content {position:relative;z-index: var(--z-base);}
 
@@ -870,8 +843,6 @@ html[data-theme="light"] .code-box-v3 code {
 
 .btn-ghost {background:transparent;border-color:var(--line);color:var(--ink);}
 
-.cocoon-pill--interactive {cursor:pointer;transition:transform .14s,border-color .14s;}
-
 .sprint-close-btn {
 
     width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
@@ -881,36 +852,6 @@ html[data-theme="light"] .code-box-v3 code {
     text-decoration:none;font-weight:800;font-size:.88rem;flex:none;transition: transform .15s, opacity .15s, background-color .15s, border-color .15s, color .15s, box-shadow .15s;cursor:pointer;
 
   }
-
-.topbar-help-btn {
-
-  display: inline-flex;
-
-  align-items: center;
-
-  gap: 6px;
-
-  padding: 6px 14px;
-
-  border-radius: 999px;
-
-  background: var(--surface);
-
-  border: 1px solid var(--line);
-
-  color: var(--ink-soft);
-
-  font-size: .8rem;
-
-  font-weight: 600;
-
-  text-decoration: none;
-
-  cursor: pointer;
-
-  transition: transform .2s ease, opacity .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
-
-}
 
 .srs-flow-tab-btn {
 
@@ -982,10 +923,6 @@ a.btn,
       gap: 4px;
 
     }
-}
-
-@media (max-width: 640px) {
-  .topbar-help-btn { padding: 4px 8px; font-size: .75rem; }
 }
 
 @media (max-width: 640px) {
@@ -1088,12 +1025,8 @@ a:focus:not(:focus-visible),
   }
   /* Единые безрамочные бейджи Вопрос / Ответ (v183) */
 
-
-
   html:not([data-theme="dark"]) .srs-card-vopros-chip,
 /* Единые безрамочные бейджи Вопрос / Ответ (v183) */
-
-
 
   html[data-theme="light"] .srs-card-vopros-chip { color: var(--pal-x-0284c7); }
 html:not([data-theme="dark"]) .srs-card-vopros-chip,
@@ -1679,10 +1612,6 @@ pre.quiz-question-code code,
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
   }
-  .fc-rate-btn--again .srs-btn-sub {
-    color: var(--pal-x-fda4af);
-    opacity: 0.95;
-  }
 
   .fc-rate-btn--hard,
 .card-rating-btn--hard {
@@ -1717,10 +1646,6 @@ pre.quiz-question-code code,
     color: var(--pal-white);
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
-  }
-  .fc-rate-btn--hard .srs-btn-sub {
-    color: var(--pal-x-fde68a);
-    opacity: 0.95;
   }
 
   .fc-rate-btn--good,
@@ -1768,10 +1693,6 @@ pre.quiz-question-code code,
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
   }
-  .fc-rate-btn--good .srs-btn-sub {
-    color: var(--pal-emerald-200);
-    opacity: 0.95;
-  }
 
   .fc-rate-btn--easy,
 .card-rating-btn--easy {
@@ -1807,22 +1728,14 @@ pre.quiz-question-code code,
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
   }
-  .fc-rate-btn--easy .srs-btn-sub {
-    color: var(--pal-x-bae6fd);
-    opacity: 0.95;
-  }
 
     @media (max-width: 640px) {
-
-
 
     .fc-card {
 
       margin: 0 auto;
 
       padding: 0;
-
-
 
       border-radius: 20px;
 
@@ -1837,18 +1750,6 @@ pre.quiz-question-code code,
       line-height: 1.45;
 
     }
-
-    .fc-a {
-
-      padding: 10px 14px;
-
-      margin-top: 8px;
-
-      font-size: 0.98rem;
-
-    }
-
-
 
     .srs-rating-grid,
 
@@ -1876,26 +1777,7 @@ pre.quiz-question-code code,
 
     }
 
-    .srs-btn-sub {
-
-      font-size: 0.72rem;
-
-    }
-
-  }
-
-  /* Адаптация экрана интервальных повторений (Flashcards SRS) под светлую тему («Утренний Шёлк» / Morning Silk) */
-
-  html:not([data-theme="dark"]) .srs-header-bar,
-  html[data-theme="light"] .srs-header-bar {
-
-    background: rgba(var(--rgb-white), 0.92);
-
-    border: 1px solid rgba(var(--rgb-ink), 0.08);
-
-    box-shadow: 0 4px 20px rgba(var(--rgb-ink), 0.04);
-
-  }
+  }/* Адаптация экрана интервальных повторений (Flashcards SRS) под светлую тему («Утренний Шёлк» / Morning Silk) */
 
   html:not([data-theme="dark"]) .fc-card,
   html[data-theme="light"] .fc-card {
@@ -1957,24 +1839,6 @@ pre.quiz-question-code code,
 
   }
 
-  html:not([data-theme="dark"]) .fc-card .fc-a,
-  html[data-theme="light"] .fc-card .fc-a {
-
-    color: var(--pal-slate-900);
-
-    background: rgba(var(--rgb-slate-100), 0.75);
-
-    border: 1px solid rgba(var(--rgb-ink), 0.06);
-
-  }
-
-  html:not([data-theme="dark"]) .fc-flip-hint,
-  html[data-theme="light"] .fc-flip-hint {
-
-    color: var(--pal-slate-500);
-
-  }
-
   html:not([data-theme="dark"]) .fc-flip-back-btn,
   html[data-theme="light"] .fc-flip-back-btn {
 
@@ -1995,8 +1859,6 @@ pre.quiz-question-code code,
     color: var(--pal-slate-500);
 
   }
-
-
 
   html:not([data-theme="dark"]) .btn-cta-dominant kbd,
   html[data-theme="light"] .btn-cta-dominant kbd {
@@ -2117,7 +1979,6 @@ html:not([data-theme="dark"]) #srs-active-card #srs-card-prompt code,
     color: var(--pal-x-92400e);
   }
 
-
   html:not([data-theme="dark"]) .fc-card-back .fc-divider,
   html[data-theme="light"] .fc-card-back .fc-divider {
     background: linear-gradient(90deg, transparent, rgba(var(--rgb-violet-600), 0.30), transparent);
@@ -2131,26 +1992,6 @@ html:not([data-theme="dark"]) #srs-active-card #srs-card-prompt code,
     background: linear-gradient(135deg, rgba(var(--rgb-amber-500), 0.10), rgba(var(--rgb-violet-600), 0.06));
     border-color: rgba(var(--rgb-amber-600), 0.35);
     box-shadow: 0 4px 14px rgba(var(--rgb-ink), 0.05);
-  }
-  html:not([data-theme="dark"]) .srs-card-status-badge.srs-status-mastered,
-html[data-theme="light"] .srs-card-status-badge.srs-status-mastered {
-    background: rgba(var(--rgb-violet-600), 0.12);
-    border-color: rgba(var(--rgb-violet-600), 0.34);
-    color: var(--pal-violet-800);
-  }
-  html:not([data-theme="dark"]) .srs-card-status-badge.srs-status-due,
-  html[data-theme="light"] .srs-card-status-badge.srs-status-due {
-    background: rgba(var(--rgb-rose-500), 0.10);
-    border-color: rgba(var(--rgb-rose-600), 0.32);
-    color: var(--pal-x-be123c);
-  }
-  html:not([data-theme="dark"]) .srs-card-status-badge.srs-status-scheduled,
-  html[data-theme="light"] .srs-card-status-badge.srs-status-scheduled,
-  html:not([data-theme="dark"]) .srs-card-status-badge.srs-status-review,
-  html[data-theme="light"] .srs-card-status-badge.srs-status-review {
-    background: rgba(var(--rgb-amber-500), 0.12);
-    border-color: rgba(var(--rgb-amber-600), 0.35);
-    color: var(--pal-amber-700);
   }
 
   html:not([data-theme="dark"]) .fc-card-counter-badge,
@@ -2201,7 +2042,6 @@ html[data-theme="light"] .srs-card-status-badge.srs-status-mastered {
 
   }
 
-
   html:not([data-theme="dark"]) .fc-rate-btn--again:hover,
   html[data-theme="light"] .fc-rate-btn--again:hover,
   html:not([data-theme="dark"]) .card-rating-btn--again:hover,
@@ -2210,14 +2050,6 @@ html[data-theme="light"] .srs-card-status-badge.srs-status-mastered {
     border-color: rgba(var(--rgb-rose-600), 0.90);
     box-shadow: inset 0 1px 1px var(--pal-white), 0 6px 22px -2px rgba(var(--rgb-rose-500), 0.32);
   }
-
-  html:not([data-theme="dark"]) .fc-rate-btn--again .srs-btn-sub,
-  html[data-theme="light"] .fc-rate-btn--again .srs-btn-sub,
-  html:not([data-theme="dark"]) .card-rating-btn--again .srs-btn-sub,
-  html[data-theme="light"] .card-rating-btn--again .srs-btn-sub {
-    color: var(--pal-x-be123c);
-  }
-
 
   html:not([data-theme="dark"]) .fc-rate-btn--hard:hover,
   html[data-theme="light"] .fc-rate-btn--hard:hover,
@@ -2228,14 +2060,6 @@ html[data-theme="light"] .srs-card-status-badge.srs-status-mastered {
     box-shadow: inset 0 1px 1px var(--pal-white), 0 6px 22px -2px rgba(var(--rgb-amber-600), 0.34);
   }
 
-  html:not([data-theme="dark"]) .fc-rate-btn--hard .srs-btn-sub,
-  html[data-theme="light"] .fc-rate-btn--hard .srs-btn-sub,
-  html:not([data-theme="dark"]) .card-rating-btn--hard .srs-btn-sub,
-  html[data-theme="light"] .card-rating-btn--hard .srs-btn-sub {
-    color: var(--pal-amber-700);
-  }
-
-
   html:not([data-theme="dark"]) .fc-rate-btn--good:hover,
   html[data-theme="light"] .fc-rate-btn--good:hover,
   html:not([data-theme="dark"]) .card-rating-btn--good:hover,
@@ -2243,63 +2067,7 @@ html[data-theme="light"] .srs-card-status-badge.srs-status-mastered {
     background: linear-gradient(180deg, rgba(var(--rgb-c-d1fae5), 1) 0%, rgba(var(--rgb-emerald-200), 0.88) 100%);
     border-color: rgba(var(--rgb-emerald-500), 0.95);
     box-shadow: inset 0 1px 1px var(--pal-white), 0 6px 22px -2px rgba(var(--rgb-emerald-500), 0.34);
-  }
-
-  html:not([data-theme="dark"]) .fc-rate-btn--good .srs-btn-sub,
-  html[data-theme="light"] .fc-rate-btn--good .srs-btn-sub,
-  html:not([data-theme="dark"]) .card-rating-btn--good .srs-btn-sub,
-  html[data-theme="light"] .card-rating-btn--good .srs-btn-sub {
-    color: var(--pal-x-047857);
-  }
-
-
-
-
-
-
-    /* 5. Полировка левого Сайдбара (.sidebar) */
-
-  .navlink__pct,
-
-  .navlink__badge-due {
-
-    margin-left: auto;
-
-    font-family: var(--font-m, monospace);
-
-    font-size: 0.72rem;
-
-    padding: 2px 8px;
-
-    border-radius: 999px;
-
-    background: rgba(var(--rgb-white), 0.06);
-
-    border: 1px solid rgba(var(--rgb-white), 0.12);
-
-    color: var(--ink-muted);
-
-    font-weight: 700;
-
-    line-height: 1.35;
-
-    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-
-  }
-
-  .navlink.active .navlink__pct,
-
-  .navlink.active .navlink__badge-due {
-
-    background: rgba(var(--rgb-emerald-500), 0.16);
-
-    border-color: rgba(var(--rgb-emerald-400), 0.45);
-
-    color: var(--pal-emerald-300);
-
-    box-shadow: 0 0 10px rgba(var(--rgb-emerald-500), 0.22);
-
-  }
+  }/* 5. Полировка левого Сайдбара (.sidebar) */
 
   .sidebar-settings-btn {
 
@@ -2444,8 +2212,6 @@ body:has(.srs-note-card),
 
   /* Фоновый рассеянный Ambient Glow */
 
-
-
   .cards-hub-container::before {
 
     content: '';
@@ -2478,69 +2244,11 @@ body:has(.srs-note-card),
 
     z-index: var(--z-base);
 
-  }
-
-  /* Пространственный ритм: просторный благородный воздух между табами, шкалой, бусинами и карточкой */
-
-
-
-  /* Выпадающее меню настроек ВСЕГДА поверх карточек */
-
-  /* Парящая линия прогресса: без подложки, сочное свечение */
-
-
-
-
-
-
-
-  /* Бусины: просторные отступы от шкалы и от карточки */
-
-
-
-  /* Статус-бейдж конспекта (единый калибр 28px / 8px) */
-
-  .note-srs-status-chip {
-
-    height: 28px;
-
-    min-height: 28px;
-
-    line-height: 26px;
-
-    border-radius: 8px;
-
-    padding: 0 10px;
-
-    font-size: 0.76rem;
-
-    font-weight: 600;
-
-    background: rgba(var(--rgb-white), 0.04);
-
-    border: 1px solid rgba(var(--rgb-white), 0.08);
-
-    color: var(--ink-soft, var(--pal-slate-300));
-
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-    box-sizing: border-box;
-
-  }
-
-  .note-srs-status-chip.is-due {
-
-    background: rgba(var(--rgb-rose-500), 0.10);
-
-    border-color: rgba(var(--rgb-rose-500), 0.25);
-
-    color: var(--pal-x-fda4af);
-
-  }
+  }/* Пространственный ритм: просторный благородный воздух между табами, шкалой, бусинами и карточкой */
+/* Выпадающее меню настроек ВСЕГДА поверх карточек */
+/* Парящая линия прогресса: без подложки, сочное свечение */
+/* Бусины: просторные отступы от шкалы и от карточки */
+/* Статус-бейдж конспекта (единый калибр 28px / 8px) */
 
   /* Сегментированный трекер повторений Эббингауза (30px / 999px) */
 
@@ -2560,11 +2268,7 @@ body:has(.srs-note-card),
 
   }
 
-
-
   /* Внутренний контейнер конспекта: бесшовный внутри внешней плашки */
-
-
 
   .srs-note-card:hover,
 
@@ -2582,8 +2286,6 @@ body:has(.srs-note-card),
 
   /* Премиальная стеклянная капсула сниппетов кода в конспектах SRS */
 
-
-
   .srs-note-card .snippet-wrap:hover {
 
     border-color: rgba(var(--rgb-emerald-400), 0.30);
@@ -2592,37 +2294,7 @@ body:has(.srs-note-card),
 
   }
 
-  .srs-note-card .snippet-head {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: 7px 12px;
-
-    background: rgba(var(--rgb-white), 0.03);
-
-    border-bottom: 1px solid rgba(var(--rgb-white), 0.06);
-
-    font-size: 0.74rem;
-
-    font-weight: 700;
-
-    letter-spacing: 0.05em;
-
-    text-transform: uppercase;
-
-    color: rgba(var(--rgb-slate-400), 0.9);
-
-  }
-
-
-
   /* Ювелирные моноширинные бейджи инлайн-кода и сложности O(1)/O(n) */
-
-
 
   .srs-note-card .math-formula {
 
@@ -2826,14 +2498,6 @@ body:has(.srs-note-card),
 
   @media (max-width: 640px) {
 
-    .note-srs-status-chip {
-
-      width: auto;
-
-      justify-content: center;
-
-    }
-
     .srs-deck-beads-bar > div {
 
       flex-wrap: wrap;
@@ -2844,37 +2508,7 @@ body:has(.srs-note-card),
 
     }
 
-  }
-
-  /* Единая архитектура всех капсул карточки (единый радиус 999px, высота 26px, ровная базовая линия) */
-
-  .srs-card-topic-chip {
-
-    font-size: 0.76rem;
-
-    font-weight: 600;
-
-    color: var(--ink-soft, var(--pal-slate-300));
-
-    white-space: nowrap;
-
-    overflow: hidden;
-
-    text-overflow: ellipsis;
-
-    max-width: 340px;
-
-    padding: 2px 8px;
-
-    border-radius: 999px;
-
-    background: rgba(var(--rgb-white), 0.05);
-
-    border: 1px solid rgba(var(--rgb-white), 0.08);
-
-    display: inline-block;
-
-  }
+  }/* Единая архитектура всех капсул карточки (единый радиус 999px, высота 26px, ровная базовая линия) */
 
 .srs-card-topic-chip,
 .fc-card-counter-badge {
@@ -2909,25 +2543,13 @@ body:has(.srs-note-card),
 
   }
 
-
-
-
-
   /* Десктопная сплит-капсула действий карточки SRS (стиль 2B) */
-
-
-
 
   .fc-actions-dock .srs-card-theory-anchor svg,
   .fc-actions-dock .fc-top-rescue-btn svg {
     stroke: currentColor;
     transition: stroke 0.18s ease;
   }
-
-
-
-
-
 
   html:not([data-theme="dark"]) .fc-actions-dock .fc-top-rescue-btn.is-active,
   html[data-theme="light"] .fc-actions-dock .fc-top-rescue-btn.is-active {
@@ -2993,63 +2615,6 @@ body:has(.srs-note-card),
 
   }
 
-  .srs-card-topic-chip {
-
-    background: rgba(var(--rgb-white), 0.05);
-
-    border: 1px solid rgba(var(--rgb-white), 0.10);
-
-    color: var(--ink-soft, var(--pal-slate-300));
-
-  }
-@media (max-width: 640px) {
-  .srs-card-topic-chip {
-
-      max-width: 175px;
-
-      font-size: 0.72rem;
-
-      padding: 2px 7px;
-
-    }
-}
-
-
-
-  .srs-card-status-badge.srs-status-new {
-
-    background: rgba(var(--rgb-emerald-500), 0.10);
-
-    border: 1px solid rgba(var(--rgb-emerald-500), 0.25);
-
-    color: var(--pal-emerald-300);
-
-  }
-
-  .srs-card-status-badge.srs-status-due {
-
-    background: rgba(var(--rgb-rose-500), 0.10);
-
-    border: 1px solid rgba(var(--rgb-rose-500), 0.25);
-
-    color: var(--pal-x-fda4af);
-
-  }
-
-  .srs-card-status-badge.srs-status-review {
-
-    background: rgba(var(--rgb-amber-500), 0.10);
-
-    border: 1px solid rgba(var(--rgb-amber-500), 0.25);
-
-    color: var(--pal-x-fde68a);
-
-  }
-
-
-
-
-
   .srs-deck-bead.is-current {
 
     animation: none;
@@ -3097,8 +2662,6 @@ body:has(.srs-note-card),
       opacity: 0.96;
     }
   }
-
-
 
   @keyframes srsLiveDotPulse {
 
@@ -3189,8 +2752,6 @@ body:has(.srs-note-card),
 
   }
 
-
-
   /* Оптический ритм: естественный отступ сверху и снизу, 0 пустоты и перерастяжения */
 
   .card-front .fc-card-body,
@@ -3216,35 +2777,9 @@ body:has(.srs-note-card),
 
     padding: 10px 0 6px;
 
-  }
-
-  /* Бейдж "🌱 Новая" с сочным изумрудным свечением */
-
-  .srs-status-new {
-
-    background:rgba(var(--rgb-slate-400), 0.14);
-
-    color:var(--ink-muted);
-
-    border:1px solid rgba(var(--rgb-slate-400), 0.28);
-
-  }
-
-.srs-status-new {
-
-    background: rgba(var(--rgb-emerald-500), 0.12);
-
-    color: var(--pal-emerald-200);
-
-    border: 1px solid rgba(var(--rgb-emerald-500), 0.28);
-
-    font-weight: 600;
-
-  }
+  }/* Бейдж "🌱 Новая" с сочным изумрудным свечением */
 
   /* Минималистичная круглая стеклянная иконка подсказки */
-
-
 
   #srs-hint-btn:hover {
 
@@ -3257,8 +2792,6 @@ body:has(.srs-note-card),
   }
 
   /* Капсула кода (Code Capsule) */
-
-
 
   .fc-code-capsule::before {
 
@@ -3277,8 +2810,6 @@ body:has(.srs-note-card),
     background: linear-gradient(90deg, transparent, rgba(var(--rgb-amber-400), 0.40), transparent);
 
   }
-
-
 
   .fc-answer-explanation {
 
@@ -3386,11 +2917,6 @@ body:has(.srs-note-card),
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
   }
-  .fc-rate-btn--again .srs-btn-sub,
-  .card-rating-btn--again .srs-btn-sub {
-    color: var(--pal-x-fda4af);
-    opacity: 0.95;
-  }
 
   /* Кнопка 2: Со скрипом / Трудно (Чистый золотой янтарь 100% Solid, нулевая грязь) */
   .fc-rate-btn--hard,
@@ -3411,11 +2937,6 @@ body:has(.srs-note-card),
     color: var(--pal-white);
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
-  }
-  .fc-rate-btn--hard .srs-btn-sub,
-  .card-rating-btn--hard .srs-btn-sub {
-    color: var(--pal-x-fde68a);
-    opacity: 0.95;
   }
 
   /* Кнопка 3: Помню / Хорошо (Глубокий нефрит 100% Solid — точнейшее совпадение с сайдбар-бэйджем) */
@@ -3444,12 +2965,6 @@ body:has(.srs-note-card),
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
   }
-  .fc-rate-btn--good .srs-btn-sub,
-  .card-rating-btn--good .srs-btn-sub,
-  .action-accent .srs-btn-sub {
-    color: var(--pal-emerald-300);
-    opacity: 0.95;
-  }
 
   /* Кнопка 4: На автомате / Легко (Глубокий топазовый циан 100% Solid) */
   .fc-rate-btn--easy,
@@ -3470,11 +2985,6 @@ body:has(.srs-note-card),
     color: var(--pal-white);
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(var(--rgb-black), 0.5);
-  }
-  .fc-rate-btn--easy .srs-btn-sub,
-  .card-rating-btn--easy .srs-btn-sub {
-    color: var(--pal-c-7dd3fc);
-    opacity: 0.95;
   }
 
   /* Строгое скрытие любых скроллбаров внутри карточки конспекта SRS */
@@ -3516,8 +3026,6 @@ body:has(.srs-note-card),
 
      ========================================================================== */
 
-
-
   .srs-note-card .snippet-wrap:hover {
 
     border-color: rgba(var(--rgb-emerald-400), 0.35);
@@ -3526,39 +3034,11 @@ body:has(.srs-note-card),
 
   }
 
-  .srs-note-card .snippet-head {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: 8px 14px;
-
-    background: rgba(var(--rgb-white), 0.035);
-
-    border-bottom: 1px solid rgba(var(--rgb-white), 0.07);
-
-    user-select: none;
-
-  }
-
-
-
-
-
   /* ========================================================
      ПРЕМИАЛЬНАЯ ВЁРСТКА БЛОКОВ КОДА И ПОДСВЕТКА СИНТАКСИСА
      ======================================================== */
 
-
-
-
   /* Верхняя панель сниппета */
-
-
-
 
   /* 100% Solid Hex Кнопки оценки конспекта SRS */
   .btn-solid-again {
@@ -3608,14 +3088,6 @@ body:has(.srs-note-card),
   .code-lang-tag--bash::before { background: var(--pal-amber-500); box-shadow: 0 0 6px rgba(var(--rgb-amber-500), 0.6); }
   .code-lang-tag--http::before { background: var(--pal-x-a78bfa); box-shadow: 0 0 6px rgba(var(--rgb-violet-400), 0.6); }
   .code-lang-tag--json::before { background: var(--pal-amber-400); box-shadow: 0 0 6px rgba(var(--rgb-amber-400), 0.6); }
-
-
-
-
-
-
-
-
 
   /* Блок кода <pre> и <code> */
   .lesson-theory pre {background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:0 0 14px;}
@@ -3721,8 +3193,6 @@ body:has(.srs-note-card),
     }
 }
 
-
-
   /* Премиальный блок кода для вопросов и ответов карточек SRS и рубежных квизов (Вечерний Обсидиан) */
   .fc-code-block {max-width:100%;box-sizing:border-box;white-space:pre;}
 
@@ -3809,20 +3279,6 @@ pre.quiz-question-code,
   .tok-com {color:var(--pal-slate-500);font-style:italic;}
 
 .tok-com { color: var(--pal-c-7c8ba1); font-style: normal; font-weight: 400; letter-spacing: 0.01em; opacity: 0.92; }
-  .tok-out {
-    color: var(--pal-x-38bdf8);
-    background: rgba(var(--rgb-sky-400), 0.08);
-    border-left: 2px solid var(--pal-x-38bdf8);
-    padding: 1px 7px;
-    border-radius: 4px;
-    font-weight: 500;
-    display: inline-block;
-    margin: 2px 0;
-    line-height: 1.5;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-wrap: break-word;
-  }
   .tok-out .tok-out-prompt,
   .code-console-out .tok-out-prompt {
     color: var(--pal-c-0ea5e9);
@@ -3839,7 +3295,6 @@ pre.quiz-question-code,
     color: var(--pal-x-bae6fd);
     font-weight: 500;
   }
-
 
   .code-console-label {
     font-size: 0.65rem;
@@ -3892,12 +3347,6 @@ pre.quiz-question-code,
   html[data-theme="light"] .tok-str { color: var(--pal-x-047857); font-weight: 400; }
   html:not([data-theme="dark"]) .tok-com,
   html[data-theme="light"] .tok-com { color: var(--pal-slate-500); font-style: normal; font-weight: 400; }
-  html:not([data-theme="dark"]) .tok-out,
-  html[data-theme="light"] .tok-out {
-    color: var(--pal-x-0284c7);
-    background: rgba(var(--rgb-sky-500), 0.09);
-    border-left: 2px solid var(--pal-x-0284c7);
-  }
   html:not([data-theme="dark"]) .tok-out .tok-out-prompt,
   html[data-theme="light"] .tok-out .tok-out-prompt,
   html:not([data-theme="dark"]) .code-console-out .tok-out-prompt,
@@ -4356,7 +3805,6 @@ html[data-theme="light"] .srs-note-card h4 {
     color: var(--pal-x-1e293b);
   }
 
-
   /* Таблицы в конспектах и адаптивная обёртка скролла (без обрезки колонок на 390px) */
   .table-scroll-wrap {
     width: 100%;
@@ -4638,16 +4086,6 @@ html[data-theme="light"] .mock-monolith-shell--canvas .cards-hub-container.cards
 .fc-card:hover{border-color:var(--moss);box-shadow:0 12px 28px rgba(var(--rgb-emerald-500), 0.14);transform:translateY(-2px);}
 
 .fc-card:active{transform:scale(0.99) translateY(0);}
-
-.fc-a code {
-
-    font-family:var(--font-m);font-size:.86em;padding:2px 6px;border-radius:6px;
-
-    background:var(--surface-2);color:var(--moss-deep);border:1px solid var(--line);
-
-  }
-
-.fc-a code {word-break:break-word;}
 
 .fc-a .math-formula,
   .fc-card-back .math-formula,
