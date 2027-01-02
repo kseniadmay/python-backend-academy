@@ -20,9 +20,10 @@ import {
 import { saveCardsHubPosState } from './srs_filters.js';
 import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from './tracks.js';
 
-/** @param {Record<string, any> | null | undefined} curItem @param {Record<string, any> | null | undefined} curNote @param {boolean} isFullMode @param {string | null | undefined} forcedId */
+/** @param {Partial<import('../types.d.ts').NoteSrsInfoObj> | null | undefined} curItem @param {import('../types.d.ts').NoteObj | null | undefined} curNote @param {boolean} isFullMode @param {string | null | undefined} forcedId */
 export function resolveSrsNoteSessionContext(curItem, curNote, isFullMode, forcedId) {
-  const noteObj = curNote || curItem?.noteObj || {};
+  const noteObj = curNote ||
+    /** @type {import('../types.d.ts').NoteObj | undefined} */ (curItem?.noteObj) || { title: '' };
   const steps =
     noteObj.steps && noteObj.steps.length > 0
       ? noteObj.steps
@@ -195,7 +196,7 @@ export function syncNoteSrsFromCardRating(cardKey, grade) {
 
 /**
  * Единая эскалация penaltyLevel для конспекта при сбое карточки или задачи.
- * @param {any} entry
+ * @param {import('../types.d.ts').NoteSrsEntry} entry
  * @param {boolean} hardReset
  */
 function applyNotePenaltyEscalation(entry, hardReset) {
@@ -214,17 +215,14 @@ function applyNotePenaltyEscalation(entry, hardReset) {
   }
 }
 
-/** @param {number | string} taskId @param {Record<string, any>} [opts] */
+/** @param {number | string} taskId @param {import('../types.d.ts').TaskSrsOutcomeMeta & { noteId?: string }} [opts] */
 export function syncNoteSrsFromTaskFailure(taskId, opts) {
   if (taskId === null || typeof taskId === 'undefined') return;
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
   const skId = String(o.skillId || tObj?.skillId || '').trim();
-  const sk =
-    skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
-      ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
-      : null;
+  const sk = skId && PY_SKILLS_BY_ID[skId] ? PY_SKILLS_BY_ID[skId] : null;
   let noteId = '';
   if (tObj?.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;
@@ -285,17 +283,14 @@ export function syncNoteSrsFromTaskFailure(taskId, opts) {
   runtimeCache.noteSrsStatsMemo = null;
 }
 
-/** @param {number | string} taskId @param {Record<string, any>} [opts] */
+/** @param {number | string} taskId @param {import('../types.d.ts').TaskSrsOutcomeMeta & { noteId?: string }} [opts] */
 export function healNoteSrsFromTaskSuccess(taskId, opts) {
   if (taskId === null || typeof taskId === 'undefined') return;
   const o = opts || {};
   const tidStr = String(taskId);
   const tObj = _resolveTaskObjectById(taskId);
   const skId = String(o.skillId || tObj?.skillId || '').trim();
-  const sk =
-    skId && /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
-      ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[skId]
-      : null;
+  const sk = skId && PY_SKILLS_BY_ID[skId] ? PY_SKILLS_BY_ID[skId] : null;
   let noteId = '';
   if (tObj?.noteId && ALL_NOTES_COMBINED[tObj.noteId]) {
     noteId = tObj.noteId;

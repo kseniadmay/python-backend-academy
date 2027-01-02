@@ -101,7 +101,7 @@ export function getSrsTomorrowForecast() {
 
   // Конспекты
   const noteStats = getNoteSpacedRepetitionStats();
-  (noteStats.scheduledNotes || []).forEach((/** @type {any} */ item) => {
+  (noteStats.scheduledNotes || []).forEach((item) => {
     {
       const due = String(item?.dueDate || '');
       if (due > today) addBucket(due, 'notes');

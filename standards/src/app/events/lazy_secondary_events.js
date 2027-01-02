@@ -44,7 +44,7 @@ import {
   handlePracticeStepSelectClick,
 } from './click_srs_and_misc.js';
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleDiagnosticAndLessonClicks(e) {
   if (e.target.closest('[data-diag-start]')) {
     startDiag();
@@ -52,7 +52,7 @@ export function handleDiagnosticAndLessonClicks(e) {
   }
   const da = e.target.closest('[data-diag-answer]');
   if (da) {
-    selectDiagAnswer(parseInt(da.getAttribute('data-diag-answer'), 10));
+    selectDiagAnswer(parseInt(da.getAttribute('data-diag-answer') || '', 10));
     return true;
   }
   if (e.target.closest('[data-diag-next]')) {
@@ -81,33 +81,38 @@ export function handleDiagnosticAndLessonClicks(e) {
   }
   const dm = e.target.closest('[data-diag-mark]');
   if (dm) {
-    toggleMastered(dm.getAttribute('data-diag-mark'), true);
+    const dmVal = dm.getAttribute('data-diag-mark');
+    if (dmVal) toggleMastered(dmVal, true);
     render();
     return true;
   }
   const ln = e.target.closest('[data-lesson-next]');
   if (ln) {
-    advanceLessonStage(ln.getAttribute('data-lesson-next'));
+    const lnVal = ln.getAttribute('data-lesson-next');
+    if (lnVal) advanceLessonStage(lnVal);
     return true;
   }
   const lc = e.target.closest('[data-lesson-check]');
   if (lc) {
-    answerLessonCheck(parseInt(lc.getAttribute('data-lesson-check'), 10));
+    answerLessonCheck(parseInt(lc.getAttribute('data-lesson-check') || '', 10));
     return true;
   }
   const lh = e.target.closest('[data-lesson-hint]');
   if (lh) {
-    lessonHint(lh.getAttribute('data-lesson-hint'));
+    const lhVal = lh.getAttribute('data-lesson-hint');
+    if (lhVal) lessonHint(lhVal);
     return true;
   }
   const lv = e.target.closest('[data-lesson-verify]');
   if (lv) {
-    verifyLessonStage(lv.getAttribute('data-lesson-verify'));
+    const lvVal = lv.getAttribute('data-lesson-verify');
+    if (lvVal) verifyLessonStage(lvVal);
     return true;
   }
   const lvc = e.target.closest('[data-lesson-verify-cmd]');
   if (lvc) {
-    verifyCommandStage(lvc.getAttribute('data-lesson-verify-cmd'));
+    const lvcVal = lvc.getAttribute('data-lesson-verify-cmd');
+    if (lvcVal) verifyCommandStage(lvcVal);
     return true;
   }
   return false;

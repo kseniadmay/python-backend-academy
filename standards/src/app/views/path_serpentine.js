@@ -405,7 +405,7 @@ export function viewPathSerpentine(rawOptions) {
   const curEchId = curEchelon === 'all' ? 'all' : resolveEchelonId(curEchelon);
   const { units: allUnits, chapters: chapterBreakpoints } = getEchelonUnitsAndChapters(curEchId, ALL_UNITS_COMBINED);
   const curEchMeta = curEchId === 'all' ? null : getEchelonMeta(curEchId);
-  const echelonLabel = curEchId === 'all' ? '🌐 Все 4 эшелона' : `${curEchMeta.icon} Эшелон ${curEchMeta.tier}`;
+  const echelonLabel = curEchMeta ? `${curEchMeta.icon} Эшелон ${curEchMeta.tier}` : '🌐 Все 4 эшелона';
 
   if (!allUnits || allUnits.length === 0)
     return trustedCodeHtml(renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel));

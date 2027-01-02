@@ -10,7 +10,7 @@ import { collectDueCardsQueue, saveCardsHubPosState, syncStage1LessonsToSrs } fr
 import { ALL_DECKS_COMBINED } from '../domain/tracks.js';
 import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsRestartActionClick(e) {
   // Кнопка повторного запуска тренировки карточек
 
@@ -43,7 +43,7 @@ export function handleSrsRestartActionClick(e) {
 
         const ratings = state.cardRatings || {};
 
-        /** @type {any[]} */
+        /** @type {import('../types.d.ts').DueQueueItem[]} */
         const repeatTodayQueue = [];
 
         Object.keys(srsMap).forEach((k) => {
@@ -114,7 +114,7 @@ export function handleSrsRestartActionClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCodeCopyAndComboClick(e) {
   const copyBtn = e.target.closest('[data-copy-code]');
   if (copyBtn) {
@@ -158,7 +158,8 @@ export function handleCodeCopyAndComboClick(e) {
   if (spotStepBtn || spotNavBtn) {
     e.preventDefault();
     e.stopPropagation();
-    const wrap = (spotStepBtn || spotNavBtn).closest('.code-combo-wrap');
+    const spotTrigger = spotStepBtn || spotNavBtn;
+    const wrap = spotTrigger ? spotTrigger.closest('.code-combo-wrap') : null;
     if (wrap) {
       const pills = Array.from(wrap.querySelectorAll('.code-combo-panel--spot [data-spot-step]'));
       let targetKey = spotStepBtn ? spotStepBtn.getAttribute('data-spot-step') : null;
@@ -181,7 +182,7 @@ export function handleCodeCopyAndComboClick(e) {
           if (isAct) activeNote = p.getAttribute('data-spot-note') || '';
         });
         const isAll = targetKey === 'all';
-        wrap.querySelectorAll('.code-combo-panel--spot .code-line').forEach((/** @type {any} */ ln) => {
+        wrap.querySelectorAll('.code-combo-panel--spot .code-line').forEach((ln) => {
           if (isAll) {
             ln.classList.remove('is-dim', 'is-focus');
           } else {
@@ -221,7 +222,7 @@ export function handleCodeCopyAndComboClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsToggleFinishClick(e) {
   const srsToggleFinishBtn = e.target.closest('[data-action="toggle-srs-finish-mode"]');
   if (srsToggleFinishBtn) {

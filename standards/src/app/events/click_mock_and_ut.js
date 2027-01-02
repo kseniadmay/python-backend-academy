@@ -22,7 +22,7 @@ import {
 import { openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleMockTabAndTimerClick(e) {
   if (e.target.closest('[data-paste-pitch-template]')) {
     const tpl = getHrPitchTemplate(false);
@@ -39,7 +39,7 @@ export function handleMockTabAndTimerClick(e) {
   if (mTab) {
     syncActiveEditorDrafts();
 
-    mockInterviewState.tab = mTab.getAttribute('data-mock-tab');
+    mockInterviewState.tab = mTab.getAttribute('data-mock-tab') || '';
 
     render();
 
@@ -104,11 +104,11 @@ export function handleMockTabAndTimerClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleMockDrawerAndResetClick(e) {
   const mReset = e.target.closest('[data-mock-reset]');
   if (mReset) {
-    const tid = parseInt(mReset.getAttribute('data-mock-reset'), 10);
+    const tid = parseInt(mReset.getAttribute('data-mock-reset') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -153,7 +153,7 @@ export function handleMockDrawerAndResetClick(e) {
 
   const mRun = e.target.closest('[data-mock-run]');
   if (mRun) {
-    const tid = parseInt(mRun.getAttribute('data-mock-run'), 10);
+    const tid = parseInt(mRun.getAttribute('data-mock-run') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -208,7 +208,7 @@ export function handleMockDrawerAndResetClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleStarScenarioSelectClick(e) {
   const stScen = e.target.closest('[data-star-scenario]');
   if (stScen) {
@@ -232,7 +232,7 @@ export function handleStarScenarioSelectClick(e) {
       state.starDrafts[prevId] = prevStar;
     }
 
-    const nextId = stScen.getAttribute('data-star-scenario');
+    const nextId = stScen.getAttribute('data-star-scenario') || '';
 
     mockInterviewState.starScenarioId = nextId;
 
@@ -274,7 +274,7 @@ export function handleStarScenarioSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleStarFillDemoClick(e) {
   if (e.target.closest('[data-star-fill-demo]')) {
     const curScen = STAR_SCENARIOS.find((x) => x.id === mockInterviewState.starScenarioId) || STAR_SCENARIOS[0];
@@ -379,7 +379,7 @@ export function handleStarFillDemoClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleUnitTestStartAndExplainClick(e) {
   // Unit Test start modal actions («Готовы начать тест?»)
 
@@ -437,7 +437,7 @@ export function handleUnitTestStartAndExplainClick(e) {
 
   const utAns = e.target.closest('[data-ut-ans]');
   if (utAns && sessionViewState.unitTest && !sessionViewState.unitTest.revealed) {
-    sessionViewState.unitTest.pending = parseInt(utAns.getAttribute('data-ut-ans'), 10);
+    sessionViewState.unitTest.pending = parseInt(utAns.getAttribute('data-ut-ans') || '', 10);
 
     render();
 
@@ -462,7 +462,7 @@ export function handleUnitTestStartAndExplainClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleUnitTestNavButtonsClick(e) {
   const curUt = sessionViewState.unitTest;
   if (e.target.closest('[data-ut-prev]') && curUt && curUt.idx > 0) {
@@ -477,7 +477,7 @@ export function handleUnitTestNavButtonsClick(e) {
   if (e.target.closest('[data-ut-next]') && curUt) {
     const tr = getTrackForUnit(curUt.unitId, curUt.trackKey);
     const isCourse = curUt.unitId === 'course';
-    /** @type {any[]} */
+    /** @type {import('../types.d.ts').UnitTestQuestionObj[]} */
     let baseQuestions = [];
     if (isCourse) {
       Object.values(tr.data.unitTests).forEach((ut) => {
@@ -507,7 +507,7 @@ export function handleUnitTestNavButtonsClick(e) {
       if (qLen > 0 && score / qLen >= 0.75) {
         awardXp(50);
         if (isCourse) {
-          tr.data.units.forEach((/** @type {any} */ u) => {
+          tr.data.units.forEach((u) => {
             if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
           });
         } else if (!state.passedUnitTests.includes(curUt.unitId)) {
@@ -523,10 +523,10 @@ export function handleUnitTestNavButtonsClick(e) {
 
   const utDelta = e.target.closest('[data-ut-delta-retry]');
   if (utDelta && curUt) {
-    const uid = utDelta.getAttribute('data-ut-delta-retry');
+    const uid = utDelta.getAttribute('data-ut-delta-retry') || '';
     const tr = getTrackForUnit(uid, curUt.trackKey);
     const isCourse = uid === 'course';
-    /** @type {any[]} */
+    /** @type {import('../types.d.ts').UnitTestQuestionObj[]} */
     let baseQuestions = [];
     if (isCourse) {
       Object.values(tr.data.unitTests).forEach((ut) => {
@@ -564,7 +564,7 @@ export function handleUnitTestNavButtonsClick(e) {
 
   const utRest = e.target.closest('[data-ut-restart]');
   if (utRest) {
-    const uid = utRest.getAttribute('data-ut-restart');
+    const uid = utRest.getAttribute('data-ut-restart') || '';
     const tKey = curUt?.trackKey || 'python';
     sessionViewState.unitTest = {
       stateKey: tKey + ':' + uid,

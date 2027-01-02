@@ -15,11 +15,11 @@ import { decorateCodeBlocksWithRunBtn, getStepChunks } from '../ui/chunking.js';
 import { triggerSparksBurst } from '../ui/effects.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsNoteSelectClick(e) {
   const srsGotoNoteBtn = e.target.closest('[data-srs-goto-note]');
   if (srsGotoNoteBtn) {
-    cardsHubState.notePos = parseInt(srsGotoNoteBtn.getAttribute('data-srs-goto-note'), 10) || 0;
+    cardsHubState.notePos = parseInt(srsGotoNoteBtn.getAttribute('data-srs-goto-note') || '', 10) || 0;
 
     cardsHubState.noteStepIdx = 0;
 
@@ -108,7 +108,7 @@ export function handleSrsNoteSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsExitForceNoteClick(e) {
   if (e.target.closest('[data-srs-exit-force-note]')) {
     cardsHubState.forcedNoteId = null;
@@ -140,7 +140,7 @@ export function handleSrsExitForceNoteClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsNoteChunkMoreClick(e) {
   // Пошаговое раскрытие квантов-шагов конспекта со звуком и анимацией
 
@@ -212,7 +212,7 @@ export function handleSrsNoteChunkMoreClick(e) {
       if (!hasMore) {
         srsChunkMoreBtn.removeAttribute('data-srs-note-chunk-more');
         if (srsCtx.nextStepIdx >= 0) {
-          srsChunkMoreBtn.setAttribute('data-srs-note-next-step', srsCtx.nextStepIdx);
+          srsChunkMoreBtn.setAttribute('data-srs-note-next-step', String(srsCtx.nextStepIdx));
           renderHtml(
             srsChunkMoreBtn,
             html`<span>${srsCtx.isFocusedNoteMode ? 'К следующему параграфу' : 'Следующий шаг'}</span>`
@@ -278,7 +278,7 @@ export function handleSrsNoteChunkMoreClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsNoteChunkPrevClick(e) {
   const srsChunkPrevBtn = e.target.closest('[data-srs-note-chunk-prev]');
   if (srsChunkPrevBtn) {
@@ -329,7 +329,7 @@ export function handleSrsNoteChunkPrevClick(e) {
 
   const srsNoteNextStepBtn = e.target.closest('[data-srs-note-next-step]');
   if (srsNoteNextStepBtn) {
-    const nextIdx = parseInt(srsNoteNextStepBtn.getAttribute('data-srs-note-next-step'), 10) || 0;
+    const nextIdx = parseInt(srsNoteNextStepBtn.getAttribute('data-srs-note-next-step') || '', 10) || 0;
 
     const forcedId =
       cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
@@ -369,7 +369,7 @@ export function handleSrsNoteChunkPrevClick(e) {
 
   const srsNoteStepBtn = e.target.closest('[data-srs-note-step]');
   if (srsNoteStepBtn) {
-    cardsHubState.noteStepIdx = Math.max(0, parseInt(srsNoteStepBtn.getAttribute('data-srs-note-step'), 10) || 0);
+    cardsHubState.noteStepIdx = Math.max(0, parseInt(srsNoteStepBtn.getAttribute('data-srs-note-step') || '', 10) || 0);
 
     cardsHubState.noteChunkIdx = 0;
 
@@ -388,7 +388,7 @@ export function handleSrsNoteChunkPrevClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSrsNoteReviewRatingClick(e) {
   if (e.target.closest('[data-srs-note-toggle-full]')) {
     cardsHubState.noteFullMode = !cardsHubState.noteFullMode;
@@ -507,7 +507,7 @@ export function handleSrsNoteReviewRatingClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHubRescueAndOpenDeckClick(e) {
   const hubRescueBtn = e.target.closest('[data-hub-rescue]');
   if (hubRescueBtn) {

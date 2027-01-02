@@ -10,13 +10,13 @@ import { showTactileToast } from '../ui/effects.js';
 import { closeSilkSheet } from '../ui/silk_sheet.js';
 import { render } from '../views/router.js';
 import { patchPySkillTheoryStepInPlace } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleLessonMicroStepControlClick(e) {
   // Lesson micro-steps
 
   const lj = e.target.closest('[data-lstep-jump]');
   if (lj) {
-    const nextIdx = parseInt(lj.getAttribute('data-lstep-jump'), 10);
+    const nextIdx = parseInt(lj.getAttribute('data-lstep-jump') || '', 10);
 
     ensureExtendedState();
 
@@ -67,13 +67,13 @@ export function handleLessonMicroStepControlClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHeatmapAndSkillOpenClick(e) {
   const hc = e.target.closest('[data-heat-day]');
   if (hc) {
     const hDay = hc.getAttribute('data-heat-day');
 
-    const hXp = parseInt(hc.getAttribute('data-heat-xp'), 10) || 0;
+    const hXp = parseInt(hc.getAttribute('data-heat-xp') || '', 10) || 0;
 
     const isToday = hc.getAttribute('data-heat-today') === '1';
 
@@ -110,7 +110,7 @@ export function handleHeatmapAndSkillOpenClick(e) {
   if (pos) {
     closeSilkSheet();
 
-    const sid = pos.getAttribute('data-py-open-skill');
+    const sid = pos.getAttribute('data-py-open-skill') || '';
 
     const tr = getTrackForSkill(sid);
 
@@ -127,7 +127,7 @@ export function handleHeatmapAndSkillOpenClick(e) {
 
   const pjn = e.target.closest('[data-py-jump-note]');
   if (pjn) {
-    const parts = pjn.getAttribute('data-py-jump-note').split(':');
+    const parts = (pjn.getAttribute('data-py-jump-note') || '').split(':');
 
     const tr = getTrackForSkill(parts[0]);
 
@@ -154,7 +154,7 @@ export function handleHeatmapAndSkillOpenClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillTabAndNoteSelectClick(e) {
   const pt = e.target.closest('[data-py-tab]');
   if (pt) {
@@ -168,7 +168,7 @@ export function handleSkillTabAndNoteSelectClick(e) {
 
     pySkillViewState.sprintCelebration = null;
 
-    pySkillViewState.tab = pt.getAttribute('data-py-tab');
+    pySkillViewState.tab = pt.getAttribute('data-py-tab') || 'theory';
 
     saveReadingPosition();
 
@@ -222,7 +222,7 @@ export function handleSkillTabAndNoteSelectClick(e) {
 
   const pst = e.target.closest('[data-py-step]');
   if (pst) {
-    pySkillViewState.stepIdx = parseInt(pst.getAttribute('data-py-step'), 10);
+    pySkillViewState.stepIdx = parseInt(pst.getAttribute('data-py-step') || '', 10);
 
     pySkillViewState.chunkIdx = 0;
 
@@ -245,11 +245,11 @@ export function handleSkillTabAndNoteSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillNextStepAndCardJumpClick(e) {
   const pns = e.target.closest('[data-py-next-step]');
   if (pns) {
-    const nextStepIdx = parseInt(pns.getAttribute('data-py-next-step'), 10);
+    const nextStepIdx = parseInt(pns.getAttribute('data-py-next-step') || '', 10);
 
     ensureExtendedState();
 
@@ -285,7 +285,7 @@ export function handleSkillNextStepAndCardJumpClick(e) {
 
   const pjc = e.target.closest('[data-py-jump-card]');
   if (pjc) {
-    const targetIdx = parseInt(pjc.getAttribute('data-py-jump-card'), 10);
+    const targetIdx = parseInt(pjc.getAttribute('data-py-jump-card') || '', 10);
     if (!Number.isNaN(targetIdx)) {
       pySkillViewState.sessionPos = targetIdx;
       pySkillViewState.cardIdx = targetIdx;
@@ -298,7 +298,7 @@ export function handleSkillNextStepAndCardJumpClick(e) {
 
   const pjs = e.target.closest('[data-py-jump-step]');
   if (pjs) {
-    const targetIdx = parseInt(pjs.getAttribute('data-py-jump-step'), 10);
+    const targetIdx = parseInt(pjs.getAttribute('data-py-jump-step') || '', 10);
 
     if (!Number.isNaN(targetIdx)) {
       pySkillViewState.stepIdx = targetIdx;

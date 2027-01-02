@@ -14,7 +14,7 @@ import { getTechTheorySectionChunks, resolveTechTheoryBeads } from '../ui/chunki
 import { getStepDefaultScratchpadCode } from '../ui/zen_ide.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleLabScratchpadRunClick(e) {
   const labRunBtn = e.target.closest('[data-run-lab-scratchpad]');
   if (labRunBtn) {
@@ -95,7 +95,7 @@ export function handleLabScratchpadRunClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleLabCodeResetClick(e) {
   if (e.target.closest('[data-reset-lab-code]')) {
     const ta = document.getElementById('skill-lab-scratchpad');
@@ -177,7 +177,7 @@ export function handleLabCodeResetClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrPathNoteNavigationClick(e) {
   // Mock Interview Simulator actions
 
@@ -185,7 +185,7 @@ export function handleHrPathNoteNavigationClick(e) {
   // HR Sprint Full-Cycle Actions
   const hrPathNote = e.target.closest('[data-hr-path-open-note]');
   if (hrPathNote) {
-    const targetNoteId = hrPathNote.getAttribute('data-hr-path-open-note');
+    const targetNoteId = hrPathNote.getAttribute('data-hr-path-open-note') || '';
     if (targetNoteId !== mockInterviewState.hrNoteId) {
       state.hrNoteChunkPos =
         state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object' ? state.hrNoteChunkPos : {};
@@ -199,7 +199,7 @@ export function handleHrPathNoteNavigationClick(e) {
 
   const hrSecBead = e.target.closest('[data-hr-note-section-idx]');
   if (hrSecBead) {
-    const targetSec = parseInt(hrSecBead.getAttribute('data-hr-note-section-idx'), 10);
+    const targetSec = parseInt(hrSecBead.getAttribute('data-hr-note-section-idx') || '', 10);
     const orderedNotes = getHrNotesOrderedList();
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     if (!Number.isNaN(targetSec) && targetSec >= 0) {
@@ -219,7 +219,7 @@ export function handleHrPathNoteNavigationClick(e) {
 
   const hrNextSecBtn = e.target.closest('[data-hr-note-next-section]');
   if (hrNextSecBtn) {
-    const nextSec = parseInt(hrNextSecBtn.getAttribute('data-hr-note-next-section'), 10);
+    const nextSec = parseInt(hrNextSecBtn.getAttribute('data-hr-note-next-section') || '', 10);
     const orderedNotes = getHrNotesOrderedList();
     const curId = mockInterviewState.hrNoteId || (orderedNotes[0] ? orderedNotes[0].id : 'hr-note-1');
     state.hrNoteSectionPos =
@@ -240,7 +240,7 @@ export function handleHrPathNoteNavigationClick(e) {
 
   const hrPathCards = e.target.closest('[data-hr-path-open-cards]');
   if (hrPathCards) {
-    mockInterviewState.hrTermFilter = hrPathCards.getAttribute('data-hr-path-open-cards');
+    mockInterviewState.hrTermFilter = hrPathCards.getAttribute('data-hr-path-open-cards') || 'all';
     mockInterviewState.hrTermIndex = 0;
     mockInterviewState.hrTermFlipped = false;
     mockInterviewState.hrSubTab = 'terms';
@@ -278,11 +278,11 @@ export function handleHrPathNoteNavigationClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrNoteCompletionAndChunkClick(e) {
   const hrNoteDoneBtn = e.target.closest('[data-hr-toggle-note-done]');
   if (hrNoteDoneBtn) {
-    const nid = hrNoteDoneBtn.getAttribute('data-hr-toggle-note-done');
+    const nid = hrNoteDoneBtn.getAttribute('data-hr-toggle-note-done') || '';
     state.hrReadNotes = state.hrReadNotes || {};
     const willBeRead = !state.hrReadNotes[nid];
     state.hrReadNotes[nid] = willBeRead;

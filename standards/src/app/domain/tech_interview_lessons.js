@@ -80,22 +80,23 @@ export function getRouteBeadsMaxWindow() {
   return 0;
 }
 
-/** @param {Record<string, any>} stage @param {Record<string, any> | null | undefined} ti */
+/** @param {import('../types.d.ts').TechInterviewStageObj} stage @param {import('../types.d.ts').TechInterviewState | null | undefined} ti */
 export function getTechLessonResumeStepIdx(stage, ti) {
-  const steps = /** @type {any[]} */ (getTechLessonSteps(stage));
+  const steps = getTechLessonSteps(stage);
   const readMap = ti?.readNotes || {};
   const readStepsMap = ti?.readSteps || {};
   const knownMap = ti?.knownCards || {};
   const firstPending = steps.findIndex((s) => {
-    if (s.type === 'theory') return !readMap[stage.id] && !readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
-    if (s.type === 'card') return knownMap[s.card.id] !== true;
-    if (s.type === 'ide_task') return !isTechIdeTaskSolved(s.task.id);
+    if (s.type === 'theory')
+      return !readMap[stage.id || ''] && !readStepsMap[`${stage.id || ''}:theory:${s.theoryIdx}`];
+    if (s.type === 'card') return s.card ? knownMap[s.card.id] !== true : false;
+    if (s.type === 'ide_task') return s.task ? !isTechIdeTaskSolved(s.task.id) : false;
     return false;
   });
   return firstPending !== -1 ? firstPending : Math.max(0, steps.length - 1);
 }
 
-/** @param {Record<string, any> | null | undefined} tiState @param {Record<string, any> | null | undefined} stObj @param {any[]} steps @param {number} curIdx @param {number} nextIdx */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState @param {import('../types.d.ts').TechInterviewStageObj | null | undefined} stObj @param {import('../types.d.ts').TechLessonStep[]} steps @param {number} curIdx @param {number} nextIdx */
 export function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, nextIdx) {
   if (!tiState || !stObj || !Array.isArray(steps)) return;
   const curStep = steps[curIdx];
@@ -105,10 +106,13 @@ export function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, n
       tiState.readSteps[`${stObj.id}:theory:${curStep.theoryIdx}`] = true;
       if (propagateTechNoteReadToAcademy) {
         const cheatItem =
-          stObj && Array.isArray(stObj.cheatsheet) && stObj.cheatsheet[curStep.theoryIdx]
+          stObj &&
+          Array.isArray(stObj.cheatsheet) &&
+          typeof curStep.theoryIdx === 'number' &&
+          stObj.cheatsheet[curStep.theoryIdx]
             ? stObj.cheatsheet[curStep.theoryIdx]
             : curStep;
-        propagateTechNoteReadToAcademy(tiState, stObj, curStep.theoryIdx, cheatItem);
+        propagateTechNoteReadToAcademy(tiState, stObj, curStep.theoryIdx ?? -1, cheatItem);
       }
     }
     const allNotesRead = steps.every((s) => {
@@ -117,27 +121,26 @@ export function syncTechLessonProgressOnAdvance(tiState, stObj, steps, curIdx, n
     });
     if (allNotesRead) {
       tiState.readNotes = tiState.readNotes || {};
-      tiState.readNotes[stObj.id] = true;
+      tiState.readNotes[stObj.id || ''] = true;
     }
   }
   const destStep = steps[nextIdx];
   if (destStep && destStep.type === 'practice') {
     tiState.readSteps[`${stObj.id}:practice`] = true;
     const knownMap = tiState.knownCards || {};
-    const stCards = getTechStageCards(stObj.id);
-    const stTasks = Array.isArray(/** @type {Record<string, any>} */ (TECH_STAGE_TASK_IDS)[stObj.id])
-      ? /** @type {Record<string, any>} */ (TECH_STAGE_TASK_IDS)[stObj.id]
-      : [];
+    const stCards = getTechStageCards(stObj.id || '');
+    const stageTaskMap = /** @type {Record<string, Array<number | string>>} */ (TECH_STAGE_TASK_IDS);
+    const stTasks = Array.isArray(stageTaskMap[stObj.id || '']) ? stageTaskMap[stObj.id || ''] : [];
     const allCardsDone = stCards.length === 0 || stCards.every((c) => knownMap[c.id] === true);
-    const allTasksDone = stTasks.length === 0 || stTasks.every((/** @type {any} */ tid) => isTechIdeTaskSolved(tid));
-    if (tiState.readNotes?.[stObj.id] && allCardsDone && allTasksDone) {
+    const allTasksDone = stTasks.length === 0 || stTasks.every((tid) => isTechIdeTaskSolved(tid));
+    if (tiState.readNotes?.[stObj.id || ''] && allCardsDone && allTasksDone) {
       tiState.completedStages = tiState.completedStages || {};
-      tiState.completedStages[stObj.id] = true;
+      tiState.completedStages[stObj.id || ''] = true;
     }
   }
 }
 
-/** @param {Record<string, any> | null | undefined} task */
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task */
 function getTechTaskTimeBudgetSec(task) {
   if (!task) return 600;
   const sol = String(task.solution || task.code || '');
@@ -160,7 +163,7 @@ function getTechTaskTimeBudgetSec(task) {
   return 600;
 }
 
-/** @param {Record<string, any> | null | undefined} task @param {boolean} [isSolved] */
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @param {boolean} [isSolved] */
 export function getOrCreateTechTaskTimer(task, isSolved) {
   if (!runtimeCache.tiTaskTimers) runtimeCache.tiTaskTimers = {};
   const store = runtimeCache.tiTaskTimers;
@@ -213,18 +216,18 @@ export function ensureTechTaskTimerTicker() {
 }
 
 export function getAllTechInterviewTasksMeta() {
-  /** @type {Array<Record<string, any>>} */
+  /** @type {import('../types.d.ts').TechTaskMetaItem[]} */
   const list = [];
-  const stageTaskMap = /** @type {Record<string, any>} */ (TECH_STAGE_TASK_IDS);
+  const stageTaskMap = /** @type {Record<string, Array<number | string>>} */ (TECH_STAGE_TASK_IDS);
   const stageTitleMap = /** @type {Record<number, string>} */ (TECH_STAGE_TASK_TITLES);
   if (stageTaskMap === undefined || !stageTaskMap) return list;
   (TECH_INTERVIEW_STAGES || []).forEach((st) => {
-    const ids = Array.isArray(stageTaskMap[st.id]) ? stageTaskMap[st.id] : [];
-    const steps = /** @type {any[]} */ (getTechLessonSteps(st));
+    const ids = Array.isArray(stageTaskMap[st.id || '']) ? stageTaskMap[st.id || ''] : [];
+    const steps = getTechLessonSteps(st);
     const cleanStage = String(st.shortTitle || st.title || '')
       .replace(/^\d+\.\s*/, '')
       .trim();
-    ids.forEach((/** @type {any} */ tid) => {
+    ids.forEach((tid) => {
       const numId = Number(tid);
       const tObj = IDE_TASKS_BY_ID ? IDE_TASKS_BY_ID[numId] : null;
       const stepMatch = steps.find((s) => s.type === 'ide_task' && s.task && Number(s.task.id) === numId) || null;
@@ -232,7 +235,7 @@ export function getAllTechInterviewTasksMeta() {
       list.push({
         taskId: numId,
         stage: st,
-        stageId: st.id,
+        stageId: st.id || '',
         stageNum: st.stepNum,
         stageShort: cleanStage,
         title,
@@ -245,7 +248,7 @@ export function getAllTechInterviewTasksMeta() {
   return list;
 }
 
-/** @param {Record<string, any> | null | undefined} [tiState] */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} [tiState] */
 export function getFilteredTechInterviewTasks(tiState) {
   const ti = tiState || sessionViewState.techInterview || loadTechInterviewState();
   const filter = ti.tasksFilter || 'all';
@@ -256,10 +259,12 @@ export function getFilteredTechInterviewTasks(tiState) {
   return all;
 }
 
-/** @param {Record<string, any>} curNote @param {any[]} orderedNotes @param {number} curIdx */
+/** @param {import('../types.d.ts').NoteObj} curNote @param {import('../types.d.ts').NoteObj[]} orderedNotes @param {number} curIdx */
 export function getHrNoteFinalActionMeta(curNote, orderedNotes, curIdx) {
   const curStage =
-    HR_SCREENING_PATH !== undefined ? HR_SCREENING_PATH.find((st) => st.noteIds?.includes(curNote.id)) : null;
+    HR_SCREENING_PATH !== undefined
+      ? HR_SCREENING_PATH.find((st) => curNote.id && st.noteIds?.includes(curNote.id))
+      : null;
   const isLastNoteInStage = Boolean(curStage?.noteIds && curStage.noteIds[curStage.noteIds.length - 1] === curNote.id);
   const stCards = curStage ? getHrStageCards(curStage) : [];
   if (isLastNoteInStage && stCards.length > 0) {
@@ -325,7 +330,7 @@ export function getHrTermPoolCards(forceReshuffle) {
     mockInterviewState.hrTermOrderFilter = filter;
     mockInterviewState.hrTermHidePathOrder = hidePath;
   }
-  /** @type {Record<string, any>} */
+  /** @type {Record<string, import('../types.d.ts').TechInterviewCardObj>} */
   const byId = {};
   baseCards.forEach((c) => {
     byId[c.id] = c;

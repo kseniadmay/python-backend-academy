@@ -31,7 +31,7 @@ function resetInterviewToPathRootLight(nextMode) {
   }
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleGlobalNavLinkClick(e) {
   const heroRepeat = e.target.closest(
     '.card-laser .dominant-btn, #sidebar-hero-action-container .dominant-btn, .cocoon-focus-cta'
@@ -112,7 +112,7 @@ export function handleGlobalNavLinkClick(e) {
   return true;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleGlobalSettingsAndAuthClick(e) {
   if (e.target.closest('[data-open-settings-modal]')) {
     try {
@@ -138,7 +138,7 @@ export function handleGlobalSettingsAndAuthClick(e) {
   }
   const setCutoffBtn = e.target.closest('[data-set-cutoff]');
   if (setCutoffBtn) {
-    const h = parseInt(setCutoffBtn.getAttribute('data-set-cutoff'), 10);
+    const h = parseInt(setCutoffBtn.getAttribute('data-set-cutoff') || '', 10);
     if (!Number.isNaN(h)) {
       setDayCutoffHour(h);
       updateCutoffInSettingsModal(h, true);
@@ -151,7 +151,7 @@ export function handleGlobalSettingsAndAuthClick(e) {
   }
   const adjCutoffBtn = e.target.closest('[data-action="adjust-cutoff"]');
   if (adjCutoffBtn) {
-    const delta = parseInt(adjCutoffBtn.getAttribute('data-delta'), 10) || 0;
+    const delta = parseInt(adjCutoffBtn.getAttribute('data-delta') || '', 10) || 0;
     const cur = getDayCutoffHour();
     const next = (cur + delta + 24) % 24;
     setDayCutoffHour(next);

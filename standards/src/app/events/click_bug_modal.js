@@ -8,7 +8,7 @@ import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { getCurrentBugContextString, openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleBugModalCloseClick(e) {
   if (e.target.closest('[data-close-bug-modal]') || e.target.id === 'bug-report-modal') {
     const bm = document.getElementById('bug-report-modal');
@@ -21,7 +21,7 @@ export function handleBugModalCloseClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleBugReportSaveClick(e) {
   if (e.target.closest('[data-save-bug-report]')) {
     const inp = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (
@@ -86,14 +86,15 @@ export function handleBugReportSaveClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleBugReportsExportClick(e) {
   if (e.target.closest('[data-copy-bug-reports]')) {
     const box = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('bug-reports-export-box'));
     if (box && navigator.clipboard) {
       navigator.clipboard.writeText(box.value || '');
     }
-    e.target.closest('[data-copy-bug-reports]').textContent = '✓ Скопировано!';
+    const copyBugBtn = e.target.closest('[data-copy-bug-reports]');
+    if (copyBugBtn) copyBugBtn.textContent = '✓ Скопировано!';
     return true;
   }
 
@@ -118,7 +119,7 @@ export function handleBugReportsExportClick(e) {
 
   const dsBtn = e.target.closest('[data-dash-stage]');
   if (dsBtn) {
-    shellUiState.dashStage = parseInt(dsBtn.getAttribute('data-dash-stage'), 10) || 1;
+    shellUiState.dashStage = parseInt(dsBtn.getAttribute('data-dash-stage') || '', 10) || 1;
     try {
       playSound('tick');
     } catch (err) {

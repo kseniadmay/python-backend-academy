@@ -7,7 +7,7 @@ import { isLightThemeActive } from '../core/theme.js';
 import { triggerTactileHaptic } from '../domain/tracks_gamification.js';
 import { closeMobileDrawer, openMobileDrawer } from '../ui/navigation_chrome.js';
 
-/** @param {any} cardEl */
+/** @param {Element} cardEl */
 function isCardCurrentlyFlipped(cardEl) {
   return (
     cardEl.classList.contains('fc-card--flipped') ||
@@ -18,7 +18,7 @@ function isCardCurrentlyFlipped(cardEl) {
 }
 
 /**
- * @param {any} el
+ * @param {Element} el
  * @param {boolean} clearOpacity
  */
 function resetSwipeCardStyles(el, clearOpacity) {
@@ -28,7 +28,7 @@ function resetSwipeCardStyles(el, clearOpacity) {
   el.style.borderColor = '';
 }
 
-/** @param {any} el */
+/** @param {Element} el */
 function trySwipeFlipFrontCard(el) {
   el.style.transition = 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)';
   resetSwipeCardStyles(el, false);
@@ -44,7 +44,7 @@ function trySwipeFlipFrontCard(el) {
 }
 
 /**
- * @param {any} card
+ * @param {Element} card
  * @param {number} dx
  */
 function applyFlippedSwipeGlow(card, dx) {
@@ -64,7 +64,7 @@ function applyFlippedSwipeGlow(card, dx) {
 }
 
 /**
- * @param {any} card
+ * @param {Element} card
  * @param {number} dx
  * @param {number} dy
  * @param {number} dt

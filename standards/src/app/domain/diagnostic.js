@@ -115,18 +115,13 @@ export function applyDiagnosticCalibration() {
   /** @type {string[]} */
   const nextGaps = [];
   missedSkills.forEach((sid) => {
-    if (/** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
+    if (PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
       nextGaps.push(sid);
     }
   });
   // Keep previous unresolved gaps unless they were just passed in this calibration
   (state.diagnosticGaps || []).forEach((sid) => {
-    if (
-      !passedSkills.has(sid) &&
-      /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[sid] &&
-      getSkillMP(sid) < 100 &&
-      !nextGaps.includes(sid)
-    ) {
+    if (!passedSkills.has(sid) && PY_SKILLS_BY_ID[sid] && getSkillMP(sid) < 100 && !nextGaps.includes(sid)) {
       nextGaps.push(sid);
     }
   });

@@ -14,7 +14,7 @@ import { showTactileToast } from '../ui/effects.js';
 import { renderNav } from '../ui/navigation.js';
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePracticeHintAndResetClick(e) {
   // 401-Task Practice Hub actions
 
@@ -35,7 +35,7 @@ export function handlePracticeHintAndResetClick(e) {
 
   const pReset = e.target.closest('[data-prac-reset]');
   if (pReset) {
-    const tid = parseInt(pReset.getAttribute('data-prac-reset'), 10);
+    const tid = parseInt(pReset.getAttribute('data-prac-reset') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -63,7 +63,7 @@ export function handlePracticeHintAndResetClick(e) {
 
   const pRun = e.target.closest('[data-prac-run]');
   if (pRun) {
-    const tid = parseInt(pRun.getAttribute('data-prac-run'), 10);
+    const tid = parseInt(pRun.getAttribute('data-prac-run') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -119,7 +119,7 @@ export function handlePracticeHintAndResetClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePracticeSearchToggleClick(e) {
   if (e.target.closest('[data-toggle-prac-search]')) {
     practiceHubState.searchOpen = !practiceHubState.searchOpen;
@@ -154,11 +154,11 @@ export function handlePracticeSearchToggleClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePracticeStepSelectClick(e) {
   const pStep = e.target.closest('[data-prac-step]');
   if (pStep) {
-    const delta = parseInt(pStep.getAttribute('data-prac-step'), 10) || 0;
+    const delta = parseInt(pStep.getAttribute('data-prac-step') || '', 10) || 0;
 
     const gapTaskIds = new Set();
 
@@ -167,7 +167,7 @@ export function handlePracticeStepSelectClick(e) {
         const sk = PY_SKILLS_BY_ID[sid];
 
         if (sk)
-          (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
+          (sk.taskIds || []).forEach((tid) => {
             gapTaskIds.add(tid);
           });
       }
@@ -238,7 +238,7 @@ export function handlePracticeStepSelectClick(e) {
 
   const mapModeBtn = e.target.closest('[data-map-mode]');
   if (mapModeBtn) {
-    const mode = mapModeBtn.getAttribute('data-map-mode');
+    const mode = mapModeBtn.getAttribute('data-map-mode') || '';
 
     if (mapViewState !== undefined) {
       mapViewState.mode = mode;
@@ -251,7 +251,7 @@ export function handlePracticeStepSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePracticeMobileTabAndExplainClick(e) {
   // 4-Tab Mobile IDE tabs
 
@@ -259,7 +259,7 @@ export function handlePracticeMobileTabAndExplainClick(e) {
   if (pracMobTab) {
     syncActiveEditorDrafts();
 
-    const tab = pracMobTab.getAttribute('data-prac-mob-tab');
+    const tab = pracMobTab.getAttribute('data-prac-mob-tab') || 'spec';
 
     if (practiceHubState !== undefined) {
       practiceHubState.mobileTab = tab;
@@ -316,7 +316,7 @@ export function handlePracticeMobileTabAndExplainClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleGateTrackSelectClick(e) {
   // Chapter Gate button click (navigate to track or show locked guidance with smart scroll)
 
@@ -392,7 +392,7 @@ export function handleGateTrackSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleDirectUnitOpenClick(e) {
   // Direct CTA click on active unit tooltip bubble (НАЧАТЬ / ПРОДОЛЖИТЬ)
 
@@ -419,10 +419,9 @@ export function handleDirectUnitOpenClick(e) {
 
       if (popover) popover.style.display = 'none';
 
-      const track = getTrackForUnit(uid);
+      const track = getTrackForUnit(uid || '');
 
-      const activeSkill =
-        (u.skills || []).find((/** @type {any} */ s) => (getSkillMP(s.id) || 0) < 80) || u.skills?.[0];
+      const activeSkill = (u.skills || []).find((s) => (getSkillMP(s.id) || 0) < 80) || u.skills?.[0];
 
       const targetSkillId = activeSkill ? activeSkill.id : '';
 
@@ -468,7 +467,7 @@ export function handleDirectUnitOpenClick(e) {
   const railBtn = e.target.closest('.pfc-rail-btn');
   if (railBtn) {
     if (SoundFx.playNav) SoundFx.playNav();
-    const startIdx = parseInt(railBtn.getAttribute('data-jump-chapter'), 10);
+    const startIdx = parseInt(railBtn.getAttribute('data-jump-chapter') || '', 10);
     const targetNode = document.querySelector(`.hex-tactile-node[data-node-idx="${startIdx}"]`);
     if (targetNode) {
       targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });

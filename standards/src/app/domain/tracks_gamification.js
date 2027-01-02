@@ -18,7 +18,7 @@ export function triggerTactileHaptic(ms) {
   }
 }
 
-/** @param {any} anchorOrEvent @param {number | string} [ratingOrGrade] @param {any} [maybeEvent] @param {number | null} [dynamicDegrees] */
+/** @param {import('../types.d.ts').SparksAnchor} anchorOrEvent @param {number | string} [ratingOrGrade] @param {import('../types.d.ts').SparksAnchor} [maybeEvent] @param {number | null} [dynamicDegrees] */
 export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, dynamicDegrees) {
   try {
     if (!document?.body) return;
@@ -54,17 +54,22 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
     /** @type {{ clientX?: number, clientY?: number } | null} */
     let evt = null;
 
-    if (anchorOrEvent?.target && anchorOrEvent.clientX !== undefined) {
+    if (anchorOrEvent && 'target' in anchorOrEvent && anchorOrEvent.target && anchorOrEvent.clientX !== undefined) {
       evt = anchorOrEvent;
-      anchorEl = anchorOrEvent.target;
+      anchorEl = 'getBoundingClientRect' in anchorOrEvent.target ? /** @type {Element} */ (anchorOrEvent.target) : null;
     } else if (anchorOrEvent && 'getBoundingClientRect' in anchorOrEvent) {
-      anchorEl = anchorOrEvent;
-    } else if (anchorOrEvent && anchorOrEvent.clientX !== undefined && anchorOrEvent.clientY !== undefined) {
+      anchorEl = /** @type {Element} */ (anchorOrEvent);
+    } else if (
+      anchorOrEvent &&
+      'clientX' in anchorOrEvent &&
+      anchorOrEvent.clientX !== undefined &&
+      anchorOrEvent.clientY !== undefined
+    ) {
       originX = anchorOrEvent.clientX;
       originY = anchorOrEvent.clientY;
     }
 
-    if (maybeEvent && maybeEvent.clientX !== undefined) {
+    if (maybeEvent && 'clientX' in maybeEvent && maybeEvent.clientX !== undefined) {
       evt = maybeEvent;
     }
 
@@ -115,7 +120,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
   }
 }
 
-/** @param {number} amount @param {any} [anchorEl] */
+/** @param {number} amount @param {import('../types.d.ts').SparksAnchor} [anchorEl] */
 export function awardXp(amount, anchorEl) {
   ensureExtendedState();
   state.xp += amount;
@@ -123,7 +128,7 @@ export function awardXp(amount, anchorEl) {
   state.dailyXpByDate[k] = (state.dailyXpByDate[k] || 0) + amount;
   saveState(state);
   playSound('xp');
-  if (anchorEl && !anchorEl._skipSparksInAward) {
+  if (anchorEl && !(/** @type {Element} */ (anchorEl)._skipSparksInAward)) {
     try {
       emitSparksBurst(anchorEl, amount);
     } catch (_e) {

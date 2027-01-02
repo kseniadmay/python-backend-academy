@@ -33,7 +33,7 @@ export function computeNoteThermodynamicDelta(noteId, modeOrSuccess) {
   return Math.max(2, Math.round(rawDeg));
 }
 
-/** @param {string} noteId @returns {Record<string, any> | null} */
+/** @param {string} noteId @returns {import('../types.d.ts').NoteSrsInfoObj | null} */
 export function getNoteSrsInfo(noteId) {
   ensureExtendedState();
 
@@ -233,7 +233,7 @@ export function migrateReadNotesToNoteSrs(opts) {
   return migrated;
 }
 
-/** @param {string} noteId @param {any} modeOrSuccess @param {Record<string, any>} current @param {number} prevPenalty @param {boolean} alreadyRewardedToday @param {any} [anchorEl] */
+/** @param {string} noteId @param {import('../types.d.ts').SrsRatingMode | import('../types.d.ts').SrsRatingNum | string | number | boolean} modeOrSuccess @param {{ step: number; interval: number; reviewCount: number; [key: string]: unknown }} current @param {number} prevPenalty @param {boolean} alreadyRewardedToday @param {import('../types.d.ts').SparksAnchor} [anchorEl] */
 function resolveNoteReviewStepAndFeedback(noteId, modeOrSuccess, current, prevPenalty, alreadyRewardedToday, anchorEl) {
   let newStep = current.step;
   let isMastered = false;
@@ -335,7 +335,7 @@ export function applyNoteReview(noteId, modeOrSuccess, anchorEl) {
   saveState(state);
 }
 
-/** @returns {Record<string, any>} */
+/** @returns {import('../types.d.ts').NoteSrsStatsObj} */
 export function getNoteSpacedRepetitionStats() {
   ensureExtendedState();
 
@@ -343,7 +343,7 @@ export function getNoteSpacedRepetitionStats() {
   const resetAtNoteMemo = getEffectiveSrsQueueResetAt();
   const memoKey = (runtimeCache.stateRevision || 1) + ':' + todayMemo + ':' + resetAtNoteMemo;
   if (runtimeCache.noteSrsStatsMemo && runtimeCache.noteSrsStatsMemo.key === memoKey) {
-    return runtimeCache.noteSrsStatsMemo.val;
+    return /** @type {import('../types.d.ts').NoteSrsStatsObj} */ (runtimeCache.noteSrsStatsMemo.val);
   }
 
   const readList = (state.readNotes || []).filter((k) => ALL_NOTES_COMBINED[k]);
@@ -357,13 +357,13 @@ export function getNoteSpacedRepetitionStats() {
     });
   }
 
-  /** @type {Array<Record<string, any>>} */
+  /** @type {import('../types.d.ts').NoteSrsInfoObj[]} */
   const dueNotes = [];
 
-  /** @type {Array<Record<string, any>>} */
+  /** @type {import('../types.d.ts').NoteSrsInfoObj[]} */
   const scheduledNotes = [];
 
-  /** @type {Array<Record<string, any>>} */
+  /** @type {import('../types.d.ts').NoteSrsInfoObj[]} */
   const masteredNotes = [];
 
   candidateSet.forEach((kId) => {

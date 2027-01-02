@@ -16,7 +16,7 @@ import { renderNav } from '../ui/navigation.js';
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
 import { advancePracticeHubNextTask, advancePySkillFromTask } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillPracticeTaskSelectClick(e) {
   // Skill Code Practice Mobile Tab switcher
 
@@ -30,7 +30,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
       pySkillViewState.codeDraft = ed.value;
     }
 
-    pySkillViewState.mobPracticeTab = ppt.getAttribute('data-py-practice-tab');
+    pySkillViewState.mobPracticeTab = ppt.getAttribute('data-py-practice-tab') || 'spec';
 
     saveReadingPosition();
 
@@ -53,7 +53,7 @@ export function handleSkillPracticeTaskSelectClick(e) {
       saveIdeDraft(pySkillViewState.taskId, ed.value);
     }
 
-    const tid = parseInt(pstask.getAttribute('data-py-select-task'), 10);
+    const tid = parseInt(pstask.getAttribute('data-py-select-task') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -90,11 +90,11 @@ export function handleSkillPracticeTaskSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillRunAndResetTaskClick(e) {
   const prst = e.target.closest('[data-py-reset-task]');
   if (prst) {
-    const tid = parseInt(prst.getAttribute('data-py-reset-task'), 10);
+    const tid = parseInt(prst.getAttribute('data-py-reset-task') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -120,7 +120,7 @@ export function handleSkillRunAndResetTaskClick(e) {
 
   const prun = e.target.closest('[data-py-run-task]');
   if (prun) {
-    const tid = parseInt(prun.getAttribute('data-py-run-task'), 10);
+    const tid = parseInt(prun.getAttribute('data-py-run-task') || '', 10);
 
     const tObj = IDE_TASKS_BY_ID[tid];
 
@@ -195,12 +195,12 @@ export function handleSkillRunAndResetTaskClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleZenDrawerAndPracticeOpenClick(e) {
   // Zen IDE Drawer tabs (Урок курса, Хаб практики, Повтор практики)
   const zTab = e.target.closest('[data-zen-drawer-tab]');
   if (zTab) {
-    const tabName = zTab.getAttribute('data-zen-drawer-tab');
+    const tabName = zTab.getAttribute('data-zen-drawer-tab') || 'tests';
     const curRoute = currentRoute();
     const isPracRev = curRoute === '/practice-review' && practiceReviewState && practiceReviewState.active;
     const isSkillRoute = curRoute.includes('/skill/') || curRoute.includes('/lesson/') || curRoute.includes('/unit/');
@@ -232,7 +232,7 @@ export function handleZenDrawerAndPracticeOpenClick(e) {
   // Open Task in Zen IDE from Catalog
   const zOpenTask = e.target.closest('[data-open-prac-task]');
   if (zOpenTask) {
-    const tid = parseInt(zOpenTask.getAttribute('data-open-prac-task'), 10);
+    const tid = parseInt(zOpenTask.getAttribute('data-open-prac-task') || '', 10);
     const curTask = IDE_TASKS_BY_ID[tid];
     if (curTask) {
       practiceHubState.taskId = tid;
@@ -293,7 +293,7 @@ export function handleZenDrawerAndPracticeOpenClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillExamAndProblemSheetClick(e) {
   // Переход к рубежному зачёту темы
   const toExamBtn = e.target.closest('[data-py-to-exam]');
@@ -360,11 +360,11 @@ export function handleSkillExamAndProblemSheetClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleModuleBossRunAndResetClick(e) {
   const bReset = e.target.closest('[data-boss-reset]');
   if (bReset) {
-    const tk = bReset.getAttribute('data-boss-reset');
+    const tk = bReset.getAttribute('data-boss-reset') || '';
 
     const boss = MODULE_BOSS_TASKS[tk];
 
@@ -389,10 +389,8 @@ export function handleModuleBossRunAndResetClick(e) {
 
   const bRun = e.target.closest('[data-boss-run]');
   if (bRun) {
-    const tk = bRun.getAttribute('data-boss-run');
-
+    const tk = bRun.getAttribute('data-boss-run') || '';
     const boss = MODULE_BOSS_TASKS[tk];
-
     const tr = MASTERY_TRACKS[tk] || MASTERY_TRACKS.python;
 
     const ed = document.getElementById('boss-code-editor');
@@ -419,7 +417,7 @@ export function handleModuleBossRunAndResetClick(e) {
           bossViewState.hintLevel = 0; // Scaffold Fading
           setIdeTaskSolved(boss.id, code);
           if (!state.passedBosses.includes(tk)) state.passedBosses.push(tk);
-          tr.data.units.forEach((u) => {
+          tr.data.units.forEach((/** @type {import('../types.d.ts').UnitObj} */ u) => {
             if (!state.passedUnitTests.includes(u.id)) state.passedUnitTests.push(u.id);
           });
           awardXp(100);
@@ -439,7 +437,7 @@ export function handleModuleBossRunAndResetClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleEditorTokenInsertClick(e) {
   // Sticky Python Accessory Bar token insertion & Consolidation Lab scratchpad runner
 

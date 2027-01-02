@@ -30,7 +30,7 @@ import {
 } from './tech_interview_srs.js';
 
 /**
- * @param {any} tiState
+ * @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState
  * @param {number | string | null | undefined} taskId
  * @param {string} outcome
  * @param {string=} fallbackStageId
@@ -104,13 +104,13 @@ export function syncTechTheorySrsFromTaskEvent(tiState, taskId, outcome, fallbac
   return null;
 }
 
-/** @param {any} tiState */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState */
 export function collectTechTurboSrsDue(tiState) {
   const srsMap = tiState?.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
   const now = Date.now();
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').TechTurboSrsDueItem[]} */
   const due = [];
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').TechTurboSrsDueItem[]} */
   const upcoming = [];
   let totalScheduled = 0;
   let nextUpcoming = 0;
@@ -173,7 +173,7 @@ export function collectTechTurboSrsDue(tiState) {
   return { due, upcoming, totalScheduled, nextUpcoming, now };
 }
 
-/** @param {any} tiState */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState */
 export function advanceTechSrsStream(tiState) {
   const ti = tiState || sessionViewState.techInterview || loadTechInterviewState();
   const info = collectTechTurboSrsDue(ti);
@@ -214,7 +214,7 @@ export function advanceTechSrsStream(tiState) {
   };
   if (
     nextItem.kind === 'task' &&
-    nextItem.taskId !== null &&
+    typeof nextItem.taskId === 'number' &&
     (!runtimeCache.ideTasksReady || !IDE_TASKS_BY_ID?.[nextItem.taskId])
   ) {
     ensureIdeTasksLoaded().then(openNext).catch(openNext);
@@ -224,8 +224,8 @@ export function advanceTechSrsStream(tiState) {
 }
 
 /**
- * @param {any} baseRaw
- * @param {any} incomingRaw
+ * @param {unknown} baseRaw
+ * @param {unknown} incomingRaw
  */
 export function mergeTechInterviewStates(baseRaw, incomingRaw) {
   const a = sanitizeTechInterviewState(baseRaw);
@@ -425,13 +425,14 @@ export function getTechInterviewPoolCards(forceReshuffle) {
     baseCards = baseCards.filter((c) => !isCardKnownViaPath(c));
   }
   const baseIds = baseCards.map((c) => c.id);
+  const curOrder = ti.cardOrder;
   const needRebuild =
     forceReshuffle ||
     ti.cardOrderFilter !== filter ||
     !!ti.cardOrderHidePath !== hidePath ||
-    !Array.isArray(ti.cardOrder) ||
-    ti.cardOrder.length !== baseIds.length ||
-    baseIds.some((id) => !ti.cardOrder.includes(id));
+    !Array.isArray(curOrder) ||
+    curOrder.length !== baseIds.length ||
+    baseIds.some((id) => !curOrder.includes(id));
   if (needRebuild) {
     const nextOrder = forceReshuffle ? baseIds.slice() : baseIds.slice();
     if (forceReshuffle) {
@@ -447,12 +448,12 @@ export function getTechInterviewPoolCards(forceReshuffle) {
     ti.cardOrderHidePath = hidePath;
     saveTechInterviewState(ti);
   }
-  /** @type {Record<string, any>} */
+  /** @type {Record<string, import('../types.d.ts').TechInterviewCardObj>} */
   const byId = {};
   baseCards.forEach((c) => {
     byId[c.id] = c;
   });
-  return ti.cardOrder.map((/** @type {string} */ id) => byId[id]).filter(Boolean);
+  return (ti.cardOrder || []).map((/** @type {string} */ id) => byId[id]).filter(Boolean);
 }
 
 export function invalidateInterviewSyncIndex() {
@@ -476,13 +477,13 @@ function isPathCardKnown(cardKey) {
   return false;
 }
 
-/** @param {any} card */
+/** @param {import('../types.d.ts').TechInterviewCardObj | null | undefined} card */
 export function isCardKnownViaPath(card) {
   if (!card || !Array.isArray(card.syncCardKeys) || card.syncCardKeys.length === 0) return false;
   return card.syncCardKeys.some((/** @type {string} */ k) => isPathCardKnown(k));
 }
 
-/** @param {any} card */
+/** @param {import('../types.d.ts').TechInterviewCardObj | null | undefined} card */
 export function propagateInterviewKnownToPath(card) {
   if (!card || !Array.isArray(card.syncCardKeys) || card.syncCardKeys.length === 0) return false;
   if (state === undefined || !state) return false;

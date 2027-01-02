@@ -19,13 +19,13 @@ import { resolveTechTheoryTarget } from './tech_interview_helpers.js';
 import { ALL_NOTES_COMBINED } from './tracks.js';
 import { awardXp } from './tracks_gamification.js';
 
-/** @param {any} item */
+/** @param {import('../types.d.ts').TechCheatItem | null | undefined} item */
 export function isTechTheoryBaseReadOnPath(item) {
   const ids = item && Array.isArray(item.syncNoteIds) ? item.syncNoteIds.filter(Boolean) : [];
   if (!ids.length || state === undefined || !state || !Array.isArray(state.readNotes)) {
     return { allRead: false, doneCount: 0, totalCount: ids.length };
   }
-  const norm = ids.map((/** @type {any} */ k) => (sanitizeAcademyKey ? sanitizeAcademyKey(k, 'К-') : String(k).trim()));
+  const norm = ids.map((k) => (sanitizeAcademyKey ? sanitizeAcademyKey(k, 'К-') : String(k).trim()));
   const readSet = new Set(state.readNotes);
   const doneCount = norm.filter((/** @type {string} */ k) => readSet.has(k)).length;
   return { allRead: doneCount === norm.length, doneCount, totalCount: norm.length };
@@ -90,12 +90,7 @@ function syncInterviewNoteIdsToAcademy(syncIds, sourceTag) {
   return { anyNewNote, stateMutated };
 }
 
-/**
- * @param {any} tiState
- * @param {any} stObj
- * @param {number} theoryIdx
- * @param {any} item
- */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState @param {import('../types.d.ts').TechInterviewStageObj | null | undefined} stObj @param {number} theoryIdx @param {import('../types.d.ts').TechCheatItem | null | undefined} item */
 export function propagateTechNoteReadToAcademy(tiState, stObj, theoryIdx, item) {
   if (!stObj || !item) return false;
   if (state === undefined || !state) return false;
@@ -127,7 +122,7 @@ export function propagateTechNoteReadToAcademy(tiState, stObj, theoryIdx, item) 
   return anyNewNote || !alreadyRewarded;
 }
 
-/** @param {any} noteObj */
+/** @param {import('../types.d.ts').NoteObj & { syncNoteIds?: string[] | null } | null | undefined} noteObj */
 export function propagateHrNoteReadToAcademy(noteObj) {
   if (!noteObj?.id) return false;
   if (state === undefined || !state) return false;
@@ -163,13 +158,14 @@ export function propagateHrNoteReadToAcademy(noteObj) {
   return syncRes.anyNewNote || !alreadyRewarded;
 }
 
+/** @returns {import('../types.d.ts').HrNoteObj[]} */
 export function getHrNotesOrderedList() {
   if (HR_NOTES === undefined || !Array.isArray(HR_NOTES)) return [];
   const byId = new Map();
   HR_NOTES.forEach((n) => {
     if (n?.id) byId.set(n.id, n);
   });
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').HrNoteObj[]} */
   const ordered = [];
   const seen = new Set();
   if (Array.isArray(HR_SCREENING_PATH)) {
@@ -191,6 +187,7 @@ export function getHrNotesOrderedList() {
   return ordered;
 }
 
+/** @returns {import('../types.d.ts').TechInterviewState} */
 export function getDefaultTechInterviewState() {
   return {
     activeMode: 'hr',
@@ -223,11 +220,13 @@ export function getDefaultTechInterviewState() {
   };
 }
 
-/** @param {any} raw */
+/** @param {unknown} raw @returns {import('../types.d.ts').TechInterviewState} */
 export function sanitizeTechInterviewState(raw) {
   const def = getDefaultTechInterviewState();
   const hasRaw = !!(raw && typeof raw === 'object' && !Array.isArray(raw));
-  const s = hasRaw ? Object.assign({}, def, raw) : def;
+  const rawObj = hasRaw ? /** @type {Record<string, unknown>} */ (raw) : null;
+  /** @type {import('../types.d.ts').TechInterviewState} */
+  const s = rawObj ? Object.assign({}, def, rawObj) : def;
   s.activeMode = s.activeMode === 'tech' ? 'tech' : 'hr';
   s.subView =
     s.subView === 'cards' || s.subView === 'tasks' || s.subView === 'lesson' || s.subView === 'srs'
@@ -236,33 +235,33 @@ export function sanitizeTechInterviewState(raw) {
         ? 'lesson'
         : 'path';
   const tiHydrated = isLazyChunkHydrated('tech_interview') && TECH_INTERVIEW_STAGES.length > 0;
+  s.activeTaskId =
+    s.activeTaskId !== null && s.activeTaskId !== undefined && !Number.isNaN(parseInt(String(s.activeTaskId), 10))
+      ? parseInt(String(s.activeTaskId), 10)
+      : null;
   if (tiHydrated) {
     const validStageIds = ['all', 'weak'].concat(TECH_INTERVIEW_STAGES.map((st) => st.id));
     if (!validStageIds.includes(s.selectedStageId)) s.selectedStageId = 'all';
     const validTasksFilters = ['all', 'todo', 'done'].concat(TECH_INTERVIEW_STAGES.map((st) => st.id));
     if (!validTasksFilters.includes(s.tasksFilter)) s.tasksFilter = 'all';
-    s.activeTaskId =
-      s.activeTaskId !== null && s.activeTaskId !== undefined && !Number.isNaN(parseInt(s.activeTaskId, 10))
-        ? parseInt(s.activeTaskId, 10)
-        : null;
     const stageOnlyIds = TECH_INTERVIEW_STAGES.map((st) => st.id);
     if (!stageOnlyIds.includes(s.noteStageId)) s.noteStageId = stageOnlyIds[0] || 'project_defense';
     if (!stageOnlyIds.includes(s.lessonStageId)) s.lessonStageId = stageOnlyIds[0] || 'project_defense';
   } else {
     if (typeof s.selectedStageId !== 'string' || !s.selectedStageId.trim()) s.selectedStageId = 'all';
     if (typeof s.tasksFilter !== 'string' || !s.tasksFilter.trim()) s.tasksFilter = 'all';
-    s.activeTaskId =
-      s.activeTaskId !== null && s.activeTaskId !== undefined && !Number.isNaN(parseInt(s.activeTaskId, 10))
-        ? parseInt(s.activeTaskId, 10)
-        : null;
     if (typeof s.noteStageId !== 'string' || !s.noteStageId.trim()) s.noteStageId = 'project_defense';
     if (typeof s.lessonStageId !== 'string' || !s.lessonStageId.trim()) s.lessonStageId = 'project_defense';
   }
-  s.lessonStepIdx = Math.max(0, parseInt(s.lessonStepIdx, 10) || 0);
-  s.lessonSectionIdx = Math.max(0, parseInt(s.lessonSectionIdx, 10) || 0);
-  s.lessonChunkIdx = Math.max(0, parseInt(s.lessonChunkIdx, 10) || 0);
-  const rawHasRev = hasRaw && Object.hasOwn(raw, 'theoryRev');
-  s.theoryRev = rawHasRev ? Math.max(0, parseInt(raw.theoryRev, 10) || 0) : hasRaw ? 0 : TECH_INTERVIEW_THEORY_REV;
+  s.lessonStepIdx = Math.max(0, parseInt(String(s.lessonStepIdx), 10) || 0);
+  s.lessonSectionIdx = Math.max(0, parseInt(String(s.lessonSectionIdx), 10) || 0);
+  s.lessonChunkIdx = Math.max(0, parseInt(String(s.lessonChunkIdx), 10) || 0);
+  const rawHasRev = Boolean(rawObj && Object.hasOwn(rawObj, 'theoryRev'));
+  s.theoryRev = rawHasRev
+    ? Math.max(0, parseInt(String(rawObj?.theoryRev), 10) || 0)
+    : hasRaw
+      ? 0
+      : TECH_INTERVIEW_THEORY_REV;
   s.readNotes =
     s.readNotes && typeof s.readNotes === 'object' && !Array.isArray(s.readNotes) ? Object.assign({}, s.readNotes) : {};
   s.readSteps =
@@ -288,7 +287,7 @@ export function sanitizeTechInterviewState(raw) {
       ? Object.assign({}, s.cardRatings)
       : {};
   s.srs = s.srs && typeof s.srs === 'object' && !Array.isArray(s.srs) ? Object.assign({}, s.srs) : {};
-  s.cardIndex = Math.max(0, parseInt(s.cardIndex, 10) || 0);
+  s.cardIndex = Math.max(0, parseInt(String(s.cardIndex), 10) || 0);
   s.cardFlipped = !!s.cardFlipped;
   s.sprintFinished = !!s.sprintFinished;
   s.cardOrder = Array.isArray(s.cardOrder) ? s.cardOrder.slice() : null;
@@ -299,15 +298,11 @@ export function sanitizeTechInterviewState(raw) {
   return s;
 }
 
-/**
- * @param {any} tiState
- * @param {number} targetRev
- * @param {boolean=} persist
- */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState @param {number} targetRev @param {boolean=} persist */
 export function reconcileTechTheoryRevision(tiState, targetRev, persist) {
   if (!tiState || typeof tiState !== 'object') return false;
   const minRev = Math.max(TECH_INTERVIEW_THEORY_REV, parseInt(String(targetRev), 10) || 0);
-  const curRev = Math.max(0, parseInt(tiState.theoryRev, 10) || 0);
+  const curRev = Math.max(0, parseInt(String(tiState.theoryRev), 10) || 0);
   if (curRev >= minRev) return false;
 
   // Сбрасываем только отметки прочитанности обновлённых конспектов техсобеса,
@@ -361,7 +356,7 @@ export function loadTechInterviewState() {
 }
 
 /**
- * @param {any=} nextState
+ * @param {import('../types.d.ts').TechInterviewState | Record<string, unknown> | null=} nextState
  * @param {boolean=} skipSync
  */
 export function saveTechInterviewState(nextState, skipSync) {
@@ -402,11 +397,7 @@ function computeTiTurboNextDue(now, intervalMs) {
   return d.getTime();
 }
 
-/**
- * @param {any} entry
- * @param {string} grade
- * @param {string} itemType
- */
+/** @param {import('../types.d.ts').TechTurboSrsEntry | null | undefined} entry @param {string} grade @param {string} itemType */
 function computeTiTurboNext(entry, grade, itemType) {
   const isTask = itemType === 'task';
   const reps = entry ? Number(entry.reps) || 0 : 0;
@@ -450,20 +441,14 @@ function computeTiTurboNext(entry, grade, itemType) {
 }
 
 /**
- * @param {any} entry
+ * @param {import('../types.d.ts').TechTurboSrsEntry | null | undefined} entry
  * @param {number=} now
  */
 export function isTechTurboSrsLocked(entry, now) {
   const ts = typeof now === 'number' && now > 0 ? now : Date.now();
   return Boolean(entry && Number(entry.nextDue) > ts);
 }
-
-/**
- * @param {any} tiState
- * @param {string} itemKey
- * @param {string} grade
- * @param {string=} itemType
- */
+/** @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState @param {string} itemKey @param {string} grade @param {string=} itemType @returns {import('../types.d.ts').TechTurboSrsEntry | null} */
 export function recordTechTurboSrs(tiState, itemKey, grade, itemType) {
   if (!tiState || !itemKey) return null;
   tiState.srs = tiState.srs && typeof tiState.srs === 'object' ? tiState.srs : {};
@@ -504,7 +489,7 @@ export function recordTechTurboSrs(tiState, itemKey, grade, itemType) {
   return nextEntry;
 }
 
-/** @param {any} entry */
+/** @param {import('../types.d.ts').TechTurboSrsEntry | null | undefined} entry */
 export function hasTechTheoryErrorTrigger(entry) {
   if (!entry || typeof entry !== 'object') return false;
   const fc = Array.isArray(entry.failedCards) ? entry.failedCards.length : 0;
@@ -514,7 +499,7 @@ export function hasTechTheoryErrorTrigger(entry) {
 }
 
 /**
- * @param {any} tiState
+ * @param {import('../types.d.ts').TechInterviewState | null | undefined} tiState
  * @param {string} cardId
  * @param {string} grade
  * @param {string=} fallbackStageId
@@ -590,7 +575,9 @@ export function syncTechTheorySrsFromCardRating(tiState, cardId, grade, fallback
     entry.pressure = pressure;
     entry.updatedAt = now;
 
-    const planMap = /** @type {Record<string, any[]>} */ (TECH_STAGE_LESSON_PLAN);
+    const planMap = /** @type {Record<string, import('../types.d.ts').TechStageLessonSlot[]>} */ (
+      TECH_STAGE_LESSON_PLAN
+    );
     const plan = planMap && Array.isArray(planMap[target.stageId]) ? planMap[target.stageId] : [];
     const slot = plan[target.theoryIdx] || null;
     const slotCardsCount = slot && Array.isArray(slot.cards) ? slot.cards.length : 0;
@@ -615,7 +602,7 @@ export function syncTechTheorySrsFromCardRating(tiState, cardId, grade, fallback
 }
 
 /**
- * @param {any} incoming
+ * @param {unknown} incoming
  * @param {{ replace?: boolean }=} opts
  */
 function _mergeOrReplaceTechInterviewIncoming(incoming, opts) {
@@ -629,20 +616,20 @@ function _mergeOrReplaceTechInterviewIncoming(incoming, opts) {
   return true;
 }
 
-/**
- * @param {any} baseRaw
- * @param {any} incRaw
- */
+/** @param {unknown} baseRaw @param {unknown} incRaw */
 function _mergeTechInterviewBase(baseRaw, incRaw) {
   const a = sanitizeTechInterviewState(baseRaw);
   const b = sanitizeTechInterviewState(incRaw);
   const bNewer = (b.updatedAt || 0) >= (a.updatedAt || 0);
+  /** @type {import('../types.d.ts').TechInterviewState} */
   const merged = Object.assign({}, bNewer ? b : a);
   const maxRev = Math.max(a.theoryRev || 0, b.theoryRev || 0, TECH_INTERVIEW_THEORY_REV);
   const useA = (a.theoryRev || 0) === maxRev;
   const useB = (b.theoryRev || 0) === maxRev;
   merged.theoryRev = maxRev;
-  ['completedStages', 'readNotes', 'readTheorySections'].forEach((field) => {
+  /** @type {Array<'completedStages' | 'readNotes' | 'readTheorySections'>} */
+  const fields = ['completedStages', 'readNotes', 'readTheorySections'];
+  fields.forEach((field) => {
     /** @type {Record<string, boolean>} */
     const out = {};
     if (useA)

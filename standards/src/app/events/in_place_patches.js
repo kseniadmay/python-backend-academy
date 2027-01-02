@@ -345,7 +345,7 @@ export function patchPySkillTheoryStepInPlace() {
   return true;
 }
 
-/** @param {any} el */
+/** @param {Element | null} el */
 export function followNoteChunkScroll(el) {
   if (!el || !globalThis.window || typeof window.scrollBy !== 'function') return;
   const runScroll = () => {
@@ -410,7 +410,7 @@ export function advancePracticeHubNextTask() {
     {
       const sk = PY_SKILLS_BY_ID[sid];
       if (sk)
-        (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
+        (sk.taskIds || []).forEach((tid) => {
           gapTaskIds.add(tid);
         });
     }
@@ -464,9 +464,9 @@ export function advancePracticeHubNextTask() {
   render();
 }
 
-/** @param {any} explicitTid */
+/** @param {number | string | null | undefined} explicitTid */
 export function advancePySkillFromTask(explicitTid) {
-  const tid = parseInt(explicitTid, 10);
+  const tid = parseInt(String(explicitTid ?? ''), 10);
   const sk = ensurePySkillState(pySkillViewState.sid);
   const kIds = sk.kIds || [];
 
@@ -485,9 +485,10 @@ export function advancePySkillFromTask(explicitTid) {
     return;
   }
 
-  const ownerKid = findOwnerNoteForTask
-    ? findOwnerNoteForTask(pySkillViewState.taskId, sk) || pySkillViewState.kId
-    : pySkillViewState.kId;
+  const ownerKid =
+    (findOwnerNoteForTask
+      ? findOwnerNoteForTask(pySkillViewState.taskId, sk) || pySkillViewState.kId
+      : pySkillViewState.kId) || '';
   const noteTasks = getMatchingTasksForNote(ownerKid, sk);
   const curTaskIdxInNote = pySkillViewState.taskId !== null ? noteTasks.indexOf(pySkillViewState.taskId) : -1;
 

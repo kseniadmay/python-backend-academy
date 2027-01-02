@@ -29,7 +29,7 @@ import { activateModalFocusTrap } from '../ui/modal_focus.js';
 import { openBugReportModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode Tap-to-Cycle echelon
   const proCycleBtn = e.target.closest('[data-cycle-echelon]');
@@ -82,11 +82,11 @@ export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode CTA start
   const proStartBtn = e.target.closest('[data-pro-start]');
   if (proStartBtn) {
-    const uid = proStartBtn.getAttribute('data-pro-start');
+    const uid = proStartBtn.getAttribute('data-pro-start') || '';
     const u = ALL_UNITS_COMBINED.find((x) => x.id === uid);
     if (u) {
       const track = getTrackForUnit(uid);
-      const activeSkill = (u.skills || []).find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
+      const activeSkill = (u.skills || []).find((s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       const targetSkillId = activeSkill ? activeSkill.id : '';
       location.hash = targetSkillId ? `#${track.routePrefix}/skill/${targetSkillId}` : `#${track.routePrefix}`;
     }
@@ -96,7 +96,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
   // Прямой переход в Рубежный зачёт юнита из раскрытого списка Про-пути
   const unitExamBtn = e.target.closest('[data-open-unit-exam]');
   if (unitExamBtn) {
-    const uid = unitExamBtn.getAttribute('data-open-unit-exam');
+    const uid = unitExamBtn.getAttribute('data-open-unit-exam') || '';
     const tr = getTrackForUnit(uid);
     playSound('tick');
     location.hash = `#${tr.routePrefix}/unittest/${uid}`;
@@ -106,7 +106,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
   // Pro Mode lesson row click
   const proRow = e.target.closest('.pro-lesson-row[data-unit-id]');
   if (proRow) {
-    const uid = proRow.getAttribute('data-unit-id');
+    const uid = proRow.getAttribute('data-unit-id') || '';
     const u = ALL_UNITS_COMBINED.find((x) => x.id === uid);
     if (u) {
       const track = getTrackForUnit(uid);
@@ -116,7 +116,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
         return true;
       }
       const activeSkill =
-        (u.skills || []).find((/** @type {any} */ s) => {
+        (u.skills || []).find((s) => {
           if (getSkillCompletionBreakdown) {
             const bd = getSkillCompletionBreakdown(s.id);
             return !bd.fullyCompleted && !bd.allMaterialsDone;
@@ -136,7 +136,7 @@ export function handleEchelonCycleAndProJumpClick(e) {
   return false;
 }
 
-/** @param {any} btn */
+/** @param {Element | null} btn */
 function revealBackSlotBtn(btn) {
   if (!btn) return;
   btn.style.visibility = 'visible';
@@ -146,7 +146,7 @@ function revealBackSlotBtn(btn) {
   btn.removeAttribute('aria-hidden');
 }
 
-/** @param {any} btn */
+/** @param {Element | null} btn */
 function hideBackSlotBtn(btn) {
   if (!btn) return;
   btn.style.visibility = 'hidden';
@@ -164,7 +164,7 @@ function syncSprintXpPill() {
   xpPill.title = `Заработано за сутки: ${dayXpVal} XP`;
 }
 
-/** @param {any} chunkMoreBtn */
+/** @param {Element} chunkMoreBtn */
 function handleLessonChunkMore(chunkMoreBtn) {
   const curLid = lessonMicroState.lessonId || (sessionViewState.lesson ? sessionViewState.lesson.lessonId : 'unknown');
   const curSIdx = lessonMicroState.stepIdx || 0;
@@ -220,7 +220,7 @@ function handleLessonChunkMore(chunkMoreBtn) {
   followNoteChunkScroll(newEl);
 }
 
-/** @param {any} chunkMoreBtn */
+/** @param {Element} chunkMoreBtn */
 function handlePySkillChunkMore(chunkMoreBtn) {
   pySkillViewState.sprintCelebration = null;
   const activeK = pySkillViewState.kId || 'unknown';
@@ -266,7 +266,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
     }
     chunkMoreBtn.removeAttribute('data-chunk-more');
     if (curSIdx + 1 < steps.length) {
-      chunkMoreBtn.setAttribute('data-py-next-step', curSIdx + 1);
+      chunkMoreBtn.setAttribute('data-py-next-step', String(curSIdx + 1));
       renderHtml(chunkMoreBtn, html`<span>Следующий шаг</span>`);
     } else {
       const cta = getNoteCompletionCta(activeK, sk);
@@ -281,7 +281,7 @@ function handlePySkillChunkMore(chunkMoreBtn) {
   followNoteChunkScroll(newEl);
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTheoryChunkMoreClick(e) {
   const chunkMoreBtn = e.target.closest('[data-chunk-more]');
   if (!chunkMoreBtn) return false;
@@ -293,7 +293,7 @@ export function handleTheoryChunkMoreClick(e) {
   return true;
 }
 
-/** @param {any} chunkPrevBtn */
+/** @param {Element} chunkPrevBtn */
 function handleLessonChunkPrev(chunkPrevBtn) {
   const feedContainer = document.getElementById('lesson-theory-text');
   if (feedContainer && lessonMicroState.chunkIdx > 0) {
@@ -345,7 +345,7 @@ function handleLessonChunkPrev(chunkPrevBtn) {
   render();
 }
 
-/** @param {any} chunkPrevBtn */
+/** @param {Element} chunkPrevBtn */
 function handlePySkillChunkPrev(chunkPrevBtn) {
   const feedContainer = document.getElementById('py-theory-text');
   if (feedContainer && pySkillViewState.chunkIdx > 0) {
@@ -407,8 +407,8 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
     pySkillViewState.chunkIdx -= 1;
   } else if (pySkillViewState.stepIdx > 0) {
     pySkillViewState.stepIdx -= 1;
-    const sk = (pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null) || {};
-    const activeK = pySkillViewState.kId || sk.kIds?.[0];
+    const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
+    const activeK = pySkillViewState.kId || sk?.kIds?.[0] || '';
     const prevStep = ALL_NOTES_COMBINED[activeK]?.steps?.[pySkillViewState.stepIdx];
     const purePrevTitle = prevStep
       ? (prevStep.title || `Шаг ${pySkillViewState.stepIdx + 1}`)
@@ -423,7 +423,7 @@ function handlePySkillChunkPrev(chunkPrevBtn) {
   render();
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTheoryChunkPrevClick(e) {
   const chunkPrevBtn = e.target.closest('[data-chunk-prev]');
   if (!chunkPrevBtn) return false;

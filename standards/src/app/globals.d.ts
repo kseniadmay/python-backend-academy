@@ -14,6 +14,7 @@ declare global {
   var __TRACKS_CATALOG__: TrackCatalog | undefined;
   var __TRACKS_MANIFEST__: TrackManifest | undefined;
   var __TRACKS_MODE__: 'thin' | 'standalone' | undefined;
+  var __bootRevealFallback: ReturnType<typeof setTimeout> | null | undefined;
 
   interface Window {
     __TRACKS_DATA__?: Record<string, TrackData | Record<string, LessonObj>>;
@@ -64,6 +65,8 @@ declare global {
     __popBound?: boolean;
     __lastThermoStyleKey?: string;
     _sparksTriggered?: boolean;
+    _skipSparksInAward?: boolean;
+    files?: FileList | null;
   }
 
   interface HTMLElement {
@@ -80,6 +83,8 @@ declare global {
     __popBound?: boolean;
     __lastThermoStyleKey?: string;
     _sparksTriggered?: boolean;
+    _skipSparksInAward?: boolean;
+    files?: FileList | null;
   }
 
   interface EventTarget {
@@ -88,6 +93,8 @@ declare global {
     result?: string | ArrayBuffer | null;
     scrollTop?: number;
     classList?: DOMTokenList;
+    files?: FileList | null;
+    tagName?: string;
     closest?(selector: string): Element | null;
     getAttribute?(name: string): string | null;
   }

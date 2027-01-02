@@ -47,7 +47,9 @@ export function transitionSrsActionDock(willBeFlipped) {
   }
 }
 
-/** @param {any} cardEl */
+/** @typedef {Element & { _flipTimer?: ReturnType<typeof setTimeout> | null, _isAnimatingFlip?: boolean }} CardFlipElement */
+
+/** @param {CardFlipElement | null} cardEl */
 export function clearCardFlipTimer(cardEl) {
   if (cardEl?._flipTimer) {
     clearTimeout(cardEl._flipTimer);
@@ -55,7 +57,7 @@ export function clearCardFlipTimer(cardEl) {
   }
 }
 
-/** @param {any} cardEl */
+/** @param {CardFlipElement} cardEl */
 export function resetCardFlipInstant(cardEl) {
   clearCardFlipTimer(cardEl);
   cardEl._isAnimatingFlip = false;
@@ -68,7 +70,7 @@ export function resetCardFlipInstant(cardEl) {
 }
 
 /**
- * @param {any} cardEl
+ * @param {CardFlipElement | null} cardEl
  * @param {boolean} willBeFlipped
  * @param {(() => void)} [onComplete]
  */

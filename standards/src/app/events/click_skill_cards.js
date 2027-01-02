@@ -14,7 +14,7 @@ import { triggerSparksBurst } from '../ui/effects.js';
 import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
 import { render } from '../views/router.js';
 import { patchPySkillCardInPlace } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillFinishCardsClick(e) {
   // Кнопка перехода с экрана завершения карточек: к следующей теме или в IDE-практику
 
@@ -32,9 +32,9 @@ export function handleSkillFinishCardsClick(e) {
 
     const fIds = sk?.fIds || [];
 
-    const curFidx = fIds.indexOf(fid);
+    const curFidx = fid ? fIds.indexOf(fid) : -1;
 
-    const curKidx = kIds.indexOf(pySkillViewState.kId);
+    const curKidx = pySkillViewState.kId ? kIds.indexOf(pySkillViewState.kId) : -1;
 
     const topicIdx = curFidx >= 0 ? curFidx : Math.max(0, curKidx);
 
@@ -95,7 +95,7 @@ export function handleSkillFinishCardsClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillRateCardClick(e) {
   // Обработка 4 кнопок интервального повторения SRS в уроке
 
@@ -111,7 +111,7 @@ export function handleSkillRateCardClick(e) {
       logRuntimeWarning('events/click_main', _e);
     }
 
-    const rawRate = prc.getAttribute('data-py-rate-card');
+    const rawRate = prc.getAttribute('data-py-rate-card') || '';
 
     let rating = parseInt(rawRate, 10);
 
@@ -234,16 +234,15 @@ export function handleSkillRateCardClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillNextDeckClick(e) {
   // Универсальный обработчик data-py-next-deck (экран завершения колоды карточек)
   const pyNextDeckBtn = e.target.closest('[data-py-next-deck]');
   if (pyNextDeckBtn) {
     const fid = pySkillViewState.fId;
     const sk = pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
-    const ownerKid = findOwnerNoteForDeck
-      ? findOwnerNoteForDeck(fid, sk) || pySkillViewState.kId
-      : pySkillViewState.kId;
+    const ownerKid =
+      (findOwnerNoteForDeck ? findOwnerNoteForDeck(fid, sk) || pySkillViewState.kId : pySkillViewState.kId) || '';
     const noteDecks = getMatchingDecksForNote(ownerKid, sk);
     const curDIdx = fid ? noteDecks.indexOf(fid) : -1;
 

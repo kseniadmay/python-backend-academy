@@ -19,7 +19,7 @@ const CLICK_HANDLERS = [
   handlePreResetRestoreClick,
 ];
 
-/** @type {Record<string, () => Promise<Array<(e: MouseEvent) => boolean>>>} */
+/** @type {Record<string, () => Promise<Array<(e: import('../types.d.ts').DelegatedClickEvent) => boolean>>>} */
 const ROUTE_EVENT_LOADERS = {
   interview: () => import('./lazy_interview_events.js').then((mod) => mod.INTERVIEW_LAZY_CLICK_HANDLERS || []),
   learning: () => import('./lazy_learning_events.js').then((mod) => mod.LEARNING_LAZY_CLICK_HANDLERS || []),
@@ -29,12 +29,12 @@ const ROUTE_EVENT_LOADERS = {
 
 const ROUTE_EVENT_ORDER = ['learning', 'srs', 'secondary', 'interview'];
 
-/** @type {Record<string, Array<(e: MouseEvent) => boolean>>} */
+/** @type {Record<string, Array<(e: import('../types.d.ts').DelegatedClickEvent) => boolean>>} */
 const _lazyHandlersByBundle = Object.create(null);
-/** @type {Record<string, Promise<Array<(e: MouseEvent) => boolean>> | undefined>} */
+/** @type {Record<string, Promise<Array<(e: import('../types.d.ts').DelegatedClickEvent) => boolean>> | undefined>} */
 const _lazyHandlersPromises = Object.create(null);
 
-/** @param {Record<string, Array<(e: any) => boolean>>} handlersMap */
+/** @param {Record<string, Array<(e: import('../types.d.ts').DelegatedClickEvent) => boolean>>} handlersMap */
 export function preloadLazyRouteClickHandlersSync(handlersMap) {
   if (!handlersMap || typeof handlersMap !== 'object') return;
   Object.keys(handlersMap).forEach((bundleId) => {
@@ -74,10 +74,11 @@ registerRouteBundleLoadedHook((bundleId) => {
 export function bindMainDelegatedClickDispatcher() {
   document.addEventListener('click', function (e) {
     if (!e?.target) return;
+    const ev = /** @type {import('../types.d.ts').DelegatedClickEvent} */ (/** @type {unknown} */ (e));
     for (let i = 0; i < CLICK_HANDLERS.length; i++) {
-      if (CLICK_HANDLERS[i](e)) return;
+      if (CLICK_HANDLERS[i](ev)) return;
     }
-    /** @type {Set<(e: MouseEvent) => boolean> | null} */
+    /** @type {Set<(e: import('../types.d.ts').DelegatedClickEvent) => boolean> | null} */
     let seen = null;
     for (let bi = 0; bi < ROUTE_EVENT_ORDER.length; bi++) {
       const handlers = _lazyHandlersByBundle[ROUTE_EVENT_ORDER[bi]];
@@ -87,7 +88,7 @@ export function bindMainDelegatedClickDispatcher() {
         if (!seen) seen = new Set();
         if (seen.has(fn)) continue;
         seen.add(fn);
-        if (fn(e)) return;
+        if (fn(ev)) return;
       }
     }
   });

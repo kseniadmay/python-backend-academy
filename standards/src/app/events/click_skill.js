@@ -14,11 +14,11 @@ import { awardXp, triggerTactileHaptic } from '../domain/tracks_gamification.js'
 import { updateThermodynamicPills } from '../ui/srs_header_ui.js';
 import { render } from '../views/router.js';
 import { animateCardFlip, patchPySkillCardInPlace } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillFinishNoteClick(e) {
   const pfn = e.target.closest('[data-py-finish-note]');
   if (pfn) {
-    const kid = pfn.getAttribute('data-py-finish-note');
+    const kid = pfn.getAttribute('data-py-finish-note') || '';
 
     ensureExtendedState();
 
@@ -132,7 +132,7 @@ export function handleSkillFinishNoteClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillDeckSelectClick(e) {
   // (Comprehension check handlers completely removed in favor of direct thematic cards transition)
 
@@ -169,7 +169,7 @@ export function handleSkillDeckSelectClick(e) {
     pySkillViewState.sessionLearned = 0;
 
     const sidForDel = pySkillViewState.sid;
-    if (sidForDel && state.readingPositions?.[sidForDel]?.deckPositions) {
+    if (targetFid && sidForDel && state.readingPositions?.[sidForDel]?.deckPositions) {
       delete state.readingPositions[sidForDel].deckPositions[targetFid];
     }
 
@@ -224,7 +224,7 @@ export function handleSkillDeckSelectClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillNextCardClick(e) {
   if (e.target.closest('[data-py-next-card]')) {
     const curQueue = Array.isArray(pySkillViewState.sessionQueue) ? pySkillViewState.sessionQueue : [];
@@ -305,7 +305,7 @@ export function handleSkillNextCardClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillFlipCardClick(e) {
   if (e.target.closest('[data-py-flip-card]')) {
     if (e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)) {
@@ -356,7 +356,7 @@ export function handleSkillFlipCardClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillCardLoopToggleClick(e) {
   // Внутрисессионная сортировка первичных карточек (Intra-Session Loop)
 
@@ -380,7 +380,9 @@ export function handleSkillCardLoopToggleClick(e) {
       ensureExtendedState();
       if (fid) {
         const ck = fid + ':' + cIdx;
-        const rateVal = cardLoopBtn.getAttribute('data-rate') ? parseInt(cardLoopBtn.getAttribute('data-rate'), 10) : 1;
+        const rateVal = cardLoopBtn.getAttribute('data-rate')
+          ? parseInt(cardLoopBtn.getAttribute('data-rate') || '', 10)
+          : 1;
         if (applyRemNoteCardRating) {
           applyRemNoteCardRating(ck, rateVal);
         } else {
@@ -396,7 +398,9 @@ export function handleSkillCardLoopToggleClick(e) {
       ensureExtendedState();
       if (fid) {
         const ck = fid + ':' + cIdx;
-        const rateVal = cardLoopBtn.getAttribute('data-rate') ? parseInt(cardLoopBtn.getAttribute('data-rate'), 10) : 3;
+        const rateVal = cardLoopBtn.getAttribute('data-rate')
+          ? parseInt(cardLoopBtn.getAttribute('data-rate') || '', 10)
+          : 3;
         const wasStudied = state.cardRatings[ck] !== undefined && state.cardRatings[ck] > 0;
         if (applyRemNoteCardRating) {
           applyRemNoteCardRating(ck, rateVal);
@@ -437,7 +441,7 @@ export function handleSkillCardLoopToggleClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSkillDeckRestartClick(e) {
   // Кнопка перезапуска карточек темы из экрана хэндовера
 

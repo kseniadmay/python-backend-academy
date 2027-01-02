@@ -16,7 +16,7 @@ export function hasOpenModal() {
   return Boolean(document.querySelector(sel));
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleEscapeShortcut(e) {
   if (cardsHubState?.flipped) {
     e.preventDefault();
@@ -96,7 +96,7 @@ function handleEscapeShortcut(e) {
 }
 
 /**
- * @param {any} e
+ * @param {KeyboardEvent} e
  * @param {string} digitKey
  */
 function handleDigitShortcut(e, digitKey) {
@@ -147,7 +147,7 @@ function handleDigitShortcut(e, digitKey) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleSrsNavigationShortcuts(e) {
   const isNotesRoute = Boolean(
     cardsHubState?.hubTab === 'notes' &&
@@ -251,7 +251,7 @@ function handleSrsNavigationShortcuts(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleEnterShortcut(e) {
   if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
     const bsNext = document.querySelector(
@@ -306,7 +306,7 @@ function handleEnterShortcut(e) {
   }
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 export function handleGlobalKeydown(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     const runSelectors = [
@@ -337,9 +337,10 @@ export function handleGlobalKeydown(e) {
     (e.target.id === 'skill-lab-scratchpad' || e.target.classList?.contains('code-editor'))
   ) {
     e.preventDefault();
-    const ta = e.target;
-    const s = ta.selectionStart;
-    ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(ta.selectionEnd);
+    const ta = /** @type {HTMLTextAreaElement} */ (e.target);
+    const s = ta.selectionStart ?? 0;
+    const curVal = ta.value || '';
+    ta.value = curVal.substring(0, s) + '    ' + curVal.substring(ta.selectionEnd ?? s);
     ta.selectionStart = ta.selectionEnd = s + 4;
     try {
       ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -392,7 +393,7 @@ export function handleGlobalKeydown(e) {
     e.preventDefault();
     const clickEv = globalThis.MouseEvent
       ? new MouseEvent('click', { bubbles: true, cancelable: true })
-      : { type: 'click', bubbles: true };
+      : /** @type {Event} */ (/** @type {unknown} */ ({ type: 'click', bubbles: true }));
     hitInteractive.dispatchEvent(clickEv);
     return;
   }

@@ -175,23 +175,23 @@ export const MASTERY_TRACKS = {
   },
 };
 
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_HR_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_PY_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_WEB_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_BACKEND_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_ALGO_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_DB_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_ARCH_SKILLS = [];
-/** @type {any[]} */
+/** @type {import('../types.d.ts').SkillObj[]} */
 export const ALL_INFRA_SKILLS = [];
-/** @type {Record<string, any>} */
+/** @type {Record<string, import('../types.d.ts').SkillObj>} */
 export const PY_SKILLS_BY_ID = {};
 
 export const ALL_NOTES_COMBINED = Object.assign(
@@ -230,7 +230,7 @@ export const ALL_UNIT_TESTS_COMBINED = Object.assign(
   INFRA_MASTERY.unitTests
 );
 
-/** @type {any[]} */
+/** @type {import('../types.d.ts').UnitObj[]} */
 export const ALL_UNITS_COMBINED = [].concat(
   HR_MASTERY.units,
   PY_MASTERY.units,
@@ -253,7 +253,7 @@ export function resolveSkillOrUnit(idOrSid) {
     ? ALL_UNITS_COMBINED.find((x) => x.id === clean || x.id === raw || x.id === clean.replace(/^u-?/i, ''))
     : null;
   if (u?.skills && u.skills.length > 0) {
-    const activeSk = u.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills[0];
+    const activeSk = u.skills.find((s) => getSkillMP(s.id) < 80) || u.skills[0];
     return activeSk || u.skills[0];
   }
   if (/^\d+$/.test(clean)) {
@@ -261,7 +261,7 @@ export function resolveSkillOrUnit(idOrSid) {
       ? ALL_UNITS_COMBINED.find((x) => x.id === clean + '.1' || x.id === clean)
       : null;
     if (uByNum?.skills && uByNum.skills.length > 0) {
-      return uByNum.skills.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || uByNum.skills[0];
+      return uByNum.skills.find((s) => getSkillMP(s.id) < 80) || uByNum.skills[0];
     }
   }
   return null;
@@ -270,7 +270,7 @@ export function resolveSkillOrUnit(idOrSid) {
 /** @param {string} sid */
 export function getTrackForSkill(sid) {
   const s = resolveSkillOrUnit(sid) || PY_SKILLS_BY_ID[sid];
-  return (s && MASTERY_TRACKS[s.trackKey]) || MASTERY_TRACKS.python;
+  return (s?.trackKey && MASTERY_TRACKS[s.trackKey]) || MASTERY_TRACKS.python;
 }
 
 /** @param {string} unitId @param {string} [fallbackTrackKey] */
@@ -294,7 +294,7 @@ export function getTrackForUnit(unitId, fallbackTrackKey) {
 
   const u = ALL_UNITS_COMBINED.find((x) => x.id === unitId);
 
-  return (u && MASTERY_TRACKS[u.trackKey]) || MASTERY_TRACKS.python;
+  return (u?.trackKey && MASTERY_TRACKS[u.trackKey]) || MASTERY_TRACKS.python;
 }
 
 /** @param {number | string} mp */
@@ -354,7 +354,7 @@ export function getSkillCompletionBreakdown(sid) {
     if (bdStore) bdStore.map[sid] = emptyRes;
     return emptyRes;
   }
-  const kIds = Array.isArray(s.kIds) ? s.kIds.filter((/** @type {any} */ k) => typeof k === 'string' && k) : [];
+  const kIds = Array.isArray(s.kIds) ? s.kIds.filter((k) => typeof k === 'string' && k) : [];
   const fIds = getCleanSkillFids(s);
   const tIds = getCleanSkillTids(s);
 
@@ -372,7 +372,7 @@ export function getSkillCompletionBreakdown(sid) {
   const allDecksDone = totalDecks === 0 || doneDecks >= totalDecks;
   const allTasksDone = totalTasks === 0 || doneTasks >= totalTasks;
   const allMaterialsDone = totalMaterials > 0 ? allNotesDone && allDecksDone && allTasksDone : true;
-  const examPassed = (state.passedUnitTests || []).includes(s.unitId);
+  const examPassed = (state.passedUnitTests || []).includes(s.unitId || '');
   const fullyCompleted = allMaterialsDone && examPassed;
 
   // Честная шкала 0..100: материалы (конспекты + карточки + задачи) дают до 80%, рубежный зачёт даёт +20%.
@@ -408,7 +408,7 @@ export function getSkillCompletionBreakdown(sid) {
   return res;
 }
 
-/** @param {Record<string, any> | null | undefined} u */
+/** @param {import('../types.d.ts').UnitObj | null | undefined} u */
 export function getUnitCompletionSummary(u) {
   if (!u || !Array.isArray(u.skills) || u.skills.length === 0) {
     return {
@@ -443,15 +443,13 @@ export function getUnitCompletionSummary(u) {
   }
   ensureExtendedState();
   const isUnitTestPassed = (state.passedUnitTests || []).includes(u.id);
-  const breakdowns = u.skills.map((/** @type {any} */ s) => getSkillCompletionBreakdown(s.id));
+  const breakdowns = u.skills.map((s) => getSkillCompletionBreakdown(s.id));
   const totalSkills = breakdowns.length;
-  const materialsDoneSkills = breakdowns.filter((/** @type {any} */ b) => b.allMaterialsDone).length;
-  const doneSkills = breakdowns.filter((/** @type {any} */ b) => b.fullyCompleted).length;
+  const materialsDoneSkills = breakdowns.filter((b) => b.allMaterialsDone).length;
+  const doneSkills = breakdowns.filter((b) => b.fullyCompleted).length;
   const allMaterialsDone = totalSkills > 0 && materialsDoneSkills === totalSkills;
   const fullyCompleted = allMaterialsDone && isUnitTestPassed;
-  const rawAvg = Math.round(
-    breakdowns.reduce((/** @type {number} */ acc, /** @type {any} */ b) => acc + b.mp, 0) / totalSkills
-  );
+  const rawAvg = Math.round(breakdowns.reduce((acc, b) => acc + b.mp, 0) / totalSkills);
   const unitPct = fullyCompleted ? 100 : Math.min(99, rawAvg);
 
   let remainingNotes = 0;
@@ -460,9 +458,9 @@ export function getUnitCompletionSummary(u) {
   const seenK = new Set();
   const seenF = new Set();
   const seenT = new Set();
-  u.skills.forEach((/** @type {any} */ s) => {
+  u.skills.forEach((s) => {
     {
-      (s.kIds || []).forEach((/** @type {any} */ k) => {
+      (s.kIds || []).forEach((k) => {
         if (typeof k === 'string' && !seenK.has(k)) {
           seenK.add(k);
           if (!state.readNotes.includes(k)) remainingNotes++;
@@ -534,7 +532,7 @@ export function maxTrackMP(trackKey) {
   return tr.skills.length * 100;
 }
 
-/** @param {Record<string, any> | null | undefined} sk */
+/** @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function skillHasIdeTasks(sk) {
   if (!sk) return true;
   const tList = Array.isArray(sk.taskIds) ? sk.taskIds : [];
@@ -637,7 +635,7 @@ export function registerExtraLessonsData() {
   Object.assign(LESSONS, EXTRA_LESSONS);
 }
 
-/** @param {Record<string, any> | null | undefined} sk */
+/** @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function getCleanSkillTids(sk) {
   if (!sk) return [];
   if (!skillHasIdeTasks(sk)) return [];
@@ -645,10 +643,11 @@ export function getCleanSkillTids(sk) {
   const seen = new Set();
   /** @type {Array<number | string>} */
   const out = [];
-  raw.forEach((/** @type {any} */ tid) => {
-    if ((typeof tid === 'number' || typeof tid === 'string') && tid !== '' && !seen.has(String(tid))) {
-      seen.add(String(tid));
-      out.push(tid);
+  raw.forEach((tid) => {
+    const tVal = /** @type {unknown} */ (tid);
+    if ((typeof tVal === 'number' || typeof tVal === 'string') && tVal !== '' && !seen.has(String(tVal))) {
+      seen.add(String(tVal));
+      out.push(tVal);
     }
   });
   return out;

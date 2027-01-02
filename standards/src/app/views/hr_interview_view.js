@@ -208,12 +208,12 @@ function buildHrPathStageRows(
     const noteSubitems =
       st.noteIds.length >= 2
         ? st.noteIds.map((/** @type {string} */ nid) => {
-            const nObj = hrNotesPool.find((n) => n.id === nid) || {};
+            const nObj = hrNotesPool.find((n) => n.id === nid);
             const nDone = !!readMap[nid];
             const isNextN = isActive && !nDone && !nextHrNotePicked;
             if (isNextN) nextHrNotePicked = true;
             return {
-              title: String(nObj.title || nid)
+              title: String(nObj?.title || nid)
                 .replace(/^\d+\.\s*/, '')
                 .trim(),
               status: nDone ? 'прочитан' : '',

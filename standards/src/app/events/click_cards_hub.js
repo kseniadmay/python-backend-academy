@@ -15,13 +15,13 @@ import { awardXp, triggerSrsDegreeToast, triggerTactileHaptic } from '../domain/
 import { triggerSparksBurst } from '../ui/effects.js';
 import { render } from '../views/router.js';
 import { animateCardFlip, patchSrsActiveCardInPlace } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCardsHubCardJumpClick(e) {
   // Global Flashcards Hub actions
 
   const hGotoCard = e.target.closest('[data-hub-goto-card]');
   if (hGotoCard) {
-    const targetCard = parseInt(hGotoCard.getAttribute('data-hub-goto-card'), 10) || 0;
+    const targetCard = parseInt(hGotoCard.getAttribute('data-hub-goto-card') || '', 10) || 0;
     cardsHubState.cardIdx = targetCard;
     cardsHubState.inRescueStep = false;
     cardsHubState.nextMainCardIdx = null;
@@ -42,7 +42,7 @@ export function handleCardsHubCardJumpClick(e) {
 
   const hGotoDue = e.target.closest('[data-hub-goto-due]');
   if (hGotoDue) {
-    const targetDue = parseInt(hGotoDue.getAttribute('data-hub-goto-due'), 10) || 0;
+    const targetDue = parseInt(hGotoDue.getAttribute('data-hub-goto-due') || '', 10) || 0;
     if (targetDue < 0) return true;
     cardsHubState.duePos = targetDue;
 
@@ -86,7 +86,7 @@ export function handleCardsHubCardJumpClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCardsHubPrevCardClick(e) {
   if (e.target.closest('[data-hub-prev]')) {
     if (cardsHubState.flipped) {
@@ -139,7 +139,7 @@ export function handleCardsHubPrevCardClick(e) {
     const hRescue = e.target.closest('[data-action="show-hint"], [data-hub-rescue]');
 
     const curKey =
-      hRescue.getAttribute('data-hub-rescue') ||
+      hRescue?.getAttribute('data-hub-rescue') ||
       (cardsHubState.dueMode
         ? cardsHubState.dueQueue?.[cardsHubState.duePos]
           ? cardsHubState.dueQueue[cardsHubState.duePos].deckId +
@@ -163,7 +163,7 @@ export function handleCardsHubPrevCardClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCardsHubFlipAndTurnBackClick(e) {
   if (e.target.closest('[data-hub-flip], [data-action="flip-card"]')) {
     if (e.isTrusted && Date.now() < (uiSession.cardRateFlipGuardUntil || 0)) {
@@ -239,9 +239,9 @@ export function handleCardsHubFlipAndTurnBackClick(e) {
 }
 
 /**
- * @param {any} anchor
+ * @param {import('../types.d.ts').SparksAnchor} anchor
  * @param {number} grade
- * @param {any} evt
+ * @param {import('../types.d.ts').SparksAnchor} evt
  * @param {number} deg
  */
 function scheduleHubRateEffects(anchor, grade, evt, deg) {
@@ -262,10 +262,10 @@ function scheduleHubRateEffects(anchor, grade, evt, deg) {
 }
 
 /**
- * @param {any} hRate
+ * @param {Element} hRate
  * @param {number} r
  * @param {number} rSound
- * @param {any} e
+ * @param {import('../types.d.ts').DelegatedClickEvent} e
  */
 function handleDueStreamCardRate(hRate, r, rSound, e) {
   const q = cardsHubState.dueQueue || [];
@@ -393,10 +393,10 @@ function handleDueStreamCardRate(hRate, r, rSound, e) {
 }
 
 /**
- * @param {any} hRate
+ * @param {Element} hRate
  * @param {number} r
  * @param {number} rSound
- * @param {any} e
+ * @param {import('../types.d.ts').DelegatedClickEvent} e
  */
 function handleFreeDeckCardRate(hRate, r, rSound, e) {
   /** @type {string | null} */
@@ -485,12 +485,12 @@ function handleFreeDeckCardRate(hRate, r, rSound, e) {
   render();
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCardsHubRateCardClick(e) {
   const hRate = e.target.closest('[data-hub-rate]');
   if (!hRate) return false;
   uiSession.cardRateFlipGuardUntil = Date.now() + 35;
-  const rawRate = hRate.getAttribute('data-hub-rate');
+  const rawRate = hRate.getAttribute('data-hub-rate') || '';
   const parsed = parseInt(rawRate, 10);
   const r = !Number.isNaN(parsed) ? parsed : rawRate === 'hard' ? 2 : rawRate === 'easy' ? 4 : 3;
   try {
@@ -515,7 +515,7 @@ export function handleCardsHubRateCardClick(e) {
   return true;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleCardsHubDeckCycleClick(e) {
   if (e.target.closest('[data-hub-restart-deck]')) {
     cardsHubState.completed = false;

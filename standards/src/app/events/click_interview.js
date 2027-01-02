@@ -27,7 +27,7 @@ import {
 import { showToast } from '../ui/effects.js';
 import { renderLazyEventsModalHTML as renderEventsModalHTML } from '../views/lazy_views.js';
 import { render } from '../views/router.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewLessonRateClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiLessonRateBtn = e.target.closest('[data-ti-lesson-rate]');
@@ -75,7 +75,7 @@ export function handleTechInterviewLessonRateClick(e) {
 
   const tiNoteStepBtn = e.target.closest('[data-ti-note-step-idx]');
   if (tiNoteStepBtn) {
-    const idx = parseInt(tiNoteStepBtn.getAttribute('data-ti-note-step-idx'), 10);
+    const idx = parseInt(tiNoteStepBtn.getAttribute('data-ti-note-step-idx') || '', 10);
     if (!Number.isNaN(idx) && TECH_INTERVIEW_STAGES[idx]) {
       sessionViewState.techInterview.subView = 'notes';
       sessionViewState.techInterview.noteStageId = TECH_INTERVIEW_STAGES[idx].id;
@@ -100,7 +100,7 @@ export function handleTechInterviewLessonRateClick(e) {
 
   const tiToggleNoteDoneBtn = e.target.closest('[data-ti-toggle-note-done]');
   if (tiToggleNoteDoneBtn) {
-    const stId = tiToggleNoteDoneBtn.getAttribute('data-ti-toggle-note-done');
+    const stId = tiToggleNoteDoneBtn.getAttribute('data-ti-toggle-note-done') || '';
     sessionViewState.techInterview.readNotes = sessionViewState.techInterview.readNotes || {};
     sessionViewState.techInterview.readNotes[stId] = !sessionViewState.techInterview.readNotes[stId];
     saveTechInterviewState(sessionViewState.techInterview);
@@ -111,7 +111,7 @@ export function handleTechInterviewLessonRateClick(e) {
 
   const tiToggleDoneBtn = e.target.closest('[data-ti-toggle-stage-done]');
   if (tiToggleDoneBtn) {
-    const stId = tiToggleDoneBtn.getAttribute('data-ti-toggle-stage-done');
+    const stId = tiToggleDoneBtn.getAttribute('data-ti-toggle-stage-done') || '';
     sessionViewState.techInterview.completedStages = sessionViewState.techInterview.completedStages || {};
     sessionViewState.techInterview.completedStages[stId] = !sessionViewState.techInterview.completedStages[stId];
     saveTechInterviewState(sessionViewState.techInterview);
@@ -122,7 +122,7 @@ export function handleTechInterviewLessonRateClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewStageFiltersClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiOpenStageCardsBtn = e.target.closest('[data-ti-open-stage-cards]');
@@ -226,12 +226,12 @@ export function handleTechInterviewStageFiltersClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewCardDeckControlsClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiGotoCardBtn = e.target.closest('[data-ti-goto-card]');
   if (tiGotoCardBtn) {
-    sessionViewState.techInterview.cardIndex = parseInt(tiGotoCardBtn.getAttribute('data-ti-goto-card'), 10) || 0;
+    sessionViewState.techInterview.cardIndex = parseInt(tiGotoCardBtn.getAttribute('data-ti-goto-card') || '', 10) || 0;
     sessionViewState.techInterview.cardFlipped = false;
     sessionViewState.techInterview.sprintFinished = false;
     saveTechInterviewState(sessionViewState.techInterview);
@@ -253,7 +253,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
 
   const tiRateBtn = e.target.closest('[data-ti-rate]');
   if (tiRateBtn) {
-    const cardId = tiRateBtn.getAttribute('data-card-id');
+    const cardId = tiRateBtn.getAttribute('data-card-id') || '';
     const rateKind = tiRateBtn.getAttribute('data-ti-rate');
     const isKnown = rateKind === 'know';
     sessionViewState.techInterview.knownCards = sessionViewState.techInterview.knownCards || {};
@@ -334,7 +334,7 @@ export function handleTechInterviewCardDeckControlsClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrEventCrudAndLevelClick(e) {
   const delEv = e.target.closest('[data-delete-event]');
   if (delEv) {

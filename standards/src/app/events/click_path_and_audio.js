@@ -20,11 +20,11 @@ import {
   advancePracticeReviewNextTask,
   advancePySkillFromTask,
 } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePathChapterAndNodeClick(e) {
   const chapItem = e.target.closest('.path-chap-menu-item');
   if (chapItem) {
-    const startIdx = parseInt(chapItem.getAttribute('data-jump-chapter'), 10);
+    const startIdx = parseInt(chapItem.getAttribute('data-jump-chapter') || '', 10);
 
     const menu = document.getElementById('path-chap-menu');
 
@@ -59,10 +59,10 @@ export function handlePathChapterAndNodeClick(e) {
   // Zen Silk Serpentine: Milestone pill click -> Chapter Bottom Sheet
   const milestonePill = e.target.closest('.chapter-milestone-pill');
   if (milestonePill) {
-    const chapNum = milestonePill.getAttribute('data-chapter-num');
+    const chapNum = milestonePill.getAttribute('data-chapter-num') || '';
     const chapTitle = milestonePill.getAttribute('data-chapter-title') || '';
-    const doneCount = milestonePill.getAttribute('data-done-count') || 0;
-    const totalCount = milestonePill.getAttribute('data-total-count') || 0;
+    const doneCount = Number(milestonePill.getAttribute('data-done-count')) || 0;
+    const totalCount = Number(milestonePill.getAttribute('data-total-count')) || 0;
     const chapStatus = milestonePill.getAttribute('data-chapter-status') || 'active';
     if (openChapterSheet) {
       openChapterSheet(chapNum, chapTitle, doneCount, totalCount, chapStatus, milestonePill);
@@ -118,7 +118,7 @@ export function handlePathChapterAndNodeClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePathJumpBeaconClick(e) {
   // Jump to active unit button (with haptics and smooth scroll)
 
@@ -226,7 +226,7 @@ export function handlePathJumpBeaconClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTheoryAudioControlsClick(e) {
   if (e.target.closest('[data-audio-play]')) {
     if (theoryAudioPlayer) {
@@ -276,7 +276,7 @@ export function handleTheoryAudioControlsClick(e) {
 
   const setLimBtn = e.target.closest('[data-set-practice-limit]');
   if (setLimBtn) {
-    const val = parseInt(setLimBtn.getAttribute('data-set-practice-limit'), 10);
+    const val = parseInt(setLimBtn.getAttribute('data-set-practice-limit') || '', 10);
     setPracticeDailyLimit(Number.isNaN(val) ? 0 : val);
     document.querySelectorAll('#settings-modal [data-set-practice-limit]').forEach((b) => {
       b.classList.toggle(
@@ -306,7 +306,7 @@ export function handleTheoryAudioControlsClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewTimerAndNudgeClick(e) {
   const tiTimerBtn = e.target.closest('[data-ti-timer-toggle]');
   if (tiTimerBtn) {
@@ -353,7 +353,7 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
 
   const openNoteBtn = e.target.closest('[data-open-ide-note-modal]');
   if (openNoteBtn) {
-    const nid = openNoteBtn.getAttribute('data-open-ide-note-modal');
+    const nid = openNoteBtn.getAttribute('data-open-ide-note-modal') || '';
     const tid = parseInt(openNoteBtn.getAttribute('data-note-task-id') || '0', 10) || 0;
     openIdeNoteModal(nid, tid);
     return true;
@@ -380,7 +380,7 @@ export function handleTechInterviewTimerAndNudgeClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTaskSrsRatingClick(e) {
   const rateTaskBtn = e.target.closest('[data-rate-task-srs]');
   if (rateTaskBtn) {
@@ -495,11 +495,11 @@ export function handleTaskSrsRatingClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePracticeReviewRunAndNextClick(e) {
   const revRunBtn = e.target.closest('[data-prac-review-run]');
   if (revRunBtn) {
-    const tid = parseInt(revRunBtn.getAttribute('data-prac-review-run'), 10);
+    const tid = parseInt(revRunBtn.getAttribute('data-prac-review-run') || '', 10);
     const tObj = IDE_TASKS_BY_ID[tid];
     const ed = document.getElementById('prac-review-editor');
     const code = ed && typeof ed.value === 'string' ? ed.value : practiceReviewState.codeDraft;
@@ -553,7 +553,7 @@ export function handlePracticeReviewRunAndNextClick(e) {
 
   const revResetBtn = e.target.closest('[data-prac-review-reset]');
   if (revResetBtn) {
-    const tid = parseInt(revResetBtn.getAttribute('data-prac-review-reset'), 10);
+    const tid = parseInt(revResetBtn.getAttribute('data-prac-review-reset') || '', 10);
     const tObj = IDE_TASKS_BY_ID[tid];
     if (tObj) {
       practiceReviewState.codeDraft = tObj.initialCode || '';

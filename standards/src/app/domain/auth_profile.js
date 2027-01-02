@@ -22,10 +22,10 @@ import { reconcileTechTheoryRevision } from './tech_interview_srs.js';
 import { invalidateInterviewSyncIndex } from './tech_interview_sync.js';
 import { ensureChunksLoaded, isChunkLoaded } from './track_loader.js';
 
-/** @type {Promise<Record<string, any> | null> | null} */
+/** @type {Promise<import('../types.d.ts').PrivateProfileData | null> | null} */
 let _authProfileFetchPromise = null;
 
-/** @param {any[]} arr @param {Record<string, any>} map */
+/** @param {import('../types.d.ts').ProfileEntityWithId[]} arr @param {Record<string, import('../types.d.ts').ProfileEntityWithId> | undefined} map */
 function mergeProfileArrayById(arr, map) {
   if (!Array.isArray(arr) || !map || typeof map !== 'object') return;
   const existingIds = new Set();
@@ -43,15 +43,15 @@ function mergeProfileArrayById(arr, map) {
   });
 }
 
-/** @param {Record<string, any>} techProfile */
+/** @param {import('../types.d.ts').PrivateTechProfileData | undefined} techProfile */
 function applyPrivateTechInterviewProfile(techProfile) {
   if (!techProfile || typeof techProfile !== 'object') return;
   if (techProfile.stages) {
-    /** @type {Record<string, Array<{ syncNoteIds: any[] | null, steps: any[] | null }>>} */
+    /** @type {Record<string, Array<{ syncNoteIds: string[] | null, steps: import('../types.d.ts').NoteStepLike[] | null }>>} */
     const baseStageCheatMeta = {};
     TECH_INTERVIEW_STAGES.forEach((st) => {
       if (st?.id && Array.isArray(st.cheatsheet)) {
-        baseStageCheatMeta[st.id] = st.cheatsheet.map((/** @type {any} */ ch) => ({
+        baseStageCheatMeta[st.id] = st.cheatsheet.map((/** @type {import('../types.d.ts').TechCheatItem} */ ch) => ({
           syncNoteIds: Array.isArray(ch?.syncNoteIds) ? ch.syncNoteIds.slice() : null,
           steps: Array.isArray(ch?.steps) ? ch.steps.slice() : null,
         }));
@@ -61,7 +61,7 @@ function applyPrivateTechInterviewProfile(techProfile) {
     TECH_INTERVIEW_STAGES.forEach((st) => {
       const metaList = st?.id ? baseStageCheatMeta[st.id] : null;
       if (!metaList || !Array.isArray(st.cheatsheet)) return;
-      st.cheatsheet.forEach((/** @type {any} */ ch, /** @type {number} */ idx) => {
+      st.cheatsheet.forEach((/** @type {import('../types.d.ts').TechCheatItem} */ ch, /** @type {number} */ idx) => {
         const baseMeta = metaList[idx];
         if (!ch || !baseMeta) return;
         if (!Array.isArray(ch.syncNoteIds) && baseMeta.syncNoteIds) ch.syncNoteIds = baseMeta.syncNoteIds.slice();
@@ -73,11 +73,11 @@ function applyPrivateTechInterviewProfile(techProfile) {
   if (techProfile.theoryRev) reconcileTechTheoryRevision(sessionViewState.techInterview, techProfile.theoryRev, true);
 }
 
-/** @param {Record<string, any>} profile */
+/** @param {import('../types.d.ts').PrivateProfileData} profile */
 function applyPrivateProfile(profile) {
   if (!profile || typeof profile !== 'object') return;
   runtimeCache.privateProfileData = profile;
-  /** @type {Record<string, { syncNoteIds: any[] | null, steps: any[] | null }>} */
+  /** @type {Record<string, { syncNoteIds: string[] | null, steps: import('../types.d.ts').NoteStepLike[] | null }>} */
   const baseHrNoteMeta = {};
   HR_NOTES.forEach((n) => {
     if (n?.id)
@@ -98,7 +98,7 @@ function applyPrivateProfile(profile) {
   mergeProfileArrayById(HR_KEYWORD_CARDS, profile.cards);
   mergeProfileArrayById(HR_UNCOMFORTABLE_QUESTIONS, profile.uncomfortableQuestions);
   mergeProfileArrayById(HR_QUESTIONS_TO_COMPANY, profile.questionsToCompany);
-  /** @type {Record<string, any[]>} */
+  /** @type {Record<string, string[]>} */
   const baseHrPathNoteIds = {};
   HR_SCREENING_PATH.forEach((st) => {
     if (st?.id && Array.isArray(st.noteIds)) baseHrPathNoteIds[st.id] = st.noteIds.slice();
@@ -119,16 +119,15 @@ function applyPrivateProfile(profile) {
     if (profile.ui.defaultOfferLvl) mockInterviewState.hrOfferLvl = profile.ui.defaultOfferLvl;
     if (profile.ui.defaultOfferSalary) mockInterviewState.hrOfferSalary = profile.ui.defaultOfferSalary;
   }
-  if (profile.scheduledEvent) {
+  const schedEv = profile.scheduledEvent;
+  if (schedEv) {
     ensureScheduledEventsState();
     const ev = Array.isArray(state.scheduledEvents)
-      ? state.scheduledEvents.find((x) => x.id === (profile.scheduledEvent.id || 'ev-hr-main'))
+      ? state.scheduledEvents.find((x) => x.id === (schedEv.id || 'ev-hr-main'))
       : null;
     if (ev) {
-      if (ev.title === 'Python Backend Developer (Junior)' && profile.scheduledEvent.title)
-        ev.title = profile.scheduledEvent.title;
-      if (ev.company === 'Backend-команда (FastAPI / PostgreSQL)' && profile.scheduledEvent.company)
-        ev.company = profile.scheduledEvent.company;
+      if (ev.title === 'Python Backend Developer (Junior)' && schedEv.title) ev.title = schedEv.title;
+      if (ev.company === 'Backend-команда (FastAPI / PostgreSQL)' && schedEv.company) ev.company = schedEv.company;
     }
   }
   invalidateInterviewSyncIndex();

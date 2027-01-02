@@ -26,13 +26,13 @@ import { showTactileToast, showToast } from '../ui/effects.js';
 import { releaseModalFocusTrap } from '../ui/modal_focus.js';
 import { importAndMergeBackupJsonString, openHandoverModal, renderQuizModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTapChipAndChunkRevealClick(e) {
   const tc = e.target.closest('[data-tap-chip-val]');
   if (tc) {
     const val = tc.getAttribute('data-tap-chip-val');
 
-    const key = tc.getAttribute('data-tap-chip-key');
+    const key = tc.getAttribute('data-tap-chip-key') || '';
 
     const correct = tc.getAttribute('data-tap-chip-correct');
 
@@ -117,7 +117,7 @@ export function handleTapChipAndChunkRevealClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTrackTierAndPartFilterClick(e) {
   const ttfBtn = e.target.closest('[data-track-tier-filter]');
   if (ttfBtn) {
@@ -166,7 +166,7 @@ export function handleTrackTierAndPartFilterClick(e) {
 
   const optBtn = e.target.closest('[data-open-practice-task]');
   if (optBtn) {
-    const tid = parseInt(optBtn.getAttribute('data-open-practice-task'), 10);
+    const tid = parseInt(optBtn.getAttribute('data-open-practice-task') || '', 10);
 
     if (tid && IDE_TASKS_BY_ID[tid]) {
       selectPracticeTask(tid);
@@ -204,7 +204,7 @@ export function handleTrackTierAndPartFilterClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleLockedNoticeAndHandoverClick(e) {
   const lockedThemeEl = e.target.closest('[data-locked-clean-title], .dash-theme-link--locked');
   if (lockedThemeEl) {
@@ -261,7 +261,8 @@ export function handleLockedNoticeAndHandoverClick(e) {
       navigator.clipboard.writeText(box.value || '');
     }
 
-    e.target.closest('[data-copy-handover]').textContent = '✓ Скопировано в буфер обмена!';
+    const copyHandoverBtn = e.target.closest('[data-copy-handover]');
+    if (copyHandoverBtn) copyHandoverBtn.textContent = '✓ Скопировано в буфер обмена!';
 
     return true;
   }
@@ -290,7 +291,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleBackupDownloadClick(e) {
   if (e.target.closest('[data-action="quick-save-backup"]')) {
     performFullProgressSave({ download: true });
@@ -386,7 +387,7 @@ export function handleBackupDownloadClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handlePreResetRestoreClick(e) {
   if (e.target.closest('[data-restore-pre-reset]')) {
     try {
@@ -453,7 +454,7 @@ export function handlePreResetRestoreClick(e) {
 
   const ps = e.target.closest('[data-pomo-set]');
   if (ps) {
-    togglePomodoro(parseInt(ps.getAttribute('data-pomo-set'), 10));
+    togglePomodoro(parseInt(ps.getAttribute('data-pomo-set') || '', 10));
     return true;
   }
 

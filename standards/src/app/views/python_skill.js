@@ -543,7 +543,7 @@ export function viewPythonSkill(sid) {
   const effTier = getEffectiveSkillTier(sk.id);
   const solvedMap = getIdeSolvedMap();
   const celebrationBanner = buildSprintFinishCelebrationHTML(pySkillViewState.sprintCelebration);
-  const activeK = pySkillViewState.kId || sk.kIds?.[0];
+  const activeK = pySkillViewState.kId || sk.kIds?.[0] || '';
   const noteObj = ALL_NOTES_COMBINED[activeK] || {
     id: activeK,
     title: activeK,
@@ -561,7 +561,11 @@ export function viewPythonSkill(sid) {
   const echPct = getEchelonProgress(curEchTier).pct || 0;
   const displayEchPct = echPct > 0 ? echPct : 35;
 
-  const curUnit = ALL_UNITS_COMBINED.find((u) => u.id === sk.unitId) || { skills: [sk], title: sk.title || '' };
+  const curUnit = ALL_UNITS_COMBINED.find((u) => u.id === sk.unitId) || {
+    id: sk.unitId || '',
+    skills: [sk],
+    title: sk.title || '',
+  };
   const cleanUnitTitleVal = cleanUnitTitle(curUnit.id, curUnit.title || sk.title || '');
   const fIds = getCleanSkillFids(sk);
   const activeF = pySkillViewState.fId && fIds.includes(pySkillViewState.fId) ? pySkillViewState.fId : fIds?.[0];

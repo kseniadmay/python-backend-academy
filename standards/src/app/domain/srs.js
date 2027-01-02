@@ -84,7 +84,7 @@ export function hydrateCardsHubStateFromStore() {
   cardsHubState.reviewedDueIndices = reviewedDue;
 }
 
-/** @param {Record<string, any> | null} [opts] */
+/** @param {import('../types.d.ts').SrsResetOpts | null} [opts] */
 export function resetSrsQueueKeepHistory(opts) {
   const o = opts || {};
   ensureExtendedState();
@@ -233,15 +233,13 @@ export function collectDueCardsQueue() {
   return queue.slice();
 }
 
-/** @returns {Array<Record<string, any>>} */
+/** @returns {import('../types.d.ts').NoteSrsInfoObj[]} */
 export function collectDueNotesQueue() {
   if (typeof getNoteSpacedRepetitionStats !== 'function') return [];
 
   const stats = getNoteSpacedRepetitionStats();
 
-  const dueQueue = (stats.dueNotes || []).filter(
-    (/** @type {any} */ item) => item && isNoteAllowedInSrsQueue(item.noteId)
-  );
+  const dueQueue = (stats.dueNotes || []).filter((item) => item && isNoteAllowedInSrsQueue(item.noteId));
 
   const forcedId =
     cardsHubState?.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
@@ -256,6 +254,10 @@ export function collectDueNotesQueue() {
           interval: 1,
           nextInterval: 3,
           jumpInterval: 7,
+          dueDate: dateIsoKey(),
+          daysDiff: 0,
+          reviewCount: 0,
+          mastered: false,
           isDue: true,
         },
         {
@@ -272,7 +274,7 @@ export function collectDueNotesQueue() {
 
 // ================= SRS DAILY PROGRESS & RATING DOCK HELPERS =================
 
-/** @returns {Record<string, any>} */
+/** @returns {import('../types.d.ts').SrsDailyStatsObj} */
 export function getSrsDailyProgressData() {
   ensureExtendedState();
 
@@ -280,7 +282,7 @@ export function getSrsDailyProgressData() {
   const ideReadyFlag = runtimeCache.ideTasksReady ? '1' : '0';
   const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':' + ideReadyFlag;
   if (runtimeCache.srsDailyMemo && runtimeCache.srsDailyMemo.key === memoKey) {
-    return runtimeCache.srsDailyMemo.val;
+    return /** @type {import('../types.d.ts').SrsDailyStatsObj} */ (runtimeCache.srsDailyMemo.val);
   }
 
   // Карточки, повторённые сегодня:
@@ -353,7 +355,7 @@ export function getSrsDailyProgressData() {
   return resObj;
 }
 
-/** @returns {Record<string, any>} */
+/** @returns {import('../types.d.ts').SrsStatsObj} */
 export function getSpacedRepetitionStats() {
   ensureExtendedState();
   const ratings = state.cardRatings || {};
@@ -363,7 +365,7 @@ export function getSpacedRepetitionStats() {
   const resetAt = getEffectiveSrsQueueResetAt();
   const memoKey = (runtimeCache.stateRevision || 1) + ':' + today + ':' + resetAt;
   if (runtimeCache.srsStatsMemo && runtimeCache.srsStatsMemo.key === memoKey) {
-    return runtimeCache.srsStatsMemo.val;
+    return /** @type {import('../types.d.ts').SrsStatsObj} */ (runtimeCache.srsStatsMemo.val);
   }
 
   const weakDecks = new Set();

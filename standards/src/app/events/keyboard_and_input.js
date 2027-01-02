@@ -59,7 +59,7 @@ import {
 import { render } from '../views/router.js';
 import { handleGlobalKeydown, hasOpenModal } from './keyboard_shortcuts.js';
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleTechCardsKeydown(e) {
   if (!sessionViewState.techInterview) return false;
   const tag = (e.target?.tagName || '').toLowerCase();
@@ -112,7 +112,7 @@ function handleTechCardsKeydown(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleHrTermsKeydown(e) {
   const tag = (e.target?.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return false;
@@ -161,7 +161,7 @@ function handleHrTermsKeydown(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {KeyboardEvent} e */
 function handleScreeningAndSearchKeydown(e) {
   const activeModeTab = e.target?.closest ? e.target.closest('.screening-mode-tab') : null;
   if (activeModeTab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
@@ -207,7 +207,7 @@ function handleScreeningAndSearchKeydown(e) {
 }
 
 /**
- * @param {any} file
+ * @param {File | null | undefined} file
  * @param {boolean} isSettings
  */
 function handleBackupFileChange(file, isSettings) {
@@ -253,22 +253,24 @@ function handleBackupFileChange(file, isSettings) {
   reader.readAsText(file, 'utf-8');
 }
 
-/** @param {any} e */
+/** @param {Event} e */
 function handleDocumentChange(e) {
-  const id = e.target?.id;
+  const tgt = /** @type {import('../types.d.ts').DelegatedEventTarget | null} */ (e.target);
+  const id = tgt?.id || '';
   if (id === 'settings-file-input') {
-    handleBackupFileChange(e.target.files?.[0], true);
+    handleBackupFileChange(tgt?.files?.[0], true);
     return;
   }
   if (id === 'handover-file-input') {
-    handleBackupFileChange(e.target.files?.[0], false);
+    handleBackupFileChange(tgt?.files?.[0], false);
     return;
   }
+  const val = tgt?.value ?? '';
   if (id === 'cards-echelon-filter' || id === 'cards-unit-select' || id === 'cards-deck-select') {
-    if (id === 'cards-echelon-filter') cardsHubState.echelonFilter = e.target.value;
-    else if (id === 'cards-unit-select') cardsHubState.unitFilter = e.target.value;
+    if (id === 'cards-echelon-filter') cardsHubState.echelonFilter = val;
+    else if (id === 'cards-unit-select') cardsHubState.unitFilter = val;
     else {
-      cardsHubState.deckId = e.target.value;
+      cardsHubState.deckId = val;
       resetCardsHubDeckRescueState();
       cardsHubState.dueMode = false;
     }
@@ -287,7 +289,7 @@ function handleDocumentChange(e) {
     'prac-status-filter': 'statusFilter',
   };
   if (pracMap[id]) {
-    practiceHubState[pracMap[id]] = e.target.value;
+    practiceHubState[pracMap[id]] = val;
     savePracticeHubPosState();
     render();
     return;
@@ -296,12 +298,12 @@ function handleDocumentChange(e) {
     const ed = document.getElementById('mock-code-editor');
     if (id === 'mock-echelon-select') {
       syncActiveEditorDrafts();
-      mockInterviewState.echelonFilter = e.target.value;
+      mockInterviewState.echelonFilter = val;
       const pool = callLazyGetMockCandidateTasks();
       if (pool.length > 0) applyMockTaskSelection(pool[0], ed);
     } else {
       if (ed?.value && mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, ed.value);
-      const tid = parseInt(e.target.value, 10);
+      const tid = parseInt(val, 10);
       applyMockTaskSelection(IDE_TASKS_BY_ID[tid] || IDE_TASKS[0], ed);
     }
     render();
@@ -309,8 +311,8 @@ function handleDocumentChange(e) {
 }
 
 /**
- * @param {any} taskObj
- * @param {any} ed
+ * @param {import('../types.d.ts').IdeTaskObj | null | undefined} taskObj
+ * @param {HTMLElement | null} ed
  */
 function applyMockTaskSelection(taskObj, ed) {
   if (!taskObj) return;
@@ -322,22 +324,24 @@ function applyMockTaskSelection(taskObj, ed) {
   mockInterviewState.runOutput = '';
 }
 
-/** @param {any} e */
+/** @param {Event} e */
 function handleDocumentInput(e) {
-  const id = e.target?.id;
-  if (!id) return;
+  const tgt = /** @type {import('../types.d.ts').DelegatedEventTarget | null} */ (e.target);
+  const id = tgt?.id;
+  if (!id || !tgt) return;
+  const val = tgt.value ?? '';
   const gut = document.getElementById(`${id}-gutter`);
   if (gut) {
-    const lc = Math.max(1, String(e.target.value || '').split('\n').length);
+    const lc = Math.max(1, String(val).split('\n').length);
     gut.textContent = Array.from({ length: lc }, (_, i) => i + 1).join('\n');
   }
   if (id === 'hr-pitch-editor') {
-    mockInterviewState.hrPitchText = e.target.value;
-    state.hrPitchText = e.target.value;
+    mockInterviewState.hrPitchText = val;
+    state.hrPitchText = val;
     saveState(state);
     const statsEl = document.getElementById('hr-pitch-stats');
     if (statsEl) {
-      const wc = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+      const wc = val.trim() ? val.trim().split(/\s+/).length : 0;
       const sec = Math.round((wc / 120) * 60);
       renderHtml(
         statsEl,
@@ -348,7 +352,7 @@ function handleDocumentInput(e) {
   }
   if (id === 'hr-salary-input') {
     const ui = runtimeCache.privateProfileData?.ui || {};
-    const sal = parseInt(e.target.value, 10) || ui.defaultOfferSalary || 85000;
+    const sal = parseInt(val, 10) || ui.defaultOfferSalary || 85000;
     mockInterviewState._hrSalaryTouched = true;
     mockInterviewState.hrOfferSalary = sal;
     const phraseEl = document.getElementById('hr-salary-phrase-text');
@@ -358,8 +362,8 @@ function handleDocumentInput(e) {
     return;
   }
   if (id === 'prac-search-input' || id === 'prac-docs-search-input') {
-    if (id === 'prac-search-input') practiceHubState.search = e.target.value;
-    else practiceHubState.docsSearch = e.target.value;
+    if (id === 'prac-search-input') practiceHubState.search = val;
+    else practiceHubState.docsSearch = val;
     savePracticeHubPosState();
     render();
     const inp = document.getElementById(id);
@@ -374,57 +378,63 @@ function handleDocumentInput(e) {
 }
 
 /**
- * @param {any} e
+ * @param {Event} e
  * @param {string} id
  */
 function handleEditorDraftInput(e, id) {
+  const tgt = /** @type {import('../types.d.ts').DelegatedEventTarget | null} */ (e.target);
+  if (!tgt) return;
+  const val = tgt.value ?? '';
   if (id === 'code-input') {
     ensureExtendedState();
-    state.sandboxDraft = e.target.value;
+    state.sandboxDraft = val;
     saveState(state);
   } else if (id === 'lesson-code') {
     if (
       sessionViewState.lesson?.stage &&
       ['practice', 'task', 'practice2', 'task2', 'debug'].includes(sessionViewState.lesson.stage)
     ) {
-      sessionViewState.lesson[`${sessionViewState.lesson.stage}Code`] = e.target.value;
+      sessionViewState.lesson[`${sessionViewState.lesson.stage}Code`] = val;
       saveLessonDraftState();
     }
   } else if (id === 'py-skill-editor') {
-    pySkillViewState.codeDraft = e.target.value;
-    if (pySkillViewState.taskId) saveIdeDraft(pySkillViewState.taskId, e.target.value);
+    pySkillViewState.codeDraft = val;
+    if (pySkillViewState.taskId) saveIdeDraft(pySkillViewState.taskId, val);
   } else if (id === 'prac-code-editor') {
-    practiceHubState.codeDraft = e.target.value;
-    if (practiceHubState.taskId) saveIdeDraft(practiceHubState.taskId, e.target.value);
+    practiceHubState.codeDraft = val;
+    if (practiceHubState.taskId) saveIdeDraft(practiceHubState.taskId, val);
   } else if (id === 'prac-review-editor') {
-    practiceReviewState.codeDraft = e.target.value;
+    practiceReviewState.codeDraft = val;
     const revT = practiceReviewState.queue?.[practiceReviewState.idx];
-    if (revT) saveIdeDraft(revT.id, e.target.value);
+    if (revT) saveIdeDraft(revT.id, val);
   } else if (id === 'boss-code-editor') {
-    bossViewState.codeDraft = e.target.value;
+    bossViewState.codeDraft = val;
     const boss = bossViewState.trackKey ? MODULE_BOSS_TASKS[bossViewState.trackKey] : null;
-    if (boss) saveIdeDraft(boss.id, e.target.value);
+    if (boss) saveIdeDraft(boss.id, val);
   } else if (id === 'ti-ide-editor') {
-    const tid = parseInt(e.target.getAttribute('data-ti-ide-task') || sessionViewState.techInterview?.activeTaskId, 10);
-    if (!Number.isNaN(tid)) saveIdeDraft(tid, e.target.value);
+    const tid = parseInt(
+      tgt.getAttribute('data-ti-ide-task') || String(sessionViewState.techInterview?.activeTaskId ?? ''),
+      10
+    );
+    if (!Number.isNaN(tid)) saveIdeDraft(tid, val);
   } else if (id === 'mock-code-editor') {
-    mockInterviewState.codeDraft = e.target.value;
-    if (mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, e.target.value);
+    mockInterviewState.codeDraft = val;
+    if (mockInterviewState.taskId) saveIdeDraft(mockInterviewState.taskId, val);
   } else if (id === 'hr-task-editor') {
-    const tid = e.target.getAttribute('data-hr-task-id') || e.target.getAttribute('data-task-id');
-    if (tid) saveIdeDraft(tid, e.target.value);
+    const tid = tgt.getAttribute('data-hr-task-id') || tgt.getAttribute('data-task-id');
+    if (tid) saveIdeDraft(tid, val);
   } else if (id === 'hr-q-editor') {
-    const qId = e.target.getAttribute('data-q-id');
+    const qId = tgt.getAttribute('data-q-id');
     if (qId) {
       ensureExtendedState();
       state.hrQDrafts = state.hrQDrafts || {};
-      state.hrQDrafts[qId] = e.target.value;
+      state.hrQDrafts[qId] = val;
       saveState(state);
     }
   } else if (['star-s-input', 'star-t-input', 'star-a-input', 'star-r-input'].includes(id)) {
     /** @type {Record<string, string>} */
     const map = { 'star-s-input': 'starS', 'star-t-input': 'starT', 'star-a-input': 'starA', 'star-r-input': 'starR' };
-    mockInterviewState[map[id]] = e.target.value;
+    mockInterviewState[map[id]] = val;
     if (mockInterviewState.starScenarioId) {
       ensureExtendedState();
       const curStar = {
@@ -469,9 +479,9 @@ function runUnifiedInitialBoot() {
     } finally {
       runtimeCache.isInitialBootRender = false;
     }
-    if (/** @type {any} */ (globalThis).__bootRevealFallback) {
-      clearTimeout(/** @type {any} */ (globalThis).__bootRevealFallback);
-      /** @type {any} */ (globalThis).__bootRevealFallback = null;
+    if (globalThis.__bootRevealFallback) {
+      clearTimeout(globalThis.__bootRevealFallback);
+      globalThis.__bootRevealFallback = null;
     }
     const scheduleReveal = () => {
       if ('requestAnimationFrame' in globalThis) requestAnimationFrame(revealApp);

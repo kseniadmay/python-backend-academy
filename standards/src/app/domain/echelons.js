@@ -40,7 +40,7 @@ export function isMastered(id) {
   });
 }
 
-/** @param {any} node */
+/** @param {import('../types.d.ts').CurriculumNodeObj} node */
 export function nodeState(node) {
   if (isMastered(node.id)) return 'mastered';
 
@@ -49,7 +49,7 @@ export function nodeState(node) {
   return unmet.length === 0 ? 'available' : 'locked';
 }
 
-/** @param {any} node */
+/** @param {import('../types.d.ts').CurriculumNodeObj} node */
 export function unmetPrereqs(node) {
   return node.prereqs.filter((/** @type {string} */ p) => !isMastered(p));
 }
@@ -142,7 +142,7 @@ export const UNIT_TO_ECHELON_ID = {};
 /** @type {Record<string, number>} */
 export const UNIT_RANK_IN_ECHELON = {};
 
-/** @type {Record<string, any>} */
+/** @type {Record<string, import('../types.d.ts').UnitInterviewMeta>} */
 export const UNIT_INTERVIEW_META = {};
 
 export function getOrderedEchelonIds() {
@@ -156,7 +156,7 @@ export function getEchelonDisplayNum(idOrNum) {
   return idx >= 0 ? idx + 1 : 1;
 }
 
-/** @type {Record<string, any>} */
+/** @type {Record<string, import('../types.d.ts').EchelonDynamicMeta>} */
 export const INTERVIEW_ECHELONS = {};
 
 // Map each of the 18 Skill Tree nodes (#/map & #/topic/<id>) to its corresponding units across the 7 modules

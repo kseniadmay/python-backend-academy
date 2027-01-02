@@ -1,0 +1,37 @@
+import{a as h,b as w}from"./chunk-chunk-WLTX3NON.js";import{Oa as y,a as u,ba as m,c as f,cb as g,fa as a,r as p,rf as k,sf as E,t as v,ta as l,tf as L}from"./chunk-chunk-MUAQCZXB.js";function Y(){let c=document.getElementById("mobile-drawer-modal");c&&c.remove();let t=document.createElement("div");t.id="mobile-drawer-modal",t.className="mobile-side-drawer-backdrop",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true");let i=f();v(t,p`
+    <div class="mobile-side-drawer-panel">
+      <!-- Header with Clickable Logo & Level Badge -->
+      <div class="navc-head-bar">
+        <div class="navc-brand-row">
+          <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
+            <circle cx="18" cy="6" r="2.2" fill="currentColor"/>
+            <circle cx="12" cy="18" r="2.2" fill="currentColor"/>
+            <path d="M7.8 7.6 10.5 16M16.2 7.6 13.5 16M8.3 6h7.4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div>
+            <div class="navc-brand-title">Academy</div>
+            <div class="navc-brand-sub">Python Backend</div>
+          </div>
+        </div>
+        <div class="u-row u-gap-8">
+          <button class="btn btn-ghost mobile-drawer-close-btn navc-icon-btn" data-ui-click="close-mobile-drawer" aria-label="Закрыть меню" title="Закрыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navc-icon-md" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single Dominant CTA: Hero-Action Card for Mobile -->
+      ${k(!0)}
+
+      <!-- Unified Nav Groups (Top, Тренажёры, Инструменты) -->
+      ${E(!0,i)}
+
+      <div class="navc-flex-spacer"></div>
+
+      <!-- Unified Footer HUD -->
+      <div class="sidebar-foot navc-footer-stack">
+        ${L(!0)}
+      </div>
+    </div>
+  `),t.addEventListener("click",function(n){n.target===t&&S()});let r=t.querySelector(".mobile-side-drawer-panel");if(r){let n=0,o=0;r.addEventListener("touchstart",function(e){e.touches&&e.touches.length===1&&(n=e.touches[0].clientX,o=e.touches[0].clientY)},{passive:!0}),r.addEventListener("touchend",function(e){if(!e.changedTouches?.length)return;let d=e.changedTouches[0].clientX-n,s=e.changedTouches[0].clientY-o;d<-55&&Math.abs(s)<60&&S()},{passive:!0})}t.addEventListener("touchmove",function(n){let o=t.querySelector(".mobile-side-drawer-panel");if(!o||n.target===t||o===n.target){n.preventDefault();return}if(o.scrollHeight<=o.clientHeight){n.preventDefault();return}},{passive:!1}),t.addEventListener("wheel",function(n){(!t.querySelector(".mobile-side-drawer-panel")||n.target===t)&&n.preventDefault()},{passive:!1}),l.drawerSavedScrollY=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0,document.body.style.position="fixed",document.body.style.top=`-${l.drawerSavedScrollY}px`,document.body.style.width="100%",document.body.style.overflow="hidden",document.body.classList.add("mobile-drawer-open"),document.documentElement.classList.add("mobile-drawer-open"),document.body.appendChild(t),g(),requestAnimationFrame(()=>{t.classList.add("is-open"),h(t)})}function S(c){let t=document.getElementById("mobile-drawer-modal"),i=document.body.classList.contains("mobile-drawer-open")||document.documentElement.classList.contains("mobile-drawer-open");if(!t&&!i)return;let r=l.drawerSavedScrollY||0;if(document.body.style.position="",document.body.style.top="",document.body.style.width="",document.body.style.overflow="",document.body.classList.remove("mobile-drawer-open"),document.documentElement.classList.remove("mobile-drawer-open"),i&&window.scrollTo(0,r),!!t){if(w(t),c){t?.parentNode&&t.remove();return}t.classList.contains("is-closing")||(t.classList.add("is-closing"),setTimeout(()=>{t?.parentNode&&t.remove()},190))}}function z(){(function(){try{if(localStorage.getItem("academy-obsidian-v2")?a.theme||(a.theme="dark",document.documentElement.setAttribute("data-theme","dark")):(localStorage.setItem("academy-obsidian-v2","1"),a.theme="dark",y(a),document.documentElement.setAttribute("data-theme","dark")),document.body&&!document.getElementById("ambient-orb-burgundy")&&!document.getElementById("ambient-orb-emerald")&&!document.querySelector(".ambient-orb")){let o=document.createElement("div");o.id="ambient-orb-burgundy",o.className="ambient-orb ambient-orb--burgundy",document.body.insertBefore(o,document.body.firstChild);let e=document.createElement("div");e.id="ambient-orb-emerald",e.className="ambient-orb ambient-orb--emerald",document.body.insertBefore(e,document.body.firstChild)}}catch(o){u("ui/navigation",o)}if(!document.querySelector(".sidebar-foot"))return;let i=document.getElementById("streak-num-sidebar");i&&(i.textContent=String(a.streak?a.streak:0));let r=document.getElementById("sidebar-streak-cell");r&&!r.__popBound&&(r.__popBound=!0,r.addEventListener("click",function(){r.classList.add("streak-pop"),setTimeout(function(){r.classList.remove("streak-pop")},450)}));let n=document.querySelector(".topbar");if(n&&!n.querySelector("[data-open-settings-modal]")){let o=document.createElement("button");o.className="icon-btn",o.setAttribute("data-open-settings-modal",""),o.setAttribute("title","Настройки"),o.setAttribute("aria-label","Настройки"),o.textContent="⚙️";let e=n.querySelector('div[style*="display:flex"]');e&&e.insertBefore(o,e.firstChild)}try{["bug-report-btn","bug-fab-btn-floating","bug-report-btn-m","bug-report-btn-d"].forEach(function(o){let e=document.getElementById(o);e&&e.remove()})}catch(o){u("ui/navigation",o)}if(!m.zenAnchorFocusBound){m.zenAnchorFocusBound=!0;let o=function(){let e=document.getElementById("zen-sticky-anchor");if(!e)return;let d=document.querySelector(".zen-ide-stage .zen-task-desc");if(!d){e.classList.remove("is-visible");return}let s=d.getBoundingClientRect();e.classList.toggle("is-visible",s.bottom<48)};window.addEventListener("scroll",o,{passive:!0}),document.addEventListener("focusin",function(e){let d=e.target?.closest?e.target.closest("#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror"):null,s=document.getElementById("zen-sticky-anchor");d&&s&&s.classList.add("is-editor-focused")}),document.addEventListener("focusout",function(e){e.target?.closest&&e.target.closest("#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror")&&setTimeout(function(){let B=document.activeElement?.closest?.("#py-skill-editor, .py-code-input, textarea.code-editor, .CodeMirror"),b=document.getElementById("zen-sticky-anchor");!B&&b&&b.classList.remove("is-editor-focused")},80)})}})()}export{Y as a,S as b,z as c};

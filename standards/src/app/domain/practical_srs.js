@@ -109,7 +109,7 @@ function getTaskDomainKey(task) {
   return 'backend';
 }
 
-/** @param {number | string} taskId @param {string} outcome @param {Record<string, any>} meta */
+/** @param {number | string} taskId @param {string} outcome @param {import('../types.d.ts').TaskSrsOutcomeMeta} meta */
 function syncTaskOutcomeWithNotes(taskId, outcome, meta) {
   if (outcome === 'again' || outcome === 'hard') {
     try {
@@ -141,16 +141,20 @@ function syncTaskOutcomeWithNotes(taskId, outcome, meta) {
   }
 }
 
-/** @param {Record<string, any> | null | undefined} prev @param {boolean} isSameDay @param {string} outcome */
+/** @param {import('../types.d.ts').TaskSrsEntry | null | undefined} prev @param {boolean} isSameDay @param {string} outcome */
 function computeNextTaskSrsMetrics(prev, isSameDay, outcome) {
-  let baseInterval, baseEase, baseReps, baseLapses;
+  let baseInterval = 0;
+  let baseEase = 2.5;
+  let baseReps = 0;
+  let baseLapses = 0;
   if (isSameDay && prev) {
     const hasBase = typeof prev.dayBaseInterval === 'number';
-    baseInterval = hasBase
-      ? prev.dayBaseInterval
-      : (Number(prev.reps) || 0) <= 1
-        ? 0
-        : Math.max(0, Math.round((Number(prev.interval) || 0) / 2.5));
+    baseInterval =
+      hasBase && prev.dayBaseInterval !== undefined
+        ? prev.dayBaseInterval
+        : (Number(prev.reps) || 0) <= 1
+          ? 0
+          : Math.max(0, Math.round((Number(prev.interval) || 0) / 2.5));
     baseEase =
       typeof prev.dayBaseEase === 'number' ? Math.max(1.3, prev.dayBaseEase) : Math.max(1.3, Number(prev.ease) || 2.5);
     baseReps = typeof prev.dayBaseReps === 'number' ? prev.dayBaseReps : Math.max(0, (Number(prev.reps) || 0) - 1);
@@ -191,12 +195,12 @@ function computeNextTaskSrsMetrics(prev, isSameDay, outcome) {
   return { baseInterval, baseEase, baseReps, baseLapses, ease, reps, lapses, nextInterval, neededHelp, normOutcome };
 }
 
-/** @param {number | string} taskId @param {Record<string, any> | null} [opts] @returns {import('../types.d.ts').TaskSrsEntry | null} */
+/** @param {number | string} taskId @param {import('../types.d.ts').TaskSrsRecordOpts | null} [opts] @returns {import('../types.d.ts').TaskSrsEntry | null} */
 export function recordTaskSrsReview(taskId, opts) {
   ensureExtendedState();
   const o = opts || {};
   const tidStr = String(taskId);
-  const tObj = IDE_TASKS_BY_ID[Number(taskId)] || {};
+  const tObj = IDE_TASKS_BY_ID[Number(taskId)] || /** @type {import('../types.d.ts').IdeTaskObj | null} */ (null);
   const today = dateIsoKey();
   const prev = state.taskSrs?.[tidStr] ? state.taskSrs[tidStr] : null;
   const isSameDay = !!(prev && prev.lastReviewed === today);
@@ -231,7 +235,7 @@ export function recordTaskSrsReview(taskId, opts) {
       touched = true;
     }
     syncTaskOutcomeWithNotes(taskId, outcome, {
-      skillId: prev.skillId || o.skillId || tObj.skillId || '',
+      skillId: prev.skillId || o.skillId || tObj?.skillId || '',
       failedAttempts,
       usedHelp,
     });
@@ -258,7 +262,7 @@ export function recordTaskSrsReview(taskId, opts) {
     dayBaseEase: m.baseEase,
     dayBaseReps: m.baseReps,
     dayBaseLapses: m.baseLapses,
-    skillId: o.skillId || tObj.skillId || prev?.skillId || '',
+    skillId: o.skillId || tObj?.skillId || prev?.skillId || '',
   };
   if (!state.taskSrs || typeof state.taskSrs !== 'object') state.taskSrs = {};
   state.taskSrs[tidStr] = entry;
@@ -343,7 +347,7 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
   const today = dateIsoKey();
   const srs = state.taskSrs || {};
   const dom = domainFilter || 'all';
-  /** @type {Array<{ task: import('../types.d.ts').IdeTaskObj, entry: Record<string, any>, neededHelp: boolean, due: string, skillTone: number }>} */
+  /** @type {import('../types.d.ts').PracticalSrsQueueEntry[]} */
   const candidates = [];
 
   Object.keys(srs).forEach((tidStr) => {
@@ -395,7 +399,7 @@ export function collectDuePracticeTasksQueue(domainFilter, ignoreLimit) {
   return list;
 }
 
-/** @param {string} [domainFilter] @returns {Record<string, any>} */
+/** @param {string} [domainFilter] @returns {import('../types.d.ts').PracticalSrsSummary} */
 export function getPracticeSrsStats(domainFilter) {
   const dom = domainFilter || 'all';
   const allDue = collectDuePracticeTasksQueue(dom, true);

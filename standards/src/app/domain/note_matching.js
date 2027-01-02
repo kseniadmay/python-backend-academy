@@ -24,20 +24,21 @@ import { getCleanSkillFids } from './tracks_utils.js';
 
 export { isDeckCompleted };
 
-/** @param {Record<string, any> | null | undefined} sk */
+/** @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function getSkillBeadsPlan(sk) {
   if (!sk) return [];
-  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((/** @type {any} */ k) => typeof k === 'string' && k) : [];
-  const fIds = getCleanSkillFids(/** @type {import('../types.d.ts').SkillObj} */ (sk));
+  const kIds = Array.isArray(sk.kIds) ? sk.kIds.filter((k) => typeof k === 'string' && k) : [];
+  const fIds = getCleanSkillFids(sk);
   const tIds = getCleanSkillTids(sk);
   const usedFids = new Set();
   const usedTids = new Set();
 
-  const plan = kIds.map((/** @type {string} */ kId, /** @type {number} */ idx) => {
+  /** @type {import('../types.d.ts').SkillBeadCluster[]} */
+  const plan = kIds.map((kId, idx) => {
     const rawDecks = getMatchingDecksForNote(kId, sk);
     /** @type {string[]} */
     const deckIds = [];
-    rawDecks.forEach((/** @type {string} */ fid) => {
+    rawDecks.forEach((fid) => {
       if (typeof fid === 'string' && fIds.includes(fid) && !usedFids.has(fid)) {
         usedFids.add(fid);
         deckIds.push(fid);
@@ -47,7 +48,7 @@ export function getSkillBeadsPlan(sk) {
     const rawTasks = getMatchingTasksForNote(kId, sk);
     /** @type {number[]} */
     const taskIds = [];
-    rawTasks.forEach((/** @type {number} */ tid) => {
+    rawTasks.forEach((tid) => {
       const key = String(tid);
       if (tIds.some((t) => String(t) === key) && !usedTids.has(key)) {
         usedTids.add(key);
@@ -78,10 +79,10 @@ export function getSkillBeadsPlan(sk) {
   return plan;
 }
 
-/** @param {string} kId @param {Record<string, any> | null | undefined} sk */
+/** @param {string} kId @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function getMatchingDecksForNote(kId, sk) {
   if (!sk) return [];
-  const fIds = getCleanSkillFids(/** @type {import('../types.d.ts').SkillObj} */ (sk));
+  const fIds = getCleanSkillFids(sk);
   const map = /** @type {Record<string, string[]>} */ (CANONICAL_NOTE_DECKS_MAP);
   if (map[kId]) {
     return map[kId].filter((/** @type {string} */ fid) => fIds.includes(fid));
@@ -89,10 +90,10 @@ export function getMatchingDecksForNote(kId, sk) {
   return [];
 }
 
-/** @type {{ ref: any, len: number, map: Map<string, number[]> }} */
+/** @type {{ ref: import('../types.d.ts').IdeTaskObj[] | null, len: number, map: Map<string, number[]> }} */
 let _tasksByNoteCache = { ref: null, len: -1, map: new Map() };
 
-/** @param {string} kId @param {Record<string, any> | null | undefined} sk @returns {number[]} */
+/** @param {string} kId @param {import('../types.d.ts').SkillObj | null | undefined} sk @returns {number[]} */
 export function getMatchingTasksForNote(kId, sk) {
   if (!sk) return [];
   if (!skillHasIdeTasks(sk)) return [];
@@ -135,14 +136,12 @@ export function getMatchingTasksForNote(kId, sk) {
   return noteTasks;
 }
 
-/** @param {string | number | null | undefined} tid @param {Record<string, any> | null | undefined} sk */
+/** @param {string | number | null | undefined} tid @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function findOwnerNoteForTask(tid, sk) {
   if (!sk?.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
-    const hit = plan.find((/** @type {any} */ c) =>
-      c.taskIds.some((/** @type {any} */ t) => String(t) === String(tid))
-    );
+    const hit = plan.find((c) => c.taskIds.some((t) => String(t) === String(tid)));
     if (hit) return hit.kId;
   }
   for (let i = 0; i < sk.kIds.length; i++) {
@@ -168,10 +167,7 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
     globalThis.location?.hash &&
     location.hash.includes('/skill/')
   ) {
-    const curSk =
-      PY_SKILLS_BY_ID !== undefined && pySkillViewState.sid
-        ? /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[pySkillViewState.sid]
-        : null;
+    const curSk = PY_SKILLS_BY_ID !== undefined && pySkillViewState.sid ? PY_SKILLS_BY_ID[pySkillViewState.sid] : null;
     if (curSk && Array.isArray(curSk.fIds) && (curSk.fIds.includes(rawId) || curSk.fIds.includes(baseId))) {
       if (hasCardIdx && ALL_NOTES_COMBINED !== undefined) {
         const cObjSkill = _resolveCardObjectByKey(keyStr);
@@ -236,7 +232,7 @@ export function findOwnerNoteForDeckId(deckIdOrKey) {
   return null;
 }
 
-/** @param {string} noteId @param {Record<string, any> | null | undefined} noteObj */
+/** @param {string} noteId @param {import('../types.d.ts').NoteObj | null | undefined} noteObj */
 export function buildNoteRemediationContext(noteId, noteObj) {
   const empty = {
     focusSteps: [],
@@ -387,12 +383,12 @@ export function buildNoteRemediationContext(noteId, noteObj) {
   };
 }
 
-/** @param {string | null | undefined} fid @param {Record<string, any> | null | undefined} sk */
+/** @param {string | null | undefined} fid @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function findOwnerNoteForDeck(fid, sk) {
   if (!fid || !sk?.kIds) return null;
   if (getSkillBeadsPlan) {
     const plan = getSkillBeadsPlan(sk);
-    const hit = plan.find((/** @type {any} */ c) => c.deckIds.includes(fid));
+    const hit = plan.find((c) => c.deckIds.includes(fid));
     if (hit) return hit.kId;
   }
   for (let i = 0; i < sk.kIds.length; i++) {
@@ -403,11 +399,11 @@ export function findOwnerNoteForDeck(fid, sk) {
   return sk.kIds[0] || null;
 }
 
-/** @param {string | null | undefined} activeK @param {Record<string, any> | null | undefined} sk */
+/** @param {string | null | undefined} activeK @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 export function getNoteCompletionCta(activeK, sk) {
   const kKey = activeK || '';
   const plan = getSkillBeadsPlan(sk);
-  const cluster = plan.find((/** @type {any} */ c) => c.kId === kKey);
+  const cluster = plan.find((c) => c.kId === kKey);
   const noteDecks = cluster ? cluster.deckIds : getMatchingDecksForNote(kKey, sk);
   if (noteDecks.length > 0) {
     return { attrName: 'data-py-finish-note', attrVal: kKey, text: 'Закрепить в карточках' };

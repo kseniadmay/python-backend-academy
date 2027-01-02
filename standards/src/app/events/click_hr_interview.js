@@ -8,11 +8,11 @@ import { getHrNotesOrderedList, propagateHrNoteReadToAcademy } from '../domain/t
 import { propagateInterviewKnownToPath, resetInterviewToPathRoot } from '../domain/tech_interview_sync.js';
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrNoteStepSwitchClick(e) {
   const hrNoteStepBtn = e.target.closest('[data-hr-note-step-idx]');
   if (hrNoteStepBtn) {
-    const sIdx = parseInt(hrNoteStepBtn.getAttribute('data-hr-note-step-idx'), 10);
+    const sIdx = parseInt(hrNoteStepBtn.getAttribute('data-hr-note-step-idx') || '', 10);
     const orderedNotes = getHrNotesOrderedList();
     if (orderedNotes?.[sIdx]) {
       const nextId = orderedNotes[sIdx].id;
@@ -30,7 +30,7 @@ export function handleHrNoteStepSwitchClick(e) {
 
   const hrNoteBtn = e.target.closest('[data-hr-note-id]');
   if (hrNoteBtn) {
-    const nextId = hrNoteBtn.getAttribute('data-hr-note-id');
+    const nextId = hrNoteBtn.getAttribute('data-hr-note-id') || '';
     if (nextId !== mockInterviewState.hrNoteId) {
       state.hrNoteChunkPos =
         state.hrNoteChunkPos && typeof state.hrNoteChunkPos === 'object' ? state.hrNoteChunkPos : {};
@@ -117,7 +117,7 @@ export function handleHrNoteStepSwitchClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrTaskControlsClick(e) {
   if (e.target.closest('[data-hr-task-reset-hints]')) {
     mockInterviewState.hrTaskHintLevel = 0;
@@ -133,7 +133,7 @@ export function handleHrTaskControlsClick(e) {
 
   const hrTaskReset = e.target.closest('[data-hr-task-reset]');
   if (hrTaskReset) {
-    const tid = hrTaskReset.getAttribute('data-hr-task-reset');
+    const tid = hrTaskReset.getAttribute('data-hr-task-reset') || '';
     const taskObj = HR_PRACTICE_TASKS.find((t) => t.id === tid);
     if (taskObj) {
       mockInterviewState.hrTaskDrafts = mockInterviewState.hrTaskDrafts || {};
@@ -165,7 +165,7 @@ export function handleHrTaskControlsClick(e) {
 
   const hrTaskRun = e.target.closest('[data-hr-task-run]');
   if (hrTaskRun) {
-    const tid = hrTaskRun.getAttribute('data-hr-task-run');
+    const tid = hrTaskRun.getAttribute('data-hr-task-run') || '';
     const taskObj = HR_PRACTICE_TASKS.find((t) => t.id === tid);
     const ed = document.getElementById('hr-task-editor');
     const code = ed && typeof ed.value === 'string' ? ed.value : taskObj ? taskObj.initialCode : '';
@@ -203,7 +203,7 @@ export function handleHrTaskControlsClick(e) {
 
   const hrQSel = e.target.closest('[data-hr-q-select]');
   if (hrQSel) {
-    mockInterviewState.hrQIndex = parseInt(hrQSel.getAttribute('data-hr-q-select'), 10) || 0;
+    mockInterviewState.hrQIndex = parseInt(hrQSel.getAttribute('data-hr-q-select') || '', 10) || 0;
     mockInterviewState.hrQShowIdeal = false;
     render();
     return true;
@@ -231,7 +231,7 @@ export function handleHrTaskControlsClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrInlineEventEditorClick(e) {
   if (e.target.closest('[data-toggle-inline-event-editor]')) {
     mockInterviewState.showEventEditor = !mockInterviewState.showEventEditor;
@@ -261,7 +261,7 @@ export function handleHrInlineEventEditorClick(e) {
 
   const presetBtn = e.target.closest('[data-hr-preset-hours]');
   if (presetBtn) {
-    const hours = parseInt(presetBtn.getAttribute('data-hr-preset-hours'), 10) || 48;
+    const hours = parseInt(presetBtn.getAttribute('data-hr-preset-hours') || '', 10) || 48;
     const dtEl = document.getElementById('hr-inline-datetime');
     if (dtEl) {
       dtEl.value = formatDatetimeLocal(Date.now() + hours * 3600 * 1000);
@@ -271,7 +271,7 @@ export function handleHrInlineEventEditorClick(e) {
 
   const toggleThesesBtn = e.target.closest('[data-toggle-theses]');
   if (toggleThesesBtn) {
-    const cid = toggleThesesBtn.getAttribute('data-toggle-theses');
+    const cid = toggleThesesBtn.getAttribute('data-toggle-theses') || '';
     mockInterviewState.hrShowTheses = mockInterviewState.hrShowTheses || {};
     mockInterviewState.hrShowTheses[cid] = !mockInterviewState.hrShowTheses[cid];
     render();
@@ -287,7 +287,7 @@ export function handleHrInlineEventEditorClick(e) {
 
   const hrTabBtn = e.target.closest('[data-hr-subtab]');
   if (hrTabBtn) {
-    const sub = hrTabBtn.getAttribute('data-hr-subtab');
+    const sub = hrTabBtn.getAttribute('data-hr-subtab') || '';
     if (['questions', 'pitch', 'offer', 'star', 'plan'].includes(sub)) {
       mockInterviewState.hrSubTab = 'rehearsal';
       mockInterviewState.hrRehearsalSubTab = sub === 'offer' ? 'plan' : sub;
@@ -300,13 +300,13 @@ export function handleHrInlineEventEditorClick(e) {
 
   const hrFilterBtn = e.target.closest('[data-hr-filter]');
   if (hrFilterBtn) {
-    mockInterviewState.hrTermFilter = hrFilterBtn.getAttribute('data-hr-filter');
+    mockInterviewState.hrTermFilter = hrFilterBtn.getAttribute('data-hr-filter') || 'all';
     mockInterviewState.hrTermOrder = null;
     mockInterviewState.hrTermIndex = 0;
     mockInterviewState.hrTermFlipped = false;
     mockInterviewState.hrTermFinished = false;
     if (hrFilterBtn.hasAttribute('data-hr-subtab')) {
-      mockInterviewState.hrSubTab = hrFilterBtn.getAttribute('data-hr-subtab');
+      mockInterviewState.hrSubTab = hrFilterBtn.getAttribute('data-hr-subtab') || '';
     }
     render();
     return true;
@@ -329,7 +329,7 @@ export function handleHrInlineEventEditorClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleHrCardsNavigationClick(e) {
   if (e.target.closest('[data-hr-next]')) {
     mockInterviewState.hrTermIndex++;
@@ -341,7 +341,7 @@ export function handleHrCardsNavigationClick(e) {
 
   const hrGotoCardBtn = e.target.closest('[data-hr-goto-card]');
   if (hrGotoCardBtn) {
-    mockInterviewState.hrTermIndex = parseInt(hrGotoCardBtn.getAttribute('data-hr-goto-card'), 10) || 0;
+    mockInterviewState.hrTermIndex = parseInt(hrGotoCardBtn.getAttribute('data-hr-goto-card') || '', 10) || 0;
     mockInterviewState.hrTermFlipped = false;
     mockInterviewState.hrTermFinished = false;
     playSound('tick');
@@ -371,8 +371,8 @@ export function handleHrCardsNavigationClick(e) {
 
   const hrRateBtn = e.target.closest('[data-hr-rate]');
   if (hrRateBtn) {
-    const cardId = hrRateBtn.getAttribute('data-card-id');
-    const rate = parseInt(hrRateBtn.getAttribute('data-hr-rate'), 10) || 3;
+    const cardId = hrRateBtn.getAttribute('data-card-id') || '';
+    const rate = parseInt(hrRateBtn.getAttribute('data-hr-rate') || '', 10) || 3;
     state.hrKnownTerms = state.hrKnownTerms || {};
     state.hrTermRatings = state.hrTermRatings || {};
     state.hrKnownTerms[cardId] = rate >= 3;
@@ -399,7 +399,7 @@ export function handleHrCardsNavigationClick(e) {
 
   const hrEvalBtn = e.target.closest('[data-hr-term-eval]');
   if (hrEvalBtn) {
-    const cardId = hrEvalBtn.getAttribute('data-card-id');
+    const cardId = hrEvalBtn.getAttribute('data-card-id') || '';
     const evalType = hrEvalBtn.getAttribute('data-hr-term-eval');
     state.hrKnownTerms = state.hrKnownTerms || {};
     state.hrKnownTerms[cardId] = evalType === 'known';

@@ -10,7 +10,7 @@ import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus
 import { closeSettingsModal, openSettingsModal } from '../views/lazy_modals.js';
 import { render } from '../views/router.js';
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleSettingsQuickTogglesClick(e) {
   if (e.target.closest('#settings-theme-toggle')) {
     toggleTheme();
@@ -94,7 +94,7 @@ export function handleSettingsQuickTogglesClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleEchelonModalSelectionClick(e) {
   if (e.target.closest('[data-close-echelon-modal]') || e.target.id === 'path-echelon-modal-backdrop') {
     const modal = document.getElementById('path-echelon-modal');
@@ -196,7 +196,7 @@ export function handleEchelonModalSelectionClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleRailGotoTabClick(e) {
   // Right Rail: Direct Launch Active Step Micro-Pipeline (Theory, Cards, Zen IDE)
 
@@ -219,13 +219,9 @@ export function handleRailGotoTabClick(e) {
         }
 
         const trk = getTrackForUnit(uid);
-
-        const actSk =
-          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
-
+        const actSk = (unitObj.skills || []).find((sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
         const targetSkId = actSk ? actSk.id : '';
-
-        if (pySkillViewState !== undefined) {
+        if (pySkillViewState !== undefined && tabName) {
           pySkillViewState.tab = tabName;
         }
 
@@ -275,7 +271,7 @@ export function handleRailGotoTabClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleRailUnitLaunchClick(e) {
   // Right Rail: Direct Launch Active Lesson (Hero Single CTA & Zen Play)
 
@@ -297,8 +293,7 @@ export function handleRailUnitLaunchClick(e) {
 
         const trk = getTrackForUnit(uid);
 
-        const actSk =
-          (unitObj.skills || []).find((/** @type {any} */ sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
+        const actSk = (unitObj.skills || []).find((sk) => getSkillMP(sk.id) < 80) || unitObj.skills?.[0];
 
         const targetSkId = actSk ? actSk.id : '';
 
@@ -408,7 +403,7 @@ function ensureRailHoverSyncBound() {
   });
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleRailFocusAndPathModeClick(e) {
   ensureRailHoverSyncBound();
 

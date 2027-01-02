@@ -23,14 +23,14 @@ export function getEffectiveSrsQueueResetAt() {
   return Math.max(stTs, SRS_QUEUE_RESET_EPOCH_TS);
 }
 
-/** @type {{ rev: number, ref: any, map: Map<string, number> }} */
+/** @type {{ rev: number, ref: Record<string, import('../types.d.ts').CardSrsEntry> | null, map: Map<string, number> }} */
 let _deckMaxReviewedCache = { rev: -1, ref: null, map: new Map() };
 
 /**
  * Однопроходный O(1)-индекс максимального reviewedAt по deckId для cardSrs.
  * Инвалидируется при смене stateRevision или ссылки на объект cardSrs.
  * @param {string} deckId
- * @param {Record<string, any> | null | undefined} srsMap
+ * @param {Record<string, import('../types.d.ts').CardSrsEntry> | null | undefined} srsMap
  * @returns {number}
  */
 export function getDeckMaxReviewedAt(deckId, srsMap) {
@@ -58,8 +58,8 @@ export function getDeckMaxReviewedAt(deckId, srsMap) {
 /**
  * Единый резолвер разрешённых эшелонов SRS по типу очереди ('cards' | 'notes' | 'practice').
  * @param {'cards' | 'notes' | 'practice'} kind
- * @param {any} [profile]
- * @returns {any[]}
+ * @param {import('../types.d.ts').PrivateProfileData | null | undefined} [profile]
+ * @returns {Array<number | string>}
  */
 export function getAllowedEchelonsForKind(kind, profile) {
   const p = profile !== undefined ? profile : globalThis.window ? runtimeCache.privateProfileData : null;
@@ -97,7 +97,8 @@ export function isDeckAllowedInSrsQueue(deckId, cardKey) {
   const ui = p.ui && typeof p.ui === 'object' ? p.ui : {};
   const allowed = getAllowedEchelonsForKind('cards', p);
   if (!allowed.length) return true;
-  if (allowed.includes(getDeckInterviewTier(deckId))) {
+  const deckTier = getDeckInterviewTier(deckId);
+  if (deckTier !== null && allowed.includes(deckTier)) {
     return true;
   }
   const cutoffTs = Number(p?.srsCutoffTimestamp || ui.srsCutoffTimestamp) || 0;
@@ -292,7 +293,7 @@ export function isNoteAllowedInSrsQueue(noteId) {
       };
       if (PY_SKILLS_BY_ID) {
         Object.keys(PY_SKILLS_BY_ID).forEach((id) => {
-          addSkill(/** @type {Record<string, any>} */ (PY_SKILLS_BY_ID)[id]);
+          addSkill(PY_SKILLS_BY_ID[id]);
         });
       }
       if (Array.isArray(ALL_UNITS_COMBINED)) {

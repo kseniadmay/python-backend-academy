@@ -8,6 +8,15 @@ export type SrsRatingNum = 1 | 2 | 3 | 4;
 export type SrsRatingMode = 'reset' | 'again' | 'hard' | 'good' | 'easy';
 export type ThemeMode = 'dark' | 'light' | null;
 
+export type DelegatedEventTarget = HTMLElement & {
+  files?: FileList | null;
+  _skipSparksInAward?: boolean;
+};
+
+export type DelegatedClickEvent = MouseEvent & {
+  target: DelegatedEventTarget;
+};
+
 export interface WindowNameBackupPayload {
   academyState?: AcademyState | Record<string, unknown> | null;
   ideStatus?: Record<string, string> | null;
@@ -61,6 +70,8 @@ export interface NoteStepLike {
   heading?: string;
   beadTitle?: string;
   beadGroup?: string;
+  sourceNoteId?: string;
+  sourceStepIndex?: number;
   ref?: string;
   steps?: Array<number | string>;
   stepIdx?: number;
@@ -567,6 +578,8 @@ export interface NoteStepObj {
   content?: string;
   code?: string;
   kind?: string;
+  sourceNoteId?: string;
+  sourceStepIndex?: number;
   [key: string]: unknown;
 }
 
@@ -583,6 +596,7 @@ export interface NoteObj {
   routePrefix?: string;
   echelon?: string;
   tier?: number;
+  _stub?: boolean;
   [key: string]: unknown;
 }
 
@@ -612,6 +626,7 @@ export interface DeckObj {
   routePrefix?: string;
   echelon?: string;
   tier?: number;
+  _stub?: boolean;
   [key: string]: unknown;
 }
 
@@ -623,12 +638,18 @@ export interface SkillObj {
   description?: string;
   practiceDesc?: string;
   unitId?: string;
+  unitTitle?: string;
   trackKey?: string;
+  routePrefix?: string;
   kIds?: string[];
   fIds?: string[];
   taskIds?: number[];
   lessonId?: string;
   echelon?: string;
+  echelonId?: string;
+  stackTag?: string;
+  tierLabel?: string;
+  num?: string;
   tier?: number;
   order?: number;
   [key: string]: unknown;
@@ -648,9 +669,16 @@ export interface UnitTestQuestionObj {
   [key: string]: unknown;
 }
 
+export interface UnitTestObj {
+  title?: string;
+  questions: UnitTestQuestionObj[];
+  [key: string]: unknown;
+}
+
 export interface UnitObj {
   id: string;
   title: string;
+  name?: string;
   shortTitle?: string;
   desc?: string;
   description?: string;
@@ -658,6 +686,10 @@ export interface UnitObj {
   trackKey?: string;
   routePrefix?: string;
   echelon?: string;
+  echelonId?: string;
+  stackTag?: string;
+  tierLabel?: string;
+  num?: string;
   tier?: number;
   priority?: number;
   skills: SkillObj[];
@@ -673,7 +705,8 @@ export interface TrackData {
   units: UnitObj[];
   notes: Record<string, NoteObj>;
   decks: Record<string, DeckObj>;
-  unitTests?: Record<string, UnitTestQuestionObj[]>;
+  unitTests: Record<string, UnitTestObj>;
+  _unitTestCounts?: Record<string, number>;
   _loaded?: boolean;
   [key: string]: unknown;
 }
@@ -713,6 +746,9 @@ export interface TrackCatalogEntry {
   noteIds?: string[];
   deckIds?: string[];
   deckCardCounts?: Record<string, number>;
+  units?: Array<{ id?: string; [key: string]: unknown }>;
+  noteMeta?: Record<string, unknown>;
+  deckMeta?: Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -780,6 +816,115 @@ export interface TechInterviewCardProgress {
   [key: string]: unknown;
 }
 
+export interface TechTurboSrsEntry extends TechInterviewCardProgress {
+  grade?: string;
+  intervalMs?: number;
+  nextDue?: number;
+  failedCards?: string[];
+  partialCards?: string[];
+  failedTasks?: string[];
+  pressure?: number;
+  errorTriggered?: boolean;
+  updatedAt?: number;
+  _locked?: boolean;
+}
+
+export interface TechCheatItem {
+  title?: string;
+  detail?: string;
+  summary?: string;
+  syncNoteIds?: string[] | null;
+  steps?: NoteStepLike[] | null;
+  [key: string]: unknown;
+}
+
+export interface TechInterviewStageObj {
+  id?: string;
+  title?: string;
+  shortTitle?: string;
+  stepNum?: number;
+  cheatsheet?: TechCheatItem[];
+  noteIds?: string[];
+  cardCats?: string[];
+  cardCat?: string;
+  cardIds?: string[];
+  [key: string]: unknown;
+}
+
+export interface HrNoteObj extends NoteObj {
+  id: string;
+  syncNoteIds?: string[] | null;
+}
+
+export interface TechInterviewCardObj {
+  id: string;
+  stageId?: string;
+  q?: string;
+  a?: string;
+  answer?: string;
+  trap?: string;
+  ideal?: string;
+  keywords?: string[];
+  cat?: string;
+  catLabel?: string;
+  syncCardKeys?: string[];
+  [key: string]: unknown;
+}
+
+export interface TechStageLessonSlot {
+  cards?: string[];
+  tasks?: Array<number | string>;
+  [key: string]: unknown;
+}
+
+export interface TechLessonStep {
+  type: 'theory' | 'card' | 'ide_task' | 'practice' | string;
+  stageId?: string;
+  theoryIdx: number;
+  theoryTotal?: number;
+  title?: string;
+  detail?: string;
+  steps?: NoteStepLike[];
+  syncNoteIds?: string[] | null;
+  card?: TechInterviewCardObj;
+  cardIdx?: number;
+  cardTotal?: number;
+  clusterCardIdx?: number;
+  clusterCardTotal?: number;
+  deckTitle?: string;
+  task?: IdeTaskObj;
+  taskIdx?: number;
+  taskTotal?: number;
+  isProjectDefense?: boolean;
+  [key: string]: unknown;
+}
+
+export interface TechTurboSrsDueItem {
+  stageId: string;
+  stepIdx: number;
+  kind: 'theory' | 'card' | 'task' | string;
+  taskId?: number | null;
+  theoryIdx?: number;
+  theoryKey?: string;
+  entry?: TechTurboSrsEntry;
+  nextDue: number;
+  due?: number;
+  [key: string]: unknown;
+}
+
+export interface TechTaskMetaItem {
+  taskId: number;
+  stage?: TechInterviewStageObj;
+  stageId: string;
+  stageNum?: number;
+  stageShort?: string;
+  title: string;
+  theoryIdx: number;
+  solved: boolean;
+  task: IdeTaskObj | null;
+  [key: string]: unknown;
+}
+
 export interface TechInterviewState {
   activeMode: 'hr' | 'tech' | string;
   subView: 'path' | 'cards' | 'tasks' | 'lesson' | 'srs' | string;
@@ -799,7 +944,7 @@ export interface TechInterviewState {
   completedStages: Record<string, boolean>;
   knownCards: Record<string, boolean>;
   cardRatings: Record<string, number>;
-  srs: Record<string, TechInterviewCardProgress>;
+  srs: Record<string, TechTurboSrsEntry>;
   cardIndex: number;
   cardFlipped: boolean;
   sprintFinished: boolean;
@@ -866,6 +1011,9 @@ export interface UnitTestState {
   answers: Array<number | null | undefined>;
   revealed: boolean;
   finished: boolean;
+  pending?: number | null;
+  isDeltaRetest?: boolean;
+  retryIndices?: number[];
   mode?: string;
   started?: boolean;
   isRetest?: boolean;
@@ -1110,7 +1258,7 @@ export interface UiSession {
   zenSurrenderedTasks: Record<string, boolean>;
   rescueMaskRevealed: Record<string, boolean>;
   rescuePrimedCards: Record<string, boolean> | null;
-  tapExState: Record<string, Record<string, unknown>> | null;
+  tapExState: Record<string, string | null | Record<string, unknown>> | null;
   tapExSolved: Record<string, boolean> | null;
   cardRateFlipGuardUntil: number | null;
   snippetOutputs: Record<string, string> | null;
@@ -1206,5 +1354,228 @@ export interface RuntimeCache {
   lastRenderedHash?: string;
   lastRenderedRev?: number;
   lastRenderedAt?: number;
+  [key: string]: unknown;
+}
+
+export interface UnitInterviewMeta {
+  echelonId: string;
+  tier: number;
+  rank: number;
+  stackTag: string;
+}
+
+export interface EchelonDynamicMeta {
+  id: string;
+  tier?: number;
+  label: string;
+  shortLabel?: string;
+  title?: string;
+  icon?: string;
+  focus: string;
+  targetLabel?: string;
+  desc?: string;
+  units: string[];
+  [key: string]: unknown;
+}
+
+export interface CurriculumNodeObj {
+  id: string;
+  prereqs: string[];
+  outline?: unknown[];
+  [key: string]: unknown;
+}
+
+export interface SkillBreakdownObj {
+  mp: number;
+  allMaterialsDone: boolean;
+  fullyCompleted: boolean;
+  [key: string]: unknown;
+}
+
+export interface LessonStageBlock {
+  starter?: string;
+  hints?: string[];
+  expected?: Array<{ re: RegExp; [key: string]: unknown }>;
+  test?: string;
+  tests?: unknown;
+  [key: string]: unknown;
+}
+
+export interface InteractiveLessonObj {
+  id?: string;
+  title?: string;
+  checks?: Array<{ correct?: number; [key: string]: unknown }>;
+  practice: LessonStageBlock;
+  task: LessonStageBlock;
+  practice2?: LessonStageBlock;
+  task2?: LessonStageBlock;
+  debug?: LessonStageBlock;
+  [key: string]: unknown;
+}
+
+export interface TrackLoadPayload {
+  notes?: Record<string, NoteObj>;
+  decks?: Record<string, DeckObj>;
+  unitTests?: Record<string, UnitTestObj>;
+  [key: string]: unknown;
+}
+
+export interface SkillBeadCluster {
+  kId: string;
+  idx: number;
+  deckIds: string[];
+  taskIds: number[];
+}
+
+export interface NoteSrsInfoObj {
+  noteId: string;
+  title?: string;
+  noteObj?: NoteObj;
+  step: number;
+  interval: number;
+  nextInterval: number;
+  jumpInterval: number;
+  dueDate: string;
+  lastReview?: string;
+  daysDiff: number;
+  reviewCount: number;
+  penaltyLevel?: number;
+  isDue: boolean;
+  mastered: boolean;
+  triggeredByError?: boolean;
+  [key: string]: unknown;
+}
+
+export interface NoteSrsStatsObj {
+  dueNotes: NoteSrsInfoObj[];
+  upcomingNotes?: NoteSrsInfoObj[];
+  scheduledNotes: NoteSrsInfoObj[];
+  masteredNotes?: NoteSrsInfoObj[];
+  totalDue?: number;
+  dueCount?: number;
+  totalRead?: number;
+  masteredCount?: number;
+  [key: string]: unknown;
+}
+
+export interface TaskSrsRecordOpts {
+  skillId?: string | null;
+  outcome?: string;
+  failedAttempts?: number;
+  usedHelp?: boolean;
+  explicitRating?: boolean;
+  fromPracticeReview?: boolean;
+  silent?: boolean;
+  skipNoteSync?: boolean;
+  [key: string]: unknown;
+}
+
+export interface TaskSrsOutcomeMeta {
+  skillId?: string | null;
+  outcome?: string;
+  failedAttempts?: number;
+  usedHelp?: boolean;
+  [key: string]: unknown;
+}
+
+export interface PracticalSrsQueueEntry {
+  task: IdeTaskObj;
+  entry: TaskSrsEntry;
+  neededHelp: boolean;
+  due: string;
+  skillTone: number;
+}
+
+export interface PracticalSrsSummary {
+  totalDue: number;
+  dueCount?: number;
+  totalCount?: number;
+  availableToday: number;
+  reviewedToday: number;
+  neededHelpCount: number;
+  dailyLimit: number;
+  scheduledCount: number;
+  nextDueDate?: string | null;
+  queue?: PracticalSrsQueueEntry[];
+  [key: string]: unknown;
+}
+
+export interface SrsResetOpts {
+  silent?: boolean;
+  skipRender?: boolean;
+}
+
+export interface SrsStatsObj {
+  totalDue?: number;
+  dueTodayCardsCount?: number;
+  dueDecks?: string[];
+  totalCards?: number;
+  reviewedToday?: number;
+  [key: string]: unknown;
+}
+
+export interface SrsDailyStatsObj {
+  today: string;
+  cardsDueRemaining: number;
+  cardsDoneToday: number;
+  notesDueRemaining: number;
+  notesDoneToday: number;
+  practiceDueRemaining: number;
+  practiceDoneToday: number;
+  practiceTotalDue: number;
+  practiceNeededHelp: number;
+  practiceDailyLimit: number;
+  practiceScheduledCount: number;
+  totalDoneToday: number;
+  totalDueRemaining: number;
+  totalTargetToday: number;
+  pct: number;
+  isComplete: boolean;
+  [key: string]: unknown;
+}
+
+export interface ProfileEntityWithId {
+  id?: string;
+  syncCardKeys?: string[];
+  syncNoteIds?: string[] | null;
+  steps?: NoteStepLike[] | null;
+  noteIds?: string[];
+  [key: string]: unknown;
+}
+
+export interface PrivateTechProfileData {
+  stages?: Record<string, ProfileEntityWithId>;
+  cards?: Record<string, ProfileEntityWithId>;
+  theoryRev?: number;
+  [key: string]: unknown;
+}
+
+export interface PrivateProfileUi {
+  defaultOfferLvl?: string;
+  defaultOfferSalary?: number;
+  srsAllowedEchelons?: Array<number | string>;
+  practiceSrsAllowedEchelons?: Array<number | string>;
+  noteSrsAllowedEchelons?: Array<number | string>;
+  srsCutoffTimestamp?: number;
+  [key: string]: unknown;
+}
+
+export interface PrivateProfileData {
+  notes?: Record<string, ProfileEntityWithId>;
+  tasks?: Record<string, ProfileEntityWithId>;
+  questions?: Record<string, ProfileEntityWithId>;
+  cards?: Record<string, ProfileEntityWithId>;
+  uncomfortableQuestions?: Record<string, ProfileEntityWithId>;
+  questionsToCompany?: Record<string, ProfileEntityWithId>;
+  screeningPath?: Record<string, ProfileEntityWithId>;
+  starScenarios?: Record<string, ProfileEntityWithId>;
+  techInterview?: PrivateTechProfileData;
+  curatedTaskIds?: Array<number | string>;
+  ui?: PrivateProfileUi;
+  scheduledEvent?: { id?: string; title?: string; company?: string; [key: string]: unknown };
+  srsAllowedEchelons?: Array<number | string>;
+  practiceSrsAllowedEchelons?: Array<number | string>;
+  noteSrsAllowedEchelons?: Array<number | string>;
+  srsCutoffTimestamp?: number;
   [key: string]: unknown;
 }

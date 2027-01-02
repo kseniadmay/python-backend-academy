@@ -39,7 +39,7 @@ import { renderLazyTechTheoryReviewDockHTML as buildTechTheoryReviewDockHTML } f
 import { render } from '../views/router.js';
 import { executeIdeTaskRun } from './ide_run_helper.js';
 import { followNoteChunkScroll } from './in_place_patches.js';
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewSubviewClick(e) {
   const screeningModeBtn = e.target.closest('[data-screening-mode]');
   if (screeningModeBtn) {
@@ -135,7 +135,7 @@ export function handleTechInterviewSubviewClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewTaskPickerClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiTasksFilterBtn = e.target.closest('[data-ti-tasks-filter]');
@@ -156,7 +156,7 @@ export function handleTechInterviewTaskPickerClick(e) {
 
   const tiTasksPickBtn = e.target.closest('[data-ti-tasks-pick]');
   if (tiTasksPickBtn) {
-    const tid = parseInt(tiTasksPickBtn.getAttribute('data-ti-tasks-pick'), 10);
+    const tid = parseInt(tiTasksPickBtn.getAttribute('data-ti-tasks-pick') || '', 10);
     if (!Number.isNaN(tid)) {
       sessionViewState.techInterview.activeTaskId = tid;
       sessionViewState.techInterview._tasksFiltersOpen = false;
@@ -239,7 +239,7 @@ export function handleTechInterviewTaskPickerClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewLessonNavClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiIdeRetryBtn = e.target.closest('[data-ti-ide-retry]');
@@ -258,7 +258,7 @@ export function handleTechInterviewLessonNavClick(e) {
 
   const tiLessonGotoBtn = e.target.closest('[data-ti-lesson-goto]');
   if (tiLessonGotoBtn) {
-    const idx = parseInt(tiLessonGotoBtn.getAttribute('data-ti-lesson-goto'), 10);
+    const idx = parseInt(tiLessonGotoBtn.getAttribute('data-ti-lesson-goto') || '', 10);
     const secAttr = tiLessonGotoBtn.getAttribute('data-ti-section-idx');
     const secIdx = secAttr !== null ? parseInt(secAttr, 10) : 0;
     if (!Number.isNaN(idx)) {
@@ -275,7 +275,7 @@ export function handleTechInterviewLessonNavClick(e) {
 
   const tiNextSectionBtn = e.target.closest('[data-ti-theory-next-section]');
   if (tiNextSectionBtn) {
-    const nextSec = parseInt(tiNextSectionBtn.getAttribute('data-ti-theory-next-section'), 10);
+    const nextSec = parseInt(tiNextSectionBtn.getAttribute('data-ti-theory-next-section') || '', 10);
     const tiStageId = sessionViewState.techInterview.lessonStageId;
     const stObj = TECH_INTERVIEW_STAGES.find((s) => s.id === tiStageId) || TECH_INTERVIEW_STAGES[0];
     const steps = getTechLessonSteps(stObj);
@@ -296,7 +296,7 @@ export function handleTechInterviewLessonNavClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewChunkMoreClick(e) {
   if (!sessionViewState.techInterview) return false;
   if (e.target.closest('[data-ti-theory-chunk-more]')) {
@@ -411,12 +411,12 @@ export function handleTechInterviewChunkMoreClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewIdeRunClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiIdeRunBtn = e.target.closest('[data-ti-ide-run]');
   if (tiIdeRunBtn) {
-    const tid = parseInt(tiIdeRunBtn.getAttribute('data-ti-ide-run'), 10);
+    const tid = parseInt(tiIdeRunBtn.getAttribute('data-ti-ide-run') || '', 10);
     const tObj = IDE_TASKS_BY_ID !== undefined ? IDE_TASKS_BY_ID[tid] : null;
     if (tObj) {
       const ed = document.getElementById('ti-ide-editor');
@@ -480,7 +480,7 @@ export function handleTechInterviewIdeRunClick(e) {
 
   const tiIdeResetBtn = e.target.closest('[data-ti-ide-reset]');
   if (tiIdeResetBtn) {
-    const tid = parseInt(tiIdeResetBtn.getAttribute('data-ti-ide-reset'), 10);
+    const tid = parseInt(tiIdeResetBtn.getAttribute('data-ti-ide-reset') || '', 10);
     const tObj = IDE_TASKS_BY_ID !== undefined ? IDE_TASKS_BY_ID[tid] : null;
     if (tObj) {
       saveIdeDraft(tid, tObj.initialCode || '');
@@ -527,12 +527,12 @@ export function handleTechInterviewIdeRunClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewHintAndDueClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiIdeHintBtn = e.target.closest('[data-ti-ide-hint]');
   if (tiIdeHintBtn) {
-    const tid = parseInt(tiIdeHintBtn.getAttribute('data-ti-ide-hint'), 10);
+    const tid = parseInt(tiIdeHintBtn.getAttribute('data-ti-ide-hint') || '', 10);
     if (sessionViewState.techInterview._ideRunTaskId !== tid) {
       sessionViewState.techInterview._ideRunTaskId = tid;
       sessionViewState.techInterview._ideHintLevel = 1;
@@ -597,7 +597,7 @@ export function handleTechInterviewHintAndDueClick(e) {
   return false;
 }
 
-/** @param {any} e */
+/** @param {import('../types.d.ts').DelegatedClickEvent} e */
 export function handleTechInterviewSrsRateClick(e) {
   if (!sessionViewState.techInterview) return false;
   const tiSrsRateBtn = e.target.closest('[data-ti-srs-rate]');
@@ -605,7 +605,7 @@ export function handleTechInterviewSrsRateClick(e) {
     if (tiSrsRateBtn.disabled) return true;
     const parentGrid = tiSrsRateBtn.closest('.ti-srs-rate-grid');
     if (parentGrid) {
-      parentGrid.querySelectorAll('.ti-srs-rate-btn').forEach((/** @type {any} */ b) => {
+      parentGrid.querySelectorAll('.ti-srs-rate-btn').forEach((b) => {
         b.disabled = true;
       });
     }
@@ -626,9 +626,9 @@ export function handleTechInterviewSrsRateClick(e) {
     const inFreeTasks = sessionViewState.techInterview.subView === 'tasks';
     let fbStageId = '';
     let fbTheoryIdx = -1;
-    /** @type {Record<string, any> | null} */
+    /** @type {import('../types.d.ts').TechInterviewStageObj | null} */
     let stObj = null;
-    /** @type {any[]} */
+    /** @type {import('../types.d.ts').TechLessonStep[]} */
     let steps = [];
     let curIdx = 0;
     if (inFreeTasks && taskId) {
@@ -666,7 +666,7 @@ export function handleTechInterviewSrsRateClick(e) {
       );
     }
     if (entry) {
-      const ivText = formatTiTurboInterval(entry.intervalMs);
+      const ivText = formatTiTurboInterval(entry.intervalMs || 0);
       const extraNote = theorySync?.newlyTriggered ? ' · Конспект добавлен на разбор' : '';
       showToast(`Турбо SRS: повтор через ${ivText}${extraNote}`, grade === 'again' ? 'info' : 'success');
     }

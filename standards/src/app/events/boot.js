@@ -30,9 +30,11 @@ export function bindLanguageToggleClicks() {
   });
 }
 
-/** @param {any} e */
+/** @param {MouseEvent} e */
 function handleCoreClickEvents(e) {
-  const tabItem = e.target.closest('.tabbar__item');
+  const tgt = /** @type {Element | null} */ (e.target);
+  if (!tgt?.closest) return;
+  const tabItem = tgt.closest('.tabbar__item');
   if (tabItem) {
     const route = tabItem.getAttribute('data-route') || tabItem.getAttribute('href')?.replace(/^#/, '');
     if (route) {
@@ -47,24 +49,26 @@ function handleCoreClickEvents(e) {
       return;
     }
   }
-  const card = e.target.closest('[data-open]');
+  const card = tgt.closest('[data-open]');
   if (card) {
     location.hash = '#/topic/' + card.getAttribute('data-open');
     return;
   }
-  const m = e.target.closest('[data-master]');
+  const m = tgt.closest('[data-master]');
   if (m) {
-    toggleMastered(m.getAttribute('data-master'), true);
+    const mId = m.getAttribute('data-master');
+    if (mId) toggleMastered(mId, true);
     render();
     return;
   }
-  const um = e.target.closest('[data-unmaster]');
+  const um = tgt.closest('[data-unmaster]');
   if (um) {
-    toggleMastered(um.getAttribute('data-unmaster'), false);
+    const umId = um.getAttribute('data-unmaster');
+    if (umId) toggleMastered(umId, false);
     render();
     return;
   }
-  if (e.target.id === 'run-btn') {
+  if (tgt.id === 'run-btn') {
     runLazySandbox();
   }
 }

@@ -218,7 +218,9 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
     .trim();
   const linkedUnit = linkedSkill
     ? ALL_UNITS_COMBINED.find((u) => u.id === linkedSkill.unitId) ||
-      (linkedSkill.unitId ? { id: linkedSkill.unitId, title: linkedSkill.unitTitle || linkedSkill.title } : null)
+      (linkedSkill.unitId
+        ? { id: linkedSkill.unitId, title: linkedSkill.unitTitle || linkedSkill.title, name: '', tier: 1 }
+        : null)
     : null;
   const rawLessonTitle =
     (linkedUnit && (linkedUnit.title || linkedUnit.name)) ||

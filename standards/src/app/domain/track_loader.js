@@ -119,13 +119,13 @@ function ensureTrackLookupMaps() {
       Object.keys(entry.deckMeta || {}).forEach((f) => {
         _deckToTrackCache[f] = tid;
       });
-      const rawUnits = /** @type {any} */ (entry.units);
-      (Array.isArray(rawUnits) ? rawUnits : []).forEach((/** @type {any} */ u) => {
+      const rawUnits = entry.units;
+      (Array.isArray(rawUnits) ? rawUnits : []).forEach((u) => {
         if (u?.id) _unitToTrackCache[u.id] = tid;
       });
     });
   }
-  const trackObjMap = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID);
+  const trackObjMap = /** @type {Record<string, import('../types.d.ts').TrackData>} */ (TRACK_OBJECTS_BY_ID);
   Object.keys(trackObjMap).forEach((tid) => {
     if (tid === 'extra') return;
     const obj = trackObjMap[tid];
@@ -136,7 +136,7 @@ function ensureTrackLookupMaps() {
     Object.keys(obj.decks || {}).forEach((f) => {
       if (!_deckToTrackCache[f]) _deckToTrackCache[f] = tid;
     });
-    (obj.units || []).forEach((/** @type {any} */ u) => {
+    (obj.units || []).forEach((u) => {
       if (u?.id && !_unitToTrackCache[u.id]) _unitToTrackCache[u.id] = tid;
     });
   });
@@ -175,7 +175,7 @@ export function isTrackLoaded(trackId) {
   if (normId === 'extra') {
     return Boolean(runtimeCache.extraLessonsLoaded || Object.keys(EXTRA_LESSONS).length > 0);
   }
-  const obj = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID)[normId];
+  const obj = /** @type {Record<string, import('../types.d.ts').TrackData>} */ (TRACK_OBJECTS_BY_ID)[normId];
   if (!obj) return false;
   if (obj._loaded === true) return true;
   const noteValues = Object.values(obj.notes || {});
@@ -211,7 +211,7 @@ function invalidateCachesAfterTrackLoad() {
   runtimeCache.stateRevision = (Number(runtimeCache.stateRevision) || 1) + 1;
 }
 
-/** @param {string | null | undefined} trackId @param {Record<string, any> | null | undefined} payload */
+/** @param {string | null | undefined} trackId @param {import('../types.d.ts').TrackLoadPayload | null | undefined} payload */
 function applyLoadedTrackData(trackId, payload) {
   const normId = normalizeTrackId(trackId);
   if (!normId || !payload || typeof payload !== 'object') return false;
@@ -222,7 +222,7 @@ function applyLoadedTrackData(trackId, payload) {
     invalidateCachesAfterTrackLoad();
     return true;
   }
-  const target = /** @type {Record<string, any>} */ (TRACK_OBJECTS_BY_ID)[normId];
+  const target = /** @type {Record<string, import('../types.d.ts').TrackData>} */ (TRACK_OBJECTS_BY_ID)[normId];
   if (!target) return false;
   if (payload.notes && typeof payload.notes === 'object') {
     Object.assign(target.notes, payload.notes);
@@ -233,6 +233,7 @@ function applyLoadedTrackData(trackId, payload) {
     Object.assign(ALL_DECKS_COMBINED, payload.decks);
   }
   if (payload.unitTests && typeof payload.unitTests === 'object') {
+    target.unitTests = target.unitTests || {};
     Object.assign(target.unitTests, payload.unitTests);
     Object.assign(ALL_UNIT_TESTS_COMBINED, payload.unitTests);
   }
@@ -248,7 +249,7 @@ function getTracksBaseCandidates() {
     : ['data/content/tracks/', '../data/content/tracks/'];
 }
 
-/** @param {string[]} bases @param {string} fileName @param {string} querySuffix @param {number} idx @returns {Promise<any>} */
+/** @param {string[]} bases @param {string} fileName @param {string} querySuffix @param {number} idx @returns {Promise<import('../types.d.ts').TrackLoadPayload>} */
 function fetchTrackChunkFromBases(bases, fileName, querySuffix, idx) {
   const url = `${bases[idx]}${fileName}${querySuffix}`;
   return fetch(url, { cache: 'no-cache' })
@@ -336,22 +337,22 @@ function resolveRequiredTracksForSrsState() {
   return Array.from(needed);
 }
 
-/** @param {string[]} out @param {Record<string, any> | null | undefined} sk */
+/** @param {string[]} out @param {import('../types.d.ts').SkillObj | null | undefined} sk */
 function appendSkillMaterialTracks(out, sk) {
   if (!sk) return;
-  const fIds = sk.decks || sk.fIds || [];
+  const fIds = Array.isArray(sk.decks) ? sk.decks : sk.fIds || [];
   for (let i = 0; i < fIds.length; i++) {
     const dt = resolveTrackIdForDeck(fIds[i]);
     if (dt && !out.includes(dt)) out.push(dt);
   }
-  const kIds = sk.notes || sk.kIds || [];
+  const kIds = Array.isArray(sk.notes) ? sk.notes : sk.kIds || [];
   for (let i = 0; i < kIds.length; i++) {
     const nt = resolveTrackIdForNote(kIds[i]);
     if (nt && !out.includes(nt)) out.push(nt);
   }
 }
 
-/** @param {string[]} out @param {Record<string, any> | null | undefined} sk @param {string | null | undefined} rawParam */
+/** @param {string[]} out @param {import('../types.d.ts').SkillObj | null | undefined} sk @param {string | null | undefined} rawParam */
 function appendUnitOrSkillDependencyTracks(out, sk, rawParam) {
   if (sk) appendSkillMaterialTracks(out, sk);
   const uid = sk?.unitId || (rawParam ? String(rawParam).trim() : '');
@@ -430,7 +431,7 @@ export function prefetchActiveTrackInBackground() {
 
 function syncIdeTasksToSkills() {
   if (IDE_TASKS === undefined || !Array.isArray(IDE_TASKS) || IDE_TASKS.length === 0) return;
-  /** @type {Record<string, any>} */
+  /** @type {Record<string, import('../types.d.ts').SkillObj>} */
   const skillById = {};
   const masteryObjects = [
     HR_MASTERY !== undefined ? HR_MASTERY : null,
@@ -455,9 +456,8 @@ function syncIdeTasksToSkills() {
     }
   }
   if (PY_SKILLS_BY_ID) {
-    const pyMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
-    Object.keys(pyMap).forEach(function (k) {
-      if (!skillById[k]) skillById[k] = pyMap[k];
+    Object.keys(PY_SKILLS_BY_ID).forEach(function (k) {
+      if (!skillById[k]) skillById[k] = PY_SKILLS_BY_ID[k];
     });
   }
   for (let i = 0; i < IDE_TASKS.length; i++) {
@@ -466,12 +466,12 @@ function syncIdeTasksToSkills() {
     const sk = skillById[t.skillId];
     if (!sk) continue;
     if (!Array.isArray(sk.taskIds)) sk.taskIds = [];
-    if (!sk.taskIds.some((/** @type {any} */ id) => String(id) === String(t.id))) {
+    if (!sk.taskIds.some((id) => String(id) === String(t.id))) {
       sk.taskIds.push(t.id);
     }
     if (TASK_TO_SKILLS_MAP) {
       if (!Array.isArray(TASK_TO_SKILLS_MAP[t.id])) TASK_TO_SKILLS_MAP[t.id] = [];
-      if (!TASK_TO_SKILLS_MAP[t.id].some((/** @type {any} */ item) => item && item.id === sk.id)) {
+      if (!TASK_TO_SKILLS_MAP[t.id].some((item) => item && item.id === sk.id)) {
         TASK_TO_SKILLS_MAP[t.id].push(sk);
       }
     }

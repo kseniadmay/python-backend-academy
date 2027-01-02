@@ -30,14 +30,15 @@ export function _resolveCardObjectByKey(cardKey) {
 }
 
 // Единый детерминированный резолвер параграфа по явному SSOT (noteId + noteStepIndex), без рантайм-эвристики
-/** @param {any[]} steps @param {Record<string, any> | null | undefined} itemObj @param {Record<string, any>} [opts] */
+/** @param {import('../types.d.ts').NoteStepLike[]} steps @param {{ noteId?: string; noteStepIndex?: number; [key: string]: unknown } | null | undefined} itemObj @param {{ noteId?: string; [key: string]: unknown }} [opts] */
 export function _resolveExactNoteStepIndex(steps, itemObj, opts) {
   const list = Array.isArray(steps) ? steps : [];
   if (list.length <= 1) return { stepIdx: 0, score: list.length ? 1 : 0, exact: true };
   const cfg = opts || {};
-  if (itemObj && Number.isInteger(itemObj.noteStepIndex) && itemObj.noteStepIndex >= 0) {
+  const rawIdx = itemObj?.noteStepIndex;
+  if (itemObj && typeof rawIdx === 'number' && Number.isInteger(rawIdx) && rawIdx >= 0) {
     const targetNoteId = itemObj.noteId || '';
-    const targetIdx = itemObj.noteStepIndex;
+    const targetIdx = rawIdx;
     const hasSourceMeta = list.some(
       (s) => s && typeof s.sourceNoteId === 'string' && Number.isInteger(s.sourceStepIndex)
     );
@@ -51,7 +52,7 @@ export function _resolveExactNoteStepIndex(steps, itemObj, opts) {
   return { stepIdx: 0, score: 0, exact: false };
 }
 
-/** @param {any[]} steps @param {Record<string, any> | null | undefined} taskObj @param {Record<string, any>} [opts] */
+/** @param {import('../types.d.ts').NoteStepLike[]} steps @param {import('../types.d.ts').IdeTaskObj | null | undefined} taskObj @param {{ noteId?: string; [key: string]: unknown }} [opts] */
 export function selectBestNoteStepForTask(steps, taskObj, opts) {
   return _resolveExactNoteStepIndex(steps, taskObj, opts);
 }
@@ -66,7 +67,11 @@ export function _resolveTaskObjectById(taskId) {
   let tObj = null;
   if (IDE_TASKS_BY_ID) {
     tObj =
-      IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null;
+      IDE_TASKS_BY_ID[Number(taskId)] ||
+      /** @type {Record<string, import('../types.d.ts').IdeTaskObj>} */ (/** @type {unknown} */ (IDE_TASKS_BY_ID))[
+        String(taskId)
+      ] ||
+      null;
   }
   if (!tObj && Array.isArray(HR_PRACTICE_TASKS)) {
     tObj = HR_PRACTICE_TASKS.find((t) => t && String(t.id) === String(taskId)) || null;
@@ -77,7 +82,7 @@ export function _resolveTaskObjectById(taskId) {
   return tObj;
 }
 
-/** @param {any[]} steps @param {Record<string, any> | null | undefined} cardObj @param {Record<string, any>} [opts] */
+/** @param {import('../types.d.ts').NoteStepLike[]} steps @param {import('../types.d.ts').CardObj | null | undefined} cardObj @param {{ noteId?: string; [key: string]: unknown }} [opts] */
 export function selectBestNoteStepForCard(steps, cardObj, opts) {
   return _resolveExactNoteStepIndex(steps, cardObj, opts);
 }
@@ -227,7 +232,7 @@ export function isCardLeechForNote(cardKey) {
   return Boolean(cs && (Number(cs.lapses) || 0) >= 2);
 }
 
-/** @param {Record<string, any> | null | undefined} entry */
+/** @param {import('../types.d.ts').NoteSrsEntry | null | undefined} entry */
 export function hasNoteErrorTrigger(entry) {
   if (!entry || typeof entry !== 'object') return false;
   const fc = Array.isArray(entry.failedCards) ? entry.failedCards : [];
@@ -282,14 +287,15 @@ export function findLinkedSkillAndDeckForNote(noteId) {
     foundDeckId =
       (skillFids && canonDecks.find((/** @type {string} */ fid) => skillFids.includes(fid))) || canonDecks[0];
   } else if (foundSkill && Array.isArray(foundSkill.fIds) && foundSkill.fIds.length > 0) {
-    const kIdx = Math.max(0, foundSkill.kIds.indexOf(noteId));
+    const kList = Array.isArray(foundSkill.kIds) ? foundSkill.kIds : [];
+    const kIdx = Math.max(0, kList.indexOf(noteId));
     foundDeckId = foundSkill.fIds[Math.min(foundSkill.fIds.length - 1, kIdx)];
   }
 
   return { skill: foundSkill, deckId: foundDeckId };
 }
 
-/** @param {Record<string, any> | null | undefined} task @param {string} [fallbackKid] */
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} task @param {string} [fallbackKid] */
 export function getTaskCanonicalNoteId(task, fallbackKid) {
   if (task?.noteId && ALL_NOTES_COMBINED[task.noteId]) {
     return task.noteId;
@@ -297,10 +303,10 @@ export function getTaskCanonicalNoteId(task, fallbackKid) {
   if (fallbackKid && ALL_NOTES_COMBINED[fallbackKid]) {
     return fallbackKid;
   }
-  const skillsMap = /** @type {Record<string, any>} */ (PY_SKILLS_BY_ID);
+  const skillsMap = PY_SKILLS_BY_ID;
   if (task?.skillId && skillsMap[task.skillId]) {
     const sk = skillsMap[task.skillId];
-    const firstK = sk.notes?.[0] || sk.kIds?.[0];
+    const firstK = (Array.isArray(sk.notes) ? sk.notes[0] : null) || sk.kIds?.[0];
     if (firstK) return firstK;
   }
   return '';
