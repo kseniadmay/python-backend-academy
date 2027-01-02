@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.middleware.gzip import GZipMiddleware
 
-from backend.app.api.legacy_compat import legacy_router
+from backend.app.api.v1.health import probes_router
 from backend.app.api.v1.router import api_v1_router
 from backend.app.core.config import settings
 from backend.app.core.errors import register_exception_handlers
@@ -118,7 +118,7 @@ def create_app(
             return RedirectResponse(url='/', status_code=302, headers=dict(NO_STORE_HEADERS))
         return HTMLResponse(render_login_page_html(settings.ROOT_DIR), headers=dict(NO_STORE_HEADERS))
 
-    application.include_router(legacy_router)
+    application.include_router(probes_router)
     application.include_router(api_v1_router)
 
     @application.api_route('/{full_path:path}', methods=['GET', 'HEAD'])

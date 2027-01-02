@@ -94,9 +94,7 @@ SITE_LOCK_ALLOWLIST: frozenset[str] = frozenset({
 
 _SYNC_TOKEN_ALLOWED_METHODS: dict[str, frozenset[str]] = {
     '/api/v1/sync': frozenset({'GET', 'POST'}),
-    '/api/sync': frozenset({'GET', 'POST'}),
     '/api/v1/feedback': frozenset({'POST'}),
-    '/api/bug-report': frozenset({'POST'}),
 }
 
 
@@ -146,9 +144,9 @@ def _resolve_rate_limit_rule(method: str, path: str) -> tuple[str, int, float] |
         return ('auth', settings.RATE_LIMIT_AUTH_CAPACITY, settings.RATE_LIMIT_AUTH_REFILL_PER_SEC)
     if path.startswith('/api/v1/private/'):
         return ('private', settings.RATE_LIMIT_AUTH_CAPACITY, settings.RATE_LIMIT_AUTH_REFILL_PER_SEC)
-    if path.startswith(('/api/v1/sync', '/api/sync')):
+    if path.startswith('/api/v1/sync'):
         return ('sync', settings.RATE_LIMIT_SYNC_CAPACITY, settings.RATE_LIMIT_SYNC_REFILL_PER_SEC)
-    if path.startswith(('/api/v1/feedback', '/api/bug-report')):
+    if path.startswith('/api/v1/feedback'):
         return ('feedback', settings.RATE_LIMIT_FEEDBACK_CAPACITY, settings.RATE_LIMIT_FEEDBACK_REFILL_PER_SEC)
     return None
 
@@ -163,7 +161,7 @@ def _resolve_request_id(request: Request) -> str:
 def _resolve_body_limit(method: str, path: str) -> int:
     if method not in _MUTATING_METHODS:
         return 0
-    if path.startswith(('/api/v1/sync', '/api/sync')):
+    if path.startswith('/api/v1/sync'):
         return max(0, settings.MAX_SYNC_PAYLOAD_BYTES)
     return max(0, settings.MAX_JSON_BODY_BYTES)
 

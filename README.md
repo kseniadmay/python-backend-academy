@@ -163,7 +163,7 @@ flowchart TB
 | **Backend** | Python 3.12, FastAPI 0.115+, Uvicorn, Pydantic v2 / `pydantic-settings`, SQLAlchemy 2.0 (`AsyncSession`), Alembic, `aiosqlite` (WAL + `BEGIN IMMEDIATE`, поддержка PostgreSQL), детерминированный `requirements.lock` с SHA-256 (`--require-hashes`) |
 | **Безопасность BFF** | Только `scrypt`-хэш пароля, HMAC-SHA256 HttpOnly-cookie (`SITE_LOCK`), fail-fast валидация prod-конфига, CSRF (`Origin`/`Referer`/`Sec-Fetch-Site`), потоковый лимит тела `413`, token-bucket rate limiter, `CSP`/`HSTS`/`no-store`, allowlist-статика с RFC 9110 `ETag`/`304` |
 | **Наблюдаемость** | Единые JSON-ошибки без стектрейсов, структурированные JSON-логи с `ContextVar(request_id)` и `duration_ms`, пробы `/healthz` и `/readyz` (БД + `alembic_version` + `manifest.json` + `academy.html`) |
-| **Frontend** | Vanilla JS (128 ES-модулей, `<= 700 LOC`, старт JS `369.5 КБ` / `122.3 КБ` gzip), 10 CSS-слоёв без raw hex/rgba и статических inline `style`, `esbuild --splitting --minify`, PWA + Service Worker (`sw.js`) + PNG-иконки (`192`/`512` и `maskable`) |
+| **Frontend** | Vanilla JS (128 ES-модулей, `<= 700 LOC`, старт JS `369.7 КБ` / `122.3 КБ` gzip), 10 CSS-слоёв без raw hex/rgba и статических inline `style`, `esbuild --splitting --minify`, PWA + Service Worker (`sw.js`) + PNG-иконки (`192`/`512` и `maskable`) |
 | **Браузерный Python** | Ленивый Brython 3.13.0 с SRI (`< 50 мс`) + Pyodide 0.26.4 (WebAssembly fallback для CPython/SQLite) |
 | **Инфраструктура** | Multi-stage [Dockerfile](Dockerfile) (`python:3.12-slim`, non-root `appuser`, `read_only: true`, `no-new-privileges`, `HEALTHCHECK`), [docker-compose.yml](docker-compose.yml) (`pids_limit`, `stop_grace_period`), GitHub Actions CI/CD с `pip-audit`, `Trivy` и горячим бэкапом SQLite |
 | **Контроль качества** | `ruff` (`S`, `DTZ`, `RUF`), `mypy --strict` (Python 3.12, включая `backend/tests/`), `pytest` + `pytest-asyncio`, `tsc --checkJs` (`strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`), `Biome`, `node --test`, Playwright (ESM/SW офлайн-старт + a11y/CWV + E2E) |
@@ -186,8 +186,6 @@ flowchart TB
 | `POST` | `/api/v1/sync/revisions/{id}/restore` | Откат состояния прогресса к выбранной ревизии | Admin cookie |
 | `GET` `POST` `DELETE` | `/api/v1/feedback`, `/api/v1/feedback/{id}` | Очередь замечаний и удаление обработанных записей | Auth / Admin cookie |
 | `GET` | `/healthz`, `/readyz` | Liveness и честная readiness-проба (БД, Alembic, manifest, SPA) | Public |
-
-<sub>Совместимые клиентские маршруты (`/api/sync`, `/api/bug-report`, `/api/ping`) поддерживаются через `backend/app/api/legacy_compat.py`.</sub>
 
 ---
 
@@ -251,7 +249,7 @@ python scripts/build.py
 python scripts/build.py --dev          # без минификации
 python scripts/build.py --standalone   # один автономный HTML-файл
 
-# Бэкенд: линт (включая S, DTZ, RUF), строгие типы (Python 3.12) и 66 pytest-тестов
+# Бэкенд: линт (включая S, DTZ, RUF), строгие типы (Python 3.12) и 68 pytest-тестов
 python -m ruff check backend/ scripts/
 python -m mypy --strict backend/app/ backend/run.py backend/tests/
 npm run test:backend
@@ -280,17 +278,17 @@ python scripts/audit_content_acceptance.py --tier all --strict
 ```text
 python-backend-academy/
 ├── backend/                  # Асинхронный FastAPI BFF (Python 3.12, SQLAlchemy 2.0, Alembic)
-│   ├── alembic/              # Async-миграции схемы БД (0001_initial_schema)
+│   ├── alembic/              # Async-миграции схемы БД (0001_initial_schema, 0002_revoked_sessions)
 │   ├── app/
-│   │   ├── api/              # Роутеры v1 (health, auth, sync, feedback), deps.py, legacy_compat.py
+│   │   ├── api/              # Роутеры v1 (health + корневые /healthz и /readyz, auth, sync, feedback), deps.py
 │   │   ├── core/             # config, logging_config, errors, middleware, security, rate_limit, static_serving
 │   │   ├── db/               # base, models, session (WAL + BEGIN IMMEDIATE), migrations, legacy_import
-│   │   ├── repositories/     # SyncRepository, FeedbackRepository
+│   │   ├── repositories/     # SyncRepository, FeedbackRepository, SessionRepository
 │   │   ├── schemas/          # Pydantic v2 схемы и DTO
-│   │   ├── services/         # SyncService, sync_merge, FeedbackService
+│   │   ├── services/         # SyncService, sync_merge, state_sanitize, FeedbackService
 │   │   ├── templates/        # login.html
 │   │   └── main.py           # Фабрика create_app() и lifespan
-│   ├── tests/                # 66 pytest-тестов (БД, миграции, конкурентность, безопасность, API)
+│   ├── tests/                # 68 pytest-тестов (БД, миграции, конкурентность, безопасность, API)
 │   └── alembic.ini / README.md / requirements.txt / requirements-dev.txt / requirements.lock / run.py
 ├── standards/                # Канонический эталон (standards.html) и модульный SSOT
 │   └── src/                  # app/ (128 ES-модулей + types.d.ts), styles/ (10 слоёв), data/, template

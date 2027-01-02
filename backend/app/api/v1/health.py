@@ -13,6 +13,7 @@ from backend.app.db.session import DatabaseManager
 from backend.app.schemas.common import HealthResponse, ReadinessResponse
 
 router = APIRouter(prefix='/health', tags=['Health'])
+probes_router = APIRouter(tags=['Health'])
 
 _manifest_cache: tuple[str, int, int, dict[str, Any]] | None = None
 
@@ -103,4 +104,18 @@ async def get_readiness(
     db_manager: Annotated[DatabaseManager, Depends(get_db_manager)],
 ) -> JSONResponse:
     """Readiness-проба сервиса (БД, Alembic, manifest.json и academy.html)."""
+    return await build_readiness_response(db_manager)
+
+
+@probes_router.api_route('/healthz', methods=['GET', 'HEAD'], response_model=HealthResponse)
+async def root_healthz() -> HealthResponse:
+    """Корневая liveness-проба сервиса."""
+    return HealthResponse(ok=True)
+
+
+@probes_router.api_route('/readyz', methods=['GET', 'HEAD'], response_model=ReadinessResponse)
+async def root_readyz(
+    db_manager: Annotated[DatabaseManager, Depends(get_db_manager)],
+) -> JSONResponse:
+    """Корневая readiness-проба сервиса (БД, Alembic, manifest.json и academy.html)."""
     return await build_readiness_response(db_manager)

@@ -8,13 +8,10 @@ from backend.app.services.sync_service import merge_academy_states
 from backend.tests.conftest import TEST_ADMIN_HASH, TEST_ADMIN_PASSWORD, TEST_ADMIN_USER
 
 
-def test_health_and_ping_endpoints(client: TestClient) -> None:
+def test_health_endpoints(client: TestClient) -> None:
     assert client.get('/healthz').json() == {'ok': True}
+    assert client.head('/healthz').status_code == 200
     assert client.get('/api/v1/health').json() == {'ok': True}
-    ping = client.get('/api/ping')
-    assert ping.status_code == 200
-    assert ping.json()['status'] == 'ok'
-    assert isinstance(ping.json()['time'], int)
 
 
 def test_sync_push_pull_revisions_and_restore(client: TestClient) -> None:
@@ -42,9 +39,9 @@ def test_sync_push_pull_revisions_and_restore(client: TestClient) -> None:
     ts1 = push1.json()['updatedAt']
     assert push1.json()['bundle']['academyState']['xp'] == 150
 
-    # 3. Второй пуш через legacy /api/sync с монотонным слиянием
+    # 3. Второй пуш через /api/v1/sync с монотонным слиянием
     push2 = client.post(
-        '/api/sync',
+        '/api/v1/sync',
         json={
             'bundle': {
                 'academyState': {'xp': 220, 'streak': 4, 'readNotes': ['К-002']},
@@ -101,7 +98,7 @@ def test_sync_push_pull_revisions_and_restore(client: TestClient) -> None:
 
 def test_sync_conflict_lost_update_guard(client: TestClient) -> None:
     res_a = client.post(
-        '/api/sync',
+        '/api/v1/sync',
         json={
             'bundle': {'academyState': {'xp': 200}, 'ideStatus': {}, 'ideDrafts': {}},
             'baseUpdatedAt': 0,
@@ -112,7 +109,7 @@ def test_sync_conflict_lost_update_guard(client: TestClient) -> None:
     assert res_a.status_code == 200
 
     conflict_res = client.post(
-        '/api/sync',
+        '/api/v1/sync',
         json={
             'bundle': {'academyState': {'xp': 100}, 'ideStatus': {}, 'ideDrafts': {}},
             'baseUpdatedAt': 0,
@@ -127,7 +124,7 @@ def test_sync_conflict_lost_update_guard(client: TestClient) -> None:
 
 def test_feedback_create_list_and_delete(client: TestClient) -> None:
     # Фронтенд шлёт поле 'text'
-    r1 = client.post('/api/bug-report', json={'context': '#/path', 'text': 'Кнопка смещена'})
+    r1 = client.post('/api/v1/feedback', json={'context': '#/path', 'text': 'Кнопка смещена'})
     assert r1.status_code == 200
     assert r1.json()['count'] == 1
     report_id = r1.json()['id']
@@ -187,7 +184,7 @@ def test_sync_sanitizes_corrupted_utf8_keys_and_preserves_progress(client: TestC
     assert len(merged['bugReports']) == 1
 
     push_res = client.post(
-        '/api/sync',
+        '/api/v1/sync',
         json={
             'bundle': {'academyState': dirty, 'ideStatus': {}, 'ideDrafts': {}},
             'baseUpdatedAt': 0,
@@ -198,7 +195,7 @@ def test_sync_sanitizes_corrupted_utf8_keys_and_preserves_progress(client: TestC
     assert push_res.status_code == 200
     assert '\ufffd' not in json.dumps(push_res.json(), ensure_ascii=False)
 
-    pull_res = client.get('/api/sync')
+    pull_res = client.get('/api/v1/sync')
     assert pull_res.status_code == 200
     assert '\ufffd' not in json.dumps(pull_res.json(), ensure_ascii=False)
 
@@ -232,6 +229,9 @@ def test_static_serving_allowlist_and_removed_stub_routes(client: TestClient) ->
         '/api/v1/navigation/meta',
         '/api/v1/path/overview',
         '/api/v1/content/summary',
+        '/api/ping',
+        '/api/sync',
+        '/api/bug-report',
     )
     for path in blocked:
         assert client.get(path).status_code in (404, 405), f'Путь {path} должен быть закрыт'
