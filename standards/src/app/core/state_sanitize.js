@@ -85,10 +85,10 @@ const LEGACY_ECHELON_MAP = {
 };
 const VALID_ECHELONS = ['all', 'start', 'junior', 'junior_plus', 'middle_bigtech'];
 
-/** @param {Record<string, any>} s */
+/** @param {import('../types.d.ts').AcademyState} s */
 function sanitizeSrsMapsInState(s) {
   if (s.noteSrs && typeof s.noteSrs === 'object') {
-    /** @type {Record<string, any>} */
+    /** @type {Record<string, import('../types.d.ts').NoteSrsEntry>} */
     const cleanNotes = {};
     Object.keys(s.noteSrs).forEach((k) => {
       const ck = sanitizeAcademyKey(k, 'К-');
@@ -114,7 +114,7 @@ function sanitizeSrsMapsInState(s) {
     s.noteSrs = cleanNotes;
   }
   if (s.cardSrs && typeof s.cardSrs === 'object') {
-    /** @type {Record<string, any>} */
+    /** @type {Record<string, import('../types.d.ts').CardSrsEntry>} */
     const cleanCards = {};
     Object.keys(s.cardSrs).forEach((k) => {
       const ck = sanitizeCardKey(k);
@@ -155,7 +155,7 @@ function sanitizeSrsMapsInState(s) {
   }
 }
 
-/** @param {Record<string, any>} s */
+/** @param {import('../types.d.ts').AcademyState} s */
 function sanitizePositionsAndMetaInState(s) {
   if (s.readingPositions && typeof s.readingPositions === 'object') {
     Object.keys(s.readingPositions).forEach((skId) => {
@@ -165,11 +165,12 @@ function sanitizePositionsAndMetaInState(s) {
       if (pos.fId) pos.fId = sanitizeAcademyKey(pos.fId, 'Ф-');
       if (pos.deckId) pos.deckId = sanitizeAcademyKey(pos.deckId, 'Ф-');
       if (pos.deckPositions && typeof pos.deckPositions === 'object') {
-        /** @type {Record<string, any>} */
+        const dpMap = pos.deckPositions;
+        /** @type {Record<string, import('../types.d.ts').DeckReadingPosition>} */
         const cleanDp = {};
-        Object.keys(pos.deckPositions).forEach((dpK) => {
+        Object.keys(dpMap).forEach((dpK) => {
           const cdpK = sanitizeAcademyKey(dpK, 'Ф-');
-          const dpV = pos.deckPositions[dpK];
+          const dpV = dpMap[dpK];
           if (!cleanDp[cdpK] || (dpV && (dpV.sessionLearned || 0) > (cleanDp[cdpK].sessionLearned || 0)))
             cleanDp[cdpK] = dpV;
         });
@@ -180,17 +181,18 @@ function sanitizePositionsAndMetaInState(s) {
   if (s.cardsHubPos && typeof s.cardsHubPos === 'object') {
     if (s.cardsHubPos.deckId) s.cardsHubPos.deckId = sanitizeAcademyKey(s.cardsHubPos.deckId, 'Ф-');
     if (Array.isArray(s.cardsHubPos.dueQueue)) {
-      /** @type {any[]} */
+      /** @type {import('../types.d.ts').DueQueueItem[]} */
       const cleanDq = [],
         seenDq = new Set();
-      s.cardsHubPos.dueQueue.forEach((/** @type {any} */ item) => {
+      s.cardsHubPos.dueQueue.forEach((/** @type {unknown} */ item) => {
         if (!item || typeof item !== 'object') return;
-        const did = sanitizeAcademyKey(item.deckId, 'Ф-');
-        const cidx = Number(item.cardIdx) || 0;
+        const rec = /** @type {Record<string, unknown>} */ (item);
+        const did = sanitizeAcademyKey(String(rec.deckId ?? ''), 'Ф-');
+        const cidx = Number(rec.cardIdx) || 0;
         const ckey = `${did}:${cidx}`;
         if (!seenDq.has(ckey)) {
           seenDq.add(ckey);
-          cleanDq.push({ ...item, deckId: did, cardIdx: cidx });
+          cleanDq.push({ .../** @type {import('../types.d.ts').DueQueueItem} */ (item), deckId: did, cardIdx: cidx });
         }
       });
       s.cardsHubPos.dueQueue = cleanDq;
@@ -222,7 +224,7 @@ function sanitizePositionsAndMetaInState(s) {
     s.unlockedChunks = cleanChunks;
   }
   if (Array.isArray(s.bugReports)) {
-    /** @type {any[]} */
+    /** @type {Array<{ text: string, context: string } & Record<string, unknown>>} */
     const cleanBugs = [],
       seenBugs = new Set();
     s.bugReports.forEach((item) => {
@@ -293,7 +295,7 @@ export function sanitizeAcademyState(s) {
 
 export const _extStateFastMap = globalThis.WeakMap ? new WeakMap() : null;
 
-/** @param {Record<string, any>} s */
+/** @param {import('../types.d.ts').AcademyState} s */
 function isExtendedStateCachedValid(s) {
   if (!_extStateFastMap?.has(s)) return false;
   const m = _extStateFastMap.get(s);
@@ -323,7 +325,7 @@ function isExtendedStateCachedValid(s) {
 }
 
 /**
- * @param {Record<string, any>} s
+ * @param {import('../types.d.ts').AcademyState} s
  * @param {{ skipIdeSync?: boolean }} [opts]
  */
 function migrateLegacyProgressFields(s, opts) {
@@ -333,7 +335,7 @@ function migrateLegacyProgressFields(s, opts) {
       const curIdeRaw = localStorage.getItem('practice-ide-status');
       const curIde = curIdeRaw && typeof curIdeRaw === 'string' ? JSON.parse(curIdeRaw) : {};
       let ideChanged = false;
-      s.completedTasks.forEach((/** @type {any} */ tid) => {
+      s.completedTasks.forEach((/** @type {unknown} */ tid) => {
         const tk = String(tid);
         if (tk && curIde[tk] !== 'mastered') {
           curIde[tk] = 'mastered';
@@ -354,8 +356,9 @@ function migrateLegacyProgressFields(s, opts) {
     }
   }
   if (s.activityLog && typeof s.activityLog === 'object' && !Array.isArray(s.activityLog)) {
-    Object.keys(s.activityLog).forEach((dt) => {
-      const val = Number(s.activityLog[dt]) || 0;
+    const actLog = s.activityLog;
+    Object.keys(actLog).forEach((dt) => {
+      const val = Number(actLog[dt]) || 0;
       if (val > 0) s.dailyXpByDate[dt] = Math.max(Number(s.dailyXpByDate[dt]) || 0, val);
     });
   }
@@ -374,28 +377,31 @@ function migrateLegacyProgressFields(s, opts) {
     if (dk) s.dailyXpByDate[dk] = Math.max(Number(s.dailyXpByDate[dk]) || 0, s.dailyXp);
   }
   if (s.cards && typeof s.cards === 'object' && !Array.isArray(s.cards)) {
+    const cardsMap = s.cards;
     /** @type {Record<string, number>} */
     const ratingMap = { again: 1, hard: 2, good: 3, easy: 4 };
     /** @param {unknown} v */
     const toNum = (v) =>
       typeof v === 'number' ? v : typeof v === 'string' ? ratingMap[v.toLowerCase()] || Number(v) || 0 : 0;
-    Object.keys(s.cards).forEach((ck) => {
-      const rawV = s.cards[ck],
+    Object.keys(cardsMap).forEach((ck) => {
+      const rawV = cardsMap[ck],
         deckPrefix = String(ck).split(':')[0];
       if (rawV && typeof rawV === 'object' && !Array.isArray(rawV)) {
-        if (rawV.rating !== undefined) {
-          const rn = toNum(rawV.rating);
+        const rawRec = /** @type {Record<string, unknown>} */ (rawV);
+        if (rawRec.rating !== undefined) {
+          const rn = toNum(rawRec.rating);
           if (rn > 0) s.cardRatings[ck] = Math.max(Number(s.cardRatings[ck]) || 0, rn);
         }
-        if (rawV.ratings && typeof rawV.ratings === 'object') {
-          Object.keys(rawV.ratings).forEach((subIdx) => {
-            const rn = toNum(rawV.ratings[subIdx]);
+        if (rawRec.ratings && typeof rawRec.ratings === 'object') {
+          const ratingsObj = /** @type {Record<string, unknown>} */ (rawRec.ratings);
+          Object.keys(ratingsObj).forEach((subIdx) => {
+            const rn = toNum(ratingsObj[subIdx]);
             const fullKey = String(ck).includes(':') ? ck : `${deckPrefix}:${subIdx}`;
             if (rn > 0) s.cardRatings[fullKey] = Math.max(Number(s.cardRatings[fullKey]) || 0, rn);
           });
         }
         if (
-          (rawV.reviewed || rawV.done || rawV.completed || rawV.ratings) &&
+          (rawRec.reviewed || rawRec.done || rawRec.completed || rawRec.ratings) &&
           /^Ф-\d+/.test(deckPrefix) &&
           !s.reviewedDecks.includes(deckPrefix)
         )
@@ -409,11 +415,11 @@ function migrateLegacyProgressFields(s, opts) {
   }
 }
 
-/** @param {Record<string, any> | null} [target] @param {{ skipIdeSync?: boolean }} [opts] @returns {import('../types.d.ts').AcademyState} */
+/** @param {Partial<import('../types.d.ts').AcademyState> | Record<string, unknown> | null} [target] @param {{ skipIdeSync?: boolean }} [opts] @returns {import('../types.d.ts').AcademyState} */
 export function ensureExtendedState(target, opts) {
-  const s = target || getActiveState();
+  const s = /** @type {import('../types.d.ts').AcademyState} */ (/** @type {unknown} */ (target || getActiveState()));
   if (!s || typeof s !== 'object' || isExtendedStateCachedValid(s)) {
-    return /** @type {import('../types.d.ts').AcademyState} */ (s);
+    return s;
   }
   if (typeof s.schemaVersion !== 'number') s.schemaVersion = ACADEMY_SCHEMA_VERSION;
   if (typeof s.updatedAt !== 'number') s.updatedAt = Date.now();
@@ -434,11 +440,12 @@ export function ensureExtendedState(target, opts) {
   if (!Array.isArray(s.mastered)) s.mastered = [];
   if (!Array.isArray(s.completedLessons)) s.completedLessons = [];
   if (Array.isArray(s.completedTasks)) s.completedTasks = s.completedTasks.map((x) => Number(x) || x).filter(Boolean);
-  else if (s.completedTasks && typeof s.completedTasks === 'object')
-    s.completedTasks = Object.keys(s.completedTasks)
-      .filter((k) => s.completedTasks[k])
+  else if (s.completedTasks && typeof s.completedTasks === 'object') {
+    const ctMap = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (s.completedTasks));
+    s.completedTasks = Object.keys(ctMap)
+      .filter((k) => ctMap[k])
       .map((k) => Number(k) || k);
-  else s.completedTasks = [];
+  } else s.completedTasks = [];
   if (typeof s.xp !== 'number') s.xp = 0;
   if (!s.dailyGoal) s.dailyGoal = 50;
   if (!s.dailyXpByDate || typeof s.dailyXpByDate !== 'object') s.dailyXpByDate = {};
@@ -458,7 +465,7 @@ export function ensureExtendedState(target, opts) {
   if (!s.cardSrs || typeof s.cardSrs !== 'object') s.cardSrs = {};
   if (!s.noteSrs || typeof s.noteSrs !== 'object') s.noteSrs = {};
   migrateLegacyProgressFields(s, opts);
-  const sRec = /** @type {Record<string, any>} */ (s);
+  const sRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (s));
   [
     'lessonDrafts',
     'readingPositions',
@@ -496,8 +503,8 @@ export function ensureExtendedState(target, opts) {
     if (typeof s.diag.score === 'number') s.diagScore = Math.max(s.diagScore || 0, s.diag.score);
     if (typeof s.diag.total === 'number') s.diagTotal = Math.max(s.diagTotal || 0, s.diag.total);
     if (Array.isArray(s.diag.gaps))
-      s.diag.gaps.forEach((/** @type {any} */ g) => {
-        if (g && !s.diagnosticGaps.includes(g)) s.diagnosticGaps.push(g);
+      s.diag.gaps.forEach((/** @type {unknown} */ g) => {
+        if (typeof g === 'string' && g && !s.diagnosticGaps.includes(g)) s.diagnosticGaps.push(g);
       });
   }
   _extStateFastMap?.set(s, {

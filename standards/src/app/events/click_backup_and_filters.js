@@ -401,7 +401,10 @@ export function handlePreResetRestoreClick(e) {
         }
 
         if (snap.ideStatus) {
-          const mergedIde = mergeIdeStatusMaps(getIdeSolvedMap(), snap.ideStatus);
+          const mergedIde = mergeIdeStatusMaps(
+            getIdeSolvedMap(),
+            /** @type {Record<string, string>} */ (snap.ideStatus)
+          );
 
           const ideSer = JSON.stringify(mergedIde);
 
@@ -415,9 +418,11 @@ export function handlePreResetRestoreClick(e) {
         }
 
         if (snap.ideDrafts) {
-          const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+          const curDr = /** @type {Record<string, string>} */ (
+            safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {}
+          );
 
-          const mergedDr = mergeIdeDraftMaps(curDr, snap.ideDrafts);
+          const mergedDr = mergeIdeDraftMaps(curDr, /** @type {Record<string, string>} */ (snap.ideDrafts));
 
           try {
             localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));

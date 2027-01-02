@@ -93,22 +93,24 @@ export function performFullProgressSave(options) {
 
 let _wnCacheRaw = '';
 
-/** @type {Record<string, any> | null} */
+/** @type {import('../types.d.ts').WindowNameBackupPayload | null} */
 let _wnCacheVal = null;
 
 /** @type {{ r1: string | null, r2: string | null, wn: string | null, ct: string | null, out: Record<string, string> | null }} */
 let _ideSolvedCache = { r1: null, r2: null, wn: null, ct: null, out: null };
 
+/** @param {string | null | undefined} raw @returns {Record<string, string> | null} */
+const parseStringMap = (raw) => /** @type {Record<string, string> | null} */ (safeParseJsonObj(raw));
+
+/** @returns {import('../types.d.ts').WindowNameBackupPayload | null} */
 function readWindowNameBackup() {
   try {
     const wn = String(window.name || '');
-    if (wn.indexOf(WIN_NAME_PREFIX) !== 0) {
-      return null;
-    }
-    if (wn === _wnCacheRaw) {
-      return _wnCacheVal;
-    }
-    const parsed = safeParseJsonObj(wn.slice(WIN_NAME_PREFIX.length));
+    if (wn.indexOf(WIN_NAME_PREFIX) !== 0) return null;
+    if (wn === _wnCacheRaw) return _wnCacheVal;
+    const parsed = /** @type {import('../types.d.ts').WindowNameBackupPayload | null} */ (
+      safeParseJsonObj(wn.slice(WIN_NAME_PREFIX.length))
+    );
     _wnCacheRaw = wn;
     _wnCacheVal = parsed;
     return parsed;
@@ -130,7 +132,7 @@ export { clearIndexedDBProgressAsync };
 export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, techState) {
   try {
     const prevWn = readWindowNameBackup() || {};
-    const curDrafts = ideDraftsMap || safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || prevWn.ideDrafts || {};
+    const curDrafts = ideDraftsMap || parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || prevWn.ideDrafts || {};
     const curTech = techState || getTechInterviewStateSnapshot() || prevWn.techInterviewState || null;
     let resolvedIdeStatus = ideStatusMap;
     if (!resolvedIdeStatus) {
@@ -139,17 +141,18 @@ export function writeWindowNameBackup(academySt, ideStatusMap, ideDraftsMap, tec
       } else {
         resolvedIdeStatus = {};
         IDE_STATUS_KEYS.forEach((k) => {
-          const parsed = safeParseJsonObj(localStorage.getItem(k));
+          const parsed = parseStringMap(localStorage.getItem(k));
           if (parsed) resolvedIdeStatus = mergeIdeStatusMaps(resolvedIdeStatus, parsed);
         });
         if (prevWn.ideStatus) resolvedIdeStatus = mergeIdeStatusMaps(resolvedIdeStatus, prevWn.ideStatus);
         if (state && Array.isArray(state.completedTasks)) {
           state.completedTasks.forEach((tid) => {
-            if (tid !== null && tid !== undefined && resolvedIdeStatus) resolvedIdeStatus[tid] = 'solved';
+            if (tid !== null && tid !== undefined && resolvedIdeStatus) resolvedIdeStatus[tid] = 'mastered';
           });
         }
       }
     }
+    /** @type {import('../types.d.ts').WindowNameBackupPayload} */
     const payload = {
       academyState: academySt || prevWn.academyState || state,
       ideStatus: resolvedIdeStatus,
@@ -240,7 +243,7 @@ function restoreFromIndexedDBIfNeeded() {
               }
             }
             if (snap.ideDrafts && typeof snap.ideDrafts === 'object') {
-              const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+              const curDr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
               const mergedDr = mergeIdeDraftMaps(replaceAll ? {} : curDr, snap.ideDrafts);
               if (replaceAll || canonicalProgressSignature(mergedDr) !== canonicalProgressSignature(curDr)) {
                 _safeSetItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
@@ -297,10 +300,11 @@ export function hydrateAndMergeAllProgressSources() {
   sanitizeAcademyState(state);
   syncViewStoresFromState(state);
   // Also merge IDE status keys + window.name ideStatus + legacy state.completedTasks
+  /** @type {Record<string, string>} */
   let combinedIde = {};
   IDE_STATUS_KEYS.forEach((k) => {
     try {
-      const parsed = safeParseJsonObj(localStorage.getItem(k));
+      const parsed = parseStringMap(localStorage.getItem(k));
       if (parsed) combinedIde = mergeIdeStatusMaps(combinedIde, parsed);
     } catch (e) {
       logRuntimeWarning('core/persistence', e);
@@ -327,7 +331,7 @@ export function hydrateAndMergeAllProgressSources() {
   // Also merge IDE drafts and techInterviewState from window.name if present
   if (wnSnap?.ideDrafts && typeof wnSnap.ideDrafts === 'object') {
     try {
-      const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+      const curDr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
       const mergedDr = mergeIdeDraftMaps(curDr, wnSnap.ideDrafts);
       if (Object.keys(mergedDr).length > 0) {
         localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));
@@ -338,7 +342,7 @@ export function hydrateAndMergeAllProgressSources() {
   }
   if (wnSnap?.techInterviewState && typeof wnSnap.techInterviewState === 'object') {
     try {
-      mergeIncomingTechInterviewState(wnSnap.techInterviewState);
+      mergeIncomingTechInterviewState(/** @type {Record<string, unknown>} */ (wnSnap.techInterviewState));
     } catch (e) {
       logRuntimeWarning('core/persistence', e);
     }
@@ -347,7 +351,7 @@ export function hydrateAndMergeAllProgressSources() {
 
 function evictOlderIdeDrafts() {
   try {
-    const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const dr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     const keys = Object.keys(dr);
     if (keys.length > 0) {
       const dropKeys = pickOldestIdeDraftKeys(keys, Math.max(1, Math.ceil(keys.length / 2)));
@@ -367,7 +371,9 @@ function _performSaveStateNow(s, forceBackup) {
   let target = ensureExtendedState(s || runtimeCache.saveStatePendingTarget || state);
   if (!runtimeCache.isResettingProgress) {
     try {
-      const existingRaw = safeParseJsonObj(localStorage.getItem(STORE_KEY));
+      const existingRaw = /** @type {Partial<import('../types.d.ts').AcademyState> | null} */ (
+        safeParseJsonObj(localStorage.getItem(STORE_KEY))
+      );
       if (existingRaw && typeof existingRaw === 'object') {
         const targetEpoch = Math.max(Number(target.resetEpoch) || 0, Number(target.restoreEpoch) || 0);
         const existingEpoch = Math.max(Number(existingRaw.resetEpoch) || 0, Number(existingRaw.restoreEpoch) || 0);
@@ -446,7 +452,7 @@ export function getIdeSolvedMap() {
     /** @type {Record<string, string>} */
     let merged = {};
     [r1, r2].forEach((raw) => {
-      const parsed = safeParseJsonObj(raw);
+      const parsed = parseStringMap(raw);
       if (parsed) merged = mergeIdeStatusMaps(merged, parsed);
     });
     const wnSnap = readWindowNameBackup();
@@ -474,10 +480,15 @@ export function countSolvedIdeTasks(solvedMap) {
   return IDE_TASKS.filter((t) => sm[t.id] === 'solved').length;
 }
 
-/** @param {number | string} taskId @param {string} [fallback] */
+/**
+ * @param {number | string} taskId
+ * @param {string} [fallback]
+ * @returns {string}
+ */
 export function getIdeDraft(taskId, fallback) {
+  const safeFallback = fallback ?? '';
   try {
-    const dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const dr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     let draft = dr[taskId] !== undefined ? dr[taskId] : undefined;
     if (draft === undefined) {
       const wn = readWindowNameBackup();
@@ -488,7 +499,7 @@ export function getIdeDraft(taskId, fallback) {
       if (draft.includes('\uFFFD')) {
         const saneLines = draft.split('\n').filter((l) => !l.includes('\uFFFD'));
         const saneCode = saneLines.join('\n').trim();
-        if (!saneCode) return fallback;
+        if (!saneCode) return safeFallback;
         draft = saneCode;
       }
       const isLegacyStub =
@@ -505,7 +516,7 @@ export function getIdeDraft(taskId, fallback) {
             l.includes('= None') || l.trim() === 'pass' || l.startsWith('import ') || l.startsWith('from ')
         );
       if (isLegacyStub && isOnlyStubValues) {
-        return fallback;
+        return safeFallback;
       }
       let cleaned = draft
         .replace(/^#\s*Задача\s*#\d+:.*$/gm, '')
@@ -516,9 +527,9 @@ export function getIdeDraft(taskId, fallback) {
       cleaned = cleaned.replace(/^\n+/, '');
       return cleaned;
     }
-    return fallback;
+    return safeFallback;
   } catch (_e) {
-    return fallback;
+    return safeFallback;
   }
 }
 
@@ -534,13 +545,13 @@ function localSaveIdeDraft(taskId, codeStr) {
   /** @type {Record<string, string>} */
   let dr = {};
   try {
-    dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    dr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
     dr[taskId] = codeStr;
     localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(dr));
     touchIdeDraftTimestamp(taskId);
   } catch (_e) {
     try {
-      dr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+      dr = parseStringMap(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
       const keys = Object.keys(dr).filter((k) => k !== String(taskId));
       const dropKeys = pickOldestIdeDraftKeys(
         keys,
@@ -592,7 +603,7 @@ function localSetIdeTaskSolved(taskId, codeStr) {
       /** @type {Record<string, string>} */
       let st = {};
       IDE_STATUS_KEYS.forEach((k) => {
-        const parsed = safeParseJsonObj(localStorage.getItem(k));
+        const parsed = parseStringMap(localStorage.getItem(k));
         if (parsed) st = mergeIdeStatusMaps(st, parsed);
       });
       st[taskId] = 'mastered';
@@ -602,7 +613,7 @@ function localSetIdeTaskSolved(taskId, codeStr) {
     } catch (_e) {
       try {
         evictOlderIdeDrafts();
-        const st = safeParseJsonObj(localStorage.getItem('practice-ide-status')) || {};
+        const st = parseStringMap(localStorage.getItem('practice-ide-status')) || {};
         st[taskId] = 'mastered';
         _persistIdeStatusPair(st);
       } catch (e2) {
@@ -645,7 +656,7 @@ export function bindCrossTabProgressSync() {
           }
         }
       } else if (IDE_STATUS_KEYS.includes(e.key)) {
-        const incIde = safeParseJsonObj(rawVal);
+        const incIde = parseStringMap(rawVal);
         if (incIde) {
           const prevIde = _ideSolvedCache?.out || {};
           const mergedIde = mergeIdeStatusMaps(prevIde, incIde);
@@ -660,7 +671,7 @@ export function bindCrossTabProgressSync() {
           }
         }
       } else if (e.key === IDE_DRAFTS_KEY) {
-        const incDr = safeParseJsonObj(rawVal);
+        const incDr = parseStringMap(rawVal);
         if (incDr) writeWindowNameBackup(state, null, incDr);
       }
     } catch (err) {

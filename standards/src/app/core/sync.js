@@ -201,7 +201,14 @@ export function applyProgressSyncUiUpdate() {
   }
 }
 
-/** @param {Record<string, any> | null | undefined} bundle */
+/**
+ * @param {{
+ *   academyState?: import('../types.d.ts').AcademyState | null,
+ *   ideStatus?: Record<string, string> | null,
+ *   ideDrafts?: Record<string, string> | null,
+ *   techInterviewState?: Record<string, unknown> | null,
+ * } | null | undefined} bundle
+ */
 function progressSyncMergeBundle(bundle) {
   if (!bundle || typeof bundle !== 'object') return false;
 
@@ -242,7 +249,9 @@ function progressSyncMergeBundle(bundle) {
   }
 
   if (bundle.ideDrafts && typeof bundle.ideDrafts === 'object') {
-    const current = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const current = /** @type {Record<string, string>} */ (
+      safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {}
+    );
 
     const merged = replaceAll ? mergeIdeDraftMaps({}, bundle.ideDrafts) : mergeIdeDraftMaps(current, bundle.ideDrafts);
 
@@ -337,7 +346,18 @@ export async function progressSyncRequest(method, payload) {
 
   const contentType = (response.headers?.get?.('content-type') || '').toLowerCase();
   const isJson = contentType.includes('application/json');
-  /** @type {Record<string, any>} */
+  /**
+   * @type {{
+   *   error?: string,
+   *   updatedAt?: number,
+   *   bundle?: {
+   *     academyState?: import('../types.d.ts').AcademyState | null,
+   *     ideStatus?: Record<string, string> | null,
+   *     ideDrafts?: Record<string, string> | null,
+   *     techInterviewState?: Record<string, unknown> | null,
+   *   } | null,
+   * }}
+   */
   let data = {};
   if (isJson) {
     data = await response.json();
@@ -407,14 +427,14 @@ async function runProgressSync() {
       if (pushed.status === 409) {
         if (progressSyncMergeBundle(pushed.data.bundle)) applyProgressSyncUiUpdate();
 
-        progressSyncSaveRevision(pushed.data.updatedAt);
+        progressSyncSaveRevision(Number(pushed.data.updatedAt) || 0);
 
         runtimeCache.sync409Count = (runtimeCache.sync409Count || 0) + 1;
         if (runtimeCache.sync409Count <= 2) progressSyncDirty = true;
       } else {
         runtimeCache.sync409Count = 0;
 
-        progressSyncSaveRevision(pushed.data.updatedAt);
+        progressSyncSaveRevision(Number(pushed.data.updatedAt) || 0);
 
         if (pushed.data.bundle && progressSyncMergeBundle(pushed.data.bundle)) {
           applyProgressSyncUiUpdate();

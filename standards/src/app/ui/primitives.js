@@ -4,7 +4,7 @@
  * Все компоненты возвращают TrustedHtml.
  */
 
-import { html, trustedHtml } from '../core/html.js';
+import { html } from '../core/html.js';
 
 /**
  * Полоса заполнения прогресс-бара (единая точка динамической ширины).
@@ -23,10 +23,9 @@ export function renderDashProgressBarHTML(pct) {
 
 /**
  * Единая модалка выбора целевого эшелона для `#/path` и Pro-маршрута.
- * @param {string | import('../core/html.js').TrustedHtml} echelonCardsHtml
+ * @param {import('../core/html.js').TrustedHtml} echelonCardsHtml
  */
 export function buildPathEchelonModalHTML(echelonCardsHtml) {
-  const safeCards = typeof echelonCardsHtml === 'string' ? trustedHtml(echelonCardsHtml) : echelonCardsHtml;
   return html`
     <div id="path-echelon-modal-backdrop" class="path-echelon-modal-backdrop u-hidden" aria-hidden="true"></div>
     <div id="path-echelon-modal" class="path-echelon-modal u-hidden" role="dialog" aria-modal="true" aria-labelledby="path-echelon-modal-title">
@@ -38,6 +37,6 @@ export function buildPathEchelonModalHTML(echelonCardsHtml) {
         </div>
         <button type="button" class="path-echelon-modal-close" data-close-echelon-modal="1" aria-label="Закрыть">✕</button>
       </div>
-      <div class="path-echelon-cards-list">${safeCards}</div>
+      <div class="path-echelon-cards-list">${echelonCardsHtml}</div>
     </div>`;
 }

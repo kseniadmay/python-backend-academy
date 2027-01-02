@@ -15,24 +15,18 @@ import { uiProgressFill } from './primitives.js';
  */
 export function showToast(msg, type = 'info', action = null) {
   try {
-    const _isLightToast = isLightThemeActive();
     let toast = document.getElementById('academy-tactile-toast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'academy-tactile-toast';
-      toast.style.cssText =
-        'position:fixed;bottom:calc(var(--tabbar-h, 64px) + 20px + env(safe-area-inset-bottom, 16px));left:50%;transform:translateX(-50%) translateY(20px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 16px;border-radius:12px;font-size:0.80rem;font-weight:600;z-index:100001;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s cubic-bezier(0.16, 1, 0.3, 1);display:flex;align-items:center;gap:8px;';
+      toast.className = 'academy-tactile-toast';
       document.body.appendChild(toast);
     }
-    toast.style.background = _isLightToast ? 'rgba(255,255,255,0.96)' : 'rgba(20,24,33,0.92)';
-    toast.style.border = _isLightToast ? '1px solid rgba(124,58,237,0.28)' : '1px solid rgba(255,255,255,0.14)';
-    toast.style.color = _isLightToast ? '#0f172a' : '#e2e8f0';
-    toast.style.boxShadow = _isLightToast ? '0 10px 30px rgba(15,23,42,0.14)' : '0 8px 30px rgba(0,0,0,0.5)';
 
     const icon = type === 'info' ? 'ℹ️' : type === 'warn' ? '⚠️' : '⚡';
 
     if (action?.text) {
-      toast.style.pointerEvents = 'auto';
+      toast.classList.add('is-interactive');
       renderHtml(
         toast,
         html`<span>${icon}</span> <span>${msg}</span> <button type="button" id="academy-toast-action-btn" class="c-toast-action-btn">${action.text}</button>`
@@ -42,21 +36,17 @@ export function showToast(msg, type = 'info', action = null) {
         actionBtn.onclick = function (e) {
           e.stopPropagation();
           if (toast) {
-            toast.style.opacity = '0';
-            toast.style.transform = 'translateX(-50%) translateY(12px)';
-            toast.style.pointerEvents = 'none';
+            toast.classList.remove('is-visible', 'is-interactive');
           }
           action.onClick?.();
         };
       }
     } else {
-      toast.style.pointerEvents = 'none';
+      toast.classList.remove('is-interactive');
       renderHtml(toast, html`<span>${icon}</span> <span>${msg}</span>`);
     }
 
-    toast.style.opacity = '1';
-
-    toast.style.transform = 'translateX(-50%) translateY(0)';
+    toast.classList.add('is-visible');
 
     if (runtimeCache.toastTimeout) clearTimeout(runtimeCache.toastTimeout);
 
@@ -64,11 +54,7 @@ export function showToast(msg, type = 'info', action = null) {
 
     runtimeCache.toastTimeout = setTimeout(() => {
       if (toast) {
-        toast.style.opacity = '0';
-
-        toast.style.transform = 'translateX(-50%) translateY(12px)';
-
-        toast.style.pointerEvents = 'none';
+        toast.classList.remove('is-visible', 'is-interactive');
       }
     }, toastDuration);
   } catch (e) {
@@ -182,7 +168,9 @@ function createSparkParticle(color, index, originX, originY) {
   const isBigSparkle = index % 3 === 0;
   const isClusterSparkle = index % 5 === 0;
   const isTinyOrb = index % 6 === 1;
-  spark.style.cssText = `position:absolute;left:${originX}px;top:${originY}px;pointer-events:none;will-change:transform, opacity;`;
+  spark.className = 'srs-spark-particle';
+  spark.style.left = `${originX}px`;
+  spark.style.top = `${originY}px`;
   if (isTinyOrb) {
     const orbSize = 3 + Math.random() * 3;
     spark.style.width = orbSize + 'px';
@@ -230,8 +218,6 @@ export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
     const { colors, sparkCount, minDistance, maxDistance } = resolveSparksThemeConfig(gradeOrAmount);
     const container = document.createElement('div');
     container.className = 'srs-sparks-burst-container';
-    container.style.cssText =
-      'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99999;overflow:hidden;';
     document.body.appendChild(container);
     for (let i = 0; i < sparkCount; i++) {
       const spark = createSparkParticle(colors[i % colors.length], i, originX, originY);

@@ -492,13 +492,16 @@ export function copySnippetCode(btnEl) {
   if (!rawText) return;
 
   function markCopied() {
-    const btnAny = /** @type {any} */ (targetBtn);
+    const btnAny =
+      /** @type {HTMLElement & { _copyOrigText?: string, _copyTimer?: ReturnType<typeof setTimeout> | null }} */ (
+        targetBtn
+      );
     if (!btnAny.dataset) {
       btnAny._copyOrigText = btnAny._copyOrigText ?? targetBtn.textContent ?? '';
     } else if (btnAny.dataset.copyOrigText === undefined) {
       btnAny.dataset.copyOrigText = targetBtn.textContent ?? '';
     }
-    const origText = btnAny.dataset ? btnAny.dataset.copyOrigText : btnAny._copyOrigText;
+    const origText = (btnAny.dataset ? btnAny.dataset.copyOrigText : btnAny._copyOrigText) ?? '';
     if (btnAny._copyTimer) {
       clearTimeout(btnAny._copyTimer);
       btnAny._copyTimer = null;
@@ -565,10 +568,10 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
       const runner = await getFastPythonRunner({ forcePyodide: usePyodideSqlite });
       const isPyodide = usePyodideSqlite || !(brythonReady && window.__BRYTHON__?.runPythonSource);
       const appendOut = isPyodide
-        ? function (/** @type {any} */ s) {
+        ? function (/** @type {unknown} */ s) {
             buf += (s != null ? String(s) : '') + '\n';
           }
-        : function (/** @type {any} */ s) {
+        : function (/** @type {unknown} */ s) {
             buf += s != null ? String(s) : '';
           };
       runner.setStdout({ batched: appendOut });
@@ -582,7 +585,7 @@ export async function runIdeTaskVerification(taskObj, codeStr) {
       msg = String(runner.globals.get('__message__') || '');
       repRaw = String(runner.globals.get('__report_json__') || '');
     }
-    /** @type {Record<string, any> | null} */
+    /** @type {import('../types.d.ts').IdeRunReport | null} */
     let reportObj = null;
     if (repRaw) {
       try {

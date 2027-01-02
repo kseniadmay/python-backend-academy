@@ -8,6 +8,32 @@ export type SrsRatingNum = 1 | 2 | 3 | 4;
 export type SrsRatingMode = 'reset' | 'again' | 'hard' | 'good' | 'easy';
 export type ThemeMode = 'dark' | 'light' | null;
 
+export interface WindowNameBackupPayload {
+  academyState?: AcademyState | Record<string, unknown> | null;
+  ideStatus?: Record<string, string> | null;
+  ideDrafts?: Record<string, string> | null;
+  techInterviewState?: TechInterviewState | Record<string, unknown> | null;
+}
+
+export interface IdeRunReport {
+  [key: string]: unknown;
+  stdout?: string;
+  error?: {
+    phase?: string;
+    diagnosis?: string;
+    expr?: string;
+    structural?: boolean;
+    op?: string;
+    expected?: unknown;
+    actual?: unknown;
+    lineno?: number;
+    excType?: string;
+    rawMsg?: string;
+    codeLine?: string;
+    testLine?: string;
+  };
+}
+
 export interface CardSrsEntry {
   reps: number;
   interval: number;

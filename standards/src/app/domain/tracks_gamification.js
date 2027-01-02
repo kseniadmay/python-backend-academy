@@ -5,7 +5,6 @@ import { saveState } from '../core/persistence.js';
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 import { ensureExtendedState } from '../core/state_sanitize.js';
 import { state } from '../core/store.js';
-import { isLightThemeActive } from '../core/theme.js';
 import { dateIsoKey } from '../core/time_and_streak.js';
 
 /** @param {number} [ms] */
@@ -46,39 +45,7 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
     if (deg <= 0) return;
 
     const toastText = `+${deg}°`;
-    let colorStyle = '';
-    let shadowStyle = '';
-
-    const _isLightDeg = isLightThemeActive();
-    if (deg <= 2) {
-      colorStyle = _isLightDeg
-        ? 'color:#9f1239;background:#fff1f2;border:1.5px solid #e11d48;'
-        : 'color:#fda4af;background:rgba(190,18,60,0.24);border:1.5px solid rgba(244,63,94,0.60);';
-      shadowStyle = _isLightDeg
-        ? 'box-shadow:0 8px 24px rgba(190,18,60,0.22);'
-        : 'box-shadow:0 0 18px rgba(225,29,72,0.52), 0 8px 24px rgba(0,0,0,0.5);';
-    } else if (deg <= 5) {
-      colorStyle = _isLightDeg
-        ? 'color:#9a3412;background:#fff7ed;border:1.5px solid #ea580c;'
-        : 'color:#fed7aa;background:rgba(234,88,12,0.24);border:1.5px solid rgba(251,146,60,0.68);';
-      shadowStyle = _isLightDeg
-        ? 'box-shadow:0 8px 24px rgba(234,88,12,0.22);'
-        : 'box-shadow:0 0 20px rgba(249,115,22,0.58), 0 8px 24px rgba(0,0,0,0.5);';
-    } else if (deg <= 11) {
-      colorStyle = _isLightDeg
-        ? 'color:#854d0e;background:#fefce8;border:1.5px solid #ca8a04;'
-        : 'color:#fef08a;background:rgba(234,179,8,0.22);border:1.5px solid rgba(250,204,21,0.72);';
-      shadowStyle = _isLightDeg
-        ? 'box-shadow:0 8px 24px rgba(202,138,4,0.24);'
-        : 'box-shadow:0 0 22px rgba(250,204,21,0.60), 0 8px 24px rgba(0,0,0,0.5);';
-    } else {
-      colorStyle = _isLightDeg
-        ? 'color:#713f12;background:#fef9c3;border:1.5px solid #eab308;'
-        : 'color:#fffbeb;background:rgba(254,243,199,0.24);border:1.5px solid rgba(253,224,71,0.86);';
-      shadowStyle = _isLightDeg
-        ? 'box-shadow:0 8px 26px rgba(234,179,8,0.30);'
-        : 'box-shadow:0 0 24px rgba(254,240,138,0.68), 0 8px 24px rgba(0,0,0,0.5);';
-    }
+    const levelCls = deg <= 2 ? 'l1' : deg <= 5 ? 'l2' : deg <= 11 ? 'l3' : 'l4';
 
     let originX = window.innerWidth / 2;
     let originY = window.innerHeight / 2;
@@ -126,9 +93,10 @@ export function triggerSrsDegreeToast(anchorOrEvent, ratingOrGrade, maybeEvent, 
     });
 
     const toast = document.createElement('div');
-    toast.className = 'srs-floating-degree-toast';
+    toast.className = `srs-floating-degree-toast srs-floating-degree-toast--${levelCls}`;
     toast.textContent = toastText;
-    toast.style.cssText = `position:fixed;left:${originX}px;top:${originY}px;transform:translate(-50%,-100%);pointer-events:none;z-index:100000;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:14.5px;font-weight:800;padding:4px 11px;border-radius:999px;backdrop-filter:none;-webkit-backdrop-filter:none;white-space:nowrap;animation:srsFloatDegreeToast 0.85s cubic-bezier(0.16,1,0.3,1) forwards;${colorStyle}${shadowStyle}`;
+    toast.style.left = `${originX}px`;
+    toast.style.top = `${originY}px`;
 
     const removeToast = () => {
       try {

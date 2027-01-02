@@ -19,9 +19,9 @@ export function uniqueArrayUnion(a, b) {
 }
 
 /**
- * @param {Record<string, any>} merged
- * @param {Record<string, any>} a
- * @param {Record<string, any>} b
+ * @param {import('../types.d.ts').AcademyState} merged
+ * @param {import('../types.d.ts').AcademyState} a
+ * @param {import('../types.d.ts').AcademyState} b
  * @param {boolean} bNewer
  */
 function mergeSrsCollections(merged, a, b, bNewer) {
@@ -91,11 +91,14 @@ function mergeSrsCollections(merged, a, b, bNewer) {
 }
 
 /**
- * @param {Record<string, any>} merged
- * @param {Record<string, any>} a
- * @param {Record<string, any>} b
+ * @param {import('../types.d.ts').AcademyState} merged
+ * @param {import('../types.d.ts').AcademyState} a
+ * @param {import('../types.d.ts').AcademyState} b
  */
 function mergeDraftsAndPositions(merged, a, b) {
+  const mRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (merged));
+  const aRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (a));
+  const bRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (b));
   merged.lessonDrafts = { ...(a.lessonDrafts || {}) };
   Object.keys(b.lessonDrafts || {}).forEach((lid) => {
     const da = merged.lessonDrafts[lid],
@@ -119,21 +122,33 @@ function mergeDraftsAndPositions(merged, a, b) {
       return !seenBugKeys.has(key) && seenBugKeys.add(key);
     });
   ['readingPositions', 'unitTestDrafts'].forEach((field) => {
-    merged[field] = { ...(a[field] || {}) };
-    Object.keys(b[field] || {}).forEach((k) => {
-      const prev = merged[field][k],
-        next = b[field][k];
-      if (!prev || (next?.updatedAt || 0) >= (prev.updatedAt || 0)) merged[field][k] = next;
+    const fa = /** @type {Record<string, Record<string, unknown> | undefined>} */ (
+      aRec[field] && typeof aRec[field] === 'object' ? aRec[field] : {}
+    );
+    const fb = /** @type {Record<string, Record<string, unknown> | undefined>} */ (
+      bRec[field] && typeof bRec[field] === 'object' ? bRec[field] : {}
+    );
+    /** @type {Record<string, Record<string, unknown> | undefined>} */
+    const combinedMap = { ...fa };
+    Object.keys(fb).forEach((k) => {
+      const prev = combinedMap[k];
+      const next = fb[k];
+      if (!prev || (Number(next?.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) combinedMap[k] = next;
     });
+    mRec[field] = combinedMap;
   });
   ['diagDraft', 'cardsHubPos', 'practiceHubPos'].forEach((field) => {
-    if (a[field] && b[field])
-      merged[field] = (b[field].updatedAt || 0) >= (a[field].updatedAt || 0) ? b[field] : a[field];
-    else merged[field] = b[field] || a[field] || null;
+    const va = aRec[field];
+    const vb = bRec[field];
+    if (va && vb && typeof va === 'object' && typeof vb === 'object') {
+      const ta = Number(/** @type {Record<string, unknown>} */ (va).updatedAt) || 0;
+      const tb = Number(/** @type {Record<string, unknown>} */ (vb).updatedAt) || 0;
+      mRec[field] = tb >= ta ? vb : va;
+    } else mRec[field] = vb || va || null;
   });
 }
 
-/** @param {Record<string, any> | null | undefined} baseRaw @param {Record<string, any> | null | undefined} incomingRaw @returns {import('../types.d.ts').AcademyState} */
+/** @param {Partial<import('../types.d.ts').AcademyState> | Record<string, unknown> | null | undefined} baseRaw @param {Partial<import('../types.d.ts').AcademyState> | Record<string, unknown> | null | undefined} incomingRaw @returns {import('../types.d.ts').AcademyState} */
 export function mergeProgressStates(baseRaw, incomingRaw) {
   const a = ensureExtendedState({ ...(baseRaw || {}) }, { skipIdeSync: true });
   const b = ensureExtendedState({ ...(incomingRaw || {}) }, { skipIdeSync: true });
@@ -173,9 +188,9 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
     merged.lastVisit =
       tsA > 0 && tsB > 0 ? (tsA >= tsB ? a.lastVisit : b.lastVisit) : bNewer ? b.lastVisit : a.lastVisit;
   } else merged.lastVisit = b.lastVisit || a.lastVisit || null;
-  const mergedRec = /** @type {Record<string, any>} */ (merged);
-  const aRec = /** @type {Record<string, any>} */ (a);
-  const bRec = /** @type {Record<string, any>} */ (b);
+  const mergedRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (merged));
+  const aRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (a));
+  const bRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (b));
   [
     'mastered',
     'completedLessons',
@@ -187,8 +202,8 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
     'diagnosticGaps',
   ].forEach((k) => {
     mergedRec[k] = uniqueArrayUnion(
-      /** @type {any[] | null | undefined} */ (aRec[k]),
-      /** @type {any[] | null | undefined} */ (bRec[k])
+      /** @type {unknown[] | null | undefined} */ (aRec[k]),
+      /** @type {unknown[] | null | undefined} */ (bRec[k])
     );
   });
   merged.skillMastery = {};
@@ -247,8 +262,11 @@ export function mergeProgressStates(baseRaw, incomingRaw) {
   return ensureExtendedState(sanitizeAcademyState(merged));
 }
 
-/** @param {Record<string, any>} merged @param {Record<string, any>} a @param {Record<string, any>} b @param {boolean} bNewer */
+/** @param {import('../types.d.ts').AcademyState} merged @param {import('../types.d.ts').AcademyState} a @param {import('../types.d.ts').AcademyState} b @param {boolean} bNewer */
 function mergeHrAndScheduleFields(merged, a, b, bNewer) {
+  const mRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (merged));
+  const aRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (a));
+  const bRec = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (b));
   const srsSolvedResetMax = Math.max(Number(a.srsSolvedResetAt) || 0, Number(b.srsSolvedResetAt) || 0);
   if (srsSolvedResetMax > 0 || 'srsSolvedResetAt' in a || 'srsSolvedResetAt' in b) {
     merged.srsSolvedResetAt = srsSolvedResetMax;
@@ -260,26 +278,32 @@ function mergeHrAndScheduleFields(merged, a, b, bNewer) {
     merged.stage1Unit11TasksSeeded = Boolean(a.stage1Unit11TasksSeeded || b.stage1Unit11TasksSeeded);
   }
   ['hrReadNotes', 'hrXpAwardedNotes', 'hrReadNoteSections', 'hrKnownTerms', 'hrSolvedTasks'].forEach((bk) => {
-    if ((a[bk] && typeof a[bk] === 'object') || (b[bk] && typeof b[bk] === 'object')) {
+    const va = aRec[bk];
+    const vb = bRec[bk];
+    if ((va && typeof va === 'object') || (vb && typeof vb === 'object')) {
       /** @type {Record<string, boolean>} */
       const m = {};
-      [a[bk], b[bk]].forEach((src) => {
+      [va, vb].forEach((src) => {
         if (!src || typeof src !== 'object') return;
-        Object.keys(src).forEach((k) => {
-          m[k] = Boolean(m[k] || src[k]);
+        const srcRec = /** @type {Record<string, unknown>} */ (src);
+        Object.keys(srcRec).forEach((k) => {
+          m[k] = Boolean(m[k] || srcRec[k]);
         });
       });
-      merged[bk] = m;
+      mRec[bk] = m;
     }
   });
   ['hrNoteChunkPos', 'hrNoteSectionPos', 'hrTermRatings'].forEach((nk) => {
-    if ((a[nk] && typeof a[nk] === 'object') || (b[nk] && typeof b[nk] === 'object')) {
-      const m = { ...(a[nk] && typeof a[nk] === 'object' ? a[nk] : {}) };
-      const inc = b[nk] && typeof b[nk] === 'object' ? b[nk] : {};
+    const va = aRec[nk];
+    const vb = bRec[nk];
+    if ((va && typeof va === 'object') || (vb && typeof vb === 'object')) {
+      /** @type {Record<string, number>} */
+      const m = { ...(va && typeof va === 'object' ? /** @type {Record<string, number>} */ (va) : {}) };
+      const inc = vb && typeof vb === 'object' ? /** @type {Record<string, unknown>} */ (vb) : {};
       Object.keys(inc).forEach((k) => {
         m[k] = Math.max(Number(m[k]) || 0, Number(inc[k]) || 0);
       });
-      merged[nk] = m;
+      mRec[nk] = m;
     }
   });
   if ((a.hrQDrafts && typeof a.hrQDrafts === 'object') || (b.hrQDrafts && typeof b.hrQDrafts === 'object')) {
@@ -288,15 +312,15 @@ function mergeHrAndScheduleFields(merged, a, b, bNewer) {
     merged.hrQDrafts = bNewer ? { ...qa, ...qb } : { ...qb, ...qa };
   }
   ['hrPitchGender', 'hrPitchDraft', 'hrPitchText'].forEach((sk) => {
-    if (sk in a || sk in b) {
-      merged[sk] = bNewer ? (b[sk] ?? a[sk]) : (a[sk] ?? b[sk]);
+    if (sk in aRec || sk in bRec) {
+      mRec[sk] = bNewer ? (bRec[sk] ?? aRec[sk]) : (aRec[sk] ?? bRec[sk]);
     }
   });
   ['hrScheduledEvents', 'scheduledEvents'].forEach((lk) => {
-    const la = Array.isArray(a[lk]) ? a[lk] : null;
-    const lb = Array.isArray(b[lk]) ? b[lk] : null;
+    const la = Array.isArray(aRec[lk]) ? aRec[lk] : null;
+    const lb = Array.isArray(bRec[lk]) ? bRec[lk] : null;
     if (la || lb) {
-      merged[lk] = bNewer ? lb || la || [] : la || lb || [];
+      mRec[lk] = bNewer ? lb || la || [] : la || lb || [];
     }
   });
 }
@@ -335,7 +359,7 @@ export function mergeIdeDraftMaps(baseDrafts, incDrafts) {
   return out;
 }
 
-/** @param {string | null | undefined} raw @returns {Record<string, any> | null} */
+/** @param {string | null | undefined} raw @returns {Record<string, unknown> | null} */
 export function safeParseJsonObj(raw) {
   if (!raw || typeof raw !== 'string') return null;
   try {
@@ -360,18 +384,19 @@ export function canonicalProgressSignature(val) {
   }
   /** @type {Record<string, boolean>} */
   const SKIP_KEYS = { updatedAt: true, lastRoute: true };
-  /** @param {any} node @returns {any} */
+  /** @param {unknown} node @returns {unknown} */
   function normalize(node) {
     if (node === null || node === undefined) return node;
     if (Array.isArray(node)) return node.map(normalize);
     if (typeof node === 'object') {
-      /** @type {Record<string, any>} */
+      const nodeRec = /** @type {Record<string, unknown>} */ (node);
+      /** @type {Record<string, unknown>} */
       const out = {};
-      Object.keys(node)
+      Object.keys(nodeRec)
         .sort()
         .forEach((k) => {
           if (SKIP_KEYS[k]) return;
-          const v = node[k];
+          const v = nodeRec[k];
           if (v !== undefined) out[k] = normalize(v);
         });
       return out;

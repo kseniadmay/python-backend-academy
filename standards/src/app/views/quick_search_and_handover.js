@@ -377,9 +377,9 @@ export function importAndMergeBackupJsonString(rawText) {
   }
 
   if (parsed?.ideDrafts && typeof parsed.ideDrafts === 'object') {
-    const curDr = safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {};
+    const curDr = /** @type {Record<string, string>} */ (safeParseJsonObj(localStorage.getItem(IDE_DRAFTS_KEY)) || {});
 
-    const mergedDr = mergeIdeDraftMaps(curDr, parsed.ideDrafts);
+    const mergedDr = mergeIdeDraftMaps(curDr, /** @type {Record<string, string>} */ (parsed.ideDrafts));
 
     try {
       localStorage.setItem(IDE_DRAFTS_KEY, JSON.stringify(mergedDr));

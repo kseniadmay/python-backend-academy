@@ -739,7 +739,7 @@ def _check_js_logic_ratchet():
     )
     _require(_static_style == 0, f'JS ratchet: static inline style="..." = {_static_style} (max 0)')
     _require(_dyn_style <= 25, f"JS ratchet: dynamic inline style=${{...}} = {_dyn_style} (max 25)")
-    _require(_raw_trusted_html_ext <= 4, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 4)")
+    _require(_raw_trusted_html_ext == 0, f"JS XSS ratchet: raw trustedHtml() outside core/html.js = {_raw_trusted_html_ext} (max 0)")
     _require(
         _render_trusted_html_ext == 0 and _render_trusted_html_outside_router == 0,
         f"JS XSS ratchet: renderTrustedHtml() = {_render_trusted_html_ext} "
@@ -750,7 +750,7 @@ def _check_js_logic_ratchet():
     _require(_v0_legacy == 0, f"JS ratchet: legacy _vN_/_orig wrappers = {_v0_legacy} (max 0)")
     _require(_machine_names == 0, f"JS ratchet: machine-named handleClickGroup/init_* = {_machine_names} (max 0)")
     _require(_ts_suppress == 0, f"JS TS ratchet: @ts-ignore/@ts-expect-error/@ts-nocheck = {_ts_suppress} (max 0)")
-    _require(_explicit_any <= 705, f"JS TS ratchet: explicit any = {_explicit_any} (max 705)")
+    _require(_explicit_any <= 664, f"JS TS ratchet: explicit any = {_explicit_any} (max 664)")
     _require(_layer_violations == 0, f"JS DAG ratchet: backward layer imports = {_layer_violations} ({_layer_violation_list[:5]}, max 0)")
     _require(_dag_cycles == 0, f"JS DAG ratchet: cyclic SCCs = {_dag_cycles} ({_cyclic_sccs[:3]}, max 0)")
     _require(_broken_root == 0, f"CSS ratchet: broken html+:root selectors = {_broken_root} (max 0)")
@@ -764,11 +764,11 @@ def _check_js_logic_ratchet():
         f"  [Elite DRY Ratchet] dup_fn={_dup}/0, dup_class={_dup_class}/0, "
         f"dag_cycles={_dag_cycles}/0, layer_violations={_layer_violations}/0, "
         f"max_fn_loc={_max_fn_loc}/150, max_file_loc={_max_file_loc}/700, "
-        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, explicit_any={_explicit_any}/705, "
+        f"v0_legacy={_v0_legacy}/0, machine_names={_machine_names}/0, ts_suppress={_ts_suppress}/0, explicit_any={_explicit_any}/664, "
         f"win={_window_assigns}/15, var={_var_decls}/0, "
         f"empty_catch={_empty_catch}/0, innerHTML={_raw_inner_html}/2, "
         f"typeof_fn={_typeof_fn}/0, typeof_undef={_typeof_undef}/15, static_style={_static_style}/0, "
-        f"dyn_style={_dyn_style}/25, trusted_html={_raw_trusted_html_ext}/4, "
+        f"dyn_style={_dyn_style}/25, trusted_html={_raw_trusted_html_ext}/0, "
         f"render_trusted={_render_trusted_html_ext}/0, "
         f"broken_root={_broken_root}/0, raw_rgba={_raw_rgba}/0, raw_hex={_raw_hex}/0, "
         f"u_d={_u_d_classes}/0, magic_z={_magic_zindex}/0, cross_file_sels={_cross_file_sels}/0, "
@@ -837,7 +837,7 @@ def _check_dom_bypasses_and_prohibited_terms() -> None:
         bypasses == 0,
         f"DOM XSS bypass ratchet: outerHTML/insertAdjacentHTML/document.write/setAttribute(on*) = {bypasses} (max 0)",
     )
-    _require(css_text_hits <= 4, f"JS style.cssText ratchet = {css_text_hits} (max 4)")
+    _require(css_text_hits == 0, f"JS style.cssText ratchet = {css_text_hits} (max 0)")
     _require(js_imp_hits <= 3, f"JS !important ratchet = {js_imp_hits} (max 3)")
     _require(prohibited == 0, f"Prohibited terms ratchet (app/css/shell): coddy/3d = {prohibited} (max 0)")
 
