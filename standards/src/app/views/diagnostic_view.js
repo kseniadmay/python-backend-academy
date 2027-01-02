@@ -69,7 +69,7 @@ export function viewDiagnostic() {
 }
 
 /**
- * @param {any[]} pool
+ * @param {import('../types.d.ts').DiagnosticQuestionObj[]} pool
  * @param {string} label
  */
 function diagQuestionHTML(pool, label) {
@@ -132,7 +132,7 @@ function diagQuestionHTML(pool, label) {
       </div>
       <div class="progress-bar">${uiProgressFill('progress-bar__fill', pct)}</div>
       <div class="panel">
-        <div class="quiz-question-prompt">${trustedCodeHtml(formatQuizQuestionPromptHTML(q.text))}</div>
+        <div class="quiz-question-prompt">${trustedCodeHtml(formatQuizQuestionPromptHTML(String(q.text || q.q || '')))}</div>
         <div>${optsHTML}${idkBtnHTML}</div>
         ${!isRevealed ? actionRowHTML : ''}
       </div>

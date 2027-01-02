@@ -146,13 +146,13 @@ export function renderHrSprintRoomHTML() {
 }
 
 /**
- * @param {any} st
+ * @param {import('../types.d.ts').HrScreeningStageObj} st
  * @param {boolean} isActive
  * @param {boolean} isDone
- * @param {Record<string, any>} readMap
- * @param {Record<string, any>} _knownMap
- * @param {Record<string, any>} solvedMap
- * @param {any[]} stCards
+ * @param {Record<string, boolean>} readMap
+ * @param {Record<string, boolean>} _knownMap
+ * @param {Record<string, boolean>} solvedMap
+ * @param {import('../types.d.ts').TechInterviewCardObj[]} stCards
  * @param {number} stNotesDone
  * @param {number} stCardsDone
  * @param {number} stTasksDone
@@ -169,7 +169,7 @@ function buildHrPathStageRows(
   stCardsDone,
   stTasksDone
 ) {
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').RouteChapterRow[]} */
   const rows = [];
   let firstActivePicked = false;
   /** @param {boolean} doneFlag */
@@ -515,7 +515,7 @@ function renderHrNotesTabHTML() {
     </div>`;
 }
 
-/** @param {any} curTask */
+/** @param {import('../types.d.ts').HrPracticeTaskObj} curTask */
 function buildHrTaskPassExtraHTML(curTask) {
   const curStage = HR_SCREENING_PATH.find((st) => st.taskIds?.includes(curTask.id)) || null;
   let nextBtnHTML = '';
@@ -588,13 +588,13 @@ function renderHrTasksTabHTML() {
       : HR_PRACTICE_TASKS;
   const curTaskIdx = Math.max(
     0,
-    stageTasks.findIndex((/** @type {any} */ t) => t.id === curTask.id)
+    stageTasks.findIndex((/** @type {import('../types.d.ts').HrPracticeTaskObj} */ t) => t.id === curTask.id)
   );
   const nextTask = curTaskIdx < stageTasks.length - 1 ? stageTasks[curTaskIdx + 1] : curTask;
   const isCurSolved = !!solvedMap[curTask.id];
 
   const taskBeadsHTML = buildMockBeadsBarHTML(
-    stageTasks.map((/** @type {any} */ t, /** @type {number} */ idx) => ({
+    stageTasks.map((/** @type {import('../types.d.ts').HrPracticeTaskObj} */ t, /** @type {number} */ idx) => ({
       isDone: !!solvedMap[t.id],
       title: `${idx + 1}. ${t.title}`,
       attrs: `data-hr-task-select="${escapeHtmlStr(t.id)}"`,

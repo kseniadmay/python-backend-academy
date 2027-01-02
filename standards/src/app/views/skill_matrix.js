@@ -28,9 +28,9 @@ import {
 } from './matrix_helpers.js';
 
 /**
- * @param {any[]} allSkills
- * @param {any} totals
- * @param {any} heatBodyHTML
+ * @param {import('../types.d.ts').SkillObj[]} allSkills
+ * @param {import('../types.d.ts').MatrixViewTotals} totals
+ * @param {import('../core/html.js').TrustedHtml | string} heatBodyHTML
  */
 function buildMatrixSummarySectionHTML(allSkills, totals, heatBodyHTML) {
   const { totalMastered, totalSrs, totalInProg, totalAhead, totalPct, wEm, wRb, wAm, wGr } = totals;
@@ -243,11 +243,11 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
 
   const hasLessons = lessonIds.length > 0;
 
-  const doneCount = lessonIds.filter(function (/** @type {any} */ lid) {
+  const doneCount = lessonIds.filter(function (/** @type {string} */ lid) {
     return state.completedLessons.includes(lid);
   }).length;
 
-  const outlineHTML = n.outline.map(function (/** @type {any} */ o) {
+  const outlineHTML = n.outline.map(function (/** @type {string | { lessonId: string, title: string }} */ o) {
     if (typeof o === 'string') {
       return html`<li>${ICONS.bullet}<span>${o} <span class="meta">– скоро</span></span></li>`;
     }
@@ -303,7 +303,7 @@ function buildBaseTopicViewHTML(id, extraFooter = '') {
     </div>`;
 }
 
-/** @param {any} n */
+/** @param {import('../types.d.ts').NodeObj} n */
 export function nodeCardHTML(n) {
   const st = nodeState(n);
 
@@ -376,7 +376,10 @@ export function viewTopic(id) {
 
     const eMeta = INTERVIEW_ECHELONS[effTier] || INTERVIEW_ECHELONS[2];
 
-    const uMp = u.skills.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + getSkillMP(s.id), 0);
+    const uMp = u.skills.reduce(
+      (/** @type {number} */ a, /** @type {import('../types.d.ts').SkillObj} */ s) => a + getSkillMP(s.id),
+      0
+    );
 
     const uMax = u.skills.length * 100;
 

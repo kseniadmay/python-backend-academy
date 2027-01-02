@@ -15,11 +15,11 @@ import { formatQuizQuestionPromptHTML, formatRichInlineText } from '../ui/code_f
 import { uiProgressFill } from '../ui/primitives.js';
 
 /**
- * @param {any} tr
+ * @param {import('../types.d.ts').TrackConfig} tr
  * @param {string} unitId
  * @param {boolean} isCourse
  * @param {string} title
- * @param {any[]} questions
+ * @param {import('../types.d.ts').UnitTestQuestionObj[]} questions
  */
 function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
   const answers = sessionViewState.unitTest ? sessionViewState.unitTest.answers : [];
@@ -37,7 +37,7 @@ function renderUnitTestFinishedHTML(tr, unitId, isCourse, title, questions) {
     if (finishedUnitSum.remainingTasks > 0) remParts.push(`задач: ${finishedUnitSum.remainingTasks}`);
   }
   const nextUnfinishedSkill = finishedUnitObj?.skills
-    ? finishedUnitObj.skills.find((/** @type {any} */ s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
+    ? finishedUnitObj.skills.find((s) => !getSkillCompletionBreakdown(s.id).allMaterialsDone)
     : null;
   /** @type {import('../core/html.js').TrustedHtml | string} */
   let passedStatusMsg = 'Для зачёта нужно набрать не менее 75%. Пройдите дельта-ретест только по ошибочным вопросам.';
@@ -103,7 +103,7 @@ function buildUnitTestStartModalHTML(qn) {
 export function viewPythonUnitTest(unitId, trackKey) {
   const tr = getTrackForUnit(unitId, trackKey);
   const isCourse = unitId === 'course';
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').UnitTestQuestionObj[]} */
   let questions = [];
   let title = '';
   if (isCourse) {

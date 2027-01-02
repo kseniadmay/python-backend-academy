@@ -213,8 +213,8 @@ export function renderHrPitchTabHTML() {
 }
 
 /**
- * @param {any[]} allCards
- * @param {any[]} weakCards
+ * @param {import('../types.d.ts').TechInterviewCardObj[]} allCards
+ * @param {import('../types.d.ts').TechInterviewCardObj[]} weakCards
  * @param {string} filter
  * @param {number} knownCount
  * @param {number} pct
@@ -260,7 +260,7 @@ function buildHrTermsControlsBarHTML(allCards, weakCards, filter, knownCount, pc
 
 /**
  * @param {string} topControlsBar
- * @param {any} currentStage
+ * @param {import('../types.d.ts').HrScreeningStageObj | null} currentStage
  */
 function renderHrTermsFinishedHTML(topControlsBar, currentStage) {
   const nextStage = currentStage ? HR_SCREENING_PATH.find((st) => st.stepNum === currentStage.stepNum + 1) : null;
@@ -293,9 +293,9 @@ function renderHrTermsFinishedHTML(topControlsBar, currentStage) {
 }
 
 /**
- * @param {any[]} filteredCards
+ * @param {import('../types.d.ts').TechInterviewCardObj[]} filteredCards
  * @param {number} curIdx
- * @param {Record<string, any>} knownMap
+ * @param {Record<string, boolean>} knownMap
  */
 function buildHrTermsBeadsHTML(filteredCards, curIdx, knownMap) {
   const totalInFilter = filteredCards.length;

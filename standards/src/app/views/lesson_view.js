@@ -177,7 +177,7 @@ function lessonTheoryHTML() {
   }
   const isLastStepAndChunk = sIdx + 1 >= steps.length && !hasMoreChunks;
   const e1 = getEchelonProgress(1);
-  const remE1 = e1.skills.filter((/** @type {any} */ s) => getSkillMP(s.id) < 100).length;
+  const remE1 = e1.skills.filter((/** @type {import('../types.d.ts').SkillObj} */ s) => getSkillMP(s.id) < 100).length;
   const streakVal = state?.streak ? state.streak : 1;
   const activeCount = Math.min(6, Math.max(1, streakVal % 6 || 6));
   const finishSprintBanner = isLastStepAndChunk
@@ -279,15 +279,17 @@ function renderSprintProgressTrackHTML(pct) {
 }
 
 /**
- * @param {any} l
+ * @param {import('../types.d.ts').InteractiveLessonObj & { nodeId?: string, title?: string }} l
  * @param {string} rightLabel
  * @param {number} pct
  * @param {string} xpLabel
  */
 function buildLessonStageTopbarHTML(l, rightLabel, pct, xpLabel) {
+  const nodeId = l.nodeId || '';
+  const nodeTitle = nodeId && NODES_BY_ID[nodeId] ? NODES_BY_ID[nodeId].title : '';
   return `
     <div class="sprint-focus-topbar sprint-topbar">
-      <a href="#/topic/${l.nodeId}" class="sprint-close-btn" title="${escapeHtmlStr(NODES_BY_ID[l.nodeId].title)}">✕</a>
+      <a href="#/topic/${nodeId}" class="sprint-close-btn" title="${escapeHtmlStr(nodeTitle)}">✕</a>
       <div class="sprint-progress-wrap">
         <div class="sprint-progress-meta">
           <span>${escapeHtmlStr(l.title)}</span>

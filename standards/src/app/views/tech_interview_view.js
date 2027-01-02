@@ -26,7 +26,7 @@ export function buildTechTheoryReviewDockHTML(theoryKey) {
   `;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').TechTurboSrsGridOpts} opts */
 export function buildTechTurboSrsGridHTML(opts) {
   const o = opts || {};
   const entry = sessionViewState.techInterview?.srs && o.itemKey ? sessionViewState.techInterview.srs[o.itemKey] : null;
@@ -61,7 +61,7 @@ export function buildTechTurboSrsGridHTML(opts) {
     .join('')}</div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').BentoTrainersCapsOpts} opts */
 export function buildBentoTrainersCapsHTML(opts) {
   const cfg = opts || {};
   const codeSvg =
@@ -102,8 +102,8 @@ export function buildBentoTrainersCapsHTML(opts) {
 }
 
 /**
- * @param {any} ti
- * @param {any} tiStats
+ * @param {import('../types.d.ts').TechInterviewState} ti
+ * @param {import('../types.d.ts').TechInterviewStatsDetailed | null | undefined} tiStats
  */
 export function buildTechInterviewBentoHubHTML(ti, tiStats) {
   const info = collectTechTurboSrsDue(ti);
@@ -182,7 +182,7 @@ export function buildTechInterviewBentoHubHTML(ti, tiStats) {
         ? `Очередь повторения (${info.due.length})`
         : `Запланировано в графике (${info.upcoming.length})`;
       const rowsHTML = listItems
-        .map((/** @type {any} */ item) => {
+        .map((/** @type {import('../types.d.ts').TechTurboSrsDueItem} */ item) => {
           const pillCls = isDue
             ? item.kind === 'theory'
               ? 'ti-srs-kind-pill ti-srs-kind-pill--err'
@@ -249,7 +249,7 @@ export function renderTechInterviewSrsHTML() {
     </header>
   `;
 
-  /** @type {any[]} */
+  /** @type {Array<{ stageId: string, stageNum: number, stepIdx: number, kind: string, title: string, nextDue: number }>} */
   const upcoming = [];
   (TECH_INTERVIEW_STAGES || []).forEach((st) => {
     const steps = getTechLessonSteps(st);
@@ -302,7 +302,7 @@ export function renderTechInterviewSrsHTML() {
     const first = info.due[0];
     const listHTML = info.due
       .map(
-        (/** @type {any} */ item) => `
+        (/** @type {import('../types.d.ts').TechTurboSrsDueItem} */ item) => `
       <button type="button" class="ti-srs-due-item ti-touch-btn" data-ti-start-lesson="${item.stageId}" data-ti-step-idx="${item.stepIdx}" data-ti-from-srs="1">
         <span class="ti-srs-due-item__text"><strong>Этап ${item.stageNum}</strong> · ${escapeHtmlStr(item.title)}</span>
         <span class="ti-srs-kind-pill">${item.kind === 'theory' ? escapeHtmlStr(item.reasonText || 'Разбор ошибок') : kindLabels[item.kind] || ''}</span>

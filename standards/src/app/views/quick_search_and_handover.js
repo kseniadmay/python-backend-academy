@@ -53,15 +53,15 @@ import { activateModalFocusTrap, releaseModalFocusTrap } from '../ui/modal_focus
 
 /** @param {string} q */
 function collectQuickSearchMatches(q) {
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').QuickSearchMatchItem[]} */
   const matches = [];
   const allUnits = Array.isArray(ALL_UNITS_COMBINED) ? ALL_UNITS_COMBINED : [];
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').SkillObj[]} */
   const allSkills = [];
   const seenSkillIds = new Set();
   allUnits.forEach((u) => {
     if (Array.isArray(u?.skills)) {
-      u.skills.forEach((/** @type {any} */ sk) => {
+      u.skills.forEach((sk) => {
         if (sk?.id && !seenSkillIds.has(sk.id)) {
           seenSkillIds.add(sk.id);
           allSkills.push(sk);
@@ -82,7 +82,7 @@ function collectQuickSearchMatches(q) {
     allUnits.slice(0, 6).forEach((u) => {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk = u.skills?.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
+      const actSk = u.skills?.find((s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),
@@ -103,7 +103,7 @@ function collectQuickSearchMatches(q) {
     ) {
       const trk = getTrackForUnit(u.id);
       const rPfx = trk ? trk.routePrefix : '/python';
-      const actSk = u.skills?.find((/** @type {any} */ s) => getSkillMP(s.id) < 80) || u.skills?.[0];
+      const actSk = u.skills?.find((s) => getSkillMP(s.id) < 80) || u.skills?.[0];
       matches.push({
         href: actSk ? `#${rPfx}/skill/${actSk.id}` : `#/lesson/${u.id}`,
         title: cleanUnitTitle(u.id, u.title),

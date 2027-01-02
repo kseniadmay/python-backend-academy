@@ -15,7 +15,7 @@ import { formatRichInlineText } from '../ui/code_format.js';
 
 /**
  * @param {string} headerBarHTML
- * @param {any} stats
+ * @param {import('../types.d.ts').NoteSrsStatsObj} stats
  */
 function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
   const nextSrsAfterNotes = getNextSrsStream('notes');
@@ -44,8 +44,8 @@ function renderNotesSrsEmptyHTML(headerBarHTML, stats) {
 }
 
 /**
- * @param {any} curItem
- * @param {any} opts
+ * @param {import('../types.d.ts').NoteSrsInfoObj} curItem
+ * @param {import('../types.d.ts').NotesSrsActionOpts} opts
  */
 function buildNotesSrsActionAreaHTML(curItem, opts) {
   const {
@@ -103,8 +103,8 @@ function buildNotesSrsActionAreaHTML(curItem, opts) {
 }
 
 /**
- * @param {any} curItem
- * @param {any[]} steps
+ * @param {import('../types.d.ts').NoteSrsInfoObj} curItem
+ * @param {import('../types.d.ts').NoteStepObj[]} steps
  * @param {number[]} activeStepIndices
  * @param {number} activePos
  * @param {number} sIdx
@@ -135,8 +135,8 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
     const isEdge =
       totalSrsSteps > 8 && ((pos === startPos && startPos > 0) || (pos === endPos - 1 && endPos < totalSrsSteps));
     if (isEdge) cls += ' dot-jewel--edge';
-    const st = steps[idx] || {};
-    const stTitle = (st.pureTitle || st.title || 'Шаг ' + (idx + 1))
+    const st = steps[idx] || { title: '' };
+    const stTitle = String(st.pureTitle || st.title || 'Шаг ' + (idx + 1))
       .replace(/^К-\d+\s*[:·•-]/i, '')
       .replace(/`([^`]*)`/g, '$1')
       .replace(/\$([^$]*)\$/g, '$1')
@@ -155,8 +155,8 @@ function buildNotesSrsFloatingBeadsHTML(curItem, steps, activeStepIndices, activ
 }
 
 /**
- * @param {any[]} steps
- * @param {any} remCtx
+ * @param {import('../types.d.ts').NoteStepObj[]} steps
+ * @param {import('../types.d.ts').NoteRemediationContext} remCtx
  */
 function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
   const inner = steps
@@ -202,10 +202,10 @@ function buildNotesSrsFullModeBodyHTML(steps, remCtx) {
 }
 
 /**
- * @param {any} curItem
+ * @param {import('../types.d.ts').NoteSrsInfoObj} curItem
  * @param {string} cleanTitle
- * @param {any} remCtx
- * @param {any} opts
+ * @param {import('../types.d.ts').NoteRemediationContext} remCtx
+ * @param {import('../types.d.ts').NotesSrsTopMetaOpts} opts
  */
 function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
   const { hasFocusTarget, isFocusedNoteMode, sIdx, steps, activeStepIndices, activePos, forcedId } = opts;
@@ -279,40 +279,42 @@ function buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, opts) {
     ${focusMetaStripHTML}`;
 }
 
-/** @param {any} [noteSrsStats] */
+/** @param {string} forcedId */
+function buildForcedNoteItem(forcedId) {
+  const base = getNoteSrsInfo(forcedId) || {
+    noteId: forcedId,
+    step: 0,
+    interval: 1,
+    nextInterval: 3,
+    jumpInterval: 7,
+    dueDate: '',
+    daysDiff: 0,
+    reviewCount: 0,
+    mastered: false,
+    isDue: true,
+  };
+  return Object.assign({}, base, {
+    title: (ALL_NOTES_COMBINED[forcedId].title || forcedId).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim(),
+    noteObj: ALL_NOTES_COMBINED[forcedId],
+  });
+}
+
+/** @param {import('../types.d.ts').NoteSrsStatsObj} [noteSrsStats] */
 export function viewNotesSrsHub(noteSrsStats) {
   const stats = noteSrsStats || getNoteSpacedRepetitionStats();
   const srsGlobalStats = getSpacedRepetitionStats();
   const dueQueue = (stats.dueNotes || []).filter(
-    (/** @type {any} */ item) => item && isNoteAllowedInSrsQueue(item.noteId)
+    (/** @type {import('../types.d.ts').NoteSrsInfoObj} */ item) => item && isNoteAllowedInSrsQueue(item.noteId)
   );
   const forcedId =
     cardsHubState.forcedNoteId && ALL_NOTES_COMBINED[cardsHubState.forcedNoteId] ? cardsHubState.forcedNoteId : null;
-  const activeQueue = forcedId
-    ? [
-        Object.assign(
-          {},
-          getNoteSrsInfo(forcedId) || {
-            noteId: forcedId,
-            step: 0,
-            interval: 1,
-            nextInterval: 3,
-            jumpInterval: 7,
-            isDue: true,
-          },
-          {
-            title: (ALL_NOTES_COMBINED[forcedId].title || forcedId).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim(),
-            noteObj: ALL_NOTES_COMBINED[forcedId],
-          }
-        ),
-      ]
-    : dueQueue;
+  const activeQueue = forcedId ? [buildForcedNoteItem(forcedId)] : dueQueue;
   const qLen = activeQueue.length;
   if (typeof cardsHubState.notePos !== 'number') cardsHubState.notePos = 0;
   const notePos = forcedId ? 0 : Math.min(cardsHubState.notePos, Math.max(0, qLen - 1));
   const curItem = qLen > 0 && notePos < qLen ? activeQueue[notePos] : null;
   const isFullMode = !!cardsHubState.noteFullMode;
-  const curNote = curItem?.noteObj ? curItem.noteObj : {};
+  const curNote = curItem?.noteObj || { title: '', steps: [] };
   const cleanTitle = curItem?.title ? curItem.title : 'Конспект теории';
   const sessionCtx = curItem
     ? resolveSrsNoteSessionContext(curItem, curNote, isFullMode, forcedId)
@@ -344,10 +346,16 @@ export function viewNotesSrsHub(noteSrsStats) {
       hasFocusTarget: sessionCtx.hasFocusTarget,
     })
   );
-  if (qLen === 0 || notePos >= qLen) {
+  if (qLen === 0 || notePos >= qLen || !curItem) {
     return renderNotesSrsEmptyHTML(headerBarHTML, stats);
   }
   const { steps, remCtx, hasFocusTarget, isFocusedNoteMode, activeStepIndices } = sessionCtx;
+  const normRemCtx = {
+    failedTasksCount: 0,
+    failedCardsCount: 0,
+    partialCardsCount: 0,
+    ...remCtx,
+  };
   const focusNoteIdentity =
     forcedId && cardsHubState.forcedCardKey ? `${forcedId}:${cardsHubState.forcedCardKey}` : curItem.noteId;
   if (
@@ -392,7 +400,7 @@ export function viewNotesSrsHub(noteSrsStats) {
   });
   const titleRawText = (!isFullMode ? pureStepTitle || cleanTitle : cleanTitle).trim();
   const titleFormattedHTML = `<span class="nsh-title-strong">${formatRichInlineText(titleRawText)}</span>`;
-  const topMetaHTML = buildNotesSrsTopMetaHTML(curItem, cleanTitle, remCtx, {
+  const topMetaHTML = buildNotesSrsTopMetaHTML(curItem, cleanTitle, normRemCtx, {
     hasFocusTarget,
     isFocusedNoteMode,
     sIdx,
@@ -402,7 +410,7 @@ export function viewNotesSrsHub(noteSrsStats) {
     forcedId,
   });
   const bodyContentHTML = isFullMode
-    ? buildNotesSrsFullModeBodyHTML(steps, remCtx)
+    ? buildNotesSrsFullModeBodyHTML(steps, normRemCtx)
     : `
       <div class="scroll-feed feed-container nsh-card-col" id="srs-note-feed">
         ${chunks

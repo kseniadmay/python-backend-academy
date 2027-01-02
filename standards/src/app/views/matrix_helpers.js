@@ -18,7 +18,7 @@ export function getMatrixTodayKey() {
 }
 
 /**
- * @param {any} s
+ * @param {import('../types.d.ts').SkillObj} s
  * @param {string} [todayKey]
  */
 function isSkillSrsDue(s, todayKey) {
@@ -55,7 +55,7 @@ function isSkillSrsDue(s, todayKey) {
 }
 
 /**
- * @param {any} s
+ * @param {import('../types.d.ts').SkillObj} s
  * @param {string} [todayKey]
  */
 export function getMatrixSkillStatus(s, todayKey) {
@@ -66,7 +66,7 @@ export function getMatrixSkillStatus(s, todayKey) {
   return 'ahead';
 }
 
-/** @param {any} raw */
+/** @param {string | null | undefined} raw */
 function cleanMatrixSkillTitle(raw) {
   return String(raw || '')
     .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
@@ -85,7 +85,7 @@ function getMatrixDomainTitle(trackKey) {
     .trim();
 }
 
-/** @param {any} s */
+/** @param {import('../types.d.ts').SkillObj} s */
 function getMatrixSkillHref(s) {
   const trk = getTrackForSkill(s.id);
   const routePfx = s.routePrefix || trk?.routePrefix || '/python';
@@ -99,12 +99,20 @@ export function getMatrixGroups() {
     return ordered.map((e) => {
       const ep = getEchelonProgress(e.id);
       const list = ep?.skills || [];
-      const mastered = list.filter((/** @type {any} */ s) => getSkillMP(s.id) >= 100).length;
-      const srsCount = list.filter((/** @type {any} */ s) => isSkillSrsDue(s, today)).length;
+      const mastered = list.filter(
+        (/** @type {import('../types.d.ts').SkillObj} */ s) => getSkillMP(s.id) >= 100
+      ).length;
+      const srsCount = list.filter((/** @type {import('../types.d.ts').SkillObj} */ s) =>
+        isSkillSrsDue(s, today)
+      ).length;
       const pct =
         list.length > 0
           ? Math.round(
-              list.reduce((/** @type {number} */ acc, /** @type {any} */ s) => acc + getSkillMP(s.id), 0) / list.length
+              list.reduce(
+                (/** @type {number} */ acc, /** @type {import('../types.d.ts').SkillObj} */ s) =>
+                  acc + getSkillMP(s.id),
+                0
+              ) / list.length
             )
           : 0;
       return {
@@ -139,7 +147,7 @@ export function getMatrixGroups() {
 }
 
 /**
- * @param {any[]} skillsList
+ * @param {import('../types.d.ts').SkillObj[]} skillsList
  * @param {boolean} showDomainSubtitle
  * @param {string} todayKey
  */
@@ -163,7 +171,7 @@ export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayK
       const discGlyph = st === 'mastered' ? '✓' : st === 'srs' ? '!' : st === 'inprogress' ? '●' : '○';
       const rowCls = st === 'inprogress' ? ' mx-skill-link--active' : '';
       const cleanTitle = cleanMatrixSkillTitle(s.title);
-      const domainTitle = getMatrixDomainTitle(s.trackKey);
+      const domainTitle = getMatrixDomainTitle(s.trackKey || '');
       const href = getMatrixSkillHref(s);
 
       return html`
@@ -185,7 +193,7 @@ export function renderMatrixSkillRowsHTML(skillsList, showDomainSubtitle, todayK
   );
 }
 
-/** @param {any[]} groups */
+/** @param {import('../types.d.ts').MatrixSkillGroup[]} groups */
 export function getMatrixFilteredSkills(groups) {
   const todayKey = getMatrixTodayKey();
   const q = matrixFilterState.searchQuery.trim().toLowerCase();
@@ -195,21 +203,21 @@ export function getMatrixFilteredSkills(groups) {
   const basePool = isGlobalSearch ? allSkills : activeGroup ? activeGroup.skills : allSkills;
 
   const searchPool = isGlobalSearch
-    ? basePool.filter((/** @type {any} */ s) => {
+    ? basePool.filter((/** @type {import('../types.d.ts').SkillObj} */ s) => {
         const t = cleanMatrixSkillTitle(s.title).toLowerCase();
-        const d = getMatrixDomainTitle(s.trackKey).toLowerCase();
+        const d = getMatrixDomainTitle(s.trackKey || '').toLowerCase();
         const desc = String(s.practiceDesc || '').toLowerCase();
         return t.indexOf(q) !== -1 || d.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
       })
     : basePool;
 
   const counts = { all: searchPool.length, inprogress: 0, srs: 0, mastered: 0, ahead: 0 };
-  searchPool.forEach((/** @type {any} */ s) => {
+  searchPool.forEach((/** @type {import('../types.d.ts').SkillObj} */ s) => {
     const st = getMatrixSkillStatus(s, todayKey);
     counts[st]++;
   });
 
-  const filtered = searchPool.filter((/** @type {any} */ s) => {
+  const filtered = searchPool.filter((/** @type {import('../types.d.ts').SkillObj} */ s) => {
     if (matrixFilterState.currentFilter === 'all') return true;
     return getMatrixSkillStatus(s, todayKey) === matrixFilterState.currentFilter;
   });
@@ -229,7 +237,7 @@ function updateMatrixSkillsSectionDOM() {
     titleEl.textContent = res.isGlobalSearch
       ? 'Результаты поиска по всем направлениям'
       : res.activeGroup
-        ? res.activeGroup.title
+        ? res.activeGroup.title || 'Навыки'
         : 'Навыки';
   }
   if (subEl) {
@@ -252,17 +260,17 @@ function updateMatrixSkillsSectionDOM() {
 }
 
 /**
- * @param {any[]} allSkills
- * @param {any[]} activeGroupSkills
+ * @param {import('../types.d.ts').SkillObj[]} allSkills
+ * @param {import('../types.d.ts').SkillObj[]} activeGroupSkills
  * @param {string} todayKey
  */
 export function renderMatrixHeatBodyHTML(allSkills, activeGroupSkills, todayKey) {
-  /** @param {any} s */
+  /** @param {import('../types.d.ts').SkillObj} s */
   const renderTile = function (s) {
     const mp = getSkillMP(s.id);
     const st = getMatrixSkillStatus(s, todayKey);
     const cleanTitle = cleanMatrixSkillTitle(s.title);
-    const domTitle = getMatrixDomainTitle(s.trackKey);
+    const domTitle = getMatrixDomainTitle(s.trackKey || '');
     const href = getMatrixSkillHref(s);
     return html`<a href="${href}" class="mx-heat-tile mx-heat-tile--${st}" title="${cleanTitle} · ${mp}%" aria-label="${cleanTitle} (${mp}%)" data-ui-heat-title="${cleanTitle}" data-ui-heat-dom="${domTitle}" data-ui-heat-pct="${mp}"></a>`;
   };

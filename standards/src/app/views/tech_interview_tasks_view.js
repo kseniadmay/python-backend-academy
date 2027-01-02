@@ -26,7 +26,7 @@ import {
   buildZenTerminalDrawerHTML,
 } from '../ui/zen_ide_shell.js';
 import { buildTechTurboSrsGridHTML } from './tech_interview_view.js';
-/** @param {any} opts */
+/** @param {import('../types.d.ts').TechIdeTaskSplitOpts} opts */
 export function buildTechIdeTaskSplitHTML(opts) {
   const ti = opts.ti || sessionViewState.techInterview || loadTechInterviewState();
   const task = opts.task;
@@ -390,7 +390,7 @@ export function renderUnifiedStarSplitHTML() {
   `;
 }
 
-/** @param {any} salary */
+/** @param {number | string | null | undefined} salary */
 export function buildHrOfferTaxBreakdownHTML(salary) {
   const ui = runtimeCache.privateProfileData?.ui || {};
   const sal = Number(salary) || ui.defaultOfferSalary || 85000;

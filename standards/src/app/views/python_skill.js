@@ -40,9 +40,9 @@ import { buildSprintFinishCelebrationHTML } from '../ui/zen_ide.js';
 import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide_shell.js';
 import { buildFlashcardTopBackHTML } from './cards_hub.js';
 
-/** @param {any} sk @param {string} activeK @param {string} activeF @param {any} activeTid @param {string} cleanUnitTitleVal @param {Record<string, any>} solvedMap @param {any[]} beadsPlan */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string} activeK @param {string} activeF @param {string | number | null} activeTid @param {string} cleanUnitTitleVal @param {Record<string, string>} solvedMap @param {import('../types.d.ts').SkillBeadCluster[]} beadsPlan */
 function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitleVal, solvedMap, beadsPlan) {
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').BeadMetaItem[]} */
   const necklaceMeta = [];
   let activeBeadIdx = 0;
 
@@ -64,7 +64,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
       attrs: `data-py-select-k="${kId}" data-py-skill-id="${sk.id}"`,
     });
 
-    (cluster.deckIds || []).forEach((/** @type {any} */ fid) => {
+    (cluster.deckIds || []).forEach((/** @type {string} */ fid) => {
       const d = ALL_DECKS_COMBINED[fid] || {};
       const isCardDone = isDeckCompleted(fid);
       const isCardActive = pySkillViewState.tab === 'cards' && activeF === fid;
@@ -82,8 +82,8 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
       });
     });
 
-    (cluster.taskIds || []).forEach((/** @type {any} */ tid, /** @type {number} */ localIdx) => {
-      const t = IDE_TASKS_BY_ID[tid] || {};
+    (cluster.taskIds || []).forEach((/** @type {string | number} */ tid, /** @type {number} */ localIdx) => {
+      const t = IDE_TASKS_BY_ID[Number(tid)] || {};
       const isTaskDone = solvedMap[tid] === 'solved' || solvedMap[String(tid)] === 'solved';
       const isTaskActive = pySkillViewState.tab === 'code' && String(activeTid) === String(tid);
       const cleanTaskTitle = String(t.title || 'Задание ' + (localIdx + 1))
@@ -100,7 +100,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
   });
 
   if (pySkillViewState.tab === 'exam') {
-    const examDone = (state.passedUnitTests || []).includes(sk.unitId);
+    const examDone = Boolean(sk.unitId && (state.passedUnitTests || []).includes(sk.unitId));
     activeBeadIdx = necklaceMeta.length;
     necklaceMeta.push({
       isActive: true,
@@ -114,7 +114,7 @@ function buildPySkillNecklaceHTML(sk, activeK, activeF, activeTid, cleanUnitTitl
   return buildMockBeadsBarHTML(necklaceMeta, activeBeadIdx, getRouteBeadsMaxWindow(), 'radar-dots-necklace');
 }
 
-/** @param {any} sk @param {number} curEchTier @param {number} displayEchPct @param {string} dotsNecklaceHTML @param {string} cleanUnitTitleVal @param {string} activeItemTitle */
+/** @param {import('../types.d.ts').SkillObj} sk @param {number} curEchTier @param {number} displayEchPct @param {string} dotsNecklaceHTML @param {string} cleanUnitTitleVal @param {string} activeItemTitle */
 function buildPySkillHeaderAndEyebrowHTML(
   sk,
   curEchTier,
@@ -185,7 +185,7 @@ function buildPySkillHeaderAndEyebrowHTML(
   return { srsHeaderHTML, eyebrowDotsHTML };
 }
 
-/** @param {any} sk @param {string} activeK @param {any} noteObj @param {any[]} steps @param {number} stepIdx @param {string} pureStepTitle @param {string} cleanStepTitle @param {any[]} chunks @param {number} curChunkIdx */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string} activeK @param {import('../types.d.ts').NoteObj | null} noteObj @param {import('../types.d.ts').NoteStepObj[]} steps @param {number} stepIdx @param {string} pureStepTitle @param {string} cleanStepTitle @param {string[]} chunks @param {number} curChunkIdx */
 function renderPySkillTheoryTab(
   sk,
   activeK,
@@ -260,7 +260,7 @@ function renderPySkillTheoryTab(
   return { bodyHTML, theoryFixedDockHTML };
 }
 
-/** @param {any} sk @param {string} activeF @param {any[]} cards */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string} activeF @param {import('../types.d.ts').CardObj[]} cards */
 function syncPySkillCardSession(sk, activeF, cards) {
   if (
     pySkillViewState.sessionFid === activeF &&
@@ -311,9 +311,9 @@ function syncPySkillCardSession(sk, activeF, cards) {
   pySkillViewState.cardFlipped = false;
 }
 
-/** @param {any} sk @param {string} activeF @param {any[]} cards @param {any[]} beadsPlan @param {any[]} tIds */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string} activeF @param {import('../types.d.ts').CardObj[]} cards @param {import('../types.d.ts').SkillBeadCluster[]} beadsPlan @param {Array<string | number>} tIds */
 function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
-  const ownerKid = findOwnerNoteForDeck(activeF, sk) || pySkillViewState.kId || sk.kIds?.[0] || null;
+  const ownerKid = findOwnerNoteForDeck(activeF, sk) || pySkillViewState.kId || sk.kIds?.[0] || '';
   const curClusterCards = beadsPlan.find((c) => c.kId === ownerKid);
   const noteDecks = curClusterCards ? curClusterCards.deckIds : getMatchingDecksForNote(ownerKid, sk);
   const curDeckInNoteIdx = noteDecks.indexOf(activeF);
@@ -331,14 +331,15 @@ function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
     const noteTasks = curClusterCards ? curClusterCards.taskIds : getMatchingTasksForNote(ownerKid, sk);
     if (noteTasks.length > 0) {
       const firstTid = noteTasks[0];
-      const tObj = IDE_TASKS_BY_ID[firstTid] || {};
+      const tObj = IDE_TASKS_BY_ID[Number(firstTid)] || {};
       const cleanTaskTitle = tObj.title || 'Задание ' + (tIds.indexOf(firstTid) + 1);
       nextActionBtnText = `Перейти к практике: «${cleanTaskTitle}»`;
       nextActionAttr = `data-py-select-task="${firstTid}"`;
     } else {
-      const curKidx = (sk.kIds || []).indexOf(ownerKid);
-      if (curKidx >= 0 && curKidx + 1 < (sk.kIds || []).length) {
-        const nextKid = sk.kIds[curKidx + 1];
+      const kList = sk.kIds || [];
+      const curKidx = kList.indexOf(ownerKid);
+      if (curKidx >= 0 && curKidx + 1 < kList.length) {
+        const nextKid = kList[curKidx + 1];
         const nextNoteObj = ALL_NOTES_COMBINED[nextKid] || {};
         const cleanNextTitle = (nextNoteObj.title || nextKid).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
         nextActionBtnText = `К следующему конспекту: «${cleanNextTitle}»`;
@@ -367,7 +368,7 @@ function renderPySkillCardsDoneHTML(sk, activeF, cards, beadsPlan, tIds) {
     </div>`;
 }
 
-/** @param {any} sk @param {string} activeF @param {any[]} beadsPlan @param {any[]} tIds */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string} activeF @param {import('../types.d.ts').SkillBeadCluster[]} beadsPlan @param {Array<string | number>} tIds */
 function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
   const deckObj = ALL_DECKS_COMBINED[activeF] || { id: activeF, title: activeF, cards: [] };
   const cards = deckObj.cards || [];
@@ -428,26 +429,27 @@ function renderPySkillCardsTab(sk, activeF, beadsPlan, tIds) {
     </div>`;
 }
 
-/** @param {any} sk @param {any} activeTid @param {any[]} tIds @param {any[]} beadsPlan @param {Record<string, any>} solvedMap */
+/** @param {import('../types.d.ts').SkillObj} sk @param {string | number} activeTid @param {Array<string | number>} tIds @param {import('../types.d.ts').SkillBeadCluster[]} beadsPlan @param {Record<string, string>} solvedMap */
 function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
-  const ownerKid = findOwnerNoteForTask(activeTid, sk) || pySkillViewState.kId || sk.kIds?.[0] || null;
+  const ownerKid = findOwnerNoteForTask(activeTid, sk) || pySkillViewState.kId || sk.kIds?.[0] || '';
   const curClusterCode = beadsPlan.find((c) => c.kId === ownerKid);
   const noteTasks = curClusterCode ? curClusterCode.taskIds : getMatchingTasksForNote(ownerKid, sk);
-  const curTaskIdxInNote = noteTasks.findIndex((/** @type {any} */ t) => String(t) === String(activeTid));
+  const curTaskIdxInNote = noteTasks.findIndex((/** @type {string | number} */ t) => String(t) === String(activeTid));
   const hasNextTaskInNote = curTaskIdxInNote >= 0 && curTaskIdxInNote + 1 < noteTasks.length;
 
   let nextBtnLabel = '';
   let nextBtnAttr = '';
   if (hasNextTaskInNote) {
     const nextTid = noteTasks[curTaskIdxInNote + 1];
-    const nextTObj = IDE_TASKS_BY_ID[nextTid] || {};
+    const nextTObj = IDE_TASKS_BY_ID[Number(nextTid)] || {};
     const cleanNextTaskTitle = nextTObj.title || 'Задание ' + (tIds.indexOf(nextTid) + 1);
     nextBtnLabel = `Следующая задача: «${cleanNextTaskTitle}»`;
     nextBtnAttr = `data-py-next-task-btn="${nextTid}"`;
   } else {
-    const curKidx = (sk.kIds || []).indexOf(ownerKid);
-    if (curKidx >= 0 && curKidx + 1 < (sk.kIds || []).length) {
-      const nextKid = sk.kIds[curKidx + 1];
+    const kList = sk.kIds || [];
+    const curKidx = kList.indexOf(ownerKid);
+    if (curKidx >= 0 && curKidx + 1 < kList.length) {
+      const nextKid = kList[curKidx + 1];
       const nextNoteObj = ALL_NOTES_COMBINED[nextKid] || {};
       const cleanNextTitle = (nextNoteObj.title || nextKid).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
       nextBtnLabel = `К следующему конспекту: «${cleanNextTitle}»`;
@@ -458,7 +460,7 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
     }
   }
 
-  const tObj = IDE_TASKS_BY_ID[activeTid] || {
+  const tObj = IDE_TASKS_BY_ID[Number(activeTid)] || {
     id: activeTid,
     title: 'Задание ' + (tIds.indexOf(activeTid) + 1),
     desc: '',
@@ -470,7 +472,7 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
   if (ownerKid && ALL_NOTES_COMBINED[ownerKid]) {
     const nObj = ALL_NOTES_COMBINED[ownerKid];
     noteHtmlForDrawer = (nObj.steps || [])
-      .map((/** @type {any} */ st, /** @type {number} */ i) => {
+      .map((/** @type {import('../types.d.ts').NoteStepObj} */ st, /** @type {number} */ i) => {
         const dTitle = (st.title || 'Шаг ' + (i + 1)).replace(/^К-\d+\s*[:·•-]\s*/i, '').trim();
         return `<div class="u-mb-14">
           <h4 class="psk-card-kicker">${formatRichInlineText(dTitle)}</h4>
@@ -501,16 +503,16 @@ function renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap) {
     drawerCollapsed: pySkillViewState.drawerCollapsed,
     accSliceOpen: !!pySkillViewState.accSliceOpen,
     accSocratesOpen: !!pySkillViewState.accSocratesOpen,
-    ownerKid,
+    ownerKid: ownerKid || undefined,
     noteHtml: noteHtmlForDrawer,
     failedAttempts: pySkillViewState.failedAttempts || 0,
     lastSrsResult: pySkillViewState.lastSrsResult || null,
   });
 }
 
-/** @param {any} sk @param {any} tr @param {string} cleanUnitTitleVal */
+/** @param {import('../types.d.ts').SkillObj} sk @param {import('../types.d.ts').TrackConfig} tr @param {string} cleanUnitTitleVal */
 function renderPySkillExamTab(sk, tr, cleanUnitTitleVal) {
-  const isExamPassed = (state.passedUnitTests || []).includes(sk.unitId);
+  const isExamPassed = Boolean(sk.unitId && (state.passedUnitTests || []).includes(sk.unitId));
   const examUnitObj = ALL_UNITS_COMBINED.find((u) => u.id === sk.unitId) || null;
   const examUnitSum = examUnitObj ? getUnitCompletionSummary(examUnitObj) : null;
   const examRemParts = [];
@@ -629,7 +631,7 @@ export function viewPythonSkill(sid) {
   } else if (pySkillViewState.tab === 'cards') {
     bodyHTML = renderPySkillCardsTab(sk, activeF, beadsPlan, tIds);
   } else if (pySkillViewState.tab === 'code') {
-    bodyHTML = String(renderPySkillCodeTab(sk, activeTid, tIds, beadsPlan, solvedMap));
+    bodyHTML = String(renderPySkillCodeTab(sk, activeTid ?? '', tIds, beadsPlan, solvedMap));
   } else if (pySkillViewState.tab === 'exam') {
     bodyHTML = renderPySkillExamTab(sk, tr, cleanUnitTitleVal);
   }

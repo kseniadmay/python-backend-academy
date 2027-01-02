@@ -34,9 +34,9 @@ import {
 import { viewNotesSrsHub } from './notes_srs_hub.js';
 
 /**
- * @param {any} filters
- * @param {any} srsGlobalStats
- * @param {any} noteSrsStats
+ * @param {import('../types.d.ts').CardsHubFiltersObj} filters
+ * @param {import('../types.d.ts').SrsStatsObj} srsGlobalStats
+ * @param {import('../types.d.ts').NoteSrsStatsObj} noteSrsStats
  * @returns {import('../core/html.js').TrustedHtml | string}
  */
 function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
@@ -80,7 +80,7 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
       cardsHubState.completed = true;
       return renderCardsHubDueComplete(srsGlobalStats, noteSrsStats);
     }
-    const freeDeckId = cardsHubState.deckId || filters.allDeckIds[0] || '1.1.1';
+    const freeDeckId = String(cardsHubState.deckId || filters.allDeckIds[0] || '1.1.1');
     const freeDeck = ALL_DECKS_COMBINED[freeDeckId] || { title: 'Основы Python', cards: [] };
     const freeCards = freeDeck.cards || [];
     const freeIdx = Math.max(0, Math.min(cardsHubState.cardIdx || 0, Math.max(0, freeCards.length - 1)));
@@ -121,10 +121,10 @@ function renderCardsHubDueMode(filters, srsGlobalStats, noteSrsStats) {
 }
 
 /**
- * @param {any} filters
- * @param {any} srsGlobalStats
- * @param {any} noteSrsStats
- * @param {any} flowTabsHTML
+ * @param {import('../types.d.ts').CardsHubFiltersObj} filters
+ * @param {import('../types.d.ts').SrsStatsObj} srsGlobalStats
+ * @param {import('../types.d.ts').NoteSrsStatsObj} noteSrsStats
+ * @param {import('../core/html.js').TrustedHtml | string} flowTabsHTML
  */
 function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowTabsHTML) {
   const allDeckIds = Object.keys(ALL_DECKS_COMBINED);
@@ -165,7 +165,7 @@ function renderCardsHubFreeDeckMode(filters, srsGlobalStats, noteSrsStats, flowT
     const nextDeck = nextDeckId ? ALL_DECKS_COMBINED[nextDeckId] : null;
     const cleanNextDeckTitle = nextDeck ? (nextDeck.title || nextDeckId).replace(/^Ф-\d+\s*[:·•-]\s*/i, '').trim() : '';
     const dueBtn =
-      srsGlobalStats.dueTodayCardsCount > 0
+      (srsGlobalStats.dueTodayCardsCount || 0) > 0
         ? `<button type="button" class="btn btn-burgundy chm-pill-bold" data-hub-review-due title="Запустить повторение карточек, запланированных на сегодня">🔥 Повторить на сегодня (<b>${srsGlobalStats.dueTodayCardsCount}</b>)</button>`
         : `<button type="button" class="btn btn-ghost u-pad-sm u-fs-78" data-hub-review-due title="Вернуться к суточной очереди повторения">⚡ Суточная очередь</button>`;
     const revPill =

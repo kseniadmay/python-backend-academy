@@ -270,7 +270,7 @@ export function handleLockedNoticeAndHandoverClick(e) {
   if (e.target.closest('[data-import-json]')) {
     const box = document.getElementById('handover-json-box');
     const stEl = document.getElementById('handover-import-status');
-    const rawVal = box ? box.value : '';
+    const rawVal = box ? box.value || '' : '';
     void (async () => {
       try {
         await importAndMergeBackupJsonString(rawVal);

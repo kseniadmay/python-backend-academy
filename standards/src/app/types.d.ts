@@ -957,12 +957,24 @@ export interface TechInterviewState {
   hintLevels?: Record<string, number>;
   runStatuses?: Record<string, string | null>;
   runOutputs?: Record<string, string>;
+  _ideRunTaskId?: number | string | null;
+  _ideRunStatus?: string | null;
+  _ideRunOutput?: string;
+  _ideHintLevel?: number;
+  _ideDrawerTab?: string;
+  _ideConsoleCollapsed?: boolean;
+  _ideAutoLoadAttempted?: boolean;
+  _fromSrsQueue?: boolean;
+  _srsStreamTotal?: number;
+  _filtersOpen?: boolean;
+  _srsDrawerOpen?: boolean;
   [key: string]: unknown;
 }
 
 export interface DiagnosticQuestionObj {
   id?: string;
   q: string;
+  text?: string;
   code?: string;
   options: string[];
   correct: number;
@@ -1577,5 +1589,369 @@ export interface PrivateProfileData {
   practiceSrsAllowedEchelons?: Array<number | string>;
   noteSrsAllowedEchelons?: Array<number | string>;
   srsCutoffTimestamp?: number;
+  [key: string]: unknown;
+}
+
+export interface CardsHubFiltersObj {
+  allDeckIds: string[];
+  filteredDecks: string[];
+  echelonOpts: string;
+  unitOpts: string;
+  deckOpts: string;
+  echelonFilter?: string;
+  unitFilter?: string;
+  deckId?: string;
+  [key: string]: unknown;
+}
+
+export interface NodeObj {
+  id: string;
+  title: string;
+  stage: number;
+  num?: number;
+  bonus?: boolean;
+  summary?: string;
+  prereqs: string[];
+  outline: Array<string | { lessonId: string; title: string }>;
+  [key: string]: unknown;
+}
+
+export interface NotesSrsActionOpts {
+  isCompleted: boolean;
+  hasMoreChunks: boolean;
+  isLastStep: boolean;
+  isFocusedNoteMode: boolean;
+  nextFocusStepIdx: number;
+  sIdx: number;
+  isFullMode: boolean;
+  curChunkIdx: number;
+  totalChunks: number;
+}
+
+export interface NotesSrsTopMetaOpts {
+  hasFocusTarget: boolean;
+  isFocusedNoteMode: boolean;
+  sIdx: number;
+  steps: NoteStepObj[];
+  activeStepIndices: number[];
+  activePos: number;
+  forcedId: string | null;
+}
+
+export interface MatrixViewTotals {
+  totalMastered: number;
+  totalSrs: number;
+  totalInProg: number;
+  totalAhead: number;
+  totalPct: number;
+  wEm: string;
+  wRb: string;
+  wAm: string;
+  wGr: string;
+}
+
+export interface SerpentineWaypoint {
+  x: number;
+  y: number;
+  type: 'unit' | 'exam' | 'gate';
+  unit?: UnitObj;
+  globalIdx?: number;
+  chapter?: SerpentineChapterBreakpoint;
+  endUnit?: UnitObj;
+}
+
+export interface SerpentineUnitCoord {
+  x: number;
+  y: number;
+  type: 'unit';
+  unit: UnitObj;
+  globalIdx: number;
+}
+
+export interface SerpentineExamCoord {
+  x: number;
+  y: number;
+  type: 'exam';
+  chapter: SerpentineChapterBreakpoint;
+  endUnit: UnitObj;
+}
+
+export interface SerpentineGateCoord {
+  x: number;
+  y: number;
+  type: 'gate';
+  chapter: SerpentineChapterBreakpoint;
+}
+
+export interface ThermoCooldownObj {
+  pct?: number;
+  temperature?: number;
+  label?: string;
+  bg?: string;
+  [key: string]: unknown;
+}
+
+export interface NoteRemediationContext {
+  focusSteps: number[];
+  errorRatio: number;
+  deckSize: number;
+  reason: string;
+  failedTasksCount: number;
+  failedCardsCount: number;
+  partialCardsCount: number;
+}
+
+export interface DashboardStagePill {
+  key: string;
+  href: string;
+  done: boolean;
+  active: boolean;
+  [key: string]: unknown;
+}
+
+export interface DashboardContextData {
+  activeEchProg?: {
+    id: string;
+    tier?: number;
+    shortTitle?: string;
+    pct?: number;
+    totalSkills?: number;
+    masteredCount?: number;
+    [key: string]: unknown;
+  } | null;
+  readinessRank?: string;
+  streakDays: number;
+  dailyGoal: number;
+  tXp: number;
+  goalPct: number;
+  isSrs?: boolean;
+  srsDue: number;
+  sub?: string;
+  dashBtnText?: string;
+  pct: number;
+  eyebrow?: string;
+  dashTitle?: string;
+  href?: string;
+  tip?: string;
+  secondaryHref?: string;
+  secondaryHtml?: string;
+  cleanUnitTitle?: string;
+  unitDoneCount?: number;
+  unitTotal?: number;
+  lessonDirectRoute?: string;
+  stages: DashboardStagePill[];
+  curUnitSkills: SkillObj[];
+  focusTargetSk?: SkillObj | null;
+  [key: string]: unknown;
+}
+
+export interface MatrixSkillTotals {
+  total: number;
+  m: number;
+  p: number;
+  f: number;
+  pr: number;
+  n: number;
+  pct: number;
+  [key: string]: unknown;
+}
+
+export interface MatrixSkillGroup {
+  id?: string;
+  title?: string;
+  skills: SkillObj[];
+  [key: string]: unknown;
+}
+
+export interface SerpentineChapterBreakpoint {
+  num?: number;
+  chapterNum?: number;
+  shortTitle?: string;
+  title?: string;
+  units: UnitObj[];
+  [key: string]: unknown;
+}
+
+export interface SerpentineNodeCoord {
+  x: number;
+  y: number;
+  kind?: string;
+  unit?: UnitObj;
+  idx?: number;
+  [key: string]: unknown;
+}
+
+export interface PathViewOptions {
+  echelon?: string | number;
+  [key: string]: unknown;
+}
+
+export interface TechInterviewStatsObj {
+  knownMap: Record<string, boolean>;
+  readNotesMap: Record<string, boolean>;
+  completedStagesMap: Record<string, boolean>;
+  totalCards: number;
+  doneCards: number;
+  weakCount: number;
+  totalNotes: number;
+  doneNotes: number;
+  totalTasks: number;
+  doneTasks: number;
+  nextTaskStageId: string;
+  nextTaskId: number | null;
+  totalStages: number;
+  doneStages: number;
+  totalUnits: number;
+  doneUnits: number;
+  overallPct: number;
+  [key: string]: unknown;
+}
+
+export interface TechPathSubitem {
+  title: string;
+  status?: string;
+  state?: string;
+  isExam?: boolean;
+  attrs?: string;
+  [key: string]: unknown;
+}
+
+export interface TechPathChapter {
+  id?: string;
+  title?: string;
+  rows?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
+
+export interface QuickSearchMatchItem {
+  href: string;
+  title: string;
+  summary: string;
+  badge: string;
+}
+
+export interface RouteStepIconOpts {
+  isDone?: boolean;
+  isActive?: boolean;
+  doneLabel?: string;
+  activeLabel?: string;
+  unlockedLabel?: string;
+}
+
+export interface RouteChapterRow {
+  title: string;
+  subtitleHTML?: string;
+  chipText?: string;
+  chipTitle?: string;
+  isDone?: boolean;
+  isActive?: boolean;
+  hasPartial?: boolean;
+  attrs?: string;
+  subitems?: TechPathSubitem[] | null;
+  doneLabel?: string;
+  activeLabel?: string;
+  unlockedLabel?: string;
+}
+
+export interface RouteChapterObj {
+  extraCls?: string;
+  isActive?: boolean;
+  isDone?: boolean;
+  rows?: RouteChapterRow[];
+  pct?: number;
+  subtitle?: string;
+  goal?: string;
+  eyebrowLabel?: string;
+  stepNum?: number | string;
+  title: string;
+  extraHTML?: string;
+}
+
+export interface MockProPathCfg {
+  topExtraHTML?: string;
+  chapters?: RouteChapterObj[];
+  footer?: {
+    ctaAttrs?: string;
+    ctaLabel: string;
+    title: string;
+    subtitle?: string;
+  } | null;
+}
+
+export interface TechIdeTaskSplitOpts {
+  ti?: TechInterviewState | null;
+  task: IdeTaskObj;
+  stage?: TechInterviewStageObj | null;
+  cheatStageId?: string;
+  cheatIdx?: number;
+  nextBtnAttr?: string;
+  nextBtnLabel?: string;
+  stageBadgeText?: string;
+}
+
+export interface InterviewCardsTopBarOpts {
+  catChipsHTML: string;
+  hidePath?: boolean;
+  hidePathAttr: string;
+  shuffleAttr: string;
+  knownCount: number;
+  totalCount: number;
+  pct: number;
+}
+
+export interface TechTurboSrsGridOpts {
+  itemKey?: string;
+  itemType?: string;
+  cardId?: string | number;
+  taskId?: string | number;
+  extraClass?: string;
+  id?: string;
+  style?: string;
+}
+
+export interface BentoTrainersCapsOpts {
+  cardsAttr?: string;
+  cardsMeta?: string | number;
+  tasksAttr?: string;
+  tasksMeta?: string | number;
+  ariaLabel?: string;
+}
+
+export interface HrScreeningStageObj {
+  id: string;
+  stepNum: number;
+  shortTitle?: string;
+  title?: string;
+  noteIds: string[];
+  taskIds: string[];
+  cardLabel?: string;
+  practiceLabel?: string;
+  practiceTab?: string;
+  [key: string]: unknown;
+}
+
+export interface HrPracticeTaskObj {
+  id: string;
+  title: string;
+  topic?: string;
+  initialCode?: string;
+  solution?: string;
+  complexity?: string;
+  hint?: string;
+  hints?: string[];
+  vocalPlan?: string;
+  [key: string]: unknown;
+}
+
+export interface TechInterviewStatsDetailed {
+  totalStages?: number;
+  doneStages?: number;
+  totalUnits?: number;
+  doneUnits?: number;
+  totalCards?: number;
+  doneCards?: number;
+  totalTasks?: number;
+  doneTasks?: number;
+  overallPct?: number;
   [key: string]: unknown;
 }

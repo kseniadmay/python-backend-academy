@@ -24,7 +24,7 @@ function pluralizeRuTopics(n) {
   return 'тем';
 }
 
-/** @param {any} d */
+/** @param {import('../types.d.ts').DashboardContextData} d */
 function buildDashboardHorizonHTML(d) {
   const echTier = d.activeEchProg ? d.activeEchProg.tier : 1;
   const echTitle = d.activeEchProg ? d.activeEchProg.shortTitle || '' : 'Старт';
@@ -71,7 +71,7 @@ function buildDashboardHorizonHTML(d) {
     </div>`;
 }
 
-/** @param {any} d */
+/** @param {import('../types.d.ts').DashboardContextData} d */
 function buildDashboardRhythmStripHTML(d) {
   const xpByDate = state?.dailyXpByDate && typeof state.dailyXpByDate === 'object' ? state.dailyXpByDate : {};
   const last7Days = [];
@@ -205,6 +205,7 @@ function buildDashboardTracksSectionHTML() {
 }
 
 export function viewDashboard() {
+  /** @type {import('../types.d.ts').DashboardContextData} */
   const d = getDominantHeroCardData();
   const cap = computeDashboardCapitalStats();
   const solvedIdePct =
@@ -223,22 +224,20 @@ export function viewDashboard() {
       : `${d.tXp} из ${d.dailyGoal} XP сегодня`;
 
   const stagesHTML = !d.isSrs
-    ? html`<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages.map(
-        (/** @type {any} */ st, /** @type {number} */ idx) => {
-          const upperLabel =
-            st.key === 'theory'
-              ? 'ТЕОРИЯ'
-              : st.key === 'cards'
-                ? 'КАРТОЧКИ'
-                : st.key === 'practice'
-                  ? 'ПРАКТИКА'
-                  : 'ЗАЧЁТ';
-          return html`<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
-        }
-      )}</div>`
+    ? html`<div class="dash-stages${d.stages.length === 3 ? ' dash-stages--3' : ''}">${d.stages.map((st, idx) => {
+        const upperLabel =
+          st.key === 'theory'
+            ? 'ТЕОРИЯ'
+            : st.key === 'cards'
+              ? 'КАРТОЧКИ'
+              : st.key === 'practice'
+                ? 'ПРАКТИКА'
+                : 'ЗАЧЁТ';
+        return html`<a href="${st.href}" class="dash-stage-pill${st.done ? ' is-done' : st.active ? ' is-active' : ''}"><span>${st.done ? '✓' : st.active ? '●' : '○'}</span><span>${String(idx + 1).padStart(2, '0')} ${upperLabel}</span></a>`;
+      })}</div>`
     : '';
 
-  const moduleRowsHTML = d.curUnitSkills.map((/** @type {any} */ sk, /** @type {number} */ idx) => {
+  const moduleRowsHTML = d.curUnitSkills.map((sk, idx) => {
     const skTitle = String(sk.title || '')
       .replace(/^[\d.]+\s*[:·•-]\s*/i, '')
       .replace(/^[·•-]\s*/, '')

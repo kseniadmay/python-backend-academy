@@ -18,7 +18,7 @@ import { buildTechInterviewBentoHubHTML } from './tech_interview_view.js';
 
 /**
  * @param {number} index1Based
- * @param {any} [rawOpts]
+ * @param {import('../types.d.ts').RouteStepIconOpts} [rawOpts]
  */
 function buildRouteStepIconHTML(index1Based, rawOpts) {
   const opts = rawOpts || {};
@@ -32,7 +32,7 @@ function buildRouteStepIconHTML(index1Based, rawOpts) {
   return `<div class="pro-icon-unlocked" aria-label="${escapeHtmlStr(opts.unlockedLabel || 'Шаг')} ${numStr}">${numStr}</div>`;
 }
 
-/** @param {any[]} subitems */
+/** @param {import('../types.d.ts').TechPathSubitem[]} subitems */
 function buildRouteSubtreeHTML(subitems) {
   if (!Array.isArray(subitems) || subitems.length < 1) return '';
   return `<div class="route-sub-tree">${subitems
@@ -307,7 +307,7 @@ function buildRouteUnitMetaText(notesCount, cardsCount, tasksCount) {
   return parts.join(' · ');
 }
 
-/** @param {any[]} chapters */
+/** @param {import('../types.d.ts').RouteChapterObj[]} chapters */
 export function buildRouteChaptersHTML(chapters) {
   const list = Array.isArray(chapters) ? chapters : [];
   return list
@@ -325,7 +325,7 @@ export function buildRouteChaptersHTML(chapters) {
 
       const rows = Array.isArray(ch.rows) ? ch.rows : [];
       const rowsHTML = rows
-        .map((/** @type {any} */ row, /** @type {number} */ rIdx) => {
+        .map((/** @type {import('../types.d.ts').RouteChapterRow} */ row, /** @type {number} */ rIdx) => {
           const rowCls = row.isDone
             ? 'pro-lesson-row--completed'
             : row.isActive
@@ -343,7 +343,7 @@ export function buildRouteChaptersHTML(chapters) {
           const showSubLine = Boolean(row.subtitleHTML);
           const chipTitleAttr = row.chipTitle ? ` title="${escapeHtmlStr(row.chipTitle)}"` : '';
           const hasSub = Array.isArray(row.subitems) && row.subitems.length > 0;
-          const subtreeHTML = hasSub ? buildRouteSubtreeHTML(row.subitems) : '';
+          const subtreeHTML = hasSub && row.subitems ? buildRouteSubtreeHTML(row.subitems) : '';
 
           return `
         <div class="route-unit-group">
@@ -394,9 +394,9 @@ export function buildRouteChaptersHTML(chapters) {
     .join('');
 }
 
-/** @param {any} cfg */
+/** @param {import('../types.d.ts').MockProPathCfg} cfg */
 export function buildMockProPathHTML(cfg) {
-  const chaptersHTML = buildRouteChaptersHTML(cfg?.chapters);
+  const chaptersHTML = buildRouteChaptersHTML(cfg?.chapters || []);
   const footer = cfg?.footer ? cfg.footer : null;
 
   const footerHTML = footer
@@ -423,7 +423,7 @@ export function buildMockProPathHTML(cfg) {
   `;
 }
 
-/** @param {any} st */
+/** @param {import('../types.d.ts').TechInterviewStageObj} st */
 export function splitTechStageHeading(st) {
   const rawTitle = String(st?.title || '').trim();
   const explicitSub = st?.subtitle ? String(st.subtitle).trim() : '';
@@ -449,24 +449,25 @@ export function splitTechStageHeading(st) {
 }
 
 /**
- * @param {any} st
+ * @param {import('../types.d.ts').TechInterviewStageObj} st
  * @param {number} idx
  * @param {number} activeStageIdx
- * @param {any} ti
- * @param {Record<string, any>} knownMap
- * @param {Record<string, any>} readNotesMap
- * @param {Record<string, any>} completedMap
+ * @param {import('../types.d.ts').TechInterviewState} ti
+ * @param {Record<string, boolean>} knownMap
+ * @param {Record<string, boolean>} readNotesMap
+ * @param {Record<string, boolean>} completedMap
  */
 function buildTechPathStageChapter(st, idx, activeStageIdx, ti, knownMap, readNotesMap, completedMap) {
-  const stCards = getTechStageCards(st.id);
+  const stId = st.id || '';
+  const stCards = getTechStageCards(stId);
   const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
-  const isNoteDone = !!readNotesMap[st.id];
+  const isNoteDone = !!readNotesMap[stId];
   const steps = getTechLessonSteps(st);
-  const stageTasks = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
+  const stageTasks = Array.isArray(TECH_STAGE_TASK_IDS[stId]) ? TECH_STAGE_TASK_IDS[stId] : [];
   const ideTotal = stageTasks.length;
-  const ideDone = stageTasks.filter((/** @type {any} */ tid) => isTechIdeTaskSolved(tid)).length;
+  const ideDone = stageTasks.filter((/** @type {string | number} */ tid) => isTechIdeTaskSolved(tid)).length;
   const isDone =
-    !!completedMap[st.id] ||
+    !!completedMap[stId] ||
     (isNoteDone && stCards.length > 0 && stCardsDone === stCards.length && (ideTotal === 0 || ideDone === ideTotal));
   const isActive = idx === activeStageIdx && !isDone;
   const heading = splitTechStageHeading(st);
@@ -618,7 +619,8 @@ export function renderTechInterviewPathHTML() {
     const stCards = getTechStageCards(st.id);
     const stCardsDone = stCards.filter((c) => knownMap[c.id] === true).length;
     const stTasks = Array.isArray(TECH_STAGE_TASK_IDS[st.id]) ? TECH_STAGE_TASK_IDS[st.id] : [];
-    const stTasksDone = stTasks.length === 0 || stTasks.every((/** @type {any} */ tid) => isTechIdeTaskSolved(tid));
+    const stTasksDone =
+      stTasks.length === 0 || stTasks.every((/** @type {string | number} */ tid) => isTechIdeTaskSolved(tid));
     const isStageDone =
       !!completedMap[st.id] ||
       (!!readNotesMap[st.id] && stCards.length > 0 && stCardsDone === stCards.length && stTasksDone);

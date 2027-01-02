@@ -61,10 +61,10 @@ function renderProPathEmptyEchelon(curEchId) {
 /**
  * @param {string} curEchId
  * @param {number} curTierNum
- * @param {any} curEchelonMeta
- * @param {any} nextEchMetaPro
- * @param {any[]} orderedProEchelons
- * @param {any[]} allUnits
+ * @param {import('../types.d.ts').EchelonDynamicMeta} curEchelonMeta
+ * @param {import('../types.d.ts').EchelonDynamicMeta} nextEchMetaPro
+ * @param {import('../types.d.ts').EchelonDynamicMeta[]} orderedProEchelons
+ * @param {import('../types.d.ts').UnitObj[]} allUnits
  * @param {boolean} isEchelonFullyMastered
  */
 function buildProPathHeroCardHTML(
@@ -151,8 +151,8 @@ function buildProPathHeroCardHTML(
 }
 
 /**
- * @param {any} u
- * @param {any[]} allUnits
+ * @param {import('../types.d.ts').UnitObj} u
+ * @param {import('../types.d.ts').UnitObj[]} allUnits
  * @param {number} activeUnitIndex
  */
 function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
@@ -160,7 +160,7 @@ function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
   const isActive = allUnits.findIndex((x) => x.id === u.id) === activeUnitIndex;
   /** @type {string[]} */
   const unitTokens = [];
-  (u.skills || []).forEach((/** @type {any} */ s) => {
+  (u.skills || []).forEach((/** @type {import('../types.d.ts').SkillObj} */ s) => {
     const m = String(s.title || '').match(/\(([^)]+)\)/);
     if (m?.[1]) {
       m[1].split(',').forEach((tok) => {
@@ -177,10 +177,10 @@ function buildProPathUnitRow(u, allUnits, activeUnitIndex) {
 
   const uSum = getUnitCompletionSummary(u);
   const uSkills = Array.isArray(u.skills) ? u.skills : [];
-  /** @type {any[]} */
+  /** @type {Array<{ title: string, status: string, state: string, isExam: boolean, attrs: string }>} */
   const unitSubitems = [];
   let nextSkillPicked = false;
-  uSkills.forEach((/** @type {any} */ s) => {
+  uSkills.forEach((/** @type {import('../types.d.ts').SkillObj} */ s) => {
     const sRaw = String(s.title || s.name || s.id || '')
       .replace(/^[\d.]+\s*[:·•-]?\s*/, '')
       .trim();
@@ -286,7 +286,7 @@ function buildProHybridSrsHTML() {
     </section>`;
 }
 
-/** @param {any} [rawOptions] */
+/** @param {import('../types.d.ts').PathViewOptions} [rawOptions] */
 export function viewProPath(rawOptions) {
   const options = rawOptions || {};
   ensureExtendedState();
@@ -351,13 +351,15 @@ export function viewProPath(rawOptions) {
         title: (ch.title || '').replace(/^Глава\s+\d+:\s*/, ''),
         subtitle: (ch.units || [])
           .slice(0, 3)
-          .map((/** @type {any} */ u) => cleanUnitTitle(u.id, u.title))
+          .map((/** @type {import('../types.d.ts').UnitObj} */ u) => cleanUnitTitle(u.id, u.title))
           .filter(Boolean)
           .join(' · '),
         pct: is100Done ? 100 : Math.round((chCompleted / chTotal) * 100),
         isDone: is100Done,
         isActive: ch === activeChap,
-        rows: ch.units.map((/** @type {any} */ u) => buildProPathUnitRow(u, allUnits, activeUnitIndex)),
+        rows: ch.units.map((/** @type {import('../types.d.ts').UnitObj} */ u) =>
+          buildProPathUnitRow(u, allUnits, activeUnitIndex)
+        ),
       };
     })
   );
@@ -371,9 +373,9 @@ export function viewProPath(rawOptions) {
         ${trustedCodeHtml(buildProHybridSrsHTML())}
         ${trustedCodeHtml(chaptersHTML)}
         <button type="button" id="pro-floating-beacon" class="pro-floating-beacon u-hidden" data-pro-jump-active="${curActiveUnit.id}" title="Вернуться к текущему фокусному уроку">
-          <span>⚡</span> <span>К уроку ${activeChap.units.findIndex((/** @type {any} */ x) => x.id === curActiveUnit.id) + 1}</span>
+          <span>⚡</span> <span>К уроку ${activeChap.units.findIndex((/** @type {import('../types.d.ts').UnitObj} */ x) => x.id === curActiveUnit.id) + 1}</span>
         </button>
-        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchelon))}
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(String(curEchelon)))}
         <div id="echelon-triumph-modal-backdrop" class="echelon-triumph-backdrop u-hidden" data-ui-backdrop-close="closeEchelonTriumphModal">
           <div class="echelon-triumph-sheet-card">
             <div class="echelon-triumph-icon">${curEchelonMeta.icon}</div>

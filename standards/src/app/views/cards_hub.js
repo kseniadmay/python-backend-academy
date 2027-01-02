@@ -41,8 +41,8 @@ function renderSrsTodayFillHTML(widthPct, bg) {
 }
 
 /**
- * @param {any} daily
- * @param {any} thermo
+ * @param {import('../types.d.ts').SrsDailyStatsObj} daily
+ * @param {import('../types.d.ts').ThermoCooldownObj} thermo
  * @param {string} nextLessonHref
  */
 function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
@@ -81,7 +81,7 @@ function renderSrsTodayZenComplete(daily, thermo, nextLessonHref) {
         ${daily.totalDoneToday > 0 ? html`<div class="srs-today-tally"><div class="srs-today-tally__num">${daily.totalDoneToday} / ${daily.totalDoneToday}</div><div class="srs-today-tally__sub">закрыто за день</div></div>` : ''}
       </div>
       <div class="srs-today-track" title="Все повторения на сегодня выполнены">
-        ${renderSrsTodayFillHTML(100, thermo.bg)}
+        ${renderSrsTodayFillHTML(100, String(thermo.bg || ''))}
       </div>
       <div class="prac-review-card">
         <div class="prac-review-spark" aria-hidden="true">✨</div>
@@ -354,7 +354,7 @@ export function buildSrsSprintFinishHTML(
  * @param {string} curCardKey
  * @param {number} idx
  * @param {number} total
- * @param {any} cardObj
+ * @param {import('../types.d.ts').CardObj} cardObj
  * @param {boolean} isFlipped
  * @param {boolean} showRescue
  */
@@ -416,7 +416,7 @@ export function buildCardsHubFilters() {
       {
         const sk = PY_SKILLS_BY_ID[sid];
         if (sk)
-          (sk.fIds || []).forEach((/** @type {any} */ fid) => {
+          (sk.fIds || []).forEach((/** @type {string} */ fid) => {
             gapSet.add(fid);
           });
       }
@@ -430,8 +430,8 @@ export function buildCardsHubFilters() {
     const u = ALL_UNITS_COMBINED.find((x) => x.id === cardsHubState.unitFilter);
     if (u) {
       const setF = new Set();
-      u.skills.forEach((/** @type {any} */ s) => {
-        s.fIds.forEach((/** @type {any} */ f) => {
+      u.skills.forEach((/** @type {import('../types.d.ts').SkillObj} */ s) => {
+        (s.fIds || []).forEach((/** @type {string} */ f) => {
           setF.add(f);
         });
       });
@@ -454,7 +454,7 @@ export function buildCardsHubFilters() {
 
 /**
  * @param {string} deckId
- * @param {any[]} cards
+ * @param {import('../types.d.ts').CardObj[]} cards
  */
 export function makeDeckPreviewGetter(deckId, cards) {
   return (/** @type {number} */ i) => {
@@ -472,8 +472,8 @@ export function makeDeckPreviewGetter(deckId, cards) {
 }
 
 /**
- * @param {any} srsGlobalStats
- * @param {any} noteSrsStats
+ * @param {import('../types.d.ts').SrsStatsObj} srsGlobalStats
+ * @param {import('../types.d.ts').NoteSrsStatsObj} noteSrsStats
  */
 export function renderCardsHubDueComplete(srsGlobalStats, noteSrsStats) {
   const todayKey = dateIsoKey();

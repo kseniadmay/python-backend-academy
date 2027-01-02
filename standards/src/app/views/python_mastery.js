@@ -30,11 +30,11 @@ function renderMpProgressBarHTML(pct, extraCls = '') {
 }
 
 /**
- * @param {any} tr
+ * @param {import('../types.d.ts').TrackConfig} tr
  * @param {string} sortMode
  * @param {string} activeTierId
- * @param {any[]} orderedEchelons
- * @param {any} emptyTierFallbackNotice
+ * @param {import('../types.d.ts').EchelonDynamicMeta[]} orderedEchelons
+ * @param {import('../core/html.js').TrustedHtml | string} emptyTierFallbackNotice
  */
 function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, emptyTierFallbackNotice) {
   const priorityBarHTML = html`
@@ -75,16 +75,19 @@ function buildTrackFilterBarsHTML(tr, sortMode, activeTierId, orderedEchelons, e
 }
 
 /**
- * @param {any} tr
- * @param {any} u
+ * @param {import('../types.d.ts').TrackConfig} tr
+ * @param {import('../types.d.ts').UnitObj} u
  */
 function buildMasteryUnitCardHTML(tr, u) {
-  const uMp = u.skills.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + getSkillMP(s.id), 0);
+  const uMp = u.skills.reduce(
+    (/** @type {number} */ a, /** @type {import('../types.d.ts').SkillObj} */ s) => a + getSkillMP(s.id),
+    0
+  );
   const uMax = u.skills.length * 100;
   const uPct = Math.round((uMp / (uMax || 1)) * 100);
   const utPassed = state.passedUnitTests.includes(u.id);
   const effTier = getEffectiveUnitTier(u.id);
-  const skillsRows = u.skills.map((/** @type {any} */ s) => {
+  const skillsRows = u.skills.map((/** @type {import('../types.d.ts').SkillObj} */ s) => {
     const mp = getSkillMP(s.id);
     const mpTier = getMpBadgeTier(mp);
     const isGap = (state.diagnosticGaps || []).includes(s.id) && mp < 100;
@@ -194,7 +197,7 @@ export function viewPythonMastery(trackKey) {
       : '';
   const nextTrackSk = getFirstUnmasteredSkillInEchelon(null, tr.key) || trackSkills[0];
   const nextTrackKId =
-    nextTrackSk?.kIds?.find((/** @type {any} */ k) => !state.readNotes.includes(k)) || nextTrackSk?.kIds?.[0] || '';
+    nextTrackSk?.kIds?.find((/** @type {string} */ k) => !state.readNotes.includes(k)) || nextTrackSk?.kIds?.[0] || '';
   const nextTrackNote = (nextTrackKId && ALL_NOTES_COMBINED?.[nextTrackKId]) || null;
   const nextTrackTitle = nextTrackNote ? (nextTrackNote.title || '').replace(/^К-\d+\s*[:·•-]\s*/i, '').trim() : '';
   return html`

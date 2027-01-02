@@ -16,7 +16,7 @@ import { buildPathEchelonModalHTML } from '../ui/primitives.js';
 import { renderEchelonCardsModalHTML } from './path_echelon_modal.js';
 
 /**
- * @param {any[]} chapterBreakpoints
+ * @param {import('../types.d.ts').SerpentineChapterBreakpoint[]} chapterBreakpoints
  * @param {number} activeChapterNum
  */
 function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
@@ -64,7 +64,7 @@ function renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum) {
 
 /**
  * @param {string} curEchId
- * @param {any} curEchMeta
+ * @param {import('../types.d.ts').EchelonDynamicMeta | null} curEchMeta
  * @param {string} echelonLabel
  */
 function renderPathSerpentineEmptyEchelon(curEchId, curEchMeta, echelonLabel) {
@@ -122,8 +122,8 @@ function buildMetroSegment(p1, p2) {
 }
 
 /**
- * @param {any[]} allUnits
- * @param {any[]} chapterBreakpoints
+ * @param {import('../types.d.ts').UnitObj[]} allUnits
+ * @param {import('../types.d.ts').SerpentineChapterBreakpoint[]} chapterBreakpoints
  * @param {number} activeUnitIndex
  */
 function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitIndex) {
@@ -131,19 +131,20 @@ function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitInd
   const X_OFFSET = 94;
   const LANE_PATTERN = [0, 1, 0, -1];
   let curY = 70;
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').SerpentineUnitCoord[]} */
   const unitCoords = [];
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').SerpentineExamCoord[]} */
   const examCoords = [];
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').SerpentineGateCoord[]} */
   const gateCoords = [];
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').SerpentineWaypoint[]} */
   const allWaypoints = [];
 
   chapterBreakpoints.forEach((cb, ci) => {
-    cb.units.forEach((/** @type {any} */ u, /** @type {number} */ uIdx) => {
+    cb.units.forEach((/** @type {import('../types.d.ts').UnitObj} */ u, /** @type {number} */ uIdx) => {
       if (allWaypoints.length > 0) curY += uIdx === 0 ? 124 : 164;
       const lane = cb.units.length === 1 ? 0 : LANE_PATTERN[uIdx % LANE_PATTERN.length];
+      /** @type {import('../types.d.ts').SerpentineUnitCoord} */
       const pt = { x: X_CENTER + lane * X_OFFSET, y: curY, type: 'unit', unit: u, globalIdx: allUnits.indexOf(u) };
       unitCoords.push(pt);
       allWaypoints.push(pt);
@@ -151,12 +152,14 @@ function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitInd
     const endUnit = cb.units[cb.units.length - 1];
     if (endUnit) {
       curY += 148;
+      /** @type {import('../types.d.ts').SerpentineExamCoord} */
       const examPt = { x: X_CENTER, y: curY, type: 'exam', chapter: cb, endUnit };
       examCoords.push(examPt);
       allWaypoints.push(examPt);
     }
     if (ci < chapterBreakpoints.length - 1) {
       curY += 132;
+      /** @type {import('../types.d.ts').SerpentineGateCoord} */
       const gatePt = { x: X_CENTER, y: curY, type: 'gate', chapter: chapterBreakpoints[ci + 1] };
       gateCoords.push(gatePt);
       allWaypoints.push(gatePt);
@@ -186,7 +189,7 @@ function buildPathWaypointsAndTracks(allUnits, chapterBreakpoints, activeUnitInd
 }
 
 /**
- * @param {any[]} gateCoords
+ * @param {import('../types.d.ts').SerpentineGateCoord[]} gateCoords
  * @param {number} activeChapterNum
  */
 function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
@@ -237,7 +240,7 @@ function buildPathGateMarkersSVG(gateCoords, activeChapterNum) {
 }
 
 /**
- * @param {any[]} unitCoords
+ * @param {import('../types.d.ts').SerpentineUnitCoord[]} unitCoords
  * @param {number} activeUnitIndex
  */
 function buildPathUnitNodesSVG(unitCoords, activeUnitIndex) {
@@ -339,7 +342,7 @@ function buildPathUnitNodesSVG(unitCoords, activeUnitIndex) {
     .join('');
 }
 
-/** @param {any[]} examCoords */
+/** @param {import('../types.d.ts').SerpentineExamCoord[]} examCoords */
 function buildPathExamNodesSVG(examCoords) {
   const isLight = isLightThemeActive();
   return examCoords
@@ -365,7 +368,7 @@ function buildPathExamNodesSVG(examCoords) {
 
 /**
  * @param {string} curEchId
- * @param {any} curEchMeta
+ * @param {import('../types.d.ts').EchelonDynamicMeta | null} curEchMeta
  */
 function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
   const ordIds = getOrderedEchelonIds();
@@ -395,7 +398,7 @@ function buildPathFinaleBridgeHTML(curEchId, curEchMeta) {
     </div>`;
 }
 
-/** @param {any} [rawOptions] */
+/** @param {import('../types.d.ts').PathViewOptions} [rawOptions] */
 export function viewPathSerpentine(rawOptions) {
   const options = rawOptions || {};
   ensureExtendedState();
@@ -483,7 +486,7 @@ export function viewPathSerpentine(rawOptions) {
           <button type="button" class="sheet-action-btn sheet-action-btn--primary" id="silkBtn">Начать урок</button>
         </div>
 
-        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(curEchelon))}
+        ${buildPathEchelonModalHTML(renderEchelonCardsModalHTML(String(curEchelon)))}
       </div>
       ${trustedCodeHtml(renderFloatingChapterRailHTML(chapterBreakpoints, activeChapterNum))}
     </div>`;

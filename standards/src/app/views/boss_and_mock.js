@@ -64,7 +64,7 @@ export function viewModuleBoss(trackKey) {
   const shownHints = socraticHints
     .slice(0, bossViewState.hintLevel)
     .map(
-      (/** @type {any} */ h, /** @type {number} */ idx) =>
+      (h, idx) =>
         html`<div class="hint-box"><strong>${socraticLabels[idx] || 'Уровень опоры ' + idx}:</strong> ${trustedCodeHtml(h)}</div>`
     );
 

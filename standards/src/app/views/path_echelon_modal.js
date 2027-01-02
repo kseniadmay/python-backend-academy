@@ -30,7 +30,7 @@ export function renderPathModeSwitcherHTML() {
   `;
 }
 
-/** @param {any[]} allUnits */
+/** @param {import('../types.d.ts').UnitObj[]} allUnits */
 export function getPathChaptersMeta(allUnits) {
   /** @param {string} tk */
   const byTrack = (tk) => (allUnits || []).filter((u) => u && u.trackKey === tk);
@@ -161,7 +161,7 @@ export function renderEchelonCardsModalHTML(curEchelon) {
 }
 
 /**
- * @param {any} _totalCompletedUnits
+ * @param {number} _totalCompletedUnits
  * @param {string} streakText
  * @param {string} curTier
  * @param {number} activeChapterNum

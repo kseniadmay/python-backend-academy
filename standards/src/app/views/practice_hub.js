@@ -18,8 +18,8 @@ import { _loadPracticeReviewTaskAt } from '../ui/zen_ide.js';
 import { buildSocraticHintsForTask, buildUnifiedZenIdeHTML } from '../ui/zen_ide_shell.js';
 
 /**
- * @param {any} curTask
- * @param {any} stats
+ * @param {import('../types.d.ts').IdeTaskObj} curTask
+ * @param {import('../types.d.ts').PracticalSrsSummary} stats
  * @param {boolean} isHoldingSolvedTask
  */
 function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
@@ -67,7 +67,7 @@ function renderPracticeReviewActiveTask(curTask, stats, isHoldingSolvedTask) {
 
 /**
  * @param {string} curDomain
- * @param {any} stats
+ * @param {import('../types.d.ts').PracticalSrsSummary} stats
  */
 function renderPracticeReviewEmpty(curDomain, stats) {
   const limitPill =
@@ -189,9 +189,9 @@ export function viewPracticeReview() {
 }
 
 /**
- * @param {any} curTask
- * @param {any[]} filtered
- * @param {Record<string, any>} solvedMap
+ * @param {import('../types.d.ts').IdeTaskObj} curTask
+ * @param {import('../types.d.ts').IdeTaskObj[]} filtered
+ * @param {Record<string, string>} solvedMap
  * @param {number} totalSolved
  */
 function renderPracticeHubIdeMode(curTask, filtered, solvedMap, totalSolved) {
@@ -319,7 +319,7 @@ export function viewPracticeHub() {
     {
       const sk = PY_SKILLS_BY_ID[sid];
       if (sk)
-        (sk.taskIds || []).forEach((/** @type {any} */ tid) => {
+        (sk.taskIds || []).forEach((tid) => {
           gapTaskIds.add(tid);
         });
     }

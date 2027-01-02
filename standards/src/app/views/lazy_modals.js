@@ -3,12 +3,12 @@
  */
 import { logRuntimeWarning } from '../core/safe_runtime.js';
 
-/** @type {any} */
+/** @type {typeof import('./lazy_modals_suite.js') | null} */
 let _modalsMod = null;
-/** @type {Promise<any> | null} */
+/** @type {Promise<typeof import('./lazy_modals_suite.js') | null> | null} */
 let _modalsPromise = null;
 
-/** @param {any} mod */
+/** @param {typeof import('./lazy_modals_suite.js') | null | undefined} mod */
 export function preloadLazyModalsSync(mod) {
   if (mod) _modalsMod = mod;
 }
@@ -31,43 +31,43 @@ function ensureModalsSuite() {
   return _modalsPromise;
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['openSettingsModal']>} args */
 function lazyOpenSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.openSettingsModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openSettingsModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['closeSettingsModal']>} args */
 function lazyCloseSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.closeSettingsModal(...args);
   return undefined;
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['openStreakModal']>} args */
 function lazyOpenStreakModal(...args) {
   if (_modalsMod) return _modalsMod.openStreakModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openStreakModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['renderQuizModal']>} args */
 function lazyRenderQuizModal(...args) {
   if (_modalsMod) return _modalsMod.renderQuizModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.renderQuizModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['openBugReportModal']>} args */
 function lazyOpenBugReportModal(...args) {
   if (_modalsMod) return _modalsMod.openBugReportModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openBugReportModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['updateCutoffInSettingsModal']>} args */
 function lazyUpdateCutoffInSettingsModal(...args) {
   if (_modalsMod) return _modalsMod.updateCutoffInSettingsModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.updateCutoffInSettingsModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['getCurrentBugContextString']>} args */
 function lazyGetCurrentBugContextString(...args) {
   if (_modalsMod?.getCurrentBugContextString) {
     return _modalsMod.getCurrentBugContextString(...args);
@@ -75,25 +75,25 @@ function lazyGetCurrentBugContextString(...args) {
   return '';
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['openQuickSearchModal']>} args */
 function lazyOpenQuickSearchModal(...args) {
   if (_modalsMod) return _modalsMod.openQuickSearchModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openQuickSearchModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['closeQuickSearchModal']>} args */
 function lazyCloseQuickSearchModal(...args) {
   if (_modalsMod) return _modalsMod.closeQuickSearchModal(...args);
   return undefined;
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['openHandoverModal']>} args */
 function lazyOpenHandoverModal(...args) {
   if (_modalsMod) return _modalsMod.openHandoverModal(...args);
   return ensureModalsSuite().then((mod) => (mod ? mod.openHandoverModal(...args) : undefined));
 }
 
-/** @param {any[]} args */
+/** @param {Parameters<typeof import('./lazy_modals_suite.js')['importAndMergeBackupJsonString']>} args */
 async function lazyImportAndMergeBackupJsonString(...args) {
   if (_modalsMod) return _modalsMod.importAndMergeBackupJsonString(...args);
   const mod = await ensureModalsSuite();

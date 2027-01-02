@@ -38,12 +38,13 @@ import { splitTechStageHeading } from './tech_interview_path_view.js';
 import { buildTechIdeTaskSplitHTML } from './tech_interview_tasks_view.js';
 import { buildTechTheoryReviewDockHTML, buildTechTurboSrsGridHTML } from './tech_interview_view.js';
 
-/** @param {any} ti @param {any} stage @param {any[]} steps @param {number} stepIdx @param {number} activeTopicIdx @param {number} lastTopicIdx @param {boolean} isLastTopicInStage */
+/** @param {import('../types.d.ts').TechInterviewState} ti @param {import('../types.d.ts').TechInterviewStageObj} stage @param {import('../types.d.ts').TechLessonStep[]} steps @param {number} stepIdx @param {number} activeTopicIdx @param {number} lastTopicIdx @param {boolean} isLastTopicInStage */
 function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, lastTopicIdx, isLastTopicInStage) {
+  const stageId = stage.id || '';
   const knownMap = ti.knownCards || {};
   const readMap = ti.readNotes || {};
   const readStepsMap = ti.readSteps || {};
-  /** @type {any[]} */
+  /** @type {import('../types.d.ts').BeadMetaItem[]} */
   const necklaceMeta = [];
   let activeBeadIdx = 0;
   let localTaskNum = 0;
@@ -56,7 +57,7 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
       if (isAct) activeBeadIdx = necklaceMeta.length;
       necklaceMeta.push({
         isActive: isAct,
-        isDone: !!ti.completedStages?.[stage.id] || !!readStepsMap[`${stage.id}:practice`],
+        isDone: !!ti.completedStages?.[stageId] || !!readStepsMap[`${stageId}:practice`],
         extraCls: 'milestone',
         title: `${necklaceMeta.length + 1}. Финал этапа`,
         attrs: `data-ti-lesson-goto="${idx}"`,
@@ -66,7 +67,7 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
     if (itemTopicIdx !== activeTopicIdx) return;
     if (s.type === 'theory') {
       const theorySections = resolveTechTheoryBeads(s);
-      const isWholeTheoryDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${s.theoryIdx}`];
+      const isWholeTheoryDone = !!readMap[stageId] || !!readStepsMap[`${stageId}:theory:${s.theoryIdx}`];
       const secReadMap = ti?.readTheorySections || {};
       const curSecIdx =
         idx === stepIdx
@@ -83,7 +84,7 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
             .trim() || 'Раздел ' + (secIdx + 1);
         necklaceMeta.push({
           isActive: isAct,
-          isDone: isWholeTheoryDone || Boolean(secReadMap[`${stage.id}:${s.theoryIdx}:${secIdx}`]),
+          isDone: isWholeTheoryDone || Boolean(secReadMap[`${stageId}:${s.theoryIdx}:${secIdx}`]),
           title: `${necklaceMeta.length + 1}. ${cleanSecTitle}`,
           attrs: `data-ti-lesson-goto="${idx}" data-ti-section-idx="${secIdx}"`,
         });
@@ -102,26 +103,27 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
           if (kTopicIdx !== activeTopicIdx) break;
           cluster.push({ stItem: steps[k], sIdx: k });
         }
-        const firstUnlearned = cluster.find((x) => knownMap[x.stItem.card.id] !== true);
+        const firstUnlearned = cluster.find((x) => knownMap[x.stItem.card?.id || ''] !== true);
         const isAct = cluster.some((x) => x.sIdx === stepIdx);
         if (isAct) activeBeadIdx = necklaceMeta.length;
         necklaceMeta.push({
           isActive: isAct,
-          isDone: cluster.length > 0 && cluster.every((x) => knownMap[x.stItem.card.id] === true),
+          isDone: cluster.length > 0 && cluster.every((x) => knownMap[x.stItem.card?.id || ''] === true),
           extraCls: 'dot-card',
           title: `${necklaceMeta.length + 1}. ${s.deckTitle ? `Карточки: ${s.deckTitle}` : 'Карточки'} (${cluster.length})`,
           attrs: `data-ti-lesson-goto="${firstUnlearned ? firstUnlearned.sIdx : idx}"`,
         });
       }
     } else if (s.type === 'ide_task') {
+      const task = s.task;
+      if (!task) return;
       localTaskNum += 1;
       const isAct = idx === stepIdx;
       if (isAct) activeBeadIdx = necklaceMeta.length;
       necklaceMeta.push({
         isActive: isAct,
-        isDone:
-          isTechIdeTaskSolved(s.task.id) || (isAct && ti._ideRunTaskId === s.task.id && ti._ideRunStatus === 'pass'),
-        title: `${necklaceMeta.length + 1}. Задача ${localTaskNum}: ${s.task.title}`,
+        isDone: isTechIdeTaskSolved(task.id) || (isAct && ti._ideRunTaskId === task.id && ti._ideRunStatus === 'pass'),
+        title: `${necklaceMeta.length + 1}. Задача ${localTaskNum}: ${task.title}`,
         attrs: `data-ti-lesson-goto="${idx}"`,
       });
     }
@@ -129,7 +131,7 @@ function buildTechLessonNecklaceData(ti, stage, steps, stepIdx, activeTopicIdx, 
   return { necklaceMeta, activeBeadIdx };
 }
 
-/** @param {any} ti @param {any} stage @param {any[]} steps @param {any} step @param {number} stepIdx @param {boolean} _isLight */
+/** @param {import('../types.d.ts').TechInterviewState} ti @param {import('../types.d.ts').TechInterviewStageObj} stage @param {import('../types.d.ts').TechLessonStep[]} steps @param {import('../types.d.ts').TechLessonStep} step @param {number} stepIdx @param {boolean} _isLight */
 function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
   const readMap = ti.readNotes || {};
   const readStepsMap = ti.readSteps || {};
@@ -159,19 +161,20 @@ function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
           ? 'Завершить этап'
           : 'Дальше';
 
+  const stageId = stage.id || '';
   const tiChunkBeadsRowHTML = buildNoteParagraphBeadsRowHTML({
     id: 'ti-note-quanta-beads',
     items: theorySections,
     currentIdx: curSecIdx,
     jumpAttr: 'data-ti-theory-next-section',
     isDoneAt: (/** @type {number} */ i) =>
-      Boolean(readMap[stage.id] || readStepsMap[`${stage.id}:theory:${step.theoryIdx}`] || i < curSecIdx),
+      Boolean(readMap[stageId] || readStepsMap[`${stageId}:theory:${step.theoryIdx}`] || i < curSecIdx),
   });
 
-  const theorySrsKey = `theory:${stage.id}:${step.theoryIdx}`;
+  const theorySrsKey = `theory:${stageId}:${step.theoryIdx}`;
   const theoryEntry = ti?.srs?.[theorySrsKey] ? ti.srs[theorySrsKey] : null;
   const isTheoryErrorReview = hasTechTheoryErrorTrigger(theoryEntry);
-  const isThisTheoryDone = !!readMap[stage.id] || !!readStepsMap[`${stage.id}:theory:${step.theoryIdx}`];
+  const isThisTheoryDone = !!readMap[stageId] || !!readStepsMap[`${stageId}:theory:${step.theoryIdx}`];
   const pathBaseSync = !isThisTheoryDone && curSecIdx === 0 ? isTechTheoryBaseReadOnPath(step) : { allRead: false };
   const pathBaseBannerHTML = pathBaseSync.allRead
     ? `<div class="c-adapted-pill c-adapted-pill--mr">✓ База пройдена на Пути · адаптировано под собеседование</div>`
@@ -206,9 +209,10 @@ function renderTechLessonTheoryBody(ti, stage, steps, step, stepIdx, _isLight) {
   return { bodyHTML, fixedDockHTML };
 }
 
-/** @param {any} ti @param {any} step @param {boolean} _isLight */
+/** @param {import('../types.d.ts').TechInterviewState} ti @param {import('../types.d.ts').TechLessonStep} step @param {boolean} _isLight */
 function renderTechLessonCardBody(ti, step, _isLight) {
   const card = step.card;
+  if (!card) return '';
   const knownMap = ti.knownCards || {};
   const isFlipped = !!ti.cardFlipped;
   const formattedQ = formatTechCardRichHTML(card.q);
@@ -219,9 +223,11 @@ function renderTechLessonCardBody(ti, step, _isLight) {
     '<svg class="fc-pill-icon u-block-shrink0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
   const flipIconSvg =
     '<svg class="fc-pill-icon u-block-shrink0" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>';
-  const cardClusterIdx = typeof step.clusterCardIdx === 'number' ? step.clusterCardIdx : step.cardIdx;
+  const cardClusterIdx = typeof step.clusterCardIdx === 'number' ? step.clusterCardIdx : step.cardIdx || 0;
   const cardClusterTotal =
-    typeof step.clusterCardTotal === 'number' && step.clusterCardTotal > 0 ? step.clusterCardTotal : step.cardTotal;
+    typeof step.clusterCardTotal === 'number' && step.clusterCardTotal > 0
+      ? step.clusterCardTotal
+      : step.cardTotal || 0;
   const tiCardBeadsRowHTML =
     cardClusterTotal > 1
       ? buildDockQuantaRowHTML({
@@ -279,10 +285,11 @@ function renderTechLessonCardBody(ti, step, _isLight) {
     </div>`;
 }
 
-/** @param {any} ti @param {any} stage @param {any[]} steps @param {any} step @param {number} stepIdx @param {boolean} _isLight */
+/** @param {import('../types.d.ts').TechInterviewState} ti @param {import('../types.d.ts').TechInterviewStageObj} stage @param {import('../types.d.ts').TechLessonStep[]} steps @param {import('../types.d.ts').TechLessonStep} step @param {number} stepIdx @param {boolean} _isLight */
 function renderTechLessonIdeOrFinaleBody(ti, stage, steps, step, stepIdx, _isLight) {
   if (step.type === 'ide_task') {
     const task = step.task;
+    if (!task) return '';
     if (task._unavailable) {
       if (!ti._ideAutoLoadAttempted) {
         ti._ideAutoLoadAttempted = true;
@@ -325,7 +332,7 @@ function renderTechLessonIdeOrFinaleBody(ti, stage, steps, step, stepIdx, _isLig
     });
   }
 
-  const nextStage = TECH_INTERVIEW_STAGES.find((s) => s.stepNum === stage.stepNum + 1) || null;
+  const nextStage = TECH_INTERVIEW_STAGES.find((s) => s.stepNum === (stage.stepNum || 0) + 1) || null;
   const actionsHTML = step.isProjectDefense
     ? `<button type="button" class="btn-cta-dominant btn-glass-emerald btn-style-glass btn-sprint-cta ti-touch-btn u-w-full u-row-center" data-mock-tab="star"><span>Перейти к практике (STAR)</span></button>${nextStage ? `<button type="button" class="btn btn-ghost ti-touch-btn tlv-btn-outline" data-ti-start-lesson="${escapeHtmlStr(nextStage.id)}">Следующий этап: ${escapeHtmlStr(nextStage.title)}</button>` : ''}`
     : nextStage
@@ -437,7 +444,7 @@ export function renderTechInterviewLessonHTML() {
     </div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').InterviewCardsTopBarOpts} opts */
 export function buildInterviewCardsTopBarHTML(opts) {
   const hidePath = !!opts.hidePath;
   return `
@@ -456,7 +463,7 @@ export function buildInterviewCardsTopBarHTML(opts) {
   `;
 }
 
-/** @param {any} ti @param {any[]} allCards @param {any[]} weakCards @param {number} knownCount @param {number} pct @param {string} filter @param {boolean} _isLight */
+/** @param {import('../types.d.ts').TechInterviewState} ti @param {import('../types.d.ts').TechInterviewCardObj[]} allCards @param {import('../types.d.ts').TechInterviewCardObj[]} weakCards @param {number} knownCount @param {number} pct @param {string} filter @param {boolean} _isLight */
 function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, pct, filter, _isLight) {
   const hidePath = !!ti.hidePathKnown;
   const filtersOpen = !!ti._filtersOpen;
@@ -529,7 +536,7 @@ function buildTechCardsHeaderAndDrawerHTML(ti, allCards, weakCards, knownCount, 
   return { headerBarHTML, filterDrawerHTML };
 }
 
-/** @param {string} headerBarHTML @param {string} filterDrawerHTML @param {string} filter @param {any[]} allCards @param {any[]} weakCards @param {any[]} filteredCards @param {number} knownCount @param {boolean} _isLight @param {boolean} sprintFinished */
+/** @param {string} headerBarHTML @param {string} filterDrawerHTML @param {string} filter @param {import('../types.d.ts').TechInterviewCardObj[]} allCards @param {import('../types.d.ts').TechInterviewCardObj[]} weakCards @param {import('../types.d.ts').TechInterviewCardObj[]} filteredCards @param {number} knownCount @param {boolean} _isLight @param {boolean} sprintFinished */
 function renderTechCardsEmptyOrFinished(
   headerBarHTML,
   filterDrawerHTML,
@@ -607,7 +614,7 @@ export function renderTechInterviewCardsHTML() {
   const totalInFilter = filteredCards.length;
 
   const beadsBarHTML = buildMockBeadsBarHTML(
-    filteredCards.map((/** @type {any} */ cItem, /** @type {number} */ i) => ({
+    filteredCards.map((/** @type {import('../types.d.ts').TechInterviewCardObj} */ cItem, /** @type {number} */ i) => ({
       isDone: knownMap[cItem.id] === true,
       attrs: `data-ti-goto-card="${i}"`,
       title: `Карточка ${i + 1} из ${totalInFilter}: ${String(cItem.q || '')
