@@ -19,9 +19,9 @@ export function updateThermodynamicPills() {
         : 'cooldown-pill sidebar-deck-cell';
       const nextTipHtml = html`<div class="tooltip-tag" style="color:${cdData.tagColor};">${cdData.tooltipTag}</div>${cdData.tooltipDesc ? html`<div class="tooltip-body">${cdData.tooltipDesc}</div>` : ''}`;
       const styleKey = `${nextClass}|${cdData.bgGrad}|${cdData.borderCol}|${cdData.shadowGlow}|${cdData.textCol}`;
-      const cdPillAny = /** @type {any} */ (cdPill);
-      if (cdPillAny.__lastThermoStyleKey !== styleKey) {
-        cdPillAny.__lastThermoStyleKey = styleKey;
+      const cdPillEl = /** @type {HTMLElement & { __lastThermoStyleKey?: string }} */ (cdPill);
+      if (cdPillEl.__lastThermoStyleKey !== styleKey) {
+        cdPillEl.__lastThermoStyleKey = styleKey;
         cdPill.className = nextClass;
         cdPill.style.background = cdData.bgGrad;
         cdPill.style.borderColor = cdData.borderCol;
@@ -31,9 +31,9 @@ export function updateThermodynamicPills() {
         cdPill.style.cursor = 'default';
       }
       const nextLabelStr = String(cdData.labelHtml);
-      const cdLabelAny = /** @type {any} */ (cdLabel);
-      if (cdLabelAny.__lastHtml !== nextLabelStr) {
-        cdLabelAny.__lastHtml = nextLabelStr;
+      const cdLabelEl = /** @type {HTMLElement & { __lastHtml?: string }} */ (cdLabel);
+      if (cdLabelEl.__lastHtml !== nextLabelStr) {
+        cdLabelEl.__lastHtml = nextLabelStr;
         renderHtml(cdLabel, cdData.labelHtml);
       }
       let tipEl = cdPill.querySelector('.glass-hud-tooltip');
@@ -43,9 +43,9 @@ export function updateThermodynamicPills() {
         cdPill.appendChild(tipEl);
       }
       const nextTipStr = String(nextTipHtml);
-      const tipElAny = /** @type {any} */ (tipEl);
-      if (tipElAny.__lastHtml !== nextTipStr) {
-        tipElAny.__lastHtml = nextTipStr;
+      const tipElTyped = /** @type {Element & { __lastHtml?: string }} */ (tipEl);
+      if (tipElTyped.__lastHtml !== nextTipStr) {
+        tipElTyped.__lastHtml = nextTipStr;
         renderHtml(tipEl, nextTipHtml);
       }
     }
@@ -120,8 +120,8 @@ export function getThermodynamicProgressStyle(pct) {
  * @param {string} activeTab
  * @param {number} dueCardsCount
  * @param {number} dueNotesCount
- * @param {any} noteProgress
- * @param {any} daily
+ * @param {import('../types.d.ts').SrsHeaderNoteProgress | null | undefined} noteProgress
+ * @param {import('../types.d.ts').SrsHeaderDailyData | null | undefined} daily
  */
 function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, noteProgress, daily) {
   const isNotes = activeTab === 'notes';
@@ -226,8 +226,8 @@ function computeSrsHeaderMetrics(activeTab, dueCardsCount, dueNotesCount, notePr
  * @param {boolean} isPractice
  * @param {boolean} isNotes
  * @param {boolean} isForcedNote
- * @param {any} noteProgress
- * @param {any} m
+ * @param {import('../types.d.ts').SrsHeaderNoteProgress | null | undefined} noteProgress
+ * @param {import('../types.d.ts').SrsHeaderMetrics} m
  */
 function buildSrsHeaderRightClusterHTML(isPractice, isNotes, isForcedNote, noteProgress, m) {
   const closeSvg = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-block-auto"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
@@ -269,7 +269,7 @@ export function buildThermoProgressTrackHTML(pct, bg, opts = {}) {
  * @param {string} activeTab
  * @param {number} dueCardsCount
  * @param {number} dueNotesCount
- * @param {any=} noteProgress
+ * @param {import('../types.d.ts').SrsHeaderNoteProgress | null | undefined=} noteProgress
  */
 export function buildSrsHeaderBarHTML(activeTab, dueCardsCount, dueNotesCount, noteProgress) {
   const isNotes = activeTab === 'notes';
@@ -335,13 +335,13 @@ export function getSrsDueSprintWindow(total, currentIdx) {
 /**
  * @param {number} i
  * @param {boolean} isPreReloadDone
- * @param {Function | any[] | null | undefined} getRatingOrItems
+ * @param {((idx: number) => unknown) | Array<{ deckId?: string, cardIdx: number, reviewed?: boolean, answered?: boolean }> | null | undefined} getRatingOrItems
  */
 function getSrsContextBeadPreview(i, isPreReloadDone, getRatingOrItems) {
   if (isPreReloadDone) return '';
   if (getRatingOrItems instanceof Function) {
     const res = getRatingOrItems(i);
-    return typeof res === 'object' && res !== null ? res.preview || '' : '';
+    return typeof res === 'object' && res !== null && 'preview' in res ? String(res.preview || '') : '';
   }
   if (Array.isArray(getRatingOrItems)) {
     const item = getRatingOrItems[i];
@@ -363,10 +363,10 @@ function getSrsContextBeadPreview(i, isPreReloadDone, getRatingOrItems) {
 }
 
 /**
- * @param {any} _deckTitle
+ * @param {unknown} _deckTitle
  * @param {number} total
  * @param {number} currentIdx
- * @param {Function | any[] | null | undefined} getRatingOrItems
+ * @param {((idx: number) => unknown) | Array<{ deckId?: string, cardIdx: number, reviewed?: boolean, answered?: boolean }> | null | undefined} getRatingOrItems
  * @param {string=} clickAttr
  * @param {string=} echelonOpts
  * @param {string=} unitOpts

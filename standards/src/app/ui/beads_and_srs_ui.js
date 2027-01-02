@@ -12,7 +12,7 @@ import { ALL_DECKS_COMBINED, ALL_NOTES_COMBINED } from '../domain/tracks.js';
 /**
  * @param {number} total
  * @param {number} currentIdx
- * @param {Function | any[] | null | undefined} getRatingOrItems
+ * @param {((idx: number) => unknown) | Array<{ deckId?: string, cardIdx: number, reviewed?: boolean, answered?: boolean }> | null | undefined} getRatingOrItems
  * @param {string=} clickAttr
  */
 export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, clickAttr) {
@@ -32,8 +32,8 @@ export function buildFcProgressHeaderHTML(total, currentIdx, getRatingOrItems, c
     if (getRatingOrItems instanceof Function) {
       const res = getRatingOrItems(i);
 
-      if (typeof res === 'object' && res !== null) {
-        previewText = res.preview || '';
+      if (typeof res === 'object' && res !== null && 'preview' in res) {
+        previewText = String(res.preview || '');
       }
     } else if (Array.isArray(getRatingOrItems)) {
       const item = getRatingOrItems[i];
@@ -105,7 +105,7 @@ export function buildSrsDailyProgressBarHTML() {
   return '';
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').DockQuantaOpts} opts */
 function buildDockQuantaBeadsHTML(opts) {
   const cfg = opts || {};
   const total = Math.max(0, Number(cfg.total) || 0);
@@ -139,7 +139,7 @@ function buildDockQuantaBeadsHTML(opts) {
   return joinHtml(dots);
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').DockQuantaOpts} opts */
 export function buildDockQuantaRowHTML(opts) {
   const cfg = opts || {};
   const beadsHTML = cfg.beadsHTML || '';
@@ -152,7 +152,7 @@ export function buildDockQuantaRowHTML(opts) {
   return `<div class="${spacerCls}"><div class="${rowCls}"${idAttr}${roleAttrs}>${beadsHTML}</div></div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').DockQuantaOpts} opts */
 function buildNoteParagraphBeadsHTML(opts) {
   const cfg = opts || {};
   const list = Array.isArray(cfg.items) ? cfg.items : [];
@@ -175,7 +175,7 @@ function buildNoteParagraphBeadsHTML(opts) {
   });
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').DockQuantaOpts} opts */
 export function buildNoteParagraphBeadsRowHTML(opts) {
   const cfg = opts || {};
   const list = Array.isArray(cfg.items) ? cfg.items : [];
@@ -189,7 +189,7 @@ export function buildNoteParagraphBeadsRowHTML(opts) {
 }
 
 /**
- * @param {any[]} steps
+ * @param {import('../types.d.ts').NoteStepLike[]} steps
  * @param {string} activeK
  * @param {number} curStepPos
  * @param {boolean} isRead
@@ -230,7 +230,7 @@ export function buildSrsNoteChunkBeadsHTML(curChunkIdx, totalChunks) {
 }
 
 /**
- * @param {any} _srsInfo
+ * @param {unknown} _srsInfo
  * @param {boolean} isFlipped
  * @param {string=} rateAttr
  * @param {string=} flipAttr
@@ -448,7 +448,7 @@ export function buildUnifiedMicroStepperHTML(currentIdx, totalCount, itemPrefix,
 }
 
 /**
- * @param {any[]} items
+ * @param {import('../types.d.ts').BeadMetaItem[]} items
  * @param {number} curIdx
  * @param {number=} maxWindow
  * @param {string=} necklaceId

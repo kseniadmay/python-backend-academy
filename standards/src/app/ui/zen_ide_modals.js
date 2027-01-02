@@ -26,7 +26,7 @@ export function closeTechCheatModal() {
 }
 
 /**
- * @param {any} stepObj
+ * @param {import('../types.d.ts').NoteStepLike | null | undefined} stepObj
  * @param {((h: string) => string)=} decorateFn
  */
 export function formatWholeStepHtml(stepObj, decorateFn) {
@@ -51,10 +51,14 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
 
   const tObj =
     taskId && IDE_TASKS_BY_ID
-      ? IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null
+      ? IDE_TASKS_BY_ID[Number(taskId)] ||
+        /** @type {Record<string, import('../types.d.ts').IdeTaskObj | undefined>} */ (IDE_TASKS_BY_ID)[
+          String(taskId)
+        ] ||
+        null
       : null;
 
-  /** @param {any} cItem */
+  /** @param {import('../types.d.ts').TechTheoryItemLike} cItem */
   const getSteps = (cItem) => {
     const resolvedSteps = resolveTechTheorySteps(cItem);
     if (Array.isArray(resolvedSteps) && resolvedSteps.length > 0) {
@@ -73,21 +77,23 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
     let bestAltIdx = chosenIdx;
     let bestAltSteps = steps;
     let bestAltPick = pick;
-    st.cheatsheet.forEach((/** @type {any} */ candItem, /** @type {number} */ idx) => {
-      {
-        if (idx === theoryIdx || !candItem) return;
-        const candSteps = getSteps(candItem);
-        const candPick = selectBestNoteStepForTask(candSteps, tObj);
-        if (
-          (candPick.exact && !bestAltPick.exact) ||
-          (candPick.exact === bestAltPick.exact && candPick.score > bestAltPick.score)
-        ) {
-          bestAltIdx = idx;
-          bestAltSteps = candSteps;
-          bestAltPick = candPick;
+    st.cheatsheet.forEach(
+      (/** @type {import('../types.d.ts').TechTheoryItemLike} */ candItem, /** @type {number} */ idx) => {
+        {
+          if (idx === theoryIdx || !candItem) return;
+          const candSteps = getSteps(candItem);
+          const candPick = selectBestNoteStepForTask(candSteps, tObj);
+          if (
+            (candPick.exact && !bestAltPick.exact) ||
+            (candPick.exact === bestAltPick.exact && candPick.score > bestAltPick.score)
+          ) {
+            bestAltIdx = idx;
+            bestAltSteps = candSteps;
+            bestAltPick = candPick;
+          }
         }
       }
-    });
+    );
     if (bestAltPick.exact || (pick.score <= 0 && bestAltPick.score > 0)) {
       chosenIdx = bestAltIdx;
       item = st.cheatsheet[chosenIdx];
@@ -133,7 +139,7 @@ export function openTechCheatModal(stageId, theoryIdx, taskId) {
 /**
  * @param {HTMLElement} backdrop
  * @param {HTMLElement} panel
- * @param {any} mem
+ * @param {{ pinned: boolean, left: number | null, top: number | null }} mem
  */
 function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
   const pinBtn = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-ti-cheat-pin]'));
@@ -198,7 +204,7 @@ function bindFloatingModalControlsAndDrag(backdrop, panel, mem) {
   header.addEventListener('pointercancel', stopDrag);
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').FloatingTheoryModalOpts} opts */
 export function openFloatingTheoryModal(opts) {
   const cfg = opts || {};
   closeTechCheatModal();
@@ -293,7 +299,7 @@ export function openFloatingTheoryModal(opts) {
 }
 
 /**
- * @param {any[]} validNoteRefs
+ * @param {Array<{ noteId: string, stepIndex: number, label?: string }>} validNoteRefs
  * @param {string} noteId
  * @param {number | string | null | undefined} taskId
  */
@@ -388,7 +394,9 @@ export function openIdeNoteModal(noteId, taskId) {
   let tObj = null;
   if (taskId) {
     tObj =
-      IDE_TASKS_BY_ID[Number(taskId)] || /** @type {Record<string, any>} */ (IDE_TASKS_BY_ID)[String(taskId)] || null;
+      IDE_TASKS_BY_ID[Number(taskId)] ||
+      /** @type {Record<string, import('../types.d.ts').IdeTaskObj | undefined>} */ (IDE_TASKS_BY_ID)[String(taskId)] ||
+      null;
     if (!tObj && Array.isArray(HR_PRACTICE_TASKS))
       tObj = HR_PRACTICE_TASKS.find((t) => String(t.id) === String(taskId)) || null;
     if (!tObj && MODULE_BOSS_TASKS)
@@ -405,7 +413,7 @@ export function openIdeNoteModal(noteId, taskId) {
     ? formatWholeStepHtml(allSteps[focusStepIdx], decorateCodeBlocksWithRunBtn)
     : '';
   const stepsHTML = allSteps
-    .map((/** @type {any} */ st, /** @type {number} */ idx) => {
+    .map((/** @type {import('../types.d.ts').NoteStepLike} */ st, /** @type {number} */ idx) => {
       const isFocus = idx === focusStepIdx;
       return `<div ${isFocus ? 'id="ide-note-modal-focus-step" ' : ''}class="${isFocus ? 'ide-note-focus-step ' : ''}c-ide-step-row${idx > 0 ? ' c-ide-step-row--sep' : ''}"><div class="u-fs-78 u-muted u-mb-4 u-fw-700">Шаг ${idx + 1} из ${allSteps.length}${isFocus ? '<span class="ide-note-focus-badge">Нужный параграф</span>' : ''}</div><div class="lesson-theory">${formatWholeStepHtml(st, decorateCodeBlocksWithRunBtn)}</div></div>`;
     })
@@ -424,7 +432,7 @@ export function openIdeNoteModal(noteId, taskId) {
             r?.noteId &&
             ALL_NOTES_COMBINED[r.noteId] &&
             Array.isArray(ALL_NOTES_COMBINED[r.noteId].steps) &&
-            /** @type {any[]} */ (ALL_NOTES_COMBINED[r.noteId].steps)[r.stepIndex]
+            /** @type {import('../types.d.ts').NoteStepLike[]} */ (ALL_NOTES_COMBINED[r.noteId].steps)[r.stepIndex]
         )
       : [];
   let refTabsHtml = '';
@@ -440,7 +448,7 @@ export function openIdeNoteModal(noteId, taskId) {
     const refPanels = validNoteRefs
       .map((r, idx) => {
         const rn = ALL_NOTES_COMBINED[r.noteId];
-        return `<div class="ide-note-ref-panel u-hidden" data-note-ref-panel="${idx}"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(/** @type {any[]} */ (rn.steps)[r.stepIndex], decorateCodeBlocksWithRunBtn)}</div></div>`;
+        return `<div class="ide-note-ref-panel u-hidden" data-note-ref-panel="${idx}"><div class="ide-note-excerpt-pill">${escapeHtmlStr(rn.title || r.noteId)} · Шаг ${r.stepIndex + 1}</div><div class="lesson-theory">${formatWholeStepHtml(/** @type {import('../types.d.ts').NoteStepLike[]} */ (rn.steps)[r.stepIndex], decorateCodeBlocksWithRunBtn)}</div></div>`;
       })
       .join('');
     refTabsHtml = `<div class="ide-note-ref-tabs" role="tablist">${tabBtns.join('')}</div>${refPanels}`;
@@ -469,7 +477,7 @@ export function closeIdeNoteModal() {
 }
 
 /**
- * @param {any[]} queue
+ * @param {import('../types.d.ts').IdeTaskObj[]} queue
  * @param {number} idx
  * @param {string=} domain
  */

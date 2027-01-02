@@ -18,7 +18,7 @@ import { activateModalFocusTrap, releaseModalFocusTrap } from './modal_focus.js'
 
 /**
  * @param {Element} chipsEl
- * @param {any} hrStageObj
+ * @param {{ id?: string, noteIds: string[], taskIds: Array<string | number>, practiceTab?: string, practiceLabel?: string, cardLabel?: string, stepNum?: number, [key: string]: unknown }} hrStageObj
  */
 function renderHrStageSilkChips(chipsEl, hrStageObj) {
   chipsEl.className = 'sheet-cl-list hr-stage-step-chips';
@@ -198,10 +198,10 @@ function resetSilkBtnInline(btn) {
 }
 
 /**
- * @param {any} ctx
+ * @param {import('../types.d.ts').SilkSheetContext} ctx
  * @param {string | null | undefined} uid
  * @param {string} status
- * @param {any} syllabusSummary
+ * @param {import('../types.d.ts').SilkSyllabusSummary | null} syllabusSummary
  */
 function applySilkSheetChrome(ctx, uid, status, syllabusSummary) {
   const { sheet, titleEl, tagEl, descEl, btn, pctEl, isLightTheme, clrEmerald, clrAmber, clrMuted } = ctx;
@@ -343,7 +343,7 @@ export function openSilkSheet(uid, title, desc, status, customRoute, triggerEl) 
     pctEl.textContent = '';
   }
 
-  /** @type {Record<string, any> | null} */
+  /** @type {import('../types.d.ts').SilkSyllabusSummary | null} */
   let syllabusSummary = null;
   if (chipsEl) {
     renderHtml(chipsEl, '');
@@ -511,28 +511,30 @@ export function handleSilkActionClick() {
         return;
       }
     }
-    const pill = document.getElementById(`chapter-${d.chapNum}-pill`);
+    const pill = document.getElementById(`chapter-${String(d.chapNum ?? '')}-pill`);
     if (pill) pill.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
-  if (d.customRoute) {
+  if (typeof d.customRoute === 'string' && d.customRoute) {
     location.hash = d.customRoute;
     return;
   }
 
   // Unlocked: free direct navigation to any lesson
 
-  if (d.uid && ALL_UNITS_COMBINED !== undefined) {
-    const unitObj = ALL_UNITS_COMBINED.find((x) => x.id === d.uid);
+  if (typeof d.uid === 'string' && d.uid && ALL_UNITS_COMBINED !== undefined) {
+    const uidStr = d.uid;
+    const unitObj = ALL_UNITS_COMBINED.find((x) => x.id === uidStr);
     if (unitObj) {
-      const trk = getTrackForUnit(d.uid);
+      const trk = getTrackForUnit(uidStr);
       if (d.needsExamOnly) {
-        location.hash = `#${trk.routePrefix}/unittest/${d.uid}`;
+        location.hash = `#${trk.routePrefix}/unittest/${uidStr}`;
         return;
       }
-      const actSk = d.targetSkillId
-        ? { id: d.targetSkillId }
+      const targetSkillIdStr = typeof d.targetSkillId === 'string' ? d.targetSkillId : '';
+      const actSk = targetSkillIdStr
+        ? { id: targetSkillIdStr }
         : (unitObj.skills || []).find(
             (/** @type {import('../types.d.ts').SkillObj} */ sk) => getSkillMP(sk.id) < 100
           ) || unitObj.skills?.[0];

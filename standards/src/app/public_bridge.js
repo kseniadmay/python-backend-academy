@@ -71,15 +71,15 @@ import {
 } from './views/lazy_views.js';
 import { render } from './views/router.js';
 
-/** @type {Record<string, any>} */
+/** @type {Record<string, unknown>} */
 const _bridgeExtras = Object.create(null);
 
-/** @param {Record<string, any>} extras */
+/** @param {Record<string, unknown>} extras */
 export function registerPublicBridgeExtras(extras) {
   if (!extras || typeof extras !== 'object') return;
   Object.assign(_bridgeExtras, extras);
-  const win = /** @type {any} */ (globalThis.window);
-  if (win?.__ACADEMY_API__) {
+  const win = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis.window));
+  if (win?.__ACADEMY_API__ && typeof win.__ACADEMY_API__ === 'object') {
     Object.assign(win.__ACADEMY_API__, extras);
   }
 }

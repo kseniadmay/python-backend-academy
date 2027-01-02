@@ -90,7 +90,7 @@ function buildHeroStageStatus(focusTargetSk, activeUnitId, dashSolvedMap, isNewb
   const doneT = focusTIds.filter((t) => dashSolvedMap[t] === 'solved' || dashSolvedMap[String(t)] === 'solved').length;
   const isUnitExamPassed = Boolean(
     state.passedUnitTests?.includes(activeUnitId) ||
-      /** @type {Record<string, any> | undefined} */ (state.unitTests)?.[activeUnitId]
+      /** @type {Record<string, unknown> | undefined} */ (state.unitTests)?.[activeUnitId]
   );
 
   const isTheoryDone = focusKIds.length > 0 && doneK >= focusKIds.length;
@@ -319,10 +319,10 @@ export function renderDominantHeroCard(isMobile) {
  * @param {string} activeRoute
  * @param {boolean} isSrsActive
  * @param {boolean} isSrsChildActive
- * @param {any} clickAttr
- * @param {any} cardSrsStats
- * @param {any} noteSrsStats
- * @param {any} pracSrsStats
+ * @param {string | import('../core/html.js').TrustedHtml | null | undefined} clickAttr
+ * @param {Record<string, unknown>} cardSrsStats
+ * @param {Record<string, unknown>} noteSrsStats
+ * @param {Record<string, unknown>} pracSrsStats
  */
 function buildSrsNavSublistHTML(
   isMobile,
@@ -369,7 +369,7 @@ function buildSrsNavSublistHTML(
 /**
  * @param {boolean} isMobile
  * @param {string} activeRoute
- * @param {any} clickAttr
+ * @param {string | import('../core/html.js').TrustedHtml | null | undefined} clickAttr
  */
 function buildMockNavSublistHTML(isMobile, activeRoute, clickAttr) {
   const isMockRouteActive = activeRoute === '/mock' || activeRoute.indexOf('/mock') === 0;
@@ -468,7 +468,7 @@ export function renderUnifiedNavLinks(isMobile, curRoute) {
               ? buildMockNavSublistHTML(Boolean(isMobile), activeRoute, clickAttr)
               : '';
 
-        const iconPart = /** @type {Record<string, any>} */ (ICONS)[it.icon] || '';
+        const iconPart = /** @type {Record<string, import('../core/html.js').TrustedHtml>} */ (ICONS)[it.icon] || '';
         if (isMobile) {
           return html`<a href="#${it.route}" class="${cls}"${clickAttr}><div class="u-row u-gap-10">${iconPart}<span>${it.label}</span></div>${dotHtml}</a>${subListHtml}`;
         }
@@ -522,18 +522,18 @@ export function renderNav() {
     if (heroBox) {
       const nextHeroHtml = renderDominantHeroCard(false);
       const nextHeroStr = String(nextHeroHtml);
-      const heroBoxAny = /** @type {any} */ (heroBox);
-      if (heroBoxAny.__lastHtml !== nextHeroStr) {
-        heroBoxAny.__lastHtml = nextHeroStr;
+      const heroBoxEl = /** @type {HTMLElement & { __lastHtml?: string }} */ (heroBox);
+      if (heroBoxEl.__lastHtml !== nextHeroStr) {
+        heroBoxEl.__lastHtml = nextHeroStr;
         renderHtml(heroBox, nextHeroHtml);
       }
     }
     if (desk) {
       const nextDeskHtml = renderUnifiedNavLinks(false);
       const nextDeskStr = String(nextDeskHtml);
-      const deskAny = /** @type {any} */ (desk);
-      if (deskAny.__lastHtml !== nextDeskStr) {
-        deskAny.__lastHtml = nextDeskStr;
+      const deskEl = /** @type {HTMLElement & { __lastHtml?: string }} */ (desk);
+      if (deskEl.__lastHtml !== nextDeskStr) {
+        deskEl.__lastHtml = nextDeskStr;
         renderHtml(desk, nextDeskHtml);
       }
       updateSidebarLevelBadge();
@@ -629,7 +629,7 @@ export function renderNav() {
               ? html`<span class="tabbar__due-dot" title="Есть темы для повторения"></span>`
               : '';
           return html`<a href="#${it.route}" class="tabbar__item ${act ? 'active' : ''}" data-route="${it.route}">
-        <span class="tabbar__icon-wrap">${/** @type {Record<string, any>} */ (ICONS)[it.icon] || ICONS.dot}${dotHtml}</span>
+        <span class="tabbar__icon-wrap">${/** @type {Record<string, import('../core/html.js').TrustedHtml>} */ (ICONS)[it.icon] || ICONS.dot}${dotHtml}</span>
         <span>${lbl}</span>
       </a>`;
         })

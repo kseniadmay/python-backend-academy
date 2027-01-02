@@ -18,7 +18,7 @@ let _awardXpHandler = null;
  * @type {{
  *   showToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
  *   showTactileToast: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
- *   triggerSparksBurst: ((x: unknown, y?: unknown, count?: number) => unknown) | null,
+ *   triggerSparksBurst: ((anchorOrEvent: import('../types.d.ts').SparksAnchor, gradeOrAmount?: number | string | null, maybeEvent?: import('../types.d.ts').SparksAnchor) => unknown) | null,
  * }}
  */
 const _toastHandlers = {
@@ -155,7 +155,7 @@ export function emitAwardXp(amount, opts) {
  * @param {{
  *   showToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
  *   showTactileToast?: ((msg: string, type?: string, action?: { text?: string, onClick?: () => void } | null) => unknown) | null,
- *   triggerSparksBurst?: ((x: unknown, y?: unknown, count?: number) => unknown) | null,
+ *   triggerSparksBurst?: ((anchorOrEvent: import('../types.d.ts').SparksAnchor, gradeOrAmount?: number | string | null, maybeEvent?: import('../types.d.ts').SparksAnchor) => unknown) | null,
  * }} handlers
  */
 export function registerToastHandlers(handlers) {
@@ -186,12 +186,13 @@ export function notifyTactileToast(msg, type, action) {
 }
 
 /**
- * @param {unknown} x
- * @param {unknown} [y]
- * @param {number} [count]
+ * @param {import('../types.d.ts').SparksAnchor} anchorOrEvent
+ * @param {number | string | null} [gradeOrAmount]
+ * @param {import('../types.d.ts').SparksAnchor} [maybeEvent]
  */
-export function emitSparksBurst(x, y, count) {
-  if (_toastHandlers.triggerSparksBurst) return _toastHandlers.triggerSparksBurst(x, y, count);
+export function emitSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
+  if (_toastHandlers.triggerSparksBurst)
+    return _toastHandlers.triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent);
   return undefined;
 }
 

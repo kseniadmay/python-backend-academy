@@ -13,7 +13,7 @@ import {
   buildTaskSpecDetails,
 } from './zen_ide.js';
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').ZenIdeShellOpts} opts */
 export function buildZenTerminalDrawerHTML(opts) {
   const runStatus = opts.runStatus || null;
   const runOutput = String(opts.runOutput || '');
@@ -62,17 +62,19 @@ export function buildZenTerminalDrawerHTML(opts) {
   } else if (runStatus === 'pass') {
     const passCases =
       cachedRep?.passed && Array.isArray(cachedRep.cases)
-        ? cachedRep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')
+        ? cachedRep.cases.filter((/** @type {import('../types.d.ts').IdeTestCase} */ c) => c && c.status === 'pass')
         : [];
     const casesListHtml =
       passCases.length > 0
-        ? html`<div class="ide-case-list">${passCases.slice(0, 5).map((/** @type {any} */ c) => {
-            const valPart =
-              c.op === 'bool'
-                ? ''
-                : html`<span class="ide-case-arrow">→</span><span class="ide-case-val">${c.actual || c.expected || ''}</span>`;
-            return html`<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${c.expr || 'Проверка'}</span>${valPart}</span></div>`;
-          })}</div>`
+        ? html`<div class="ide-case-list">${passCases
+            .slice(0, 5)
+            .map((/** @type {import('../types.d.ts').IdeTestCase} */ c) => {
+              const valPart =
+                c.op === 'bool'
+                  ? ''
+                  : html`<span class="ide-case-arrow">→</span><span class="ide-case-val">${c.actual || c.expected || ''}</span>`;
+              return html`<div class="ide-case-row ide-case-row--pass"><span class="ide-case-ico">✓</span><span><span class="ide-case-expr">${c.expr || 'Проверка'}</span>${valPart}</span></div>`;
+            })}</div>`
         : '';
     const countLabel = passCases.length > 0 ? ` (${passCases.length} из ${passCases.length})` : '';
     drawerBody = opts.passHTML
@@ -135,7 +137,7 @@ export function buildSocraticHintsListHTML(hints, hintLevel, opts) {
   );
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').ZenIdeShellOpts} opts */
 function buildZenEditorTopbarHTML(opts) {
   const cfg = opts || {};
   const barClass = cfg.barClass || 'zen-editor-topbar';
@@ -167,7 +169,7 @@ function buildZenEditorTopbarHTML(opts) {
     </div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').ZenIdeShellOpts} opts */
 function buildZenEditorFrameHTML(opts) {
   const cfg = opts || {};
   const isSection = cfg.tag === 'section';
@@ -187,7 +189,7 @@ function buildZenEditorFrameHTML(opts) {
     : html`<div class="${frameClass}">${topbarHTML}${editorBodyHTML}${drawerHTML}${afterDrawerHTML}</div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').ZenIdeShellOpts} opts */
 function buildCanonicalIdeDockHTML(opts) {
   const cfg = opts || {};
   if (cfg.customDockHTML) return trustedCodeHtml(cfg.customDockHTML);
@@ -224,7 +226,7 @@ function buildCanonicalIdeDockHTML(opts) {
     </div>`;
 }
 
-/** @param {any} opts */
+/** @param {import('../types.d.ts').ZenIdeShellOpts} opts */
 export function buildCanonicalIdeSplitHTML(opts) {
   const cfg = opts || {};
   const socraticHints = Array.isArray(cfg.socraticHints) ? cfg.socraticHints : [];
@@ -328,7 +330,7 @@ export function buildCanonicalIdeSplitHTML(opts) {
     </div>`;
 }
 
-/** @param {any} tObj */
+/** @param {import('../types.d.ts').IdeTaskObj} tObj */
 function buildZenTaskBreadcrumbsHTML(tObj) {
   const skId = String(tObj.skillId || '').trim();
   const sk = skId && PY_SKILLS_BY_ID ? PY_SKILLS_BY_ID[skId] : null;
@@ -372,8 +374,8 @@ function buildZenTaskBreadcrumbsHTML(tObj) {
 }
 
 /**
- * @param {any} tObj
- * @param {any} params
+ * @param {import('../types.d.ts').IdeTaskObj} tObj
+ * @param {import('../types.d.ts').UnifiedZenIdeParams} params
  * @param {string | null | undefined} runStatus
  * @param {boolean} isZenSurrendered
  * @param {string} nextBtnAttr
@@ -445,9 +447,9 @@ function buildZenPassedRateDockHTML(tid, context, runBtnAttr, nextBtnAttr) {
     </div>`;
 }
 
-/** @param {any} params */
+/** @param {import('../types.d.ts').UnifiedZenIdeParams} params */
 export function buildUnifiedZenIdeHTML(params) {
-  const tObj = params.task || {};
+  const tObj = params.task || /** @type {import('../types.d.ts').IdeTaskObj} */ ({ id: 0, title: '' });
   const tid = tObj.id;
   const editorId = params.editorId || 'py-skill-editor';
   let codeDraft = String(params.codeDraft || '');
@@ -577,13 +579,13 @@ export function buildUnifiedZenIdeHTML(params) {
   });
 }
 
-/** @param {any} tObj */
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} tObj */
 export function buildSocraticHintsForTask(tObj) {
   const customSteps =
     tObj && Array.isArray(tObj.socraticSteps) && tObj.socraticSteps.length
-      ? tObj.socraticSteps.map((/** @type {any} */ s) => String(s || '').trim()).filter(Boolean)
+      ? tObj.socraticSteps.map((/** @type {unknown} */ s) => String(s || '').trim()).filter(Boolean)
       : tObj && Array.isArray(tObj.hints) && tObj.hints.length
-        ? tObj.hints.map((/** @type {any} */ s) => String(s || '').trim()).filter(Boolean)
+        ? tObj.hints.map((/** @type {unknown} */ s) => String(s || '').trim()).filter(Boolean)
         : [];
   if (customSteps.length > 0) {
     return customSteps.slice(0, 4).map((/** @type {string} */ s) => formatTaskRichHTML(s, { inline: true }));

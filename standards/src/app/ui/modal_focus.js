@@ -16,8 +16,8 @@ function isHtmlEl(el) {
   if ('HTMLElement' in globalThis && globalThis.HTMLElement) {
     return el instanceof globalThis.HTMLElement;
   }
-  const anyEl = /** @type {any} */ (el);
-  return Boolean(anyEl.classList && anyEl.querySelectorAll && anyEl.hasAttribute && anyEl.setAttribute);
+  const duckEl = /** @type {Record<string, unknown>} */ (el);
+  return Boolean(duckEl.classList && duckEl.querySelectorAll && duckEl.hasAttribute && duckEl.setAttribute);
 }
 
 /**

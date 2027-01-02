@@ -26,7 +26,7 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
   const { units: echUnits, chapters: echChapters } = getEchelonUnitsAndChapters(curEchId, ALL_UNITS_COMBINED);
   const curTierNum = curEchId === 'all' ? getDefaultActiveEchelonId() : curEchId;
   if (!echUnits || echUnits.length === 0) {
-    return { empty: true, curTierNum };
+    return { empty: /** @type {true} */ (true), curTierNum };
   }
   const curChap = echChapters?.find((c) => (c.chapterNum || c.num) === activeChapterNum) ||
     echChapters?.[0] || { num: 1, chapterNum: 1, title: 'Python Core', units: echUnits };
@@ -78,7 +78,7 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
   const completedInChap = chapUnits.filter(isUnitCompleted).length;
   const totalInChap = chapUnits.length;
   return {
-    empty: false,
+    empty: /** @type {false} */ (false),
     echUnits,
     curChap,
     chapUnits,
@@ -96,7 +96,7 @@ function resolveRightRailContext(activeChapterNum, selectedEchelonOverride) {
   };
 }
 
-/** @param {any} ctx */
+/** @param {import('../types.d.ts').RightRailCtx} ctx */
 function renderRightRailZenBar(ctx) {
   return `
     <aside class="focus-right-rail focus-right-rail--zen path-right-rail path-right-rail--zen" aria-label="Панель фокуса (свёрнута)">
@@ -118,7 +118,7 @@ function renderRightRailZenBar(ctx) {
     </aside>`;
 }
 
-/** @param {any} ctx */
+/** @param {import('../types.d.ts').RightRailCtx} ctx */
 function renderRightRailFocusMonolith(ctx) {
   const unitIdAttr = escapeHtmlStr(ctx.activeUnit ? ctx.activeUnit.id : '');
   const ctaBtnText = ctx.isCompleted ? 'ПОВТОРИТЬ' : 'НАЧАТЬ УРОК';
@@ -153,7 +153,7 @@ function renderRightRailFocusMonolith(ctx) {
     </div>`;
 }
 
-/** @param {any} ctx */
+/** @param {import('../types.d.ts').RightRailCtx} ctx */
 function renderRightRailHorizonSection(ctx) {
   let examBadgeText = 'Финал главы 🏆';
   if (ctx.examUnlocked) examBadgeText = 'Сдать зачёт 🔥';

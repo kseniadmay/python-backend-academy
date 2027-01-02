@@ -15,9 +15,24 @@ export interface WindowNameBackupPayload {
   techInterviewState?: TechInterviewState | Record<string, unknown> | null;
 }
 
+export interface IdeTestCase {
+  status?: string;
+  op?: string;
+  expr?: string;
+  label?: string;
+  name?: string;
+  input?: string;
+  expected?: unknown;
+  actual?: unknown;
+  message?: string;
+  [key: string]: unknown;
+}
+
 export interface IdeRunReport {
   [key: string]: unknown;
   stdout?: string;
+  passed?: boolean;
+  cases?: IdeTestCase[];
   error?: {
     phase?: string;
     diagnosis?: string;
@@ -32,6 +47,253 @@ export interface IdeRunReport {
     codeLine?: string;
     testLine?: string;
   };
+}
+
+export interface NoteStepLike {
+  id?: string;
+  title?: string;
+  html?: string;
+  text?: string;
+  body?: string;
+  content?: string;
+  code?: string;
+  markdown?: string;
+  heading?: string;
+  beadTitle?: string;
+  beadGroup?: string;
+  ref?: string;
+  steps?: Array<number | string>;
+  stepIdx?: number;
+  exclude?: Array<number | string>;
+  stripJvs?: boolean;
+  appendHtml?: string;
+  titleOverrides?: Record<number, string>;
+  jvs?: { bad?: string; good?: string };
+  chunks?: unknown[];
+  [key: string]: unknown;
+}
+
+export interface TechTheoryItemLike {
+  title?: string;
+  detail?: string;
+  summary?: string;
+  steps?: NoteStepLike[];
+  [key: string]: unknown;
+}
+
+export interface BeadMetaItem {
+  isActive?: boolean;
+  isDone?: boolean;
+  extraCls?: string;
+  title?: string;
+  attrs?: string;
+  status?: string;
+  label?: string;
+  [key: string]: unknown;
+}
+
+export type SparksAnchor =
+  | Element
+  | MouseEvent
+  | { target?: Element | null; clientX?: number; clientY?: number; getBoundingClientRect?: () => DOMRect }
+  | null
+  | undefined;
+
+export interface RightRailCtx {
+  activeUnit?: UnitObj | null;
+  activeIdx: number;
+  chapUnits: UnitObj[];
+  isCompleted: boolean;
+  examUnlocked?: boolean;
+  completedInChap: number;
+  totalInChap: number;
+  remainingInChap: number;
+  chNum: number;
+  activeFocusHeadline: string;
+  activeInsight: string;
+  conceptTags: string[];
+  [key: string]: unknown;
+}
+
+export interface SilkSheetContext {
+  sheet: HTMLElement;
+  backdrop: HTMLElement;
+  titleEl: HTMLElement | null;
+  tagEl: HTMLElement | null;
+  descEl: HTMLElement | null;
+  chipsEl: HTMLElement | null;
+  btn: HTMLElement | null;
+  pctEl: HTMLElement | null;
+  isLightTheme: boolean;
+  clrEmerald: string;
+  clrAmber: string;
+  clrMuted: string;
+}
+
+export interface SilkSyllabusSummary {
+  totalCount: number;
+  doneCount: number;
+  allDone: boolean;
+  allMaterialsDone: boolean;
+  isUnitTestPassed: boolean;
+  targetIdx: number;
+  targetItem?: { mainTitle?: string; skill?: { id?: string } } | null;
+  unitPct: number;
+}
+
+export interface DockQuantaOpts {
+  total?: number;
+  currentIdx?: number;
+  slidingWindow?: boolean;
+  jumpAttr?: string;
+  isDoneAt?: (idx: number) => boolean;
+  getTitle?: (idx: number, total: number) => string;
+  beadsHTML?: unknown;
+  variant?: string;
+  id?: string;
+  ariaLabel?: string;
+  items?: NoteStepLike[];
+  [key: string]: unknown;
+}
+
+export interface SrsHeaderNoteProgress {
+  current?: number;
+  remaining?: number;
+  total?: number;
+  isFullMode?: boolean;
+  hasFocusTarget?: boolean;
+  isForced?: boolean;
+  [key: string]: unknown;
+}
+
+export interface SrsHeaderDailyData {
+  practiceDoneToday?: number;
+  practiceDueRemaining?: number;
+  notesDoneToday?: number;
+  notesDueRemaining?: number;
+  cardsDueRemaining?: number;
+  [key: string]: unknown;
+}
+
+export interface SrsHeaderMetrics {
+  baseHeat: number;
+  currentHeatPct: number;
+  iconStr: string;
+  goalTitle: string;
+  noteStep: number;
+  noteTotal: number;
+  pracStep: number;
+  pracTotal: number;
+  displaySprintNum: number;
+  totalSprintsToday: number;
+}
+
+export interface FloatingTheoryModalOpts {
+  kicker?: string;
+  title?: string;
+  excerptHtml?: string;
+  fullHtml?: string;
+  hasMore?: boolean;
+  excerptPillText?: string;
+  expandLabel?: string;
+  collapseLabel?: string;
+  headerExtraHtml?: string;
+  focusStepSelector?: string;
+  [key: string]: unknown;
+}
+
+export interface SnippetBuiltObj {
+  spotSteps?: Array<{ from: number; to: number; label: string; note?: string }> | null;
+  plainLines?: string[];
+  highlighted?: string;
+  tagCls?: string;
+  langLabel?: string;
+  bodyHtml?: string;
+  consoleHtml?: string;
+}
+
+export interface ZenIdeShellOpts {
+  runStatus?: string | null;
+  runOutput?: string;
+  drawerTab?: string;
+  drawerCollapsed?: boolean | null;
+  tabAttr?: string;
+  toggleAttr?: string;
+  dataAttr?: string;
+  runReport?: IdeRunReport | null;
+  passHTML?: unknown;
+  passSubtitle?: string;
+  passExtraHTML?: unknown;
+  failHTML?: unknown;
+  failExtraHTML?: unknown;
+  barClass?: string;
+  filename?: string;
+  dotClass?: string;
+  toolsClass?: string;
+  kbdClass?: string;
+  resetBtnClass?: string;
+  resetAttr?: string;
+  resetTitle?: string;
+  resetAriaLabel?: string;
+  resetLabel?: unknown;
+  toolsExtraHTML?: unknown;
+  customFileHTML?: unknown;
+  tag?: string;
+  frameClass?: string;
+  editorId?: string;
+  codeDraft?: string;
+  minHeight?: number;
+  drawerHTML?: unknown;
+  afterDrawerHTML?: unknown;
+  customDockHTML?: unknown;
+  isPassed?: boolean;
+  runAttr?: string;
+  nextAttr?: string;
+  nextLabel?: string;
+  nextDisabled?: boolean;
+  passedTopHTML?: unknown;
+  passedDockHTML?: unknown;
+  socraticHints?: string[];
+  hintLevel?: number;
+  hintAttr?: string;
+  noteBtnAttr?: string;
+  noteBtnTitle?: string;
+  stageBadgeHTML?: unknown;
+  isSolved?: boolean;
+  topRightExtraHTML?: unknown;
+  title?: string;
+  descHTML?: unknown;
+  examplesHTML?: unknown;
+  leftExtraHTML?: unknown;
+  hintsHTML?: unknown;
+  mobileSheetHTML?: unknown;
+  breadcrumbsHTML?: unknown;
+  [key: string]: unknown;
+}
+
+export interface UnifiedZenIdeParams {
+  task?: IdeTaskObj | null;
+  editorId?: string;
+  codeDraft?: string;
+  socraticHints?: string[];
+  hintLevel?: number;
+  runStatus?: string | null;
+  runOutput?: string;
+  isSolved?: boolean;
+  context?: string;
+  nextBtnLabel?: string;
+  nextBtnAttr?: string;
+  runBtnAttr?: string;
+  resetBtnAttr?: string;
+  hintBtnAttr?: string;
+  swiperHTML?: unknown;
+  backBtnHTML?: unknown;
+  drawerTab?: string;
+  drawerCollapsed?: boolean | null;
+  accSliceOpen?: boolean;
+  ownerKid?: string;
+  failedAttempts?: number;
+  [key: string]: unknown;
 }
 
 export interface CardSrsEntry {
@@ -359,6 +621,7 @@ export interface SkillObj {
   shortTitle?: string;
   desc?: string;
   description?: string;
+  practiceDesc?: string;
   unitId?: string;
   trackKey?: string;
   kIds?: string[];
@@ -628,7 +891,7 @@ export interface PySkillViewState {
   stepIdx: number;
   chunkIdx: number;
   fullNoteMode: boolean;
-  sprintCelebration: Record<string, unknown> | null;
+  sprintCelebration: { kid: string; wasAlreadyRead?: boolean; [key: string]: unknown } | null;
   fId: string | null;
   cardIdx: number;
   sessionPos: number;
@@ -649,6 +912,10 @@ export interface PySkillViewState {
   failedAttempts?: number;
   usedHelp?: boolean;
   lastSrsResult?: Record<string, any> | null;
+  drawerTab?: string;
+  drawerCollapsed?: boolean | null;
+  accSliceOpen?: boolean;
+  accSocratesOpen?: boolean;
   [key: string]: unknown;
 }
 
@@ -723,6 +990,11 @@ export interface PracticeHubState {
   failedAttempts?: number;
   usedHelp?: boolean;
   lastSrsResult?: Record<string, any> | null;
+  drawerTab?: string;
+  drawerCollapsed?: boolean | null;
+  accSliceOpen?: boolean;
+  accSocratesOpen?: boolean;
+  mobileTab?: string;
   [key: string]: unknown;
 }
 
@@ -773,6 +1045,10 @@ export interface MockInterviewState {
   hrTaskRunOutput?: string;
   hrPitchGender?: string;
   hrActiveEventId?: string | null;
+  liveDrawerTab?: string;
+  liveDrawerCollapsed?: boolean | null;
+  hrDrawerTab?: string;
+  hrDrawerCollapsed?: boolean | null;
   [key: string]: unknown;
 }
 

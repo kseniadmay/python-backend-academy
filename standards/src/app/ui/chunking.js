@@ -4,7 +4,7 @@ import { ALL_NOTES_COMBINED } from '../domain/tracks.js';
 import { formatTechCardRichHTML } from './card_answer_format.js';
 import { decorateCodeBlocksWithRunBtn } from './chunking_decorate.js';
 import { formatRichInlineText } from './code_format.js';
-/** @param {any} str */
+/** @param {string | null | undefined} str */
 export function normalizeHeadingForCompare(str) {
   return String(str || '')
     .replace(/<\/?(?:br|div|p|li|h[1-6])\b[^>]*>/gi, ' ')
@@ -229,7 +229,7 @@ export function splitStepHtmlIntoChunks(htmlStr, stepTitle) {
 }
 
 /**
- * @param {any} curStep
+ * @param {import('../types.d.ts').NoteStepLike | null | undefined} curStep
  * @param {string=} pureStepTitle
  */
 export function getStepChunks(curStep, pureStepTitle) {
@@ -394,15 +394,15 @@ function _insertBeforeJvsGrid(baseHtml, extraHtml) {
   return src + '\n' + extra;
 }
 
-/** @param {any} item */
+/** @param {import('../types.d.ts').TechTheoryItemLike | null | undefined} item */
 export function resolveTechTheorySteps(item) {
   if (!item) return [{ title: '', html: '' }];
-  /** @type {any[]} */
+  /** @type {Array<{ title: string, html: string, sourceNoteId?: string, sourceStepIndex?: number }>} */
   const out = [];
   const rawSteps = Array.isArray(item.steps) ? item.steps : null;
   if (rawSteps && rawSteps.length > 0) {
     const notesPool = ALL_NOTES_COMBINED ? ALL_NOTES_COMBINED : {};
-    rawSteps.forEach((/** @type {any} */ entry) => {
+    rawSteps.forEach((/** @type {import('../types.d.ts').NoteStepLike} */ entry) => {
       if (!entry) return;
       if (typeof entry.ref === 'string' && entry.ref) {
         const kId = sanitizeAcademyKey(entry.ref, 'К-');
@@ -417,7 +417,7 @@ export function resolveTechTheorySteps(item) {
         } else if (typeof entry.stepIdx === 'number' && entry.stepIdx >= 0 && entry.stepIdx < noteSteps.length) {
           idxs = [entry.stepIdx];
         } else {
-          idxs = noteSteps.map((/** @type {any} */ _, /** @type {number} */ i) => i);
+          idxs = noteSteps.map((/** @type {unknown} */ _, /** @type {number} */ i) => i);
         }
         if (Array.isArray(entry.exclude) && entry.exclude.length > 0) {
           const exSet = new Set(entry.exclude.map(Number));
@@ -478,7 +478,7 @@ export function resolveTechTheorySteps(item) {
   }));
 }
 
-/** @param {any} item */
+/** @param {import('../types.d.ts').TechTheoryItemLike | null | undefined} item */
 export function resolveTechTheoryBeads(item) {
   if (!item) return [{ title: '', html: '' }];
   const rawSteps = Array.isArray(item.steps) ? item.steps : null;
@@ -496,7 +496,7 @@ export function resolveTechTheoryBeads(item) {
     ];
   }
   const notesPool = ALL_NOTES_COMBINED ? ALL_NOTES_COMBINED : {};
-  /** @param {any} t */
+  /** @param {string | null | undefined} t */
   const cleanTitle = (t) =>
     String(t || '')
       .replace(/^К-\d+\s*[:·•-]\s*/i, '')
@@ -520,9 +520,9 @@ export function resolveTechTheoryBeads(item) {
     return `<h4>${formatSubHeading(sub)}</h4>\n${h}`;
   };
 
-  /** @type {any[]} */
+  /** @type {Array<{ group: string, title: string, subItems: Array<{ title: string, html: string }> }>} */
   const entryUnits = [];
-  rawSteps.forEach((/** @type {any} */ entry) => {
+  rawSteps.forEach((/** @type {import('../types.d.ts').NoteStepLike} */ entry) => {
     if (!entry) return;
     const subItems = resolveTechTheorySteps({ steps: [entry] }).filter((s) => s && String(s.html || '').trim());
     if (subItems.length === 0) return;
@@ -551,7 +551,7 @@ export function resolveTechTheoryBeads(item) {
     return resolveTechTheorySteps(item);
   }
 
-  /** @type {any[]} */
+  /** @type {Array<{ group: string, title: string, parts: typeof entryUnits }>} */
   const beads = [];
   entryUnits.forEach((u) => {
     const prev = beads.length > 0 ? beads[beads.length - 1] : null;
@@ -571,8 +571,8 @@ export function resolveTechTheoryBeads(item) {
     const isSingleSub = b.parts.length === 1 && b.parts[0].subItems.length === 1;
     /** @type {string[]} */
     const htmlPieces = [];
-    b.parts.forEach((/** @type {any} */ part) => {
-      part.subItems.forEach((/** @type {any} */ sub) => {
+    b.parts.forEach((part) => {
+      part.subItems.forEach((sub) => {
         const chunkHtml = isSingleSub
           ? String(sub.html || '').trim()
           : ensureHeading(sub.html, sub.title || part.title, beadTitle);
@@ -587,7 +587,7 @@ export function resolveTechTheoryBeads(item) {
 }
 
 /**
- * @param {any} secObj
+ * @param {import('../types.d.ts').NoteStepLike | null | undefined} secObj
  * @param {string=} fallbackTitle
  */
 export function getTechTheorySectionChunks(secObj, fallbackTitle) {

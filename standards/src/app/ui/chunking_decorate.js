@@ -37,7 +37,7 @@ export function _splitHighlightedIntoBalancedLines(highlightedHtml) {
   });
 }
 
-/** @param {any} built */
+/** @param {import('../types.d.ts').SnippetBuiltObj} built */
 export function _buildSnippetOrComboHTML(built) {
   const steps = built.spotSteps;
   const lineCount = built.plainLines ? built.plainLines.length : 0;
@@ -57,11 +57,13 @@ export function _buildSnippetOrComboHTML(built) {
   const coreCodeHtml = coreLines.join('\n') + coreSuffix;
 
   const lineGroup = new Array(hlLines.length).fill(-1);
-  steps.forEach((/** @type {any} */ st, /** @type {number} */ idx) => {
-    for (let li = st.from; li <= st.to && li < hlLines.length; li++) {
-      lineGroup[li] = idx;
+  steps.forEach(
+    (/** @type {{ from: number, to: number, label: string, note?: string }} */ st, /** @type {number} */ idx) => {
+      for (let li = st.from; li <= st.to && li < hlLines.length; li++) {
+        lineGroup[li] = idx;
+      }
     }
-  });
+  );
 
   const spotCodeLinesHtml = hlLines
     .map((ln, li) => {
@@ -74,10 +76,12 @@ export function _buildSnippetOrComboHTML(built) {
 
   const pillsHtml =
     steps
-      .map((/** @type {any} */ st, /** @type {number} */ idx) => {
-        const safeNote = _escapeSpotAttr(st.note || '');
-        return `<button type="button" class="code-spot-pill${idx === 0 ? ' is-active' : ''}" data-spot-step="${idx}" data-spot-note="${safeNote}">${_escapeSpotAttr(st.label)}</button>`;
-      })
+      .map(
+        (/** @type {{ from: number, to: number, label: string, note?: string }} */ st, /** @type {number} */ idx) => {
+          const safeNote = _escapeSpotAttr(st.note || '');
+          return `<button type="button" class="code-spot-pill${idx === 0 ? ' is-active' : ''}" data-spot-step="${idx}" data-spot-note="${safeNote}">${_escapeSpotAttr(st.label)}</button>`;
+        }
+      )
       .join('') +
     `<button type="button" class="code-spot-pill" data-spot-step="all" data-spot-note="${_escapeSpotAttr(`Полный код целиком (${lineCount} ${_pluralRu(lineCount, 'строка', 'строки', 'строк')}). Готов к копированию.`)}">Весь код</button>`;
 

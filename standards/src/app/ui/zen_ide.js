@@ -5,7 +5,7 @@ import { pySkillViewState, state } from '../core/store.js';
 import { ALL_NOTES_COMBINED, PY_SKILLS_BY_ID } from '../domain/tracks.js';
 
 /**
- * @param {any} task
+ * @param {import('../types.d.ts').IdeTaskObj | null | undefined} task
  * @param {string=} descHTML
  */
 export function buildCanonicalExamplesHTML(task, descHTML) {
@@ -13,7 +13,7 @@ export function buildCanonicalExamplesHTML(task, descHTML) {
   if (/io-flow-block/i.test(String(descHTML || ''))) return '';
   const items = task.examples
     .slice(0, 3)
-    .map((/** @type {any} */ ex) => {
+    .map((/** @type {Record<string, unknown>} */ ex) => {
       const setupStr = String(ex.setup || '').trim();
       const inStr = String(ex.input !== undefined ? ex.input : ex.in !== undefined ? ex.in : '').trim();
       const outStr = String(ex.output !== undefined ? ex.output : ex.out !== undefined ? ex.out : '').trim();
@@ -127,7 +127,7 @@ export function buildCodeEditorWithGutterHTML(editorId, codeStr, minHeightPx, cu
     </div>`;
 }
 
-/** @param {any} cel */
+/** @param {{ kid: string, wasAlreadyRead?: boolean } | null | undefined} cel */
 export function buildSprintFinishCelebrationHTML(cel) {
   if (!cel) return '';
 
@@ -198,7 +198,7 @@ export function buildSprintFinishCelebrationHTML(cel) {
 /**
  * @param {string} activeK
  * @param {string} sid
- * @param {any} curStep
+ * @param {import('../types.d.ts').NoteStepLike | null | undefined} curStep
  * @param {number} stepIdx
  */
 export function getStepDefaultScratchpadCode(activeK, sid, curStep, stepIdx) {
@@ -272,7 +272,7 @@ function extractTaskQuickTokens(sol) {
   return Array.from(new Set(tokens)).slice(0, 5);
 }
 
-/** @param {any} tObj */
+/** @param {import('../types.d.ts').IdeTaskObj | null | undefined} tObj */
 export function buildTaskSpecDetails(tObj) {
   if (!tObj) return { ioCard: '', quickTokens: [] };
   const canonicalEx = buildCanonicalExamplesHTML(tObj, String(tObj.desc || ''));
@@ -331,13 +331,13 @@ export function buildSocraticDiffHTML(rawOutput) {
   if (rep?.error) {
     const er = rep.error;
     const passedCases = Array.isArray(rep.cases)
-      ? rep.cases.filter((/** @type {any} */ c) => c && c.status === 'pass')
+      ? rep.cases.filter((/** @type {import('../types.d.ts').IdeTestCase} */ c) => c && c.status === 'pass')
       : [];
     const passedHtml =
       passedCases.length > 0
         ? `<div class="ide-case-list">${passedCases
             .slice(0, 4)
-            .map((/** @type {any} */ c) => {
+            .map((/** @type {import('../types.d.ts').IdeTestCase} */ c) => {
               const valPart =
                 c.op === 'bool'
                   ? ''

@@ -63,8 +63,8 @@ export function showToast(msg, type = 'info', action = null) {
 }
 
 /**
- * @param {any} anchorOrEvent
- * @param {any=} maybeEvent
+ * @param {import('../types.d.ts').SparksAnchor} anchorOrEvent
+ * @param {import('../types.d.ts').SparksAnchor=} maybeEvent
  */
 function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   let originX = window.innerWidth / 2;
@@ -73,16 +73,26 @@ function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   let anchorEl = null;
   /** @type {{ clientX?: number, clientY?: number } | null} */
   let evt = null;
-  if (anchorOrEvent?.target && anchorOrEvent.clientX !== undefined) {
-    evt = anchorOrEvent;
-    anchorEl = anchorOrEvent.target;
-  } else if (anchorOrEvent?.getBoundingClientRect) {
-    anchorEl = anchorOrEvent;
-  } else if (anchorOrEvent && anchorOrEvent.clientX !== undefined && anchorOrEvent.clientY !== undefined) {
-    originX = anchorOrEvent.clientX;
-    originY = anchorOrEvent.clientY;
+  const srcObj =
+    anchorOrEvent && typeof anchorOrEvent === 'object'
+      ? /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (anchorOrEvent))
+      : null;
+  const maybeObj =
+    maybeEvent && typeof maybeEvent === 'object'
+      ? /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (maybeEvent))
+      : null;
+  if (srcObj?.target && srcObj.clientX !== undefined) {
+    evt = /** @type {{ clientX?: number, clientY?: number }} */ (srcObj);
+    anchorEl = srcObj.target instanceof Element ? srcObj.target : null;
+  } else if (srcObj && typeof srcObj.getBoundingClientRect === 'function') {
+    anchorEl = /** @type {Element} */ (anchorOrEvent);
+  } else if (srcObj && typeof srcObj.clientX === 'number' && typeof srcObj.clientY === 'number') {
+    originX = srcObj.clientX;
+    originY = srcObj.clientY;
   }
-  if (maybeEvent && maybeEvent.clientX !== undefined) evt = maybeEvent;
+  if (maybeObj && maybeObj.clientX !== undefined) {
+    evt = /** @type {{ clientX?: number, clientY?: number }} */ (maybeObj);
+  }
   if (
     evt &&
     typeof evt.clientX === 'number' &&
@@ -101,7 +111,7 @@ function resolveSparksOrigin(anchorOrEvent, maybeEvent) {
   return { originX, originY, anchorEl };
 }
 
-/** @param {any} gradeOrAmount */
+/** @param {number | string | null | undefined} gradeOrAmount */
 function resolveSparksThemeConfig(gradeOrAmount) {
   let grade = gradeOrAmount;
   if (typeof grade === 'string') {
@@ -195,21 +205,21 @@ function createSparkParticle(color, index, originX, originY) {
 }
 
 /**
- * @param {any} anchorOrEvent
- * @param {any=} gradeOrAmount
- * @param {any=} maybeEvent
+ * @param {import('../types.d.ts').SparksAnchor} anchorOrEvent
+ * @param {number | string | null | undefined=} gradeOrAmount
+ * @param {import('../types.d.ts').SparksAnchor=} maybeEvent
  */
 export function triggerSparksBurst(anchorOrEvent, gradeOrAmount, maybeEvent) {
   try {
     if (!document?.body) return;
     const { originX, originY, anchorEl } = resolveSparksOrigin(anchorOrEvent, maybeEvent);
     if (anchorEl) {
-      const anchorAny = /** @type {any} */ (anchorEl);
-      if (anchorAny._sparksTriggered) return;
-      anchorAny._sparksTriggered = true;
+      const anchorFlagged = /** @type {Element & { _sparksTriggered?: boolean }} */ (anchorEl);
+      if (anchorFlagged._sparksTriggered) return;
+      anchorFlagged._sparksTriggered = true;
       setTimeout(() => {
         try {
-          Reflect.deleteProperty(anchorAny, '_sparksTriggered');
+          Reflect.deleteProperty(anchorFlagged, '_sparksTriggered');
         } catch (_e) {
           logRuntimeWarning('ui/effects', _e);
         }
@@ -457,10 +467,10 @@ export function handleFinaleClusterClick(isUnlocked) {
 }
 
 // ==================== ZEN SILK SERPENTINE CONTROLLERS ====================
-/** @type {Record<string, any> | null} */
+/** @type {Record<string, unknown> | null} */
 export let _currentSilkData = null;
 
-/** @param {Record<string, any> | null} nextVal */
+/** @param {Record<string, unknown> | null} nextVal */
 export function set__currentSilkData(nextVal) {
   _currentSilkData = nextVal;
   return _currentSilkData;
